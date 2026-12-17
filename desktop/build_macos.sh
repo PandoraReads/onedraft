@@ -79,7 +79,9 @@ RS_APP="$BUILD/resources-app"; rm -rf "$RS_APP"; mkdir -p "$RS_APP"
 mkdir -p "$RS/ssl"; cp "$("$PY" -c 'import certifi; print(certifi.where())')" "$RS/ssl/cert.pem"
 # OneDraft 自己的模块不打进包（运行时从 Resources 里的源码加载），所以要把它们用到的标准库模块显式带上
 HID=""; for m in $("$PY" desktop/build_tools.py stdlib-imports .); do HID="$HID --hidden-import $m"; done
-"$VENV/bin/pyinstaller" --noconfirm --clean --windowed --onedir --name OneDraft \
+# codesign-identity 传空串：关掉 PyInstaller 自己的 ad-hoc 深度签名——它会在随机文件上报 Input/output error，
+# 而且是重复劳动：我们后面用自己的证书把每个二进制逐个重签（公证要求 hardened runtime + 时间戳）
+"$VENV/bin/pyinstaller" --noconfirm --clean --windowed --onedir --name OneDraft --codesign-identity "" \
   --icon "$BUILD/icon/OneDraft.icns" --osx-bundle-identifier dev.onedraft.app \
   --add-data "$RS_APP:." \
   --collect-all numpy --collect-all sherpa_onnx --collect-all pyJianYingDraft --collect-all playwright \
