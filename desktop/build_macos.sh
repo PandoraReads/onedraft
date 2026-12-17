@@ -187,9 +187,17 @@ echo "   示例项目跑通、推送出草稿，跑过之后签名仍然完整"
 # 冒烟跑过 Chromium（首跑会往 .app 里写 INSTALLATION_COMPLETE / 动 Info.plist 等）：把这些写动全部还原成「刚签完」的状态，
 # 否则公证必挂（签名之后又被改动的二进制会被判 invalid）。-deep 会重签 chromium 里每个嵌套件，整包再封一次口。
 find "$APP/Contents/Resources/chromium" -name "INSTALLATION_COMPLETE" -delete 2>/dev/null || true
-cs "$APP/Contents/Resources/chromium/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app" \
-  --force --deep --sign "${CODESIGN_IDENTITY:--}" --options runtime --timestamp \
-  --entitlements "$ROOT/desktop/entitlements-chrome.plist"
+# 实测有效的补签顺序：主二进制和 Framework 主二进制先单独签（--deep 对 Chrome 的嵌套结构签出来的
+# 会被苹果判 invalid），再重封 Framework 和 .app，最后整包重封
+CHROME_APP="$APP/Contents/Resources/chromium/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app"
+for f in "$CHROME_APP/Contents/MacOS/Google Chrome for Testing" \
+         "$CHROME_APP/Contents/Frameworks/Google Chrome for Testing Framework.framework/Versions/159.0.8154.6/Google Chrome for Testing Framework"; do
+  cs "$f" --force --sign "${CODESIGN_IDENTITY:--}" --options runtime --timestamp \
+    --entitlements "$ROOT/desktop/entitlements-chrome.plist"
+done
+cs "$CHROME_APP/Contents/Frameworks/Google Chrome for Testing Framework.framework" \
+  --force --sign "${CODESIGN_IDENTITY:--}" --options runtime --timestamp
+cs "$CHROME_APP" --force --sign "${CODESIGN_IDENTITY:--}" --options runtime --timestamp
 cs "$APP" "${SIGN_OPTS[@]}"
 codesign --verify --deep --strict "$APP" >/dev/null 2>&1 || { echo "✗ 冒烟后补签没通过校验"; exit 1; }
 echo "   冒烟后的 Chromium 改动已还原并补签"

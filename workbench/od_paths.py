@@ -111,6 +111,13 @@ def chrome_exe():
 def launch_chromium(pw, **kw):
     """后台起一个 Chromium / Chrome 打开本地页面。版式渲染、封面、截图都走这里，别处不用各自找浏览器。"""
     kw = {"headless": True, "args": ["--allow-file-access-from-files", "--hide-scrollbars", "--force-color-profile=srgb", "--no-sandbox"], **kw}
+    # 数据目录必须在包外：包是只读的（公证后往里写任何东西都会破坏签名），Chromium 默认会往 .app 里写首跑标记 / 配置
+    prof = WORK / "chromium-profile"
+    try:
+        prof.mkdir(parents=True, exist_ok=True)
+        kw["args"] += ["--user-data-dir=" + str(prof), "--crash-dumps-dir=" + str(prof)]
+    except Exception:
+        pass
     exe = chrome_exe()
     if exe: kw["executable_path"] = exe
     return pw.chromium.launch(**kw)
