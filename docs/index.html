@@ -12,7 +12,7 @@
 <meta property="og:image" content="assets/logo-1024.png">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo-256.png">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v=20261218">
 </head>
 <body>
 
@@ -367,13 +367,13 @@
       <details open><summary>OneDraft 收费吗？</summary><div class="a">软件本身 MIT 开源、免费。AI 写稿和 AI 拆解调用你自己的大模型 Key，按量计费，一条视频通常几分到几毛钱；转写、版式渲染、剪辑都在本机，不产生费用。配音（MiniMax）和空镜（Pexels / Pixabay）是可选功能，不填 Key 不影响主流程。</div></details>
       <details><summary>没有剪映能用吗？</summary><div class="a">能。粗剪、字幕、版式、预览成片都不依赖剪映；只有最后一步「推送剪映」需要装剪映专业版（macOS / Windows 都支持，工作台会自动找各平台的默认草稿目录）。</div></details>
       <details><summary>支持哪些大模型？</summary><div class="a">任何 OpenAI 兼容接口。内置 DeepSeek、智谱 GLM 的预设，也可以填自己的中转地址或本地模型；写稿、拆解、检测等不同任务可以分别指定模型。</div></details>
-      <details><summary>有 Windows 或 Linux 版吗？</summary><div class="a">能装能跑。OneDraft 的工作台本质是一条 Python 本地服务 + 浏览器界面，<b>Windows / Linux / macOS 都可以从源码本地部署</b>，功能一样：写稿、拆解、剪辑、预览成片全在本机，浏览器打开 <code>http://127.0.0.1:8766</code> 就能用。装好 Python 3.10+ 和 ffmpeg 后执行：</div><pre>git clone https://github.com/PandoraReads/onedraft.git
+      <details><summary>有 Windows 或 Linux 版吗？</summary><div class="a">能装能跑。OneDraft 的工作台本质是一条 Python 本地服务 + 浏览器界面，<b>Windows / Linux / macOS 都可以从源码本地部署</b>，功能一样：写稿、拆解、剪辑、预览成片全在本机，浏览器打开 <code>http://127.0.0.1:8766</code> 就能用。装好 Python 3.10+ 和 ffmpeg 后执行：<pre>git clone https://github.com/PandoraReads/onedraft.git
 cd onedraft
 # Windows（PowerShell）：
 powershell -ExecutionPolicy Bypass -File workbench/setup.ps1
 # macOS / Linux（终端）：
 bash workbench/setup.sh
-.venv/bin/python onedraft.py serve   # Windows 是 .venv\Scripts\python</pre><div class="a">这段直接发给 Codex / Claude 这类 Agent，让它代装也行。和 macOS 应用版的差异只有两点：没有打包成 .app / .dmg（双击启动），以及「推送剪映」要装对应平台的剪映专业版。</div></details>
+.venv/bin/python onedraft.py serve   # Windows 是 .venv\Scripts\python</pre>这段直接发给 Codex / Claude 这类 Agent，让它代装也行。和 macOS 应用版的差异只有两点：没有打包成 .app / .dmg（双击启动），以及「推送剪映」要装对应平台的剪映专业版。</div></details>
       <details><summary>我的素材会上传吗？</summary><div class="a">不会。转写用本机 SenseVoice 模型，版式在本机无头浏览器里渲染，成片在本机用 ffmpeg 合成；应用版运行时不需要联网。只有你主动使用 AI 写稿或拆解时，稿子的文字才会发给你配置的模型接口。</div></details>
       <details><summary>我不会写代码，能用吗？</summary><div class="a">能。应用版下载打开就是图形界面，第一次启动会自动载入示例项目，点「一键剪辑」就能看到完整流程。命令行和 HTTP 接口只在你想让 Agent 代劳时才用得上。</div></details>
     </div>
@@ -442,6 +442,6 @@ bash workbench/setup.sh
   </div>
 </div>
 
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=20261218"></script>
 </body>
 </html>
