@@ -29,7 +29,7 @@ else
     echo "⚠ ${SYSFF:-还没装 ffmpeg}：没带字幕滤镜，预览成片里不会有字幕（去掉 SKIP_FFMPEG_FETCH 重跑可以补装）"
   else
     if [ -z "$SYSFF" ]; then echo "→ 没找到 ffmpeg：装一份 conda-forge 的到 .tools/ffmpeg（粗剪 / 合成要用）"
-    else echo "→ 系统里的 ffmpeg（$SYSFF）没带字幕滤镜：装一份 conda-forge 的到 .tools/ffmpeg，不动系统的"; fi
+    else echo "→ 系统里的 ffmpeg（${SYSFF}）没带字幕滤镜：装一份 conda-forge 的到 .tools/ffmpeg，不动系统的"; fi
     bash desktop/fetch_ffmpeg.sh .tools/ffmpeg || echo "⚠ ffmpeg 没装成：预览成片里不会有字幕。之后可以手动跑 bash desktop/fetch_ffmpeg.sh .tools/ffmpeg"
   fi
 fi

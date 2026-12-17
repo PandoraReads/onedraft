@@ -83,7 +83,9 @@ DEFAULT_CFG_FILE = CODE_ROOT / "workbench" / "config.json"
 
 # 渲染版式用的浏览器。应用版：desktop/build_macos.sh 把 Playwright 的 Chromium 放在程序目录的 chromium/ 下；源码运行：先用系统里的 Chrome，没有再用 Playwright 自己下载的
 CHROME_CANDIDATES = [os.environ.get("CHROME", ""), "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
-                     "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser"]
+                     "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser",
+                     str(Path.home() / "AppData/Local/Google/Chrome/Application/chrome.exe"),
+                     "C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"]
 BUNDLED_CHROMIUM = CODE_ROOT / "chromium"
 
 
@@ -222,4 +224,6 @@ def jianying_drafts_dir():
     """剪映专业版草稿目录：设置页填的 > 环境变量 > 剪映的默认位置（没装剪映时就是这个路径，「推送剪映」会提示找不到目录）。"""
     for c in (os.environ.get("OC_DRAFTS"), cfg().get("drafts_dir")):
         if c: return str(Path(c).expanduser())
+    if sys.platform == "win32":   # Windows 版剪映的默认草稿位置（没装剪映时就是这个路径，「推送剪映」会提示找不到目录）
+        return str(Path.home() / "AppData/Local/JianyingPro/User Data/Projects/com.lveditor.draft")
     return str(Path.home() / "Movies" / "JianyingPro" / "User Data" / "Projects" / "com.lveditor.draft")

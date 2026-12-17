@@ -183,4 +183,4 @@ if [ -n "${NOTARY_PROFILE:-}" ]; then
   xcrun stapler validate "$DMG"
   echo "   ✅ 公证完成：这个 DMG 用户下载后直接打开，没有任何「右键 / xattr」步骤"
 fi
-echo "   产物：$DMG（$(du -sh "$DMG" | cut -f1)）"
+echo "   产物：${DMG}（$(du -sh "$DMG" | cut -f1)）"

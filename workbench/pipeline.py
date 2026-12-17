@@ -1189,7 +1189,7 @@ def stage_preview(pid, st):
         fc.append(f"[{last}][pip]overlay=x=W-w-12:y=H-h-12:enable='{en}'[lp]"); last = "lp"
     # 字幕（ASS）
     caps = jload(OP.resolve(tl["captions"]["src"]), {}).get("captions", [])
-    ass = W(pid) / "preview.ass"; font = "PingFang SC" if sys.platform == "darwin" else "Noto Sans CJK SC"
+    ass = W(pid) / "preview.ass"; font = {"darwin": "PingFang SC", "win32": "Microsoft YaHei"}.get(sys.platform, "Noto Sans CJK SC")
     ts = lambda t: f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
     yy = int(ph * (0.69 if Ht > Wd else 0.9))
     body = [f"Dialogue: 0,{ts(c['start'])},{ts(max(c['end'], c['start'] + 0.4))},S,,0,0,0,,{{\\pos({pw // 2},{yy})}}{c['text']}" for c in caps]

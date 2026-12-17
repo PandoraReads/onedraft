@@ -65,12 +65,22 @@ OneDraft 的做法是把这件事前置成一份契约——**导演稿**：逐�
 
 ## 从源码运行
 
-需要 macOS（Linux 大体可用，但推送剪映依赖剪映专业版）、Python 3.10+、ffmpeg（要带 libass，烧字幕用——注意 Homebrew 现在的 `ffmpeg` 公式不带字幕滤镜，`setup.sh` 发现这种情况会自动往仓库的 `.tools/ffmpeg` 装一份 conda-forge 的，不动系统里的；不想装就加 `SKIP_FFMPEG_FETCH=1`，只是预览成片里不会有字幕）。
+macOS / Windows / Linux 都可以从源码运行（浏览器打开工作台，功能一样；「推送剪映」要装对应平台的剪映专业版）。需要 Python 3.10+、ffmpeg（预览里烧字幕要带 libass）。
+
+**Windows（PowerShell）**：
+
+```powershell
+git clone https://github.com/PandoraReads/onedraft.git && cd onedraft
+powershell -ExecutionPolicy Bypass -File workbench/setup.ps1   # 没有 Python / ffmpeg 会用 winget 引导安装
+.venv\Scripts\python onedraft.py serve      # 浏览器打开 http://127.0.0.1:8766
+```
+
+**macOS / Linux（终端）**：
 
 ```bash
 git clone https://github.com/PandoraReads/onedraft.git
 cd onedraft
-bash workbench/setup.sh                 # 建 .venv、装依赖、下载转写模型（约 310 MB）、检查 ffmpeg 和浏览器
+bash workbench/setup.sh                 # 建 .venv、装依赖、下载转写模型（约 310 MB）、补装带字幕滤镜的 ffmpeg
 .venv/bin/python onedraft.py serve      # 启动并打开 http://127.0.0.1:8766
 ```
 
@@ -97,6 +107,15 @@ $OD show <pid> --json                    # 项目全貌：设置 + 每句契约 
 $OD line-set <pid> L9 '{"type":"layout","layout":"definition-card","data":{…}}'
 $OD run <pid> layouts timeline preview   # 改了画面：从渲染版式起重跑
 $OD preview <pid>
+```
+
+**发给 Agent 一键安装**（Codex / Claude 等都能照做）：
+
+```text
+请在本机部署 OneDraft：git clone https://github.com/PandoraReads/onedraft.git 并进入目录。
+Windows 执行 powershell -ExecutionPolicy Bypass -File workbench/setup.ps1；macOS / Linux 执行 bash workbench/setup.sh。
+缺 Python（3.10+）或 ffmpeg 就自行安装（Windows 可用 winget）。装完启动：.venv 的 python onedraft.py serve（Windows 是 .venv\Scripts\python），
+浏览器打开 http://127.0.0.1:8766，先用示例项目跑一遍「一键剪辑」确认能用。报错了自己排查处理。
 ```
 
 服务运行时还有同构的本地 HTTP API（`GET /api/projects/<pid>`、`POST .../update`、`/run`、`/push` 等，只监听 127.0.0.1）。完整的字段、规则和现成 runbook 见 [AGENTS.md](AGENTS.md)。
@@ -143,7 +162,7 @@ python.org 下载慢可以换镜像：`PYTHON_MIRROR=https://mirrors.huaweicloud
 
 **没有剪映能用吗？** 能。粗剪、字幕、版式、预览成片都不依赖剪映；只有最后一步「推送剪映」需要剪映专业版。
 
-**支持 Windows 吗？** 引擎本身是跨平台的 Python + ffmpeg，但应用版目前只打包了 macOS（Apple Silicon）。Windows 版在计划中，也欢迎 PR。
+**支持 Windows 吗？** 支持。应用安装包目前只打包了 macOS（Apple Silicon）；Windows / Linux 用源码运行，功能和 macOS 一样（浏览器打开工作台）：PowerShell 里跑 `workbench/setup.ps1`（Python / ffmpeg 缺什么它引导装什么），然后 `.venv\Scripts\python onedraft.py serve`。「推送剪映」需要装 Windows 版剪映专业版，工作台会自动找它的默认草稿目录。
 
 **我的素材会上传吗？** 不会。转写用本机 SenseVoice 模型，版式在本机无头浏览器里渲染，成片在本机用 ffmpeg 合成。只有你在工作台里主动点「AI 写稿 / AI 拆解」时，稿子的文字才会发给你配置的大模型接口。
 
