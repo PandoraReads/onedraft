@@ -89,7 +89,6 @@ HID=""; for m in $("$PY" desktop/build_tools.py stdlib-imports .); do HID="$HID 
   --hidden-import PIL.Image --hidden-import PIL.ImageDraw --hidden-import PIL.ImageFont --hidden-import PIL.ImageFilter --hidden-import PIL.features \
   --collect-submodules html --collect-submodules xml --hidden-import netrc --hidden-import mimetypes \
   --hidden-import http.cookies --hidden-import http.client --hidden-import email.utils \
-
   $HID \
   --exclude-module tkinter --exclude-module matplotlib --exclude-module pytest --exclude-module IPython \
   --distpath "$DIST" --workpath "$BUILD/pyinstaller" --specpath "$BUILD" \
