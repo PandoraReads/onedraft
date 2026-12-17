@@ -184,6 +184,16 @@ CS_OUT="$( { codesign --verify --deep --strict "$APP" 2>&1 || true; } | head -5 
 if ! codesign --verify --deep --strict "$APP" >/dev/null 2>&1; then echo "$CS_OUT"; echo "✗ 跑过示例项目之后签名坏了（有代码往应用包里写文件），打包终止"; exit 1; fi
 echo "   示例项目跑通、推送出草稿，跑过之后签名仍然完整"
 
+# 冒烟跑过 Chromium（首跑会往 .app 里写 INSTALLATION_COMPLETE / 动 Info.plist 等）：把这些写动全部还原成「刚签完」的状态，
+# 否则公证必挂（签名之后又被改动的二进制会被判 invalid）。-deep 会重签 chromium 里每个嵌套件，整包再封一次口。
+find "$APP/Contents/Resources/chromium" -name "INSTALLATION_COMPLETE" -delete 2>/dev/null || true
+cs "$APP/Contents/Resources/chromium/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app" \
+  --force --deep --sign "${CODESIGN_IDENTITY:--}" --options runtime --timestamp \
+  --entitlements "$ROOT/desktop/entitlements-chrome.plist"
+cs "$APP" "${SIGN_OPTS[@]}"
+codesign --verify --deep --strict "$APP" >/dev/null 2>&1 || { echo "✗ 冒烟后补签没通过校验"; exit 1; }
+echo "   冒烟后的 Chromium 改动已还原并补签"
+
 if [ -n "${NOTARY_PROFILE:-}" ]; then
   # .app 本身也要有公证票据（DMG 的票据不会传递给里面的 App）：zip 提交 → staple 进 App
   ZIP="$BUILD/OneDraft-app-notarize.zip"
