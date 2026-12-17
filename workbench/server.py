@@ -249,6 +249,8 @@ class H(BaseHTTPRequestHandler):
                 else:
                     f = (OP.DATA_ROOT / rel).resolve()
                     if OP.DATA_ROOT not in f.parents and f != OP.DATA_ROOT: return self.send_error(403)
+                    if not f.exists() and len(rel.parts) == 3 and rel.parts[0] == "breakdown" and rel.name == "report.html":
+                        _bd_report(rel.parts[1])   # 新入库的卡片还没生成过报告：当场补一份，别甩 404
                 return self.send_file(f)
             if path.startswith("/music/"):
                 return self.send_file(Path(OCP.MUSIC) / Path(path[7:]).name)
@@ -258,6 +260,7 @@ class H(BaseHTTPRequestHandler):
                     "brand_cn": c.get("brand_cn", "剪辑工作台"), "brand_en": c.get("brand_en", "OneDraft"),
                     "user_name": c.get("user_name", ""), "persona": c.get("persona", ""), "brand_handle": c.get("brand_handle", ""),
                     "drafts_dir": OCP.DRAFTS, "models_dir": str(OP.MODELS_DIR),
+                    "home": str(Path.home().resolve()),
                     "code_root": str(OP.CODE_ROOT), "data_root": str(OP.DATA_ROOT), "conf_dir": str(OP.CONF_DIR),
                     "is_desktop": OP.IS_FROZEN, "platform": sys.platform,
                     "jianying_installed": any(Path(p).joinpath("JianyingPro.app").exists() for p in ("/Applications", str(Path.home() / "Applications"))),
@@ -680,6 +683,15 @@ def _jy_read():
 
 
 DFAV = OP.WORK / "director_favs.json"   # 12-11 导演稿素材库的收藏（常用的排在最前）
+
+
+def _bd_report(bid):
+    """这条对标还没有 report.html：当场生成一份（纯本地、很快）。生成失败就照常 404（贴链接入库时也会先尝试生成，正常都成功）。"""
+    try:
+        sys.path.insert(0, str(ROOT / "motion" / "tools")); import breakdown_report
+        breakdown_report.build(bid)
+    except Exception as e:
+        print(f"{bid} 现生成报告失败：", e)
 
 
 def director_library_full():

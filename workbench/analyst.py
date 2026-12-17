@@ -19,6 +19,16 @@ if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
 WB_CFG = {"paths": {"videos_dir": "data/media", "reports_dir": "data/reports"}, "download": {"transcribe": False},
           "ingest": {"xhs_auto_fetch_text": True}, "ai": {"json_retries": 2}}
 PLAT_CN = {"xhs": "小红书", "bilibili": "B站", "douyin": "抖音"}
+
+
+def _report_now(bid):
+    """给这一条当场生成 report.html（纯本地、很快）。失败不挡入库：之后点「完整报告」时服务端还会再试一次。"""
+    try:
+        sys.path.insert(0, str(ROOT / "motion" / "tools")); import breakdown_report
+        breakdown_report.build(bid)
+    except Exception as e:
+        print(f"{bid} 报告没生成成（点「完整报告」时会再试）：", e)
+
 CN_PLAT = {v: k for k, v in PLAT_CN.items()}
 
 
@@ -116,6 +126,7 @@ def ingest_link(job, text, auto=True):
             try:
                 (d / "images").mkdir(exist_ok=True); shutil.copy2(Path(OP.resolve(p)), d / "images")
             except Exception: pass
+        _report_now(d.name)   # 卡片一入库就把（骨架版）完整报告生成好：点「完整报告」别是 404；AI 拆解完成后会重新生成
     else:
         m = jl(d / "meta.json", {}) or {}
         if "xsec_token=" in (v.get("source_url") or "") and "xsec_token=" not in (m.get("url") or ""):   # 新链接更完整就换上
