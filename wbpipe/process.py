@@ -43,7 +43,11 @@ def _run(cmd: list[str], timeout: int = 900) -> subprocess.CompletedProcess:
 
 def download_xhs(video: dict, cfg: dict, root: Path) -> dict:
     if not XHS_FETCH.exists():
-        raise ProcessError(f"找不到下载脚本: {XHS_FETCH}")
+        raise ProcessError(
+            f"小红书视频下载需要本机的下载脚本：找不到 {XHS_FETCH}。"
+            "把下载脚本放到这个位置（或写进 config.json 的 integrations.xhs_fetch）后重试；"
+            "B 站视频无需脚本，开箱即用。"
+        )
     videos_dir = root / cfg.get("paths", {}).get("videos_dir", "data/videos")
     videos_dir.mkdir(parents=True, exist_ok=True)
     url = video.get("source_url", "")
@@ -283,7 +287,11 @@ def _douyin_browser_fetch(url: str, dest: Path, cover_dest: Path, timeout: int =
 def download_douyin(video: dict, cfg: dict, root: Path) -> dict:
     """优先走浏览器详情接口；失败再回退到 yt-dlp 技能。"""
     if not DOUYIN_FETCH.exists():
-        raise ProcessError(f"找不到抖音下载脚本：{DOUYIN_FETCH}")
+        raise ProcessError(
+            f"抖音视频下载需要本机的下载脚本：找不到 {DOUYIN_FETCH}。"
+            "把下载脚本放到这个位置（或写进 config.json 的 integrations.douyin_fetch）后重试；"
+            "B 站视频无需脚本，开箱即用。"
+        )
     py = str(DOUYIN_PY) if DOUYIN_PY.exists() else (sys.executable or "python3")
     videos_dir = root / cfg.get("paths", {}).get("videos_dir", "data/videos")
     videos_dir.mkdir(parents=True, exist_ok=True)
