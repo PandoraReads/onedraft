@@ -1,6 +1,6 @@
 // OneDraft 介绍页的交互：顶栏、tabs、常见问题、右侧悬浮条、演示弹窗。
 // 纯原生 JS，没有依赖。仓库相关的链接集中在 OD_SITE 里，改仓库名只需要改这里。
-const OD_SITE = { owner: 'OWNER', repo: 'onedraft' };   // ← 发布时把 OWNER 换成 GitHub 用户名 / 组织名
+const OD_SITE = { owner: 'PandoraReads', repo: 'onedraft' };
 
 (function () {
   const base = `https://github.com/${OD_SITE.owner}/${OD_SITE.repo}`;
@@ -19,7 +19,7 @@ const OD_SITE = { owner: 'OWNER', repo: 'onedraft' };   // ← 发布时把 OWNE
     setTimeout(() => { b.textContent = t; b.classList.remove('done'); }, 1800);
   });
 
-  // 页面上的 OWNER 占位（比如代码块里的说明）一并换掉
+  // 页面上的占位文字（比如代码块里的说明）一并换掉
   document.querySelectorAll('.owner').forEach((e) => { e.textContent = OD_SITE.owner; });
 
   // 顶栏：滚动后加阴影

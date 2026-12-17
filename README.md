@@ -8,15 +8,13 @@
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)](../../releases)
-[![GitHub Releases](https://img.shields.io/github/v/release/OWNER/onedraft?label=Download)](../../releases)
+[![GitHub Releases](https://img.shields.io/github/v/release/PandoraReads/onedraft?label=Download)](../../releases)
 
-[下载 macOS 版](../../releases) · [在线介绍页](https://OWNER.github.io/onedraft/) · [从源码运行](#从源码运行) · [给 Agent 用](#给-agent-用cli--http)
+[下载 macOS 版](../../releases) · [在线介绍页](https://PandoraReads.github.io/onedraft/) · [从源码运行](#从源码运行) · [给 Agent 用](#给-agent-用cli--http)
 
 <sub>作者 <b>潘多拉</b> · <a href="https://space.bilibili.com/386246701">B 站：潘多拉的数字花园</a> · <a href="https://x.com/Rae_Pam1984">X：@Rae_Pam1984</a> · 微信 PandoraReads</sub>
 
 </div>
-
-> README 里仓库链接中的 `OWNER` 是占位，发布时替换成实际的 GitHub 用户名 / 组织名。
 
 **English:** OneDraft is a local-first video creation workbench: topic → benchmark breakdown → a per-line "director script" → a deterministic editing pipeline (ffmpeg + headless Chromium/GSAP layouts + pyJianYingDraft) → one click to push a JianYing (CapCut China) draft for final polish. Your footage, keys and drafts never leave your Mac. The editing engine has no model in it — models only help write the contract.
 
@@ -53,7 +51,7 @@ OneDraft 的做法是把这件事前置成一份契约——**导演稿**：逐�
 |---|---|---|
 | ![对标库](docs/assets/img/ui-breakdowns.webp) | ![素材库](docs/assets/img/ui-library.webp) | ![设置](docs/assets/img/ui-settings.webp) |
 
-更多截图和演示视频见[在线介绍页](https://OWNER.github.io/onedraft/)。
+更多截图和演示视频见[在线介绍页](https://PandoraReads.github.io/onedraft/)。
 
 ## 下载安装（macOS）
 
@@ -70,7 +68,7 @@ OneDraft 的做法是把这件事前置成一份契约——**导演稿**：逐�
 需要 macOS（Linux 大体可用，但推送剪映依赖剪映专业版）、Python 3.10+、ffmpeg（要带 libass，烧字幕用——注意 Homebrew 现在的 `ffmpeg` 公式不带字幕滤镜，`setup.sh` 发现这种情况会自动往仓库的 `.tools/ffmpeg` 装一份 conda-forge 的，不动系统里的；不想装就加 `SKIP_FFMPEG_FETCH=1`，只是预览成片里不会有字幕）。
 
 ```bash
-git clone https://github.com/OWNER/onedraft.git
+git clone https://github.com/PandoraReads/onedraft.git
 cd onedraft
 bash workbench/setup.sh                 # 建 .venv、装依赖、下载转写模型（约 310 MB）、检查 ffmpeg 和浏览器
 .venv/bin/python onedraft.py serve      # 启动并打开 http://127.0.0.1:8766
