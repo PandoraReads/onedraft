@@ -2,6 +2,9 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// 显示给人看的路径把主目录折叠成 ~（路径本身是按当前用户算的，折叠后更清楚是「本机自己的目录」）
+const odTilde = (p) => { const h = (window.APP_CFG || {}).home; return h && p && p.startsWith(h) ? '~' + p.slice(h.length) : (p || ''); };
 const api = async (url, body) => {
   const r = await fetch(url, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({ error: r.status === 404 ? '工作台后台是旧版本，还没有这个功能：关掉「启动 OneDraft」的终端窗口，再双击重新打开' : `工作台后台没有正常回应（${r.status}）：重启一次「启动 OneDraft」再试` }));

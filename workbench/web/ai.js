@@ -52,7 +52,7 @@ async function renderAISettings(sec) {
   const P = C.providers, T = C.tasks, names = C.task_names, U = C.usage || {};
   const pids = Object.keys(P);
   sec.innerHTML = `<header><h2>AI 模型</h2></header>
-    <p class="k">写口播稿、导演稿、发布文案，AI 拆解、对标检测、深度拆解都在工作台里直接调模型。Key 只存在这台电脑的配置目录（<span id="aiConfDir">${esc(((window.APP_CFG || {}).conf_dir || '') + '/ai_config.json')}</span>），不进项目文件夹。</p>
+    <p class="k">写口播稿、导演稿、发布文案，AI 拆解、对标检测、深度拆解都在工作台里直接调模型。Key 只存在这台电脑的配置目录（<span id="aiConfDir">${esc(odTilde(((window.APP_CFG || {}).conf_dir || '') + '/ai_config.json'))}</span>），不进项目文件夹。</p>
     ${pids.map((k) => { const p = P[k]; return `<div class="aiprov" data-p="${k}">
       <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(p.name || k)}${p.vision ? ' <span class="chip">能看图</span>' : ''}</h3>
         <div class="row" style="gap:8px"><span class="aikey ${p.has_key ? 'ok' : 'no'}">${p.has_key ? `✓ 有 Key（…${esc(p.key_tail)}，来自${esc(p.key_src)}）` : '✗ 还没有 Key'}</span><button class="btn sm" data-aitest="${k}">测试连接</button></div></div>

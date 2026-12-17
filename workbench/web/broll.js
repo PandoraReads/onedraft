@@ -25,7 +25,7 @@ async function renderMediaSettings(sec) {
       <a href="${url}" target="_blank">去申请 Key</a><span style="flex:1"></span><button class="btn sm" data-mdtest="${site}">测试连接</button></div>
     <input type="password" data-mk="${k}" placeholder="${has ? '已有，留空不改；填 - 清掉' : '粘贴 ' + site + ' API Key'}"><div class="mdres" id="mdt-${site}"></div></div>`;
   sec.innerHTML = `<header><h2>素材与配音</h2></header>
-    <p class="k">导演稿里标了「素材」的句子，剪辑时会去 Pexels / Pixabay 搜真实拍摄的空镜铺满画面，口播自动变小窗。Key 只存在这台电脑的配置目录（${esc(((window.APP_CFG || {}).conf_dir || '') + '/media_config.json')}）。</p>
+    <p class="k">导演稿里标了「素材」的句子，剪辑时会去 Pexels / Pixabay 搜真实拍摄的空镜铺满画面，口播自动变小窗。Key 只存在这台电脑的配置目录（${esc(odTilde(((window.APP_CFG || {}).conf_dir || '') + '/media_config.json'))}）。</p>
     <div class="mdgrid">
       <div class="mdcard"><h3>素材站</h3>
         ${keyRow('Pexels', 'pexels_key', 'https://www.pexels.com/api/', C.pexels)}

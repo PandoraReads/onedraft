@@ -31,7 +31,7 @@ async function renderCreator(sec) {
   try { C = await api('/api/config'); window.APP_CFG = Object.assign({}, window.APP_CFG || {}, C); }
   catch (e) { sec.innerHTML = `<header><h2>创作者与目录</h2></header><div class="banner err big">读不到配置：${esc(e.message)}</div>`; return; }
   const ex = C.examples_installed || {}, exN = (ex.projects || []).length;
-  const row = (k, label, hint) => `<div class="od-dir"><div><b>${label}</b><span class="k">${esc(C[k] || '')}${hint ? `<br>${hint}` : ''}</span></div>
+  const row = (k, label, hint) => `<div class="od-dir"><div><b>${label}</b><span class="k">${esc(odTilde(C[k] || ''))}${hint ? `<br>${hint}` : ''}</span></div>
     <button class="btn sm" data-odopen="${k === 'data_root' ? 'data' : k === 'conf_dir' ? 'conf' : ''}" ${k === 'models_dir' ? 'disabled' : ''}>在访达里打开</button></div>`;
   sec.innerHTML = `<header><h2>创作者与目录</h2><p>称呼和账号定位会写进所有写稿提示词；下面能找到你的文件都存在哪。</p></header>
     <div class="aigrid" style="grid-template-columns:1fr 1fr">
