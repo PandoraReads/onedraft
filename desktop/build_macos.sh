@@ -87,6 +87,9 @@ HID=""; for m in $("$PY" desktop/build_tools.py stdlib-imports .); do HID="$HID 
   --collect-all numpy --collect-all sherpa_onnx --collect-all pyJianYingDraft --collect-all playwright \
   --collect-all jieba --collect-all pymediainfo --collect-all webview --collect-all PIL \
   --hidden-import PIL.Image --hidden-import PIL.ImageDraw --hidden-import PIL.ImageFont --hidden-import PIL.ImageFilter --hidden-import PIL.features \
+  --collect-submodules html --collect-submodules xml --hidden-import netrc --hidden-import mimetypes \
+  --hidden-import http.cookies --hidden-import http.client --hidden-import email.utils \
+
   $HID \
   --exclude-module tkinter --exclude-module matplotlib --exclude-module pytest --exclude-module IPython \
   --distpath "$DIST" --workpath "$BUILD/pyinstaller" --specpath "$BUILD" \
@@ -97,6 +100,9 @@ for d in bin chromium models ssl; do rm -rf "$APP/Contents/Resources/$d"; cp -R 
 # PyInstaller 不知道它 import 了什么；上面按 ast 扫出来的 hidden-import 难免有漏，漏掉的从这里加载。
 STDLIB_SRC="$("$PY" -c 'import sysconfig; print(sysconfig.get_path("stdlib"))')"
 mkdir -p "$APP/Contents/Resources/stdlib"
+# 注意 --prune-empty-dirs 不能少 -m/--files-from 之外的递归依赖：这里靠 -a 自带 -r 递归整棵树，
+# 再用 --include/--exclude 过滤内容（之前少了递归，包目录 html/ xml/ email/ 整个没进来，yt-dlp 这类
+# 依赖大量标准库的脚本在包内 Python 上跑不起来）
 rsync -a --prune-empty-dirs --exclude '__pycache__/' --exclude '*.pyc' --exclude 'site-packages/' --exclude 'test/' --exclude 'idlelib/' \
   --exclude 'tkinter/' --exclude 'turtledemo/' --exclude 'ensurepip/' --exclude 'lib2to3/' --exclude 'lib-dynload/' --exclude 'config-*/' \
   --include '*/' --include '*.py' --exclude '*' "$STDLIB_SRC/" "$APP/Contents/Resources/stdlib/"
