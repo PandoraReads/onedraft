@@ -162,6 +162,8 @@ rm -rf "$BUILD/selfcheck-home"; mkdir -p "$BUILD/selfcheck-home/drafts"   # 每�
 # 环境变量清空、HOME 指到临时目录：这台机器上装过的东西一样都用不上，缺什么都会暴露出来。任何一项不过就终止打包。
 STD_MODS="$("$PY" desktop/build_tools.py stdlib-imports .)"
 THIRD_MODS="$("$PY" desktop/build_tools.py thirdparty-imports .)"
+# yt_dlp 不作为模块打进包里（应用版带 bin/yt-dlp.py，zipapp 跑在包内 Python 上），自检清单里排除，改由 selfcheck 真跑一次验证
+THIRD_MODS="$(printf '%s\n' $THIRD_MODS | grep -vx "yt_dlp" | paste -sd " " -)"
 env -i HOME="$BUILD/selfcheck-home" PATH=/usr/bin:/bin TMPDIR="${TMPDIR:-/tmp}" OC_DRAFTS="$BUILD/selfcheck-home/drafts" OC_NO_BROWSER=1 \
   "$APP/Contents/MacOS/OneDraft" desktop/selfcheck.py "$STD_MODS" "$THIRD_MODS" || { echo "✗ 应用包自检没过，打包终止（产物不可用）"; exit 1; }
 # 用户和 agent 在应用包里跑的命令行入口：体检要能过（服务启动和体检共用的那几步在这里真跑一遍）

@@ -97,6 +97,17 @@ def main():
         for name in ("subtitles", "drawtext", "ass"):
             check(f" {name} " in filters, f"ffmpeg 滤镜 {name}")
 
+    # yt-dlp（B 站下载）：不作为模块打进包里，而是 bin/yt-dlp.py 跑在包内 Python 上——真跑一次 --version 验证
+    ytz = os.path.join(res, "bin", "yt-dlp.py")
+    if os.path.isfile(ytz):
+        try:
+            r = subprocess.run([sys.executable, ytz, "--version"], capture_output=True, text=True, timeout=60)
+            check(r.returncode == 0 and bool(r.stdout.strip()), f"内置 yt-dlp 能在包内 Python 上跑：{(r.stdout or r.stderr).strip()[:40]}")
+        except Exception as e:
+            bad.append(f"内置 yt-dlp 跑不起来：{e}")
+    else:
+        bad.append("包里没有 bin/yt-dlp.py（B 站下载会不可用）")
+
     exe = OP.bundled_chromium()
     check(bool(exe and os.path.isfile(exe)), f"包内 Chromium：{exe}")
     if exe:
