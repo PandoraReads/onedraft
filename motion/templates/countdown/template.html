@@ -1,0 +1,88 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "发布前最后 9 秒"
+ },
+ {
+  "id": "panels",
+  "type": "string",
+  "label": "每秒打开的一格 JSON：[\"…\"] 3–9 个",
+  "default": "[\"文案写好\", \"口播录完\", \"版式渲染\", \"字幕校对\", \"封面做好\", \"标题定稿\", \"音乐对齐\", \"导出草稿\", \"检查一遍\"]"
+ },
+ {
+  "id": "final",
+  "type": "string",
+  "label": "归零时的大字",
+  "default": "发布！"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .cd-n { position: absolute; font-weight: 900; color: var(--pen-red); font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1; }
+  .cd-p { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; color: var(--ink); text-align: center; line-height: 1.2; }
+  .cd-p b { font-size: .55em; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .cd-f { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--on-accent, var(--ink)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const ps = (K.parse(K.V.panels) || []).slice(0, 9), n = ps.length;
+    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
+    const cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols), top = (K.V.title ? T.bottom : H * .05) + (portrait ? 190 : 30) * S, bot = H * .94;
+    const gx0 = portrait ? W * .05 : W * .3, gw = portrait ? W * .9 : W * .66, cw = gw / cols, ch = (bot - top) / rows, g = 8 * S;
+    // 大倒计时数字（横版在左，竖版在顶）
+    const nfs = portrait ? 150 * S : Math.min(W * .2, H * .45), ne = K.el('cd-n', String(n), { fontSize: nfs + 'px' });
+    const nx = portrait ? W / 2 : W * .16, ny = portrait ? top - 120 * S : H * .5;
+    const place = () => { ne.style.left = nx - ne.offsetWidth / 2 + 'px'; ne.style.top = ny - ne.offsetHeight / 2 + 'px'; }; place();
+    tl.fromTo(ne, { opacity: 0 }, { opacity: 1, duration: .2 }, .3);
+    const boxes = [];
+    for (let i = 0; i < n; i++) {
+      const t = .5 + i * 1.0, x = gx0 + (i % cols) * cw, y = top + Math.floor(i / cols) * ch;
+      tl.call(() => { ne.textContent = String(n - i); place(); }, null, t); tl.fromTo(ne, { scale: 1.35 }, { scale: 1, duration: .3, ease: 'power3.out' }, t);
+      const bg = K.path(K.shape(x + g, y + g, cw - 2 * g, ch - 2 * g, 6 * S), C('--card-stroke') || C('--ink'), K.SW * .5, C('--card'));
+      const e = K.el('cd-p', null, { left: x + g + 'px', top: y + g + 'px', width: cw - 2 * g + 'px', height: ch - 2 * g + 'px', fontSize: Math.min(ch * .2, (cw - 2 * g) / Math.max(3, [...ps[i]].length) * 1.05) + 'px' });
+      e.innerHTML = `<b>T-${n - i}</b>`; e.appendChild(document.createTextNode(ps[i]));
+      tl.fromTo([bg, e], { opacity: 0, clipPath: 'inset(50% 0 50% 0)' }, { opacity: 1, clipPath: 'inset(0% 0 0% 0)', duration: .3, ease: 'power3.out' }, t);
+      boxes.push(bg, e);
+    }
+    tl.call(() => { ne.textContent = String(n); place(); }, null, 0);
+    // 归零：所有格子合成一格
+    const tz = .5 + n * 1.0;
+    tl.call(() => { ne.textContent = '0'; place(); }, null, tz);
+    tl.to(boxes, { opacity: 0, duration: .25 }, tz);
+    const fb = K.path(K.shape(gx0 + g, top + g, gw - 2 * g, bot - top - 2 * g, 10 * S), C('--ink'), K.SW, C('--accent-fill') || C('--marker'));
+    const fe = K.el('cd-f', K.V.final || '', { left: gx0 + 'px', top: top + 'px', width: gw + 'px', height: bot - top + 'px', fontSize: Math.min((bot - top) * .3, gw / Math.max(2, [...(K.V.final || '')].length) * .9) + 'px' });
+    tl.fromTo([fb, fe], { opacity: 0, scale: .6, svgOrigin: `${gx0 + gw / 2} ${(top + bot) / 2}`, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)' }, tz + .15);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

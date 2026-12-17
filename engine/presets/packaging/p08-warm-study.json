@@ -1,0 +1,57 @@
+{
+ "id": "p08-warm-study",
+ "order": 9,
+ "name": "P08 · 暖光书房·黄色导航",
+ "desc": "参考样式：口播为主，底部步骤胶囊导航，数字用超大白字 + 黄标签（双数字），关键词身后发光黄字，章节叠化。适合工作流分享、长一点的干货口播。",
+ "from": [
+  "P08",
+  "dbs10"
+ ],
+ "style_pack": "neo-brutal-yellow",
+ "captions": {
+  "font": "得意黑",
+  "size": 9,
+  "color": "#FFFFFF",
+  "stroke": {
+   "color": "#1A1A1A",
+   "width": 40
+  },
+  "bg": null,
+  "keywords": {
+   "color": "#FFC83D",
+   "scale": 1.08
+  },
+  "anim_in": null,
+  "anim_dur": 0.25,
+  "karaoke": false
+ },
+ "titles": {
+  "preset": "荧光便签",
+  "anim_out": "渐隐",
+  "sfx": null
+ },
+ "layouts": {
+  "anim_in": "渐显",
+  "anim_out": "渐隐",
+  "sfx": null
+ },
+ "screens": {
+  "anim_in": "渐显"
+ },
+ "chapter": {
+  "style": "top-bar",
+  "transition": "叠化",
+  "transition_dur": 0.5
+ },
+ "pip": {
+  "shape": "circle",
+  "corner": "br",
+  "on_broll": true
+ },
+ "sfx": {
+  "density": "low"
+ },
+ "bgm": {
+  "volume": 0.22
+ }
+}

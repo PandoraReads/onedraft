@@ -1,0 +1,88 @@
+[
+ {
+  "id": "L1",
+  "start": 0.09,
+  "end": 6.62,
+  "match": 1.0,
+  "span_end": 6.75
+ },
+ {
+  "id": "L2",
+  "start": 6.75,
+  "end": 15.54,
+  "match": 0.97,
+  "span_end": 15.61
+ },
+ {
+  "id": "L3",
+  "start": 15.61,
+  "end": 19.68,
+  "match": 1.0,
+  "span_end": 19.81
+ },
+ {
+  "id": "L4",
+  "start": 19.81,
+  "end": 27.61,
+  "match": 1.0,
+  "span_end": 27.74
+ },
+ {
+  "id": "L5",
+  "start": 27.74,
+  "end": 34.87,
+  "match": 0.88,
+  "span_end": 35.0
+ },
+ {
+  "id": "L6",
+  "start": 35.0,
+  "end": 42.56,
+  "match": 0.9,
+  "span_end": 42.87
+ },
+ {
+  "id": "L7",
+  "start": 42.87,
+  "end": 50.66,
+  "match": 1.0,
+  "span_end": 50.82
+ },
+ {
+  "id": "L8",
+  "start": 50.82,
+  "end": 59.09,
+  "match": 0.97,
+  "span_end": 59.22
+ },
+ {
+  "id": "L9",
+  "start": 59.22,
+  "end": 65.33,
+  "match": 0.96,
+  "span_end": 65.54
+ },
+ {
+  "id": "L10",
+  "start": 65.54,
+  "end": 69.25,
+  "match": 1.0,
+  "span_end": 69.5
+ },
+ {
+  "id": "L11",
+  "start": 69.5,
+  "end": 74.11,
+  "match": 1.0,
+  "span_end": 74.11
+ },
+ {
+  "id": "L12",
+  "start": 74.11,
+  "end": 77.11,
+  "match": 0.0,
+  "guess": true,
+  "end_card": true,
+  "span_end": 77.11
+ }
+]

@@ -1,0 +1,1 @@
+{"title": "一个按钮背后发生了什么", "states": [{"kind": "button", "label": "你点了「生成」", "text": "生成周报"}, {"kind": "loader", "label": "读取会议记录"}, {"kind": "search", "label": "检索相关文件", "text": "会议记录 本周"}, {"kind": "card", "label": "整理成周报", "text": "周报 · 12月第1周"}, {"kind": "check", "label": "完成"}]}

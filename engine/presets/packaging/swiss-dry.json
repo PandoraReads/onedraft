@@ -1,0 +1,102 @@
+{
+  "id": "swiss-dry",
+  "order": 3,
+  "name": "瑞士干货",
+  "desc": "瑞士排版风：纸白底、黑字、红色强调。版式向左滑入，章节用擦除转场，标题是红底白字条。音效和贴纸都少，适合干货教程、方法论、工具横评这类信息密度高的视频。",
+  "style_pack": "swiss",
+  "layout_tones": [
+    "数据",
+    "纸感",
+    "高级"
+  ],
+  "titles": {
+    "preset": "瑞士红条",
+    "anim_out": "向右擦除",
+    "sfx": "嘟咚，提示音1"
+  },
+  "layouts": {
+    "anim_in": "向左滑动",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "screens": {
+    "anim_in": "渐显"
+  },
+  "chapter": {
+    "style": "top-bar",
+    "transition": "向左擦除",
+    "transition_dur": 0.4
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "bgm": {
+    "volume": 0.18
+  },
+  "stickers": {
+    "density": "low",
+    "flavor": "简洁"
+  },
+  "caption_variants": [
+    {
+      "id": "black",
+      "name": "黑字白底条",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 8.5,
+        "color": "#111111",
+        "stroke": null,
+        "bg": {
+          "color": "#FFFFFF",
+          "alpha": 0.95,
+          "round": 0.08,
+          "height": 0.16,
+          "width": 0.18
+        },
+        "keywords": {
+          "color": "#E63A2E",
+          "scale": 1.0
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false
+      }
+    },
+    {
+      "id": "plain",
+      "name": "白字细黑边",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 9,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#111111",
+          "width": 30
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#FF5A4E",
+          "scale": 1.0
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false
+      }
+    }
+  ],
+  "from": [
+    "12-04"
+  ],
+  "aroll_fx": {
+    "max": 2,
+    "only": [
+      "高光时刻",
+      "彩色蜡笔描边"
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"lines": ["需求只说一次", "Claude 写代码", "Codex 跑测试", "Grok 查资料", "谁卡住了，群里喊你"], "marks": ["只说一次", "群里喊你"], "cursors": [{"name": "Claude"}, {"name": "Codex"}, {"name": "Grok"}, {"name": "你"}], "bg": "dark"}

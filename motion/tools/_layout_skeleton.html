@@ -1,0 +1,31 @@
+<!doctype html>
+<html data-composition-variables='__DECL__'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+__CSS__
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+__JS__
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

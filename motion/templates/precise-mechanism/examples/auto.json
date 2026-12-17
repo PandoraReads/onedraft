@@ -1,0 +1,1 @@
+{"title": "一条自动化是怎么转起来的", "parts": [{"label": "触发", "desc": "每天 8 点"}, {"label": "Bot", "desc": "读邮件"}, {"label": "Skill", "desc": "写摘要"}, {"label": "推送", "desc": "发到微信"}], "note": "卡住一个齿，后面全停"}

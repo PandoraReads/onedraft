@@ -1,0 +1,18 @@
+{
+ "template": "window",
+ "data": {
+  "bg": "yellow",
+  "pattern": "grid",
+  "window": "BotOffice · 群聊",
+  "lines": [
+   "一个群",
+   "三家 Agent",
+   "接力干活"
+  ],
+  "hl": "三家 Agent",
+  "note": "全程\n不用盯",
+  "sub": ""
+ },
+ "out": "covers/samples",
+ "name": "B-窗口卡便签"
+}

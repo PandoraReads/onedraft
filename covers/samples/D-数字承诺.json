@@ -1,0 +1,21 @@
+{
+ "template": "number",
+ "data": {
+  "bg": "sky",
+  "pattern": "grid",
+  "number": "5",
+  "unit": "个坑",
+  "lines": [
+   "Vibe Coding",
+   "新手必踩"
+  ],
+  "hl": "新手必踩",
+  "points": [
+   "没图纸就开写",
+   "一次改太多",
+   "不看报错"
+  ]
+ },
+ "out": "covers/samples",
+ "name": "D-数字承诺"
+}

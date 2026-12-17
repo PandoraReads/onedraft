@@ -1,0 +1,1 @@
+{"title": "一个需求，三条路", "root": {"title": "需求", "desc": "只说一次"}, "branches": [{"title": "Claude", "desc": "写方案"}, {"title": "Codex", "desc": "写代码"}, {"title": "Grok", "desc": "查资料"}]}

@@ -1,0 +1,96 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "lines",
+  "type": "string",
+  "label": "铺垫行 JSON：[\"第一行\", \"第二行\"]（可空）",
+  "default": "[\"Claude：门槛最高\", \"风险也最高\"]"
+ },
+ {
+  "id": "question",
+  "type": "string",
+  "label": "问题（强调色）",
+  "default": "为什么学长还要用它？"
+ },
+ {
+  "id": "side",
+  "type": "string",
+  "label": "位置：right / center / left",
+  "default": "right"
+ },
+ {
+  "id": "hold",
+  "type": "string",
+  "label": "全部出完后停几秒",
+  "default": "2.5"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：green（叠在口播上，默认）/ paper / white",
+  "default": "green"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .fq-line { position: absolute; font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Source Han Sans SC', sans-serif; font-weight: 700; color: #F2F2F2; white-space: nowrap; text-shadow: 0 2px 8px rgba(0,0,0,.45); }
+  .fq-q { position: absolute; font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Source Han Sans SC', sans-serif; font-weight: 900; color: var(--marker); white-space: nowrap; text-shadow: 0 2px 8px rgba(0,0,0,.45); }
+  .fq-cur { display: inline-block; width: .08em; height: 1em; margin-left: .12em; vertical-align: -.12em; background: currentColor; }
+  .fq-bg { position: absolute; background: rgba(10,10,10,.42); border-radius: 6px; opacity: 0; }
+  #root.bg-paper .fq-line, #root.bg-white .fq-line { color: var(--ink); text-shadow: none; }
+  #root.bg-paper .fq-q, #root.bg-white .fq-q { color: var(--accent-fill, var(--pen-red)); text-shadow: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const lines = (K.parse(K.V.lines) || []).map(String), q = K.V.question || '', side = K.V.side || 'right';
+    const fs = (portrait ? 60 : 48) * S, qfs = fs * 1.15, lh = fs * 1.55, pad = fs * 1.1;
+    const all = [...lines.map(s => [...s].length * fs), [...q].length * qfs * 1.02];
+    const bw = Math.min(W * (portrait ? .86 : .5), Math.max(...all) + pad * 2.2), bh = pad * 2 + lines.length * lh + qfs * 1.3;
+    const bx = side === 'left' ? W * .06 : side === 'center' ? (W - bw) / 2 : W * .94 - bw, by = portrait ? H * .3 : (H - bh) / 2 - H * .04;
+    const onGreen = (K.V.bg || 'green') === 'green';
+    // 绿幕上不加半透明底（会破坏抠绿），只靠文字阴影
+    const col = onGreen ? '#F2F2F2' : C('--ink'), arm = Math.min(bw, bh) * .2, sw = 3.5 * S;
+    const corners = [[bx, by, 1, 1], [bx + bw, by, -1, 1], [bx, by + bh, 1, -1], [bx + bw, by + bh, -1, -1]];
+    corners.forEach(([x, y, dx, dy], k) => {
+      const p = K.path(`M ${x + dx * arm} ${y} L ${x} ${y} L ${x} ${y + dy * arm}`, col, sw);
+      tl.fromTo(p, { opacity: 0, x: -dx * bw * .25, y: -dy * bh * .25 }, { opacity: 1, x: 0, y: 0, duration: .35, ease: 'power3.out' }, .1 + k * .03);
+    });
+    let t = .5;
+    lines.forEach((s, i) => {
+      const e = K.el('fq-line', '', { left: bx + pad + 'px', top: by + pad + i * lh + 'px', fontSize: fs + 'px' });
+      const ch = [...s], o = { n: 0 };
+      tl.to(o, { n: ch.length, duration: ch.length * .045, ease: 'none', onUpdate: () => { e.textContent = ch.slice(0, Math.round(o.n)).join(''); } }, t);
+      t += ch.length * .045 + .15;
+    });
+    const qe = K.el('fq-q', '', { left: bx + pad + 'px', top: by + pad + lines.length * lh + fs * .1 + 'px', fontSize: qfs + 'px' });
+    const qc = [...q], oq = { n: 0 }, cur = document.createElement('span'); cur.className = 'fq-cur';
+    const showQ = () => { qe.textContent = qc.slice(0, Math.round(oq.n)).join(''); qe.appendChild(cur); };
+    showQ(); tl.fromTo(qe, { opacity: 0 }, { opacity: 1, duration: .1 }, t);
+    tl.to(oq, { n: qc.length, duration: qc.length * .06, ease: 'none', onUpdate: showQ }, t);
+    const te = t + qc.length * .06, hold = Math.max(.5, parseFloat(K.V.hold) || 2.5);
+    for (let k = 0; k < Math.floor(hold / .5); k++) tl.to(cur, { opacity: k % 2 ? 1 : 0, duration: .01 }, te + k * .5);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

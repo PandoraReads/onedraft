@@ -1,0 +1,712 @@
+[
+ {
+  "id": "S01",
+  "name": "系列实操课·问题驱动",
+  "topic_types": [
+   "实操教程",
+   "工具介绍"
+  ],
+  "roles": [
+   {
+    "role": "series_open",
+    "dur": "2–5s",
+    "visual": "series-open"
+   },
+   {
+    "role": "recap",
+    "dur": "可选",
+    "visual": "guide-card"
+   },
+   {
+    "role": "hook",
+    "how": "N 个真问题 + 解法预告",
+    "visual": "numbered-list(reveal=skeleton)"
+   },
+   {
+    "role": "point",
+    "repeat": "N",
+    "how": "讲解板 → 录屏演示 → 一句话总结",
+    "visual": "layout → screen"
+   },
+   {
+    "role": "bonus",
+    "dur": "可选"
+   },
+   {
+    "role": "cta",
+    "visual": "recap"
+   },
+   {
+    "role": "outro",
+    "visual": "brand-outro"
+   }
+  ],
+  "packaging": "P01",
+  "from": [
+   "dbs1"
+  ]
+ },
+ {
+  "id": "S02",
+  "name": "N 步方法教程",
+  "topic_types": [
+   "实操教程",
+   "方法论"
+  ],
+  "roles": [
+   {
+    "role": "hook",
+    "dur": "≤30s",
+    "how": "共鸣 + N 步承诺（长教程可报完整流程当目录）"
+   },
+   {
+    "role": "intro",
+    "how": "概念一句话 / 用一个最小例子讲透原理",
+    "visual": "layout"
+   },
+   {
+    "role": "point",
+    "repeat": "N",
+    "how": "步骤卡 → 原则 / 讲解 → 提示词卡片 → 录屏演示 → 验收",
+    "visual": "步骤卡（M08）→ screen"
+   },
+   {
+    "role": "bonus",
+    "dur": "可选"
+   },
+   {
+    "role": "summary",
+    "how": "步骤轴逐个点亮回顾 + 比喻收束",
+    "visual": "M09"
+   },
+   {
+    "role": "cta"
+   },
+   {
+    "role": "outro",
+    "dur": "可选"
+   }
+  ],
+  "packaging": "P02",
+  "from": [
+   "dbs2",
+   "dbs6"
+  ]
+ },
+ {
+  "id": "S03",
+  "name": "实测清单盘点·分组",
+  "topic_types": [
+   "清单盘点",
+   "工具测评"
+  ],
+  "roles": [
+   {
+    "role": "series_open",
+    "dur": "≤8s",
+    "how": "挑战进度大字",
+    "visual": "M10"
+   },
+   {
+    "role": "hook",
+    "how": "分组目录 + 实测承诺",
+    "visual": "option-wall（M11）"
+   },
+   {
+    "role": "point",
+    "repeat": "N",
+    "how": "编号卡 → 是什么 → 实测案例 → 数据 / 评价",
+    "visual": "tool-card → screen"
+   },
+   {
+    "role": "summary",
+    "how": "「需求 → 工具」对照表",
+    "visual": "recap（M12）"
+   },
+   {
+    "role": "cta",
+    "how": "进度方阵 + 评论区点题",
+    "visual": "M13"
+   }
+  ],
+  "packaging": "P03",
+  "from": [
+   "dbs3"
+  ]
+ },
+ {
+  "id": "S04",
+  "name": "个人成长路线·站点式",
+  "topic_types": [
+   "观点",
+   "经验分享"
+  ],
+  "roles": [
+   {
+    "role": "intro",
+    "dur": "可选",
+    "how": "氛围开场",
+    "visual": "M19"
+   },
+   {
+    "role": "hook",
+    "how": "个人经历 + 核心观点"
+   },
+   {
+    "role": "point",
+    "how": "概念比喻打底",
+    "visual": "layout"
+   },
+   {
+    "role": "point",
+    "repeat": "N",
+    "how": "站点 01…N：一句定义 + 比喻动画 + 我的例子",
+    "visual": "站点换场（M14）"
+   },
+   {
+    "role": "point",
+    "how": "观点段：反常识 + 情绪",
+    "visual": "暗场窗光"
+   },
+   {
+    "role": "summary",
+    "how": "接下来讲什么 / 讲给谁"
+   },
+   {
+    "role": "cta",
+    "how": "一句话金句 + 三连",
+    "visual": "台阶回顾（M18）"
+   }
+  ],
+  "packaging": "P04",
+  "from": [
+   "dbs4"
+  ]
+ },
+ {
+  "id": "S05",
+  "name": "资源发布·对比证明",
+  "topic_types": [
+   "工具介绍",
+   "资源发布"
+  ],
+  "roles": [
+   {
+    "role": "hook",
+    "how": "升级 + 分数量化",
+    "visual": "M20"
+   },
+   {
+    "role": "pain",
+    "how": "观众疑问"
+   },
+   {
+    "role": "point",
+    "how": "做了什么 / 加了什么 / 怎么用"
+   },
+   {
+    "role": "proof",
+    "how": "A/B 对比：同一句话，用 vs 不用，不手改",
+    "visual": "双屏 VS（M21）"
+   },
+   {
+    "role": "point",
+    "how": "使用建议 + 避坑"
+   },
+   {
+    "role": "summary",
+    "how": "会继续迭代 + 预告"
+   },
+   {
+    "role": "cta"
+   }
+  ],
+  "packaging": "P04",
+  "from": [
+   "dbs5"
+  ]
+ },
+ {
+  "id": "S06",
+  "name": "工具实战·自证迭代",
+  "topic_types": [
+   "实操教程",
+   "工具介绍"
+  ],
+  "roles": [
+   {
+    "role": "hook",
+    "dur": "≤30s",
+    "how": "自证式开头：成片动画就是开头",
+    "visual": "camera-journey"
+   },
+   {
+    "role": "intro",
+    "how": "往期导流 + 工具一句话定义",
+    "visual": "guide-card"
+   },
+   {
+    "role": "point",
+    "how": "安装"
+   },
+   {
+    "role": "point",
+    "how": "提需求：文案 → 分镜，先说清风格颜色"
+   },
+   {
+    "role": "point",
+    "how": "关键技巧（如音效分层），给可借用的提示词"
+   },
+   {
+    "role": "proof",
+    "how": "第一版 + 指出问题"
+   },
+   {
+    "role": "proof",
+    "how": "给参考 → 第二版，和第一版并排对比",
+    "visual": "ab-split"
+   },
+   {
+    "role": "point",
+    "how": "替代方法 + 局限"
+   },
+   {
+    "role": "point",
+    "how": "导出"
+   },
+   {
+    "role": "summary"
+   },
+   {
+    "role": "cta"
+   }
+  ],
+  "packaging": "P05",
+  "from": [
+   "dbs7"
+  ]
+ },
+ {
+  "id": "S07",
+  "name": "商单·工具种草",
+  "topic_types": [
+   "商单",
+   "工具介绍"
+  ],
+  "roles": [
+   {
+    "role": "hook",
+    "dur": "≤25s",
+    "how": "共鸣提问 + 痛点 + 自嘲"
+   },
+   {
+    "role": "intro",
+    "how": "产品一句话"
+   },
+   {
+    "role": "proof",
+    "how": "先看成品"
+   },
+   {
+    "role": "point",
+    "how": "一分钟演示"
+   },
+   {
+    "role": "point",
+    "repeat": "N",
+    "how": "核心能力逐个讲（看得懂 / 改得动 / 权限 / 支付）",
+    "visual": "录屏局部放大（M29）"
+   },
+   {
+    "role": "summary",
+    "how": "能力全家桶 + 适合谁"
+   },
+   {
+    "role": "cta"
+   }
+  ],
+  "packaging": "P06",
+  "from": [
+   "dbs8"
+  ]
+ },
+ {
+  "id": "S08",
+  "name": "短教程·安装 → 使用 → 沉淀",
+  "topic_types": [
+   "实操教程",
+   "工具介绍"
+  ],
+  "roles": [
+   {
+    "role": "hook",
+    "dur": "≤9s",
+    "how": "结果承诺 + 目录快闪",
+    "visual": "agenda-flash"
+   },
+   {
+    "role": "pain",
+    "how": "现状对比：以前只能 A"
+   },
+   {
+    "role": "intro",
+    "how": "准备三样东西",
+    "visual": "暗色发光卡 + side-tags"
+   },
+   {
+    "role": "point",
+    "how": "安装"
+   },
+   {
+    "role": "point",
+    "how": "使用 + 参考对标"
+   },
+   {
+    "role": "point",
+    "how": "沉淀成自己的 Skill"
+   },
+   {
+    "role": "summary",
+    "how": "从 A 到 B 的升级"
+   },
+   {
+    "role": "cta"
+   }
+  ],
+  "packaging": "P07",
+  "from": [
+   "dbs9"
+  ]
+ },
+ {
+  "id": "S09",
+  "name": "工作流分享·四章 + 成本账 + 开源",
+  "topic_types": [
+   "实操教程",
+   "工作流分享"
+  ],
+  "roles": [
+   {
+    "role": "hook",
+    "how": "自证 + 数字 + 反转 + 三个承诺",
+    "visual": "dual-stat"
+   },
+   {
+    "role": "point",
+    "how": "工具：为什么选它 + 原理比喻",
+    "visual": "frame-question"
+   },
+   {
+    "role": "point",
+    "how": "核心资产：包装库 / 规则库怎么建"
+   },
+   {
+    "role": "point",
+    "repeat": "N",
+    "how": "流程 N 步，底部步骤导航",
+    "visual": "M09"
+   },
+   {
+    "role": "point",
+    "how": "成本账：钱 + 时间 vs 以前",
+    "visual": "dual-stat / before-after"
+   },
+   {
+    "role": "point",
+    "how": "开源 Skill"
+   },
+   {
+    "role": "cta"
+   }
+  ],
+  "packaging": "P08",
+  "from": [
+   "dbs10"
+  ]
+ },
+ {
+  "id": "S10",
+  "name": "竖版工具种草·35 秒",
+  "topic_types": [
+   "工具介绍",
+   "种草"
+  ],
+  "roles": [
+   {
+    "role": "hook",
+    "dur": "≤9s",
+    "how": "前后对比 + 自证 + 反差"
+   },
+   {
+    "role": "point",
+    "repeat": "2",
+    "how": "两步：装 Skill / 发素材 + 提示词"
+   },
+   {
+    "role": "proof",
+    "how": "自动出成片"
+   },
+   {
+    "role": "cta",
+    "how": "更多风格文档导流",
+    "visual": "collage-title"
+   }
+  ],
+  "packaging": "P09",
+  "from": [
+   "dbs11"
+  ]
+ },
+ {
+  "id": "S11",
+  "name": "观点种草·认知反转 + 产品实测",
+  "topic_types": [
+   "观点",
+   "工具种草"
+  ],
+  "roles": [
+   {
+    "role": "hook",
+    "how": "反常识数字问题 + 见闻"
+   },
+   {
+    "role": "point",
+    "how": "认知：先默认自己能做到"
+   },
+   {
+    "role": "point",
+    "how": "金句 + 比喻：你怎么派活暴露你怎么看自己"
+   },
+   {
+    "role": "point",
+    "how": "方法：飞轮 N 件事",
+    "visual": "cycle"
+   },
+   {
+    "role": "point",
+    "how": "选品标准：助手 vs 工作站 → 引出产品"
+   },
+   {
+    "role": "proof",
+    "how": "产品实测：接入日程，第二天自动交付",
+    "visual": "screen"
+   },
+   {
+    "role": "point",
+    "how": "质量与复用"
+   },
+   {
+    "role": "cta",
+    "how": "回扣开头数字 + 一句话结论 + 我是谁"
+   }
+  ],
+  "packaging": "P10",
+  "from": [
+   "dbs12"
+  ]
+ },
+ {
+  "id": "S12",
+  "name": "极短概念速记·排比定义 + 组装收束",
+  "topic_types": [
+   "概念科普",
+   "速记 / 清单"
+  ],
+  "roles": [
+   {
+    "role": "point",
+    "how": "N 条定义，每条约 1.4 秒：名词就是比喻 + 括号注释",
+    "visual": "term-chain"
+   },
+   {
+    "role": "summary",
+    "how": "把这些装在一起 → 一句话结果（可带产品名）",
+    "visual": "term-chain（链条）"
+   },
+   {
+    "role": "cta",
+    "how": "关注我，带你学 X"
+   }
+  ],
+  "duration": "10–20 秒",
+  "packaging": "P11",
+  "from": [
+   "dbs13"
+  ]
+ },
+ {
+  "id": "S13",
+  "name": "商单·一个案例贯穿多段演示",
+  "topic_types": [
+   "商单",
+   "工具种草"
+  ],
+  "roles": [
+   {
+    "role": "hook",
+    "how": "痛点场景 + 一句愿望",
+    "visual": "AI 生成 B-roll"
+   },
+   {
+    "role": "intro",
+    "how": "权威背书揭晓产品"
+   },
+   {
+    "role": "proof",
+    "how": "一个具体案例：一句需求，几秒出结果",
+    "visual": "screen"
+   },
+   {
+    "role": "point",
+    "how": "需求变了怎么办：多人 + Agent 接力改",
+    "visual": "screen"
+   },
+   {
+    "role": "point",
+    "how": "概念总结（多人 + 多 Agent 同群协作）",
+    "visual": "录屏上逐词大字（M33）"
+   },
+   {
+    "role": "point",
+    "how": "重复任务：可复用工作流，多个 Agent 分工",
+    "visual": "camera-journey（M24）"
+   },
+   {
+    "role": "cta",
+    "how": "最有价值的不是 X 而是 Y + 去试试"
+   }
+  ],
+  "packaging": "P12",
+  "from": [
+   "dbs14"
+  ]
+ },
+ {
+  "id": "S14",
+  "name": "官方指南解读·N 条写法（反例 → 正例 → 原理）+ 框架收束",
+  "topic_types": [
+   "方法教程",
+   "AI 使用技巧"
+  ],
+  "roles": [
+   {
+    "role": "hook",
+    "how": "否定收藏 + 官方背书 + N 个方向"
+   },
+   {
+    "role": "point",
+    "repeat": "N",
+    "how": "章节页 → 反例 → 正例 → 为什么",
+    "visual": "章节页大数字（M22）+ 小人问号 → 对勾（M49）"
+   },
+   {
+    "role": "point",
+    "how": "把前面几条装进一个框架",
+    "visual": "prompt-form（M50）"
+   },
+   {
+    "role": "summary",
+    "how": "一句话总结 + 下次这样写",
+    "visual": "口播 + 侧边竖排大字（M10）"
+   },
+   {
+    "role": "cta",
+    "how": "下期再见"
+   }
+  ],
+  "packaging": "P13",
+  "from": [
+   "dbs15"
+  ]
+ },
+ {
+  "id": "S15",
+  "name": "无口播短片·评论求助 → 我做了 → 猜谜反转 → 开源地址",
+  "topic_types": [
+   "发布 / 开源",
+   "工具展示"
+  ],
+  "roles": [
+   {
+    "role": "hook",
+    "how": "评论截图堆叠",
+    "visual": "M51"
+   },
+   {
+    "role": "intro",
+    "how": "所以我做了 X",
+    "visual": "multi-cursor（M52）"
+   },
+   {
+    "role": "point",
+    "how": "猜谜 + 反转，展示 X 的效果",
+    "visual": "霓虹灯牌（M53）"
+   },
+   {
+    "role": "cta",
+    "how": "仓库地址 + 发给你的 AI",
+    "visual": "胶囊标签拍入（M54）"
+   }
+  ],
+  "duration": "≤45 秒",
+  "packaging": "P14",
+  "from": [
+   "dbs16"
+  ]
+ },
+ {
+  "id": "S16",
+  "name": "工具教程·痛点动画 → 选型 → 四步配置 → 实战 → 避坑 → 评论区领文档",
+  "topic_types": [
+   "工具教程",
+   "AI 工作流"
+  ],
+  "roles": [
+   {
+    "role": "hook",
+    "how": "三个痛点动画 + 每家一句定位",
+    "visual": "M55 / M56"
+   },
+   {
+    "role": "promise",
+    "how": "方案正火 + 门槛低 + 自证 + 文档承诺",
+    "visual": "口播右上信息卡（M57）"
+   },
+   {
+    "role": "concept",
+    "how": "一个比喻 + 竞品对比 + 选它的理由",
+    "visual": "bo-branch / bo-compare"
+   },
+   {
+    "role": "step",
+    "how": "四步配置，最关键那步前提醒收藏 + 整屏章节页",
+    "visual": "录屏橙色标注（M32）/ bo-badge"
+   },
+   {
+    "role": "point",
+    "how": "红线规则",
+    "visual": "M58 / bo-checklist"
+   },
+   {
+    "role": "demo",
+    "how": "一个复合需求现场跑通",
+    "visual": "任务看板"
+   },
+   {
+    "role": "tips",
+    "how": "两个坑",
+    "visual": "M57"
+   },
+   {
+    "role": "cta",
+    "how": "文档在评论区 + 评论你用哪些 AI → 下期",
+    "visual": "点赞收藏关注图标卡"
+   }
+  ],
+  "duration": "原片 9 分半；我们做竖版建议 ≤3 分钟、先给成品",
+  "packaging": "P15",
+  "from": [
+   "dbs17"
+  ]
+ }
+]

@@ -1,0 +1,85 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "一个 AI Agent 由什么组成"
+ },
+ {
+  "id": "center",
+  "type": "string",
+  "label": "中心 JSON：{name, sub?}",
+  "default": "{\"name\": \"Agent\", \"sub\": \"智能体\"}"
+ },
+ {
+  "id": "parts",
+  "type": "string",
+  "label": "部件 JSON：[{name, sub?}]，3–6 个",
+  "default": "[{\"name\": \"大模型\", \"sub\": \"大脑\"}, {\"name\": \"工具\", \"sub\": \"手脚\"}, {\"name\": \"记忆\", \"sub\": \"笔记本\"}, {\"name\": \"规划\", \"sub\": \"待办清单\"}]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .ex-n { font-weight: 800; text-align: center; line-height: 1.15; }
+  .ex-s { color: var(--ink-soft); text-align: center; }
+  .ex-c { font-weight: 900; text-align: center; color: var(--on-accent, var(--ink)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const parts = K.parse(K.V.parts), cen = K.parse(K.V.center || '{}'), n = parts.length;
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
+    const cx = W / 2, cy = portrait ? (T.bottom + H * .96) / 2 : (T.bottom + H * .95) / 2;
+    const cw = (portrait ? 340 : 320) * S, ch = (portrait ? 220 : 190) * S;
+    const cb = { x: cx - cw / 2, y: cy - ch / 2, w: cw, h: ch };
+    K.card(tl, cb, 1.0, { fill: C('--accent-fill') || C('--marker') });
+    const cn = K.el('ex-c', cen.name || '', { left: cb.x + 'px', width: cw + 'px', top: cb.y + ch * .22 + 'px', fontSize: ch * .3 + 'px' });
+    const cs = cen.sub ? K.el('ex-c', cen.sub, { left: cb.x + 'px', width: cw + 'px', top: cb.y + ch * .6 + 'px', fontSize: ch * .15 + 'px', fontWeight: 600 }) : null;
+    tl.fromTo([cn, cs].filter(Boolean), { opacity: 0 }, { opacity: 1, duration: .3 }, 1.3);
+    const rx = portrait ? W * .34 : W * .33, ry = portrait ? (H * .96 - T.bottom) * .36 : (H * .95 - T.bottom) * .34;
+    const pw = (portrait ? 300 : 300) * S, ph = (portrait ? 170 : 150) * S;
+    parts.forEach((p, i) => {
+      const a = -Math.PI / 2 + i * 2 * Math.PI / n + (n % 2 ? 0 : Math.PI / n);
+      const px = cx + rx * Math.cos(a), py = cy + ry * Math.sin(a), t = 1.9 + i * .7;
+      const b = { x: px - pw / 2, y: py - ph / 2, w: pw, h: ph };
+      const ln = K.drawable(K.path(`M ${cx + cw / 2 * Math.cos(a) * .9} ${cy + ch / 2 * Math.sin(a) * .9} L ${px - pw / 2 * Math.cos(a) * .95} ${py - ph / 2 * Math.sin(a) * .95}`, C('--ink-soft'), K.SW * .5));
+      ln.setAttribute('stroke-dasharray', `${9 * S} ${7 * S}`); ln.style.strokeDasharray = `${9 * S} ${7 * S}`;
+      tl.fromTo(ln, { opacity: 0 }, { opacity: .8, duration: .3 }, t + .35);
+      const g = K.card(tl, b, t);
+      const nm = K.el('ex-n', p.name || '', { left: b.x + 'px', width: pw + 'px', top: b.y + ph * (p.sub ? .2 : .32) + 'px', fontSize: ph * .26 + 'px' });
+      const sb = p.sub ? K.el('ex-s', p.sub, { left: b.x + 'px', width: pw + 'px', top: b.y + ph * .58 + 'px', fontSize: ph * .17 + 'px' }) : null;
+      const els = [g.shadow, g.face, nm, sb].filter(Boolean);
+      tl.fromTo(els, { x: cx - px, y: cy - py }, { x: 0, y: 0, duration: .55, ease: 'back.out(1.4)' }, t);
+      tl.fromTo([nm, sb].filter(Boolean), { opacity: 0 }, { opacity: 1, duration: .25 }, t + .3);
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

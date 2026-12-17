@@ -1,0 +1,47 @@
+name: Build macOS app
+
+# 打 v* 标签（或在 Actions 页手动点运行）时，在 Apple Silicon 的 macOS runner 上打包 OneDraft.app 和 DMG，
+# 挂到对应的 GitHub Release 上。脚本和本机打包用的是同一个：desktop/build_macos.sh。
+# 要公证的话：把开发者证书装进 runner 的钥匙串，用 `xcrun notarytool store-credentials` 建好凭证，
+# 再给这个 job 配两个环境变量 CODESIGN_IDENTITY（证书 SHA-1）和 NOTARY_PROFILE（凭证名），脚本会自动提交公证并 staple。
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build
+        env:
+          ONEDRAFT_VERSION: "${{ github.ref_name }}"
+        run: bash desktop/build_macos.sh
+
+      - name: Show bundle info
+        run: |
+          plutil -p dist/OneDraft.app/Contents/Info.plist | grep -E "CFBundleShortVersionString|LSMinimumSystemVersion"
+          du -sh dist/*
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OneDraft-macOS-arm64
+          path: |
+            dist/*.dmg
+          if-no-files-found: error
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.dmg

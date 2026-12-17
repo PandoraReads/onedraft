@@ -1,0 +1,91 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "text",
+  "type": "string",
+  "label": "主标题（字母或汉字，建议 2–8 个）",
+  "default": "STYLE"
+ },
+ {
+  "id": "sub",
+  "type": "string",
+  "label": "副标题（贴在胶带纸条上，可空）",
+  "default": "OOTD"
+ },
+ {
+  "id": "notes",
+  "type": "string",
+  "label": "手写圈注 JSON：[\"…\"]（可空，最多 2 个）",
+  "default": "[\"定格动效\"]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .ct-p { position: absolute; display: flex; align-items: center; justify-content: center; line-height: 1; box-shadow: .04em .06em .12em rgba(0,0,0,.35); }
+  .ct-sub { position: absolute; display: flex; align-items: center; justify-content: center; line-height: 1; background: #F1EEE6; color: #222;
+    font-family: 'Courier New', 'Noto Sans Mono CJK SC', monospace; font-weight: 700; box-shadow: .04em .06em .12em rgba(0,0,0,.3); }
+  .ct-tape { position: absolute; background: rgba(210, 210, 200, .75); }
+  .ct-note { position: absolute; font-family: 'LXGW WenKai', cursive; font-weight: 700; color: #1A1A1A; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const txt = [...(K.V.text || '')].filter(c => c.trim()), n = Math.max(1, txt.length);
+    const papers = [['#D9483B', '#F7EFE4'], ['#F3EBDD', '#1C1C1C'], ['#1C1C1C', '#F3EBDD'], ['#E8A9A2', '#1C1C1C'], ['#C9A27E', '#1C1C1C'], ['#FFFFFF', '#C8392B'], ['#2F4B7C', '#F3EBDD']];
+    const fonts = ["Georgia, 'Noto Serif CJK SC', serif", "'Noto Sans CJK SC', 'PingFang SC', sans-serif", "'Courier New', 'Noto Sans Mono CJK SC', monospace", "'Times New Roman', 'Noto Serif CJK SC', serif", "Impact, 'Noto Sans CJK SC', sans-serif"];
+    const pw = Math.min((portrait ? 190 : 200) * S, W * .86 / (n * .92)), cy = H * (portrait ? .3 : .34);
+    const x0 = (W - pw * n * .92) / 2;
+    txt.forEach((c, i) => {
+      const [bgc, fc] = papers[Math.floor(K.rnd() * papers.length)], f = fonts[Math.floor(K.rnd() * fonts.length)];
+      const w = pw * (.86 + K.rnd() * .2), h = pw * (1.0 + K.rnd() * .25), r = (K.rnd() - .5) * 16;
+      const p = K.el('ct-p', c, { left: x0 + i * pw * .92 + 'px', top: cy - h / 2 + (K.rnd() - .5) * pw * .18 + 'px', width: w + 'px', height: h + 'px',
+        background: bgc, color: fc, fontFamily: f, fontWeight: K.rnd() > .4 ? 900 : 400, fontSize: pw * (.78 + K.rnd() * .15) + 'px', transform: `rotate(${r}deg)` });
+      tl.fromTo(p, { scale: 1.6, opacity: 0, rotation: r + (K.rnd() > .5 ? 25 : -25) }, { scale: 1, opacity: 1, rotation: r, duration: .22, ease: 'back.out(2.2)' }, .2 + i * .12);
+    });
+    let tEnd = .2 + n * .12 + .2;
+    if (K.V.sub) {
+      const sf = pw * .55, sb = K.el('ct-sub', K.V.sub, { fontSize: sf + 'px', padding: '.25em .5em', transform: 'rotate(-6deg)' });
+      sb.style.left = W / 2 - sb.offsetWidth * .9 + 'px'; sb.style.top = cy + pw * .85 + 'px';
+      const tp = K.el('ct-tape', null, { width: sf * 1.6 + 'px', height: sf * .45 + 'px', left: sb.offsetLeft + sb.offsetWidth * .55 + 'px', top: sb.offsetTop - sf * .2 + 'px', transform: 'rotate(12deg)' });
+      tl.fromTo(sb, { opacity: 0, x: -60 * S }, { opacity: 1, x: 0, duration: .3, ease: 'power3.out' }, tEnd);
+      tl.fromTo(tp, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: .2 }, tEnd + .25);
+      tEnd += .5;
+    }
+    (K.parse(K.V.notes) || []).slice(0, 2).forEach((s, k) => {
+      const nf = (portrait ? 54 : 46) * S, nx = k ? W * (portrait ? .56 : .62) : W * (portrait ? .08 : .2), ny = cy + pw * (k ? 1.25 : 1.85);
+      const e = K.el('ct-note', s, { left: nx + 'px', top: ny + 'px', fontSize: nf + 'px', transform: `rotate(${k ? 6 : -5}deg)` });
+      const rx = e.offsetWidth * .62, ry = nf * .9, ex = nx + e.offsetWidth / 2, ey = ny + nf * .62;
+      const ring = K.drawable(K.path(K.roughEllipse(ex, ey, rx, ry, 4 * S), '#1A1A1A', 3 * S));
+      tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .25 }, tEnd + k * .35);
+      tl.to(ring, { strokeDashoffset: 0, duration: .45, ease: 'power1.inOut' }, tEnd + k * .35 + .1);
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

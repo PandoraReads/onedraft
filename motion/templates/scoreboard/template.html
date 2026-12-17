@@ -1,0 +1,88 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "顶部小字（赛事名）",
+  "default": "长文写作 · 第 3 回合"
+ },
+ {
+  "id": "left",
+  "type": "string",
+  "label": "左方 JSON：{name, score}",
+  "default": "{\"name\": \"Claude\", \"score\": 3}"
+ },
+ {
+  "id": "right",
+  "type": "string",
+  "label": "右方 JSON：{name, score}",
+  "default": "{\"name\": \"ChatGPT\", \"score\": 2}"
+ },
+ {
+  "id": "comment",
+  "type": "string",
+  "label": "解说一句话",
+  "default": "Claude 在逻辑连贯上再拿一分！"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .sb-name { position: absolute; text-align: center; font-weight: 900; white-space: nowrap; }
+  .sb-score { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; background: var(--ink); color: var(--paper); border-radius: 14px; font-variant-numeric: tabular-nums; }
+  .sb-top { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 800; color: var(--ink-soft); letter-spacing: .1em; white-space: nowrap; }
+  .sb-low { position: absolute; display: flex; align-items: center; font-weight: 800; color: var(--on-accent, var(--ink)); background: var(--accent-fill, var(--marker)); padding: 0 .8em; white-space: nowrap; }
+  .sb-low b { background: var(--pen-red); color: #fff; padding: .1em .5em; margin-right: .6em; border-radius: 6px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const A = K.parse(K.V.left), B = K.parse(K.V.right);
+    const cy = portrait ? H * .42 : H * .45, ss = (portrait ? 220 : 200) * S;
+    const top = K.el('sb-top', K.V.title || '', { top: cy - ss * 1.25 + 'px', fontSize: (portrait ? 40 : 36) * S + 'px' });
+    tl.fromTo(top, { opacity: 0 }, { opacity: 1, duration: .3 }, .2);
+    const pos = portrait ? [[W * .27, cy], [W * .73, cy]] : [[W * .32, cy], [W * .68, cy]];
+    [A, B].forEach((D, k) => {
+      const [x, y] = pos[k], t = .5 + k * .2;
+      const sc = K.el('sb-score', '0', { left: x - ss / 2 + 'px', top: y - ss / 2 + 'px', width: ss + 'px', height: ss + 'px', fontSize: ss * .66 + 'px' });
+      const nm = K.el('sb-name', D.name || '', { left: x - ss + 'px', width: ss * 2 + 'px', top: y + ss * .62 + 'px', fontSize: ss * .26 + 'px' });
+      tl.fromTo([sc, nm], { opacity: 0, y: 30 * S }, { opacity: 1, y: 0, duration: .35, ease: 'back.out(2)' }, t);
+      const o = { n: 0 }, tgt = parseInt(D.score || 0, 10);
+      tl.to(o, { n: tgt, duration: .6 + tgt * .12, ease: 'steps(' + Math.max(1, tgt) + ')', onUpdate: () => sc.textContent = Math.round(o.n) }, t + .4);
+    });
+    const colon = K.el('sb-name', ':', { left: W / 2 - 40 * S + 'px', width: 80 * S + 'px', top: cy - ss * .5 + 'px', fontSize: ss * .6 + 'px' });
+    tl.fromTo(colon, { opacity: 0 }, { opacity: 1, duration: .3 }, .8);
+    if (K.V.comment) {
+      const fs = (portrait ? 50 : 44) * S, low = K.el('sb-low', null, { left: W * .06 + 'px', top: portrait ? H * .74 + 'px' : H * .8 + 'px', height: fs * 2 + 'px', fontSize: fs + 'px', maxWidth: W * .88 + 'px' });
+      low.innerHTML = '<b>解说</b>' + String(K.V.comment).replace(/</g, '&lt;');
+      tl.fromTo(low, { x: -W }, { x: 0, duration: .45, ease: 'power3.out' }, 2.0);
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

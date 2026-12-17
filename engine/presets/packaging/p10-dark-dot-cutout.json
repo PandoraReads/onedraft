@@ -1,0 +1,60 @@
+{
+ "id": "p10-dark-dot-cutout",
+ "order": 10,
+ "name": "P10 · 暗点阵抠像·章节进度条",
+ "desc": "参考样式：人物白边抠像放在深色点阵底上，和实景口播来回切；顶部全程章节进度条（chapter-bar mode=progress）；底部黄色字幕条；关键词黄色大字飞入（text-flash-cuts mode=relay），情绪词红色笔刷字砸到头顶（sticker-slap mode=brush）；讲循环 / N 件事用飞轮圆环（cycle mode=orbit）；比喻处插 AI 卡通插画 2–4 秒。适合 3–4 分钟的观点 + 产品实测口播。字幕左侧的头像贴纸暂时没有自动化，需要在剪映里手动加。",
+ "from": [
+  "P10",
+  "dbs12"
+ ],
+ "style_pack": "neo-brutal-yellow",
+ "captions": {
+  "font": "得意黑",
+  "size": 9,
+  "color": "#111111",
+  "stroke": null,
+  "bg": {
+   "color": "#FFB21E",
+   "alpha": 1.0,
+   "round": 0.3,
+   "height": 0.16,
+   "width": 0.2
+  },
+  "keywords": {
+   "color": "#E5484D",
+   "scale": 1.08
+  },
+  "anim_in": null,
+  "anim_dur": 0.25,
+  "karaoke": false
+ },
+ "titles": {
+  "preset": "荧光便签",
+  "anim_out": "渐隐",
+  "sfx": null
+ },
+ "layouts": {
+  "anim_in": "渐显",
+  "anim_out": "渐隐",
+  "sfx": null
+ },
+ "screens": {
+  "anim_in": "渐显"
+ },
+ "chapter": {
+  "style": "top-bar",
+  "transition": "叠化",
+  "transition_dur": 0.3
+ },
+ "pip": {
+  "shape": "circle",
+  "corner": "br",
+  "on_broll": true
+ },
+ "sfx": {
+  "density": "mid"
+ },
+ "bgm": {
+  "volume": 0.22
+ }
+}

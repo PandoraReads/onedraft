@@ -1,0 +1,16 @@
+/* 风格包：拼贴杂志 (collage-zine)。暖白报纸底 + 细颗粒，黑粗体字，白卡片配朱红错位硬投影，黄色胶带划重点。适合 AI 工具教程、包装感强的口播。来源：对标「Codex 包装视频自动剪辑动效」（只取风格特征，重新实现）。 */
+:root {
+  --paper: #F1ECE2; --paper-dot: #E3DCCD;
+  --ink: #161616; --ink-soft: #6B645A; --title-ink: #161616;
+  --marker: #F5C542; --marker-alpha: 0.95; --hl-radius: 2px; --kw: rgba(232, 67, 46, .22);
+  --pen-red: #E8432E; --pen-blue: #1F2A5A;
+  --card: #FFFFFF; --card-stroke: #161616;
+  --accent-fill: #E8432E; --on-accent: #FFFFFF;
+  --font-hand: 'Noto Sans CJK SC', 'PingFang SC', sans-serif; --title-weight: 900;
+  --stroke: 2.5px; --roughness: 0; --radius: 4; --title-stroke: 0;
+  --shadow-offset: 7; --shadow-alpha: 1; --shadow-color: #E8432E;
+}
+html #root.bg-paper { background-color: #F1ECE2;
+  background-image: radial-gradient(rgba(0,0,0,.05) 1px, transparent 1.2px), radial-gradient(rgba(0,0,0,.035) 1px, transparent 1.2px);
+  background-size: 7px 7px, 11px 11px; background-position: 0 0, 3px 5px; }
+html .title .txt { letter-spacing: .02em; }

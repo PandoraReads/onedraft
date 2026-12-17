@@ -1,0 +1,88 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "你的提示词，过一遍安检"
+ },
+ {
+  "id": "items",
+  "type": "string",
+  "label": "过机的东西 JSON：[{label, flag?: true, reason?}] 2–5 件",
+  "default": "[{\"label\": \"角色设定\"}, {\"label\": \"任务目标\"}, {\"label\": \"\\\"写得好一点\\\"\", \"flag\": true, \"reason\": \"太模糊\"}, {\"label\": \"输出格式\"}]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .xr-scr { position: absolute; background: #0B1A2E; border: 4px solid #2A3B52; border-radius: 12px; overflow: hidden; }
+  .xr-lab { position: absolute; font-weight: 900; color: #E8F2FF; white-space: nowrap; text-shadow: 0 0 6px rgba(0,0,0,.6); }
+  .xr-fl { position: absolute; font-weight: 900; color: #fff; background: #E5372B; padding: .1em .5em; white-space: nowrap; }
+  .xr-hud { position: absolute; font-weight: 800; color: #7FD3FF; font-family: 'SF Mono', Menlo, monospace; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const it = (K.parse(K.V.items) || []).slice(0, 5), n = it.length;
+    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
+    const sx = W * .05, sy = (K.V.title ? T.bottom : H * .05) + 30 * S, sw = W * .9, sh = H * (portrait ? .62 : .66);
+    const scr = K.path(K.shape(sx, sy, sw, sh, 12 * S), '#2A3B52', 4 * S, '#0B1A2E');   // 屏幕画在 SVG 里，包裹才能叠在上面
+    tl.fromTo(scr, { opacity: 0 }, { opacity: 1, duration: .3 }, .2);
+    const hud = K.el('xr-hud', 'XRAY-02   ●REC', { left: sx + 20 * S + 'px', top: sy + 14 * S + 'px', fontSize: 24 * S + 'px' });
+    tl.fromTo(hud, { opacity: 0 }, { opacity: 1, duration: .2 }, .3);
+    // 传送带（屏幕下方）
+    const by = sy + sh + 20 * S, belt = K.path(K.shape(0, by, W, 30 * S, 4 * S), C('--ink'), K.SW * .5, C('--ink-soft'));
+    const cols = ['#F2A541', '#57C3F2', '#7BE08A', '#E98CF0'];
+    let t = .8;
+    it.forEach((x, i) => {
+      const bw = sw * .3, bh2 = sh * .46, cy = sy + sh * .52, gx = (W - bw) / 2, ty = cy - bh2 / 2;
+      // 包：外轮廓 + 里面几块半透明东西
+      const g = SV('g'); document.getElementById('ink').appendChild(g);
+      const shell = K.path(K.shape(gx, ty, bw, bh2, 18 * S), '#9FB8D6', 3 * S, 'rgba(159,184,214,.12)'); g.appendChild(shell);
+      for (let k = 0; k < 4; k++) { const c = K.path(K.shape(gx + bw * (.1 + .2 * k), ty + bh2 * (.15 + (k % 2) * .3), bw * .25, bh2 * .4, 10 * S), null, 0, cols[(i + k) % 4]); c.setAttribute('fill-opacity', .45); g.appendChild(c); }
+      const lb = K.el('xr-lab', x.label || '', { fontSize: (portrait ? 40 : 36) * S + 'px' }); lb.style.left = (W - lb.offsetWidth) / 2 + 'px'; lb.style.top = ty + bh2 + 14 * S + 'px';
+      tl.fromTo(g, { x: W * .7, opacity: 1 }, { x: 0, duration: .8, ease: 'power2.out' }, t);
+      tl.set(g, { opacity: 0 }, 0); tl.set(g, { opacity: 1 }, t);
+      tl.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .2 }, t + .7);
+      let hold = .9;
+      if (x.flag) {
+        const box = K.drawable(K.path(K.shape(gx - 16 * S, ty - 16 * S, bw + 32 * S, bh2 + 32 * S, 0), '#E5372B', 5 * S));
+        tl.to(box, { strokeDashoffset: 0, duration: .35 }, t + .9);
+        const fl = K.el('xr-fl', '⚠ ' + (x.reason || '可疑'), { fontSize: (portrait ? 40 : 36) * S + 'px' }); fl.style.left = gx - 16 * S + 'px'; fl.style.top = ty - 16 * S - fl.offsetHeight + 'px';
+        tl.fromTo(fl, { opacity: 0 }, { opacity: 1, duration: .1, repeat: 3, yoyo: true }, t + 1.0); tl.set(fl, { opacity: 1 }, t + 1.4);
+        hold = 2.0; if (i < n - 1) tl.to([box, fl], { opacity: 0, duration: .2 }, t + 2.4);
+      }
+      if (i < n - 1) { tl.to(g, { x: -W * .7, duration: .7, ease: 'power2.in' }, t + .8 + hold); tl.to(lb, { opacity: 0, duration: .2 }, t + .8 + hold); }
+      t += 1.5 + hold;
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

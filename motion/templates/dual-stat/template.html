@@ -1,0 +1,80 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "items",
+  "type": "string",
+  "label": "数字 JSON：[{icon, value, suffix?, label}]（1–3 个；icon 写 1–2 个字或 emoji）",
+  "default": "[{\"icon\": \"✳\", \"value\": \"2400\", \"suffix\": \"次\", \"label\": \"工具调用\"}, {\"icon\": \"▶\", \"value\": \"500\", \"suffix\": \"+次\", \"label\": \"脚本运行\"}]"
+ },
+ {
+  "id": "side",
+  "type": "string",
+  "label": "位置：right / center / left",
+  "default": "right"
+ },
+ {
+  "id": "hold",
+  "type": "string",
+  "label": "全部出完后停几秒",
+  "default": "2.5"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：green（叠在口播上，默认）/ paper / white",
+  "default": "green"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .ds-icon { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 24%; font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Source Han Sans SC', sans-serif; font-weight: 900; color: #fff; box-shadow: 0 .12em .4em rgba(0,0,0,.3); }
+  .ds-num { position: absolute; text-align: center; font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Source Han Sans SC', sans-serif; font-weight: 900; color: #fff; white-space: nowrap; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: 0 3px 12px rgba(0,0,0,.45); }
+  .ds-num small { font-size: .38em; margin-left: .08em; }
+  .ds-lab { position: absolute; display: flex; align-items: center; justify-content: center; font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Source Han Sans SC', sans-serif; font-weight: 900; white-space: nowrap; background: var(--marker); color: #111; border-radius: .2em; }
+  #root.bg-paper .ds-num, #root.bg-white .ds-num { color: var(--title-ink, var(--ink)); text-shadow: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const it = (K.parse(K.V.items) || []).slice(0, 3), n = Math.max(1, it.length), side = K.V.side || 'right';
+    const pal = [C('--pen-red'), C('--accent-fill'), C('--pen-blue'), C('--marker')].filter(Boolean);
+    const colW = portrait ? W * .8 / n : W * (side === 'center' ? .7 : .42) / n;
+    const x0 = portrait ? W * .1 : side === 'left' ? W * .05 : side === 'center' ? W * .15 : W * .95 - colW * n;
+    const nf = Math.min(colW / (portrait ? 2.4 : 3.4), (portrait ? 170 : 140) * S), isz = nf * .95, cy = portrait ? H * .62 : H * .44;
+    it.forEach((d, i) => {
+      const cx = x0 + colW * (i + .5), t0 = .2 + i * .25;
+      const ic = K.el('ds-icon', d.icon || '★', { left: cx - isz / 2 + 'px', top: cy - nf * .62 - isz * 1.15 + 'px', width: isz + 'px', height: isz + 'px', fontSize: isz * .55 + 'px', background: pal[i % pal.length] });
+      tl.fromTo(ic, { scale: 0, rotation: -25 }, { scale: 1, rotation: 0, duration: .35, ease: 'back.out(2.4)' }, t0);
+      const num = K.el('ds-num', '', { left: cx - colW / 2 + 'px', width: colW + 'px', top: cy - nf * .55 + 'px', fontSize: nf + 'px' });
+      const target = parseFloat(String(d.value).replace(/[^\d.]/g, '')) || 0, o = { v: 0 };
+      const show = () => { num.innerHTML = Math.round(o.v).toLocaleString('en-US').replace(/,/g, '') + `<small>${d.suffix || ''}</small>`; }; show();
+      tl.fromTo(num, { opacity: 0, y: 20 * S }, { opacity: 1, y: 0, duration: .3 }, t0 + .2);
+      tl.to(o, { v: target, duration: 1.1, ease: 'power3.out', onUpdate: show }, t0 + .2);
+      if (d.label) { const lb = K.el('ds-lab', d.label, { fontSize: nf * .36 + 'px', padding: `.12em .5em` });
+        lb.style.left = cx - lb.offsetWidth / 2 + 'px'; lb.style.top = cy + nf * .55 + 'px';
+        tl.fromTo(lb, { scaleX: 0 }, { scaleX: 1, duration: .3, ease: 'power3.out' }, t0 + 1.0); }
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

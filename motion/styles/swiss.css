@@ -1,0 +1,14 @@
+/* 风格包：瑞士排版 (swiss)。米灰底、黑字、一抹正红、细线方格、零装饰。适合干净的观点、数据、信息讲解。参考：Lemo-Opuscar L33（MIT，LemoLab）。 */
+:root {
+  --paper: #EAE9E5; --paper-dot: #EAE9E5;
+  --ink: #111111; --ink-soft: #6E6D69; --title-ink: #111111;
+  --marker: #E30613; --marker-alpha: 0.18; --hl-radius: 0; --kw: rgba(227, 6, 19, .22);
+  --pen-red: #E30613; --pen-blue: #111111;
+  --card: #FFFFFF; --card-stroke: #111111;
+  --accent-fill: #E30613; --on-accent: #FFFFFF;
+  --font-hand: 'PingFang SC', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif; --title-weight: 900;
+  --stroke: 2px; --roughness: 0; --radius: 1; --title-stroke: 0;
+  --shadow-offset: 0; --shadow-alpha: 0;
+}
+html #root.bg-paper { background-color: #EAE9E5;
+  background-image: linear-gradient(90deg, rgba(17,17,17,.07) 1px, transparent 1px); background-size: calc(100% / 12) 100%; }

@@ -1,0 +1,79 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "画布顶上的标题（可空）",
+  "default": "Bot 是怎么接活的"
+ },
+ {
+  "id": "nodes",
+  "type": "string",
+  "label": "依次画出的框 JSON：[\"…\"] 2–5 个，自动用箭头连起来",
+  "default": "[\"你发一句话\", \"Bot 拆任务\", \"调用 Skill\", \"交付结果\"]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .ts-dev { position: absolute; background: #1C1C1E; border-radius: 3.2%; box-shadow: 0 1.5em 3em rgba(0,0,0,.25); }
+  .ts-n { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; color: #222; font-family: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', sans-serif; line-height: 1.2; }
+  .ts-t { position: absolute; font-weight: 700; color: #222; font-family: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', sans-serif; white-space: nowrap; }
+  .ts-tool { position: absolute; display: flex; gap: .6em; padding: .4em .8em; background: #fff; border-radius: 2em; box-shadow: 0 .2em .6em rgba(0,0,0,.15); font-size: 1em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const write = (el, text, t, cps) => { const ch = [...text], o = { n: 0 }; el.textContent = ''; tl.to(o, { n: ch.length, duration: Math.max(.2, ch.length / (cps || 14)), ease: 'none', onUpdate: () => el.textContent = ch.slice(0, Math.round(o.n)).join('') }, t); return t + Math.max(.2, ch.length / (cps || 14)); };
+    const ns = (K.parse(K.V.nodes) || []).slice(0, 5), n = ns.length;
+    const dw = W * (portrait ? .94 : .86), dh = Math.min(H * .9, dw * (portrait ? 1.35 : .68)), dx = (W - dw) / 2, dy = (H - dh) / 2, bz = 26 * S;
+    const rr = (x, y, w, h, r, f) => { const e = SV('rect'); e.setAttribute('x', x); e.setAttribute('y', y); e.setAttribute('width', w); e.setAttribute('height', h); e.setAttribute('rx', r); e.setAttribute('fill', f); document.getElementById('ink').appendChild(e); return e; };
+    rr(dx, dy, dw, dh, 40 * S, '#1C1C1E'); rr(dx + bz, dy + bz, dw - 2 * bz, dh - 2 * bz, 18 * S, '#FBFAF7');   // 平板外壳用规整圆角矩形，不跟风格抖动
+    for (let k = 1; k < 20; k++) { const g = K.path(`M ${dx + bz} ${dy + bz + (dh - 2 * bz) * k / 20} L ${dx + dw - bz} ${dy + bz + (dh - 2 * bz) * k / 20}`, '#D9E4F2', 1 * S); }
+    const tool = K.el('ts-tool', '✏️ 🖍 ⌫ 🎨', { fontSize: 30 * S + 'px' }); tool.style.left = dx + dw / 2 - tool.offsetWidth / 2 + 'px'; tool.style.top = dy + bz + 14 * S + 'px';
+    tl.fromTo([tool], { opacity: 0 }, { opacity: 1, duration: .3 }, .2);
+    // 笔：画到哪跟到哪
+    const pen = K.el(null, '✒️', { position: 'absolute', left: 0, top: 0, fontSize: 70 * S + 'px', transformOrigin: '0% 100%' }); tl.set(pen, { opacity: 0 }, 0);
+    const penAt = (x, y, t, d) => tl.to(pen, { x: x, y: y - 70 * S, opacity: 1, duration: d || .25, ease: 'power1.inOut' }, t);
+    let t = .5; const fs = (portrait ? 44 : 40) * S, ix = dx + bz + 50 * S, iw = dw - 2 * bz - 100 * S, top = dy + bz + 110 * S;
+    if (K.V.title) { const tt = K.el('ts-t', '', { left: ix + 'px', top: top + 'px', fontSize: fs * 1.15 + 'px' }); penAt(ix, top + fs, t); t = write(tt, K.V.title, t + .25, 12); }
+    const ah = dy + dh - bz - 50 * S - (top + fs * 2.2), bw = portrait ? iw * .7 : iw / n * .72, bh = portrait ? Math.min(ah / n * .62, 150 * S) : Math.min(ah * .5, 170 * S);
+    const pos = ns.map((_, i) => portrait ? [ix + (iw - bw) / 2, top + fs * 2.2 + i * (ah / n)] : [ix + i * (iw / n) + (iw / n - bw) / 2, top + fs * 2.2 + (ah - bh) / 2]);
+    ns.forEach((s, i) => {
+      const [x, y] = pos[i], box = K.drawable(K.path(K.roughRect ? K.shape(x, y, bw, bh, 14 * S) : '', '#222', 4 * S)); box.setAttribute('fill', 'none');
+      penAt(x, y, t); tl.to(box, { strokeDashoffset: 0, duration: .5, ease: 'none' }, t + .25);
+      const e = K.el('ts-n', '', { left: x + 'px', top: y + 'px', width: bw + 'px', height: bh + 'px', fontSize: Math.min(bh * .3, bw / Math.max(3, [...s].length) * 1.1) + 'px' }); t = write(e, s, t + .8, 14);
+      if (i < n - 1) { const [x2, y2] = pos[i + 1], a = portrait ? `M ${x + bw / 2} ${y + bh + 8 * S} L ${x2 + bw / 2} ${y2 - 8 * S} M ${x2 + bw / 2 - 14 * S} ${y2 - 24 * S} L ${x2 + bw / 2} ${y2 - 8 * S} L ${x2 + bw / 2 + 14 * S} ${y2 - 24 * S}` : `M ${x + bw + 8 * S} ${y + bh / 2} L ${x2 - 8 * S} ${y2 + bh / 2} M ${x2 - 24 * S} ${y2 + bh / 2 - 14 * S} L ${x2 - 8 * S} ${y2 + bh / 2} L ${x2 - 24 * S} ${y2 + bh / 2 + 14 * S}`;
+        const ar = K.drawable(K.path(a, '#E5372B', 4 * S)); ar.setAttribute('fill', 'none'); penAt(portrait ? x + bw / 2 : x + bw, portrait ? y + bh : y + bh / 2, t); tl.to(ar, { strokeDashoffset: 0, duration: .35 }, t + .25); t += .6; }
+    });
+    tl.to(pen, { opacity: 0, y: '+=40', duration: .4 }, t + .3);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

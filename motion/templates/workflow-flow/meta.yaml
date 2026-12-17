@@ -1,0 +1,19 @@
+id: workflow-flow
+name: 工作流节点图
+semantic: [process, step-sequence]      # 语义类型（借用 910 点阵手账的机制分类）
+use_when: 文案在讲"先 A 再 B 再 C"的流程、工具链、工作流
+aspects: [16x9, 9x16, 3x4]              # 横竖分别排版：横版一行排开，竖版纵向排列
+overlay: fullscreen                     # 全屏 B-roll；bg=green 时可作为绿幕叠加
+backgrounds: [paper, green, white]
+duration_rule: "1.2 + 节点数 × 1.0 + 2.0 秒"   # 4 个节点 = 7.2 秒
+slots:
+  title: 标题，横版 ≤ 16 字为佳；超长时自动缩小，仍放不下则自动折成两行
+  nodes: 3–5 个节点，每个 {label: 主标签 ≤ 6 字, sub: 副标签/工具名 ≤ 14 字}
+  highlight: 用红笔圈出的节点序号（从 1 开始；0 = 不圈）
+animation: 标题上浮 + 荧光笔刷过 → 节点依次手绘描框、弹出红色序号 → 蓝笔箭头连到下一个 → 最后红笔圈注重点节点
+styles_tested: [handdrawn-notes]
+source: 原创（OneDraft 项目），未移植任何外部模板代码
+license: 项目自有
+notes:
+  - 不要在模板源码里出现 HyperFrames 读变量接口的名字（编译器会静态扫描并进入变量模式，无头渲染卡死）
+  - 数据通过 vars.js 注入 window.__OC_VARS

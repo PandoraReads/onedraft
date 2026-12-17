@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%237C9BFF%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23F1A3CB%22/%3E%3Cstop offset=%221%22 stop-color=%22%23FFB27E%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%2264%22 height=%2264%22 rx=%2218%22 fill=%22%23111114%22/%3E%3Crect x=%2215%22 y=%2237%22 width=%226%22 height=%2213%22 rx=%223%22 fill=%22%23fff%22 opacity=%22.55%22/%3E%3Crect x=%2225%22 y=%2231%22 width=%226%22 height=%2219%22 rx=%223%22 fill=%22%23fff%22 opacity=%22.8%22/%3E%3Crect x=%2236%22 y=%2220%22 width=%227%22 height=%2230%22 rx=%223.5%22 fill=%22url(%23g)%22/%3E%3Ccircle cx=%2239.5%22 cy=%2213.5%22 r=%224%22 fill=%22%23F0313E%22/%3E%3C/svg%3E">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneDraft · 从选题到成片</title>
+<script>try{var p=localStorage.getItem("od-theme");if(p==="auto")p=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=p==="dark"?"studio":"garden"}catch(e){document.documentElement.dataset.theme="garden"}</script>
+<link rel="stylesheet" href="/web/app.css">
+<link rel="stylesheet" href="/web/drafts.css">
+<link rel="stylesheet" href="/web/review.css">
+<link rel="stylesheet" href="/web/fit.css">
+<link rel="stylesheet" href="/web/ai.css">
+<link rel="stylesheet" href="/web/home.css">
+<link rel="stylesheet" href="/web/theme.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="dot"></span><span id="brandEn"><i class="wm1">One</i><i class="wm2">Draft</i></span></div>
+  <nav>
+    <button data-tab="home" class="on">首页</button>
+    <button data-tab="projects">项目</button>
+    <button data-tab="drafts">草稿</button>
+    <button data-tab="review">复盘</button>
+    <button data-tab="breakdowns">对标库</button>
+    <button data-tab="library">素材库</button>
+    <button data-tab="presets">常用设置</button>
+  </nav>
+  <div class="spacer"></div>
+  <div class="dash" id="dash" data-dash="b" title="点一下看对应的项目"></div>
+  <button class="themetog" id="themeTog" title="切换浅色 / 暗色">☾</button>
+</header>
+
+<main>
+  <section id="tab-home" class="tab on">
+    <div id="homeBody"></div>
+  </section>
+  <!-- 草稿 -->
+  <section id="tab-drafts" class="tab">
+    <div class="libbody" id="draftBody"></div>
+  </section>
+
+  <!-- 复盘 -->
+  <section id="tab-review" class="tab">
+    <div class="libbody" id="reviewBody"></div>
+  </section>
+
+  <!-- 项目 -->
+  <section id="tab-projects" class="tab">
+    <aside class="plist">
+      <button class="btn primary block" id="newProject">＋ 新建项目</button>
+      <div id="projectList"></div>
+      <button class="histbtn" id="histBtn">🗂 历史项目 <span id="histN"></span></button>
+    </aside>
+    <div class="pdetail" id="projectDetail">
+      <div class="empty">
+        <h2>选一个项目，或新建一个</h2>
+      </div>
+    </div>
+  </section>
+
+  <!-- 素材库 -->
+  <section id="tab-library" class="tab">
+    <div class="subnav" id="libNav">
+      <button data-sub="layouts" class="on">Motion 版式 · 风格</button>
+      <button data-sub="audio">音乐 · 音效</button>
+      <button data-sub="text">剪映素材</button>
+      <button data-sub="patterns">标题 · 封面 · 开头 · 结构</button>
+    </div>
+    <div class="libbody" id="libBody"></div>
+  </section>
+
+  <!-- 对标库 -->
+  <section id="tab-breakdowns" class="tab">
+    <div class="libbody" id="bdBody"></div>
+  </section>
+
+  <!-- 常用设置 -->
+  <section id="tab-presets" class="tab">
+    <div class="libbody" id="presetBody"></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast" hidden></div>
+<script>/* 12-11 样式表没加载上（比如刚好碰上后台重启）就自动再取一次，不用手动刷新 */
+(function(){function chk(n){document.querySelectorAll('link[rel="stylesheet"]').forEach(function(l){var ok=false;try{ok=!!(l.sheet&&l.sheet.cssRules.length)}catch(e){ok=true}
+if(!ok){var u=l.href.split('?')[0]+'?retry='+Date.now();var nl=l.cloneNode();nl.href=u;l.parentNode.insertBefore(nl,l);l.remove();}});if(n<3)setTimeout(function(){chk(n+1)},2500);}
+window.addEventListener('load',function(){setTimeout(function(){chk(0)},800)});})();</script>
+<script src="/web/icons.js"></script>
+<script src="/web/pkgset.js"></script>
+<script src="/web/app.js"></script>
+<script src="/web/drafts.js"></script>
+<script src="/web/review.js"></script>
+<script src="/web/review2.js"></script>
+<script src="/web/ai.js"></script>
+<script src="/web/writer.js"></script>
+  <script src="/web/broll.js"></script>
+<script src="/web/bdai.js"></script>
+<script src="/web/home.js"></script>
+<script src="/web/setup.js"></script>
+</body>
+</html>

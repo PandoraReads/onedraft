@@ -1,0 +1,113 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "表单标题",
+  "default": "提示词 · 年终总结"
+ },
+ {
+  "id": "rows",
+  "type": "string",
+  "label": "行 JSON：[{label, text, tag?}]（2–5 行）",
+  "default": "[{\"label\": \"背景\", \"text\": \"我是电商运营，这份年终总结要交给老板，老板最关心利润。\", \"tag\": \"告诉它你是谁\"}, {\"label\": \"要求\", \"text\": \"先写结论，再分成绩、问题、明年计划三块。\", \"tag\": \"要什么结果\"}, {\"label\": \"限制\", \"text\": \"一页以内，数据只用我给的，必须出现图表。\", \"tag\": \"规矩\"}]"
+ },
+ {
+  "id": "result",
+  "type": "string",
+  "label": "全部填完后弹出的结果章（可空）",
+  "default": "一次就能用"
+ },
+ {
+  "id": "hold",
+  "type": "string",
+  "label": "全部出完后停几秒",
+  "default": "2.0"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper（默认）/ green（叠在画面上）/ white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .pf-card { position: absolute; box-sizing: border-box; background: var(--card, #fff); border: 2px solid var(--card-stroke, #1A1A1A); border-radius: .35em;
+    box-shadow: .18em .22em 0 var(--shadow-color, rgba(0,0,0,.18)); font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Source Han Sans SC', sans-serif; color: var(--ink); }
+  .pf-title { position: absolute; font-weight: 900; letter-spacing: .02em; white-space: nowrap; }
+  .pf-row { position: absolute; box-sizing: border-box; border-radius: .25em; background: rgba(127,127,127,.08); }
+  .pf-lab { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; border-radius: .2em; color: #fff; }
+  .pf-txt { position: absolute; font-weight: 600; line-height: 1.45; }
+  .pf-cur { display: inline-block; width: .08em; height: 1em; margin-left: .06em; vertical-align: -.12em; background: currentColor; }
+  .pf-tag { position: absolute; white-space: nowrap; font-weight: 700; border-radius: 1em; padding: .18em .6em; background: #fff; border: 1.5px solid currentColor; }
+  .pf-stamp { position: absolute; display: flex; align-items: center; gap: .3em; white-space: nowrap; font-weight: 900; color: #fff; background: var(--pen-red, #D9483B);
+    border-radius: .3em; padding: .25em .7em; box-shadow: .1em .14em 0 rgba(0,0,0,.25); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const rows = (K.parse(K.V.rows) || []).slice(0, 5), n = Math.max(1, rows.length);
+    const pal = [C('--pen-blue') || '#3A6FD8', C('--pen-red') || '#D9483B', '#2E9E6A', C('--accent-fill') || '#E0A100', '#7A5AC8'];
+    const cw = W * (portrait ? .88 : .72), fs = (portrait ? 38 : 30) * S, labW = fs * 3.2, pad = fs * .9;
+    const txtW = cw - pad * 3 - labW - fs * 5.5;
+    const meas = document.createElement('div'); meas.className = 'pf-txt'; meas.style.cssText = `font-size:${fs}px;width:${txtW}px;visibility:hidden`; K.layer.appendChild(meas);
+    const rh = rows.map(r => { meas.textContent = r.text || ''; return Math.max(fs * 2.4, meas.offsetHeight + fs * 1.1); }); meas.remove();
+    const th = fs * 2.2, ch = pad + th + rh.reduce((a, b) => a + b, 0) + fs * .45 * (n - 1) + pad;
+    const cx = (W - cw) / 2, cy = Math.max(H * .06, (H - ch) / 2 - (K.V.result ? fs * 1.2 : 0));
+    const card = K.el('pf-card', null, { left: cx + 'px', top: cy + 'px', width: cw + 'px', height: ch + 'px', fontSize: fs + 'px' });
+    tl.fromTo(card, { opacity: 0, y: 30 * S }, { opacity: 1, y: 0, duration: .35, ease: 'power3.out' }, .1);
+    const tt = K.el('pf-title', K.V.title || '', { left: cx + pad + 'px', top: cy + pad * .8 + 'px', fontSize: fs * 1.05 + 'px' });
+    tl.fromTo(tt, { opacity: 0 }, { opacity: 1, duration: .25 }, .25);
+    let y = cy + pad + th, t = .6;
+    rows.forEach((r, i) => {
+      const col = pal[i % pal.length], h = rh[i];
+      const row = K.el('pf-row', null, { left: cx + pad + 'px', top: y + 'px', width: cw - pad * 2 + 'px', height: h + 'px' });
+      const lab = K.el('pf-lab', r.label || '', { left: cx + pad * 1.4 + 'px', top: y + (h - fs * 1.7) / 2 + 'px', width: labW + 'px', height: fs * 1.7 + 'px', fontSize: fs * .9 + 'px', background: col });
+      [row, lab].forEach(e => tl.fromTo(e, { opacity: 0 }, { opacity: .35, duration: .2 }, .45 + i * .08));
+      const tx = K.el('pf-txt', '', { left: cx + pad * 2 + labW + 'px', top: y + fs * .55 + 'px', width: txtW + 'px', fontSize: fs + 'px' });
+      // 轮到这一行：行底色换成该行颜色的淡色，标签变实，逐字打出
+      tl.to([row, lab], { opacity: 1, duration: .2 }, t);
+      tl.to(row, { backgroundColor: col + '22', duration: .25 }, t);
+      const chs = [...(r.text || '')], o = { n: 0 }, cur = document.createElement('span'); cur.className = 'pf-cur';
+      const show = () => { tx.textContent = chs.slice(0, Math.round(o.n)).join(''); tx.appendChild(cur); };
+      tl.call(show, null, t); tl.set(cur, { opacity: 1 }, t);
+      tl.to(o, { n: chs.length, duration: chs.length * .055, ease: 'none', onUpdate: show }, t + .1);
+      const te = t + .1 + chs.length * .055;
+      tl.set(cur, { opacity: 0 }, te + .15);
+      if (r.tag) {
+        const g = K.el('pf-tag', r.tag, { fontSize: fs * .62 + 'px', color: col, opacity: 0 });
+        g.style.left = cx + cw - pad * 1.5 - g.offsetWidth + 'px'; g.style.top = y + (h - g.offsetHeight) / 2 + 'px';
+        tl.fromTo(g, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .25, ease: 'back.out(2.5)', immediateRender: false }, te);
+      }
+      y += h + fs * .45; t = te + .4;
+    });
+    if (K.V.result) {
+      const st = K.el('pf-stamp', '✓ ' + K.V.result, { fontSize: fs * 1.05 + 'px', opacity: 0 });
+      st.style.left = cx + cw - st.offsetWidth - pad * .2 + 'px'; st.style.top = cy + ch + fs * .5 + 'px'; st.style.transform = 'rotate(-4deg)';
+      tl.fromTo(st, { scale: 2.2, opacity: 0, rotation: -14 }, { scale: 1, opacity: 1, rotation: -4, duration: .3, ease: 'back.out(1.8)', immediateRender: false }, t);
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

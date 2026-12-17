@@ -1,0 +1,78 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "text",
+  "type": "string",
+  "label": "竖排的字（一句，8–16 字最佳）",
+  "default": "慢慢来，比较快"
+ },
+ {
+  "id": "sub",
+  "type": "string",
+  "label": "落款小字（可空）",
+  "default": "作者 · 冬"
+ },
+ {
+  "id": "seal",
+  "type": "string",
+  "label": "印章字（1–2 字）",
+  "default": "随笔"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .ib-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #F4EFE3; }
+  .ib-c { position: absolute; font-family: 'Kaiti SC', 'STKaiti', 'LXGW WenKai', 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; font-weight: 700; color: #1C1A18; writing-mode: vertical-rl; letter-spacing: .12em; }
+  .ib-s { position: absolute; font-family: 'Kaiti SC', 'STKaiti', 'LXGW WenKai', serif; color: #5A534A; writing-mode: vertical-rl; letter-spacing: .2em; }
+  .ib-seal { position: absolute; display: flex; align-items: center; justify-content: center; color: #F4EFE3; background: #B3261E; font-family: 'Songti SC', 'Noto Serif CJK SC', 'STSong', serif; font-weight: 900; border-radius: .12em; line-height: 1; writing-mode: vertical-rl; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const bg = K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#F4EFE3');
+    // 墨点：几团晕开的墨（模糊圆，越来越大、越来越淡）
+    for (let k = 0; k < 5; k++) { const x = W * (portrait ? .2 + .6 * K.rnd() : .15 + .3 * K.rnd()), y = H * (.2 + .6 * K.rnd()), r = Math.min(W, H) * (.08 + .12 * K.rnd());
+      const d = K.path(K.roughEllipse(x, y, r, r * (.8 + .3 * K.rnd()), r * .2), null, 0, '#1C1A18'); d.style.filter = `blur(${r * .25}px)`;
+      tl.fromTo(d, { scale: .05, opacity: .9, svgOrigin: `${x} ${y}` }, { scale: 1, opacity: .12 + .12 * K.rnd(), duration: 2.2, ease: 'power2.out' }, .1 + k * .25); }
+    // 远山
+    const m = K.path(`M 0 ${H * .82} Q ${W * .2} ${H * .62} ${W * .38} ${H * .78} T ${W * .72} ${H * .7} T ${W} ${H * .76} L ${W} ${H} L 0 ${H} Z`, null, 0, '#1C1A18'); m.setAttribute('opacity', .12); m.style.filter = `blur(${6 * S}px)`;
+    tl.fromTo(m, { opacity: 0 }, { opacity: .12, duration: 1.2 }, .4);
+    const ch = [...(K.V.text || '')], n = ch.length, cols = n > 9 ? 2 : 1, per = Math.ceil(n / cols), fs = Math.min(H * .72 / per, (portrait ? 120 : 110) * S);
+    const cx0 = portrait ? W * .62 : W * .66;
+    for (let c = 0; c < cols; c++) { const seg = ch.slice(c * per, (c + 1) * per), e = K.el('ib-c', null, { left: cx0 - c * fs * 1.5 + 'px', top: H * .12 + 'px', fontSize: fs + 'px' });
+      seg.forEach((g, i) => { const s = document.createElement('span'); s.textContent = g; e.appendChild(s); tl.fromTo(s, { opacity: 0, filter: 'blur(6px)' }, { opacity: 1, filter: 'blur(0px)', duration: .35 }, 1.0 + (c * per + i) * .22); }); }
+    const tEnd = 1.0 + n * .22;
+    if (K.V.sub) { const s = K.el('ib-s', K.V.sub, { left: cx0 - cols * fs * 1.5 - 10 * S + 'px', top: H * .3 + 'px', fontSize: fs * .32 + 'px' }); tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: .6 }, tEnd + .1); }
+    if (K.V.seal) { const sz = fs * .8, se = K.el('ib-seal', (K.V.seal || '').slice(0, 2), { left: cx0 - cols * fs * 1.5 - 10 * S + 'px', top: H * .3 + fs * .32 * ([...(K.V.sub || '')].length * 1.25 + 1) + 'px', width: sz + 'px', height: sz + 'px', fontSize: sz * .42 + 'px' });
+      tl.fromTo(se, { opacity: 0, scale: 1.8, rotation: -8 }, { opacity: .95, scale: 1, rotation: -3, duration: .25, ease: 'power4.in' }, tEnd + .6); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

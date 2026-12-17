@@ -1,0 +1,47 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "label", "type": "string", "label": "小标签", "default": "往期 · 第 3 期"}, {"id": "title", "type": "string", "label": "标题", "default": "100 个 Bot 小镇"}, {"id": "corner", "type": "string", "label": "位置：tl / tr / bl / br", "default": "tl"}, {"id": "hold", "type": "string", "label": "停留秒数", "default": "3"}, {"id": "bg", "type": "string", "label": "背景：green（叠加用）/ paper", "default": "green"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .lb { color: var(--ink-soft); white-space: nowrap; font-weight: 700; }
+  .tt { font-weight: 900; white-space: nowrap; }
+  .th { display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--on-accent, var(--ink)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    // 导流小卡：从角落弹出 → 停留 → 收回。左侧小方块（期数 / 图标），右侧两行字。
+    const lfs = 30 * S, tfs = (portrait ? 46 : 40) * S, pad = 22 * S, th = tfs * 1.3 + lfs * 1.3 + 2 * pad, tw0 = th;
+    const lb = K.el('lb', K.V.label || '', { fontSize: lfs + 'px' }), tt = K.el('tt', K.V.title || '', { fontSize: tfs + 'px' });
+    const w = tw0 + pad * 2 + Math.max(lb.offsetWidth, tt.offsetWidth) + pad, h = th, m = 36 * S, c = K.V.corner || 'tl';
+    const x = c.includes('l') ? m : W - w - m, y = c.includes('t') ? (portrait ? 160 : 90) * S : H - h - m - 80 * S;
+    const sh = K.path(K.shape(x + 6 * S, y + 7 * S, w, h, 3 * S), null, 0, C('--ink')); sh.setAttribute('opacity', parseFloat(C('--shadow-alpha') || '.12'));
+    const bgp = K.path(K.shape(x, y, w, h, 3 * S), C('--ink'), K.SW * .7, C('--card'));
+    const tb = K.path(K.shape(x + pad * .7, y + pad * .7, tw0 - pad * .4, h - pad * 1.4, 2 * S), C('--ink'), K.SW * .5, (C('--accent-fill') || C('--marker')));
+    const num = (K.V.label || '').match(/\d+/);
+    const te = K.el('th', num ? num[0] : '★', { left: x + pad * .7 + 'px', top: y + pad * .7 + 'px', width: tw0 - pad * .4 + 'px', height: h - pad * 1.4 + 'px', fontSize: h * .38 + 'px' });
+    lb.style.left = tt.style.left = x + tw0 + pad * 1.5 + 'px'; lb.style.top = y + pad + 'px'; tt.style.top = y + pad + lfs * 1.3 + 'px';
+    const all = [sh, bgp, tb, te, lb, tt], dx = c.includes('l') ? -1 : 1, hold = parseFloat(K.V.hold || '3');
+    tl.fromTo(all, { x: dx * (w + 80 * S), opacity: 0 }, { x: 0, opacity: 1, duration: .45, ease: 'back.out(1.6)' }, .1);
+    tl.to(all, { x: dx * (w + 80 * S), opacity: 0, duration: .35, ease: 'power2.in' }, .55 + hold);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,216 @@
+[
+ {
+  "id": "P01",
+  "name": "系列教程包装",
+  "rules": [
+   "单行字幕：黑色圆角底 + 白色粗体",
+   "顶部章节进度条（chapter-bar）",
+   "人像小窗右下常驻",
+   "讲到往期内容时弹导流小卡（guide-card）",
+   "讲解板用「先占位再填」"
+  ],
+  "style_pack": "neo-brutal",
+  "from": "dbs1"
+ },
+ {
+  "id": "P02",
+  "name": "N 步教程包装",
+  "rules": [
+   "每步开头全屏步骤卡 2–3 秒，之后左上常驻章节角标（子话题加黄色二级标签）",
+   "录屏时人像圆形小窗",
+   "提示词一律用录屏压暗 + 卡片展示，重点句高亮",
+   "录屏标注用虚线框 + 三角箭头",
+   "关键词字幕高亮",
+   "结尾步骤轴逐个点亮回顾"
+  ],
+  "style_pack": "dark-tech / minimal-white（变体）",
+  "from": [
+   "dbs2",
+   "dbs6"
+  ]
+ },
+ {
+  "id": "P03",
+  "name": "实测清单包装",
+  "rules": [
+   "右上角常驻当前工具名小标签",
+   "每个工具开头一张编号卡（编号 + 名称 + 仓库 + 星数 + 成品图）",
+   "录屏时人像圆形小窗左下",
+   "结尾进度方阵 + 评论区点题"
+  ],
+  "style_pack": "magazine（变体：米白纸面 + 砖红）",
+  "from": [
+   "dbs3"
+  ]
+ },
+ {
+  "id": "P04",
+  "name": "全动画独白包装",
+  "rules": [
+   "无真人：全程动画 + 画外音",
+   "双语字幕，中文逐词点亮（M15）",
+   "吉祥物小人贯穿，章节 = 小人走到下一站（M14）或小节号 + 大字水印（M22）",
+   "方法段米白纸面、原理段蓝图、观点段暗场窗光",
+   "单一橙色强调",
+   "片头片尾同一意象首尾呼应（M19）"
+  ],
+  "style_pack": "warm-cinema",
+  "from": [
+   "dbs4",
+   "dbs5"
+  ]
+ },
+ {
+  "id": "P05",
+  "name": "暖杏动效教程包装",
+  "rules": [
+   "讲解段全屏动画卡，人像矩形小窗",
+   "左上 mono 小节号（01 / INSTALLATION）",
+   "卡片右侧一列要点便签（字要大，不用小字）",
+   "段落之间用一镜到底推移（camera-journey），重点处插色块转场（color-wipe）",
+   "开头用成片自证"
+  ],
+  "style_pack": "peach-studio",
+  "from": "dbs7"
+ },
+ {
+  "id": "P06",
+  "name": "科技测评·冲屏变焦",
+  "rules": [
+   "录屏入场：剪映「动感缩小」（从放大 + 模糊弹回）",
+   "章节转场：剪映「冲屏扭曲」0.4 秒",
+   "字幕：白色粗体黑描边，大字号，重点词黄色",
+   "讲细节时录屏局部放大 2 倍（硬切）",
+   "音效密度高"
+  ],
+  "style_pack": "dark-tech",
+  "file": "engine/presets/packaging/p06-punch-zoom.json",
+  "from": "dbs8"
+ },
+ {
+  "id": "P07",
+  "name": "暗夜绿光短教程",
+  "rules": [
+   "开头目录快闪（agenda-flash）",
+   "原理段用暗色发光卡示意",
+   "录屏旁右侧关键词胶囊（side-tags）",
+   "结果用黄框圈出",
+   "转折句用录屏压暗 + 超大字",
+   "重点词荧光绿"
+  ],
+  "style_pack": "dark-tech",
+  "file": "engine/presets/packaging/p07-dark-neon.json",
+  "from": "dbs9"
+ },
+ {
+  "id": "P08",
+  "name": "暖光书房·黄色导航",
+  "rules": [
+   "口播为主，底部步骤胶囊导航",
+   "讲解卡：米白底 + 黄色竖条标题",
+   "数字用超大白字 + 黄标签（dual-stat）",
+   "关键词用身后发光黄字",
+   "章节用星空暗底章节卡"
+  ],
+  "style_pack": "neo-brutal-yellow",
+  "file": "engine/presets/packaging/p08-warm-study.json",
+  "from": "dbs10"
+ },
+ {
+  "id": "P09",
+  "name": "竖版种草·上屏下人",
+  "rules": [
+   "竖版上下分屏：上录屏、下人像圆角框",
+   "字幕放胸口位置，白色粗体深描边",
+   "开头用前后对比画面（C02）",
+   "结尾用风格展示 + 文档导流"
+  ],
+  "style_pack": "warm-cinema",
+  "file": "engine/presets/packaging/p09-vertical-seed.json",
+  "from": "dbs11"
+ },
+ {
+  "id": "P10",
+  "name": "暗点阵抠像·章节进度条",
+  "rules": [
+   "人物白边抠像放深色点阵底，和实景口播来回切",
+   "顶部全程章节进度条（chapter-bar）",
+   "底部黄色字幕条 + 头像贴纸",
+   "关键词黄色圆体大字砸到头顶，情绪词红色笔刷字",
+   "比喻处插 AI 生成卡通插画 2–4 秒"
+  ],
+  "style_pack": "neo-brutal-yellow",
+  "from": "dbs12",
+  "file": "engine/presets/packaging/p10-dark-dot-cutout.json"
+ },
+ {
+  "id": "P11",
+  "name": "极短速记·顶部标题条",
+  "rules": [
+   "顶部全程常驻一行黄色粗衬线标题（= 笔记标题，标题样式「黄字粗衬线」）",
+   "底部白色粗衬线主字幕 + 括号小字注释，一句一换",
+   "上三分之一叠概念换算卡 term-chain，每句换一组",
+   "结尾关注句字幕改黄色超大字",
+   "一镜到底，不加 B-roll、不加转场"
+  ],
+  "style_pack": "handdrawn-notes",
+  "from": "dbs13",
+  "file": "engine/presets/packaging/p11-quick-glossary.json"
+ },
+ {
+  "id": "P12",
+  "name": "Agent 产品种草·撕纸录屏框",
+  "rules": [
+   "开头 3–5 秒用 AI 生成写实画面演痛点",
+   "口播关键词用立体大字立在人物身边",
+   "录屏放撕纸边画框 + 产品色笔刷装饰，左下圆形人像小窗",
+   "讲背书时人物描边抠像 + 照片拼贴",
+   "工作流用镜头沿节点推移（camera-journey）"
+  ],
+  "style_pack": "collage-zine",
+  "from": "dbs14",
+  "file": "engine/presets/packaging/p12-agent-seed.json"
+ },
+ {
+  "id": "P13",
+  "name": "四色讲解板·圆形小窗",
+  "rules": [
+   "全程讲解板 + 左下圆形小窗",
+   "每条方法换一种底色，章节页用 POINT 0X/N + 背景大号淡数字",
+   "统一的卡通小人贯穿，问号 / 对勾表示 AI 懂没懂",
+   "底部黑底白字胶囊字幕，关键词红 / 黄",
+   "结尾切全屏口播，侧边竖排大字总结"
+  ],
+  "style_pack": "swiss",
+  "from": "dbs15",
+  "file": "engine/presets/packaging/p13-four-color-board.json"
+ },
+ {
+  "id": "P14",
+  "name": "无口播文字片·黑底音效密",
+  "rules": [
+   "纯黑底，白色粗黑体逐字打出",
+   "没有口播，每个动作都配音效（打字、点击、闪烁、拍入）",
+   "彩色多光标贯穿（multi-cursor）",
+   "结尾胶囊标签给地址 / 指令"
+  ],
+  "style_pack": "line-art",
+  "from": "dbs16",
+  "file": "engine/presets/packaging/p14-silent-sfx-text.json"
+ },
+ {
+  "id": "P15",
+  "name": "扁平插画痛点 + 口播信息卡 + 录屏橙色标注",
+  "rules": [
+   "开头痛点段全用扁平 MG 插画，一句一个画面，每个痛点换一种整屏底色",
+   "动画和录屏段左下圆形真人小窗（白描边）",
+   "口播段右上暗色半透明信息卡：红色小标签 + 大字标题 + 灰色副标题",
+   "录屏放进白底圆角卡里放大，橙色细框圈重点 + 侧边标签",
+   "全片只在最关键的一步前放一张整屏章节页",
+   "底部白字黑描边单行字幕"
+  ],
+  "style_pack": "botoffice（我们的版本用 BotOffice 风格）",
+  "file": "待做",
+  "from": "dbs17"
+ }
+]

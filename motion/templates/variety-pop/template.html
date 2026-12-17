@@ -1,0 +1,73 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "words",
+  "type": "string",
+  "label": "花字 JSON：[\"…\"] 1–4 个，依次砸出",
+  "default": "[\"什么？！\", \"一句话\", \"剪完了\"]"
+ },
+ {
+  "id": "sub",
+  "type": "string",
+  "label": "下方小字（可空）",
+  "default": "这也太省事了吧"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .vp-w { position: absolute; font-weight: 900; white-space: nowrap; line-height: 1.05; paint-order: stroke fill; }
+  .vp-s { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #fff; -webkit-text-stroke: .08em #222; paint-order: stroke fill; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const ws = (K.parse(K.V.words) || []).slice(0, 4), n = ws.length;
+    const sets = [['#FFE14D', '#E8341C', '#2A1A0E'], ['#FFFFFF', '#2F7BFF', '#0E1A3A'], ['#7CFF8A', '#1C9E52', '#0E2A16'], ['#FFB5E8', '#E8318F', '#3A0E26']];
+    let t = .2;
+    ws.forEach((w, i) => {
+      const [fill, s1, s2] = sets[i % sets.length], fs = Math.min(W * .84 / Math.max(2, [...w].length), (portrait ? 190 : 170) * S);
+      // 两层：外层深色粗描边做阴影，内层彩色描边
+      const back = K.el('vp-w', w, { fontSize: fs + 'px', color: s2, WebkitTextStroke: fs * .16 + 'px ' + s2 });
+      const front = K.el('vp-w', w, { fontSize: fs + 'px', color: fill, WebkitTextStroke: fs * .07 + 'px ' + s1 });
+      const y = portrait ? H * (.22 + i * .19) : H * (.14 + i * (.62 / Math.max(1, n))), x = (W - front.offsetWidth) / 2 + (i % 2 ? 1 : -1) * W * .04;
+      [back, front].forEach((e, k) => { e.style.left = x + (k ? 0 : fs * .06) + 'px'; e.style.top = y + (k ? 0 : fs * .08) + 'px'; e.style.transform = `rotate(${(i % 2 ? 1 : -1) * 5}deg)`; });
+      tl.fromTo([back, front], { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(3.5)' }, t);
+      tl.to([back, front], { scale: 1.06, duration: .3, yoyo: true, repeat: 5, ease: 'sine.inOut' }, t + .4);
+      // 星星
+      for (let k = 0; k < 4; k++) { const sx = x + front.offsetWidth * (k < 2 ? -.05 : 1.02), sy = y + fs * (k % 2 ? .9 : -.1), r = (14 + 10 * K.rnd()) * S;
+        const st = K.path(`M ${sx} ${sy - r} L ${sx + r * .3} ${sy - r * .3} L ${sx + r} ${sy} L ${sx + r * .3} ${sy + r * .3} L ${sx} ${sy + r} L ${sx - r * .3} ${sy + r * .3} L ${sx - r} ${sy} L ${sx - r * .3} ${sy - r * .3} Z`, '#222', 2 * S, fill);
+        tl.fromTo(st, { scale: 0, rotation: 0, svgOrigin: `${sx} ${sy}` }, { scale: 1, rotation: 180, duration: .5, ease: 'back.out(3)' }, t + .15 + k * .05); }
+      t += .7;
+    });
+    if (K.V.sub) { const s = K.el('vp-s', K.V.sub, { top: H * .86 + 'px', fontSize: (portrait ? 58 : 50) * S + 'px' }); tl.fromTo(s, { opacity: 0, y: 20 * S }, { opacity: 1, y: 0, duration: .3, ease: 'back.out(2)' }, t); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

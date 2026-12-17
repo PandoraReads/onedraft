@@ -1,0 +1,13 @@
+/* 风格包：黑金细线 (line-art)。黑底香槟金细线，干净克制的极简图解。适合概念图解、框架讲解。参考：配色取自 mg-styles-15（MIT，Vincentwei1021），代码为 OneDraft 原创实现。 */
+:root {
+  --paper: #000000; --paper-dot: #171610;
+  --ink: #e9d7a5; --ink-soft: #877D60; --title-ink: #e9d7a5;
+  --marker: #e9d7a5; --marker-alpha: 0.3; --hl-radius: 0; --kw: #e9d7a566;
+  --pen-red: #e9d7a5; --pen-blue: #978C6B;
+  --card: #121212; --card-stroke: #e9d7a5; --shadow-color: #000000;
+  --accent-fill: #e9d7a5; --on-accent: #000000;
+  --font-hand: 'PingFang SC','Noto Sans CJK SC',sans-serif; --title-weight: 800;
+  --stroke: 2px; --roughness: 0; --radius: 2; --title-stroke: 0;
+  --shadow-offset: 0; --shadow-alpha: 0;
+}
+html #root.bg-paper { background-color: #000000; background-image: linear-gradient(#13110D 1px, transparent 1px), linear-gradient(90deg, #13110D 1px, transparent 1px); background-size: 60px 60px; }

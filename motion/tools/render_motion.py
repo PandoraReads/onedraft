@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+"""把一个 motion 版式 + 风格包 + 填充数据，渲染成视频。
+
+用法:
+  render_motion.py <版式目录> <风格包.css> <画幅 16x9|9x16|3x4> <数据.json> <输出.mp4> [--bg paper|green|white]
+
+时长由版式自己的 duration() 规则算出（见 meta.yaml 的 duration_rule）。
+"""
+import json, os, shutil, subprocess, sys, tempfile, argparse, pathlib
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SIZES = {"16x9": (1920, 1080), "9x16": (1080, 1920), "3x4": (1080, 1440)}
+
+
+def duration_for(template: str, data: dict) -> float:
+    try:   # 对标拆解 dbs12：给已有版式加的新模式（data["mode"]），命中 版式 + 模式 才用这里的时长
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _gen_bd_dbs12
+        _m = _gen_bd_dbs12.MODES.get(template, {}).get(str(data.get("mode") or ""))
+        if _m:
+            return _m["dur"]({k: json.loads(v) if isinstance(v, str) and v.strip()[:1] in ("[", "{") else v for k, v in data.items()})
+    except ImportError:
+        pass
+    if template == "workflow-flow":
+        nodes = data["nodes"] if isinstance(data["nodes"], list) else json.loads(data["nodes"])
+        return round(1.2 + len(nodes) * 1.0 + 0.2 + 0.6 + 1.2, 2)
+    if template == "vertical-frame":
+        return float(data.get("duration", 2.0))             # 只渲染入场动画，之后用静帧
+    if template == "screen-annotate":
+        return float(data["duration"])                      # 跟随录屏时长
+    L = lambda v: v if isinstance(v, (list, dict)) else json.loads(v)
+    if template == "numbered-list":
+        n = len(L(data["items"])); hi = int(data.get("highlight", 0) or 0)
+        return round(1.3 + n * 0.9 + (0.9 if hi else 0) + 1.8, 2)
+        
+    if template == "compare-card":
+        nl, nr = len(L(data["left"]).get("points", [])), len(L(data["right"]).get("points", []))
+        return round(1.3 + 0.6 + nl * 0.45 + 0.6 + 0.6 + nr * 0.45 + (0.8 if data.get("winner") else 0) + (0.8 if data.get("verdict") else 0) + 1.8, 2)
+    if template == "quote-card":
+        q = data.get("quote", ""); lines = max(1, -(-len(q) // 10))
+        return round(0.95 + lines * 0.45 + len(L(data.get("marks", "[]"))) * 0.35 + 0.6 + 3.0, 2)
+    if template == "definition-card":
+        return round(2.3 + len(L(data.get("marks", "[]"))) * 0.35 + (0.6 if data.get("example") else 0) + 3.0, 2)
+    if template == "framework":
+        n = len(L(data["items"])); base = 1.9 if data.get("mode") == "quadrant" else 1.3
+        return round(base + n * 0.8 + (0.8 if int(data.get("highlight", 0) or 0) else 0) + 2.2, 2)
+    if template == "timeline":
+        n = len(L(data["events"]))
+        return round(1.5 + n * 0.8 + (0.8 if int(data.get("highlight", 0) or 0) else 0) + 2.0, 2)
+    if template == "data-bar":
+        if data.get("mode") == "big": return 5.5
+        return round(1.3 + len(L(data["bars"])) * 0.55 + 0.6 + 2.2, 2)
+    if template == "tool-card":
+        return round(2.8 + len(L(data.get("features", "[]"))) * 0.45 + 2.8, 2)
+    if template == "news-headline":
+        return round(2.5 + len(L(data.get("points", "[]"))) * 0.45 + 3.0, 2)
+    if template == "recap":
+        return round(1.6 + len(L(data["items"])) * 0.7 + (2.2 if data.get("cta") else 0.6) + 1.2, 2)
+    if template == "series-open":
+        return round(0.6 + len(L(data.get("tools", "[]"))) * 0.35 + 2.4, 2)
+    if template == "chapter-bar":
+        return 1.0
+    if template == "guide-card":
+        return round(0.55 + float(data.get("hold", 3)) + 0.5, 2)
+    if template == "pain-solution":
+        sol = L(data.get("solution", "{}"))
+        return round(1.8 + len(L(data["pains"])) * 0.7 + 0.9 + len(sol.get("points", [])) * 0.4 + 2.5, 2)
+    if template == "brand-outro":
+        return 3.0
+    try:   # 第四批起：时长公式和版式定义写在一起
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _gen_batch4, _gen_batch5, _gen_batch6, _gen_batch7, _gen_batch8, _gen_batch9, _gen_batch10, _gen_batch11, _gen_batch12, _gen_batch13, _gen_batch14, _gen_batch15, _gen_batch16, _gen_batch17, _gen_batch18, _gen_batch19, _gen_batch20, _gen_batch21, _gen_bd_dbs10, _gen_bd_dbs13, _gen_bd_dbs15, _gen_bo
+        for G in (_gen_batch4, _gen_batch5, _gen_batch6, _gen_batch7, _gen_batch8, _gen_batch9, _gen_batch10, _gen_batch11, _gen_batch12, _gen_batch13, _gen_batch14, _gen_batch15, _gen_batch16, _gen_batch17, _gen_batch18, _gen_batch19, _gen_batch20, _gen_batch21, _gen_bd_dbs10, _gen_bd_dbs13, _gen_bd_dbs15, _gen_bo):
+            if template in G.L:
+                D = {k: L(v) if isinstance(v, str) and v.strip()[:1] and v.strip()[:1] in "[{" else v for k, v in data.items()}
+                return G.L[template]["dur"](D)
+    except ImportError:
+        pass
+    raise ValueError(f"unknown template {template}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("template_dir"); ap.add_argument("style_css"); ap.add_argument("aspect")
+    ap.add_argument("data_json"); ap.add_argument("out")
+    ap.add_argument("--bg", default=None, help="覆盖数据里的 bg；不传则用数据里的值，再没有就 paper")
+    ap.add_argument("--quality", default="delivery")
+    ap.add_argument("--preset", default="", help="圈注样式预设（screen-annotate），覆盖数据里的 preset")
+    ap.add_argument("--engine", default="capture", choices=["capture", "hyperframes"],
+                    help="capture=自带逐帧渲染器(默认)；hyperframes=HyperFrames 渲染管线（无 GPU 的容器里会卡住）")
+    ap.add_argument("--snapshot", default="", help="只截图：逗号分隔的秒数，输出到 out 目录")
+    a = ap.parse_args()
+
+    tdir = pathlib.Path(a.template_dir); name = tdir.name
+    data = json.loads(pathlib.Path(a.data_json).read_text(encoding="utf-8"))
+    W, H = tuple(data["canvas"]) if a.aspect == "data" else SIZES[a.aspect]   # "data"：画布尺寸取自数据（如跟随录屏）
+    data["bg"] = a.bg or data.get("bg") or "paper"
+    if a.preset:
+        data["preset"] = a.preset
+    for k in ("annotations", "window", "items", "left", "right", "marks", "events", "bars", "tags", "features", "points", "axes", "tools", "chapters", "pains", "solution"):
+        if isinstance(data.get(k), (list, dict)):
+            data[k] = json.dumps(data[k], ensure_ascii=False)
+    if isinstance(data.get("nodes"), list):
+        data["nodes"] = json.dumps(data["nodes"], ensure_ascii=False)
+    if "highlight" in data:
+        data["highlight"] = str(data["highlight"])
+    for k in ("highlight", "current", "hold"):
+        if k in data: data[k] = str(data[k])
+    dur = duration_for(name, data)
+
+    work = pathlib.Path(tempfile.mkdtemp(prefix=f"mo-{name}-"))
+    html = (tdir / "template.html").read_text(encoding="utf-8")
+    html = html.replace("__W__", str(W)).replace("__H__", str(H)).replace("__DUR__", str(dur))
+    (work / "index.html").write_text(html, encoding="utf-8")
+    shutil.copy(ROOT / "vendor/gsap.min.js", work / "gsap.min.js")
+    shutil.copytree(ROOT / "vendor/fonts", work / "fonts")
+    shutil.copy(a.style_css, work / "style.css")
+    for f in ("ink.js", "base.css"):
+        shutil.copy(ROOT / "templates/_shared" / f, work / f)
+    vf = work / "vars.json"; vf.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    (work / "vars.js").write_text("window.__OC_VARS = " + json.dumps(data, ensure_ascii=False) + ";", encoding="utf-8")
+
+    out = pathlib.Path(a.out).resolve(); out.parent.mkdir(parents=True, exist_ok=True)
+    cap = [sys.executable, str(ROOT / "tools/capture.py"), str(work / "index.html"), str(out)]
+    if a.snapshot:
+        cap += ["--snapshot", a.snapshot]
+    else:
+        cap += ["--fps", "30", "--crf", "14"]
+    r = subprocess.run(cap, capture_output=True, text=True)
+    if r.returncode != 0:
+        print(r.stdout[-3000:], r.stderr[-3000:]); sys.exit(1)
+    if a.snapshot:
+        print(r.stdout.strip().splitlines()[-1]); return
+    print(json.dumps({"out": str(out), "duration": dur, "size": [W, H], "work": str(work)}, ensure_ascii=False))
+
+
+def build_page(template_dir, style_css, aspect, data, workdir=None):
+    """给工作台用：生成可在浏览器里直接打开的版式页面（不渲染视频），返回 (index.html 路径, 时长)。"""
+    tdir = pathlib.Path(template_dir); name = tdir.name
+    data = dict(data)
+    W, H = tuple(data["canvas"]) if aspect == "data" else SIZES[aspect]
+    data["bg"] = data.get("bg") or "paper"
+    for k, v in list(data.items()):
+        if isinstance(v, (list, dict)):
+            data[k] = json.dumps(v, ensure_ascii=False)
+        elif isinstance(v, (int, float)) and k in ("highlight", "current", "hold"):
+            data[k] = str(v)
+    dur = duration_for(name, data)
+    work = pathlib.Path(workdir) if workdir else pathlib.Path(tempfile.mkdtemp(prefix=f"mo-{name}-"))
+    work.mkdir(parents=True, exist_ok=True)
+    html = (tdir / "template.html").read_text(encoding="utf-8")
+    html = html.replace("__W__", str(W)).replace("__H__", str(H)).replace("__DUR__", str(dur))
+    (work / "index.html").write_text(html, encoding="utf-8")
+    shutil.copy(ROOT / "vendor/gsap.min.js", work / "gsap.min.js")
+    if not (work / "fonts").exists():
+        shutil.copytree(ROOT / "vendor/fonts", work / "fonts")
+    shutil.copy(style_css, work / "style.css")
+    for f in ("ink.js", "base.css"):
+        shutil.copy(ROOT / "templates/_shared" / f, work / f)
+    (work / "vars.js").write_text("window.__OC_VARS = " + json.dumps(data, ensure_ascii=False) + ";", encoding="utf-8")
+    return work / "index.html", dur, (W, H)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,1 @@
+{"title": "同一句话，用 / 不用 Skill", "prompt": "做一段 30 秒的动画：为什么我们会拖延", "left": {"label": "✓ 用了新 Skill", "tone": "good", "caption": "有故事、有转场、字不挤"}, "right": {"label": "✗ 没用 Skill", "tone": "bad", "caption": "字堆满屏，画面不动"}, "hold": "4", "winner": "left"}

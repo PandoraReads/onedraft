@@ -1,0 +1,25 @@
+/* 风格包：BotOffice 薰衣草 (botoffice-lilac)。整屏薰衣草方格底，流程 / 看板 / 协作类段落用。
+ * BotOffice 统一视觉系列（12-09）：墨黑 #16130F 粗描边 + 零模糊硬投影 + 樱桃红 #E63946 + 纸色 #F3EFE6；整屏纯色底按章节换色。与 handdrawn-notes 同一套变量。 */
+:root {
+  --ink: #16130F;
+  --ink-soft: #4A443B;
+  --marker: #FFD84D;
+  --marker-alpha: 1;
+  --pen-red: #E63946;
+  --pen-blue: #16130F;
+  --card: #FFFFFF;
+  --font-hand: 'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', sans-serif;
+  --title-weight: 900;
+  --stroke: 4px;
+  --roughness: 0;
+  --radius: 18;
+  --shadow-offset: 8;
+  --shadow-alpha: 1;
+  --title-stroke: 0;
+  --hl-radius: 0px;
+  --paper: #C9B8F5;
+  --paper-dot: #B3A0EA;
+  --paper-pattern: linear-gradient(var(--paper-dot) 2px, transparent 2px), linear-gradient(90deg, var(--paper-dot) 2px, transparent 2px);
+  --paper-size: 48px 48px;
+  --paper-pos: 0 0;
+}

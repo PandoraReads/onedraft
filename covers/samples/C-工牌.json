@@ -1,0 +1,19 @@
+{
+ "template": "badge",
+ "data": {
+  "bg": "mint",
+  "lines": [
+   "我的选题编辑",
+   "是个 AI"
+  ],
+  "hl": "AI",
+  "sub": "每天早上交 3 个选题",
+  "dept": "CEO",
+  "name": "你的名字",
+  "role": "一人公司主理人",
+  "id": "PD-001",
+  "photo_bg": "pink"
+ },
+ "out": "covers/samples",
+ "name": "C-工牌"
+}

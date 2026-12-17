@@ -1,0 +1,79 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "crowd",
+  "type": "string",
+  "label": "大家是谁",
+  "default": "日更的博主们"
+ },
+ {
+  "id": "odd",
+  "type": "string",
+  "label": "慢半拍的那个是谁",
+  "default": "你"
+ },
+ {
+  "id": "caption",
+  "type": "string",
+  "label": "最后一句（可空）",
+  "default": "找到自己的节奏，就跟上了"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .sb-l { position: absolute; font-weight: 900; white-space: nowrap; }
+  .sb-c { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #3A1E12; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);const BGP = (c) => K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, c);
+    BGP('#FFB37A');
+    const sun = K.path(K.roughEllipse(W / 2, H * .5, Math.min(W, H) * .3, Math.min(W, H) * .3, 0), null, 0, '#FFE08A');
+    K.path(K.shape(-5, H * .7, W + 10, H * .3 + 5, 0), null, 0, '#E8764A');
+    const n = portrait ? 5 : 9, gy = H * .7, sw = W * .9 / n, odd = Math.floor(n / 2) + 1, beat = .45, ink = '#3A1E12';
+    const figs = [...Array(n).keys()].map((i) => { const x = W * .05 + sw * (i + .5), h = sw * 1.4, g = SV('g'); document.getElementById('ink').appendChild(g);
+      K.path(K.roughEllipse(x, gy - h * .9, h * .1, h * .1, 0), null, 0, ink, g);
+      K.path(`M ${x - h * .1} ${gy - h * .78} L ${x + h * .1} ${gy - h * .78} L ${x + h * .14} ${gy - h * .35} L ${x - h * .14} ${gy - h * .35} Z`, null, 0, ink, g);
+      K.path(`M ${x - h * .07} ${gy - h * .35} L ${x - h * .12} ${gy} M ${x + h * .07} ${gy - h * .35} L ${x + h * .12} ${gy} M ${x - h * .1} ${gy - h * .7} L ${x - h * .3} ${gy - h * .95} M ${x + h * .1} ${gy - h * .7} L ${x + h * .3} ${gy - h * .95}`, ink, h * .05, null, g);
+      return { g, x, h }; });
+    // 前 8 拍：大家一起跳，odd 晚半拍；后 8 拍：一起
+    for (let k = 0; k < 16; k++) { const t = .5 + k * beat;
+      figs.forEach((f, i) => { const late = i === odd && k < 8 ? beat * .5 : 0; tl.to(f.g, { y: -f.h * .18, duration: beat * .4, ease: 'power2.out' }, t + late); tl.to(f.g, { y: 0, duration: beat * .4, ease: 'power2.in' }, t + late + beat * .45); }); }
+    const fs = (portrait ? 40 : 34) * S, f0 = figs[odd];
+    const ol = K.el('sb-l', '↓ ' + (K.V.odd || ''), { fontSize: fs * 1.2 + 'px', color: '#B3261E' }); ol.style.left = f0.x - ol.offsetWidth / 2 + 'px'; ol.style.top = gy - f0.h * 1.35 - ol.offsetHeight + 'px';
+    const cl = K.el('sb-l', K.V.crowd || '', { fontSize: fs + 'px', color: ink }); cl.style.left = W * .05 + 'px'; cl.style.top = H * .08 + 'px';
+    tl.fromTo([cl, ol], { opacity: 0 }, { opacity: 1, duration: .3 }, .3);
+    // 涟漪：跟上之后，脚下荡开一圈
+    const rip = K.path(K.roughEllipse(f0.x, gy + 10 * S, f0.h * .3, f0.h * .06, 0), '#3A1E12', 3 * S); rip.setAttribute('fill', 'none'); tl.fromTo(rip, { opacity: .8, scale: .3, svgOrigin: `${f0.x} ${gy}` }, { opacity: 0, scale: 2.5, duration: 1, repeat: 2 }, .5 + 8 * beat);
+    if (K.V.caption) { const c = K.el('sb-c', K.V.caption, { top: H * .82 + 'px', fontSize: (portrait ? 46 : 42) * S + 'px' }); tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: .4 }, .5 + 9 * beat); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

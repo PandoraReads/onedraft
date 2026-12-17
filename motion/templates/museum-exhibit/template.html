@@ -1,0 +1,78 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "我用过的 3 代笔记工具"
+ },
+ {
+  "id": "items",
+  "type": "string",
+  "label": "展品 JSON：[{icon, name, year?, note?}]，2–4 件",
+  "default": "[{\"icon\": \"📓\", \"name\": \"纸质笔记本\", \"year\": \"2015\", \"note\": \"写完就找不到\"}, {\"icon\": \"🟩\", \"name\": \"Evernote\", \"year\": \"2018\", \"note\": \"越用越乱\"}, {\"icon\": \"💎\", \"name\": \"Obsidian\", \"year\": \"2022\", \"note\": \"双链 + 本地\"}]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .mx-ic { position: absolute; display: flex; align-items: center; justify-content: center; }
+  .mx-pl { position: absolute; text-align: center; line-height: 1.25; }
+  .mx-pl b { display: block; font-weight: 900; }
+  .mx-pl i { font-style: normal; color: var(--ink-soft); display: block; }
+  .mx-spot { position: absolute; pointer-events: none; background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.55), transparent 70%); mix-blend-mode: soft-light; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const it = K.parse(K.V.items), n = it.length;
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
+    const top = T.bottom + 40 * S, bottom = H * .93;
+    const cols = portrait ? 1 : n, rows = portrait ? n : 1;
+    const cw = portrait ? W * .8 : W * .86 / n, ch = (bottom - top) / rows;
+    it.forEach((m, i) => {
+      const cx = portrait ? W / 2 : W * .07 + cw * (i + .5), y0 = portrait ? top + ch * i : top, t = 1.1 + i * .9;
+      const icS = Math.min(ch * (portrait ? .5 : .34), cw * .5), py = y0 + ch * (portrait ? .62 : .66);
+      const spot = K.el('mx-spot', null, { left: cx - cw * .45 + 'px', top: y0 + 'px', width: cw * .9 + 'px', height: py - y0 + 20 * S + 'px' });
+      tl.fromTo(spot, { opacity: 0 }, { opacity: 1, duration: .4 }, t);
+      const pw = Math.min(cw * .62, icS * 1.6), ph = 26 * S;
+      K.card(tl, { x: cx - pw / 2, y: py, w: pw, h: ph }, t + .1);
+      K.card(tl, { x: cx - pw * .38, y: py + ph, w: pw * .76, h: (portrait ? ch * .1 : ch * .14) }, t + .15);
+      const ic = K.el('mx-ic', m.icon || '◆', { left: cx - icS / 2 + 'px', top: py - icS - 6 * S + 'px', width: icS + 'px', height: icS + 'px', fontSize: icS * .78 + 'px' });
+      tl.fromTo(ic, { opacity: 0, y: -40 * S }, { opacity: 1, y: 0, duration: .5, ease: 'bounce.out' }, t + .25);
+      const fs = Math.min((portrait ? 52 : 40) * S, cw * .09);
+      const plw = portrait ? W * .32 : cw * .86;
+      const pl = K.el('mx-pl', null, portrait ? { left: cx + pw / 2 + 30 * S + 'px', top: py - icS * .7 + 'px', width: plw + 'px', fontSize: fs + 'px', textAlign: 'left' }
+                                              : { left: cx - plw / 2 + 'px', top: py + ph + ch * .17 + 'px', width: plw + 'px', fontSize: fs + 'px' });
+      pl.innerHTML = `<b>${(m.name || '').replace(/</g, '&lt;')}</b>${m.year ? `<i>${m.year}</i>` : ''}${m.note ? `<i>${m.note.replace(/</g, '&lt;')}</i>` : ''}`;
+      tl.fromTo(pl, { opacity: 0, y: 12 * S }, { opacity: 1, y: 0, duration: .35 }, t + .55);
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

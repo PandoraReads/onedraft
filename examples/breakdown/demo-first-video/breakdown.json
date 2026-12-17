@@ -1,0 +1,613 @@
+{
+ "id": "demo-first-video",
+ "kind": "example",
+ "source": {
+  "title": "示例 · 口播视频怎么从稿子走到成片",
+  "creator": "示例作者",
+  "platform": "示例",
+  "url": "",
+  "aspect": "9x16",
+  "duration": 77.1,
+  "note": "这是 OneDraft 自带的示例成片：口播是系统语音合成的，出镜画面是占位图。用它演示一条拆解长什么样，没有任何第三方内容。"
+ },
+ "topic_type": "经验分享",
+ "stats": {
+  "shots": 12,
+  "avg_shot": 6.4,
+  "chars_per_sec": 4.3,
+  "speech_ratio": 0.9,
+  "captions": 34,
+  "transitions": 7,
+  "sfx": 7
+ },
+ "title": {
+  "text": "剪辑卡住的人，多半是少了这一步",
+  "formula": "指出缺口",
+  "hooks": [
+   "痛点",
+   "悬念"
+  ],
+  "length": 15,
+  "why": "先认定「你卡住了」，再留一个没说完的「这一步」，缺口和悬念各占一半。"
+ },
+ "cover": {
+  "file": "cover.jpg",
+  "text": "剪辑卡在哪？",
+  "layout": "出镜画面 + 一行大字",
+  "face": "无（占位画面）",
+  "colors": [
+   "#F5D660",
+   "#1B1B1F"
+  ],
+  "font_style": "粗黑 + 黄色荧光笔底",
+  "elements": [],
+  "consistent_with_title": true,
+  "why": "封面只问一个问题，和标题的「这一步」互相接住。"
+ },
+ "opening": {
+  "first_3s": "想做口播视频，最难的不是",
+  "first_8s": "想做口播视频，最难的不是剪，是不知道每一句话该配什么画面。",
+  "technique": "反常识断言",
+  "visual": "出镜 + 大字「剪辑卡在哪？」",
+  "retention_device": "没说「这一步」是什么，要看到方法段才知道",
+  "lines": [
+   {
+    "t": "0:00",
+    "text": "想做口播视频，最难的不是剪，是不知道每一句话该配什么画面。",
+    "does": "一句里同时完成：认定场景（想做口播视频）、否定直觉（最难的不是剪）、抛出真问题（不知道配什么画面）。"
+   }
+  ],
+  "formula": "认定场景 → 否定直觉 → 抛出真问题",
+  "notes": [
+   "钩子不靠数字和夸张，靠「被说中」。适合方法类、经验类视频。"
+  ],
+  "why": ""
+ },
+ "caption": "示例文案：口播视频卡住，多半不是不会剪，是没给每句话想好画面。这条讲我怎么用一份导演稿把这件事前置。#口播 #剪辑 #创作者工作流",
+ "parsed_text": "",
+ "structure": [
+  {
+   "role": "hook",
+   "label": "反常识断言",
+   "start": 0.09,
+   "end": 6.75,
+   "summary": "「最难的不是剪，是不知道每句配什么画面」：先把观众最熟的卡点说出来",
+   "technique": "反常识断言 + 出镜大字",
+   "deliverable": "一个被说中的卡点",
+   "text_pattern": "想做 {X}，最难的不是 {A}，是 {B}。"
+  },
+  {
+   "role": "pain",
+   "label": "说出卡点",
+   "start": 6.75,
+   "end": 15.61,
+   "summary": "稿子写完了 → 对着时间线发呆 → 素材堆着不知道用哪个",
+   "technique": "痛点清单版式（pain-solution）",
+   "deliverable": "3 个被点名的痛点",
+   "text_pattern": "{场景}：{动作 1}，{动作 2}，{动作 3}。"
+  },
+  {
+   "role": "concept",
+   "label": "给出方法",
+   "start": 15.61,
+   "end": 27.74,
+   "summary": "先给方法起名字（导演稿），再一句话定义（一张契约）",
+   "technique": "命名 + 定义卡（definition-card）+ 章节条",
+   "deliverable": "一个能复述的定义",
+   "text_pattern": "我的办法是，先把 {A} 变成 {B}。{B} 就是 {一句定义}。"
+  },
+  {
+   "role": "point",
+   "label": "三步法",
+   "start": 27.74,
+   "end": 35.0,
+   "summary": "断句 → 标重点词 → 选版式",
+   "technique": "编号清单（numbered-list）",
+   "deliverable": "3 个步骤",
+   "text_pattern": "写它只要三步：先 {…}，再 {…}，最后 {…}。"
+  },
+  {
+   "role": "point",
+   "label": "按性格选版式",
+   "start": 35.0,
+   "end": 42.87,
+   "summary": "数字 / 对比 / 步骤 / 情绪，各配一种版式",
+   "technique": "四象限（framework）",
+   "deliverable": "一张对照表",
+   "text_pattern": "有 {A} 的用 {版式 A}，有 {B} 的用 {版式 B}……"
+  },
+  {
+   "role": "proof",
+   "label": "算一笔账",
+   "start": 42.87,
+   "end": 50.82,
+   "summary": "60 秒口播 ≈ 10 句，每句一个画面决定，工作量有限",
+   "technique": "关键数字（data-bar）",
+   "deliverable": "一个降低心理负担的数字",
+   "text_pattern": "{X} 也就 {数字}，{动作}，{结论}。"
+  },
+  {
+   "role": "proof",
+   "label": "以前 vs 现在",
+   "start": 50.82,
+   "end": 59.22,
+   "summary": "同一句口播的两种剪法",
+   "technique": "对错对比卡（compare-card）",
+   "deliverable": "一组前后对比",
+   "text_pattern": "比如 {场景}：以前 {…}，现在 {…}。"
+  },
+  {
+   "role": "summary",
+   "label": "收住",
+   "start": 59.22,
+   "end": 65.54,
+   "summary": "工具不替你做判断，只让你把判断一次写清楚",
+   "technique": "纯出镜，留素给重点句让路",
+   "deliverable": "一句分寸感",
+   "text_pattern": "说到底，{工具} 不 {…}，它只是 {…}。"
+  },
+  {
+   "role": "summary",
+   "label": "重点句",
+   "start": 65.54,
+   "end": 69.5,
+   "summary": "剪辑不再靠感觉，而是照着契约执行",
+   "technique": "出镜 + 大字「照契约执行」，前后句留素",
+   "deliverable": "全片要被记住的一句话",
+   "text_pattern": "{A} 不再靠 {…}，而是 {B}。"
+  },
+  {
+   "role": "cta",
+   "label": "行动指令",
+   "start": 69.5,
+   "end": 74.11,
+   "summary": "下次打开剪辑软件之前，先把导演稿写好",
+   "technique": "纯出镜 + 一句叮嘱",
+   "deliverable": "一个马上能做的动作",
+   "text_pattern": "下次 {…} 之前，先 {…}。"
+  },
+  {
+   "role": "outro",
+   "label": "片尾卡",
+   "start": 74.11,
+   "end": 77.11,
+   "summary": "品牌片尾：账号名 + 一句口号",
+   "technique": "brand-outro",
+   "deliverable": "—",
+   "text_pattern": "（无口播）"
+  }
+ ],
+ "shots": [
+  {
+   "i": 0,
+   "start": 0.09,
+   "end": 6.75,
+   "type": "aroll",
+   "layout": "",
+   "motion": {
+    "desc": "出镜，大字标题落版后渐隐",
+    "transition_in": "",
+    "text_anim": ""
+   },
+   "packaging": {
+    "title": "剪辑卡在哪？",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 1,
+   "start": 6.75,
+   "end": 15.61,
+   "type": "layout",
+   "layout": "pain-solution",
+   "motion": {
+    "desc": "版式铺满画面，口播缩成右下小窗；痛点逐条落下，方案卡最后弹出",
+    "transition_in": "",
+    "text_anim": ""
+   },
+   "packaging": {
+    "title": "",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 2,
+   "start": 15.61,
+   "end": 19.81,
+   "type": "layout",
+   "layout": "chapter-bar",
+   "motion": {
+    "desc": "顶部章节条，当前章节黄色高亮（叠在出镜上）",
+    "transition_in": "",
+    "text_anim": ""
+   },
+   "packaging": {
+    "title": "",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 3,
+   "start": 19.81,
+   "end": 27.74,
+   "type": "layout",
+   "layout": "definition-card",
+   "motion": {
+    "desc": "版式铺满画面，口播缩成右下小窗；术语卡落下，重点词划荧光笔，例子淡入",
+    "transition_in": "",
+    "text_anim": ""
+   },
+   "packaging": {
+    "title": "",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 4,
+   "start": 27.74,
+   "end": 35.0,
+   "type": "layout",
+   "layout": "numbered-list",
+   "motion": {
+    "desc": "版式铺满画面，口播缩成右下小窗；条目逐条滑入，第 2 条红笔圈注",
+    "transition_in": "",
+    "text_anim": ""
+   },
+   "packaging": {
+    "title": "",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 5,
+   "start": 35.0,
+   "end": 42.87,
+   "type": "layout",
+   "layout": "framework",
+   "motion": {
+    "desc": "版式铺满画面，口播缩成右下小窗；四象限依次画出，右上格红笔圈注",
+    "transition_in": "",
+    "text_anim": ""
+   },
+   "packaging": {
+    "title": "",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 6,
+   "start": 42.87,
+   "end": 50.82,
+   "type": "layout",
+   "layout": "data-bar",
+   "motion": {
+    "desc": "版式铺满画面，口播缩成右下小窗；关键数字手写放大",
+    "transition_in": "",
+    "text_anim": ""
+   },
+   "packaging": {
+    "title": "",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 7,
+   "start": 50.82,
+   "end": 59.22,
+   "type": "layout",
+   "layout": "compare-card",
+   "motion": {
+    "desc": "版式铺满画面，口播缩成右下小窗；左右两栏逐条出现，右栏打勾、左栏打叉",
+    "transition_in": "",
+    "text_anim": ""
+   },
+   "packaging": {
+    "title": "",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 8,
+   "start": 59.22,
+   "end": 65.54,
+   "type": "aroll",
+   "layout": "",
+   "motion": {
+    "desc": "出镜",
+    "transition_in": "",
+    "text_anim": ""
+   },
+   "packaging": {
+    "title": "",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 9,
+   "start": 65.54,
+   "end": 69.5,
+   "type": "aroll",
+   "layout": "",
+   "motion": {
+    "desc": "出镜，大字标题落版后渐隐",
+    "transition_in": "",
+    "text_anim": ""
+   },
+   "packaging": {
+    "title": "照契约执行",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 10,
+   "start": 69.5,
+   "end": 74.11,
+   "type": "aroll",
+   "layout": "",
+   "motion": {
+    "desc": "出镜",
+    "transition_in": "",
+    "text_anim": ""
+   },
+   "packaging": {
+    "title": "",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 11,
+   "start": 74.11,
+   "end": 77.11,
+   "type": "layout",
+   "layout": "brand-outro",
+   "motion": {
+    "desc": "账号名淡入上浮，胶囊弹出，口号淡入",
+    "transition_in": "",
+    "text_anim": ""
+   },
+   "packaging": {
+    "title": "",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  }
+ ],
+ "packaging_style": {
+  "caption": "底部居中，一行 8–12 字，黑字白描边",
+  "colors": [
+   "#FBF7EE",
+   "#1B1B1F",
+   "#F5D660",
+   "#F0313E"
+  ],
+  "fonts": "霞鹜文楷（标题）/ 系统黑体（字幕）",
+  "bgm_mood": "无配乐",
+  "sfx_density": "每 10 秒约 1 个（都是章节翻页声）"
+ },
+ "verdict": {
+  "headline": "一条 77 秒、12 句、6 种版式的方法类口播：结论句前后留素，让「照契约执行」成为唯一的高亮",
+  "nature": "定性：这是一条「方法解释」视频，不是工具测评——观众看完得到的是一个可复述的定义（导演稿）和一套三步做法。"
+ },
+ "structure_title": "一条「先命名、再拆解、后收束」的经验分享体",
+ "structure_notes": [
+  "钩子 7 秒、痛点 9 秒，前 16 秒都在替观众说话，方法到第 16 秒才出现。",
+  "两个要点 + 两个证据各 7–9 秒，长度非常均匀，靠版式变化而不是节奏变化维持注意力。",
+  "结论段连续三句纯出镜，是全片唯一的「素」段落，给重点句让路。"
+ ],
+ "copy": {
+  "title": "短句、口语、每句只做一件事",
+  "patterns": [
+   {
+    "name": "命名句",
+    "examples": [
+     "我的办法是，先把稿子变成一份导演稿。"
+    ],
+    "effect": "给方法一个可以被记住和搜索的名字"
+   },
+   {
+    "name": "算账句",
+    "examples": [
+     "一条六十秒的口播也就十来句话"
+    ],
+    "effect": "把模糊的工作量说成具体的数字，降低开始的心理负担"
+   },
+   {
+    "name": "分寸句",
+    "examples": [
+     "说到底，工具不替你做判断"
+    ],
+    "effect": "主动划清工具的边界，反而更可信"
+   }
+  ],
+  "notes": [
+   {
+    "title": "没有形容词堆砌",
+    "text": "全片没有「超好用」「必看」「保姆级」，说服力来自结构和例子。"
+   }
+  ]
+ },
+ "conversion": {
+  "items": [
+   {
+    "item": "封面",
+    "how": "一行大字问句「剪辑卡在哪？」",
+    "eval": "和标题连成一个完整的悬念"
+   },
+   {
+    "item": "标题",
+    "how": "指出缺口 + 留白",
+    "eval": "具体，但缺少数字或结果承诺"
+   },
+   {
+    "item": "CTA",
+    "how": "第 69 秒一句行动指令「先把导演稿写好」",
+    "eval": "有行动，没有引导关注"
+   },
+   {
+    "item": "标签",
+    "how": "三个泛标签",
+    "eval": "中规中矩"
+   }
+  ],
+  "gap": "没有关注引导，片尾卡只有口号。"
+ },
+ "weaknesses": {
+  "title": "短板：前 16 秒没有「给」",
+  "lead": "钩子和痛点都在替观众说话，方法名字到第 16 秒才出现；刷得快的观众可能等不到。",
+  "points": [
+   "L2 痛点句 40 字，一句说完三件事",
+   "没有数字型的结果承诺（省了多少时间）"
+  ],
+  "note": "差异化空位：在钩子里就给方法的名字，痛点压缩到一句。"
+ },
+ "replicable": [
+  {
+   "action": "重点句前后各留一句纯出镜",
+   "verdict": "强烈推荐",
+   "needs": "edit_design.key_line / plain_lines",
+   "pitfall": "前后句若带版式，自检会提醒"
+  },
+  {
+   "action": "按句子性格选版式：数字 → data-bar，对比 → compare-card，步骤 → numbered-list，分类 → framework",
+   "verdict": "强烈推荐",
+   "needs": "这四个版式都是内置的",
+   "pitfall": "条目超过 6 个时版式动画会被句子长度截掉"
+  },
+  {
+   "action": "章节第一句叠 chapter-bar",
+   "verdict": "看情况",
+   "needs": "chapter-bar",
+   "pitfall": "章节少于 3 个时意义不大"
+  }
+ ],
+ "script_template": "00:00 钩子：想做 {X}，最难的不是 {直觉答案}，是 {真问题}。\n00:07 痛点：{场景}：{卡点 1}，{卡点 2}，{卡点 3}。\n00:16 命名：我的办法是，先把 {A} 变成 {方法名}。它就是 {一句定义}。\n00:20 定义卡：{方法名} 是一张契约，{要素 1}、{要素 2} 全写得清清楚楚。\n00:28 要点 1：写它只要 {N} 步：先 {…}，再 {…}，最后 {…}。\n00:35 要点 2：{分类 A} 用 {…}，{分类 B} 用 {…}。\n00:43 证据 1：{算一笔账}。\n00:51 证据 2：比如 {场景}：以前 {…}，现在 {…}。\n00:59 收住：说到底，{边界}。\n01:05 重点句：{结论}。\n01:09 行动：下次 {…} 之前，先 {…}。",
+ "candidates": {
+  "structure_template": {
+   "name": "经验分享·反常识断言开头",
+   "roles": [
+    "hook",
+    "pain",
+    "concept",
+    "point×2",
+    "proof×2",
+    "summary×2",
+    "cta",
+    "outro"
+   ],
+   "timing": "钩子 ≤7s，痛点 9s，命名 4s，要点各 7–8s，证据各 8s，结论 6s + 4s，行动 5s"
+  },
+  "style_pack": {
+   "name": "手绘标注",
+   "notes": "米白纸纹 + 黑色手绘线框 + 黄色荧光笔 + 红笔圈注；适合方法类、教程类"
+  },
+  "layouts": [
+   {
+    "name": "痛点 → 方案",
+    "semantic": "pain",
+    "exists": "pain-solution",
+    "notes": ""
+   },
+   {
+    "name": "定义卡",
+    "semantic": "concept",
+    "exists": "definition-card",
+    "notes": ""
+   },
+   {
+    "name": "编号清单",
+    "semantic": "steps",
+    "exists": "numbered-list",
+    "notes": ""
+   },
+   {
+    "name": "四象限",
+    "semantic": "taxonomy",
+    "exists": "framework",
+    "notes": "mode=quadrant"
+   },
+   {
+    "name": "关键数字",
+    "semantic": "number",
+    "exists": "data-bar",
+    "notes": "mode=big"
+   },
+   {
+    "name": "对错对比",
+    "semantic": "compare",
+    "exists": "compare-card",
+    "notes": "mode=wrong_right"
+   }
+  ],
+  "motion_effects": [
+   {
+    "name": "章节条进度高亮",
+    "where": "L3 / 15.6s",
+    "how": "顶部章节条，当前章节换黄色底",
+    "apply_to": "chapter-bar",
+    "status": "已有"
+   },
+   {
+    "name": "红笔圈注条目",
+    "where": "L5 / 27.7s",
+    "how": "清单第 2 条被红笔圈住",
+    "apply_to": "numbered-list / framework",
+    "status": "已有"
+   }
+  ],
+  "title_formula": {
+   "pattern": "做 {X} 的人，卡住的不是 {A}，是 {B}",
+   "examples": [
+    "剪辑卡住的人，多半是少了这一步"
+   ]
+  },
+  "cover_template": {
+   "layout": "出镜画面 + 一行大字",
+   "text_rule": "≤8 字，一个问句",
+   "colors": [
+    "#F5D660",
+    "#1B1B1F"
+   ]
+  },
+  "opening_pattern": {
+   "pattern": "反常识断言 → 替观众说出卡点",
+   "first_line_template": "想做 {X}，最难的不是 {A}，是 {B}。"
+  },
+  "packaging_preset": {
+   "name": "手绘笔记·翻页转场",
+   "rules": [
+    "章节第一句：翻页转场 + 书本翻页声",
+    "重点句：出镜 + 撞色描边大字，不加转场",
+    "片尾：brand-outro"
+   ]
+  }
+ },
+ "takeaways": [
+  "方法先命名再定义：观众能复述「导演稿」这三个字，才算把方法交出去了。",
+  "重点句前后留素：L9、L11 都是纯出镜，L10 的大字是全片唯一的高亮。",
+  "用版式变化代替节奏变化：句子长度均匀，靠 6 种版式维持新鲜感。",
+  "不适合照搬的地方：前 16 秒没有「给」，短视频平台可以把方法名字提到第一句。"
+ ]
+}

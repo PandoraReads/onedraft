@@ -1,0 +1,64 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "stops",
+  "type": "string",
+  "label": "站点 JSON：[{icon, label, scale}] 3–6 个，按顺序",
+  "default": "[{\"icon\": \"🌍\", \"label\": \"全网的视频\", \"scale\": \"每天 1 亿条\"}, {\"icon\": \"📱\", \"label\": \"你的推荐页\", \"scale\": \"每天 300 条\"}, {\"icon\": \"👀\", \"label\": \"你停下来看的\", \"scale\": \"每天 20 条\"}, {\"icon\": \"❤️\", \"label\": \"你点了关注的\", \"scale\": \"每天 1 条\"}]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .sz-i { position: absolute; display: flex; align-items: center; justify-content: center; line-height: 1; }
+  .sz-l { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }
+  .sz-s { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 800; color: var(--pen-red); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const st = (K.parse(K.V.stops) || []).slice(0, 6), n = st.length, cx = W / 2, cy = H * .42, base = Math.min(W, H) * .42;
+    const lab = K.el('sz-l', '', { top: H * .74 + 'px', fontSize: (portrait ? 60 : 54) * S + 'px' }), sc = K.el('sz-s', '', { top: H * .74 + (portrait ? 84 : 76) * S + 'px', fontSize: (portrait ? 44 : 40) * S + 'px' });
+    // 刻度尺：每一站往右多一格
+    const rx = W * .1, rw = W * .8, ry = H * .92; K.path(`M ${rx} ${ry} L ${rx + rw} ${ry}`, C('--ink'), 3 * S);
+    const tick = K.path(K.roughEllipse(rx, ry, 12 * S, 12 * S, 0), null, 0, C('--pen-red'));
+    st.forEach((s, i) => { K.path(`M ${rx + rw * i / Math.max(1, n - 1)} ${ry - 12 * S} L ${rx + rw * i / Math.max(1, n - 1)} ${ry + 12 * S}`, C('--ink'), 3 * S);
+      const t = .3 + i * 1.5, ic = K.el('sz-i', s.icon || '●', { left: cx - base / 2 + 'px', top: cy - base / 2 + 'px', width: base + 'px', height: base + 'px', fontSize: base * .8 + 'px' });
+      // 上一站缩成一个点飞走，这一站从很大缩到正常（像往里钻）
+      tl.set(ic, { opacity: 0 }, 0);
+      tl.fromTo(ic, { opacity: 0, scale: 6 }, { opacity: 1, scale: 1, duration: .7, ease: 'power3.out' }, t);
+      if (i < n - 1) tl.to(ic, { scale: .05, opacity: 0, duration: .6, ease: 'power3.in' }, t + 1.0);
+      tl.call(() => { lab.textContent = s.label || ''; sc.textContent = s.scale || ''; }, null, t + .3);
+      tl.fromTo([lab, sc], { opacity: 0 }, { opacity: 1, duration: .2 }, t + .3);
+      tl.to(tick, { x: rw * i / Math.max(1, n - 1), duration: .5, ease: 'power2.inOut' }, t); });
+    tl.call(() => { lab.textContent = ''; sc.textContent = ''; }, null, .01);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

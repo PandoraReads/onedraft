@@ -1,0 +1,1524 @@
+"""剪辑工作台 · 流水线：项目文件夹里的口播 + 录屏 + 文案 → 剪映草稿。
+每个阶段的产物都写在 projects/<id>/work/ 下，状态写在 status.json，工作台网页轮询显示。
+阶段：转写 → 粗剪 → 字幕 → 对齐文案 → 渲染版式 → 生成时间线 → 预览 →（确认后）推送剪映
+"""
+import difflib, hashlib, json, os, re, shutil, subprocess, sys, threading, time, traceback
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import od_paths as OP
+
+ROOT = OP.CODE_ROOT   # 程序根目录（只读资源：engine/、motion/）
+sys.path.insert(0, str(ROOT / "engine"))
+PY = sys.executable
+TOOLS = ROOT / "motion" / "tools"
+PROJECTS = OP.PROJECTS   # 用户数据目录下的 projects/（源码运行 = 仓库根目录；.app = ~/Documents/OneDraft）
+CANVAS = {"9x16": (1080, 1920), "16x9": (1920, 1080), "3x4": (1080, 1440)}
+
+STAGES = [
+    ("transcribe", "转写口播"),
+    ("plan", "AI 剪辑方案"),   # 12-15 成片重剪：从转写挑保留区间、生成剪切（只对 mode=rework 生效，其他项目自动跳过）
+    ("roughcut", "粗剪"),
+    ("captions", "字幕"),
+    ("align", "对齐文案"),
+    ("layouts", "渲染版式"),
+    ("broll", "配素材"),
+    ("timeline", "生成时间线"),
+    ("preview", "合成预览"),
+    ("push", "推送剪映"),
+]
+AUTO = [s for s, _ in STAGES if s != "push"]          # 一键剪辑：到预览为止，推送由作者确认
+
+_running = {}      # pid -> thread
+_queued = set()    # 等待空位的项目
+_lock = threading.Lock()
+try:
+    MAX_PAR = int(OP.cfg().get("max_parallel", 2))
+except Exception:
+    MAX_PAR = 2
+_slots = threading.Semaphore(MAX_PAR)   # 同时最多跑几个项目（转写、渲染都吃 CPU）
+
+
+# ---------------- 项目读写 ----------------
+def pdir(pid): return PROJECTS / pid
+def load(pid): return json.load(open(pdir(pid) / "project.json", encoding="utf-8"))
+def save(pid, p): json.dump(p, open(pdir(pid) / "project.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+def jload(f, default=None):
+    try: return json.load(open(f, encoding="utf-8"))
+    except Exception: return default
+def jsave(f, o):
+    Path(f).parent.mkdir(parents=True, exist_ok=True)
+    json.dump(o, open(f, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+def status(pid):
+    st = jload(pdir(pid) / "status.json", None) or {}
+    st.setdefault("stages", {}); st.setdefault("log", [])
+    for s, name in STAGES:
+        st["stages"].setdefault(s, {"state": "todo"})
+        st["stages"][s]["name"] = name
+    st["running"] = pid in _running and _running[pid].is_alive()
+    st["queued"] = pid in _queued
+    st["order"] = [s for s, _ in STAGES]
+    return st
+
+
+def _log(pid, st, msg):
+    st["log"].append(f"{time.strftime('%H:%M:%S')}  {msg}")
+    st["log"] = st["log"][-300:]
+    jsave(pdir(pid) / "status.json", st)
+
+
+def create(title, aspect="9x16", style="neo-brutal", script_src=None, mode="talking"):
+    PROJECTS.mkdir(exist_ok=True)
+    pid = time.strftime("%m%d-") + re.sub(r"[^\w一-鿿-]+", "", title)[:24]
+    base, k = pid, 2
+    while pdir(pid).exists(): pid = f"{base}-{k}"; k += 1
+    (pdir(pid) / "raw").mkdir(parents=True)
+    (pdir(pid) / "work").mkdir()
+    p = {"id": pid, "title": title, "aspect": aspect, "style": style or "handdrawn-notes", "style_custom": bool(style), "mode": mode, "aroll": "", "camera": "", "camera_offset": 0,
+         "screens": {}, "script": "", "gap_keep": 1.5,
+         "bgm": "知识科普类纯音乐", "bgm_volume": 0.22, "look": "口播·常用", "pip_on_broll": True, "created": time.strftime("%Y-%m-%d %H:%M")}
+    if mode == "tts": p.update(look="", pip_on_broll=False, aroll_fx_off=True)   # 配音 + 素材：没有真人画面，不美颜、不缩小窗
+    if mode == "rework": p.update(look="", pip_on_broll=False)   # 12-15 成片重剪：素材就是一条成片，没有出镜画面可美颜 / 缩小窗
+    if script_src:
+        shutil.copy(OP.resolve(script_src), pdir(pid) / "script.json"); p["script"] = "script.json"; p["script_src"] = str(script_src)   # 12-11 记住来自哪份草稿：B-roll 改动要同步回去
+        sc = jload(pdir(pid) / "script.json", {})
+        p["aspect"] = sc.get("aspect", aspect)
+        style_hint = (sc.get("style_pack") or "").split("（")[0].strip()
+        if style_hint and (ROOT / "motion/styles" / f"{style_hint}.css").exists(): p["style"] = style_hint; p["style_custom"] = True
+        if sc.get("packaging_preset"): p["packaging"] = sc["packaging_preset"]
+        p["screens"] = {} if mode == "screencast" else {k: "" for k in screen_needs(sc)}
+    save(pid, p)
+    return pid
+
+
+def derive(src_pid, title=None, aspect=None, style=None, mode=None):
+    """二创：从已有项目复制出新项目（换画幅 / 风格等）。素材用硬链接不占空间；
+    转写、粗剪、字幕、对齐结果直接沿用，从「渲染版式」开始重跑即可。"""
+    sp = load(src_pid)
+    pid = create(title or f"{sp['title']}·二创", aspect or sp["aspect"], style or sp.get("style", "neo-brutal"), None, mode or sp.get("mode", "talking"))
+    p = load(pid)
+    for k in ("aroll", "camera", "camera_offset", "screens", "bgm", "bgm_volume", "look", "pip_on_broll", "gap_keep", "frame"):
+        if k in sp: p[k] = sp[k]
+    p.update(aspect=aspect or sp["aspect"], style=style or sp.get("style"), derived_from=src_pid)
+    if sp.get("script"):
+        shutil.copy(pdir(src_pid) / sp["script"], pdir(pid) / "script.json"); p["script"] = "script.json"
+    for f in (pdir(src_pid) / "raw").iterdir():
+        try: os.link(f, pdir(pid) / "raw" / f.name)
+        except OSError: shutil.copy(f, pdir(pid) / "raw" / f.name)
+    keep = ["transcript.json", "roughcut.json", "transcript_cut.json", "captions.json", "align.json", "aroll16k.wav"]
+    for f in keep:
+        if (W(src_pid) / f).exists(): shutil.copy(W(src_pid) / f, W(pid) / f)
+    save(pid, p)
+    sst = status(src_pid); st = {"stages": {}, "log": [f"{time.strftime('%H:%M:%S')}  从「{sp['title']}」二创：沿用转写、粗剪、字幕、对齐"]}
+    for s, _ in STAGES:
+        st["stages"][s] = {"state": "done", "msg": "沿用原项目"} if s in ("transcribe", "roughcut", "captions", "align") and sst["stages"][s].get("state") in ("done", "skipped") else {"state": "todo"}
+    jsave(pdir(pid) / "status.json", st)
+    return pid
+
+
+def screen_needs(script):
+    keys = []
+    for l in script.get("lines", []):
+        v = l.get("visual") or {}
+        if v.get("type") == "screen":
+            k = (v.get("need") or l["id"]).split("：")[0].split(":")[0].strip()
+            k = re.sub(r"\s*后半$", "", k)
+            if k not in keys: keys.append(k)
+    return keys
+
+
+def screen_key(line):
+    v = line.get("visual") or {}
+    k = (v.get("need") or line["id"]).split("：")[0].split(":")[0].strip()
+    return re.sub(r"\s*后半$", "", k)
+
+
+def screen_slot(v):
+    """12-15 录屏位的值，两种形态都认：老格式是文件名字符串（起点 0），
+    新格式 {"file": 文件名, "start": 起点秒, "why": 起点理由（AI 找起点时写）}。返回 (文件名, 起点秒)。"""
+    if isinstance(v, dict): return str(v.get("file") or ""), float(v.get("start") or 0)
+    return (str(v) if v else ""), 0.0
+
+
+def list_projects():
+    PROJECTS.mkdir(exist_ok=True)
+    out = []
+    for d in sorted(PROJECTS.iterdir(), reverse=True):
+        if (d / "project.json").exists():
+            p = jload(d / "project.json", {}); st = status(d.name)
+            done = sum(1 for s in st["stages"].values() if s.get("state") == "done")
+            err = any(s.get("state") == "error" for s in st["stages"].values())
+            prev = st["stages"]["preview"].get("state") == "done"; pushed = st["stages"]["push"].get("state") == "done"
+            phase = ("queued" if st["queued"] else "running" if st["running"] else "error" if err else
+                     "pushed" if pushed else "to_push" if prev else "todo")
+            out.append({**p, "done": done, "total": len(STAGES), "running": st["running"], "queued": st["queued"],
+                        "draft": st.get("draft"), "phase": phase})
+    return out
+
+
+def raw_files(pid):
+    exts = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".m4a", ".mp3", ".wav", ".png", ".jpg", ".jpeg"}
+    return sorted(f.name for f in (pdir(pid) / "raw").iterdir() if f.suffix.lower() in exts) if (pdir(pid) / "raw").exists() else []
+
+
+# ---------------- 运行 ----------------
+def run(pid, stages=None):
+    with _lock:
+        if pid in _running and _running[pid].is_alive():
+            return False
+        stages = stages or AUTO
+        th = threading.Thread(target=_run, args=(pid, stages), daemon=True)
+        _running[pid] = th; th.start()
+    return True
+
+
+def _run(pid, stages):
+    st = status(pid)
+    for s in stages:
+        st["stages"][s] = {"state": "todo"}
+    jsave(pdir(pid) / "status.json", st)
+    with _lock: _queued.add(pid)
+    if not _slots.acquire(blocking=False):
+        _log(pid, st, f"排队中：已有 {MAX_PAR} 个项目在跑，空出来就自动开始")
+        _slots.acquire()
+    with _lock: _queued.discard(pid)
+    try:
+        _run_stages(pid, stages, st)
+    finally:
+        _slots.release()
+
+
+def _run_stages(pid, stages, st):
+    for s in stages:
+        st["stages"][s] = {"state": "running", "started": time.time()}
+        _log(pid, st, f"开始：{dict(STAGES)[s]}")
+        try:
+            msg = globals()["stage_" + s](pid, st)
+            st["stages"][s] = {"state": "done", "ended": time.time(), "msg": msg or ""}
+            _log(pid, st, f"完成：{dict(STAGES)[s]}　{msg or ''}")
+        except Skip as e:
+            st["stages"][s] = {"state": "skipped", "msg": str(e)}
+            _log(pid, st, f"跳过：{dict(STAGES)[s]}　{e}")
+        except Exception as e:
+            st["stages"][s] = {"state": "error", "msg": str(e)}
+            _log(pid, st, f"出错：{dict(STAGES)[s]}　{e}")
+            _log(pid, st, traceback.format_exc()[-1500:])
+            break
+
+
+class Skip(Exception): pass
+
+
+def sh(cmd, pid=None, st=None, cwd=None):
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    if r.returncode != 0:
+        msg = (r.stderr or r.stdout)[-1200:].strip()
+        if not msg: msg = "处理被系统中止（可能是内存不够或素材太大）" if r.returncode < 0 else f"命令失败（退出码 {r.returncode}）"
+        raise RuntimeError(msg)
+    return r.stdout
+
+
+def W(pid): return pdir(pid) / "work"
+
+
+# ---------------- 阶段 ----------------
+def TTS(p): return p.get("mode") == "tts"
+
+
+def tts_aroll(pid, p):
+    """配音 + 素材模式：口播稿用 MiniMax 配音，配音 + 背景图做成一条「口播视频」，后面转写、粗剪、字幕、对齐全部照常走。"""
+    import tts as TT
+    sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
+    if not sc: raise RuntimeError("配音 + 素材模式要先有文案（从草稿建项目）")
+    text = TT.script_text(sc["lines"]); voice = p.get("voice") or TT.cfg().get("default_voice") or ""
+    h = hashlib.md5(f"{text}|{voice}|{p.get('voice_speed', 1)}".encode()).hexdigest()[:12]
+    out = pdir(pid) / "raw" / "配音口播.mp4"
+    if p.get("tts_hash") == h and out.exists(): return "配音没变，沿用"
+    mp3 = pdir(pid) / "raw" / "配音.mp3"
+    r = TT.synthesize(text, voice, str(mp3), speed=float(p.get("voice_speed", 1)))
+    Wd, Ht = CANVAS[p["aspect"]]
+    try:
+        bg = OP.resolve(stack_bg(packaging_of(p, sc) or {}, p["aspect"]))
+        vin = ["-loop", "1", "-i", str(bg)]
+    except Exception:
+        vin = ["-f", "lavfi", "-i", f"color=c=0x15161a:s={Wd}x{Ht}:r=30"]
+    sh(["ffmpeg", "-v", "error", "-y", *vin, "-i", str(mp3), "-vf", f"scale={Wd}:{Ht},fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
+        "-tune", "stillimage", "-c:a", "aac", "-b:a", "160k", "-shortest", str(out)])
+    p = load(pid); p["aroll"] = out.name; p["tts_hash"] = h; save(pid, p)
+    return f"配音 {r['chars']} 字"
+
+
+def stage_transcribe(pid, st):
+    p = load(pid)
+    if TTS(p):
+        m = tts_aroll(pid, p); _log(pid, st, f"配音：{m}"); p = load(pid)
+    if not p.get("aroll"):
+        raise RuntimeError("还没指定讲解录屏（在「素材」里选一个）" if SC(p) else "还没指定口播视频（在「素材」里选一个）")
+    src = pdir(pid) / "raw" / p["aroll"]
+    wav = W(pid) / "aroll16k.wav"
+    wav.parent.mkdir(parents=True, exist_ok=True)   # 手工放进来的项目（比如示例）可能还没有 work/
+    sh(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-ac", "1", "-ar", "16000", str(wav)])
+    sh([PY, str(TOOLS / "transcribe.py"), str(wav), str(W(pid) / "transcript.json")])
+    shift_clock(W(pid) / "transcript.json", audio_late_start(src))   # 12-17：转写的时间改成原素材里的时间（见 shift_clock）
+    tr = jload(W(pid) / "transcript.json")
+    late = [round(g["tokens"][0]["asr_start"] - g["tokens"][0]["start"], 2) for g in tr["segments"]
+            if g.get("tokens") and "asr_start" in g["tokens"][0] and g["tokens"][0]["asr_start"] - g["tokens"][0]["start"] >= 0.1]
+    return f"{len(tr['segments'])} 句" + (f"，{len(late)} 句开头识别晚了、已按实际出声校正" if late else "")
+
+
+def SC(p): return p.get("mode") == "screencast"
+
+
+REWORK_PROMPT = """你在精简重剪一条已完成的视频。转写按时间给出，请挑出成片要保留的区间，其余删掉。
+{note}
+要求：
+- start / end 用转写里的秒数；区间按时间顺序、不重叠；每段 2 秒以上。
+- 保留钩子、干货、结论、行动号召；删口误、重复、停顿废话、跑题、过长的铺垫。
+- 区间切成 3–12 段，每段是一个完整的意思（半句话不要；一句话从中间断开就整句保留或整句删）。
+- 每段标 role（hook / pain / concept / point / demo / pitfall / summary / cta 里选最贴的）和 0–3 个 keywords（这句的字幕重点词，必须是原句里出现的词）。
+- 不用你改写任何话：保留区间的内容就是原话，工作台按区间直接切。
+- 第一段尽量保留原钩子；最后一段保留行动号召或结论。
+只输出 JSON：{{"topic": "这条视频讲什么（20字内）", "summary": "一句话说明你怎么剪的", "keep": [{{"start": 0.5, "end": 8.2, "why": "钩子", "role": "hook", "keywords": ["词1"]}}]}}
+"""
+
+
+def stage_plan(pid, st):
+    """12-15 成片重剪：转写成稿 → AI 挑保留区间 → 直接生成 cuts / 重映射转写 / 项目 script.json。
+    只对 mode=rework 生效（其他项目自动跳过，流水线照旧）。"""
+    p = load(pid)
+    if p.get("mode") != "rework": raise Skip("只对「成片重剪」项目生效")
+    tr = jload(W(pid) / "transcript.json") or {}
+    segs = []
+    for s in tr.get("segments") or []:
+        txt = (s.get("text_punct") or s.get("text") or "").strip()
+        if txt and s.get("tokens"): segs.append({"start": round(float(s["start"]), 2), "end": round(float(s["end"]), 2), "text": txt})
+    if not segs: raise RuntimeError("转写是空的：成片里没识别到人声（背景音乐太重会这样），做不了重剪")
+    dur = media_dur(pdir(pid) / "raw" / p["aroll"]) if p.get("aroll") else segs[-1]["end"]
+    note = (p.get("rework_note") or "").strip()
+    _log(pid, st, f"AI 正在读 {len(segs)} 段转写、定保留区间…")
+    import ai
+    prompt = (REWORK_PROMPT.format(note="作者的要求：" + note if note else "（没有特别要求：去掉口误、重复、废话和过长铺垫，保住钩子和干货，成片尽量紧凑）")
+              + "\n【转写】\n" + json.dumps(segs, ensure_ascii=False)[:60000])
+    r = ai.chat_json("rework", "你是剪辑师，只输出 JSON。", prompt)
+    keep, prev_end = [], -1.0
+    for k in r.get("keep") or []:
+        try: s0, s1 = float(k.get("start")), float(k.get("end"))
+        except (TypeError, ValueError): continue
+        s0, s1 = max(s0, prev_end, 0.0), min(s1, dur)
+        if s1 - s0 < 0.8: continue
+        keep.append({"start": round(s0, 2), "end": round(s1, 2), "why": str(k.get("why") or "")[:100],
+                     "role": k.get("role") if k.get("role") in ("hook", "pain", "concept", "point", "demo", "pitfall", "summary", "cta") else "point",
+                     "keywords": [str(x)[:14] for x in (k.get("keywords") or []) if str(x).strip()][:6]})
+        prev_end = s1
+    if not keep: raise ai.AIError("AI 没给出可用的保留区间：在「重剪要求」里写得更具体（保留哪些、目标多长），再点「AI 重新剪」")
+    kept = sum(k["end"] - k["start"] for k in keep)
+    cuts = [{"src_start": k["start"], "src_end": k["end"]} for k in keep]   # 无变速，时间线平移
+    new_segs, seg = [], None
+    for k in keep:
+        base = k["start"]
+        for s in tr.get("segments") or []:
+            toks = [t for t in (s.get("tokens") or []) if k["start"] - 0.01 <= float(t.get("start", -1)) < k["end"]]
+            if not toks: continue
+            shifted = [{"t": t["t"], "start": round(base + float(t["start"]) - k["start"], 3)} for t in toks]
+            if seg and shifted[0]["start"] - seg["tokens"][-1]["start"] < 0.8:
+                seg["tokens"] += shifted; seg["end"] = round(base + k["end"] - k["start"], 2)
+            else:
+                seg = {"start": round(base, 2), "end": round(base + k["end"] - k["start"], 2), "text": "", "tokens": shifted}
+                new_segs.append(seg)
+    for s in new_segs: s["text"] = "".join(t["t"] for t in s["tokens"])
+    rc = {"cuts": cuts, "transcript": {"segments": new_segs}, "removed": [], "takes": [],
+          "report": {"mode": "rework", "kept": round(kept, 1), "cut_secs": round(dur - kept, 1), "ranges": keep}}
+    jsave(W(pid) / "roughcut.json", rc); jsave(W(pid) / "transcript_cut.json", rc["transcript"])
+    lines = []
+    for i, k in enumerate(keep, 1):
+        txt = "".join(s["text"] for s in segs if k["start"] - 0.3 <= s["start"] < k["end"]) or k["why"] or f"片段{i}"
+        lines.append({"id": f"L{i}", "role": k["role"], "text": txt[:400], "keywords": k["keywords"]})
+    sc = {"id": pid, "mode": "rework", "topic": str(r.get("topic") or p["title"])[:60], "aspect": p["aspect"], "platform": "成片重剪",
+          "record_mode": "talking", "chapters": [], "packaging_preset": p.get("packaging") or "default", "lines": lines,
+          "notes": "AI 精简重剪：" + str(r.get("summary") or "")[:200]}
+    jsave(pdir(pid) / "script.json", sc)
+    p["script"] = p.get("script") or "script.json"; save(pid, p)
+    jsave(W(pid) / "plan.json", {"topic": sc["topic"], "note": note, "kept": round(kept, 1), "dropped": round(dur - kept, 1),
+                                 "ranges": keep, "summary": str(r.get("summary") or "")[:200], "at": time.strftime("%Y-%m-%d %H:%M")})
+    return f"保留 {kept:.0f} 秒 / 删掉 {dur - kept:.0f} 秒（{len(keep)} 段）；字幕和对齐都按新时间轴重算"
+
+
+def key_line_at(pid, sc):
+    """剪辑设计的重点句在源素材里从第几秒开始（给粗剪留拍用）。和 stage_align 同一套归一化：先在转写全文里精确找
+    （重录过就是最后一次说的），找不到再拿转写的每一段 / 相邻两段模糊比，取覆盖最多的、一样多取后说的。对不上返回 None。"""
+    ed = (sc or {}).get("edit_design") or {}
+    line = next((l for l in (sc or {}).get("lines", []) if l.get("id") == ed.get("key_line") and l.get("text")), None)
+    tr = jload(W(pid) / "transcript.json") if line else None
+    if not tr: return None
+    norm = lambda s: re.sub(r"[\s，。？！；、,.?!;：:“”\"'（）()《》—…·]", "", s).lower()
+    segs = [g for g in tr["segments"] if g.get("tokens")]
+    toks = [t for g in segs for t in g["tokens"]]
+    T = "".join(norm(t["t"]) for t in toks); tmap = []
+    for i, t in enumerate(toks):
+        tmap += [i] * len(norm(t["t"]))
+    S = norm(line["text"])
+    if not S or not T: return None
+    at, i = -1, T.find(S)
+    while i >= 0: at = i; i = T.find(S, i + 1)
+    if at < 0:
+        rng, pos, best = [], 0, (0.0, -1)
+        for g in segs:
+            n = len(norm("".join(t["t"] for t in g["tokens"]))); rng.append((pos, pos + n)); pos += n
+        for j, (a, b) in enumerate(rng):
+            for e in {b, rng[j + 1][1] if j + 1 < len(rng) else b}:
+                bl = [x for x in difflib.SequenceMatcher(None, S, T[a:e], autojunk=False).get_matching_blocks() if x.size]
+                cov = sum(x.size for x in bl) / len(S)
+                if cov >= 0.6:
+                    fb = next((x for x in bl if x.a == 0), None) or next((x for x in bl if x.size >= 2), bl[0])   # 从这句开头匹配上的最好
+                    best = max(best, (cov, a + fb.b))
+        if best[1] < 0: return None
+        at = best[1]
+    return round(toks[tmap[at]]["start"], 3)
+
+
+def shift_clock(fn, sec):
+    """转写的时间整体晚 sec 秒（= 原素材的音轨比文件晚开始多少，见 audio_late_start），并把 sec 记在顶层 audio_shift 里。
+    不用「wav 前面补静音」的办法：补了以后分句的边界会挪一点，个别句首的字会识别丢（实测「问题」只剩「题」）。wav 本身还是从音轨第一个
+    采样算起，量声音的时候要减回去（voice_edges）。"""
+    tr = jload(fn) or {}
+    for g in tr.get("segments", []):
+        g["start"] = round(g["start"] + sec, 2); g["end"] = round(g["end"] + sec, 2)
+        for t in g.get("tokens", []):
+            t["start"] = round(t["start"] + sec, 2)
+            if "asr_start" in t: t["asr_start"] = round(t["asr_start"] + sec, 2)   # 识别给的原时间跟着挪
+    tr["audio_shift"] = round(sec, 3); jsave(fn, tr)
+
+
+def audio_late_start(src):
+    """文件的音轨比整个文件晚开始多少秒（相机拍的 MOV 常见 0.1 秒左右）。从音轨第一个采样抽出来的 wav，第 0 秒其实是文件的这一秒，
+    不加这个差的话转写的时间比剪切、成片用的早这么多。量不到按 0 算。"""
+    try:
+        o = json.loads(sh(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,start_time", "-show_entries", "format=start_time",
+                           "-of", "json", str(src)]))
+        a = next(float(s["start_time"]) for s in o["streams"] if s.get("codec_type") == "audio" and s.get("start_time") not in (None, "N/A"))
+        return max(0.0, a - float((o.get("format") or {}).get("start_time") or 0))
+    except Exception:
+        return 0.0
+
+
+def audio_offset(pid, p):
+    """12-17 之前转写的老项目用：那时转写的时间没加音轨晚开始的差，剪切前要加上。
+    现在转写时就加了（transcript.json 里有 audio_shift），不用再加。"""
+    return round(audio_late_start(pdir(pid) / "raw" / p["aroll"]), 3)
+
+
+def voice_edges(pid, t_asr):
+    """重点句实际出声、上一句实际收声的秒数（转写用的时间轴，读 work/aroll16k.wav）：转写的字时间戳常比真开口晚零点几秒，
+    留拍要按实际出声算。按 10 毫秒一帧看能量：比这 1.5 秒里的底噪高 12 dB 算有声，连着几帧都有声才算说话；出声点之后到
+    转写字时间要一直有声音（不是上一句的尾巴）。量不出来返回 (t_asr, None)。"""
+    import math, wave
+    from array import array
+    sh_ = (jload(W(pid) / "transcript.json") or {}).get("audio_shift") or 0.0   # 转写的时间加过音轨晚开始的差，wav 里还是从 0 算：减回去再量
+    try:
+        w = wave.open(str(W(pid) / "aroll16k.wav")); sr = w.getframerate(); n = sr // 100
+        t0 = max(0.0, t_asr - sh_ - 1.2); w.setpos(int(t0 * sr))
+        x = array("h"); x.frombytes(w.readframes(int(1.5 * sr)))
+        e = [20 * math.log10(math.sqrt(sum(v * v for v in x[i:i + n]) / n) / 32768 + 1e-9) for i in range(0, len(x) - n, n)]
+        if len(e) < 70: return t_asr, None
+        v = [q > max(sorted(e)[len(e) // 5] + 12, -40) for q in e]     # 比底噪（最安静的 20% 的上界）高 12 dB 算有声
+        run = lambda k: sum(v[k:k + 6]) >= 4
+        ia = min(len(e) - 1, int((t_asr - sh_ - t0) / 0.01)); hi = min(len(e), ia + 10)
+        k0 = next((k for k in range(max(0, ia - 60), hi) if run(k) and sum(v[k:hi]) >= 0.7 * (hi - k)), None)
+        if k0 is None: return t_asr, None
+        on = next((k for k in range(k0, k0 + 6) if v[k]), k0)
+        pe = next((j for j in range(on - 5, max(3, on - 125), -1) if v[j] and run(j - 5)), None)   # 上一句的尾巴：往回找，单帧的杂音（咳、咔哒）不算
+        return round(t0 + sh_ + on * 0.01, 3), (round(t0 + sh_ + pe * 0.01, 3) if pe is not None else None)
+    except Exception:
+        return t_asr, None
+
+
+def end_card(p, sc):
+    """片尾卡：导演稿最后一句没有口播（text 是「—」）而配了版式。返回 (这一句, 版式自己的时长秒)，不是片尾卡返回 None。
+    口播结束后留这么长时间放它（粗剪本来只在最后一句后面留 0.25 秒），它放完整条视频就结束；不放口播小窗、不叠章节条。"""
+    ls = (sc or {}).get("lines") or []
+    if not ls: return None
+    last = ls[-1]; v = last.get("visual") or {}
+    if str(last.get("text") or "").strip() not in ("—", "-", "") or v.get("type") != "layout": return None
+    dur = 3.0
+    try:
+        sys.path.insert(0, str(TOOLS)); import render_motion
+        dur = float(render_motion.duration_for(v.get("layout"), v.get("data") or {}))
+    except Exception: pass
+    return last, max(1.0, dur)
+
+
+def stage_roughcut(pid, st):
+    p = load(pid)
+    if p.get("mode") == "rework":
+        if (W(pid) / "roughcut.json").exists(): raise Skip("剪辑方案已含粗剪")
+    cmd = [PY, str(TOOLS / "roughcut.py"), str(W(pid) / "transcript.json"), str(W(pid) / "roughcut.json")]
+    if SC(p):   # 录屏即口播：不说话时多半在操作，空隙加速而不是剪掉
+        cmd += ["--mode", "screencast", "--gap-keep", str(p.get("gap_keep", 1.5)), "--src-dur", f"{media_dur(pdir(pid) / 'raw' / p['aroll']):.3f}"]
+    elif p.get("mode") == "talking":   # 12-17 剪辑设计：重点句前留半拍静音（项目里改 key_pause 可调长短），按实际出声算
+        sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
+        k_at = key_line_at(pid, sc)
+        if k_at is not None:
+            on, pe = voice_edges(pid, k_at)
+            off = 0.0 if "audio_shift" in (jload(W(pid) / "transcript.json") or {}) else audio_offset(pid, p)   # 老项目的转写没加音轨晚开始的差，才要加
+            cmd += ["--keep-pause-at", f"{on + off:.3f}", "--pause", str(p.get("key_pause", 0.45))]
+            if pe is not None: cmd += ["--speech-end", f"{pe + off:.3f}"]
+        card = end_card(p, sc)
+        if card:   # 片尾卡：口播结束后多留一段（版式自己的时长），给它放
+            cmd += ["--tail", f"{card[1]:.2f}", "--src-dur", f"{media_dur(pdir(pid) / 'raw' / p['aroll']):.3f}"]
+            _log(pid, st, f"最后一句没有口播、配的是版式（片尾卡）：口播结束后给它留 {card[1]:.1f} 秒")
+            if k_at - on > 0.05: _log(pid, st, f"剪辑设计：转写里重点句的字时间比实际出声晚 {k_at - on:.2f} 秒，留拍按实际出声算")
+        elif ((sc or {}).get("edit_design") or {}).get("key_line"):
+            _log(pid, st, "剪辑设计：重点句没在转写里对上，这次不留拍（这句多半被改过或没说）")
+    out = sh(cmd)
+    rc = jload(W(pid) / "roughcut.json")
+    jsave(W(pid) / "transcript_cut.json", rc["transcript"])
+    kp = (rc.get("report") or {}).get("key_pause")
+    if kp: _log(pid, st, f"剪辑设计：重点句前留拍 {kp['kept']:.2f} 秒")
+    return out.strip().splitlines()[0] if out.strip() else ""
+
+
+def stage_captions(pid, st):
+    cmd = [PY, str(TOOLS / "captions.py"), str(W(pid) / "transcript_cut.json"), str(W(pid) / "captions.json"), "--vocab", str(OP.preset_path("vocab"))]
+    fx = pdir(pid) / "captions_fix.json"   # 这一条视频自己的识别纠错（{"识别成的字": "实际说的字"}），比词表优先；没有这个文件就只用词表
+    if fx.is_file(): cmd += ["--fix", fx.read_text(encoding="utf-8")]
+    sh(cmd)
+    return f"{len(jload(W(pid) / 'captions.json')['captions'])} 条"
+
+
+def stage_align(pid, st):
+    """文案每句 ↔ 剪辑后时间轴：字符级序列匹配（容忍口语化改动、识别错字）。"""
+    p = load(pid)
+    sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
+    if not sc: raise Skip("没有文案，按纯口播处理")
+    tr = jload(W(pid) / "transcript_cut.json")
+    toks = [t for g in tr["segments"] for t in g.get("tokens", [])]
+    norm = lambda s: re.sub(r"[\s，。？！；、,.?!;：:“”\"'（）()《》—…·]", "", s).lower()
+    T = "".join(norm(t["t"]) for t in toks); tmap = []
+    for i, t in enumerate(toks):
+        tmap += [i] * len(norm(t["t"]))
+    lines = [l for l in sc["lines"] if l.get("text")]
+    S = ""; owner = []
+    for li, l in enumerate(lines):
+        n = norm(l["text"]); S += n; owner += [li] * len(n)
+    sm = difflib.SequenceMatcher(None, S, T, autojunk=False)
+    hits = {}
+    for a, b, size in sm.get_matching_blocks():
+        for k in range(size):
+            hits.setdefault(owner[a + k], []).append(tmap[b + k])
+    total = toks[-1]["start"] + 0.4 if toks else 0
+    res = []
+    for li, l in enumerate(lines):
+        h = hits.get(li, [])
+        ratio = len(h) / max(1, len(norm(l["text"])))
+        if h and ratio >= 0.25:
+            res.append({"id": l["id"], "start": round(toks[min(h)]["start"], 2), "end": round(toks[max(h)]["start"] + 0.35, 2), "match": round(ratio, 2)})
+        else:
+            res.append({"id": l["id"], "start": None, "end": None, "match": round(ratio, 2)})
+    # 没对上的句子：在前后两句之间按字数比例分配时间
+    i = 0
+    while i < len(res):
+        if res[i]["start"] is not None: i += 1; continue
+        j = i
+        while j < len(res) and res[j]["start"] is None: j += 1
+        lo = res[i - 1]["end"] if i > 0 else 0.0
+        hi = res[j]["start"] if j < len(res) else total
+        hi = max(hi, lo + 0.5 * (j - i))
+        lens = [max(1, len(norm(lines[k]["text"]))) for k in range(i, j)]; tot = sum(lens); t = lo
+        for k in range(i, j):
+            d_ = (hi - lo) * lens[k - i] / tot
+            res[k].update(start=round(t, 2), end=round(t + d_, 2), guess=True); t += d_
+        i = j
+    card = end_card(p, sc)   # 片尾卡：粗剪已经在口播结束后多留了一段，最后这句从上一句结束起、放版式那么长（没有字可以对上，上面只是估了 0.5 秒）
+    if card and len(res) > 1 and res[-1].get("guess"):
+        cap = ((jload(W(pid) / "roughcut.json", {}) or {}).get("report") or {}).get("new_duration")
+        end = res[-1]["start"] + card[1]
+        if cap: end = min(end, cap)
+        res[-1].update(end=round(end, 2), end_card=True); total = res[-1]["end"]
+    # 句子边界：每句延伸到下一句开头（画面不留空）
+    for i, r in enumerate(res):
+        nxt = res[i + 1]["start"] if i + 1 < len(res) else total
+        r["span_end"] = round(max(nxt, r["start"] + 0.3), 2)
+    jsave(W(pid) / "align.json", res)
+    miss = sum(1 for r in res if r.get("guess"))
+    return f"{len(res)} 句，{len(res) - miss} 句精确对上" + (f"，{miss} 句估算" if miss else "")
+
+
+def style_name(p):
+    """版式风格：项目里手动选过（style_custom）就用项目的；否则跟随包装预设的 style_pack。"""
+    if not p.get("style_custom"):
+        try:
+            sp = (packaging_of(p) or {}).get("style_pack")
+            if sp and (ROOT / "motion/styles" / f"{sp}.css").exists(): return sp
+        except Exception: pass
+    return p.get("style") or "handdrawn-notes"
+
+
+def _style_css(p): return str(ROOT / "motion/styles" / f"{style_name(p)}.css")
+
+
+def render_layout(name, style_css, aspect, data, out):
+    """渲染（带缓存：数据、风格、画幅、模板代码不变就不重渲染）。"""
+    tpl = ROOT / "motion/templates" / name
+    sig = json.dumps([name, Path(style_css).read_text(), aspect, data, (tpl / "template.html").read_text(),
+                      (ROOT / "motion/templates/_shared/ink.js").read_text()], ensure_ascii=False, sort_keys=True)
+    h = hashlib.md5(sig.encode()).hexdigest()[:12]
+    cache = OP.WORK / "render_cache" / f"{name}_{aspect}_{h}.mp4"
+    if not cache.exists():
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        df = cache.with_suffix(".json"); jsave(df, data)
+        sh([PY, str(TOOLS / "render_motion.py"), str(tpl), style_css, aspect, str(df), str(cache)])
+    Path(out).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy(cache, out)
+    return out
+
+
+def snapshot_layout(name, style_css, aspect, data, out_png, t=30):
+    tpl = ROOT / "motion/templates" / name
+    tmp = Path(out_png).with_suffix(""); df = tmp.with_suffix(".data.json"); jsave(df, data)
+    sh([PY, str(TOOLS / "render_motion.py"), str(tpl), style_css, aspect, str(df), str(tmp), "--snapshot", str(t)])
+    f = sorted(tmp.glob("*.png"))[0]; shutil.move(str(f), out_png); shutil.rmtree(tmp, ignore_errors=True); df.unlink()
+
+
+def stage_layouts(pid, st):
+    p = load(pid)
+    sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
+    if not sc: raise Skip("没有文案")
+    css, asp = _style_css(p), p["aspect"]
+    out = W(pid) / "layouts"; out.mkdir(exist_ok=True); n = 0
+    # 12-09：一条视频里换底色。visual.style 单独指定的优先；没指定、且本片用 BotOffice 系列时，按章节轮换章节色（没有章节就每两个版式换一次）
+    fam = ["botoffice", "botoffice-pink", "botoffice-yellow", "botoffice-mint", "botoffice-sky", "botoffice-lilac"]
+    rotate = style_name(p) in fam and sc.get("style_rotate", p.get("style_rotate", True)) is not False
+    chap, chap_of = 1, {}
+    for l in sc["lines"]:
+        chap = int(l.get("chapter") or chap); chap_of[l["id"]] = chap
+    has_ch = bool(sc.get("chapters"))
+    lays = [l for l in sc["lines"] if (l.get("visual") or {}).get("type") == "layout"]
+    def css_for(i, l):
+        st_ = (l.get("visual") or {}).get("style")
+        if st_ and (ROOT / "motion/styles" / f"{st_}.css").exists(): return str(ROOT / "motion/styles" / f"{st_}.css")
+        if rotate:
+            k = (chap_of.get(l["id"], 1) - 1) if has_ch else i // 2
+            return str(ROOT / "motion/styles" / f"{fam[k % len(fam)]}.css")
+        return css
+    for i, l in enumerate(lays):
+        v = l["visual"]; data = dict(v.get("data") or {})
+        fx_ = ((packaging_of(p, sc) or {}).get("layouts") or {}).get("title_fx")   # 包装统一的标题入场动效（版式自己写了就不覆盖）
+        if fx_: data.setdefault("title_fx", fx_)
+        if v["layout"] in ("chapter-bar", "guide-card"): data.setdefault("bg", "green")
+        _log(pid, st, f"　渲染 {l['id']} {v['layout']}（{i + 1}/{len(lays)}）")
+        render_layout(v["layout"], css_for(i, l), asp, data, out / f"{l['id']}.mp4"); n += 1
+    chs = sc.get("chapters") or []
+    if chs:
+        for k in range(len(chs)):
+            f = out / f"chapter_{k + 1}.png"
+            if not f.exists():
+                snapshot_layout("chapter-bar", css, asp, {"chapters": chs, "current": k + 1, "bg": "green"}, str(f))
+    return f"{n} 个版式" + (f"，{len(chs)} 个章节条" if chs else "")
+
+
+def stack_bg(P, asp):
+    """上屏下人的背景图：包装里 screens.bg = [上方颜色, 下方颜色]，竖向渐变 + 一点颗粒和暗角。"""
+    from PIL import Image, ImageFilter
+    import random
+    cols = (P.get("screens") or {}).get("bg") or ["#141A33", "#5A1A2B"]
+    Wd, Ht = CANVAS[asp]
+    out = OP.WORK / f"stackbg_{hashlib.md5(json.dumps([cols, asp]).encode()).hexdigest()[:10]}.png"
+    if out.exists(): return OP.rel(out)
+    c = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in cols]
+    im = Image.new("RGB", (Wd, Ht)); px = im.load()
+    for y in range(Ht):
+        r = y / (Ht - 1); r = r * r * (3 - 2 * r)
+        row = tuple(int(c[0][k] + (c[1][k] - c[0][k]) * r) for k in range(3))
+        for x in range(Wd): px[x, y] = row
+    rnd = random.Random(7); noise = Image.new("L", (Wd // 2, Ht // 2))
+    noise.putdata([rnd.randint(0, 255) for _ in range((Wd // 2) * (Ht // 2))])
+    noise = noise.resize((Wd, Ht)).filter(ImageFilter.GaussianBlur(0.6))
+    im = Image.blend(im, Image.merge("RGB", (noise, noise, noise)), 0.035)
+    out.parent.mkdir(parents=True, exist_ok=True); im.save(out)
+    return OP.rel(out)
+
+
+def frame_png(pid, p):
+    """竖版装饰框（录屏放在窗口里）。按项目生成，不带旧示例里的栏目名；款式 / 配色可在 project.json 的 frame 里改。"""
+    fr = {"frame": "tape", "palette": "cream", "title": "", "subtitle": "", "brand": OP.cfg().get("brand_handle") or "@你的账号名", **(p.get("frame") or {})}
+    f = W(pid) / f"frame_{hashlib.md5(json.dumps(fr, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]}.png"
+    if not f.exists():
+        snapshot_layout("vertical-frame", str(ROOT / "motion/styles/handdrawn-notes.css"), "9x16", fr, str(f), t=60)
+    return OP.rel(f)
+
+
+def media_dur(f):
+    out = sh(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)])
+    return float(out.strip() or 0)
+
+
+def _cut_clip(src, e, need, out, lid, Wd, Ht):
+    """素材 / 本地视频 → 裁成画布尺寸的静音片段（原 stage_broll 里的裁剪块，抽出来给动效外的三种来源共用）。"""
+    dst = out / f"{lid}.mp4"
+    key = f"{src.name}|{need}|{Wd}x{Ht}|{e.get('offset')}"
+    if dst.exists() and e.get("built") == key: return
+    md = media_dur(src); off = e.get("offset")
+    if off is None: off = round(max(0.0, min(1.5, (md - need) / 3)), 2) if md > need else 0.0
+    sh(["ffmpeg", "-v", "error", "-y", "-ss", str(off), "-i", str(src), "-t", str(need),
+        "-vf", f"scale={Wd}:{Ht}:force_original_aspect_ratio=increase,crop={Wd}:{Ht},fps=30,setsar=1,format=yuv420p",
+        "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(dst)])
+    e["built"] = key
+
+
+def _motion_clip(pid, p, l, e, need, out):
+    """12-15 动效补位：AI 选一个版式、填上这句的真实内容，渲染成动画片段充当 B-roll。
+    产物和素材站片段同路径（work/broll/<句id>.mp4），时间线零改动直接用；版式短了补末帧、长了截掉。"""
+    import ai
+    lid = l["id"]; key = f"{lid}|{l.get('text', '')}|{round(need, 1)}"
+    dst = out / f"{lid}.mp4"
+    if e.get("m_built") == key and dst.exists(): return
+    if not e.get("m_data") or e.get("m_key") != key:
+        import writer as WR
+        cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", []))
+               for x in (jload(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])}
+        r = ai.chat_json("motion", "你给短视频配动态图文画面，只输出 JSON。",
+                         f"这句口播：「{l.get('text', '')}」" + (f"（想要的画面：{e.get('zh')}）" if e.get("zh") else "") +
+                         f"\n这句在成片里约 {need:.1f} 秒。从下面的版式里选一个最适合把这句内容放上屏幕的，按它的变量填这句的真实内容"
+                         "（数字、对比、步骤、清单、金句优先做成版式；纯情绪句用大字标题类）。\n可用版式（名字 + 变量）：\n" + WR.layouts_text()[:12000] +
+                         "\n只输出 JSON：{\"layout\": \"版式名\", \"data\": {按变量填}}")
+        name = (r.get("layout") or "").strip()
+        if name not in cat: raise RuntimeError(f"AI 选的版式「{name or '（空）'}」不在版式库里")
+        data = {k: v for k, v in (r.get("data") or {}).items() if k in cat[name]}
+        e["m_layout"], e["m_data"], e["m_key"] = name, data, key
+    tmp = out / f"{lid}_motion.mp4"
+    render_layout(e["m_layout"], _style_css(p), p["aspect"], e["m_data"], tmp)
+    md = media_dur(tmp)
+    if md < need - 0.05:
+        sh(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-vf", f"tpad=stop_mode=clone:stop_duration={need - md + 0.2:.2f},fps=30,format=yuv420p",
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(dst)])
+    else:
+        sh(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-t", f"{need:.2f}", "-vf", "fps=30,format=yuv420p",
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(dst)])
+    tmp.unlink(missing_ok=True)
+    e["m_built"] = key
+
+
+def stage_broll(pid, st):
+    """导演稿里 visual.type = broll 的句子：去 Pexels / Pixabay 搜、（可选）AI 看预览帧挑片、下载，裁成画布尺寸的静音片段。
+    12-15 起没有素材可用时自动用 AI 动效补位（work/broll/<id>.mp4 同路径，时间线无感）。
+    状态存 work/broll.json：每句的搜索词、候选、选中的素材、是否关掉、本地替换文件。项目页 B-roll 面板改的也是它。"""
+    import media as MD
+    p = load(pid); sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
+    if not sc: raise Skip("没有文案")
+    al = {a["id"]: a for a in (jload(W(pid) / "align.json", []) or [])}
+    lines = [l for l in sc["lines"] if (l.get("visual") or {}).get("type") == "broll" and l["id"] in al]
+    S = jload(W(pid) / "broll.json", {}) or {}
+    if TTS(p):   # 配音 + 素材：没有真人画面，导演稿里本该出镜的句子也自动配素材（AI 一次给出搜索词）
+        plain = [l for l in sc["lines"] if l["id"] in al and (l.get("visual") or {}).get("type") in (None, "aroll") and (l.get("text") or "").strip() not in ("", "—", "-")]
+        need_q = [l for l in plain if not (S.get(l["id"]) or {}).get("query")]
+        if need_q:
+            try:
+                import ai
+                r = ai.chat_json("director", "你给短视频配素材站空镜，只输出 JSON。",
+                                 "下面每句口播配一个 Pexels 英文搜索词（1–3 个词，写镜头里能拍到的具体东西，不要品牌、名人），再给一个备用词。"
+                                 "输出 {\"L1\": [\"主词\", \"备用词\"], ...}\n" + "\n".join(f"{l['id']}：{l['text']}" for l in need_q))
+                for l in need_q:
+                    qs = [q for q in (r.get(l["id"]) or []) if isinstance(q, str) and q.strip()]
+                    if qs: S.setdefault(l["id"], {}).update(query=qs[0], alt=qs[1:], auto=True)
+            except Exception as ex:
+                _log(pid, st, f"自动补素材搜索词没成功：{ex}")
+        lines += [l for l in plain if (S.get(l["id"]) or {}).get("auto")]
+    if not lines: raise Skip("导演稿里没有配素材的句子")
+    if not MD.public_config()["ready"] and not any((S.get(l["id"]) or {}).get("local") or (S.get(l["id"]) or {}).get("motion") for l in lines):
+        for l in lines:   # 12-15 没 Key 也有兜底：这些句直接动效补位，不再整个阶段跳过
+            S.setdefault(l["id"], {}).update(motion=True, m_why="没填素材站 Key，AI 用动效补")
+        jsave(W(pid) / "broll.json", S)
+    c = MD.config(); Wd, Ht = CANVAS[p["aspect"]]; out = W(pid) / "broll"; out.mkdir(exist_ok=True)
+    ok, miss = 0, []
+    for l in lines:
+        a = al[l["id"]]; v = l.get("visual") or {}; need = round(max(1.0, a["span_end"] - a["start"]) + 0.3, 2)
+        e = S.setdefault(l["id"], {}); e.update(text=l.get("text", ""), need=need, zh=v.get("zh", ""))
+        if not e.get("query"): e["query"] = v.get("query") or ""
+        if "alt" not in e: e["alt"] = v.get("alt") or []
+        if e.get("off"): continue
+        try:
+            if e.get("motion"):
+                _motion_clip(pid, p, l, e, need, out)
+            elif e.get("local"):
+                src = pdir(pid) / "raw" / e["local"]
+                if not src.exists(): raise RuntimeError(f"本地文件 {e['local']} 不见了")
+                _cut_clip(src, e, need, out, l["id"], Wd, Ht)
+            else:
+                if not e.get("pick"):
+                    cands = []
+                    for q in [e["query"]] + list(e["alt"]):
+                        if q: cands = MD.search(q, p["aspect"], need)
+                        if cands: break
+                    e["cands"] = cands[:12]
+                    long_ = [x for x in cands if x["dur"] >= need] or cands
+                    if not long_:   # 12-15 搜不到不再报错：动效兜底，之后在面板改词重搜还能换回真素材
+                        e["motion"] = True; e["m_why"] = f"「{e['query'] or '这句'}」没搜到合适素材，AI 用动效补"
+                    else:
+                        if c.get("ai_pick"): pick, why = MD.ai_pick(l.get("text", ""), long_, v.get("zh", ""), W(pid) / "broll")
+                        else: pick, why = long_[0], "素材站排第一的"
+                        if pick: e["pick"], e["why"] = pick, why
+                if e.get("motion"):
+                    _motion_clip(pid, p, l, e, need, out)
+                else:
+                    if not e.get("pick"): raise RuntimeError("没挑到合适的素材，在面板里换个搜索词或点「用动效」")
+                    src = MD.fetch(e["pick"])
+                    _cut_clip(src, e, need, out, l["id"], Wd, Ht)
+            e["err"] = ""; ok += 1
+        except Exception as ex:
+            e["err"] = str(ex)[:240]; miss.append(l["id"])
+        jsave(W(pid) / "broll.json", S)
+    nm = sum(1 for l in lines if (S.get(l["id"]) or {}).get("motion") and not (S.get(l["id"]) or {}).get("off"))
+    return f"配好 {ok} 段素材" + (f"（其中动效 {nm} 段）" if nm else "") + (f"；{len(miss)} 句没配上（{'、'.join(miss)}），先用口播画面" if miss else "")
+
+
+def word_time(toks, word, t0, t1):
+    """重点词在口播里说出来的时刻：在这句的时间段里逐字找，找不到就用这句开头稍后一点。"""
+    norm = lambda s_: re.sub(r"[\s，。？！；、,.?!;：:“”\"'（）()《》—…·「」]", "", s_ or "").lower()
+    w = norm(word)
+    win = [t_ for t_ in toks if t0 - 0.4 <= t_.get("start", -1) <= t1 + 0.4]
+    chars, owner = "", []
+    for i, t_ in enumerate(win):
+        n = norm(t_.get("t")); chars += n; owner += [i] * len(n)
+    k = chars.find(w) if w else -1
+    return round(win[owner[k]]["start"], 2) if k >= 0 else round(t0 + 0.2, 2)
+
+
+def stage_timeline(pid, st):
+    p = load(pid); asp = p["aspect"]; Wd, Ht = CANVAS[asp]; portrait = Ht > Wd
+    rel = OP.rel   # timeline.json 里的路径：相对数据目录（.app 里数据目录和程序目录是分开的）
+    rc = jload(W(pid) / "roughcut.json")
+    total = sum((c["src_end"] - c["src_start"]) / c.get("speed", 1.0) for c in rc["cuts"])
+    sc_mode = SC(p)
+    tl = {"name": p["title"], "canvas": asp, "duration": round(total, 2),
+          "aroll": {"src": rel(pdir(pid) / "raw" / p["aroll"]), "roughcut": rel(W(pid) / "roughcut.json"),
+                    "look": {"preset": p.get("look", "口播·常用")} if p.get("look") else None, "pip": {"shape": "roundrect"}, "pip_spans": []},
+          "captions": {"src": rel(W(pid) / "captions.json")},
+          "narration": {"transcript": rel(W(pid) / "transcript_cut.json")},
+          "overlays": [], "titles": [], "sfx": [], "sfx_auto": {"titles": False}}
+    if sc_mode:
+        A = tl["aroll"]; A["track"] = "讲解录屏"; A["look"] = {}
+        A["pip"] = {"shape": "roundrect"}
+        if portrait:   # 竖版：横屏录屏放进装饰框窗口；装饰框作为背景垫在下面
+            A["window"] = {"x": 40, "y": 470, "w": 1000, "h": 750}
+            tl["background"] = {"still": frame_png(pid, p)}
+        else:
+            A["fill"] = "blur"
+        if p.get("camera"):
+            A["pip_src"] = rel(pdir(pid) / "raw" / p["camera"]); A["pip_offset"] = p.get("camera_offset", 0)
+            if p.get("look"): A["pip_look"] = {"preset": p["look"]}
+    if p.get("bgm"): tl["bgm"] = {"music": p["bgm"], "volume": p.get("bgm_volume", 0.22), "gap_volume": p.get("bgm_volume", 0.22) * 2}
+    sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
+    al = {a["id"]: a for a in (jload(W(pid) / "align.json", []) or [])}
+    card_id = next((k for k, a in al.items() if a.get("end_card")), None)   # 片尾卡：放完就结束，口播尾巴上多留的截掉（别在片尾再闪一下口播画面）
+    if card_id and total > al[card_id]["end"] + 0.02 and rc["cuts"]:
+        over = total - al[card_id]["end"]; c_ = rc["cuts"][-1]
+        c_["src_end"] = round(c_["src_end"] - over / c_.get("speed", 1.0), 3)
+        if isinstance(rc.get("report"), dict): rc["report"]["new_duration"] = al[card_id]["end"]
+        jsave(W(pid) / "roughcut.json", rc); total = al[card_id]["end"]; tl["duration"] = round(total, 2)
+    frames, screens, layouts, chapters, brolls = [], [], [], [], []
+    try: KW_TOKS = [t_ for g_ in (jload(W(pid) / "transcript_cut.json", {}) or {}).get("segments", []) for t_ in g_.get("tokens", [])]
+    except Exception: KW_TOKS = []
+    BS = jload(W(pid) / "broll.json", {}) or {}
+    PKG = packaging_of(p, sc) or {}
+    STK = (PKG.get("screens") or {}).get("layout") == "stack" and portrait and not sc_mode   # 上屏下人：录屏在上、口播小窗在下居中
+    STK_WIN = {"x": 0, "y": 130, "w": 1080, "h": 760}
+    if sc:
+        lines = [l for l in sc["lines"] if l["id"] in al]
+        cur_ch = None
+        for l in lines:
+            a = al[l["id"]]; v = l.get("visual") or {}; t0, t1 = a["start"], a["span_end"]
+            if a.get("end_card"): t1 = total   # 片尾卡：一直放到片尾
+            if v.get("type") == "layout":
+                f = W(pid) / "layouts" / f"{l['id']}.mp4"
+                if f.exists():
+                    du = media_dur(f)
+                    if sc_mode: du = min(du, max(2.5, a["end"] + 0.8 - t0))   # 录屏即口播：版式只在说这句时出现，别挡操作
+                    layouts.append({"src": rel(f), "start": t0, "dur": du, "id": l["id"], "over": (v.get("data") or {}).get("bg") == "green", **({"end_card": True} if a.get("end_card") else {})})
+            elif v.get("type") == "broll" or (TTS(p) and v.get("type") in (None, "aroll") and (BS.get(l["id"]) or {}).get("auto")):
+                f = W(pid) / "broll" / f"{l['id']}.mp4"
+                if f.exists() and not (BS.get(l["id"]) or {}).get("off"):
+                    brolls.append({"src": rel(f), "start": t0, "dur": min(media_dur(f), max(0.5, t1 - t0)), "id": l["id"]})
+            elif v.get("type") == "screen" and not sc_mode:
+                k = screen_key(l); fn, s_start = screen_slot((p.get("screens") or {}).get(k))
+                if fn:
+                    screens.append({"src": rel(pdir(pid) / "raw" / fn), "start": t0, "end": t1, "key": k, "id": l["id"], "s_start": s_start})
+            for w_, fx_ in (l.get("kw_fx") or {}).items():   # 12-11 导演稿给重点词拖了花字 / 文字动画：说到这个词时弹出大字
+                if not w_ or not isinstance(fx_, dict) or not any(fx_.get(k) for k in ("huazi", "anim_in", "anim_loop", "anim_out")): continue
+                at = word_time(KW_TOKS, w_, t0, t1)
+                tl["titles"].append({"text": w_, "preset": "重点词·无动画" if fx_.get("anim_in") else "重点词", "kw": True, "_own": True,
+                                     "start": at, "end": round(min(at + float(fx_.get("dur", 1.6)), max(t1, at + 0.8) + 0.4), 2),
+                                     "y": 760 if portrait else 400, "huazi": fx_.get("huazi"), "anim_in": fx_.get("anim_in"), "anim_loop": fx_.get("anim_loop"), "anim_out": fx_.get("anim_out")})
+            if v.get("title"):
+                tl["titles"].append({"text": v["title"]["text"], "preset": v["title"].get("preset", "撞色描边"), "_own": bool(v["title"].get("preset")),
+                                     "start": t0, "end": min(t1, t0 + 3.5), "y": 330 if portrait else 150})
+            for snd in l.get("sfx", []):
+                tl["sfx"].append({"sound": snd, "at": round(t0 + 0.05, 2), "why": f"文案 {l['id']}"})
+            if (v.get("type") in (None, "aroll") or (v.get("type") == "layout" and (v.get("data") or {}).get("bg") == "green")) and t1 - t0 >= 1.5:
+                tl.setdefault("_fxcand", []).append({"id": l["id"], "t0": round(t0, 2), "t1": round(t1, 2), "text": l.get("text", ""), "role": l.get("role"), "has": bool(l.get("aroll_fx"))})
+            fx = l.get("aroll_fx")   # 口播画面特效（剪映人物特效，如「手绘描边」= 人物白边描边）：名字，或 {name, dur}
+            if fx:
+                fx = {"name": fx} if isinstance(fx, str) else dict(fx)
+                tl.setdefault("effects", []).append({"name": fx["name"], "start": round(t0, 2), "end": round(t0 + float(fx.get("dur", t1 - t0)), 2), "why": f"文案 {l['id']}"})
+            stk = l.get("sticker")   # 导演稿手写贴纸：名字，或 {name, pos, dur, at(相对本句秒)}
+            if stk:
+                stk = {"name": stk} if isinstance(stk, str) else dict(stk)
+                stk["at"] = round(t0 + float(stk.pop("at", 0.3)), 2); stk.setdefault("why", f"文案 {l['id']}")
+                tl.setdefault("stickers", []).append(stk)
+            if l.get("role") in ("cta", "pitfall"):
+                tl.setdefault("_roles", []).append((l["role"], round(t0, 2), l["id"]))
+            if l.get("chapter") and not a.get("end_card"):   # 片尾卡上不叠章节条
+                chapters.append((l["chapter"], t0))
+            if l.get("transition") and t0 > 0.5:   # 12-10 导演稿逐段写转场：{"transition": "名字"} 或 {name, dur}；写了就用它，不用包装轮换的
+                trx = {"name": l["transition"]} if isinstance(l["transition"], str) else dict(l["transition"])
+                tl.setdefault("_ltrs", []).append({"at": round(t0, 2), "name": trx["name"], "dur": trx.get("dur"), "why": f"导演稿 {l['id']}"})
+        # 同一录屏连续几句：合并成一段，从录屏开头接着播
+        merged = []
+        for s_ in screens:
+            if merged and merged[-1]["key"] == s_["key"] and abs(merged[-1]["end"] - s_["start"]) < 0.6:
+                merged[-1]["end"] = s_["end"]
+            else:
+                merged.append(dict(s_))
+        offs, key_started = {}, {}   # 12-15 游标按「文件」共享：一条录屏填多个位时接着播，不再从头重放；
+        for s_ in merged:            # 某位自己设了起点（s_start）时，它第一段从那秒起播并接管游标
+            if s_.get("s_start") and not key_started.get(s_["key"]): o = s_["s_start"]
+            else: o = offs.get(s_["src"], 0.0)
+            key_started[s_["key"]] = True
+            dur = s_["end"] - s_["start"]
+            md = media_dur(OP.resolve(s_["src"])); dur = min(dur, max(0.5, md - o))
+            if STK:   # 上屏下人：渐变背景 + 录屏放上半屏
+                frames.append({"src": stack_bg(PKG, asp), "start": s_["start"], "end": s_["start"] + dur, "track": "装饰框"})
+                win = STK_WIN
+            elif portrait:   # 竖版：装饰框 + 录屏放进窗口
+                frames.append({"src": frame_png(pid, p), "start": s_["start"], "end": s_["start"] + dur, "track": "装饰框"})
+                win = {"x": 40, "y": 470, "w": 1000, "h": 750}
+            else:
+                win = None
+            tl["overlays_screens"] = True
+            s_.update(dur=dur, offset=o, window=win); offs[s_["src"]] = o + dur
+        screens = merged
+        # 版式最多播到下一个画面事件（下一个版式或录屏）开始，不盖住后面的录屏
+        layouts.sort(key=lambda x: x["start"])
+        starts = sorted([x["start"] for x in layouts if not x.get("over")] + [s_["start"] for s_ in screens] + [b_["start"] for b_ in brolls])
+        for x in layouts + brolls:
+            nxt = next((t for t in starts if t > x["start"] + 0.05), total)
+            x["dur"] = max(0.5, min(x["dur"], nxt - x["start"]))
+    for f in frames:
+        tl["overlays"].append(f)
+    keep = lambda ov: ov["end"] - ov["start"] >= 0.3 and ov["start"] < total
+    for s_ in screens:
+        tl["overlays"].append({"src": s_["src"], "start": s_["start"], "end": s_["start"] + s_["dur"], "source_start": s_["offset"],
+                               "window": s_["window"], "track": "录屏"})
+    for b_ in brolls:
+        tl["overlays"].append({"src": b_["src"], "start": b_["start"], "end": b_["start"] + b_["dur"], "track": "B-roll"})
+    for x in layouts:
+        if x.get("over"):   # 绿幕版式（字幕卡、侧边关键词、贴纸标题……）：抠绿叠在口播 / 录屏上
+            tl["overlays"].append({"src": x["src"], "start": x["start"], "end": x["start"] + x["dur"], "blend": "chroma", "track": "叠加版式"})
+        else:
+            tl["overlays"].append({"src": x["src"], "start": x["start"], "end": x["start"] + x["dur"], "track": "版式"})
+    if chapters:
+        chapters.sort(key=lambda c: c[1])
+        for i, (k, t0) in enumerate(chapters):
+            t1 = chapters[i + 1][1] if i + 1 < len(chapters) else (al[card_id]["start"] if card_id else total)   # 最后一个章节条到片尾卡为止
+            f = W(pid) / "layouts" / f"chapter_{k}.png"
+            if f.exists():
+                tl["overlays"].append({"src": rel(f), "start": t0, "end": t1, "blend": "chroma", "track": "章节条"})
+    tl["overlays"] = [dict(ov, end=min(ov["end"], total)) for ov in tl["overlays"] if keep(ov)]
+    if sc_mode:
+        tl["aroll"]["pip_spans"] = [(0, total)] if p.get("camera") else []
+    elif p.get("pip_on_broll", True):
+        big = (PKG.get("pip") or {}).get("stack") or {"corner": "bc", "size_px": 700, "ratio": 0.9, "margin_px": 60}
+        spans = [(s_["start"], s_["start"] + s_["dur"], big) if STK else (s_["start"], s_["start"] + s_["dur"]) for s_ in screens] + \
+                [(x["start"], x["start"] + x["dur"]) for x in layouts if not x.get("over") and not x.get("end_card")] + [(b_["start"], b_["start"] + b_["dur"]) for b_ in brolls]
+        tl["aroll"]["pip_spans"] = sorted(spans, key=lambda z: z[0])
+    if chapters and sc:
+        nm = sc.get("chapters") or []
+        tl["chapter_times"] = [[k, nm[k - 1] if 0 < k <= len(nm) else f"第{k}章", round(t0, 2)] for k, t0 in sorted(chapters, key=lambda c: c[1])]
+    apply_packaging(tl, p, sc, chapters, sc_mode)
+    note = apply_edit_design(tl, p, sc, al, rc, sc_mode)   # 12-17 剪辑设计：留素句上不留自动元素、重点句前音乐先收
+    if note: _log(pid, st, note)
+    if not tl["aroll"]["look"] and not sc_mode: tl["aroll"].pop("look")
+    tl.pop("overlays_screens", None)
+    jsave(W(pid) / "timeline.json", tl)
+    rep = edit_report(pid)   # 数据级自检：提醒进状态日志，明细在 work/edit_report.json
+    for m_ in rep: _log(pid, st, f"剪辑自检：{m_}")
+    extra = f"；自检 {sum(1 for m_ in rep if m_.startswith('△'))} 条提醒" if rep else ""
+    if sc_mode:
+        fast = sum(1 for c in rc["cuts"] if c.get("speed"))
+        return f"{round(total, 1)} 秒（录屏即口播{'，' + str(fast) + ' 段操作加速' if fast else ''}）；版式 {len(layouts)}、标题 {len(tl['titles'])}、音效 {len(tl['sfx'])}" + ("、摄像头小窗" if p.get("camera") else "") + extra
+    return f"{round(total, 1)} 秒；版式 {len(layouts)}、录屏 {len(screens)}、素材 {len(brolls)}、标题 {len(tl['titles'])}、音效 {len(tl['sfx'])}" + extra
+
+
+def packaging_of(p, sc=None):
+    """项目用哪套包装预设：项目里选的 > 导演稿里写的 > 默认。选「无」= none.json。
+    12-11 单项微调：project.json 的 pkg_over 覆盖包装里的同名项（titles / stickers / sfx / chapter / aroll_fx / screens …）。"""
+    import pack_presets as PK, copy
+    pid_ = p.get("packaging") or (sc or {}).get("packaging_preset") or "default"
+    P = copy.deepcopy(PK.load(pid_) or PK.load("default"))
+    for k, v in (p.get("pkg_over") or {}).items():
+        if isinstance(v, dict) and isinstance(P.get(k), dict): P[k] = {**P[k], **v}
+        else: P[k] = v
+    return P
+
+
+def apply_packaging(tl, p, sc, chapters, sc_mode):
+    """把包装预设展开进 timeline：字幕样式、标题、版式 / 录屏出入场、章节转场、小窗、音效密度、背景音乐音量。"""
+    import pack_presets as PK
+    P = packaging_of(p, sc)
+    if not P:
+        if tl.get("_ltrs") and not sc_mode: tl["transitions"] = sorted(tl.pop("_ltrs"), key=lambda t: t["at"])   # 12-10 没包装也照导演稿的转场
+        return
+    import pack_presets as PK_
+    pk_id = p.get("packaging") or ""
+    C = PK_.captions_of(P, p.get("caption_variant") or PK_.ALIAS.get(pk_id, (None, None))[1]); cap = tl["captions"]
+    cs = p.get("caption_style") or {}   # 12-11 字幕样式单独选：别的包装里的字幕样式 + 花字 + 气泡底框
+    if cs.get("pkg"): C = PK_.captions_of(PK_.load(cs["pkg"]) or P, cs.get("variant"))
+    C = dict(C)
+    if "huazi" in cs: C["huazi"] = cs["huazi"] or None
+    if "bubble" in cs: C["bubble"] = cs["bubble"] or None
+    for k in ("font", "size", "color", "stroke", "bg", "keywords", "anim_in", "anim_dur", "karaoke", "huazi", "bubble", "landscape", "y_ui", "scale"):
+        if k in C: cap[k] = C[k]
+    if sc: cap["keyword_list"] = sorted({k for l in sc.get("lines", []) for k in (l.get("keywords") or [])})
+    T = P.get("titles") or {}
+    for t in tl["titles"]:
+        if t.get("kw"): t.pop("_own", None); continue   # 12-11 重点词弹字：外观、动画都按导演稿里拖的来，不套包装的标题样式
+        if not t.pop("_own", False) and T.get("preset"): t["preset"] = T["preset"]
+        for k in ("huazi", "bubble", "anim_out"):
+            if T.get(k): t[k] = T[k]
+    if T.get("sfx"): tl["sfx_auto"]["titles"] = True; tl["sfx_auto"]["events"] = {"title": T["sfx"]}
+    L, S = P.get("layouts") or {}, P.get("screens") or {}
+    for ov in tl["overlays"]:
+        src = L if ov.get("track") == "版式" else S if ov.get("track") == "录屏" else None
+        if src:
+            for k in ("anim_in", "anim_out"):
+                if src.get(k): ov[k] = src[k]
+        if ov.get("track") == "版式" and L.get("sfx"):
+            tl["sfx"].append({"sound": L["sfx"], "at": round(ov["start"] + 0.05, 2), "why": "版式进场"})
+    ch = P.get("chapter") or {}
+    if ch.get("style") == "none": tl["overlays"] = [o for o in tl["overlays"] if o.get("track") != "章节条"]
+    ltrs = tl.pop("_ltrs", [])
+    if (ch.get("transition") and chapters or ltrs) and not sc_mode:
+        trs = (ch["transition"] if isinstance(ch["transition"], list) else [ch["transition"]]) if ch.get("transition") else []   # 可以给一组，章节之间轮流用
+        tl["transitions"] = [{"at": round(t0, 2), "name": trs[i % len(trs)], "dur": ch.get("transition_dur")} for i, t0 in enumerate([t for _, t in chapters if t > 0.5])] if trs else []
+        # 导演稿写了的转场优先：同一时刻（0.5 秒内）包装的那个让位
+        tl["transitions"] = [t for t in tl["transitions"] if not any(abs(t["at"] - x["at"]) < 0.5 for x in ltrs)] + [dict(x, dur=x.get("dur") or ch.get("transition_dur")) for x in ltrs]
+        tl["transitions"].sort(key=lambda t: t["at"])
+        try:   # 转场配音效（翻页 → 翻书声，推 / 滑 → 咻）
+            TS = json.loads((ROOT / "engine/presets/transition_sfx.json").read_text(encoding="utf-8"))
+            for tr in tl["transitions"]:
+                snd = next((r[1] for r in TS["rules"] if re.search(r[0], tr["name"])), None)
+                if snd: tl["sfx"].append({"sound": snd, "at": round(max(0, tr["at"] - TS.get("lead", 0.1)), 2), "why": f"转场 {tr['name']}"})
+        except Exception:
+            pass
+    pp = P.get("pip") or {}
+    tl["aroll"].setdefault("pip", {}).update({k: pp[k] for k in ("shape", "corner", "size_px") if pp.get(k)})
+    if pp.get("on_broll") is False and not sc_mode and not p.get("pip_on_broll_forced"): tl["aroll"]["pip_spans"] = []
+    g, sg = PK.DENSITY.get((P.get("sfx") or {}).get("density", "mid"), PK.DENSITY["mid"])
+    tl["sfx_auto"].update(min_gap=g, same_sound_gap=sg)
+    bv = (P.get("bgm") or {}).get("volume")
+    if tl.get("bgm") and bv and not p.get("bgm_volume"): tl["bgm"].update(volume=bv, gap_volume=round(bv * 2, 2))
+    # 贴纸：按口播关键词自动贴（版式全屏时不贴），引导关注 / 避坑句按角色贴
+    SK = P.get("stickers") or {}
+    roles = tl.pop("_roles", [])
+    if SK.get("density", "off") != "off" and not p.get("stickers_off"):
+        fl = SK.get("flavor", "手绘")
+        tl["sticker_auto"] = {"density": SK["density"], "flavor": fl,
+                              "skip": [[round(o["start"], 2), round(o["end"], 2)] for o in tl["overlays"] if o.get("track") == "版式"]}
+        try:
+            R = json.loads((ROOT / "engine/presets/sticker_rules.json").read_text(encoding="utf-8")).get("roles", {})
+        except Exception:
+            R = {}
+        done = set()
+        for role, t0, lid in roles:
+            r = R.get(role)
+            if not r or (r.get("first_only") and role in done): continue
+            if any(x.get("why", "").endswith(lid) for x in tl.get("stickers", [])): continue
+            done.add(role)
+            tl.setdefault("stickers", []).append({"name": r["pick"].get(fl) or r["pick"]["手绘"], "at": round(t0 + 0.3, 2), "pos": r.get("pos", "br"),
+                                                  "dur": r.get("dur", 2), "why": f"{role} {lid}"})
+    auto_aroll_fx(tl, P, p)
+    tl["packaging"] = P.get("id")
+
+
+def auto_aroll_fx(tl, P, p):
+    """人物特效自动补：导演稿一个 aroll_fx 都没写时，按包装的 aroll_fx 设置 + aroll_fx_rules.json 关键词补 2–4 个。"""
+    cand = tl.pop("_fxcand", [])
+    C = P.get("aroll_fx")
+    if not C or C == "off" or p.get("aroll_fx_off") or not cand or any(c["has"] for c in cand): return
+    try:
+        R = json.loads((ROOT / "engine/presets/aroll_fx_rules.json").read_text(encoding="utf-8"))
+    except Exception:
+        return
+    allow = set(C.get("only") or [r[1] for r in R["rules"]])
+    mx, gap = C.get("max", R.get("max", 3)), R.get("min_gap", 8)
+    picks = []
+    if C.get("opening"):
+        picks.append((cand[0], C["opening"]))
+    for c in cand[1:]:
+        if len(picks) >= mx: break
+        if any(abs(c["t0"] - q["t0"]) < gap for q, _ in picks): continue
+        for rx, nm in R["rules"]:
+            if nm in allow and (re.search(rx, c["text"]) or (c.get("role") or "") in R.get("roles", {}).get(nm, [])):
+                if sum(1 for _, n in picks if n == nm) < R.get("per_name", {}).get(nm, 2):
+                    picks.append((c, nm)); break
+    for c, nm in picks:
+        tl.setdefault("effects", []).append({"name": nm, "start": c["t0"], "end": c["t1"], "why": f"自动 {c['id']}"})
+
+
+def cut_time(rc, src):
+    """源素材的第 src 秒在成片时间轴上是第几秒（不在保留区间里返回 None）。"""
+    acc = 0.0
+    for c in rc["cuts"]:
+        sp = c.get("speed", 1.0)
+        if c["src_start"] <= src <= c["src_end"]: return acc + (src - c["src_start"]) / sp
+        acc += (c["src_end"] - c["src_start"]) / sp
+    return None
+
+
+def apply_edit_design(tl, p, sc, al, rc, sc_mode):
+    """12-17 剪辑设计（导演稿顶层 edit_design）：重点句和留素句上不留自动加的东西——按角色贴的贴纸、自动补的人物特效、
+    章节转场和它们的音效；导演稿手写的不动（那是契约，由 check_script.py 提醒）。推送时按关键词自动贴的贴纸、自动响的
+    音效用 skip 挡开。重点句前粗剪留了拍，就把静音区间记进 tl["edit"]["quiet"]，推送时背景音乐在这里先收。返回一句给日志的话。"""
+    ed = (sc or {}).get("edit_design") or {}
+    k = ed.get("key_line")
+    if not k or k not in al: return ""
+    ids = [k] + [str(x) for x in (ed.get("plain_lines") or []) if str(x) in al]
+    spans = [(al[x]["start"], al[x]["span_end"], x) for x in ids]        # 成片时间轴上的 [这句开头, 下一句开头]
+    inn = lambda t: next((i for s, e, i in spans if s - 0.5 <= t <= e), None)
+    written = lambda x: str(x.get("why", "")).startswith("文案")          # 导演稿手写的
+    gone = {}
+    def drop(key, test, name):
+        if tl.get(key):
+            keep_ = [x for x in tl[key] if not test(x)]
+            if len(keep_) < len(tl[key]): gone[name] = gone.get(name, 0) + len(tl[key]) - len(keep_); tl[key] = keep_
+    drop("stickers", lambda x: not written(x) and inn(x["at"]), "贴纸")
+    drop("effects", lambda x: str(x.get("why", "")).startswith("自动") and inn(x["start"]), "人物特效")
+    tr_gone = [tr for tr in tl.get("transitions", []) if not tr.get("why") and inn(tr["at"])]   # 没写 why 的是包装的章节转场
+    if tr_gone:
+        gone["转场"] = len(tr_gone)
+        tl["transitions"] = [tr for tr in tl["transitions"] if tr not in tr_gone]
+        drop("sfx", lambda x: any(x.get("why") == f"转场 {tr['name']}" and abs(x["at"] - tr["at"]) <= 1.0 for tr in tr_gone), "音效")
+    drop("sfx", lambda x: not written(x) and inn(x["at"]), "音效")
+    for key in ("sticker_auto", "sfx_auto"):   # 推送时按关键词自动贴 / 自动响的，也挡开这些区间
+        if tl.get(key) is not None: tl[key]["skip"] = (tl[key].get("skip") or []) + [[round(s, 2), round(e, 2)] for s, e, _ in spans]
+    kp = (rc.get("report") or {}).get("key_pause") or {}
+    at = kp.get("at", kp.get("src"))   # 重点句实际出声在源素材里的秒数
+    ct = cut_time(rc, at) if kp.get("kept") and at is not None else None
+    quiet = [round(max(0.0, ct - kp["kept"]), 2), round(ct, 2)] if ct is not None and abs(ct - al[k]["start"]) <= 0.7 and tl.get("bgm") and not sc_mode else None
+    pause = round(kp["kept"], 2) if ct is not None and abs(ct - al[k]["start"]) <= 0.7 and not sc_mode and kp.get("kept") else 0.0   # 粗剪实际留了多少（没有背景音乐时也记着，自检才不会误报「没留拍」）
+    tl["edit"] = {"key_line": k, "key_at": al[k]["start"], "plain": [[round(s, 2), round(e, 2), i] for s, e, i in spans], "quiet": quiet, **({"pause": pause} if pause else {})}
+    return (f"剪辑设计：重点句 {k} 在 {al[k]['start']:.1f} 秒，" + (f"前留拍 {quiet[1] - quiet[0]:.2f} 秒、推送时音乐先收" if quiet else
+             (f"前留拍 {pause:.2f} 秒（这条没有背景音乐，不用收）" if pause else "前没留拍（从「粗剪」起重跑才有）"))
+            + (f"；去掉自动加的 {'、'.join(f'{n_} {c_}' for n_, c_ in gone.items())}" if gone else "") + f"；留素 {'、'.join(i for i in ids if i != k) or '无'}")
+
+
+def edit_report(pid):
+    """跑数据级剪辑自检（motion/tools/edit_report.py），返回一行一条的提醒；自检出错也不挡时间线。"""
+    try:
+        out = sh([PY, str(TOOLS / "edit_report.py"), str(pdir(pid))])
+    except Exception as e:
+        return [f"△ 自检没跑成：{str(e)[-200:]}"]
+    return [x.strip() for x in out.splitlines() if x.strip()]
+
+
+def stage_preview(pid, st):
+    """低清预览（不是剪映效果，只看结构和节奏）：口播剪辑 + 录屏 / 版式 / 章节条叠加 + 字幕。"""
+    p = load(pid); tl = jload(W(pid) / "timeline.json"); asp = p["aspect"]; Wd, Ht = CANVAS[asp]
+    sc = 3 if Ht > Wd else 3; pw, ph = Wd // sc // 2 * 2, Ht // sc // 2 * 2
+    rc = jload(W(pid) / "roughcut.json"); src = str(pdir(pid) / "raw" / p["aroll"])
+    A = tl["aroll"]; win0 = A.get("window"); cam = A.get("pip_src")
+    # 每个剪辑段单独作为一路输入（-ss 快速定位），避免同一路输入多次 trim 时内存暴涨
+    inputs = []; fc = []; vlabels = []; ni = 0
+    n = len(rc["cuts"])
+    acc = 0.0; done = 0   # 每段的帧数按「累计时长取整」定（12-17）：以前每段的帧数各自向上取整，每段多出小半帧，声画越往后越晚（9 段就晚 0.17 秒），结尾还被 -t 截掉
+    for i, c in enumerate(rc["cuts"]):
+        sp = c.get("speed", 1.0); d0 = c["src_end"] - c["src_start"]
+        acc += d0 / sp; nf = max(1, int(acc * 30 + 0.5) - done); done += nf
+        inputs += ["-ss", f"{c['src_start']:.3f}", "-t", f"{d0:.3f}", "-i", src]; vi = ni; ni += 1
+        vt = f"setpts=(PTS-STARTPTS)/{sp}"
+        at = "asetpts=PTS-STARTPTS" + (f",atempo={min(2.0, sp)}" + (f",atempo={sp / 2.0:.4f}" if sp > 2.0 else "") if sp != 1.0 else "") + f",atrim=end={nf / 30:.5f}"
+        if win0:
+            ww, hh = win0["w"] // sc // 2 * 2, win0["h"] // sc // 2 * 2
+            fc.append(f"[{vi}:v]{vt},scale={ww}:{hh}:force_original_aspect_ratio=decrease,setsar=1,fps=30,trim=end_frame={nf}[v{i}]")
+        else:
+            fc.append(f"[{vi}:v]{vt},scale={pw}:{ph}:force_original_aspect_ratio=decrease,pad={pw}:{ph}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,trim=end_frame={nf}[v{i}]")
+        fc.append(f"[{vi}:a]{at}[a{i}]")
+        if cam:
+            dt = A.get("pip_offset", 0)
+            inputs += ["-ss", f"{max(0, c['src_start'] - dt):.3f}", "-t", f"{d0:.3f}", "-i", str(OP.resolve(cam))]; ci = ni; ni += 1
+            fc.append(f"[{ci}:v]setpts=(PTS-STARTPTS)/{sp},scale=360:-2,fps=30,trim=end_frame={nf}[c{i}]")
+        vlabels.append(f"[v{i}][a{i}]")
+    fc.append("".join(vlabels) + f"concat=n={n}:v=1:a=1[main][aout]")
+    if win0:   # 竖版录屏即口播：装饰框背景 + 录屏放进窗口
+        inputs += ["-loop", "1", "-t", f"{tl['duration']:.2f}", "-i", str(OP.resolve(tl["background"]["still"]))]
+        bi = ni; ni += 1
+        ww, hh, xx, yy = win0["w"] // sc // 2 * 2, win0["h"] // sc // 2 * 2, win0["x"] // sc, win0["y"] // sc
+        fc.append(f"[{bi}:v]scale={pw}:{ph},setsar=1[bgv]")
+        fc.append(f"[bgv][main]overlay=x={xx}+({ww}-w)/2:y={yy}+({hh}-h)/2:shortest=1[base0]")
+    else:
+        fc.append("[main]null[base0]")
+    spans = A.get("pip_spans") or []
+    if cam:
+        fc.append("".join(f"[c{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=0[pipsrc]"); fc.append("[base0]null[base]")
+    elif spans:
+        fc.append("[base0]split[base][pipsrc]")
+    else:
+        fc.append("[base0]null[base]")
+    last = "base"; k = ni
+    for ov in tl.get("overlays", []):
+        f = str(OP.resolve(ov["src"])); is_img = f.lower().endswith((".png", ".jpg"))
+        dur = ov["end"] - ov["start"]
+        inputs += (["-loop", "1", "-t", f"{dur:.2f}", "-i", f] if is_img else ["-ss", f"{ov.get('source_start', 0):.2f}", "-t", f"{dur:.2f}", "-i", f])
+        win = ov.get("window")
+        if win:
+            ww, hh, xx, yy = win["w"] // sc, win["h"] // sc, win["x"] // sc, win["y"] // sc
+            fc.append(f"[{k}:v]scale={ww}:{hh}:force_original_aspect_ratio=decrease,setpts=PTS-STARTPTS+{ov['start']:.2f}/TB[o{k}]")
+            pos = f"x={xx}+({ww}-w)/2:y={yy}+({hh}-h)/2"
+        else:
+            chain = f"[{k}:v]scale={pw}:{ph}:force_original_aspect_ratio=decrease"
+            if ov.get("blend") == "chroma": chain += ",format=rgba,colorkey=0x00FF00:0.35:0.05"
+            fc.append(chain + f",setpts=PTS-STARTPTS+{ov['start']:.2f}/TB[o{k}]")
+            pos = "x=(W-w)/2:y=(H-h)/2" if ov.get("blend") != "chroma" else "x=(W-w)/2:y=0"
+        fc.append(f"[{last}][o{k}]overlay={pos}:enable='between(t,{ov['start']:.2f},{ov['end']:.2f})':eof_action=pass[l{k}]")
+        last = f"l{k}"; k += 1
+    if spans:
+        en = "+".join(f"between(t,{z[0]:.2f},{z[1]:.2f})" for z in spans)
+        pwid = int(pw * (0.36 if Ht > Wd else 0.24)) // 2 * 2
+        fc.append(f"[pipsrc]scale={pwid}:-2[pip]")
+        fc.append(f"[{last}][pip]overlay=x=W-w-12:y=H-h-12:enable='{en}'[lp]"); last = "lp"
+    # 字幕（ASS）
+    caps = jload(OP.resolve(tl["captions"]["src"]), {}).get("captions", [])
+    ass = W(pid) / "preview.ass"; font = "PingFang SC" if sys.platform == "darwin" else "Noto Sans CJK SC"
+    ts = lambda t: f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
+    yy = int(ph * (0.69 if Ht > Wd else 0.9))
+    body = [f"Dialogue: 0,{ts(c['start'])},{ts(max(c['end'], c['start'] + 0.4))},S,,0,0,0,,{{\\pos({pw // 2},{yy})}}{c['text']}" for c in caps]
+    ass.write_text(f"""[Script Info]
+PlayResX: {pw}
+PlayResY: {ph}
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment
+Style: S,{font},{max(14, pw // 20)},&H00FFFFFF,&H00000000,&H80000000,1,1,2,0,5
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+""" + "\n".join(body), encoding="utf-8")
+    fc.append(f"[{last}]subtitles='{str(ass).replace(chr(39), chr(92) + chr(39)).replace(':', chr(92) + ':')}'[vout]")
+    out = W(pid) / "preview.mp4"
+    cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]",
+           "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-c:a", "aac", "-b:a", "96k", "-t", f"{max(done / 30, tl['duration']):.3f}", str(out)]
+    try:
+        sh(cmd); no_caps = False
+    except RuntimeError as e:
+        if "subtitles" in str(e) or "No such filter" in str(e):   # 本机 ffmpeg 没带字幕滤镜：去掉字幕再合成
+            fc[-1] = f"[{last}]null[vout]"; cmd[cmd.index("-filter_complex") + 1] = ";".join(fc); sh(cmd); no_caps = True
+        else:
+            raise
+    return f"{media_dur(out):.1f} 秒低清预览" + ("（这份 ffmpeg 没带字幕滤镜，预览里没有字幕；推到剪映的草稿里字幕照常有。换带 libass 的 ffmpeg 就有：onedraft.py doctor 有说明）" if no_caps else "")
+
+
+def stage_push(pid, st):
+    p = load(pid)
+    r = sh([PY, str(ROOT / "engine/compile.py"), str(W(pid) / "timeline.json"), "--name", f"OC_{p['title']}"])
+    name = next((ln.split("：", 1)[1].strip() for ln in r.splitlines() if ln.startswith("草稿")), "")
+    st["draft"] = name; jsave(pdir(pid) / "status.json", st)
+    msg = f"剪映草稿：{name}"
+    try:
+        pf = write_publish_copy(pid, p)
+        if pf: msg += f"；发布文案：{pf}"
+    except Exception as e:
+        msg += f"；发布文案没写成：{e}"
+    return msg
+
+
+def write_publish_copy(pid, p):
+    """推送剪映后：把文案 Skill 写的 发布文案.md 复制进项目，按真实剪辑时间填好 B站章节时间。"""
+    tl = jload(W(pid) / "timeline.json", {}) or {}
+    ct = tl.get("chapter_times") or []
+    sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
+    src = None
+    if sc and OP.SCRIPTS.exists():
+        for f in sorted(OP.SCRIPTS.glob("*/script.json")):
+            if (jload(f, {}) or {}).get("id") == sc.get("id") and (f.parent / "发布文案.md").exists():
+                src = f.parent / "发布文案.md"; break
+    mmss = lambda t: f"{int(t // 60):02d}:{int(t % 60):02d}"
+    if src:
+        txt = src.read_text(encoding="utf-8")
+        for _, _, t0 in ct:
+            if "（剪完补时间）" not in txt: break
+            txt = txt.replace("（剪完补时间）", mmss(t0), 1)
+    else:
+        if not ct: return ""
+        txt = f"# 发布文案 · {p['title']}\n\n（文案 Skill 没写发布文案，这里只有章节时间）\n"
+    if ct:
+        txt += "\n\n## 章节时间（按本次剪辑，B站简介 / 视频号章节可直接用）\n\n```\n" + "\n".join(f"{mmss(t0)} {n}" for _, n, t0 in ct) + "\n```\n"
+    out = pdir(pid) / "发布文案.md"; out.write_text(txt, encoding="utf-8")
+    return OP.rel(out)
+
+
+# ---------------- 12-11 项目页 B-roll 面板 ----------------
+def _script(pid, p):
+    return jload(pdir(pid) / p["script"], None) if p.get("script") else None
+
+
+def broll_view(pid):
+    """面板数据：每句（素材句 + 可以改成素材的出镜句）的文字、搜索词、候选、选中、状态。"""
+    import media as MD
+    p = load(pid); sc = _script(pid, p); S = jload(W(pid) / "broll.json", {}) or {}
+    al = {a["id"]: a for a in (jload(W(pid) / "align.json", []) or [])}
+    rows = []
+    for l in (sc or {}).get("lines", []):
+        v = l.get("visual") or {}; t = v.get("type") or "aroll"; e = S.get(l["id"]) or {}
+        if (l.get("text") or "").strip() in ("", "—", "-"): continue
+        is_b = t == "broll" or (TTS(p) and t == "aroll" and e.get("auto"))
+        f = W(pid) / "broll" / f"{l['id']}.mp4"
+        rows.append({"id": l["id"], "text": l.get("text", ""), "type": t, "broll": is_b, "query": e.get("query") or v.get("query") or "", "alt": e.get("alt") or v.get("alt") or [],
+                     "zh": v.get("zh", ""), "pick": e.get("pick"), "why": e.get("why") or (("AI 选这句：" + e["why_pick"]) if e.get("why_pick") else ""), "cands": e.get("cands") or [], "off": bool(e.get("off")), "local": e.get("local", ""),
+                     "motion": bool(e.get("motion")), "m_layout": e.get("m_layout") or "", "m_why": e.get("m_why") or "",
+                     "err": e.get("err", ""), "need": e.get("need") or (round(al[l["id"]]["span_end"] - al[l["id"]]["start"], 1) if l["id"] in al else None),
+                     "clip": f"/files/projects/{pid}/work/broll/{l['id']}.mp4?v={int(f.stat().st_mtime)}" if f.exists() and is_b else ""})
+    credits = sorted({(r["pick"]["site"], r["pick"].get("author", ""), r["pick"].get("page", "")) for r in rows if r["broll"] and r.get("pick") and not r["off"] and not r["local"]})
+    return {"rows": rows, "ready": MD.public_config()["ready"], "ai_pick": MD.config().get("ai_pick", True), "tts": TTS(p),
+            "credits": [{"site": a, "author": b, "page": c} for a, b, c in credits]}
+
+
+def draft_script(pid, p=None):
+    """项目来自哪份草稿的导演稿（scripts/<cid>/script.json）。老项目没记，按句子文字对上；对上后记进 project.json。"""
+    p = p or load(pid)
+    src = p.get("script_src")
+    if src and (OP.DATA_ROOT / src).exists(): return OP.DATA_ROOT / src
+    sc = _script(pid, p)
+    if not sc: return None
+    sig = [l.get("text") for l in sc.get("lines", [])][:6]
+    for f in sorted(OP.SCRIPTS.glob("*/script.json"), key=lambda x: -x.stat().st_mtime):
+        try: d = json.loads(f.read_text(encoding="utf-8"))
+        except Exception: continue
+        if [l.get("text") for l in d.get("lines", [])][:6] == sig:
+            p["script_src"] = OP.rel(f); save(pid, p); return f
+    return None
+
+
+def sync_visuals(src_lines, dst_file, ids):
+    """把几句的画面（visual）从一份导演稿抄到另一份；句子文字对不上的不抄。"""
+    d = jload(dst_file, None)
+    if not d: return 0
+    by = {l["id"]: l for l in src_lines}; n = 0
+    for l in d.get("lines", []):
+        s_ = by.get(l["id"])
+        if l["id"] in ids and s_ and s_.get("text") == l.get("text"):
+            l["visual"] = s_.get("visual")
+            if s_.get("kw_fx"): l["kw_fx"] = s_["kw_fx"]
+            else: l.pop("kw_fx", None)
+            n += 1
+    if n: jsave(dst_file, d)
+    return n
+
+
+def projects_of_draft(script_rel):
+    """用这份草稿导演稿建的项目（导演稿页改了素材句，要同步过去）。"""
+    out = []
+    for f in PROJECTS.glob("*/project.json"):
+        try: p = json.loads(f.read_text(encoding="utf-8"))
+        except Exception: continue
+        if p.get("script_src") == script_rel: out.append(f.parent.name)
+    return out
+
+
+def broll_auto(pid, p, sc, S):
+    """AI 帮我挑：从现有导演稿的出镜句里挑适合配空镜的几句，写好搜索词，改成素材句。"""
+    import ai, media as MD
+    dens = MD.config().get("density", "中"); n = {"少": 3, "中": 5, "多": 8}.get(dens, 5)
+    ls = [l for l in sc["lines"] if (l.get("text") or "").strip() not in ("", "—", "-")]
+    cand = [l for i, l in enumerate(ls) if ((l.get("visual") or {}).get("type") or "aroll") == "aroll" and i > 0 and i < len(ls) - 1 and l.get("role") not in ("hook", "cta", "outro")]
+    if not cand: raise ValueError("导演稿里没有可以改成素材的出镜句（第一句、结尾和已经有版式 / 录屏的句子不改）")
+    txt = "\n".join(f"{l['id']}（{l.get('role') or ''}）：{l['text']}" for l in cand)
+    r = ai.chat_json("director", "你是短视频导演，给口播视频配素材站空镜。只输出 JSON。",
+                     f"下面是一条口播视频里还只有出镜画面的句子。挑出最适合配真实拍摄空镜（B-roll）的 {n} 句以内：痛点、场景描述、讲概念、情绪、转折类优先；"
+                     f"要真实操作演示的、金句、需要观众看着人说的不选；不要连着 3 句都选。每句写 Pexels 英文搜索词（1–3 个词，写镜头里能拍到的具体东西，不要品牌、名人）、一个备用词、一句中文画面意思、一句为什么选它。\n"
+                     f"输出 {{\"picks\": [{{\"id\": \"L3\", \"query\": \"...\", \"alt\": [\"...\"], \"zh\": \"...\", \"why\": \"...\"}}]}}\n\n{txt}")
+    ok = {l["id"]: l for l in cand}; got = []
+    for x in (r.get("picks") or [])[:n]:
+        l = ok.get(x.get("id")); q = (x.get("query") or "").strip()
+        if not l or not q: continue
+        old = l.get("visual") or {"type": "aroll"}
+        keep = {k: v for k, v in old.items() if k == "title"}
+        l["visual"] = {"type": "broll", "query": q, "alt": [a for a in (x.get("alt") or []) if isinstance(a, str)][:2], "zh": x.get("zh") or "", **keep}
+        S[l["id"]] = {"query": q, "alt": l["visual"]["alt"], "why_pick": x.get("why") or "", "prev": old}
+        got.append(l["id"])
+    if not got: raise ValueError("AI 没挑出合适的句子，可以手动在下面点「改成素材」")
+    for lid in got:   # 先搜一批候选，面板里马上能看到缩略图（Key 没填就跳过）
+        try: S[lid]["cands"] = MD.search(S[lid]["query"], p["aspect"], 0)[:12]
+        except Exception: pass
+    return got
+
+
+def broll_act(pid, b):
+    import media as MD
+    p = load(pid); S = jload(W(pid) / "broll.json", {}) or {}; lid = b.get("id"); act = b.get("act")
+    e = S.setdefault(lid, {})
+    changed = []
+    if act == "auto":   # 名字冲突：老的「重新挑」叫 repick
+        act = "repick"
+    if act == "ai_pick":
+        sc = _script(pid, p)
+        if not sc: raise ValueError("这个项目没有文案")
+        S.pop(lid, None); changed = broll_auto(pid, p, sc, S); jsave(pdir(pid) / p["script"], sc)
+        res = None
+    elif act in ("add", "remove"):   # 出镜句 ↔ 素材句：改的是项目里的 script.json
+        sc = _script(pid, p)
+        if not sc: raise ValueError("这个项目没有文案")
+        l = next((x for x in sc["lines"] if x["id"] == lid), None)
+        if not l: raise ValueError(f"找不到 {lid}")
+        if act == "add":
+            q = MD.to_query(b.get("query") or l.get("text", ""))
+            old = l.get("visual") or {"type": "aroll"}
+            keep = {k: v for k, v in old.items() if k == "title"}
+            l["visual"] = {"type": "broll", "query": q, "alt": [], "zh": b.get("query") or "", **keep}
+            e.clear(); e["query"] = q
+            if old.get("type") != "broll": e["prev"] = old   # 改回去时恢复原来的画面（版式 / 出镜大字）
+        else:
+            prev = (S.get(lid) or {}).get("prev")
+            keep = {k: v for k, v in (l.get("visual") or {}).items() if k == "title"}
+            l["visual"] = prev or {"type": "aroll", **keep}; S.pop(lid, None)
+        jsave(pdir(pid) / p["script"], sc); changed = [lid]
+    elif act == "search":
+        q = MD.to_query(b.get("query") or e.get("query") or "")
+        if not q: raise ValueError("先写搜索词")
+        e["query"] = q; e["cands"] = MD.search(q, p["aspect"], float(e.get("need") or 0))[:12]
+        if not e["cands"]: raise ValueError(f"「{q}」没搜到合适的素材（方向、清晰度、时长都要够），换个词试试")
+    elif act == "pick":
+        c = next((x for x in e.get("cands") or [] if x["id"] == b.get("cand")), None)
+        if not c: raise ValueError("这个候选已经不在列表里了，重新搜一次")
+        e.update(pick=c, why="你选的", local="", off=False, err=""); e.pop("offset", None); e.pop("motion", None); e.pop("m_built", None)
+    elif act == "motion":   # 12-15 用动效补这句：AI 选版式渲染成片段（重跑 broll 阶段时生成）
+        e.update(motion=True, local="", off=False, err=""); e.pop("pick", None); e.pop("why", None); e.pop("m_built", None)
+    elif act == "repick":   # 重新让 AI / 默认规则挑
+        e.pop("pick", None); e.pop("why", None); e.pop("motion", None)
+    elif act == "off": e["off"] = True
+    elif act == "on": e["off"] = False
+    elif act == "local":
+        fn = b.get("file") or ""
+        if not (pdir(pid) / "raw" / fn).exists(): raise ValueError("先把文件放进项目素材文件夹")
+        e.update(local=fn, off=False, err=""); e.pop("motion", None)
+    else:
+        raise ValueError(f"不认识的操作：{act}")
+    S.pop(None, None); jsave(W(pid) / "broll.json", S)
+    out = broll_view(pid)
+    if changed:   # 同步回草稿的导演稿（导演稿页面也能看到这些素材句）
+        try:
+            f = draft_script(pid, load(pid)); sc = _script(pid, load(pid))
+            out["synced"] = sync_visuals(sc["lines"], f, set(changed)) if f and sc else 0
+        except Exception as ex: out["synced_err"] = str(ex)[:120]
+        out["changed"] = changed
+    return out
+
+
+# ---------------- 12-15 素材驱动：AI 找录屏起点 / 动效补位 ----------------
+def screen_transcript(pid, fn):
+    """一条录屏的本机转写（缓存：文件名 + 大小 + mtime 变了才重转）。没有音轨的录屏返回空转写不报错。"""
+    src = pdir(pid) / "raw" / fn
+    ms = round(audio_late_start(src) * 1000)   # 录屏的音轨也可能比文件晚开始：转写时间同样加上这个差才是录屏文件里的秒数；没偏移的签名不变，旧缓存照用
+    sig = hashlib.md5((f"{fn}|{src.stat().st_size}|{int(src.stat().st_mtime)}" + (f"|shift{ms}" if ms else "")).encode()).hexdigest()[:10]
+    cache = W(pid) / "screen_transcripts" / f"{Path(fn).stem}_{sig}.json"
+    cache.parent.mkdir(exist_ok=True)
+    if cache.exists(): return jload(cache, {}) or {}
+    wav = cache.with_suffix(".wav")
+    sh(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-vn", "-ac", "1", "-ar", "16000", str(wav)])
+    try:
+        sh([PY, str(TOOLS / "transcribe.py"), str(wav), str(cache)])
+        shift_clock(cache, ms / 1000)
+    finally:
+        try: wav.unlink()
+        except OSError: pass
+    return jload(cache, {}) or {}
+
+
+def screen_plan(pid, keys=None):
+    """12-15 AI 找录屏起点：长录屏被几个录屏位分着用（或某位该从中间看）时，
+    按每个位要的画面在转写里定位起点，写回 screens（值升级为 {file, start, why}）。"""
+    import ai
+    p = load(pid); sc = _script(pid, p)
+    if not sc: raise ValueError("这个项目没有文案")
+    slots = {}
+    for l in sc.get("lines", []):
+        v = l.get("visual") or {}
+        if v.get("type") == "screen":
+            k = screen_key(l); slots.setdefault(k, v.get("need") or "")
+    if keys: slots = {k: n for k, n in slots.items() if k in keys}
+    use = {}
+    for k, need in slots.items():
+        fn, cur = screen_slot((p.get("screens") or {}).get(k))
+        if fn: use[k] = {"file": fn, "need": need, "now": cur}
+    if not use: raise ValueError("还没有录屏位绑了文件：先在素材区把录屏拖到位上")
+    trs = {}
+    for u in use.values():
+        if u["file"] not in trs:
+            try: trs[u["file"]] = screen_transcript(pid, u["file"])
+            except Exception as ex: trs[u["file"]] = {"error": str(ex)[:120]}
+    files_txt = []
+    for fn, tr in trs.items():
+        segs = [{"t": round(float(x.get("start") or 0), 1), "text": ((x.get("text_punct") or x.get("text") or "").strip())[:60]}
+                for x in (tr.get("segments") or []) if (x.get("text_punct") or x.get("text") or "").strip()]
+        head = f"录屏文件「{fn}」" + ("（没有声音 / 转写为空，只能保持原起点）" if tr.get("error") or not segs else "的转写：")
+        files_txt.append(head + ("" if tr.get("error") or not segs else "\n" + json.dumps(segs, ensure_ascii=False)[:8000]))
+    slots_txt = "\n".join(f"- 位「{k}」要的画面：{u['need'] or '（没写，按位名理解）'}；现在从 {u['now']} 秒开始；用的是「{u['file']}」" for k, u in use.items())
+    r = ai.chat_json("screen", "你帮剪辑师定位录屏片段，只输出 JSON。",
+                     "一条长录屏常常被文案里的几个「录屏位」分着用。请按每个位要的画面，在对应录屏文件的转写里找最合适的开始秒数"
+                     "——转写里从哪里开始讲 / 开始演示那个内容，就从那里稍微往前一点开始；找不到明显对应的就保持原起点。\n"
+                     "【录屏文件】\n" + "\n\n".join(files_txt) + "\n【录屏位】\n" + slots_txt +
+                     '\n只输出 JSON：{"starts": [{"key": "位名", "start": 秒数, "why": "一句话理由"}]}，每个位一条，start 是数字。')
+    got = {}
+    for x in r.get("starts") or []:
+        k = x.get("key")
+        if k not in use: continue
+        try: got[k] = {"file": use[k]["file"], "start": round(max(0.0, float(x.get("start") or 0)), 1), "why": str(x.get("why") or "")[:80]}
+        except (TypeError, ValueError): pass
+    if not got: raise ai.AIError("AI 没给出起点建议，再试一次或在位上手动填起点")
+    for k, g in got.items(): p["screens"][k] = g
+    save(pid, p)
+    return {"changed": list(got), "starts": got}
+
+
+def motion_fill(pid, keys=None):
+    """12-15 没录屏的位用动效补：AI 把这些位的 screen 句改写成版式画面。
+    只改项目自己的 script.json（句子 id / text 不动），改完重跑 layouts→timeline→preview 就出片。"""
+    import ai
+    p = load(pid)
+    if not p.get("script"): raise ValueError("这个项目没有文案")
+    f = pdir(pid) / p["script"]; sc = jload(f)
+    empty = [k for k in screen_needs(sc) if not screen_slot((p.get("screens") or {}).get(k))[0]]
+    todo = [k for k in (keys or empty) if k in empty] if keys else empty
+    if not todo: raise ValueError("没有需要补的录屏位（都有文件了，或在「常用设置」里选中要补的位）")
+    lines = [l for l in sc.get("lines", []) if (l.get("visual") or {}).get("type") == "screen" and screen_key(l) in todo]
+    if not lines: raise ValueError("这些位上没有录屏句")
+    import writer as WR
+    cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", []))
+           for x in (jload(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])}
+    asks = "\n".join(f"- 位「{screen_key(l)}」｜句子 {l['id']}：「{l.get('text', '')}」（画面要求：{(l.get('visual') or {}).get('need', '')}）" for l in lines)
+    r = ai.chat_json("motion", "你是短视频导演，只输出 JSON。",
+                     "下面这些句子原本要配录屏，但录屏素材没有。请给每句选一个版式，把句子的真实内容填进版式变量，做成动态图文画面"
+                     "（数字、对比、步骤、清单、金句优先做成版式；纯情绪句用大字标题类；这句如果是演示操作类、实在没有合适的版式，可选 layout 里最接近的说明版式）。\n"
+                     "可用版式和变量：\n" + WR.layouts_text()[:16000] + "\n【要补的句子】\n" + asks +
+                     '\n只输出 JSON：{"fills": [{"id": "L3", "layout": "版式名", "data": {按该版式变量填这句的真实内容}}]}，每句一条。')
+    fills = {x.get("id"): x for x in r.get("fills") or []}
+    miss = [l["id"] for l in lines if l["id"] not in fills]
+    if miss:   # 12-15 模型有时对「演示类」句子交空卷：点名追问一轮
+        lines2 = [l for l in lines if l["id"] in miss]
+        asks2 = "\n".join(f"- {l['id']}：「{l.get('text', '')}」（{((l.get('visual') or {}).get('need') or '')}）" for l in lines2)
+        try:
+            r2 = ai.chat_json("motion", "你是短视频导演，只输出 JSON。",
+                              "上一轮你有几句没给方案。每一句都必须给一个版式（拿不准就选定义卡 / 大字标题这类通用版式，data 用句子原词填）。\n"
+                              "【这几句必须逐条给】\n" + asks2 + '\n只输出 JSON：{"fills": [{"id": "…", "layout": "…", "data": {…}}]}，一句不落。',
+                              max_tokens=4000)
+            for x in r2.get("fills") or []: fills.setdefault(x.get("id"), x)
+        except ai.AIError: pass
+    done, errs = [], []
+    for l in lines:
+        x = fills.get(l["id"])
+        if not x: errs.append(f"{l['id']} 没有返回，跳过"); continue
+        name = (x.get("layout") or "").strip()
+        if name not in cat: errs.append(f"{l['id']} 版式「{name or '（空）'}」不在版式库里，跳过"); continue
+        data = {k: v for k, v in (x.get("data") or {}).items() if k in cat[name]}
+        l["visual"] = {"type": "layout", "layout": name, "data": data}
+        done.append(l["id"])
+    jsave(f, sc)
+    return {"filled": done, "errors": errs, "keys": todo}

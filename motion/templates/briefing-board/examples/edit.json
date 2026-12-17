@@ -1,0 +1,1 @@
+{"title": "三种剪辑方案，哪个能落地", "options": ["全手动", "外包", "工作台"], "criteria": [{"name": "一天能出几条", "results": [false, true, true]}, {"name": "成本可控", "results": [true, false, true]}, {"name": "风格统一", "results": [false, false, true]}], "winner": "3", "stamp": "就它了"}

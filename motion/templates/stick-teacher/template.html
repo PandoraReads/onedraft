@@ -1,0 +1,76 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "白板标题（可空）",
+  "default": "开头三秒要做到"
+ },
+ {
+  "id": "items",
+  "type": "string",
+  "label": "要点 JSON：[\"…\"] 2–5 条",
+  "default": "[\"让人停下来\", \"让人看懂\", \"让人想看完\"]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .st-i { position: absolute; font-weight: 700; color: #222; font-family: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', sans-serif; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const write = (el, text, t, cps) => { const ch = [...text], o = { n: 0 }; el.textContent = ''; tl.to(o, { n: ch.length, duration: Math.max(.2, ch.length / (cps || 14)), ease: 'none', onUpdate: () => el.textContent = ch.slice(0, Math.round(o.n)).join('') }, t); return t + Math.max(.2, ch.length / (cps || 14)); };
+    const it = (K.parse(K.V.items) || []).slice(0, 5), n = it.length;
+    K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#FAFAF7');
+    const bx = portrait ? W * .06 : W * .32, by = H * (portrait ? .08 : .1), bw = portrait ? W * .88 : W * .62, bh = H * (portrait ? .5 : .74);
+    K.path(K.shape(bx, by, bw, bh, 6 * S), '#555', 6 * S, '#FFFFFF');
+    const fs = Math.min((portrait ? 52 : 48) * S, bh / (n + 2) * .55);
+    let t = .4;
+    if (K.V.title) { const tt = K.el('st-i', '', { left: bx + bw * .08 + 'px', top: by + bh * .07 + 'px', fontSize: fs * 1.2 + 'px', fontWeight: 900 }); t = write(tt, K.V.title, t, 12); }
+    // 火柴人（竖版在白板下，横版在左边）
+    const gx = portrait ? W * .3 : W * .16, gy = portrait ? H * .9 : H * .82, u = Math.min(W, H) * .06, ink = '#222';
+    const head = K.path(K.roughEllipse(gx, gy - u * 4.3, u * .7, u * .7, 2 * S), ink, 5 * S, '#fff');
+    K.path(`M ${gx} ${gy - u * 3.6} L ${gx} ${gy - u * 1.4} M ${gx} ${gy - u * 1.4} L ${gx - u * .8} ${gy} M ${gx} ${gy - u * 1.4} L ${gx + u * .8} ${gy} M ${gx} ${gy - u * 3} L ${gx - u * .9} ${gy - u * 2}`, ink, 6 * S).setAttribute('fill', 'none');
+    const arm = SV('g'); document.getElementById('ink').appendChild(arm);
+    K.path(`M ${gx} ${gy - u * 3} L ${gx + u * 1.1} ${gy - u * 3.4}`, ink, 6 * S, null, arm); K.path(`M ${gx + u * 1.1} ${gy - u * 3.4} L ${gx + u * 4.2} ${gy - u * 4.6}`, '#8B5A2B', 5 * S, null, arm);
+    tl.fromTo([head], { y: 0 }, { y: -6 * S, duration: .3, yoyo: true, repeat: 12 }, .4);
+    it.forEach((s, i) => {
+      const y = by + bh * .07 + fs * (2.2 + i * 1.6), x = bx + bw * .1;
+      const dot = K.path(K.roughEllipse(x - fs * .5, y + fs * .6, fs * .16, fs * .16, 0), null, 0, '#E5372B'); tl.fromTo(dot, { opacity: 0 }, { opacity: 1, duration: .1 }, t);
+      // 教鞭转过去指着这一行
+      const tx = x - fs * .5, ty = y + fs * .6, ang = Math.atan2(ty - (gy - u * 3), tx - gx) - Math.atan2(-u * 1.6, u * 4.2);
+      tl.to(arm, { rotation: ang * 180 / Math.PI, svgOrigin: `${gx} ${gy - u * 3}`, duration: .35, ease: 'back.out(2)' }, t);
+      const e = K.el('st-i', '', { left: x + 'px', top: y + 'px', fontSize: fs + 'px' }); t = write(e, s, t + .3, 12) + .4;
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

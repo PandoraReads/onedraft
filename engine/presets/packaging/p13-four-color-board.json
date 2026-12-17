@@ -1,0 +1,60 @@
+{
+ "id": "p13-four-color-board",
+ "order": 13,
+ "name": "P13 · 四色讲解板·圆形小窗",
+ "desc": "参考样式：2–3 分钟方法教程，全程讲解板 + 左下圆形真人小窗；每条方法换一种底色（米白 / 浅蓝 / 粉 / 绿，版式里用 bg 或风格包手动切），章节页 POINT 0X/N + 背景大号淡数字（M22，版式待做，先用 chapter-bar / station-path）；讲提示词框架用提示词表单 prompt-form；结尾切全屏口播 + 侧边竖排大字（kinetic-quote 叠绿幕）。卡通小人问号 → 对勾（M49）暂时没有专门版式。",
+ "from": [
+  "P13",
+  "dbs15"
+ ],
+ "style_pack": "swiss",
+ "captions": {
+  "font": "得意黑",
+  "size": 8,
+  "color": "#FFFFFF",
+  "stroke": null,
+  "bg": {
+   "color": "#151515",
+   "alpha": 0.92,
+   "round": 0.25,
+   "height": 0.14,
+   "width": 0.18
+  },
+  "keywords": {
+   "color": "#FFD23F",
+   "scale": 1.0
+  },
+  "anim_in": null,
+  "anim_dur": 0.2,
+  "karaoke": false
+ },
+ "titles": {
+  "preset": "瑞士红条",
+  "anim_out": "渐隐",
+  "sfx": null
+ },
+ "layouts": {
+  "anim_in": "渐显",
+  "anim_out": "渐隐",
+  "sfx": null
+ },
+ "screens": {
+  "anim_in": "渐显"
+ },
+ "chapter": {
+  "style": "none",
+  "transition": "叠化",
+  "transition_dur": 0.3
+ },
+ "pip": {
+  "shape": "circle",
+  "corner": "bl",
+  "on_broll": true
+ },
+ "sfx": {
+  "density": "low"
+ },
+ "bgm": {
+  "volume": 0.15
+ }
+}

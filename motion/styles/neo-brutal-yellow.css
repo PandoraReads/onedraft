@@ -1,0 +1,22 @@
+/* 风格包：黑黄粗描边 (neo-brutal-yellow)。整屏荧光黄底、黑粗描边白卡 + 硬投影、粉色荧光笔。来源：对标拆解 01（只取风格特征，重新实现）。
+ * 与 handdrawn-notes 用同一套变量，版式无需改动即可切换。 */
+:root {
+  --paper: #FFD60A;
+  --paper-dot: #E6BE00;
+  --ink: #111111;
+  --ink-soft: #6E6B66;
+  --marker: #FF8FB8;
+  --marker-alpha: 1;
+  --pen-red: #E5484D;
+  --pen-blue: #111111;
+  --card: #FFFFFF;
+  --font-hand: 'Noto Sans CJK SC', 'PingFang SC', sans-serif;
+  --title-weight: 900;
+  --stroke: 5px;
+  --roughness: 0;
+  --radius: 22;
+  --shadow-offset: 9;
+  --shadow-alpha: 1;
+  --title-stroke: 0;
+  --hl-radius: 4px;
+}

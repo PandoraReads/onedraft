@@ -1,0 +1,81 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "一个账号是怎么搭起来的"
+ },
+ {
+  "id": "blocks",
+  "type": "string",
+  "label": "积木 JSON：从下往上 [\"…\"] 2–7 块",
+  "default": "[\"选定赛道\", \"固定栏目\", \"稳定更新\", \"沉淀模板\", \"做成产品\"]"
+ },
+ {
+  "id": "top",
+  "type": "string",
+  "label": "塔顶小旗（可空）",
+  "default": "🚩 起号成功"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .f-lab { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; }
+  .f-sub { position: absolute; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .f-note { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }
+  .bk-l { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; text-shadow: 0 2px 0 rgba(0,0,0,.25); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const bs = (K.parse(K.V.blocks) || []).slice(0, 7), n = bs.length, cols = ['#E5372B', '#2F6FE0', '#F5C518', '#2BA84A', '#F28C28', '#8E44AD'];
+    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
+    const top = (K.V.title ? T.bottom : H * .06) + 80 * S, bot = H * .9, bh = Math.min((bot - top) / (n + .6), 110 * S), stud = bh * .22;
+    const bwMax = W * (portrait ? .8 : .5), fs = Math.min(bh * .4, (portrait ? 46 : 40) * S);
+    let t = .5;
+    bs.forEach((b, i) => {
+      const w = bwMax * (1 - i * .07), x = (W - w) / 2 + (i % 2 ? 1 : -1) * W * .015, y = bot - (i + 1) * bh, col = cols[i % cols.length];
+      const g = SV('g'); document.getElementById('ink').appendChild(g);
+      K.path(K.shape(x, y, w, bh, 6 * S), '#1A1A1A', 3 * S, col, g);
+      K.path(`M ${x + 6 * S} ${y + bh - 8 * S} L ${x + w - 6 * S} ${y + bh - 8 * S}`, 'rgba(0,0,0,.2)', 6 * S, null, g);
+      const ns = Math.max(2, Math.round(w / (bh * 1.1)));
+      for (let k = 0; k < ns; k++) { const sx = x + w * (k + .5) / ns; K.path(K.shape(sx - stud * 1.3, y - stud, stud * 2.6, stud + 3 * S, 4 * S), '#1A1A1A', 3 * S, col, g); }
+      const lb = K.el('bk-l', b, { left: x + 'px', top: y + 'px', width: w + 'px', height: bh + 'px', fontSize: fs + 'px' });
+      tl.fromTo([g, lb], { y: -H * .9, opacity: 1 }, { y: 0, duration: .45, ease: 'bounce.out' }, t);
+      tl.set([g, lb], { opacity: 0 }, 0); tl.set([g, lb], { opacity: 1 }, t);
+      t += .45;
+    });
+    if (K.V.top) { const f = K.el('f-lab', K.V.top, { fontSize: (portrait ? 54 : 48) * S + 'px' }); f.style.left = W / 2 - f.offsetWidth / 2 + 'px'; f.style.top = bot - n * bh - stud - f.offsetHeight - 10 * S + 'px';
+      tl.fromTo(f, { opacity: 0, y: 30 * S, scale: .6 }, { opacity: 1, y: 0, scale: 1, duration: .4, ease: 'back.out(2.5)' }, t + .2); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

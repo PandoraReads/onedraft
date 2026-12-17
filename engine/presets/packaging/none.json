@@ -1,0 +1,58 @@
+{
+  "id": "none",
+  "order": 0,
+  "name": "无（不用预设包装）",
+  "desc": "不套任何包装：没有章节转场、自动贴纸、人物特效，音效最少；字幕、标题、版式风格都在下面单独选。",
+  "from": [],
+  "style_pack": "handdrawn-notes",
+  "titles": {
+    "preset": "综艺描边"
+  },
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "none"
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "bgm": {
+    "volume": 0.2
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off",
+  "caption_variants": [
+    {
+      "id": "plain",
+      "name": "白字黑描边",
+      "captions": {
+        "font": "抖音美好体",
+        "size": 9,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#111111",
+          "width": 40
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#FFD84D",
+          "scale": 1.0
+        },
+        "anim_in": null,
+        "karaoke": false
+      }
+    }
+  ],
+  "notes": "12-11 项目页包装选「无」时用。"
+}

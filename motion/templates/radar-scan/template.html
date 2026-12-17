@@ -1,0 +1,96 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "这周 AI 圈的信号"
+ },
+ {
+  "id": "blips",
+  "type": "string",
+  "label": "目标 JSON：[{label, angle: 0–360, dist: 0–1, hot?: true}] 2–6 个",
+  "default": "[{\"label\": \"Claude 新模型\", \"angle\": 40, \"dist\": 0.7, \"hot\": true}, {\"label\": \"剪映 AI 字幕\", \"angle\": 130, \"dist\": 0.5}, {\"label\": \"Sora 开放\", \"angle\": 220, \"dist\": 0.8}, {\"label\": \"Grok 定时任务\", \"angle\": 300, \"dist\": 0.4}]"
+ },
+ {
+  "id": "callout",
+  "type": "string",
+  "label": "最后一句（可空）",
+  "default": "最强信号：Claude 新模型"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .d-lab { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; }
+  .d-sub { position: absolute; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .d-box { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 900; color: var(--ink); line-height: 1.25; }
+  .d-box small { font-weight: 700; color: var(--ink-soft); font-size: .62em; margin-top: .2em; }
+  .d-note { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }
+  .d-stamp { position: absolute; font-weight: 900; color: var(--pen-red); border: .12em solid var(--pen-red); border-radius: .2em; padding: .05em .4em; white-space: nowrap; }
+  .rs-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, #0E2A1F, #050D0A 75%); }
+  .rs-l { position: absolute; font-weight: 800; color: #9DF5C4; white-space: nowrap; font-family: 'PingFang SC', sans-serif; text-shadow: 0 0 6px rgba(80,255,160,.6); }
+  .rs-h { position: absolute; font-weight: 800; color: #4FD18B; font-family: 'SF Mono', Menlo, monospace; white-space: nowrap; }
+  .rs-c { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #E9FFF3; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const bl = (K.parse(K.V.blips) || []).slice(0, 6);
+    const bg = K.path(K.shape(-10, -10, W + 20, H + 20, 0), null, 0, '#06110C'); tl.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: .3 }, 0);   // 背景放在 SVG 里，雷达线才能画在上面
+    const T = K.title(K.V.title || ''); if (K.V.title) { T.el.querySelectorAll('.txt').forEach((x) => x.style.color = '#E9FFF3'); T.hls.forEach((h) => h.style.opacity = .25); K.animTitle(tl, T, .2); }
+    const top = (K.V.title ? T.bottom : H * .05) + 20 * S, bot = H * (K.V.callout ? .86 : .95), cx = W / 2, cy = (top + bot) / 2, R = Math.min(W * .44, (bot - top) / 2 - 10 * S);
+    const g = '#2FB774';
+    [1, .75, .5, .25].forEach((f) => { const c = K.path(K.roughEllipse(cx, cy, R * f, R * f, 0), g, 2 * S); c.setAttribute('opacity', .5); c.setAttribute('fill', 'none'); });
+    K.path(`M ${cx - R} ${cy} L ${cx + R} ${cy} M ${cx} ${cy - R} L ${cx} ${cy + R}`, g, 1.5 * S).setAttribute('opacity', .4);
+    // 扫描扇形
+    const sweep = SV('path'); const a0 = -Math.PI / 2, wd = .45;
+    sweep.setAttribute('d', `M ${cx} ${cy} L ${cx + Math.cos(a0) * R} ${cy + Math.sin(a0) * R} A ${R} ${R} 0 0 0 ${cx + Math.cos(a0 - wd) * R} ${cy + Math.sin(a0 - wd) * R} Z`);
+    sweep.setAttribute('fill', 'rgba(79,209,139,.28)'); document.getElementById('ink').appendChild(sweep);
+    const arm = K.path(`M ${cx} ${cy} L ${cx} ${cy - R}`, '#7CFFB6', 3 * S);
+    const per = 2.0, turns = 2;
+    tl.fromTo([sweep, arm], { rotation: 0, svgOrigin: `${cx} ${cy}` }, { rotation: 360 * turns, duration: per * turns, ease: 'none' }, .5);
+    const hud = K.el('rs-h', 'SCAN  ●  RANGE 100%', { left: W * .05 + 'px', top: bot - 30 * S + 'px', fontSize: 22 * S + 'px' }); tl.fromTo(hud, { opacity: 0 }, { opacity: 1, duration: .3 }, .4);
+    const fs = (portrait ? 34 : 30) * S;
+    bl.forEach((b) => {
+      const ang = (+b.angle || 0) % 360, rad = (ang - 90) * Math.PI / 180, r = R * Math.max(.1, Math.min(.95, +b.dist || .5)), x = cx + Math.cos(rad) * r, y = cy + Math.sin(rad) * r;
+      const t = .5 + per * ang / 360, hot = !!b.hot;
+      const dot = K.path(K.roughEllipse(x, y, (hot ? 13 : 9) * S, (hot ? 13 : 9) * S, 0), null, 0, hot ? '#FF5A4F' : '#9DF5C4');
+      tl.fromTo(dot, { opacity: 0, scale: 2.5, svgOrigin: `${x} ${y}` }, { opacity: 1, scale: 1, duration: .3 }, t);
+      const ring = K.path(K.roughEllipse(x, y, 30 * S, 30 * S, 0), hot ? '#FF5A4F' : '#9DF5C4', 2 * S); ring.setAttribute('fill', 'none');
+      tl.fromTo(ring, { opacity: .9, scale: .3, svgOrigin: `${x} ${y}` }, { opacity: 0, scale: 1.4, duration: .8, repeat: hot ? 3 : 0 }, t);
+      const l = K.el('rs-l', b.label || '', { fontSize: fs * (hot ? 1.2 : 1) + 'px', color: hot ? '#FFB3AE' : '#9DF5C4' });
+      l.style.left = (Math.cos(rad) >= 0 ? x + 20 * S : x - l.offsetWidth - 20 * S) + 'px'; l.style.top = y - l.offsetHeight / 2 + 'px';
+      tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: .25 }, t + .1);
+    });
+    if (K.V.callout) { const c = K.el('rs-c', K.V.callout, { top: H * .89 + 'px', fontSize: (portrait ? 46 : 40) * S + 'px' }); tl.fromTo(c, { opacity: 0, y: 14 * S }, { opacity: 1, y: 0, duration: .4 }, .5 + per * turns - .3); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

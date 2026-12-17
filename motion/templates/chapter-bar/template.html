@@ -1,0 +1,93 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "chapters", "type": "string", "label": "章节 JSON", "default": "[\"开场 · 3 个问题\", \"剪藏插件\", \"Anywhere\", \"推荐 Bot\", \"记忆管家\", \"收尾\"]"}, {"id": "current", "type": "string", "label": "当前章节（从 1 开始）", "default": "2"}, {"id": "bg", "type": "string", "label": "背景：green（叠加用）/ paper", "default": "green"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .seg { font-weight: 700; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
+  /* dbs12-modes:start */
+  .d12-w { position: absolute; font-weight: 900; white-space: nowrap; line-height: 1; paint-order: stroke fill; }
+  .d12-brush { position: absolute; font-family: 'LXGW WenKai', var(--font-hand); font-weight: 700; white-space: nowrap; line-height: 1; paint-order: stroke fill; }
+  .d12-note { position: absolute; border-radius: 10%; }
+  .d12-box { position: absolute; }
+  .d12-seg { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 700; line-height: 1.05; white-space: nowrap; overflow: hidden; }
+  /* dbs12-modes:end */
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    // dbs12-modes:start
+    if ((K.V.mode || '') === 'progress') {
+      // 顶部章节进度条：全宽一条，段宽按章节时长分；蓝色进度随时间从左往右匀速填满；进到哪章，那章标签变白加粗。全部不透明（可叠绿幕）。
+      const ch = (K.parse(K.V.chapters) || []).map(String), n = Math.max(1, ch.length);
+      let ds = (K.parse(K.V.durations) || []).map(Number); if (ds.length !== ch.length || ds.some(x => !(x > 0))) ds = ch.map(() => 2);
+      const tot = ds.reduce((a, b) => a + b, 0) || 2, h = (portrait ? 70 : 56) * S, y = H * (portrait ? .075 : .035), line = Math.max(2, 2 * S);
+      const base = '#1B2233', fillc = '#2F5BD3', edge = '#E8ECF5', dim = '#AEB8CF';
+      K.el('d12-box', null, { left: 0, top: y + 'px', width: W + 'px', height: h + 'px', background: base });
+      const fill = K.el('d12-box', null, { left: 0, top: y + 'px', width: W + 'px', height: h + 'px', background: fillc, transformOrigin: '0 50%' });
+      tl.fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: tot, ease: 'none' }, 0);
+      K.el('d12-box', null, { left: 0, top: y - line + 'px', width: W + 'px', height: line + 'px', background: edge });
+      K.el('d12-box', null, { left: 0, top: y + h + 'px', width: W + 'px', height: line + 'px', background: edge });
+      let acc = 0;
+      ch.forEach((name, i) => {
+        const x = W * acc / tot, w = W * ds[i] / tot, len = [...name].length;
+        if (i) K.el('d12-box', null, { left: x - line / 2 + 'px', top: y + 'px', width: line + 'px', height: h + 'px', background: edge });
+        const e = K.el('d12-seg', null, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', color: dim });
+        let fs = Math.min(h * .44, (w - 10 * S) / Math.max(1, len)), lines = [name];
+        if (fs < h * .3 && len > 2) { const half = Math.ceil(len / 2), cs = [...name]; const f2 = Math.min(h * .36, (w - 6 * S) / half);
+          if (f2 > fs) { fs = f2; lines = [cs.slice(0, half).join(''), cs.slice(half).join('')]; } }
+        if (fs < h * .2 && len > 1) { fs = Math.min(w * .62, h * .92 / len); e.style.writingMode = 'vertical-rl'; lines = [name]; }
+        lines.forEach(s => { const d = document.createElement('div'); d.textContent = s; e.appendChild(d); }); e.style.fontSize = fs + 'px';
+        const t0 = acc, t1 = acc + ds[i];
+        tl.set(e, { color: '#FFFFFF', fontWeight: 900 }, t0); if (i < n - 1) tl.set(e, { color: dim, fontWeight: 700 }, t1);
+        acc += ds[i];
+      });
+      window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl; return;
+    }
+    // dbs12-modes:end
+    // 章节进度条（12-04 重做）：跟风格包走——卡片底色 / 描边 / 硬投影 / 手绘抖动都用风格变量；
+    // 当前章节用强调色块，已讲完的打勾变浅。全部不透明，绿幕抠图干净。
+    const ch = K.parse(K.V.chapters) || [], cur = parseInt(K.V.current || '1', 10), n = ch.length;
+    // 横版顶格（12-04）：贴住画面上边、左右通栏，只在底边留描边和投影；竖版保持悬浮卡片
+    const flush = !portrait;
+    const pad = flush ? 0 : 28 * S, h = (portrait ? 70 : 58) * S, y = portrait ? 64 * S : 0;
+    const totalW = W - 2 * pad, inner = flush ? 10 * S : 8 * S, w = (totalW - 2 * inner) / n;
+    const so = parseFloat(C('--shadow-offset') || '0') * S, sa = parseFloat(C('--shadow-alpha') || '0');
+    if (flush) {
+      if (so > 0 && sa >= .3) K.path(`M 0 ${h} L ${W} ${h} L ${W} ${h + so * .7} L 0 ${h + so * .7} Z`, null, 0, C('--shadow-color') || C('--ink'));
+      K.path(`M 0 0 L ${W} 0 L ${W} ${h} L 0 ${h} Z`, null, 0, C('--card'));
+      K.path(`M 0 ${h} L ${W} ${h}`, C('--card-stroke') || C('--ink'), K.SW * .7);
+    } else {
+      if (so > 0 && sa >= .3) K.path(K.shape(pad + so * .8, y + so, totalW, h, 6 * S), null, 0, C('--shadow-color') || C('--ink'));
+      K.path(K.shape(pad, y, totalW, h, 6 * S), C('--card-stroke') || C('--ink'), K.SW * .7, C('--card'));
+    }
+    const fs = Math.min(h * .4, w / Math.max(4.5, Math.max(...ch.map((c) => [...c].length)) + 2.2));
+    ch.forEach((name, i) => {
+      const x = pad + inner + i * w, on = i + 1 === cur, done = i + 1 < cur;
+      if (i > 0 && !on && i !== cur) K.path(`M ${x} ${y + h * .28} L ${x} ${y + h * .72}`, C('--ink-soft'), K.SW * .3).setAttribute('opacity', .5);
+      let hl = null;
+      if (on) hl = K.path(K.shape(x + 3 * S, y + inner, w - 6 * S, h - 2 * inner, 4 * S), null, 0, C('--accent-fill') || C('--marker'));
+      const e = K.el('seg', (done ? '✓ ' : '') + name, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', fontSize: fs + 'px',
+        color: on ? (C('--on-accent') || C('--ink')) : done ? C('--ink-soft') : C('--ink'), fontWeight: on ? 900 : 700 });
+      if (on) tl.fromTo([hl, e], { scale: .6, opacity: 0, transformOrigin: `${x + w / 2}px ${y + h / 2}px` }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2.2)' }, .05);
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

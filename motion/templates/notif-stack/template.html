@@ -1,0 +1,108 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "time",
+  "type": "string",
+  "label": "锁屏时间",
+  "default": "09:41"
+ },
+ {
+  "id": "date",
+  "type": "string",
+  "label": "日期",
+  "default": "12月4日 星期五"
+ },
+ {
+  "id": "items",
+  "type": "string",
+  "label": "通知 JSON：[{app, icon, text}]",
+  "default": "[{\"app\": \"邮件\", \"icon\": \"✉️\", \"text\": \"客户：方案今天能发吗？\"}, {\"app\": \"飞书\", \"icon\": \"💬\", \"text\": \"老板：周报写了吗\"}, {\"app\": \"日历\", \"icon\": \"📅\", \"text\": \"10:00 周会，还有 15 分钟\"}, {\"app\": \"微信\", \"icon\": \"🟢\", \"text\": \"工作群 99+ 条新消息\"}, {\"app\": \"提醒\", \"icon\": \"⏰\", \"text\": \"报销截止：今天\"}]"
+ },
+ {
+  "id": "count",
+  "type": "string",
+  "label": "最后未读数字",
+  "default": "128"
+ },
+ {
+  "id": "punch",
+  "type": "string",
+  "label": "最后一句（可空）",
+  "default": "每天早上都是这样？"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .ns-time { position: absolute; text-align: center; font-weight: 300; color: var(--title-ink, var(--ink)); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .ns-date { position: absolute; text-align: center; color: var(--ink-soft); font-weight: 700; }
+  .ns-n { position: absolute; display: flex; align-items: center; gap: .6em; padding: .55em .8em; border-radius: .8em; background: var(--card); border: 2px solid var(--card-stroke, var(--ink)); box-shadow: 0 .25em .8em rgba(0,0,0,.12); }
+  .ns-ic { width: 1.7em; height: 1.7em; border-radius: 26%; display: flex; align-items: center; justify-content: center; background: var(--paper); flex: none; }
+  .ns-tx { min-width: 0; } .ns-tx b { display: block; font-size: .7em; color: var(--ink-soft); } .ns-tx span { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ns-badge { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: var(--pen-red); color: #fff; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .ns-p { position: absolute; text-align: center; font-weight: 900; color: var(--title-ink, var(--ink)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const it = K.parse(K.V.items), n = it.length;
+    const tfs = (portrait ? 210 : 150) * S, ty = portrait ? H * .08 : H * .05;
+    const tm = K.el('ns-time', K.V.time || '09:41', { left: 0, width: W + 'px', top: ty + 'px', fontSize: tfs + 'px' });
+    const dt = K.el('ns-date', K.V.date || '', { left: 0, width: W + 'px', top: ty + tfs * 1.15 + 'px', fontSize: tfs * .2 + 'px' });
+    tl.fromTo([tm, dt], { opacity: 0, y: -20 * S }, { opacity: 1, y: 0, duration: .5, stagger: .1 }, .1);
+    const w = portrait ? W * .86 : W * .44, x = (W - w) / 2, fs = (portrait ? 38 : 28) * S, nh = fs * 3.2, gap = fs * .4;
+    const top = ty + tfs * 1.6, maxShow = Math.max(2, Math.floor((H * (K.V.punch ? .8 : .93) - top) / (nh + gap)));
+    it.forEach((m, i) => {
+      const t = .7 + i * .55;
+      const nd = K.el('ns-n', null, { left: x + 'px', width: w + 'px', top: top + 'px', height: nh + 'px', fontSize: fs + 'px', zIndex: 10 + i });
+      nd.innerHTML = `<div class="ns-ic"></div><div class="ns-tx"><b></b><span></span></div>`;
+      nd.querySelector('.ns-ic').textContent = m.icon || '🔔'; nd.querySelector('b').textContent = (m.app || '') + ' · 现在'; nd.querySelector('span').textContent = m.text || '';
+      tl.fromTo(nd, { opacity: 0, y: -nh * .8, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .35, ease: 'back.out(1.6)' }, t);
+      // 旧的往下推
+      for (let k = 0; k < i; k++) {
+        const depth = i - k, el = layer.querySelectorAll('.ns-n')[k];
+        const vis = depth < maxShow;
+        tl.to(el, { y: (nh + gap) * Math.min(depth, maxShow - 1) + (vis ? 0 : gap * .4), scale: vis ? 1 : .94, opacity: vis ? 1 : 0, duration: .3, ease: 'power2.out' }, t);
+      }
+    });
+    // 角标数字
+    const bs = fs * 1.6, bx = x + w - bs * .6, by = top - bs * .45, tb = .7 + n * .55 + .1;
+    const bd = K.el('ns-badge', '0', { left: bx + 'px', top: by + 'px', minWidth: bs + 'px', height: bs + 'px', padding: '0 ' + bs * .25 + 'px', fontSize: bs * .5 + 'px', zIndex: 99 });
+    const cnt = { v: 0 }, target = parseInt(K.V.count || n, 10) || n, wr = () => { bd.textContent = Math.round(cnt.v); };
+    tl.fromTo(bd, { scale: 0 }, { scale: 1, duration: .3, ease: 'back.out(2.5)' }, .75);
+    for (let i = 0; i < n; i++) tl.to(cnt, { v: i + 1, duration: .15, onUpdate: wr }, .75 + i * .55);
+    tl.to(cnt, { v: target, duration: 1.0, ease: 'power2.in', onUpdate: wr }, tb);
+    tl.to(bd, { scale: 1.35, duration: .15, yoyo: true, repeat: 1 }, tb + 1.0);
+    if (K.V.punch) {
+      const p = K.el('ns-p', K.V.punch, { left: 0, width: W + 'px', top: H * .86 + 'px', fontSize: (portrait ? 64 : 56) * S + 'px' });
+      tl.fromTo(p, { opacity: 0, y: 30 * S }, { opacity: 1, y: 0, duration: .4, ease: 'power2.out' }, tb + 1.2);
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

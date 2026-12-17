@@ -1,0 +1,69 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "series", "type": "string", "label": "系列标签", "default": "我看谁不学"}, {"id": "title", "type": "string", "label": "大标题", "default": "Obsidian"}, {"id": "issue", "type": "string", "label": "期数贴纸", "default": "第 4 期"}, {"id": "tools_label", "type": "string", "label": "工具区小标题", "default": "这期用到"}, {"id": "tools", "type": "string", "label": "本期工具 JSON", "default": "[\"双链\", \"Dataview\", \"Apex 看板\"]"}, {"id": "bg", "type": "string", "label": "背景：paper / green / white", "default": "paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .ser { font-weight: 700; white-space: nowrap; display: flex; align-items: center; gap: .35em; }
+  .ser .dot { width: .8em; height: .8em; border-radius: 50%; background: var(--ink); display: inline-block; }
+  .big { font-weight: var(--title-weight, 700); white-space: nowrap; line-height: 1; }
+  .iss { font-weight: 900; white-space: nowrap; display: flex; align-items: center; justify-content: center; color: var(--on-accent, var(--ink)); }
+  .tl { color: var(--ink-soft); white-space: nowrap; }
+  .chip { font-weight: 700; white-space: nowrap; display: flex; align-items: center; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    // 系列开场卡：系列标签 → 超大标题 → 期数贴纸（倾斜放大后落定）→ "这期用到"工具胶囊逐个点亮
+    const x0 = W * (portrait ? .08 : .07), y0 = H * (portrait ? .3 : .26);
+    const ser = K.el('ser', null, { left: x0 + 'px', top: y0 + 'px', fontSize: (portrait ? 64 : 62) * S + 'px' });
+    ser.innerHTML = '<span class="dot"></span>'; ser.appendChild(document.createTextNode(K.V.series || ''));
+    tl.fromTo(ser, { opacity: 0, x: -20 * S }, { opacity: 1, x: 0, duration: .3 }, .1);
+    const big = K.el('big', K.V.title || '', { left: x0 + 'px', top: y0 + 100 * S + 'px', fontSize: (portrait ? 210 : 240) * S + 'px' });
+    while (big.offsetWidth > W * (portrait ? .84 : .62) && parseFloat(big.style.fontSize) > 70 * S) big.style.fontSize = parseFloat(big.style.fontSize) - 6 * S + 'px';
+    tl.fromTo(big, { opacity: 0, y: 30 * S }, { opacity: 1, y: 0, duration: .35, ease: 'power2.out' }, .15);
+    // 期数贴纸：横版放标题右侧，竖版放标题下方
+    const ifs = (portrait ? 80 : 80) * S, iw = (K.V.issue || '').length * ifs * .8 + 70 * S, ih = ifs * 1.6;
+    const ix = portrait ? x0 : Math.min(x0 + big.offsetWidth + 50 * S, W - iw - 40 * S), iy = portrait ? big.offsetTop + big.offsetHeight + 30 * S : big.offsetTop + (big.offsetHeight - ih) / 2;
+    const ish = K.path(K.shape(ix + 8 * S, iy + 10 * S, iw, ih, 3 * S), null, 0, C('--ink'));
+    const ibg = K.path(K.shape(ix, iy, iw, ih, 3 * S), C('--ink'), K.SW * .8, (C('--accent-fill') || C('--marker')));
+    const ie = K.el('iss', K.V.issue || '', { left: ix + 'px', top: iy + 'px', width: iw + 'px', height: ih + 'px', fontSize: ifs + 'px' });
+    tl.fromTo([ish, ibg, ie], { scale: 1.6, rotation: -14, opacity: 0, transformOrigin: `${ix + iw / 2}px ${iy + ih / 2}px` },
+      { scale: 1, rotation: -4, opacity: 1, duration: .45, ease: 'back.out(1.8)' }, .25);
+    ie.style.transformOrigin = '50% 50%';
+    // 工具胶囊
+    const tools = K.parse(K.V.tools) || [], ty = (portrait ? iy + ih + 110 * S : big.offsetTop + big.offsetHeight + 110 * S);
+    const tl0 = K.el('tl', K.V.tools_label || '', { left: x0 + 'px', top: ty - 56 * S + 'px', fontSize: 36 * S + 'px' });
+    tl.fromTo(tl0, { opacity: 0 }, { opacity: 1, duration: .2 }, .5);
+    let cx = x0, cy = ty; const cfs = (portrait ? 52 : 46) * S;
+    tools.forEach((t, i) => {
+      const e = K.el('chip', t, { fontSize: cfs + 'px', padding: `${10 * S}px ${30 * S}px` }); const w = e.offsetWidth, h = e.offsetHeight;
+      if (cx + w > W * .94) { cx = x0; cy += h + 22 * S; }
+      e.style.left = cx + 'px'; e.style.top = cy + 'px';
+      const pill = K.path(K.roundRect(cx, cy, w, h, h / 2), C('--ink'), K.SW * .7, C('--card'));
+      const st = .6 + i * .35;
+      tl.fromTo([pill, e], { opacity: 0 }, { opacity: .35, duration: .15 }, .55 + i * .08);
+      tl.to([pill, e], { opacity: 1, duration: .15 }, st);
+      tl.fromTo([pill, e], { scale: .85, transformOrigin: `${cx + w / 2}px ${cy + h / 2}px` }, { scale: 1, duration: .3, ease: 'back.out(3)' }, st);
+      cx += w + 24 * S;
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

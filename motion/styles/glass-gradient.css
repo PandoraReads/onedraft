@@ -1,0 +1,13 @@
+/* 风格包：渐变玻璃 (glass-gradient)。浅灰蓝底 + 左上淡蓝、右下淡粉两团柔光，半透明磨砂白卡、深蓝字。适合年轻向、潮流工具、产品发布。12-04 改：背景和「玻璃产品展示」版式一致。 */
+:root {
+  --accent-fill: #6C7CFF; --on-accent: #FFFFFF;
+  --paper: #EEF1F8; --paper-dot: #EEF1F8;
+  --ink: #1E2240; --ink-soft: #5A6185; --title-ink: #1E2240;
+  --marker: #FFC9E6; --marker-alpha: 0.9; --hl-radius: 14px; --kw: rgba(255, 150, 200, .45);
+  --pen-red: #FF4F9A; --pen-blue: #5B6CFF;
+  --card: rgba(255, 255, 255, 0.55); --card-stroke: #FFFFFF;
+  --font-hand: 'PingFang SC', 'Noto Sans CJK SC', sans-serif; --title-weight: 900;
+  --stroke: 2.5px; --roughness: 0; --radius: 28; --title-stroke: 0;
+  --shadow-offset: 10; --shadow-alpha: 0.16; --shadow-color: #3C4678;
+}
+html #root.bg-paper { background: radial-gradient(circle at 30% 20%, #C9D8FF, transparent 50%), radial-gradient(circle at 80% 80%, #FFC9E6, transparent 50%), #EEF1F8; }

@@ -1,0 +1,99 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "好用的 AI 工作流 = 三件事的交集"
+ },
+ {
+  "id": "sets",
+  "type": "string",
+  "label": "圈 JSON：2–3 个 [{label, items?: [\"…\"]}]",
+  "default": "[{\"label\": \"会提问\", \"items\": [\"说清目标\"]}, {\"label\": \"有素材\", \"items\": [\"笔记 / 资料\"]}, {\"label\": \"能复用\", \"items\": [\"存成 Skill\"]}]"
+ },
+ {
+  "id": "center",
+  "type": "string",
+  "label": "交集里的字",
+  "default": "自动化"
+ },
+ {
+  "id": "note",
+  "type": "string",
+  "label": "底部一句（可空）",
+  "default": ""
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .dg-lab { position: absolute; font-weight: 900; color: var(--ink); text-align: center; line-height: 1.2; display: flex; align-items: center; justify-content: center; }
+  .dg-sub { position: absolute; font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.3; }
+  .dg-chip { position: absolute; font-weight: 900; color: var(--on-accent, var(--ink)); background: var(--accent-fill, var(--marker)); border-radius: .5em; padding: .12em .6em; white-space: nowrap; }
+  .dg-note { position: absolute; text-align: center; font-weight: 800; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const PAL = ['--pen-red', '--pen-blue', '--marker', '--ink', '--ink-soft'].map(C);
+    const sets = (K.parse(K.V.sets) || []).slice(0, 3), n = Math.max(2, sets.length);
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, .2);
+    const top = T.bottom + 40 * S, bot = H * (K.V.note ? .86 : .94), cy0 = (top + bot) / 2;
+    const r = Math.min((bot - top) * (n === 3 ? .34 : .42), W * (portrait ? .3 : .2));
+    const d = r * (n === 3 ? .62 : .62);
+    const cs = n === 3 ? [[-d * .87, -d * .3], [d * .87, -d * .3], [0, d * .85]] : [[-d, 0], [d, 0]];
+    const cx0 = W / 2;
+    sets.forEach((s, i) => {
+      const [dx, dy] = cs[i], cx = cx0 + dx, cy = cy0 + dy, t = .9 + i * .55, col = PAL[i % PAL.length];
+      const fill = K.path(K.roughEllipse(cx, cy, r, r, 3 * S), null, 0, col); fill.setAttribute('fill-opacity', .22);
+      const ring = K.drawable(K.path(K.roughEllipse(cx, cy, r, r, 3 * S), col, K.SW * .9));
+      tl.fromTo(fill, { opacity: 0, scale: .6, svgOrigin: `${cx} ${cy}`, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .5, ease: 'back.out(1.6)' }, t);
+      tl.to(ring, { strokeDashoffset: 0, duration: .6, ease: 'power1.inOut' }, t);
+      const ox = dx === 0 ? 0 : Math.sign(dx), oy = n === 3 ? (dy > 0 ? 1 : -1) : 0;
+      const lx = cx + ox * r * .42, ly = cy + (n === 3 ? oy * r * .45 : -r * .18), fs = (portrait ? 46 : 40) * S;
+      const lab = K.el('dg-lab', s.label || '', { left: lx - r * .6 + 'px', width: r * 1.2 + 'px', top: ly - fs * .7 + 'px', height: fs * 1.4 + 'px', fontSize: fs + 'px' });
+      tl.fromTo(lab, { opacity: 0, y: 12 * S }, { opacity: 1, y: 0, duration: .35 }, t + .3);
+      if ((s.items || []).length) {
+        const sub = K.el('dg-sub', s.items.join(' · '), { left: lx - r * .6 + 'px', width: r * 1.2 + 'px', top: ly + fs * .75 + 'px', fontSize: fs * .62 + 'px' });
+        tl.fromTo(sub, { opacity: 0 }, { opacity: 1, duration: .3 }, t + .45);
+      }
+    });
+    const tc = .9 + n * .55 + .2;
+    if (K.V.center) {
+      const ccy = n === 3 ? cy0 + d * .05 : cy0, fs = (portrait ? 48 : 42) * S;
+      const chip = K.el('dg-chip', K.V.center, { fontSize: fs + 'px' });
+      chip.style.left = cx0 - chip.offsetWidth / 2 + 'px'; chip.style.top = ccy - chip.offsetHeight / 2 + 'px';
+      tl.fromTo(chip, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .4, ease: 'back.out(2.4)' }, tc);
+    }
+    const END = tc + .5;
+    if (K.V.note) { const nt = K.el('dg-note', K.V.note, { left: 0, width: W + 'px', top: H * (portrait ? .9 : .9) + 'px', fontSize: (portrait ? 44 : 38) * S + 'px' }); tl.fromTo(nt, { opacity: 0, y: 20 * S }, { opacity: 1, y: 0, duration: .4 }, END); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

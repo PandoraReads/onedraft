@@ -1,0 +1,103 @@
+{
+  "id": "glass-launch",
+  "order": 6,
+  "name": "玻璃科技发布",
+  "desc": "渐变玻璃风：浅蓝粉柔光底、磨砂白卡标题。版式模糊聚焦进场，章节模糊转场，录屏轻微放大。适合新工具 / 新功能介绍、产品发布、AI 资讯。",
+  "style_pack": "glass-gradient",
+  "layout_tones": [
+    "科技",
+    "数据",
+    "高级"
+  ],
+  "titles": {
+    "preset": "玻璃白卡",
+    "anim_out": "渐隐",
+    "sfx": "闪闪发光音效"
+  },
+  "layouts": {
+    "anim_in": "模糊聚焦",
+    "anim_out": "渐隐",
+    "sfx": "嗖"
+  },
+  "screens": {
+    "anim_in": "轻微放大"
+  },
+  "chapter": {
+    "style": "top-bar",
+    "transition": "模糊",
+    "transition_dur": 0.5
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "mid"
+  },
+  "bgm": {
+    "volume": 0.2
+  },
+  "stickers": {
+    "density": "mid",
+    "flavor": "简洁"
+  },
+  "caption_variants": [
+    {
+      "id": "white",
+      "name": "白字深蓝边",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 9,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#3C4678",
+          "width": 40
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#FF8FC8",
+          "scale": 1.05
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false
+      }
+    },
+    {
+      "id": "card",
+      "name": "深蓝字白卡",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 8.5,
+        "color": "#1E2240",
+        "stroke": null,
+        "bg": {
+          "color": "#FFFFFF",
+          "alpha": 0.8,
+          "round": 0.5,
+          "height": 0.16,
+          "width": 0.18
+        },
+        "keywords": {
+          "color": "#5B6CFF",
+          "scale": 1.0
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false
+      }
+    }
+  ],
+  "from": [
+    "12-04"
+  ],
+  "aroll_fx": {
+    "opening": "人物出场",
+    "max": 3,
+    "only": [
+      "高光时刻",
+      "彩色蜡笔描边"
+    ]
+  }
+}

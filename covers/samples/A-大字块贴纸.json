@@ -1,0 +1,14 @@
+{
+ "template": "sticker",
+ "data": {
+  "bg": "pink",
+  "chip": "AI 员工日记 · 03",
+  "lines": [
+   "我招了",
+   "5 个 AI 员工"
+  ],
+  "sub": "一人公司也能有团队"
+ },
+ "out": "covers/samples",
+ "name": "A-大字块贴纸"
+}

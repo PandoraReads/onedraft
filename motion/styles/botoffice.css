@@ -1,0 +1,22 @@
+/* 风格包：BotOffice 纸感红 (botoffice)。品牌主风格：暖纸色底 + 墨黑粗描边 + 硬投影 + 樱桃红点缀（和 botoffice.ai、BotOffice 办公室同一套色）。片头片尾、讲产品、讲观点用。
+ * BotOffice 统一视觉系列（12-09）：墨黑 #16130F 粗描边 + 零模糊硬投影 + 樱桃红 #E63946 + 纸色 #F3EFE6；整屏纯色底按章节换色。与 handdrawn-notes 同一套变量。 */
+:root {
+  --ink: #16130F;
+  --ink-soft: #4A443B;
+  --marker: #FFD84D;
+  --marker-alpha: 1;
+  --pen-red: #E63946;
+  --pen-blue: #16130F;
+  --card: #FFFFFF;
+  --font-hand: 'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', sans-serif;
+  --title-weight: 900;
+  --stroke: 4px;
+  --roughness: 0;
+  --radius: 18;
+  --shadow-offset: 8;
+  --shadow-alpha: 1;
+  --title-stroke: 0;
+  --hl-radius: 0px;
+  --paper: #F3EFE6;
+  --paper-dot: #E2DBCB;
+}

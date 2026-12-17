@@ -1,0 +1,146 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "我的内容飞轮"
+ },
+ {
+  "id": "steps",
+  "type": "string",
+  "label": "环节 JSON：[\"…\"] 3–6 个，顺时针",
+  "default": "[\"选题\", \"写稿\", \"录制\", \"剪辑发布\", \"看数据复盘\"]"
+ },
+ {
+  "id": "center",
+  "type": "string",
+  "label": "中间的字（可空）",
+  "default": "每周转一圈"
+ },
+ {
+  "id": "loops",
+  "type": "string",
+  "label": "高亮转几圈（1–2）",
+  "default": "1"
+ },
+ {
+  "id": "note",
+  "type": "string",
+  "label": "底部一句（可空）",
+  "default": ""
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .dg-lab { position: absolute; font-weight: 900; color: var(--ink); text-align: center; line-height: 1.2; display: flex; align-items: center; justify-content: center; }
+  .dg-sub { position: absolute; font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.3; }
+  .dg-chip { position: absolute; font-weight: 900; color: var(--on-accent, var(--ink)); background: var(--accent-fill, var(--marker)); border-radius: .5em; padding: .12em .6em; white-space: nowrap; }
+  .dg-note { position: absolute; text-align: center; font-weight: 800; color: var(--ink-soft); }
+  .cy-s { position: absolute; font-weight: 900; color: var(--ink); text-align: center; line-height: 1.2; display: flex; align-items: center; justify-content: center; }
+  .cy-c { position: absolute; font-weight: 900; color: var(--ink-soft); text-align: center; display: flex; align-items: center; justify-content: center; line-height: 1.25; }
+  /* dbs12-modes:start */
+  .d12-w { position: absolute; font-weight: 900; white-space: nowrap; line-height: 1; paint-order: stroke fill; }
+  .d12-brush { position: absolute; font-family: 'LXGW WenKai', var(--font-hand); font-weight: 700; white-space: nowrap; line-height: 1; paint-order: stroke fill; }
+  .d12-note { position: absolute; border-radius: 10%; }
+  .d12-box { position: absolute; }
+  .d12-seg { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 700; line-height: 1.05; white-space: nowrap; overflow: hidden; }
+  /* dbs12-modes:end */
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    // dbs12-modes:start
+    if ((K.V.mode || '') === 'orbit') {
+      // 飞轮圆环逐词：圆环绕人物画出（中间留给口播的人），四个黄色节点弹出，两张便签沿环一直转；右上逐词弹出 steps；最后亮环再描一圈。
+      const st = (K.parse(K.V.steps) || []).map(String).slice(0, 6), n = st.length;
+      const cx = W / 2, cy = H * (portrait ? .52 : .54), R = Math.min(W * (portrait ? .42 : .25), H * .36), sw = (portrait ? 34 : 28) * S;
+      const blue = '#1F4E9C', bright = '#4C8DFF', gold = '#FFB21E', ink = '#151515';
+      const circ = `M ${cx} ${cy - R} A ${R} ${R} 0 1 1 ${cx - .01} ${cy - R}`;
+      const ring = K.drawable(K.path(circ, blue, sw));
+      tl.to(ring, { strokeDashoffset: 0, duration: .6, ease: 'power2.inOut' }, .1);
+      for (let k = 0; k < 4; k++) {
+        const a = -Math.PI / 2 + k * Math.PI / 2, x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R, r = sw * .62;
+        const nd = K.path(K.roughEllipse(x, y, r, r, 0), ink, 3 * S, gold);
+        tl.fromTo(nd, { scale: 0, svgOrigin: `${x} ${y}` }, { scale: 1, duration: .25, ease: 'back.out(2.5)' }, .45 + k * .07);
+      }
+      const t1 = 1.0, END = t1 + n * .45 + .5, nsz = (portrait ? 70 : 58) * S;
+      const notes = [0, 1].map(() => K.el('d12-note', null, { width: nsz + 'px', height: nsz * .82 + 'px', background: '#FFE08A', border: 3 * S + 'px solid ' + ink }));
+      notes.forEach(e => { tl.set(e, { visibility: 'hidden' }, 0); tl.set(e, { visibility: 'visible' }, .6); });
+      const o = { a: 0 }, place = () => notes.forEach((e, k) => { const a = -Math.PI / 2 + o.a * Math.PI * 2 + k * Math.PI;
+        e.style.left = cx + Math.cos(a) * R - nsz / 2 + 'px'; e.style.top = cy + Math.sin(a) * R - nsz * .41 + 'px'; e.style.transform = `rotate(${(a * 57.3 * .15).toFixed(1)}deg)`; });
+      place(); tl.to(o, { a: 1.5, duration: END + 1.6 - .6, ease: 'none', onUpdate: place }, .6);
+      const wfs = (portrait ? 124 : 96) * S, lh = wfs * 1.14, y0 = portrait ? H * .17 : H * .1, xr = W * (portrait ? .94 : .8);
+      st.forEach((s, i) => {
+        const e = K.el('d12-w', s, { fontSize: wfs + 'px', color: gold, transformOrigin: '100% 50%' });
+        e.style.webkitTextStroke = wfs * .08 + 'px ' + ink;
+        e.style.left = xr - e.offsetWidth + 'px'; e.style.top = y0 + i * lh + 'px';
+        const t = t1 + i * .45; tl.set(e, { visibility: 'hidden' }, 0); tl.set(e, { visibility: 'visible' }, t);
+        tl.fromTo(e, { scale: 0, rotation: -8 }, { scale: 1, rotation: 0, duration: .28, ease: 'back.out(2.4)' }, t);
+      });
+      const ring2 = K.drawable(K.path(circ, bright, sw * .45));
+      tl.to(ring2, { strokeDashoffset: 0, duration: .5, ease: 'power1.inOut' }, END - .5);
+      tl.to(ring, { attr: { 'stroke-width': sw * 1.25 }, duration: .15, yoyo: true, repeat: 1 }, END - .5);
+      window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl; return;
+    }
+    // dbs12-modes:end
+
+    const st = (K.parse(K.V.steps) || []).slice(0, 6), n = Math.max(3, st.length), loops = Math.max(1, Math.min(2, parseInt(K.V.loops) || 1));
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, .2);
+    const top = T.bottom + 40 * S, bot = H * (K.V.note ? .86 : .94), cx = W / 2, cy = (top + bot) / 2;
+    const R = Math.min((bot - top) / 2 - 70 * S, W * (portrait ? .32 : .2)), nr = Math.min(R * .42, 95 * S);
+    const acc = C('--accent-fill') || C('--marker'), ink = C('--ink');
+    const ang = (i) => -Math.PI / 2 + i * 2 * Math.PI / n, P = (i, r) => [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r];
+    const faces = [], labs = [];
+    for (let i = 0; i < n; i++) {
+      const [x, y] = P(i, R), t = .9 + i * .3;
+      // 弧形箭头：从本节点外缘到下一节点
+      const a0 = ang(i) + (nr / R) * 1.05, a1 = ang(i + 1) - (nr / R) * 1.15;
+      const ax0 = cx + Math.cos(a0) * R, ay0 = cy + Math.sin(a0) * R, ax1 = cx + Math.cos(a1) * R, ay1 = cy + Math.sin(a1) * R;
+      const arc = K.drawable(K.path(`M ${ax0} ${ay0} A ${R} ${R} 0 0 1 ${ax1} ${ay1}`, C('--ink-soft'), K.SW * .7));
+      const hd = 14 * S, ta = a1 + Math.PI / 2, head = K.path(`M ${ax1 - Math.cos(ta - .5) * hd} ${ay1 - Math.sin(ta - .5) * hd} L ${ax1} ${ay1} L ${ax1 - Math.cos(ta + .5) * hd} ${ay1 - Math.sin(ta + .5) * hd}`, C('--ink-soft'), K.SW * .7);
+      tl.to(arc, { strokeDashoffset: 0, duration: .35 }, t + .2); tl.fromTo(head, { opacity: 0 }, { opacity: 1, duration: .1 }, t + .5);
+      const face = K.path(K.roughEllipse(x, y, nr, nr, 2 * S), C('--card-stroke') || ink, K.SW * .7, C('--card'));
+      const fs = Math.min(nr * .42, nr * 1.7 / Math.max(2, [...(st[i] || '')].length) * 1.05);
+      const lab = K.el('cy-s', st[i] || '', { left: x - nr + 'px', top: y - nr + 'px', width: 2 * nr + 'px', height: 2 * nr + 'px', fontSize: fs + 'px', padding: '0 ' + nr * .18 + 'px' });
+      tl.fromTo([face, lab], { scale: 0, opacity: 0, svgOrigin: `${x} ${y}`, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2)' }, t);
+      faces.push(face); labs.push(lab);
+    }
+    if (K.V.center) { const c = K.el('cy-c', K.V.center, { left: cx - R * .55 + 'px', top: cy - R * .3 + 'px', width: R * 1.1 + 'px', height: R * .6 + 'px', fontSize: Math.min(R * .2, 46 * S) + 'px' }); tl.fromTo(c, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .4 }, .9 + n * .3); }
+    // 高亮依次走过每个环节
+    let t = 1.2 + n * .3;
+    for (let l = 0; l < loops; l++) for (let i = 0; i < n; i++, t += .32) {
+      tl.to(faces[i], { attr: { fill: acc }, duration: .12 }, t); tl.to(labs[i], { color: C('--on-accent') || ink, duration: .12 }, t);
+      tl.to(faces[i], { attr: { fill: C('--card') }, duration: .2 }, t + .3); tl.to(labs[i], { color: ink, duration: .2 }, t + .3);
+    }
+    const END = t;
+    if (K.V.note) { const nt = K.el('dg-note', K.V.note, { left: 0, width: W + 'px', top: H * (portrait ? .9 : .9) + 'px', fontSize: (portrait ? 44 : 38) * S + 'px' }); tl.fromTo(nt, { opacity: 0, y: 20 * S }, { opacity: 1, y: 0, duration: .4 }, END); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

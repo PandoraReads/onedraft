@@ -1,0 +1,119 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"title","type":"string","label":"标题","default":"Claude vs ChatGPT：写长文选谁？"},
+  {"id":"mode","type":"string","label":"vs 两方对比 / wrong_right 错误 vs 正确","default":"vs"},
+  {"id":"left","type":"string","label":"左边（竖版为上方）JSON：{name, points[]}","default":"{\"name\":\"Claude\",\"points\":[\"长文逻辑更稳\",\"文风自然\",\"上下文更长\"]}"},
+  {"id":"right","type":"string","label":"右边（竖版为下方）JSON：{name, points[]}","default":"{\"name\":\"ChatGPT\",\"points\":[\"联网搜索方便\",\"插件生态多\",\"出图一体\"]}"},
+  {"id":"winner","type":"string","label":"红笔圈出胜者：left / right / 空","default":"left"},
+  {"id":"verdict","type":"string","label":"结论（可空）","default":"写长文：Claude 胜"},
+  {"id":"bg","type":"string","label":"背景：paper / green / white","default":"paper"}
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .name { font-weight: 700; text-align: center; white-space: nowrap; }
+  .pt { display: flex; align-items: center; line-height: 1.2; }
+  .vs { font-weight: 700; color: var(--pen-red); display: flex; align-items: center; justify-content: center; }
+  .verdict { font-weight: 700; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    // 对比卡：标题 → 左卡（名称 + 要点逐条）→ VS / 箭头 → 右卡 → 红笔圈出胜者 → 结论条
+    // wrong_right 模式：左 = ✗ 错误做法（红），右 = ✓ 正确做法（蓝），要点前打 ✗ / ✓
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const L = K.parse(K.V.left), R = K.parse(K.V.right), wr = K.V.mode === 'wrong_right';
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
+    const hasV = !!(K.V.verdict || '').trim();
+    const top = T.bottom + (portrait ? 80 : 60) * S, bottom = H * (portrait ? (hasV ? 0.86 : 0.92) : (hasV ? 0.8 : 0.9));
+    const nmax = Math.max((L.points || []).length, (R.points || []).length);
+    const PF = (portrait ? 54 : 50) * S, NF = (portrait ? 66 : 60) * S;
+    const need = 30 * S + NF * 1.45 + 30 * S + nmax * PF * 2.0 + 40 * S;   // 卡片按内容定高
+    let A, B, mid;
+    if (!portrait) {
+      const gap = 150 * S, w = (W * 0.86 - gap) / 2, x0 = W * 0.07;
+      const h = Math.min(bottom - top, need), y = top + (bottom - top - h) / 2;
+      A = { x: x0, y, w, h }; B = { x: x0 + w + gap, y, w, h };
+      mid = { x: W / 2, y: y + h / 2 };
+    } else {
+      const gap = 130 * S, h = Math.min((bottom - top - gap) / 2, need), w = W * 0.86, x = (W - w) / 2;
+      const y0 = top + (bottom - top - (2 * h + gap)) / 2;
+      A = { x, y: y0, w, h }; B = { x, y: y0 + h + gap, w, h }; mid = { x: W / 2, y: y0 + h + gap / 2 };
+    }
+    const nameColor = [wr ? C('--pen-red') : C('--ink'), wr ? C('--pen-blue') : C('--ink')];
+    function side(b, d, t, k) {
+      K.card(tl, b, t);
+      const nfs = NF;
+      const nm = K.el('name', (wr ? (k ? '✓ ' : '✗ ') : '') + (d.name || ''), { left: b.x + 'px', top: b.y + 30 * S + 'px', width: b.w + 'px', fontSize: nfs + 'px', color: nameColor[k] });
+      tl.fromTo(nm, { opacity: 0, y: 10 * S }, { opacity: 1, y: 0, duration: 0.3 }, t + 0.25);
+      // 名称下的手绘分隔线
+      const ly = b.y + 30 * S + nfs * 1.45;
+      const ln = K.drawable(K.path(K.roughLine(b.x + b.w * 0.12, ly, b.x + b.w * 0.88, ly, 4 * S), nameColor[k], K.SW * 0.7));
+      tl.to(ln, { strokeDashoffset: 0, duration: 0.3 }, t + 0.4);
+      const pts = d.points || [], area = b.y + b.h - (ly + 30 * S) - 30 * S;
+      const pfs = Math.min(PF, area / Math.max(pts.length, 1) / 1.7), step = Math.min(area / Math.max(pts.length, 1), pfs * 2.0);
+      pts.forEach((p, i) => {
+        const y = ly + 30 * S + i * step, tt = t + 0.6 + i * 0.45, mx = b.x + 50 * S, cy = y + pfs * 0.62;
+        if (wr) {
+          const ds = k ? [K.check(mx, cy, pfs * 0.8)] : K.cross(mx, cy, pfs * 0.8);
+          ds.forEach((dd, q) => { const pp = K.drawable(K.path(dd, nameColor[k], K.SW * 0.9)); tl.to(pp, { strokeDashoffset: 0, duration: 0.18 }, tt + q * 0.1); });
+        } else {
+          const dot = K.path(K.roughEllipse(mx, cy, 7 * S, 7 * S, 1), null, 0, C('--ink'));
+          tl.fromTo(dot, { opacity: 0 }, { opacity: 1, duration: 0.15 }, tt);
+        }
+        const e = K.el('pt', p, { left: mx + 40 * S + 'px', top: y + 'px', width: b.w - 110 * S + 'px', fontSize: pfs + 'px' });
+        tl.fromTo(e, { opacity: 0, x: 20 * S }, { opacity: 1, x: 0, duration: 0.3 }, tt + 0.05);
+      });
+      return t + 0.6 + pts.length * 0.45;
+    }
+    const SK = K.V.reveal === 'skeleton';
+    const skA = SK ? K.skeleton(tl, A, 1.0, false) : null, skB = SK ? K.skeleton(tl, B, 1.1, false) : null;
+    if (SK) { skA.hide(1.9); }
+    let t = side(A, L, SK ? 1.9 : 1.3, 0);
+    // 中间：vs 模式写 VS；wrong_right 画蓝色箭头（错 → 对）
+    if (!wr) {
+      const tv = SK ? 1.25 : t + 0.1, solid = parseFloat(C('--roughness')) === 0;
+      const v = K.el('vs', 'VS', { left: mid.x - 80 * S + 'px', top: mid.y - 50 * S + 'px', width: 160 * S + 'px', height: 100 * S + 'px', fontSize: (solid ? 50 : 76) * S + 'px' });
+      const parts = [v];
+      if (solid) { v.style.color = C('--paper'); parts.unshift(K.path(K.roughEllipse(mid.x, mid.y, 52 * S, 52 * S, 0), null, 0, C('--ink'))); }
+      tl.fromTo(parts, { scale: 0, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2.5)' }, tv);
+    } else {
+      const a = 55 * S, d = portrait ? [mid.x, mid.y - a, mid.x, mid.y + a] : [mid.x - a, mid.y, mid.x + a, mid.y];
+      const ang = Math.atan2(d[3] - d[1], d[2] - d[0]), Lh = 24 * S;
+      [K.roughLine(...d, 5 * S), `M ${d[2]} ${d[3]} L ${d[2] - Lh * Math.cos(ang - .5)} ${d[3] - Lh * Math.sin(ang - .5)}`, `M ${d[2]} ${d[3]} L ${d[2] - Lh * Math.cos(ang + .5)} ${d[3] - Lh * Math.sin(ang + .5)}`]
+        .forEach((dd, q) => { const p = K.drawable(K.path(dd, C('--pen-blue'), K.SW)); tl.to(p, { strokeDashoffset: 0, duration: q ? .12 : .3 }, t + 0.1 + (q ? .3 : 0)); });
+    }
+    if (SK) skB.hide(t + 0.6);
+    t = side(B, R, t + 0.6, 1);
+    const win = K.V.winner === 'left' ? A : K.V.winner === 'right' ? B : null;
+    if (win) {
+      const p = K.drawable(K.path(K.roughEllipse(win.x + win.w / 2, win.y + win.h / 2, win.w * (portrait ? 0.55 : 0.6), win.h * (portrait ? 0.62 : 0.6), 12 * S), C('--pen-red'), K.SW * 1.1));
+      tl.to(p, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, t + 0.2); t += 0.8;
+    }
+    if (hasV) {
+      const fs = (portrait ? 58 : 52) * S;
+      const v = K.el('verdict', null, { fontSize: fs + 'px' });
+      const span = document.createElement('span'); span.className = 'kw'; span.textContent = K.V.verdict; v.appendChild(span);
+      v.style.left = (W - v.offsetWidth) / 2 + 'px'; v.style.top = Math.max(A.y + A.h, B.y + B.h) + (portrait ? 60 : 50) * S + 'px';
+      tl.fromTo(v, { opacity: 0, y: 16 * S }, { opacity: 1, y: 0, duration: 0.35 }, t + 0.2);
+      K.animMarks(tl, [span], t + 0.45);
+    }
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

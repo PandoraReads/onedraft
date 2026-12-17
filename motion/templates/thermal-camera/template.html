@@ -1,0 +1,85 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "你的时间都烧在哪了"
+ },
+ {
+  "id": "spots",
+  "type": "string",
+  "label": "热点 JSON：[{label, temp, x: 0–1, y: 0–1}] 2–5 个",
+  "default": "[{\"label\": \"回消息\", \"temp\": \"38°\", \"x\": 0.25, \"y\": 0.35}, {\"label\": \"找文件\", \"temp\": \"34°\", \"x\": 0.7, \"y\": 0.3}, {\"label\": \"重复剪辑\", \"temp\": \"45°\", \"x\": 0.55, \"y\": 0.7}, {\"label\": \"写周报\", \"temp\": \"29°\", \"x\": 0.2, \"y\": 0.75}]"
+ },
+ {
+  "id": "hot",
+  "type": "string",
+  "label": "最热的那个（填 label，可空）",
+  "default": "重复剪辑"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .tc-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 30% 30%, #3B0F6B, #12052A 70%); }
+  .tc-t { position: absolute; font-weight: 900; color: #fff; white-space: nowrap; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; text-shadow: 0 0 6px #000; }
+  .tc-l { position: absolute; font-weight: 900; color: #fff; white-space: nowrap; text-shadow: 0 0 8px #000; }
+  .tc-bar { position: absolute; border-radius: 6px; background: linear-gradient(0deg, #12052A, #5B1A8F, #C2266B, #F2662B, #FFD23F, #FFFFFF); }
+  .tc-hd { position: absolute; font-weight: 800; color: #FFD23F; font-family: 'SF Mono', Menlo, monospace; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const sp = (K.parse(K.V.spots) || []).slice(0, 5), hot = (K.V.hot || '').trim();
+    const bg = K.el('tc-bg'); tl.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: .3 }, 0);
+    const T = K.title(K.V.title || ''); if (K.V.title) { T.el.querySelectorAll('.txt').forEach((x) => { x.style.color = '#fff'; }); T.hls.forEach((h) => h.style.opacity = .35); K.animTitle(tl, T, .2); }
+    const top = (K.V.title ? T.bottom : H * .05) + 30 * S, bot = H * .94, x0 = W * .06, x1 = W * (portrait ? .86 : .88);
+    const bar = K.el('tc-bar', null, { left: W * (portrait ? .9 : .92) + 'px', top: top + 'px', width: 24 * S + 'px', height: bot - top + 'px' });
+    tl.fromTo(bar, { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: .5 }, .3);
+    const hud = K.el('tc-hd', 'IR  ▲ MAX  ' + (sp.find((s) => s.label === hot) || sp[0] || {}).temp, { left: x0 + 'px', top: bot - 40 * S + 'px', fontSize: 24 * S + 'px' });
+    tl.fromTo(hud, { opacity: 0 }, { opacity: 1, duration: .3 }, .5);
+    const R = Math.min(x1 - x0, bot - top) * .2;
+    let t = .8;
+    sp.forEach((s, i) => {
+      const cx = x0 + (x1 - x0) * (+s.x || .5), cy = top + (bot - top) * (+s.y || .5), on = s.label === hot, r = R * (on ? 1.3 : .8 + K.rnd() * .3);
+      const blob = K.el(null, null, { position: 'absolute', left: cx - r + 'px', top: cy - r * .85 + 'px', width: 2 * r + 'px', height: 1.7 * r + 'px', borderRadius: '50%',
+        background: 'radial-gradient(closest-side, #FFFFFF, #FFD23F 25%, #F2662B 55%, #C2266B 80%, rgba(91,26,143,0))' }); bg.after(blob);
+      tl.fromTo(blob, { opacity: 0, scale: .3, svgOrigin: `${cx} ${cy}`, transformOrigin: '50% 50%' }, { opacity: on ? 1 : .8, scale: 1, duration: .6, ease: 'power2.out' }, t);
+      const ch = K.path(`M ${cx - 22 * S} ${cy} L ${cx + 22 * S} ${cy} M ${cx} ${cy - 22 * S} L ${cx} ${cy + 22 * S}`, '#fff', 2.5 * S);
+      const tt = K.el('tc-t', s.temp || '', { fontSize: (on ? 56 : 40) * S + 'px' }); tt.style.left = cx + 26 * S + 'px'; tt.style.top = cy - tt.offsetHeight - 4 * S + 'px';
+      const lb = K.el('tc-l', s.label || '', { fontSize: (on ? 46 : 36) * S + 'px' }); lb.style.left = cx + 26 * S + 'px'; lb.style.top = cy + 4 * S + 'px';
+      tl.fromTo([ch, tt, lb], { opacity: 0 }, { opacity: 1, duration: .25 }, t + .4);
+      if (on) { const ring = K.path(K.roughEllipse(cx, cy, r * .55, r * .55, 0), '#fff', 3 * S); ring.setAttribute('stroke-dasharray', `${10 * S} ${8 * S}`); tl.fromTo(ring, { opacity: 0, rotation: 0, svgOrigin: `${cx} ${cy}`, transformOrigin: '50% 50%' }, { opacity: 1, rotation: 90, duration: 1.2 }, t + .5); }
+      t += .7;
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,8 @@
+pyjianyingdraft==0.3.1
+pymediainfo==7.0.1
+sherpa-onnx==2.0.3
+numpy>=1.26
+jieba==0.42.1
+playwright==1.65.3
+pillow>=10.4
+pywebview>=5.3

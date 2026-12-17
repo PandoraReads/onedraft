@@ -1,0 +1,185 @@
+{
+ "topic": "口播视频怎么从稿子走到成片：导演稿是什么",
+ "topic_type": "经验分享",
+ "title_options": [
+  {
+   "text": "剪辑卡住的人，多半是少了这一步",
+   "formula": "指出缺口"
+  },
+  {
+   "text": "口播视频怎么从稿子走到成片",
+   "formula": "直说流程"
+  },
+  {
+   "text": "先写导演稿，再打开剪辑软件",
+   "formula": "反常识建议"
+  }
+ ],
+ "opening": {
+  "text": "想做口播视频，最难的不是剪，是不知道每一句话该配什么画面。",
+  "technique": "第一句直接说出观众最熟的卡点",
+  "visual": "出镜 + 大字「剪辑卡在哪？」"
+ },
+ "cover": {
+  "text": "剪辑卡在哪？",
+  "layout": "大字居中，副标题「先写导演稿，再动手剪」",
+  "image_need": "不需要图片，纯文字封面"
+ },
+ "structure": "痛点 → 方法 → 步骤 → 结论",
+ "opening_pattern": "反常识断言",
+ "packaging_preset": "",
+ "record_mode": "talking",
+ "target_duration": 75,
+ "chapters": [
+  "为什么卡住",
+  "导演稿是什么",
+  "怎么写",
+  "照着剪"
+ ],
+ "mode": "own",
+ "platform": [
+  "小红书",
+  "抖音",
+  "B站"
+ ],
+ "aspect": "9x16",
+ "library_used": {},
+ "lines": [
+  {
+   "id": "L1",
+   "role": "hook",
+   "text": "想做口播视频，最难的不是剪，是不知道每一句话该配什么画面。",
+   "keywords": [
+    "最难",
+    "每一句话",
+    "画面"
+   ],
+   "emotion": "直击痛点",
+   "screen_need": ""
+  },
+  {
+   "id": "L2",
+   "role": "pain",
+   "text": "很多人卡在这一步：稿子写完了，对着时间线发呆，素材堆了一堆，不知道从哪下手。",
+   "keywords": [
+    "稿子写完了",
+    "时间线",
+    "素材"
+   ],
+   "emotion": "共鸣",
+   "screen_need": ""
+  },
+  {
+   "id": "L3",
+   "role": "concept",
+   "text": "我的办法是，先把稿子变成一份导演稿。",
+   "keywords": [
+    "导演稿"
+   ],
+   "emotion": "转折",
+   "screen_need": ""
+  },
+  {
+   "id": "L4",
+   "role": "concept",
+   "text": "导演稿就是一张契约，每一句口播配什么画面、什么版式，全写得清清楚楚。",
+   "keywords": [
+    "契约",
+    "每一句口播",
+    "版式"
+   ],
+   "emotion": "讲清楚",
+   "screen_need": ""
+  },
+  {
+   "id": "L5",
+   "role": "point",
+   "text": "写它只要三步：先断句，再标出每句的重点词，最后按内容选版式。",
+   "keywords": [
+    "断句",
+    "重点词",
+    "选版式"
+   ],
+   "emotion": "干脆",
+   "screen_need": ""
+  },
+  {
+   "id": "L6",
+   "role": "point",
+   "text": "有数字的用数据卡，有对比的用左右分屏，讲步骤的用清单，讲情绪的就出镜。",
+   "keywords": [
+    "数据卡",
+    "分屏",
+    "清单",
+    "出镜"
+   ],
+   "emotion": "如数家珍",
+   "screen_need": ""
+  },
+  {
+   "id": "L7",
+   "role": "proof",
+   "text": "一条六十秒的口播也就十来句话，每一句做一个画面决定，工作量其实很有限。",
+   "keywords": [
+    "十来句话",
+    "画面决定"
+   ],
+   "emotion": "算给他看",
+   "screen_need": ""
+  },
+  {
+   "id": "L8",
+   "role": "proof",
+   "text": "比如同一句口播：以前要翻一下午素材，现在看一眼导演稿，就知道该去哪儿找。",
+   "keywords": [
+    "翻一下午素材",
+    "导演稿"
+   ],
+   "emotion": "释然",
+   "screen_need": ""
+  },
+  {
+   "id": "L9",
+   "role": "summary",
+   "text": "说到底，工具不替你做判断，它只是让你把判断一次写清楚。",
+   "keywords": [
+    "一次写清楚"
+   ],
+   "emotion": "收住",
+   "screen_need": ""
+  },
+  {
+   "id": "L10",
+   "role": "summary",
+   "text": "剪辑不再靠感觉，而是照着契约执行。",
+   "keywords": [
+    "照着契约执行"
+   ],
+   "emotion": "笃定",
+   "screen_need": ""
+  },
+  {
+   "id": "L11",
+   "role": "summary",
+   "text": "下次打开剪辑软件之前，先把导演稿写好。",
+   "keywords": [
+    "导演稿"
+   ],
+   "emotion": "叮嘱",
+   "screen_need": ""
+  },
+  {
+   "id": "L12",
+   "role": "outro",
+   "text": "—",
+   "keywords": [],
+   "emotion": "收尾",
+   "screen_need": ""
+  }
+ ],
+ "materials_needed": [],
+ "facts_to_check": [],
+ "notes": "示例口播稿：每一句就是提词稿的原句。",
+ "generated_at": "2026-12-17 12:00",
+ "confirmed_at": "2026-12-17 12:05"
+}

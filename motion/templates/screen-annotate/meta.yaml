@@ -1,0 +1,41 @@
+id: screen-annotate
+name: 录屏手绘圈注
+semantic: [keyword-annotation, evidence]
+use_when: 产品教程、工具演示录屏里，需要指出"看这里"的按钮、菜单、结果
+aspects: [跟随录屏]            # 画布 = 录屏的宽高比（数据里 canvas 指定，如 4:3 录屏用 1440x1080）
+overlay: multiply              # 白底渲染，剪映里设"正片叠底"，与录屏同位置、同缩放叠放
+backgrounds: [white, green, paper]
+duration_rule: "= 录屏时长（数据里 duration）"
+slots:
+  canvas: "[宽, 高]，与录屏同比例；坐标都在这个空间里"
+  duration: 录屏时长（秒）
+  annotations: |
+    数组，每条：
+      type: circle 圈 | box 框 | underline 波浪下划线 | highlight 荧光笔
+      x, y, w, h: 目标区域
+      in, out: 出现/消失时间（秒）——以画面出现为准，不以讲解为准
+      color: red(默认) | blue | ink
+      label: 手写标注文字（可选），lx, ly 标签左上角，size 字号（默认 46）
+      arrow: {to:[x,y], from:[x,y](可选，默认标签底边中点), bend: 弯曲度}
+presets:                       # 一键切换：数据里 "preset": "...", 或渲染时 --preset；单条标注也可写 "preset" 覆盖
+  redpen: 红笔圈注（默认）—— 红色手绘圈 + 荧光黄底标签 + 弧线箭头
+  marker: 马克笔 —— 粗而半透明的橙色笔触，橙色标签
+  sticky: 便利贴 —— 墨色虚线框，标签写在黄色便利贴上（带折角、略倾斜）
+  tape: 和纸胶带 —— 蓝色双线，标签贴在粉色斜纹胶带上
+  badge: 序号徽章 —— 红圈 + 红色数字圆标，适合讲步骤（自动编号，也可 "no" 指定）
+  scribble: 蓝笔潦草 —— 多圈潦草圈 + 波浪箭头，蓝字
+  bracket: 侧边括号 —— 目标左侧画括号，红字加下划线，像页边批注
+  spotlight: 聚光灯 —— 压暗其余画面，目标区域保持原亮度
+say_field: |
+  每条标注可加 "say": "讲解里的关键词"，供 tools/align_av.py 做声画对齐（anchor: false 表示只跟随不作锚点）
+vertical: |
+  竖版用 tools/relayout_vertical.py 把标签改到目标上方/下方，再用 tools/camera.py 生成放大跟随关键帧
+animation: 形状手绘描出（0.4–0.55s）→ 标签荧光笔刷底 + 文字浮现 → 箭头画向目标 → 到 out 前 0.3s 整体淡出
+styles_tested: [handdrawn-notes]
+source: 原创（OneDraft 项目）
+license: 项目自有
+rules:
+  - 正片叠底只能让画面变暗：目标背景是深色或被压暗（如弹窗遮罩）时，标签对比度会弱 → 该段改用绿幕模式（bg=green + 色度抠图）
+  - 标签文字底下的荧光黄在正片叠底后保留为浅黄衬底，复杂画面上也能读
+  - 在剪映里放大/移动录屏时，圈注层必须做同样的变换（建议两者做成复合片段）
+  - 定位方法：关键帧叠 100px 网格找坐标；菜单类小区域用亮度采样（0.1s 步长）找打开/关闭时刻

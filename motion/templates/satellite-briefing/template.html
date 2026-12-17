@@ -1,0 +1,95 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "place",
+  "type": "string",
+  "label": "左上角地点 / 对象",
+  "default": "我的待办清单"
+ },
+ {
+  "id": "before",
+  "type": "string",
+  "label": "之前 JSON：{label, size: 0–1}",
+  "default": "{\"label\": \"2025 年 1 月\", \"size\": 0.85}"
+ },
+ {
+  "id": "after",
+  "type": "string",
+  "label": "之后 JSON：{label, size: 0–1}",
+  "default": "{\"label\": \"2026 年 1 月\", \"size\": 0.25}"
+ },
+ {
+  "id": "stat",
+  "type": "string",
+  "label": "结论数字（可空）",
+  "default": "-70%"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .c-lab { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; }
+  .c-sub { position: absolute; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .c-big { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
+  .c-note { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 800; color: var(--ink-soft); }
+  .sb-hd { position: absolute; font-weight: 800; color: #9EF0C8; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; white-space: nowrap; text-shadow: 0 0 4px #000; }
+  .sb-tag { position: absolute; font-weight: 900; color: #fff; background: rgba(0,0,0,.55); padding: .1em .5em; white-space: nowrap; }
+  .sb-st { position: absolute; font-weight: 900; color: #fff; background: var(--pen-red); padding: .05em .4em; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const A = K.parse(K.V.before) || {}, B = K.parse(K.V.after) || {};
+    const fx = W * .05, fy = H * (portrait ? .12 : .08), fw = W * .9, fh = H * (portrait ? .7 : .8), cx = fx + fw / 2, cy = fy + fh / 2;
+    // 地块：沙地底色 + 一块不规则「水面」，大小由 size 决定
+    const blob = (sz, seed) => { let d = ''; const R = Math.min(fw / 1.4, fh) * .45 * Math.sqrt(sz), m = 24; for (let i = 0; i <= m; i++) { const a = i / m * Math.PI * 2, r = R * (1 + .18 * Math.sin(a * 3 + seed) + .1 * Math.cos(a * 5 + seed * 2)); d += (i ? ' L ' : 'M ') + (cx + Math.cos(a) * r * 1.2) + ' ' + (cy + Math.sin(a) * r * .85); } return d + ' Z'; };
+    const mk = (sz, seed, clip) => { const g = SV('g'); document.getElementById('ink').appendChild(g);
+      K.path(K.shape(fx, fy, fw, fh, 0), null, 0, '#C9B48A', g);
+      for (let i = 0; i < 40; i++) { const x = fx + fw * K.rnd(), y = fy + fh * K.rnd(), r = (6 + 20 * K.rnd()) * S; const d = K.path(K.roughEllipse(x, y, r, r * .7, 0), null, 0, '#B59C70', g); d.setAttribute('opacity', .6); }
+      K.path(blob(sz, seed), '#1E4F6E', 3 * S, '#2C6E91', g);
+      if (clip) g.setAttribute('clip-path', 'url(#sbclip)'); return g; };
+    const defs = SV('defs'), cp = SV('clipPath'); cp.setAttribute('id', 'sbclip'); const cr = SV('rect'); cr.setAttribute('x', fx); cr.setAttribute('y', fy); cr.setAttribute('height', fh); cr.setAttribute('width', fw); cp.appendChild(cr); defs.appendChild(cp); document.getElementById('ink').appendChild(defs);
+    const gA = mk(+A.size || .8, 1, false), gB = mk(+B.size || .3, 1, true);
+    const fr = K.path(K.shape(fx, fy, fw, fh, 0), C('--ink'), 4 * S);
+    tl.fromTo([gA, fr], { opacity: 0 }, { opacity: 1, duration: .4 }, .1);
+    // 滑块：后图从右往左盖过来
+    const line = K.path(`M 0 ${fy} L 0 ${fy + fh}`, '#fff', 4 * S);
+    const o = { f: 0 }; const upd = () => { const x = fx + fw * (1 - o.f); cr.setAttribute('x', x); cr.setAttribute('width', fw * o.f); line.setAttribute('transform', `translate(${x},0)`); };
+    upd(); tl.to(o, { f: .5, duration: 1.2, ease: 'power2.inOut', onUpdate: upd }, 1.4); tl.to(o, { f: 1, duration: 1.0, ease: 'power2.inOut', onUpdate: upd }, 3.2);
+    const fs = (portrait ? 34 : 30) * S;
+    const tA = K.el('sb-tag', A.label || '之前', { left: fx + 16 * S + 'px', top: fy + fh - 60 * S + 'px', fontSize: fs + 'px' });
+    const tB = K.el('sb-tag', B.label || '之后', { top: fy + fh - 60 * S + 'px', fontSize: fs + 'px' }); tB.style.left = fx + fw - tB.offsetWidth - 16 * S + 'px';
+    tl.fromTo(tA, { opacity: 0 }, { opacity: 1, duration: .3 }, .5); tl.fromTo(tB, { opacity: 0 }, { opacity: 1, duration: .3 }, 1.6); tl.to(tA, { opacity: 0, duration: .2 }, 3.4);
+    const hd = K.el('sb-hd', `SAT-7  ${K.V.place || ''}  ⌖ 34.2N 118.4E`, { left: fx + 16 * S + 'px', top: fy + 14 * S + 'px', fontSize: fs * .85 + 'px' });
+    tl.fromTo(hd, { opacity: 0 }, { opacity: 1, duration: .3 }, .3);
+    if (K.V.stat) { const s = K.el('sb-st', K.V.stat, { fontSize: (portrait ? 110 : 100) * S + 'px' }); s.style.left = cx - s.offsetWidth / 2 + 'px'; s.style.top = cy - s.offsetHeight / 2 + 'px'; tl.fromTo(s, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: .4, ease: 'power3.out' }, 4.4); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

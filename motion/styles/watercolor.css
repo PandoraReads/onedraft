@@ -1,0 +1,15 @@
+/* 风格包：水彩 (watercolor)。暖白纸、晕染色块、柔和蓝绿和橙、轻微抖动的手写线。适合温柔的情绪段、生活方式、读书分享。参考：Lemo-Opuscar L18（MIT，LemoLab）。 */
+:root {
+  --paper: #FBF6EC; --paper-dot: #F0E6D3;
+  --ink: #3D4A57; --ink-soft: #7C8894;
+  --marker: #9FC3D6; --marker-alpha: 0.55; --hl-radius: 14px; --kw: rgba(217, 99, 46, .25);
+  --pen-red: #D9632E; --pen-blue: #5F7FA0;
+  --card: rgba(255, 255, 255, 0.82); --card-stroke: #5F7FA0;
+  --accent-fill: #8EA860; --on-accent: #FFFFFF;
+  --font-hand: 'LXGW WenKai', sans-serif;
+  --stroke: 3px; --roughness: 1.1; --title-stroke: 0;
+  --shadow-offset: 0; --shadow-alpha: 0;
+}
+html #root.bg-paper { background-color: #FBF6EC;
+  background-image: radial-gradient(ellipse at 15% 20%, rgba(159,195,214,.45), transparent 38%), radial-gradient(ellipse at 85% 75%, rgba(232,224,192,.8), transparent 42%),
+                    radial-gradient(ellipse at 80% 15%, rgba(217,99,46,.13), transparent 30%), radial-gradient(ellipse at 20% 85%, rgba(142,168,96,.2), transparent 35%); background-size: 100% 100%; background-repeat: no-repeat; }

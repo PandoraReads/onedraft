@@ -1,0 +1,167 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "stations",
+  "type": "string",
+  "label": "站点 JSON：[\"名字\"] 或 [{name, desc?}]",
+  "default": "[\"和 AI 聊天\", \"让它做规划\", \"vibe coding\", \"Harness\", \"工作台\"]"
+ },
+ {
+  "id": "current",
+  "type": "string",
+  "label": "当前第几站（从 1 开始）",
+  "default": "3"
+ },
+ {
+  "id": "title",
+  "type": "string",
+  "label": "本站大标题（可空，默认用站点名）",
+  "default": ""
+ },
+ {
+  "id": "accent",
+  "type": "string",
+  "label": "标题里要标强调色的词（可空）",
+  "default": ""
+ },
+ {
+  "id": "desc",
+  "type": "string",
+  "label": "标题下一句（可空）",
+  "default": ""
+ },
+ {
+  "id": "kicker",
+  "type": "string",
+  "label": "左上小字（可空，默认 STATION N · 站名）",
+  "default": ""
+ },
+ {
+  "id": "mascot",
+  "type": "string",
+  "label": "小人：on / off",
+  "default": "on"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .sp-big { position: absolute; overflow: hidden; }
+  .sp-num { position: absolute; right: 0; top: 0; line-height: 1; font-weight: 900; color: var(--ink); opacity: .08; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .sp-kick { position: absolute; font-weight: 800; letter-spacing: .16em; color: var(--accent-fill, var(--pen-red)); white-space: nowrap; }
+  .sp-title { position: absolute; font-weight: var(--title-weight, 900); color: var(--title-ink, var(--ink)); line-height: 1.22; }
+  .sp-title .acc { color: var(--accent-fill, var(--pen-red)); }
+  .sp-desc { position: absolute; color: var(--ink-soft); font-weight: 700; line-height: 1.4; }
+  .sp-lab { position: absolute; text-align: center; color: var(--ink-soft); font-weight: 700; line-height: 1.25; }
+  .sp-lab.on { color: var(--accent-fill, var(--pen-red)); font-weight: 900; }
+  .sp-mas { position: absolute; left: 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const st = (K.parse(K.V.stations) || []).map(s => typeof s === 'string' ? { name: s } : s);
+    const n = Math.max(1, st.length), cur = Math.max(1, Math.min(n, parseInt(K.V.current) || 1)), me = st[cur - 1] || { name: '' };
+    const pad = v => String(v).padStart(2, '0');
+    const ink = C('--ink'), acc = C('--accent-fill') || C('--pen-red'), soft = C('--ink-soft'), paper = C('--card') || '#fff';
+    // 背景大号淡色编号：旧号上滑消失，新号滑入
+    const nfs = portrait ? W * .5 : H * .6;
+    const big = K.el('sp-big', null, { right: W * .04 + 'px', top: (portrait ? H * .02 : -H * .03) + 'px', width: nfs * 1.3 + 'px', height: nfs * 1.02 + 'px' });
+    const nNew = K.el('sp-num', pad(cur), { fontSize: nfs + 'px' }, big);
+    if (cur > 1) {
+      const nOld = K.el('sp-num', pad(cur - 1), { fontSize: nfs + 'px' }, big);
+      tl.fromTo(nOld, { opacity: 0 }, { opacity: .08, duration: .3 }, .1);
+      tl.to(nOld, { y: -nfs * .5, opacity: 0, duration: .5, ease: 'power2.in' }, 1.0);
+    }
+    tl.fromTo(nNew, { y: nfs * .5, opacity: 0 }, { y: 0, opacity: .08, duration: .6, ease: 'power3.out', immediateRender: true }, 1.3);
+    // 地平线 + 站点
+    const gy = H * (portrait ? .76 : .8), gx0 = W * .06, gx1 = W * .94;
+    const line = K.drawable(K.path(K.roughLine(gx0, gy, gx1, gy, 3 * S), soft, K.SW * .7));
+    tl.to(line, { strokeDashoffset: 0, duration: .6, ease: 'power1.inOut' }, .15);
+    const xs = st.map((_, i) => gx0 + (gx1 - gx0) * (i + .5) / n);
+    const xPrev = cur > 1 ? xs[cur - 2] : gx0 + 30 * S, xCur = xs[cur - 1];
+    const prog = K.path(`M ${gx0} ${gy} L ${xCur} ${gy}`, acc, K.SW * 1.3), Lp = prog.getTotalLength();
+    prog.style.strokeDasharray = `${Lp} ${Lp + 40}`; prog.style.strokeDashoffset = Lp;
+    tl.to(prog, { strokeDashoffset: Lp - (xPrev - gx0), duration: .5 }, .6);
+    const cellW = (gx1 - gx0) / n, lfs = Math.min((portrait ? 34 : 34) * S, cellW / 4.2);
+    let curDot = null, curLab = null;
+    st.forEach((s, i) => {
+      const past = i < cur - 1, isCur = i === cur - 1, r = (isCur ? 15 : 10) * S;
+      const dot = K.path(K.roughEllipse(xs[i], gy, r, r, 2 * S), past ? ink : soft, K.SW * .6, past ? ink : paper);
+      tl.fromTo(dot, { scale: 0, svgOrigin: `${xs[i]} ${gy}`, opacity: 0 }, { scale: 1, opacity: 1, duration: .25, ease: 'back.out(2.5)' }, .4 + i * .07);
+      const lab = K.el('sp-lab', s.name || '', { left: xs[i] - cellW / 2 + 'px', width: cellW + 'px', top: gy + 30 * S + 'px', fontSize: lfs + 'px' });
+      tl.fromTo(lab, { opacity: 0 }, { opacity: 1, duration: .3 }, .5 + i * .07);
+      if (isCur) { curDot = dot; curLab = lab; }
+    });
+    // 小人（原创造型：圆头 + 圆角身体 + 两条腿）
+    const walkT = 1.0, walk = 1.0 + .18 * Math.min(4, Math.abs(xCur - xPrev) / cellW), arrive = walkT + walk;
+    if ((K.V.mascot || 'on') !== 'off') {
+      const mh = (portrait ? 150 : 150) * S, mw = mh * .6;
+      const m = K.el('sp-mas', null, { top: gy - mh + 'px', width: mw + 'px', height: mh + 'px' });
+      m.innerHTML = `<svg viewBox="0 0 60 100" width="100%" height="100%" overflow="visible">
+        <line class="lg1" x1="24" y1="70" x2="23" y2="97" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+        <line class="lg2" x1="36" y1="70" x2="37" y2="97" stroke="${ink}" stroke-width="7" stroke-linecap="round"/>
+        <g class="bob"><rect x="15" y="36" width="30" height="38" rx="11" fill="${acc}"/>
+        <circle cx="30" cy="20" r="15" fill="${ink}"/><circle cx="36" cy="18" r="3" fill="${paper}"/></g></svg>`;
+      const lg1 = m.querySelector('.lg1'), lg2 = m.querySelector('.lg2'), bob = m.querySelector('.bob');
+      gsap.set(m, { x: xPrev - mw / 2 }); gsap.set([lg1, lg2], { transformOrigin: '50% 0%' });
+      tl.fromTo(m, { opacity: 0, y: -20 * S }, { opacity: 1, y: 0, duration: .3, ease: 'back.out(2)' }, .5);
+      const steps = Math.max(1, Math.round(walk / .2)) | 1;
+      tl.to(m, { x: xCur - mw / 2, duration: walk, ease: 'power1.inOut' }, walkT);
+      tl.fromTo(lg1, { rotation: -24 }, { rotation: 24, duration: walk / (steps + 1), yoyo: true, repeat: steps, ease: 'sine.inOut', immediateRender: false }, walkT);
+      tl.fromTo(lg2, { rotation: 24 }, { rotation: -24, duration: walk / (steps + 1), yoyo: true, repeat: steps, ease: 'sine.inOut', immediateRender: false }, walkT);
+      tl.to([lg1, lg2], { rotation: 0, duration: .12 }, arrive);
+      tl.to(bob, { y: -4, duration: walk / (steps + 1), yoyo: true, repeat: steps, ease: 'sine.inOut' }, walkT);
+      tl.to(m, { y: -16 * S, duration: .16, yoyo: true, repeat: 1, ease: 'power2.out' }, arrive + .05);
+    }
+    tl.to(prog, { strokeDashoffset: 0, duration: walk, ease: 'power1.inOut' }, walkT);
+    if (curDot) tl.to(curDot, { attr: { fill: acc, stroke: acc }, duration: .2 }, arrive);
+    if (curDot) tl.fromTo(curDot, { scale: 1 }, { scale: 1.35, duration: .15, yoyo: true, repeat: 1, svgOrigin: `${xCur} ${gy}` }, arrive);
+    if (curLab) tl.call(() => curLab.classList.add('on'), null, arrive);
+    if (curLab) tl.call(() => curLab.classList.remove('on'), null, arrive - .01);
+    // 左上小字 + 大标题 + 一句
+    const tx = W * (portrait ? .07 : .08), ty = H * (portrait ? .3 : .3);
+    const kick = K.el('sp-kick', K.V.kicker || `STATION ${cur} · ${me.name || ''}`, { left: tx + 'px', top: ty + 'px', fontSize: (portrait ? 36 : 34) * S + 'px' });
+    let tfs = (portrait ? 84 : 104) * S;
+    const ttl = K.el('sp-title', null, { left: tx + 'px', top: ty + (portrait ? 62 : 56) * S + 'px', width: W * (portrait ? .86 : .6) + 'px', fontSize: tfs + 'px' });
+    const tt = K.V.title || me.name || '', ac = K.V.accent || '';
+    if (ac && tt.includes(ac)) { const k = tt.indexOf(ac); ttl.append(tt.slice(0, k)); const sp = document.createElement('span'); sp.className = 'acc'; sp.textContent = ac; ttl.append(sp, tt.slice(k + ac.length)); }
+    else ttl.textContent = tt;
+    const tmax = W * (portrait ? .86 : .84), t0fs = tfs;
+    ttl.style.whiteSpace = 'nowrap'; ttl.style.width = 'auto';
+    while (ttl.offsetWidth > tmax && tfs > t0fs * .68) { tfs -= 2 * S; ttl.style.fontSize = tfs + 'px'; }
+    if (ttl.offsetWidth > tmax) { ttl.style.whiteSpace = 'normal'; ttl.style.width = tmax + 'px'; tfs = t0fs * .9; ttl.style.fontSize = tfs + 'px';
+      while (ttl.offsetHeight > tfs * 1.22 * 2.1 && tfs > 40 * S) { tfs -= 3 * S; ttl.style.fontSize = tfs + 'px'; } }
+    const dsc = K.V.desc || me.desc || '';
+    const de = dsc ? K.el('sp-desc', dsc, { left: tx + 'px', top: ttl.offsetTop + ttl.offsetHeight + 22 * S + 'px', width: W * (portrait ? .86 : .56) + 'px', fontSize: (portrait ? 42 : 42) * S + 'px' }) : null;
+    tl.fromTo(kick, { opacity: 0, x: -20 * S }, { opacity: 1, x: 0, duration: .35 }, arrive - .2);
+    tl.fromTo(ttl, { opacity: 0, y: 26 * S }, { opacity: 1, y: 0, duration: .45, ease: 'power3.out' }, arrive);
+    if (de) tl.fromTo(de, { opacity: 0 }, { opacity: 1, duration: .4 }, arrive + .45);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

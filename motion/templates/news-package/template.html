@@ -1,0 +1,125 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "show",
+  "type": "string",
+  "label": "节目名（台标）",
+  "default": "AI 早报"
+ },
+ {
+  "id": "date",
+  "type": "string",
+  "label": "日期 / 期号（可空）",
+  "default": "12 月 4 日"
+ },
+ {
+  "id": "items",
+  "type": "string",
+  "label": "串联单 JSON：[\"…\"] 3–6 条",
+  "default": "[\"Claude 新模型发布\", \"剪映上线 AI 字幕\", \"Grok Bot 能定时了\", \"本周工具推荐\"]"
+ },
+ {
+  "id": "current",
+  "type": "string",
+  "label": "现在讲第几条（从 1 开始）",
+  "default": "3"
+ },
+ {
+  "id": "headline",
+  "type": "string",
+  "label": "标题条大字（空则用当前条）",
+  "default": ""
+ },
+ {
+  "id": "sub",
+  "type": "string",
+  "label": "标题条小字（可空）",
+  "default": "只要一句话，Bot 每天早上 8 点自己干活"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .np-bug { position: absolute; display: flex; align-items: center; gap: .5em; font-weight: 900; color: var(--on-accent, #fff); background: var(--accent-fill, var(--pen-red)); padding: .25em .7em; white-space: nowrap; }
+  .np-bug i { width: .55em; height: .55em; border-radius: 50%; background: #fff; display: inline-block; }
+  .np-dt { position: absolute; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+  .np-ri { position: absolute; display: flex; align-items: center; gap: .6em; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .np-ri b { font-variant-numeric: tabular-nums; color: var(--ink-soft); font-weight: 800; }
+  .np-ri.on { color: var(--on-accent, var(--ink)); }
+  .np-ri.on b { color: var(--on-accent, var(--ink)); }
+  .np-h { position: absolute; font-weight: 900; color: var(--paper, #fff); white-space: nowrap; overflow: hidden; }
+  .np-s { position: absolute; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; }
+  .np-tk { position: absolute; font-weight: 700; color: var(--paper, #fff); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const it = K.parse(K.V.items) || [], n = it.length, cur = Math.max(1, Math.min(n, parseInt(K.V.current) || 1));
+    const acc = C('--accent-fill') || C('--pen-red'), ink = C('--ink'), card = C('--card');
+    const bug = K.el('np-bug', null, { fontSize: (portrait ? 36 : 30) * S + 'px' }); bug.innerHTML = '<i></i>'; bug.appendChild(document.createTextNode(K.V.show || ''));
+    bug.style.right = W * .05 + 'px'; bug.style.top = H * .05 + 'px';
+    tl.fromTo(bug, { opacity: 0, x: 30 * S }, { opacity: 1, x: 0, duration: .35 }, .1);
+    tl.to(bug.querySelector('i'), { opacity: .2, duration: .4, repeat: 7, yoyo: true }, .5);
+    if (K.V.date) { const d = K.el('np-dt', K.V.date, { fontSize: (portrait ? 28 : 24) * S + 'px' }); d.style.right = W * .05 + 'px'; d.style.top = H * .05 + bug.offsetHeight + 10 * S + 'px'; tl.fromTo(d, { opacity: 0 }, { opacity: 1, duration: .3 }, .3); }
+    // 串联单
+    const rx = W * .06, ry = H * (portrait ? .16 : .2), rw = portrait ? W * .88 : W * .46, rh = (portrait ? 82 : 74) * S, fs = rh * .42;
+    it.forEach((s, i) => {
+      const y = ry + i * (rh + 10 * S), on = i + 1 === cur;
+      const bg = K.path(K.shape(rx, y, rw, rh, 4 * S), C('--card-stroke') || ink, K.SW * .4, card);
+      const e = K.el('np-ri', null, { left: rx + 24 * S + 'px', top: y + 'px', height: rh + 'px', fontSize: fs + 'px' });
+      e.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b>`; e.appendChild(document.createTextNode(s));
+      tl.fromTo([bg, e], { opacity: 0, x: -40 * S }, { opacity: 1, x: 0, duration: .3, ease: 'power2.out' }, .3 + i * .12);
+      if (on) {
+        const hl = K.path(K.shape(rx, y, rw, rh, 4 * S), null, 0, acc);
+        e.parentNode.appendChild(e);
+        tl.fromTo(hl, { scaleX: 0, svgOrigin: `${rx} ${y}`, transformOrigin: '50% 50%' }, { scaleX: 1, duration: .4, ease: 'power3.out' }, .5 + n * .12);
+        tl.call(() => e.classList.add('on'), null, .6 + n * .12); tl.call(() => e.classList.remove('on'), null, 0);
+      }
+    });
+    // 标题条
+    const ly = H * (portrait ? .66 : .7), lh = (portrait ? 120 : 100) * S, lw = W * (portrait ? .9 : .78), lx = W * .05;
+    const bar = K.path(K.shape(lx, ly, lw, lh, 0), null, 0, ink), tag = K.path(K.shape(lx, ly, 22 * S, lh, 0), null, 0, acc);
+    const subBar = K.path(K.shape(lx, ly + lh, lw * .8, lh * .6, 0), null, 0, card);
+    const head = K.el('np-h', K.V.headline || it[cur - 1] || '', { left: lx + 46 * S + 'px', top: ly + lh * .16 + 'px', width: lw - 70 * S + 'px', fontSize: lh * .55 + 'px' });
+    const sub = K.el('np-s', K.V.sub || '', { left: lx + 46 * S + 'px', top: ly + lh + lh * .1 + 'px', width: lw * .8 - 60 * S + 'px', fontSize: lh * .34 + 'px' });
+    for (let f = lh * .34; sub.scrollWidth > sub.clientWidth && f > lh * .2; f -= 1) sub.style.fontSize = f + 'px';
+    for (let f = lh * .55; head.scrollWidth > head.clientWidth && f > lh * .3; f -= 1) head.style.fontSize = f + 'px';
+    const t2 = .9 + n * .12;
+    tl.fromTo(bar, { scaleX: 0, svgOrigin: `${lx} ${ly}`, transformOrigin: '50% 50%' }, { scaleX: 1, duration: .45, ease: 'power3.out' }, t2);
+    tl.fromTo(tag, { opacity: 0 }, { opacity: 1, duration: .1 }, t2);
+    tl.fromTo(head, { opacity: 0, y: lh * .4 }, { opacity: 1, y: 0, duration: .35 }, t2 + .3);
+    if (K.V.sub) { tl.fromTo(subBar, { scaleX: 0, svgOrigin: `${lx} ${ly}`, transformOrigin: '50% 50%' }, { scaleX: 1, duration: .35 }, t2 + .45); tl.fromTo(sub, { opacity: 0 }, { opacity: 1, duration: .3 }, t2 + .65); } else subBar.setAttribute('opacity', 0);
+    // 底部滚动条
+    const ty = H * .93, th = (portrait ? 56 : 48) * S;
+    const tb = K.path(K.shape(0, ty, W, th, 0), null, 0, acc); tl.fromTo(tb, { opacity: 0 }, { opacity: 1, duration: .3 }, t2 + .2);
+    const tk = K.el('np-tk', it.map((s) => '◆ ' + s).join('     ') + '     ', { top: ty + th * .14 + 'px', fontSize: th * .55 + 'px', left: W + 'px' });
+    tl.fromTo(tk, { x: 0 }, { x: -(W + tk.offsetWidth), duration: 8, ease: 'none' }, t2 + .3);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

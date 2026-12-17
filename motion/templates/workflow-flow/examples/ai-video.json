@@ -1,0 +1,3 @@
+{"title":"用 AI 做一期视频的工作流",
+ "nodes":[{"label":"找选题","sub":"AI 资讯雷达"},{"label":"写口播稿","sub":"Claude + 文案 Skill"},{"label":"自动出草稿","sub":"OneDraft → 剪映"},{"label":"微调发布","sub":"小红书 / B站"}],
+ "highlight":3}

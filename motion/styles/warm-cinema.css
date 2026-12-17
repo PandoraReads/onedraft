@@ -1,0 +1,24 @@
+/* 风格包：暖纸电影感 (warm-cinema)。米白暖纸 + 柔和暗角、衬线中文标题、单一橙色强调、细线卡片和黑色代码窗，适合全动画独白、经验分享、AI 方法讲解。来源：对标拆解（只取风格特征，重新实现）。
+ * 与 handdrawn-notes 用同一套变量，版式无需改动即可切换。
+ * 观点段想要「暗场窗光」时，叠加 class="bg-dark" 用下面的暗场变体。 */
+:root {
+  --paper: #F1EADF; --paper-dot: #F1EADF;
+  --ink: #2A2420; --ink-soft: #8C8178; --title-ink: #2A2420;
+  --marker: #E0702A; --marker-alpha: 0; --hl-radius: 0; --kw: rgba(224, 112, 42, .28);
+  --pen-red: #E0702A; --pen-blue: #2A2420;
+  --card: #FBF6EE; --card-stroke: #D9CCBB; --shadow-color: #8C7A66;
+  --accent-fill: #E0702A; --on-accent: #FBF6EE;
+  --font-hand: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, serif; --title-weight: 900;
+  --stroke: 1.6px; --roughness: 0; --radius: 10; --title-stroke: 0;
+  --shadow-offset: 6; --shadow-alpha: 0.18;
+}
+/* 暖纸 + 中心微光 + 四角暗角 */
+html #root.bg-paper { background-color: #F1EADF;
+  background-image: radial-gradient(ellipse at 50% 42%, rgba(255,250,240,.9), transparent 62%), radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(120,96,70,.22) 100%);
+  background-size: 100% 100%, 100% 100%; }
+/* 标题关键词橙色（版式里用 .kw 包起来的词） */
+html .title .kw { color: #E0702A; background: none; }
+/* 暗场窗光变体：深棕黑底 + 一道斜向暖光 */
+html #root.bg-paper.bg-dark { background-color: #14110E;
+  background-image: linear-gradient(115deg, transparent 38%, rgba(240,200,140,.16) 46%, rgba(240,200,140,.05) 58%, transparent 66%), radial-gradient(ellipse at 50% 50%, transparent 50%, rgba(0,0,0,.6) 100%);
+  --ink: #EFE6D6; --ink-soft: #9C9184; --title-ink: #EFE6D6; --card: #221C17; --card-stroke: #4A3E33; }

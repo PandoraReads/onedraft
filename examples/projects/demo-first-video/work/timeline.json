@@ -1,0 +1,474 @@
+{
+ "name": "示例 · 口播视频怎么从稿子走到成片",
+ "canvas": "9x16",
+ "duration": 77.11,
+ "aroll": {
+  "src": "projects/demo-first-video/raw/口播.mp4",
+  "roughcut": "projects/demo-first-video/work/roughcut.json",
+  "pip": {
+   "shape": "roundrect",
+   "corner": "br"
+  },
+  "pip_spans": [
+   [
+    6.75,
+    14.85
+   ],
+   [
+    19.81,
+    26.409999999999997
+   ],
+   [
+    27.74,
+    34.44
+   ],
+   [
+    35.0,
+    42.3
+   ],
+   [
+    42.87,
+    48.37
+   ],
+   [
+    50.82,
+    60.019999999999996
+   ]
+  ]
+ },
+ "captions": {
+  "src": "projects/demo-first-video/work/captions.json",
+  "font": "新青年体",
+  "size": 9,
+  "color": "#2B2622",
+  "stroke": {
+   "color": "#FFFFFF",
+   "width": 35
+  },
+  "bg": null,
+  "keywords": {
+   "color": "#E0793E",
+   "scale": 1.0
+  },
+  "anim_in": null,
+  "karaoke": false,
+  "keyword_list": [
+   "一次写清楚",
+   "出镜",
+   "分屏",
+   "十来句话",
+   "契约",
+   "导演稿",
+   "数据卡",
+   "断句",
+   "时间线",
+   "最难",
+   "每一句口播",
+   "每一句话",
+   "清单",
+   "照着契约执行",
+   "版式",
+   "画面",
+   "画面决定",
+   "稿子写完了",
+   "素材",
+   "翻一下午素材",
+   "选版式",
+   "重点词"
+  ]
+ },
+ "narration": {
+  "transcript": "projects/demo-first-video/work/transcript_cut.json"
+ },
+ "overlays": [
+  {
+   "src": "projects/demo-first-video/work/layouts/L2.mp4",
+   "start": 6.75,
+   "end": 14.85,
+   "track": "版式",
+   "anim_in": "向上滑动",
+   "anim_out": "渐隐"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/L3.mp4",
+   "start": 15.61,
+   "end": 16.61,
+   "blend": "chroma",
+   "track": "叠加版式"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/L4.mp4",
+   "start": 19.81,
+   "end": 26.409999999999997,
+   "track": "版式",
+   "anim_in": "向上滑动",
+   "anim_out": "渐隐"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/L5.mp4",
+   "start": 27.74,
+   "end": 34.44,
+   "track": "版式",
+   "anim_in": "向上滑动",
+   "anim_out": "渐隐"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/L6.mp4",
+   "start": 35.0,
+   "end": 42.3,
+   "track": "版式",
+   "anim_in": "向上滑动",
+   "anim_out": "渐隐"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/L7.mp4",
+   "start": 42.87,
+   "end": 48.37,
+   "track": "版式",
+   "anim_in": "向上滑动",
+   "anim_out": "渐隐"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/L8.mp4",
+   "start": 50.82,
+   "end": 60.019999999999996,
+   "track": "版式",
+   "anim_in": "向上滑动",
+   "anim_out": "渐隐"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/L12.mp4",
+   "start": 74.11,
+   "end": 77.11,
+   "track": "版式",
+   "anim_in": "向上滑动",
+   "anim_out": "渐隐"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/chapter_1.png",
+   "start": 0.09,
+   "end": 6.75,
+   "blend": "chroma",
+   "track": "章节条"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/chapter_1.png",
+   "start": 6.75,
+   "end": 15.61,
+   "blend": "chroma",
+   "track": "章节条"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/chapter_2.png",
+   "start": 15.61,
+   "end": 19.81,
+   "blend": "chroma",
+   "track": "章节条"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/chapter_2.png",
+   "start": 19.81,
+   "end": 27.74,
+   "blend": "chroma",
+   "track": "章节条"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/chapter_3.png",
+   "start": 27.74,
+   "end": 35.0,
+   "blend": "chroma",
+   "track": "章节条"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/chapter_3.png",
+   "start": 35.0,
+   "end": 42.87,
+   "blend": "chroma",
+   "track": "章节条"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/chapter_3.png",
+   "start": 42.87,
+   "end": 50.82,
+   "blend": "chroma",
+   "track": "章节条"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/chapter_4.png",
+   "start": 50.82,
+   "end": 59.22,
+   "blend": "chroma",
+   "track": "章节条"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/chapter_4.png",
+   "start": 59.22,
+   "end": 65.54,
+   "blend": "chroma",
+   "track": "章节条"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/chapter_4.png",
+   "start": 65.54,
+   "end": 69.5,
+   "blend": "chroma",
+   "track": "章节条"
+  },
+  {
+   "src": "projects/demo-first-video/work/layouts/chapter_4.png",
+   "start": 69.5,
+   "end": 74.11,
+   "blend": "chroma",
+   "track": "章节条"
+  }
+ ],
+ "titles": [
+  {
+   "text": "剪辑卡在哪？",
+   "preset": "撞色描边",
+   "start": 0.09,
+   "end": 3.59,
+   "y": 330,
+   "anim_out": "渐隐"
+  },
+  {
+   "text": "照契约执行",
+   "preset": "撞色描边",
+   "start": 65.54,
+   "end": 69.04,
+   "y": 330,
+   "anim_out": "渐隐"
+  }
+ ],
+ "sfx": [
+  {
+   "sound": "书本翻页声",
+   "at": 6.63,
+   "why": "转场 翻页"
+  },
+  {
+   "sound": "书本翻页声",
+   "at": 15.49,
+   "why": "转场 旋转翻页"
+  },
+  {
+   "sound": "书本翻页声",
+   "at": 19.69,
+   "why": "转场 斜线翻页"
+  },
+  {
+   "sound": "书本翻页声",
+   "at": 27.62,
+   "why": "转场 翻页"
+  },
+  {
+   "sound": "书本翻页声",
+   "at": 34.88,
+   "why": "转场 旋转翻页"
+  },
+  {
+   "sound": "书本翻页声",
+   "at": 42.75,
+   "why": "转场 斜线翻页"
+  },
+  {
+   "sound": "书本翻页声",
+   "at": 50.7,
+   "why": "转场 翻页"
+  }
+ ],
+ "sfx_auto": {
+  "titles": true,
+  "events": {
+   "title": "叮叮"
+  },
+  "min_gap": 1.5,
+  "same_sound_gap": 4.0,
+  "skip": [
+   [
+    65.54,
+    69.5
+   ],
+   [
+    59.22,
+    65.54
+   ],
+   [
+    69.5,
+    74.11
+   ]
+  ]
+ },
+ "chapter_times": [
+  [
+   1,
+   "为什么卡住",
+   0.09
+  ],
+  [
+   1,
+   "为什么卡住",
+   6.75
+  ],
+  [
+   2,
+   "导演稿是什么",
+   15.61
+  ],
+  [
+   2,
+   "导演稿是什么",
+   19.81
+  ],
+  [
+   3,
+   "怎么写",
+   27.74
+  ],
+  [
+   3,
+   "怎么写",
+   35.0
+  ],
+  [
+   3,
+   "怎么写",
+   42.87
+  ],
+  [
+   4,
+   "照着剪",
+   50.82
+  ],
+  [
+   4,
+   "照着剪",
+   59.22
+  ],
+  [
+   4,
+   "照着剪",
+   65.54
+  ],
+  [
+   4,
+   "照着剪",
+   69.5
+  ]
+ ],
+ "transitions": [
+  {
+   "at": 6.75,
+   "name": "翻页",
+   "dur": 0.6
+  },
+  {
+   "at": 15.61,
+   "name": "旋转翻页",
+   "dur": 0.6
+  },
+  {
+   "at": 19.81,
+   "name": "斜线翻页",
+   "dur": 0.6
+  },
+  {
+   "at": 27.74,
+   "name": "翻页",
+   "dur": 0.6
+  },
+  {
+   "at": 35.0,
+   "name": "旋转翻页",
+   "dur": 0.6
+  },
+  {
+   "at": 42.87,
+   "name": "斜线翻页",
+   "dur": 0.6
+  },
+  {
+   "at": 50.82,
+   "name": "翻页",
+   "dur": 0.6
+  }
+ ],
+ "sticker_auto": {
+  "density": "mid",
+  "flavor": "手绘",
+  "skip": [
+   [
+    6.75,
+    14.85
+   ],
+   [
+    19.81,
+    26.41
+   ],
+   [
+    27.74,
+    34.44
+   ],
+   [
+    35.0,
+    42.3
+   ],
+   [
+    42.87,
+    48.37
+   ],
+   [
+    50.82,
+    60.02
+   ],
+   [
+    74.11,
+    77.11
+   ],
+   [
+    65.54,
+    69.5
+   ],
+   [
+    59.22,
+    65.54
+   ],
+   [
+    69.5,
+    74.11
+   ]
+  ]
+ },
+ "effects": [
+  {
+   "name": "人物出场",
+   "start": 0.09,
+   "end": 6.75,
+   "why": "自动 L1"
+  }
+ ],
+ "packaging": "default",
+ "edit": {
+  "key_line": "L10",
+  "key_at": 65.54,
+  "plain": [
+   [
+    65.54,
+    69.5,
+    "L10"
+   ],
+   [
+    59.22,
+    65.54,
+    "L9"
+   ],
+   [
+    69.5,
+    74.11,
+    "L11"
+   ]
+  ],
+  "quiet": null,
+  "pause": 0.35
+ }
+}

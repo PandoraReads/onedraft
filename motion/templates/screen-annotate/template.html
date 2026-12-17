@@ -1,0 +1,195 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"annotations","type":"string","label":"标注 JSON 数组，见 meta.yaml","default":"[]"},
+  {"id":"preset","type":"string","label":"圈注样式预设：redpen / marker / sticky / tape / badge / scribble / bracket / spotlight","default":"redpen"},
+  {"id":"bg","type":"string","label":"背景：white 白底（正片叠底）/ green 绿幕 / paper 纸面","default":"white"}
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  #root { position: relative; width: __W__px; height: __H__px; overflow: hidden; font-family: var(--font-hand); color: var(--ink); }
+  #root.bg-white { background: #FFFFFF; }
+  #root.bg-green { background: #00FF00; }
+  #root.bg-paper { background: var(--paper); }
+  svg { position: absolute; inset: 0; overflow: visible; }
+  .label { position: absolute; white-space: nowrap; font-weight: 700; line-height: 1.15; }
+  .label .txt { position: relative; -webkit-text-stroke: calc(var(--title-stroke, 0) * 0.75px) currentColor; paint-order: stroke fill; }
+  .label .hl { position: absolute; transform-origin: left center; }
+  /* 标签外观 */
+  .lb-band .hl   { left: -10px; right: -10px; top: 18%; bottom: 4%; background: var(--marker); opacity: .85; border-radius: 6px 14px 8px 12px; }
+  .lb-sticky     { padding: .35em .6em .45em; }
+  .lb-sticky .hl { inset: 0; background: #FFE680; border-radius: 3px; box-shadow: 4px 6px 0 rgba(60,50,40,.18);
+                   clip-path: polygon(0 0, 100% 0, 100% 72%, 86% 100%, 0 100%); }
+  .lb-sticky .fold { position: absolute; right: 0; bottom: 0; width: 14%; height: 28%; background: #E8C84A;
+                   clip-path: polygon(0 100%, 100% 0, 0 0); }
+  .lb-tape       { padding: .25em .9em .3em; }
+  .lb-tape .hl   { inset: 0; opacity: .8; background: repeating-linear-gradient(-45deg, #F7B6C8 0 14px, #FBD3DE 14px 28px);
+                   clip-path: polygon(2% 8%, 98% 0, 100% 50%, 97% 100%, 1% 94%, 0 50%); }
+  .lb-badge .num { display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em; margin-right: .3em;
+                   border-radius: 50%; background: var(--pen-red); color: #fff; -webkit-text-stroke: 0; vertical-align: middle; }
+  .lb-underline .hl { left: 0; right: 0; bottom: -6px; height: 5px; background: var(--pen-red); border-radius: 3px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="dim" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script>
+  (function () {
+    const W = __W__, H = __H__, DUR = __DUR__;
+    // 变量：默认值来自 <html> 声明，再由渲染工具注入的 window.__OC_VARS 覆盖（不要用 HyperFrames 自带的读变量接口）。
+    const DECL = JSON.parse(document.documentElement.getAttribute('data-composition-variables') || '[]');
+    const V = Object.assign(Object.fromEntries(DECL.map(d => [d.id, d.default])), window.__OC_VARS || {});
+    let A = V.annotations; if (typeof A === 'string') A = JSON.parse(A);
+    document.getElementById('root').classList.add('bg-' + (V.bg || 'white'));
+    const css = getComputedStyle(document.documentElement), C = k => css.getPropertyValue(k).trim();
+    const S = Math.min(W, H) / 1080, SW = parseFloat(C('--stroke')) * S, rough = parseFloat(C('--roughness') || '1');
+    const COL = { red: C('--pen-red'), blue: C('--pen-blue'), ink: C('--ink'), marker: C('--marker'), orange: '#FF8A3D', 'orange-dark': '#C2410C' };
+    const col = c => COL[c] || c;
+
+    // ================= 样式预设 =================
+    // stroke/width/opacity: 形状线条；double: 双笔；dash: 虚线；loops: 潦草多圈；
+    // label: band 荧光底 | sticky 便利贴 | tape 胶带 | badge 序号 | plain 无底 | underline 下划线；arrow: curve | wavy | none
+    // shape: 'bracket' = 把圈/框改成侧边括号；dim: 聚光灯压暗其余区域
+    const PRESETS = {
+      redpen:    { name: '红笔圈注',  stroke: 'red',    width: 1.1, label: 'band',      labelColor: 'ink', arrow: 'curve' },
+      marker:    { name: '马克笔',    stroke: 'orange', width: 3.4, opacity: .6, label: 'plain', labelColor: 'orange-dark', arrow: 'curve', arrowWidth: 1.6 },
+      sticky:    { name: '便利贴',    stroke: 'ink',    width: .8, dash: [14, 10], label: 'sticky', labelColor: 'ink', arrow: 'curve', rot: -3 },
+      tape:      { name: '和纸胶带',  stroke: 'blue',   width: .9, double: true, label: 'tape', labelColor: 'ink', arrow: 'none', rot: -2 },
+      badge:     { name: '序号徽章',  stroke: 'red',    width: .9, label: 'badge',     labelColor: 'ink', arrow: 'none' },
+      scribble:  { name: '蓝笔潦草',  stroke: 'blue',   width: .75, loops: 3, label: 'plain', labelColor: 'blue', arrow: 'wavy' },
+      bracket:   { name: '侧边括号',  stroke: 'red',    width: 1.0, shape: 'bracket', label: 'underline', labelColor: 'red', arrow: 'none' },
+      spotlight: { name: '聚光灯',    stroke: 'none',   width: 0, dim: .45, label: 'band', labelColor: 'ink', arrow: 'none' },
+    };
+    const basePreset = PRESETS[V.preset] || PRESETS.redpen;
+
+    let seed = 7; for (const ch of JSON.stringify(A) + V.preset) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
+    function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+    const j = a => (rnd() - 0.5) * 2 * a * rough;
+    const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('ink'), dimSvg = document.getElementById('dim'), layer = document.getElementById('layer');
+    function path(d, stroke, width, fill, op, parent) {
+      const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d);
+      p.setAttribute('fill', fill || 'none'); p.setAttribute('stroke', stroke || 'none'); p.setAttribute('stroke-width', width || 0);
+      p.setAttribute('stroke-linecap', 'round'); p.setAttribute('stroke-linejoin', 'round');
+      if (op != null) p.setAttribute('opacity', op); (parent || svg).appendChild(p); return p;
+    }
+    const seg = (x1, y1, x2, y2, a) => `Q ${(x1 + x2) / 2 + j(a)} ${(y1 + y2) / 2 + j(a)} ${x2 + j(a * .4)} ${y2 + j(a * .4)}`;
+    const roughRect = (x, y, w, h, a) => { const x0 = x + j(a * .6), y0 = y + j(a * .6);
+      return `M ${x0} ${y0} ` + seg(x0, y0, x + w, y, a) + ' ' + seg(x + w, y, x + w, y + h, a) + ' ' + seg(x + w, y + h, x, y + h, a) + ' ' + seg(x, y + h, x0 + j(a), y0 + a * .8, a); };
+    function roughEllipse(cx, cy, rx, ry, turns) {
+      let d = ''; const n = 72 * (turns || 1); const st = rnd() * 6.28, p1 = rnd() * 6.28, p2 = rnd() * 6.28;
+      for (let i = 0; i <= n + 6; i++) { const t = st + i / 72 * 6.283, k = 1 + .035 * Math.sin(t * 2 + p1) + .02 * Math.sin(t * 3 + p2) + i / n * .05 * (turns || 1);
+        d += (i ? ' L ' : 'M ') + (cx + Math.cos(t) * rx * k).toFixed(1) + ' ' + (cy + Math.sin(t) * ry * k).toFixed(1); }
+      return d;
+    }
+    function wavy(x1, y, x2, a) { let d = `M ${x1} ${y + j(a)}`; const n = Math.max(3, Math.round((x2 - x1) / (60 * S)));
+      for (let i = 1; i <= n; i++) d += ' ' + seg(x1 + (x2 - x1) * (i - 1) / n, y, x1 + (x2 - x1) * i / n, y + j(a), a); return d; }
+    function bracketPath(x, y, h) {   // 左侧大括号 [
+      const w = 22 * S; return `M ${x + w} ${y} Q ${x} ${y} ${x + j(2)} ${y + h * .1} L ${x + j(3)} ${y + h * .9} Q ${x} ${y + h} ${x + w} ${y + h}`;
+    }
+    function arrowPaths(x1, y1, x2, y2, bend, style) {
+      const mx = (x1 + x2) / 2 - (y2 - y1) * bend, my = (y1 + y2) / 2 + (x2 - x1) * bend;
+      let body = `M ${x1} ${y1} Q ${mx} ${my} ${x2} ${y2}`;
+      if (style === 'wavy') {                    // 沿二次曲线加正弦摆动
+        body = ''; const n = 40, amp = 9 * S, waves = 3;
+        for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t;
+          const px = u * u * x1 + 2 * u * t * mx + t * t * x2, py = u * u * y1 + 2 * u * t * my + t * t * y2;
+          const tx = 2 * u * (mx - x1) + 2 * t * (x2 - mx), ty = 2 * u * (my - y1) + 2 * t * (y2 - my), L = Math.hypot(tx, ty) || 1;
+          const o = Math.sin(t * waves * 6.283) * amp * Math.min(1, (1 - t) * 4);
+          body += (i ? ' L ' : 'M ') + (px - ty / L * o).toFixed(1) + ' ' + (py + tx / L * o).toFixed(1); }
+      }
+      const ang = Math.atan2(y2 - my, x2 - mx), L = 24 * S;
+      return [body, `M ${x2} ${y2} L ${x2 - L * Math.cos(ang - .5)} ${y2 - L * Math.sin(ang - .5)}`,
+                    `M ${x2} ${y2} L ${x2 - L * Math.cos(ang + .5)} ${y2 - L * Math.sin(ang + .5)}`];
+    }
+    function drawable(p) { const len = p.getTotalLength(); p.setAttribute('stroke-dasharray', len + ' ' + (len + 20)); p.setAttribute('stroke-dashoffset', len + 10); return p; }
+
+    const tl = gsap.timeline({ paused: true });
+    tl.set({}, {}, DUR);
+    const FADE = 0.3;
+    let badgeNo = 0;
+
+    A.forEach((a) => {
+      const P = Object.assign({}, a.preset ? (PRESETS[a.preset] || basePreset) : basePreset);
+      const tin = a.in, tout = a.out;
+      const sc = col(a.color || P.stroke), sw = SW * (P.width || 1);
+      const els = [];
+      const draw = (p, dur, at) => {
+        if (P.dash) {                            // 虚线：用遮罩显露，避免和描线动画的 dasharray 冲突
+          p.setAttribute('stroke-dasharray', P.dash.map(v => v * S).join(' '));
+          tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: dur, ease: 'none' }, at);
+        } else { drawable(p); tl.to(p, { attr: { 'stroke-dashoffset': 0 }, duration: dur, ease: 'power2.inOut' }, at); }
+        els.push(p);
+      };
+      const shapeOp = P.opacity ?? 1;
+      // ---- 聚光灯：全画面灰幕 + 挖空目标 ----
+      if (P.dim && (a.type === 'circle' || a.type === 'box' || a.type === 'highlight')) {
+        const pad = 12 * S, r = a.type === 'circle' ? Math.min(a.w, a.h) / 2 : 14 * S;
+        const hx = a.x - pad, hy = a.y - pad, hw = a.w + 2 * pad, hh = a.h + 2 * pad;
+        const hole = `M ${hx + r} ${hy} H ${hx + hw - r} Q ${hx + hw} ${hy} ${hx + hw} ${hy + r} V ${hy + hh - r} Q ${hx + hw} ${hy + hh} ${hx + hw - r} ${hy + hh} H ${hx + r} Q ${hx} ${hy + hh} ${hx} ${hy + hh - r} V ${hy + r} Q ${hx} ${hy} ${hx + r} ${hy} Z`;
+        const p = path(`M 0 0 H ${W} V ${H} H 0 Z ` + hole, 'none', 0, '#000000', 0, dimSvg);
+        p.setAttribute('fill-rule', 'evenodd');
+        tl.to(p, { attr: { opacity: P.dim }, duration: .4, ease: 'power1.out' }, tin); els.push(p);
+      }
+      // ---- 目标形状 ----
+      if (P.stroke !== 'none') {
+        if (P.shape === 'bracket' && (a.type === 'circle' || a.type === 'box')) {
+          draw(path(bracketPath(a.x - 14 * S, a.y - 6 * S, a.h + 12 * S), sc, sw, null, shapeOp), .4, tin);
+        } else if (a.type === 'circle') {
+          draw(path(roughEllipse(a.x + a.w / 2, a.y + a.h / 2, a.w / 2, a.h / 2, P.loops), sc, sw, null, shapeOp), .55 + (P.loops ? .25 : 0), tin);
+          if (P.double) draw(path(roughEllipse(a.x + a.w / 2, a.y + a.h / 2, a.w / 2 + 8 * S, a.h / 2 + 6 * S), sc, sw * .6, null, shapeOp), .5, tin + .1);
+        } else if (a.type === 'box') {
+          const reps = P.double ? 2 : (P.loops ? 2 : (P.dash ? 1 : 2));
+          for (let k = 0; k < reps; k++) draw(path(roughRect(a.x - k * 6 * S * (P.double ? 1 : 0), a.y - k * 6 * S * (P.double ? 1 : 0), a.w + k * 12 * S * (P.double ? 1 : 0), a.h + k * 12 * S * (P.double ? 1 : 0), 7 * S), sc, sw * (k ? .6 : 1), null, shapeOp), .5, tin + k * .08);
+        } else if (a.type === 'underline') {
+          draw(path(wavy(a.x, a.y + a.h, a.x + a.w, 3 * S), sc, sw, null, shapeOp), .4, tin);
+        }
+      }
+      if (a.type === 'highlight') {
+        const p = path(roughRect(a.x, a.y, a.w, a.h, 2 * S), 'none', 0, COL.marker, 0.55);
+        p.style.transformBox = 'fill-box'; p.style.transformOrigin = 'left center';
+        tl.fromTo(p, { scaleX: 0 }, { scaleX: 1, duration: 0.45, ease: 'power1.inOut' }, tin); els.push(p);
+      }
+      // ---- 标签 ----
+      if (a.label) {
+        const el = document.createElement('div'); el.className = 'label lb-' + P.label;
+        if (P.label === 'badge') { badgeNo++; el.innerHTML = `<span class="txt"><span class="num">${a.no || badgeNo}</span></span>`; el.querySelector('.txt').append(a.label); }
+        else el.innerHTML = '<span class="hl"></span>' + (P.label === 'sticky' ? '<span class="fold"></span>' : '') + '<span class="txt"></span>';
+        if (P.label !== 'badge') el.querySelector('.txt').textContent = a.label;
+        el.style.fontSize = (a.size || 46) * S * (P.label === 'sticky' || P.label === 'tape' ? .9 : 1) + 'px';
+        el.style.color = col(a.label_color || P.labelColor);
+        el.style.left = a.lx + 'px'; el.style.top = a.ly + 'px';
+        const rot = a.rot ?? P.rot; if (rot) el.style.transform = `rotate(${rot}deg)`;
+        layer.appendChild(el); els.push(el);
+        const lt = tin + 0.35, hl = el.querySelector('.hl'), txt = el.querySelector('.txt');
+        if (hl && (P.label === 'band' || P.label === 'underline')) tl.fromTo(hl, { scaleX: 0 }, { scaleX: 1, duration: .35, ease: 'power1.inOut' }, lt);
+        if (P.label === 'sticky' || P.label === 'tape' || P.label === 'badge')
+          tl.fromTo(el, { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2.2)' }, lt);
+        tl.fromTo(txt, { opacity: 0, y: 8 * S }, { opacity: 1, y: 0, duration: .3 }, lt + .1);
+        // ---- 箭头 ----
+        const arrowStyle = a.arrow && a.arrow.style || P.arrow;
+        if (a.arrow && arrowStyle !== 'none') {
+          const r = el.getBoundingClientRect();
+          const [ax, ay] = a.arrow.from || [r.left + r.width / 2, r.top + r.height];
+          arrowPaths(ax, ay, a.arrow.to[0], a.arrow.to[1], a.arrow.bend ?? .2, arrowStyle).forEach((d, k) => {
+            const p = drawable(path(d, sc, SW * (P.arrowWidth || .9), null, P.opacity ?? 1));
+            tl.to(p, { attr: { 'stroke-dashoffset': 0 }, duration: k ? .12 : .4, ease: 'power2.inOut' }, lt + .25 + (k ? .38 : 0)); els.push(p);
+          });
+        }
+      }
+      tl.to(els, { opacity: 0, duration: FADE, ease: 'power1.in' }, tout - FADE);
+    });
+    window.__timelines = window.__timelines || {};
+    window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

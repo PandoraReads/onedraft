@@ -1,0 +1,174 @@
+<div align="center">
+
+<img src="docs/assets/logo.svg" alt="OneDraft" width="72" height="72">
+
+# OneDraft
+
+**本地优先的视频创作工作台：从选题、对标拆解、导演稿，到剪辑成片、一键推送剪映。**
+
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)](../../releases)
+[![GitHub Releases](https://img.shields.io/github/v/release/OWNER/onedraft?label=Download)](../../releases)
+
+[下载 macOS 版](../../releases) · [在线介绍页](https://OWNER.github.io/onedraft/) · [从源码运行](#从源码运行) · [给 Agent 用](#给-agent-用cli--http)
+
+<sub>作者 <b>潘多拉</b> · <a href="https://space.bilibili.com/386246701">B 站：潘多拉的数字花园</a> · <a href="https://x.com/Rae_Pam1984">X：@Rae_Pam1984</a> · 微信 PandoraReads</sub>
+
+</div>
+
+> README 里仓库链接中的 `OWNER` 是占位，发布时替换成实际的 GitHub 用户名 / 组织名。
+
+**English:** OneDraft is a local-first video creation workbench: topic → benchmark breakdown → a per-line "director script" → a deterministic editing pipeline (ffmpeg + headless Chromium/GSAP layouts + pyJianYingDraft) → one click to push a JianYing (CapCut China) draft for final polish. Your footage, keys and drafts never leave your Mac. The editing engine has no model in it — models only help write the contract.
+
+---
+
+## 它解决什么问题
+
+做一条讲解视频，最磨人的不是按按钮，而是**每一句话该配什么画面**，以及把写好的稿子变成一版能剪的时间线。
+
+OneDraft 的做法是把这件事前置成一份契约——**导演稿**：逐句写出口播原句、画面类型（出镜 / 录屏 / 讲解版式 / 空镜）、字幕高亮词、音效、转场和剪辑设计。剩下的交给一条**确定性流水线**：ffmpeg 粗剪、无头浏览器逐帧渲染 GSAP 版式动画、pyJianYingDraft 生成剪映草稿。同样一份导演稿，每次跑出来都一样；想换画面，改契约里的那一行重跑就行。
+
+```
+选题 ─→ 对标拆解 ─→ 口播稿 ─→ 导演稿（逐句契约） ─→ 转写 · 粗剪 · 字幕 · 对齐 · 版式 · 时间线 ─→ 预览成片 ─→ 推送剪映精修
+```
+
+## 功能一览
+
+- **一条流水线**：转写（本机 SenseVoice，离线）→ 粗剪 → 字幕 → 对齐文案 → 渲染版式 → 配素材 → 生成时间线 → 合成预览 → 推送剪映。
+- **4 种项目模式**：口播 + 录屏（出镜讲解配操作演示）、录屏即口播（边操作边讲）、配音 + 素材（TTS + 空镜）、成片重剪（给一条成片，按自然语言要求重剪）。
+- **180 个动态版式、23 套风格包**：数据卡、对比卡、编号清单、四象限、终端打字、聊天对话、章节条、品牌片尾……手绘笔记、瑞士排版、霓虹灯牌、BotOffice 纸感等风格一键切换。全部是 HTML + GSAP 写的，可以自己加。
+- **剪辑设计**：全片选一句重点句，工作台在它前面留半拍静音、前后句保持素；成片自检（节奏、转场密度、字幕长度、音效密度）。
+- **对标拆解库**：贴链接入库 → Agent 拆解 → 结构模板 / 标题公式 / 封面模板 / 开头模式入库，写新稿时直接套用。只拆结构、重做画面。
+- **素材库内置**：音乐音效目录、剪映文字模板 / 花字 / 转场 / 贴纸，以及 Pexels / Pixabay 空镜自动匹配（可选，自带 Key）。
+- **Agent 原生**：完整的 CLI 和本地 HTTP API，外部 agent（Codex、Claude 等）可以读项目、改导演稿、跑流水线；仓库里的 `AGENTS.md` 就是给 agent 看的接入说明。
+- **本地优先**：素材、转写、版式渲染全在本机；API Key 只存在你用户目录的配置文件里，不进项目文件夹、不上传。
+
+## 界面
+
+| 首页 · 一个入口 | 项目 · 素材与包装 | 草稿 · 选题到导演稿 |
+|---|---|---|
+| ![首页](docs/assets/img/ui-home.webp) | ![项目](docs/assets/img/ui-project.webp) | ![草稿](docs/assets/img/ui-drafts.webp) |
+
+| 对标库 | Motion 版式库 | 设置 · 创作者与 AI |
+|---|---|---|
+| ![对标库](docs/assets/img/ui-breakdowns.webp) | ![素材库](docs/assets/img/ui-library.webp) | ![设置](docs/assets/img/ui-settings.webp) |
+
+更多截图和演示视频见[在线介绍页](https://OWNER.github.io/onedraft/)。
+
+## 下载安装（macOS）
+
+1. 到 [Releases](../../releases) 下载 `OneDraft-<版本>-arm64.dmg`（Apple Silicon；约 650 MB，Python、FFmpeg、Chromium、转写模型全部内置，装完即用、不需要联网）。
+2. 打开 DMG，把 **OneDraft** 拖进「应用程序」。
+3. 第一次打开：应用没有经过 Apple 公证，需要在 **OneDraft 上右键 → 打开**（或「系统设置 → 隐私与安全性 → 仍要打开」）。
+4. 打开后在「常用设置 → AI 模型」填一个大模型的 API Key（写稿和 AI 拆解要用；转写、版式、剪辑不需要）。支持任何 OpenAI 兼容接口，内置 DeepSeek、智谱 GLM 的预设。
+5. 想用「推送剪映」：安装 [剪映专业版](https://www.capcut.cn/)（macOS 版），工作台会自动找到草稿目录；没装也能剪辑和看预览。
+
+**要求**：macOS 14 或更新，Apple Silicon（M1 及以后）。应用版的数据在 `~/Documents/OneDraft`，配置在 `~/Library/Application Support/OneDraft`。
+
+## 从源码运行
+
+需要 macOS（Linux 大体可用，但推送剪映依赖剪映专业版）、Python 3.10+、ffmpeg（要带 libass，烧字幕用——注意 Homebrew 现在的 `ffmpeg` 公式不带字幕滤镜，`setup.sh` 发现这种情况会自动往仓库的 `.tools/ffmpeg` 装一份 conda-forge 的，不动系统里的；不想装就加 `SKIP_FFMPEG_FETCH=1`，只是预览成片里不会有字幕）。
+
+```bash
+git clone https://github.com/OWNER/onedraft.git
+cd onedraft
+bash workbench/setup.sh                 # 建 .venv、装依赖、下载转写模型（约 310 MB）、检查 ffmpeg 和浏览器
+.venv/bin/python onedraft.py serve      # 启动并打开 http://127.0.0.1:8766
+```
+
+源码运行时数据目录就是仓库目录（`projects/`、`scripts/`、`breakdown/`、`_work/`，都已在 `.gitignore` 里），配置在 `~/.onedraft`。
+
+常用命令：
+
+```bash
+.venv/bin/python onedraft.py doctor                        # 检查环境
+.venv/bin/python onedraft.py serve --port 8800             # 换端口
+OC_NO_BROWSER=1 .venv/bin/python onedraft.py serve         # 只起服务，不打开浏览器
+```
+
+## 给 Agent 用（CLI / HTTP）
+
+外部 agent 不需要看素材，只需要读懂契约、改契约、跑流水线：
+
+```bash
+OD="python3 onedraft.py"                 # 源码运行用 .venv/bin/python
+# 应用版不用装 Python，包里自带；脚本路径要写全（相对路径找不到的话，它会当成双击启动、开窗口）：
+# OD="/Applications/OneDraft.app/Contents/MacOS/OneDraft /Applications/OneDraft.app/Contents/Resources/onedraft.py"
+$OD projects                             # 项目列表
+$OD show <pid> --json                    # 项目全貌：设置 + 每句契约 + 素材 + 缺口
+$OD line-set <pid> L9 '{"type":"layout","layout":"definition-card","data":{…}}'
+$OD run <pid> layouts timeline preview   # 改了画面：从渲染版式起重跑
+$OD preview <pid>
+```
+
+服务运行时还有同构的本地 HTTP API（`GET /api/projects/<pid>`、`POST .../update`、`/run`、`/push` 等，只监听 127.0.0.1）。完整的字段、规则和现成 runbook 见 [AGENTS.md](AGENTS.md)。
+
+## 目录结构
+
+```
+onedraft.py          命令行入口（serve / doctor / 剪辑网关）
+workbench/           工作台：本地 HTTP 服务 + 前端（原生 JS）+ 写稿 / 拆解 / 流水线
+engine/              剪辑引擎：时间线编译成剪映草稿（pyJianYingDraft）、美颜、包装、标题
+motion/              版式与动效：180 个 HTML/GSAP 模板、风格包、目录、逐帧渲染器
+covers/              封面生成（HTML 模板 + 无头浏览器出图）
+wbpipe/              WorkBuddy 链接解析与报告（可选）
+examples/            首次启动载入的示例项目、草稿、对标条目
+desktop/             macOS 应用版：启动器 + 打包脚本
+docs/                介绍页（GitHub Pages）
+tools/               转写模型下载、示例素材生成
+AGENTS.md            给 agent 看的接入说明
+```
+
+## 文件在哪（应用版）
+
+| 目录 | 放什么 |
+|---|---|
+| `~/Documents/OneDraft/` | `projects/`（项目素材与成片）、`scripts/`（草稿）、`breakdown/`（对标库）、`_work/`（缓存） |
+| `~/Library/Application Support/OneDraft/` | API Key、登录态、你改过的预设、`config.json`、`catalog/`（这台机器扫出来的剪映素材目录） |
+
+两个目录都能在「常用设置 → 创作者与目录」里一键打开。
+
+## 自己打包 macOS 应用
+
+`desktop/build_macos.sh` 一条命令走完：取一份 python.org 的 Python（已装 framework 版的话用 `PYTHON=` 指定）→ 建构建环境 → 收集 ffmpeg / Chromium / 转写模型 → PyInstaller → 签名 → **在纯净环境里自检** → 出 DMG。自检（`desktop/selfcheck.py`）会把 OneDraft 用到的模块逐个 import、起一次 Chromium、加载转写模型、确认 ffmpeg 滤镜和根证书都在包里；接着跑一遍体检，再把示例项目整条流水线跑完、推一份剪映草稿，然后重新验签名（`desktop/smoke.py`：运行中只要有代码往应用包里写过文件，签名就会坏）。任何一项不过就终止，不会留下一个「在这台机器上能跑」的坏包。
+
+```bash
+bash desktop/build_macos.sh              # 产物：dist/OneDraft.app、dist/OneDraft-<版本>-arm64.dmg
+SKIP_DMG=1 bash desktop/build_macos.sh   # 只出 .app
+```
+
+python.org 下载慢可以换镜像：`PYTHON_MIRROR=https://mirrors.huaweicloud.com/python bash desktop/build_macos.sh`。打 `v*` 标签后 GitHub Actions 会做同样的事并把 DMG 挂到 Release 上。
+
+## 常见问题
+
+**费用？** 软件本身开源免费（MIT）。AI 写稿和 AI 拆解调用你自己的大模型 Key（按量计费，一般一条视频几分到几毛钱）；转写、版式渲染、剪辑全在本机，不产生费用。配音（MiniMax）和空镜（Pexels / Pixabay）是可选功能，不填 Key 不影响主流程。
+
+**没有剪映能用吗？** 能。粗剪、字幕、版式、预览成片都不依赖剪映；只有最后一步「推送剪映」需要剪映专业版。
+
+**支持 Windows 吗？** 引擎本身是跨平台的 Python + ffmpeg，但应用版目前只打包了 macOS（Apple Silicon）。Windows 版在计划中，也欢迎 PR。
+
+**我的素材会上传吗？** 不会。转写用本机 SenseVoice 模型，版式在本机无头浏览器里渲染，成片在本机用 ffmpeg 合成。只有你在工作台里主动点「AI 写稿 / AI 拆解」时，稿子的文字才会发给你配置的大模型接口。
+
+**没写完 / 想参与？** 见 [CONTRIBUTING](#贡献) 和 [SECURITY.md](SECURITY.md)。
+
+## 贡献
+
+- 提 Issue 请带上：macOS 版本、应用版还是源码运行、复现步骤、`workbench` 终端里的报错。
+- 新版式：在 `motion/templates/` 里加一个目录（`template.html` + `examples/*.json`），工作台启动时会自动收进版式目录；参考 `motion/catalog/layout_guide.md` 和现有的 `_gen_batch*.py`。
+- 提 PR 前跑一遍示例项目：`python3 onedraft.py run demo-first-video transcribe roughcut captions align layouts broll timeline preview`。
+
+## 作者
+
+OneDraft 由 **潘多拉** 独立开发、开源并持续维护。
+
+| 联系方式 | |
+|---|---|
+| 微信 | `PandoraReads`（备注「OneDraft」） |
+| B 站 | [潘多拉的数字花园](https://space.bilibili.com/386246701) |
+| X（推特） | [@Rae_Pam1984](https://x.com/Rae_Pam1984) |
+
+用的时候卡在哪、想要什么新版式，欢迎提 Issue；想交流视频创作工作流也可以直接找作者。
+
+## 许可
+
+[MIT](LICENSE)，版权所有 © 2026 Rae Pam（潘多拉）。第三方来源与署名见 [THIRD_PARTY.md](THIRD_PARTY.md)；剪映 / CapCut 是字节跳动的产品，本项目与它没有关联。

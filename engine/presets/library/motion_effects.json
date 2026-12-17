@@ -1,0 +1,414 @@
+[
+ {
+  "id": "M01",
+  "name": "期数贴纸落定",
+  "in": "series-open",
+  "from": "dbs1"
+ },
+ {
+  "id": "M02",
+  "name": "胶囊逐个点亮",
+  "in": "series-open",
+  "from": "dbs1"
+ },
+ {
+  "id": "M03",
+  "name": "骨架占位 → 逐格填充",
+  "in": "numbered-list / compare-card / pain-solution（reveal=skeleton）",
+  "from": "dbs1"
+ },
+ {
+  "id": "M04",
+  "name": "录屏压暗 → 讲解板叠上",
+  "in": "待做（编译器转场）",
+  "from": [
+   "dbs1",
+   "dbs6"
+  ]
+ },
+ {
+  "id": "M05",
+  "name": "导流小卡弹出收回",
+  "in": "guide-card",
+  "from": "dbs1"
+ },
+ {
+  "id": "M06",
+  "name": "品牌片尾卡",
+  "in": "brand-outro",
+  "from": "dbs1"
+ },
+ {
+  "id": "M07",
+  "name": "名字标签云炸开",
+  "in": "待做",
+  "from": "dbs2"
+ },
+ {
+  "id": "M08",
+  "name": "步骤卡 → 左上章节角标",
+  "in": "待做",
+  "from": "dbs2"
+ },
+ {
+  "id": "M09",
+  "name": "步骤轴逐个点亮",
+  "in": "timeline / chapter-bar（待加逐个点亮模式）",
+  "from": [
+   "dbs2",
+   "dbs6",
+   "dbs10"
+  ]
+ },
+ {
+  "id": "M10",
+  "name": "两侧大字依次砸出",
+  "in": "kinetic-quote（待加叠在口播上的模式）",
+  "from": [
+   "dbs3",
+   "dbs14",
+   "dbs15"
+  ],
+  "examples": [
+   "dbs14：立体大字（金属蓝 / 红）从远处淡入放大，停在人物头侧，副句白色半透明斜体",
+   "dbs15：结尾全屏口播，右侧竖排红黑大字「说清要什么 / 说清为什么」"
+  ]
+ },
+ {
+  "id": "M11",
+  "name": "分组目录卡",
+  "in": "option-wall",
+  "from": [
+   "dbs3",
+   "dbs15"
+  ],
+  "examples": [
+   "dbs15：4 张淡色方向卡 01–04 依次浮入 + 「建议先收藏」标签"
+  ]
+ },
+ {
+  "id": "M12",
+  "name": "「需求 → 工具」对照表逐行出现",
+  "in": "recap（待加两列表格模式）",
+  "from": "dbs3"
+ },
+ {
+  "id": "M13",
+  "name": "挑战进度方阵 N/100",
+  "in": "待做",
+  "from": "dbs3"
+ },
+ {
+  "id": "M14",
+  "name": "站点编号换场 + 小人前进",
+  "in": "station-path",
+  "from": "dbs4"
+ },
+ {
+  "id": "M15",
+  "name": "卡拉 OK 式逐词点亮字幕",
+  "in": "字幕 karaoke（engine/compile.py，剪映卡拉OK动画）",
+  "from": [
+   "dbs4",
+   "dbs5"
+  ]
+ },
+ {
+  "id": "M16",
+  "name": "大白话 → 代码逐行打出",
+  "in": "terminal",
+  "from": [
+   "dbs4",
+   "dbs6"
+  ]
+ },
+ {
+  "id": "M17",
+  "name": "上限柱图生长",
+  "in": "data-bar",
+  "from": "dbs4"
+ },
+ {
+  "id": "M18",
+  "name": "台阶回顾",
+  "in": "待做",
+  "from": "dbs4"
+ },
+ {
+  "id": "M19",
+  "name": "粒子树首尾呼应",
+  "in": "待做",
+  "from": [
+   "dbs4",
+   "dbs5"
+  ]
+ },
+ {
+  "id": "M20",
+  "name": "分数仪表盘",
+  "in": "score-gauge",
+  "from": "dbs5"
+ },
+ {
+  "id": "M21",
+  "name": "双屏 VS：用了 / 没用",
+  "in": "ab-split",
+  "from": [
+   "dbs5",
+   "dbs7"
+  ]
+ },
+ {
+  "id": "M22",
+  "name": "小节号 + 背景大字水印",
+  "in": "待做",
+  "from": [
+   "dbs5",
+   "dbs15"
+  ],
+  "examples": [
+   "dbs15：POINT 0X/04 + 超大粗黑标题 + 红色短下划线，背景大号淡色描边数字，每章换底色"
+  ]
+ },
+ {
+  "id": "M23",
+  "name": "人物抠像 + 身后大字",
+  "in": "待做",
+  "from": [
+   "dbs6",
+   "dbs9",
+   "dbs10"
+  ]
+ },
+ {
+  "id": "M24",
+  "name": "一镜到底画布推移（红线串联）",
+  "in": "camera-journey",
+  "from": [
+   "dbs7",
+   "dbs14"
+  ],
+  "examples": [
+   "dbs14：工作流画布录屏，镜头沿节点推移，当前节点绿框高亮 + 上方浮出斜体角色名"
+  ]
+ },
+ {
+  "id": "M25",
+  "name": "斜贴胶带大字",
+  "in": "tape-title",
+  "from": "dbs7"
+ },
+ {
+  "id": "M26",
+  "name": "满屏色块转场卡",
+  "in": "color-wipe",
+  "from": "dbs7"
+ },
+ {
+  "id": "M27",
+  "name": "卡片斜叠入",
+  "in": "camera-journey（kind: cards）",
+  "from": "dbs7"
+ },
+ {
+  "id": "M28",
+  "name": "冲屏变焦入场（放大变形）",
+  "in": "剪映原生：录屏入场「动感缩小」/ 转场「冲屏扭曲」（包装预设 P06）",
+  "from": "dbs8"
+ },
+ {
+  "id": "M29",
+  "name": "录屏局部放大·硬切",
+  "in": "recording.camera（剪映关键帧缩放，调试中）",
+  "from": "dbs8"
+ },
+ {
+  "id": "M30",
+  "name": "目录快闪大字",
+  "in": "agenda-flash",
+  "from": "dbs9"
+ },
+ {
+  "id": "M31",
+  "name": "暗色界面示意逐块点亮",
+  "in": "workflow-flow（配 dark-tech 风格包）",
+  "from": "dbs9"
+ },
+ {
+  "id": "M32",
+  "name": "侧边关键词胶囊",
+  "in": "side-tags",
+  "from": [
+   "dbs9",
+   "dbs17"
+  ]
+ },
+ {
+  "id": "M33",
+  "name": "录屏压暗 + 超大字",
+  "in": "待做（可先用 kinetic-quote 叠绿幕）",
+  "from": [
+   "dbs9",
+   "dbs14"
+  ],
+  "examples": [
+   "dbs14：录屏上「多人 → + 多Agent → 同群协作」逐词砸出，红绿立体斜体"
+  ]
+ },
+ {
+  "id": "M34",
+  "name": "双大数字 + 图标",
+  "in": "dual-stat",
+  "from": "dbs10"
+ },
+ {
+  "id": "M35",
+  "name": "取景框问题卡",
+  "in": "frame-question",
+  "from": "dbs10"
+ },
+ {
+  "id": "M36",
+  "name": "星空暗底章节卡",
+  "in": "待做（可先用 station-path / chapter-bar）",
+  "from": [
+   "dbs10",
+   "dbs17"
+  ]
+ },
+ {
+  "id": "M37",
+  "name": "剪报拼贴字母",
+  "in": "collage-title",
+  "from": "dbs11"
+ },
+ {
+  "id": "M38",
+  "name": "白光扫过变复印海报",
+  "in": "待做（需要人物抠像）",
+  "from": "dbs11"
+ },
+ {
+  "id": "M39",
+  "name": "人物白边描边抠像",
+  "in": "剪映原生：智能抠像 + 描边",
+  "from": [
+   "dbs11",
+   "dbs12"
+  ]
+ },
+ {
+  "id": "M40",
+  "name": "大字飞入接力（24小时 → 600小时）",
+  "in": "text-flash-cuts（mode=relay）",
+  "from": "dbs12"
+ },
+ {
+  "id": "M41",
+  "name": "笔刷大字砸入（困局 / 凭啥）",
+  "in": "sticker-slap（mode=brush；tone=red/yellow，burst=1/0）",
+  "from": "dbs12"
+ },
+ {
+  "id": "M42",
+  "name": "飞轮圆环逐词",
+  "in": "cycle（mode=orbit）",
+  "from": "dbs12"
+ },
+ {
+  "id": "M43",
+  "name": "顶部章节进度条",
+  "in": "chapter-bar（mode=progress；durations=每章秒数）",
+  "from": "dbs12"
+ },
+ {
+  "id": "M44",
+  "name": "图标卡 → 箭头 → 比喻卡",
+  "in": "term-chain（cards 写 2 张）",
+  "from": "dbs13"
+ },
+ {
+  "id": "M45",
+  "name": "中心卡 + 卫星标签逐个弹出",
+  "in": "term-chain（cards 写 1 张 + tags）",
+  "from": "dbs13"
+ },
+ {
+  "id": "M46",
+  "name": "三卡链条逐个弹出",
+  "in": "term-chain（cards 写 3–4 张）",
+  "from": "dbs13"
+ },
+ {
+  "id": "M47",
+  "name": "产品图标贴在手上（跟手）",
+  "in": "待做（剪映运动跟踪 / 关键帧，未验证能否自动化）",
+  "from": "dbs13"
+ },
+ {
+  "id": "M48",
+  "name": "录屏撕纸边框 + 圆形小窗",
+  "in": "待做（先在剪映里用蒙版 / 贴纸；圆形小窗用 pip corner=bl）",
+  "from": "dbs14"
+ },
+ {
+  "id": "M49",
+  "name": "小人头顶问号 → 对勾",
+  "in": "待做（可先用 stick-teacher / office-helper）",
+  "from": "dbs15"
+ },
+ {
+  "id": "M50",
+  "name": "提示词表单逐行填写",
+  "in": "prompt-form",
+  "from": "dbs15"
+ },
+ {
+  "id": "M51",
+  "name": "评论截图堆叠",
+  "in": "待做（可做成 notif-stack 的评论卡模式）",
+  "from": "dbs16"
+ },
+ {
+  "id": "M52",
+  "name": "多光标协作打字",
+  "in": "multi-cursor",
+  "from": "dbs16"
+ },
+ {
+  "id": "M53",
+  "name": "霓虹灯牌闪烁点亮 + 下摇换牌",
+  "in": "待做",
+  "from": "dbs16"
+ },
+ {
+  "id": "M54",
+  "name": "胶囊标签歪着拍入再摆正",
+  "in": "待做（可先用 sticker-slap）",
+  "from": "dbs16"
+ },
+ {
+  "id": "M55",
+  "name": "痛点满屏红底 + 斜贴文字标签",
+  "in": "待做（可先用 sticker-slap）",
+  "from": "dbs17"
+ },
+ {
+  "id": "M56",
+  "name": "会员卡依次插进钱包",
+  "in": "待做",
+  "from": "dbs17"
+ },
+ {
+  "id": "M57",
+  "name": "口播右上暗色信息卡",
+  "in": "待做（剪映文字模板，写成包装预设）",
+  "from": "dbs17"
+ },
+ {
+  "id": "M58",
+  "name": "机器人经过红线卡片",
+  "in": "待做（可先用 bo-checklist）",
+  "from": "dbs17"
+ }
+]

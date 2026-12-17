@@ -1,0 +1,72 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "center",
+  "type": "string",
+  "label": "中心主题",
+  "default": "一人公司"
+ },
+ {
+  "id": "branches",
+  "type": "string",
+  "label": "分支 JSON：[{icon, text}] 3–6 个",
+  "default": "[{\"icon\": \"💡\", \"text\": \"一个好产品\"}, {\"icon\": \"📣\", \"text\": \"一个内容号\"}, {\"icon\": \"🤖\", \"text\": \"一堆 Bot\"}, {\"icon\": \"💰\", \"text\": \"一个付费点\"}, {\"icon\": \"⏰\", \"text\": \"守住时间\"}]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .sn-c { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #222; font-family: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', sans-serif; text-align: center; }
+  .sn-b { position: absolute; display: flex; flex-direction: column; align-items: center; gap: .1em; font-weight: 700; color: #222; font-family: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', sans-serif; white-space: nowrap; }
+  .sn-b i { font-style: normal; font-size: 1.6em; line-height: 1; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const bs = (K.parse(K.V.branches) || []).slice(0, 6), n = bs.length;
+    K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#FFFDF7');
+    const cx = W / 2, cy = H * .5, cw = Math.min(W * .5, 520 * S), ch = cw * .42;
+    const cl = K.drawable(K.path(`M ${cx - cw / 2} ${cy - ch / 2 + 10 * S} Q ${cx} ${cy - ch / 2 - 18 * S} ${cx + cw / 2} ${cy - ch / 2 + 6 * S} L ${cx + cw / 2 - 8 * S} ${cy + ch / 2} Q ${cx} ${cy + ch / 2 + 14 * S} ${cx - cw / 2 + 6 * S} ${cy + ch / 2 - 4 * S} Z`, '#222', 5 * S, '#FFE58A'));
+    tl.to(cl, { strokeDashoffset: 0, duration: .6 }, .2);
+    const c = K.el('sn-c', K.V.center || '', { left: cx - cw / 2 + 'px', top: cy - ch / 2 + 'px', width: cw + 'px', height: ch + 'px', fontSize: Math.min(ch * .42, cw / Math.max(3, [...(K.V.center || '')].length) * .9) + 'px' });
+    tl.fromTo(c, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)' }, .6);
+    const rx = portrait ? W * .34 : W * .36, ry = portrait ? H * .32 : H * .34, fs = (portrait ? 40 : 36) * S, cols = ['#E5372B', '#2F6FE0', '#2BA84A', '#F28C28', '#8E44AD', '#16A085'];
+    bs.forEach((b, i) => {
+      const a = -Math.PI / 2 + (i + .5) / n * Math.PI * 2, bx = cx + Math.cos(a) * rx, by = cy + Math.sin(a) * ry, t = 1.1 + i * .45;
+      const sx = cx + Math.cos(a) * cw * .5, sy = cy + Math.sin(a) * ch * .55;
+      const ln = K.drawable(K.path(`M ${sx} ${sy} Q ${(sx + bx) / 2 + (K.rnd() - .5) * 60 * S} ${(sy + by) / 2 + (K.rnd() - .5) * 60 * S} ${bx} ${by}`, cols[i % 6], 4 * S)); ln.setAttribute('fill', 'none'); ln.setAttribute('stroke-dasharray', ln.style.strokeDasharray);
+      tl.to(ln, { strokeDashoffset: 0, duration: .35 }, t);
+      const e = K.el('sn-b', null, { fontSize: fs + 'px', color: cols[i % 6] }); e.innerHTML = `<i>${b.icon || '•'}</i><span></span>`; e.querySelector('span').textContent = b.text || '';
+      e.style.left = bx - e.offsetWidth / 2 + 'px'; e.style.top = by - e.offsetHeight / 2 + 'px';
+      tl.fromTo(e, { opacity: 0, scale: .4, rotation: (K.rnd() - .5) * 20 }, { opacity: 1, scale: 1, rotation: (K.rnd() - .5) * 6, duration: .4, ease: 'back.out(2.5)' }, t + .25);
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

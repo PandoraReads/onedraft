@@ -1,0 +1,103 @@
+{
+  "id": "warm-story",
+  "order": 5,
+  "name": "暖纸故事",
+  "desc": "暖纸点点本：米白点点笔记本纸（和竖版录屏装饰框同一种纸）、宋体字幕、逐字显影的标题、慢叠化。音效少、背景音乐稍大，贴纸只偶尔点缀。适合个人经历、复盘、成长故事、读书分享。",
+  "style_pack": "warm-notebook",
+  "layout_tones": [
+    "复古",
+    "纸感",
+    "高级"
+  ],
+  "titles": {
+    "preset": "暖纸宋体",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "layouts": {
+    "anim_in": "渐显",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "screens": {
+    "anim_in": "渐显"
+  },
+  "chapter": {
+    "style": "top-bar",
+    "transition": [
+      "翻页",
+      "旋转翻页",
+      "斜线翻页"
+    ],
+    "transition_dur": 0.6
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "bgm": {
+    "volume": 0.28
+  },
+  "stickers": {
+    "density": "low",
+    "flavor": "温柔"
+  },
+  "caption_variants": [
+    {
+      "id": "serif",
+      "name": "宋体深棕 + 米白边",
+      "captions": {
+        "font": "思源中宋",
+        "size": 8.5,
+        "color": "#3A2E25",
+        "stroke": {
+          "color": "#FFF8EC",
+          "width": 35
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#B5552B",
+          "scale": 1.0
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false
+      }
+    },
+    {
+      "id": "white",
+      "name": "白字宋体 + 淡影",
+      "captions": {
+        "font": "思源中宋",
+        "size": 8.5,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#3A2E25",
+          "width": 25
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#F2C49C",
+          "scale": 1.0
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false
+      }
+    }
+  ],
+  "from": [
+    "12-04"
+  ],
+  "aroll_fx": {
+    "max": 2,
+    "only": [
+      "高光时刻",
+      "彩色蜡笔描边"
+    ]
+  }
+}

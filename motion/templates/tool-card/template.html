@@ -1,0 +1,73 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "name", "type": "string", "label": "工具名", "default": "Obsidian"}, {"id": "icon", "type": "string", "label": "图标文字（1–2 字，可空则取名字首字母）", "default": ""}, {"id": "tagline", "type": "string", "label": "一句话介绍", "default": "本地优先的 Markdown 笔记，搭第二大脑的首选"}, {"id": "tags", "type": "string", "label": "标签 JSON", "default": "[\"免费\", \"本地存储\", \"插件生态\"]"}, {"id": "features", "type": "string", "label": "亮点 JSON，2–4 条", "default": "[\"双向链接，笔记自动成网\", \"上千个社区插件\", \"数据全在自己电脑里\"]"}, {"id": "footer", "type": "string", "label": "底部（价格 / 网址，可空）", "default": "obsidian.md"}, {"id": "bg", "type": "string", "label": "背景：paper / green / white", "default": "paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .nm { font-weight: 700; white-space: nowrap; }
+  .tg { font-weight: 700; color: var(--ink); white-space: nowrap; display: flex; align-items: center; justify-content: center; }
+  .tline { line-height: 1.35; color: var(--ink-soft); }
+  .ft { line-height: 1.3; }
+  .ic { font-weight: 700; color: var(--card); display: flex; align-items: center; justify-content: center; }
+  .foot { color: var(--pen-blue); font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    // 工具卡：卡片 → 图标章弹出 → 名称（荧光笔）→ 一句话 → 标签逐个贴上 → 亮点逐条打勾 → 底部网址
+    const b = portrait ? { x: W * .07, y: H * .2, w: W * .86, h: H * .6 } : { x: W * .12, y: H * .1, w: W * .76, h: H * .8 };
+    K.card(tl, b, .2);
+    const pad = 70 * S, r = (portrait ? 90 : 80) * S, icx = b.x + pad + r, icy = b.y + pad + r;
+    const icon = (K.V.icon || (K.V.name || '?').slice(0, 1)).toUpperCase();
+    const disc = K.path(K.roughEllipse(icx, icy, r, r, 4 * S), null, 0, C('--pen-blue'));
+    const ic = K.el('ic', icon, { left: icx - r + 'px', top: icy - r + 'px', width: 2 * r + 'px', height: 2 * r + 'px', fontSize: r * (icon.length > 1 ? .8 : 1.1) + 'px' });
+    tl.fromTo([disc, ic], { scale: 0, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: .4, ease: 'back.out(2.5)' }, .5);
+    const nx = icx + r + 40 * S, nw = b.x + b.w - pad - nx;
+    const nm = K.el('nm', null, { left: nx + 'px', top: icy - r * 1.05 + 'px', fontSize: (portrait ? 100 : 88) * S + 'px' });
+    const ns = document.createElement('span'); ns.className = 'kw'; ns.textContent = K.V.name || ''; nm.appendChild(ns);
+    while (nm.offsetWidth > nw && parseFloat(nm.style.fontSize) > 40 * S) nm.style.fontSize = parseFloat(nm.style.fontSize) - 4 * S + 'px';
+    tl.fromTo(nm, { opacity: 0, x: 20 * S }, { opacity: 1, x: 0, duration: .35 }, .8); K.animMarks(tl, [ns], 1.05);
+    const tags = K.parse(K.V.tags) || [], tfs = (portrait ? 38 : 34) * S; let tx = nx;
+    tags.forEach((t, i) => {
+      const e = K.el('tg', t, { fontSize: tfs + 'px', padding: `${6 * S}px ${18 * S}px` }); const w = e.offsetWidth, h = e.offsetHeight;
+      if (tx + w > b.x + b.w - pad) return;
+      const tyy = nm.offsetTop + nm.offsetHeight + 12 * S; e.style.left = tx + 'px'; e.style.top = tyy + 'px';
+      const p = K.path(K.roughRect(tx, tyy, w, h, 3 * S), C('--ink'), K.SW * .5, i % 2 ? C('--card') : (C('--accent-fill') || C('--marker'))); if (!(i % 2)) e.style.color = (C('--on-accent') || C('--ink'));
+      p.setAttribute('opacity', 1); K.layer.appendChild(e);
+      tl.fromTo([p, e], { opacity: 0, y: -10 * S }, { opacity: 1, y: 0, duration: .25, ease: 'back.out(2)' }, 1.4 + i * .18); tx += w + 18 * S;
+    });
+    let y = icy + r + 50 * S;
+    const tg = K.el('tline', K.V.tagline || '', { left: b.x + pad + 'px', top: y + 'px', width: b.w - 2 * pad + 'px', fontSize: (portrait ? 58 : 46) * S + 'px' });
+    tl.fromTo(tg, { opacity: 0 }, { opacity: 1, duration: .4 }, 2.0); y += tg.offsetHeight + 40 * S;
+    const ln = K.drawable(K.path(K.roughLine(b.x + pad, y, b.x + b.w - pad, y, 4 * S), C('--ink'), K.SW * .5)); tl.to(ln, { strokeDashoffset: 0, duration: .3 }, 2.3); y += 40 * S;
+    const ffs = (portrait ? 58 : 46) * S;
+    (K.parse(K.V.features) || []).forEach((f, i) => {
+      const t = 2.6 + i * .45, cy = y + ffs * .65;
+      const ck = K.drawable(K.path(K.check(b.x + pad + 24 * S, cy, ffs * .8), C('--pen-red'), K.SW)); tl.to(ck, { strokeDashoffset: 0, duration: .2 }, t);
+      const e = K.el('ft', f, { left: b.x + pad + 70 * S + 'px', top: y + 'px', width: b.w - 2 * pad - 70 * S + 'px', fontSize: ffs + 'px' });
+      tl.fromTo(e, { opacity: 0, x: 16 * S }, { opacity: 1, x: 0, duration: .3 }, t + .05); y += Math.max(e.offsetHeight, ffs * 1.3) + 22 * S;
+    });
+    if ((K.V.footer || '').trim()) {
+      const ft = K.el('foot', K.V.footer, { fontSize: 40 * S + 'px' }); ft.style.left = b.x + b.w - pad - ft.offsetWidth + 'px'; ft.style.top = b.y + b.h - pad - ft.offsetHeight + 'px';
+      tl.fromTo(ft, { opacity: 0 }, { opacity: 1, duration: .3 }, 2.8 + (K.parse(K.V.features) || []).length * .45);
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

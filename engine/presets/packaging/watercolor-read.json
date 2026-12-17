@@ -1,0 +1,97 @@
+{
+  "id": "watercolor-read",
+  "order": 8,
+  "name": "水彩读书",
+  "desc": "水彩风：文楷字幕、晕开的标题、水墨转场，安静舒缓。几乎不加音效，贴纸很少。适合读书笔记、学习感悟、治愈向口播。",
+  "style_pack": "watercolor",
+  "layout_tones": [
+    "纸感",
+    "高级"
+  ],
+  "titles": {
+    "preset": "水彩文楷",
+    "anim_out": "晕开",
+    "sfx": null
+  },
+  "layouts": {
+    "anim_in": "渐显",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "screens": {
+    "anim_in": "渐显"
+  },
+  "chapter": {
+    "style": "top-bar",
+    "transition": "水墨",
+    "transition_dur": 0.8
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "bgm": {
+    "volume": 0.3
+  },
+  "stickers": {
+    "density": "low",
+    "flavor": "温柔"
+  },
+  "caption_variants": [
+    {
+      "id": "kai",
+      "name": "文楷深字白边",
+      "captions": {
+        "font": "LXGWWenKai_Bold",
+        "size": 9,
+        "color": "#2B2622",
+        "stroke": {
+          "color": "#FFFFFF",
+          "width": 35
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#3E7CB1",
+          "scale": 1.0
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false
+      }
+    },
+    {
+      "id": "white",
+      "name": "文楷白字",
+      "captions": {
+        "font": "LXGWWenKai_Bold",
+        "size": 9,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#2B2622",
+          "width": 25
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#A8D8F0",
+          "scale": 1.0
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false
+      }
+    }
+  ],
+  "from": [
+    "12-04"
+  ],
+  "aroll_fx": {
+    "max": 2,
+    "only": [
+      "高光时刻"
+    ]
+  }
+}

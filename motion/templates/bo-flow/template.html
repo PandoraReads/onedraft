@@ -1,0 +1,103 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "一条视频的流水线"
+ },
+ {
+  "id": "steps",
+  "type": "string",
+  "label": "步骤 JSON：[{title, desc?, color?}]（3–5 步）",
+  "default": "[{\"title\": \"选题\", \"desc\": \"对标库挑一条\"}, {\"title\": \"文案\", \"desc\": \"导演稿 + 口播\"}, {\"title\": \"剪辑\", \"desc\": \"自动出剪映草稿\"}, {\"title\": \"发布\", \"desc\": \"标题 / 封面 / 话题\"}]"
+ },
+ {
+  "id": "summary",
+  "type": "string",
+  "label": "底部总结（可空）",
+  "default": "选题 → 文案 → 剪辑 → 发布，一个群接力"
+ },
+ {
+  "id": "hold",
+  "type": "string",
+  "label": "停几秒",
+  "default": "1.5"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  #layer > .bo { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; color: var(--ink, #16130F);
+    font-family: 'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', var(--font-hand), sans-serif;
+    --k: var(--ink, #16130F); --y: #FFD84D; --p: #F6A9DC; --m: #A8E6C4; --s: #A9DCF5; --l: #C9B8F5; --r: #E63946; --g: #2FA884; --w: #FFFFFF; }
+  .bo .ab { position: absolute; }
+  .bo .box { border: 5px solid var(--k); box-shadow: 12px 12px 0 var(--k); background: var(--w); box-sizing: border-box; }
+  .bo .chip { display: inline-block; padding: 8px 22px; font-weight: 700; font-size: 34px; line-height: 1.2; border: 4px solid var(--k); border-radius: 999px;
+    box-shadow: 6px 6px 0 var(--k); background: var(--w); white-space: nowrap; }
+  .bo .mono { font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace; }
+  .bo .disp { font-family: 'Space Grotesk', 'Noto Sans SC', 'PingFang SC', sans-serif; }
+  .bo .h2 { font-weight: 900; font-size: 92px; line-height: 1.1; white-space: nowrap; color: var(--title-ink, var(--k)); }
+  .bo .tblock { display: inline-block; padding: 14px 40px; font-weight: 900; font-size: 120px; line-height: 1.1; border: 6px solid var(--k); box-shadow: 16px 16px 0 var(--k); white-space: nowrap; }
+  .bo .win { border-radius: 26px; overflow: hidden; }
+  .bo .bar { height: 64px; border-bottom: 5px solid var(--k); display: flex; align-items: center; gap: 14px; padding: 0 24px; background: var(--w); font-weight: 700; font-size: 30px; }
+  .bo .bar i { width: 22px; height: 22px; border-radius: 50%; border: 4px solid var(--k); display: inline-block; }
+  .bo .cube { position: absolute; width: 220px; height: 220px; }
+  .bo .cube .f { position: absolute; inset: 0; background: #fff; border: 6px solid var(--k); border-radius: 26px; box-shadow: 14px 14px 0 var(--sh, var(--k)); }
+  .bo .cube .t { position: absolute; left: 0; right: 0; top: 0; height: 62px; background: var(--hat, var(--r)); border-bottom: 6px solid var(--k); border-radius: 20px 20px 0 0; }
+  .bo .cube .e { position: absolute; top: 100px; width: 22px; height: 34px; background: var(--k); border-radius: 6px; }
+  .bo .cube .mo { position: absolute; top: 150px; left: 92px; width: 36px; height: 18px; border: 6px solid var(--k); border-top: 0; border-radius: 0 0 20px 20px; }
+  .bo .cube .ck { position: absolute; top: 142px; width: 30px; height: 14px; background: #F7B6BC; border-radius: 8px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const ST = K.el('bo', null), sc = Math.min(W / 1920, H / 1080);
+    ST.style.transform = `translate(${(W - 1920 * sc) / 2}px, ${(H - 1080 * sc) / 2}px) scale(${sc})`;
+    const $ = s => ST.querySelector(s), $$ = s => [...ST.querySelectorAll(s)];
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const P = v => { const x = K.parse(v); return x == null ? [] : x; };
+    const COL = { yellow: '#FFD84D', pink: '#F6A9DC', mint: '#A8E6C4', sky: '#A9DCF5', lilac: '#C9B8F5', red: '#E63946', green: '#2FA884', white: '#FFFFFF', night: '#221C30' };
+    const col = (c, i) => COL[c] || (c && c[0] === '#' ? c : ['#FFD84D', '#F6A9DC', '#A8E6C4', '#A9DCF5', '#C9B8F5'][(i || 0) % 5]);
+    const pop = { scale: .6, opacity: 0, ease: 'back.out(2.2)', duration: .55 };
+    const slideL = { x: -140, opacity: 0, duration: .45, ease: 'power3.out' };
+    const cube = (x, y, s, hat, shadow) => `<div class="cube" style="left:${x}px;top:${y}px;transform:scale(${s || 1});--hat:${hat || '#E63946'};${shadow ? '--sh:' + shadow : ''}"><div class="f"></div><div class="t"></div><div class="e" style="left:70px"></div><div class="e" style="left:128px"></div><div class="ck" style="left:40px"></div><div class="ck" style="left:150px"></div><div class="mo"></div></div>`;
+    const H2 = (id, text, x, y, fs) => `<div class="ab h2" id="${id}" style="left:${x || 110}px;top:${y || 70}px;${fs ? 'font-size:' + fs + 'px' : ''}">${esc(text)}</div>`;
+    const HOLD = parseFloat(K.V.hold || '1.5');
+
+    const st = P(K.V.steps).slice(0, 5), m = st.length, cw = m === 5 ? 280 : 300, gap = (1600 - m * cw) / Math.max(1, m - 1) + cw, x0 = 160;
+    const cx = i => x0 + i * gap + cw / 2;
+    ST.innerHTML = H2('t', K.V.title) + `<svg class="ab" style="left:0;top:0" width="1920" height="1080" viewBox="0 0 1920 1080"><path id="fl" d="M${cx(0)} 790 H ${cx(m - 1)}" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="18 14"/></svg>`
+      + st.map((s, i) => `<div class="ab" style="left:${cx(i) - 4}px;top:700px;width:8px;height:90px;background:var(--k)"></div><div class="ab box sp" style="left:${x0 + i * gap}px;top:420px;width:${cw}px;height:280px;border-radius:24px;background:${col(s.color, i)};padding:28px;text-align:center"><div class="mono" style="font-weight:700;font-size:40px">0${i + 1}</div><div style="font-weight:900;font-size:60px;line-height:1.3">${esc(s.title)}</div><div style="font-weight:700;font-size:28px;line-height:1.4">${esc(s.desc || '')}</div></div>`).join('')
+      + `<div class="ab" id="tok" style="left:${cx(0) - 32}px;top:758px;width:64px;height:64px;border:5px solid var(--k);border-radius:50%;background:#E63946;box-shadow:5px 5px 0 var(--k)"></div>`
+      + (K.V.summary ? `<div class="ab" id="n" style="left:0;right:0;top:900px;text-align:center"><span class="chip" style="font-size:38px;background:#FFD84D">${esc(K.V.summary)}</span></div>` : '');
+    tl.from($('#t'), slideL, .05);
+    tl.from($$('.sp'), { ...pop, stagger: .3 }, .4);
+    const run = .5 + m * .45;
+    tl.fromTo($('#fl'), { strokeDashoffset: 1400 }, { strokeDashoffset: 0, duration: run, ease: 'none' }, .3);
+    tl.to($('#tok'), { x: cx(m - 1) - cx(0), duration: run, ease: 'power1.inOut' }, .4 + m * .3);
+    tl.to($$('.sp'), { y: -16, duration: .15, yoyo: true, repeat: 1, stagger: run / m }, .5 + m * .3);
+    if ($('#n')) tl.from($('#n'), pop, .5 + m * .3 + run);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

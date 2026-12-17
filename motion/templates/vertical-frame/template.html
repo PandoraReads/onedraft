@@ -1,0 +1,148 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"title","type":"string","label":"竖版标题（可含 \\n 手动换行）","default":"Apex 数据库：\n5 种视图 + 自动分组"},
+  {"id":"subtitle","type":"string","label":"副标题 / 栏目名（可空）","default":"Obsidian 插件教程"},
+  {"id":"brand","type":"string","label":"底部署名（可空）","default":"@你的账号名"},
+  {"id":"frame","type":"string","label":"装饰框款式：tape 手帐胶带 / notebook 笔记本 / sticky 便利贴 / polaroid 拍立得","default":"tape"},
+  {"id":"title_mode","type":"string","label":"标题：html 由本模板绘制 / jianying 只留位置，标题用剪映花字","default":"html"},
+  {"id":"palette","type":"string","label":"背景配色：cream 奶油 / mint 薄荷 / sakura 樱花 / sky 天空蓝 / kraft 牛皮纸 / night 夜间","default":"cream"},
+  {"id":"caption","type":"string","label":"拍立得下沿的手写说明（可空，仅 polaroid）","default":""},
+  {"id":"window","type":"string","label":"录屏窗口 JSON：{x,y,w,h}（画布像素）","default":"{\"x\":40,\"y\":470,\"w\":1000,\"h\":750}"}
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { margin: 0; padding: 0; }
+  #root { position: relative; width: __W__px; height: __H__px; overflow: hidden; font-family: var(--font-hand); color: var(--ink);
+    background-color: var(--paper); background-image: radial-gradient(var(--paper-dot) 2.2px, transparent 2.6px);
+    background-size: 40px 40px; background-position: 20px 20px; }
+  svg { position: absolute; inset: 0; overflow: visible; }
+  .title { position: absolute; left: 0; right: 0; text-align: center; font-weight: 700; }
+  .title .line { position: relative; display: table; margin: 0 auto .1em; }
+  .title .hl { position: absolute; left: -12px; right: -12px; bottom: 6%; height: 42%; background: var(--marker);
+    opacity: var(--marker-alpha); transform-origin: left center; border-radius: 6px 14px 8px 12px; }
+  .title .txt { position: relative; -webkit-text-stroke: calc(var(--title-stroke, 0) * 1px) var(--ink); paint-order: stroke fill; }
+  .sub { position: absolute; left: 0; right: 0; text-align: center; color: var(--ink-soft); }
+  .sub span { display: inline-block; padding: .15em .7em; border: 3px solid var(--ink-soft); border-radius: 999px; }
+  .brand { position: absolute; left: 0; right: 0; text-align: center; color: var(--ink-soft); font-weight: 400; }
+  .win { position: absolute; background: #1f1c1a; border-radius: 18px; }
+  .pola .win, .f-polaroid .win { border-radius: 0; }
+  #root.f-notebook { background-image: linear-gradient(90deg, transparent 118px, var(--margin-line) 118px, var(--margin-line) 121px, transparent 121px),
+      repeating-linear-gradient(0deg, transparent 0 54px, var(--paper-line) 54px 56px); background-size: auto; background-position: 0 0; }
+  #root.f-sticky { background-image: radial-gradient(var(--paper-dot) 1.6px, transparent 2px); background-size: 22px 22px; }
+  .hole { position: absolute; width: 34px; height: 34px; border-radius: 50%; background: var(--paper-dot); box-shadow: inset 2px 3px 4px rgba(0,0,0,.25); }
+  .clip { position: absolute; width: 46px; height: 120px; border: 6px solid #9AA3AD; border-radius: 23px; border-bottom-color: transparent; }
+  .clip::after { content: ''; position: absolute; left: 7px; right: 7px; top: 14px; bottom: -40px; border: 5px solid #9AA3AD; border-radius: 15px; border-top-color: transparent; }
+  .note { position: absolute; box-shadow: 3px 6px 0 rgba(60,50,40,.16); }
+  .bignote { position: absolute; left: 70px; right: 70px; background: var(--note); box-shadow: 5px 8px 0 rgba(60,50,40,.18); }
+  .pola { position: absolute; background: var(--polaroid); box-shadow: 0 14px 30px rgba(40,30,20,.22), 0 2px 4px rgba(40,30,20,.15); }
+  .pcap { position: absolute; text-align: center; color: var(--ink); }
+  .tape { position: absolute; width: 150px; height: 46px; opacity: .85;
+    background: repeating-linear-gradient(-45deg, #F7B6C8 0 14px, #FBD3DE 14px 28px);
+    clip-path: polygon(2% 8%, 98% 0, 100% 50%, 97% 100%, 1% 94%, 0 50%); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script>
+  (function () {
+    const W = __W__, H = __H__, DUR = __DUR__;
+    // 变量：默认值来自 <html> 声明，再由渲染工具注入的 window.__OC_VARS 覆盖（不要用 HyperFrames 自带的读变量接口）。
+    const DECL = JSON.parse(document.documentElement.getAttribute('data-composition-variables') || '[]');
+    const V = Object.assign(Object.fromEntries(DECL.map(d => [d.id, d.default])), window.__OC_VARS || {});
+    let win = V.window; if (typeof win === 'string') win = JSON.parse(win);
+    const FRAME = V.frame || 'tape';
+    // ===== 配色：覆盖风格包里的颜色变量 =====
+    const PALETTES = {
+      cream:  { paper: '#FBF7EE', dot: '#D9D1C1', line: '#CFDCE8', margin: '#E8A0A0', marker: '#FFD84D', ink: '#2B2622', soft: '#7A7068', note: '#FFE680', pola: '#FFFFFF', win: '#1F1C1A' },
+      mint:   { paper: '#EEF7F1', dot: '#C3DCCD', line: '#C6E0D3', margin: '#F2A7A0', marker: '#FFE16B', ink: '#1F3029', soft: '#5E7569', note: '#FFF1A8', pola: '#FFFFFF', win: '#1B2420' },
+      sakura: { paper: '#FFF2F4', dot: '#F0C8D1', line: '#F5D3DB', margin: '#E79AAE', marker: '#FFB8CB', ink: '#3A2A30', soft: '#8A6B74', note: '#FFE0EA', pola: '#FFFFFF', win: '#26191E' },
+      sky:    { paper: '#EEF5FC', dot: '#C6D8EB', line: '#CADCF0', margin: '#EFA3A3', marker: '#FFE27A', ink: '#1F2C3A', soft: '#5F7185', note: '#FFF0A0', pola: '#FFFFFF', win: '#18212B' },
+      kraft:  { paper: '#E8DAC3', dot: '#C9B593', line: '#D5C3A4', margin: '#C9837A', marker: '#FFD24D', ink: '#2E2419', soft: '#6E5C46', note: '#FFE58A', pola: '#FBF8F2', win: '#211A12' },
+      night:  { paper: '#22252D', dot: '#3A3F4B', line: '#323845', margin: '#8C4A55', marker: '#C9952B', ink: '#F4EFE6', soft: '#A9A39A', note: '#4A4330', pola: '#F4EFE6', win: '#0E0F12' },
+    };
+    const PAL = PALETTES[V.palette] || PALETTES.cream, rs = document.documentElement.style;
+    [['--paper', PAL.paper], ['--paper-dot', PAL.dot], ['--paper-line', PAL.line], ['--margin-line', PAL.margin], ['--marker', PAL.marker],
+     ['--ink', PAL.ink], ['--ink-soft', PAL.soft], ['--note', PAL.note], ['--polaroid', PAL.pola]].forEach(([k, v]) => rs.setProperty(k, v));
+    document.getElementById('root').style.backgroundColor = PAL.paper;
+    document.getElementById('root').classList.add('f-' + FRAME);
+    const css = getComputedStyle(document.documentElement), C = k => css.getPropertyValue(k).trim();
+    const S = W / 1080, SW = parseFloat(C('--stroke')) * S;
+    let seed = 11; for (const ch of V.title) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
+    function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+    const j = a => (rnd() - .5) * 2 * a;
+    const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('ink'), layer = document.getElementById('layer');
+    const seg = (x1, y1, x2, y2, a) => `Q ${(x1 + x2) / 2 + j(a)} ${(y1 + y2) / 2 + j(a)} ${x2 + j(a * .4)} ${y2 + j(a * .4)}`;
+    const roughRect = (x, y, w, h, a) => { const x0 = x + j(a * .6), y0 = y + j(a * .6);
+      return `M ${x0} ${y0} ` + seg(x0, y0, x + w, y, a) + ' ' + seg(x + w, y, x + w, y + h, a) + ' ' + seg(x + w, y + h, x, y + h, a) + ' ' + seg(x, y + h, x0 + j(a), y0 + a * .8, a); };
+    function path(d, stroke, width) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', stroke); p.setAttribute('stroke-width', width); p.setAttribute('stroke-linecap', 'round'); svg.appendChild(p);
+      const len = p.getTotalLength(); p.setAttribute('stroke-dasharray', len + ' ' + (len + 20)); p.setAttribute('stroke-dashoffset', len + 10); return p; }
+
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, DUR);
+    // 录屏窗口底（深色，录屏会盖在上面；万一录屏比窗口小也不露纸色）
+    const wb = document.createElement('div'); wb.className = 'win';
+    Object.assign(wb.style, { left: win.x + 'px', top: win.y + 'px', width: win.w + 'px', height: win.h + 'px' }); layer.appendChild(wb);
+    // 标题：最多两行，自动缩放
+    const lines = String(V.title).split('\n').slice(0, 2);
+    const tEl = document.createElement('div'); tEl.className = 'title';
+    tEl.innerHTML = lines.map(() => '<div class="line"><span class="hl"></span><span class="txt"></span></div>').join('');
+    tEl.querySelectorAll('.txt').forEach((s, k) => s.textContent = lines[k]);
+    let fs = (lines.length > 1 ? 82 : 96) * S; tEl.style.fontSize = fs + 'px'; layer.appendChild(tEl);
+    const maxW = W * .88; while ([...tEl.querySelectorAll('.line')].some(l => l.offsetWidth > maxW) && fs > 50 * S) { fs -= 2 * S; tEl.style.fontSize = fs + 'px'; }
+    const subH = V.subtitle ? 70 * S : 0;
+    const titleBlockH = tEl.offsetHeight + subH;
+    const top = Math.max(60 * S, (win.y - titleBlockH) / 2 - 10 * S);
+    if (V.subtitle) { const sEl = document.createElement('div'); sEl.className = 'sub'; sEl.innerHTML = '<span></span>';
+      sEl.querySelector('span').textContent = V.subtitle; sEl.style.fontSize = 34 * S + 'px'; sEl.style.top = top + 'px'; layer.appendChild(sEl);
+      tl.fromTo(sEl, { opacity: 0, y: -10 * S }, { opacity: 1, y: 0, duration: .4 }, .1); }
+    tEl.style.top = top + subH + 'px';
+    if (V.title_mode === 'jianying') tEl.style.visibility = 'hidden';     // 标题交给剪映（花字 / 描边字），这里只占位
+    window.__TITLE_BOX = { top: top + subH, height: tEl.offsetHeight };
+    tl.fromTo(tEl, { opacity: 0, y: 24 * S }, { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, .2);
+    tEl.querySelectorAll('.hl').forEach((hl, k) => tl.fromTo(hl, { scaleX: 0 }, { scaleX: 1, duration: .45, ease: 'power1.inOut' }, .65 + k * .3));
+    const pop = (el, at, op) => tl.fromTo(el, { opacity: 0, scale: .6 }, { opacity: op ?? 1, scale: 1, duration: .3, ease: 'back.out(2)' }, at);
+    const add = (cls, st) => { const e = document.createElement('div'); e.className = cls; Object.assign(e.style, st); layer.appendChild(e); return e; };
+    if (FRAME === 'tape' || FRAME === 'notebook') {
+      // 手绘双笔描边
+      [0, 1].forEach(k => { const p = path(roughRect(win.x - 10 * S, win.y - 10 * S, win.w + 20 * S, win.h + 20 * S, 7 * S), C('--ink'), SW * (k ? .6 : 1));
+        tl.to(p, { attr: { 'stroke-dashoffset': 0 }, duration: .6, ease: 'power1.inOut' }, .3 + k * .1); });
+    }
+    if (FRAME === 'tape') {
+      [[win.x - 40 * S, win.y - 22 * S, -32], [win.x + win.w - 110 * S, win.y - 22 * S, 30]].forEach(([x, y, r], k) => {
+        const t = add('tape', { left: x + 'px', top: y + 'px', transform: `rotate(${r}deg)` }); pop(t, .9 + k * .12, .85); });
+    } else if (FRAME === 'notebook') {
+      for (let y = 160 * S; y < H - 100 * S; y += 210 * S) add('hole', { left: 42 * S + 'px', top: y + 'px' });
+      const c = add('clip', { left: win.x + win.w * .72 + 'px', top: win.y - 70 * S + 'px', transform: 'rotate(8deg)' }); pop(c, 1.0);
+    } else if (FRAME === 'sticky') {
+      // 标题垫一张大便利贴（放在标题下层）
+      const n = add('bignote', { top: (top + subH - 24 * S) + 'px', height: (tEl.offsetHeight + 48 * S) + 'px', transform: 'rotate(-1.5deg)' });
+      layer.insertBefore(n, layer.firstChild); tEl.querySelectorAll('.hl').forEach(h => h.style.display = 'none'); pop(n, .15);
+      [['#FFB3C7', -60, -46, -10], ['#A8E6CF', win.w - 120, -52, 8], ['#FFD59E', -50, win.h - 80, 6], ['#B5D8FF', win.w - 110, win.h - 70, -7]].forEach(([c, dx, dy, r], k) => {
+        const e = add('note', { left: win.x + dx * S + 'px', top: win.y + dy * S + 'px', width: 170 * S + 'px', height: 130 * S + 'px', background: c, transform: `rotate(${r}deg)` });
+        pop(e, .6 + k * .1); });
+      // 便利贴要压在录屏上方的角落 → 剪映里录屏轨在下、装饰框需另出一层"前景"；这里先画在背景层，角落露出部分可见
+    } else if (FRAME === 'polaroid') {
+      const pad = 26 * S, bottom = (V.caption ? 120 : 90) * S;
+      const pl = add('pola', { left: win.x - pad + 'px', top: win.y - pad + 'px', width: win.w + 2 * pad + 'px', height: win.h + pad + bottom + 'px', transform: 'rotate(-1.2deg)' });
+      layer.insertBefore(pl, layer.firstChild); pop(pl, .2);
+      if (V.caption) { const pc = add('pcap', { left: win.x + 'px', width: win.w + 'px', top: win.y + win.h + 22 * S + 'px', fontSize: 46 * S + 'px', fontWeight: 700 });
+        pc.textContent = V.caption; tl.fromTo(pc, { opacity: 0 }, { opacity: 1, duration: .5 }, 1.0); }
+      const t = add('tape', { left: win.x + win.w / 2 - 75 * S + 'px', top: win.y - pad - 26 * S + 'px', transform: 'rotate(-3deg)' }); pop(t, .9, .85);
+    }
+    if (V.brand) { const b = document.createElement('div'); b.className = 'brand'; b.textContent = V.brand; b.style.fontSize = 32 * S + 'px';
+      b.style.top = H - 110 * S + 'px'; layer.appendChild(b); tl.fromTo(b, { opacity: 0 }, { opacity: 1, duration: .5 }, 1.2); }
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

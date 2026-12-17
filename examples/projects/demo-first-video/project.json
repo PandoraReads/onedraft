@@ -1,0 +1,22 @@
+{
+ "id": "demo-first-video",
+ "title": "示例 · 口播视频怎么从稿子走到成片",
+ "aspect": "9x16",
+ "style": "handdrawn-notes",
+ "style_custom": false,
+ "mode": "talking",
+ "aroll": "口播.mp4",
+ "camera": "",
+ "camera_offset": 0,
+ "screens": {},
+ "script": "script.json",
+ "script_src": "scripts/demo-first-video/script.json",
+ "gap_keep": 1.5,
+ "bgm": "",
+ "bgm_volume": 0.22,
+ "look": "",
+ "pip_on_broll": true,
+ "created": "2026-12-17 12:00",
+ "demo": true,
+ "note": "示例项目：口播是系统语音合成的，画面是占位图。换成你自己的素材就能直接用。"
+}

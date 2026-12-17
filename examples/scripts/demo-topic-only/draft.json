@@ -1,0 +1,18 @@
+{
+ "topic": "新手做口播视频，怎么写出第一版稿子",
+ "note": "示例选题：还没写稿。点「AI 写稿」就能从这里开始（先在「常用设置 → AI 模型」填一个大模型的 Key）。",
+ "platform": [
+  "小红书",
+  "抖音",
+  "B站"
+ ],
+ "aspect": "9x16",
+ "created": "2026-12-17 12:10",
+ "from_flow": "",
+ "intent": "rebuild",
+ "record_mode": "talking",
+ "duration": "60-90 秒",
+ "claimed": "",
+ "archived": false,
+ "archived_at": ""
+}

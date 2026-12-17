@@ -1,0 +1,26 @@
+/* 风格包：BotOffice 夜班 (botoffice-night)。深紫夜色方格底（对应 BotOffice「下班后办公室还在加班」的夜景），手机 / 远程 / 收尾段落用；标题白字，卡片仍是白底黑字。
+ * BotOffice 统一视觉系列（12-09）：墨黑 #16130F 粗描边 + 零模糊硬投影 + 樱桃红 #E63946 + 纸色 #F3EFE6；整屏纯色底按章节换色。与 handdrawn-notes 同一套变量。 */
+:root {
+  --ink: #16130F;
+  --ink-soft: #C9C1DA;
+  --marker: #E63946;
+  --marker-alpha: 1;
+  --pen-red: #E63946;
+  --pen-blue: #16130F;
+  --card: #FFFFFF;
+  --font-hand: 'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', sans-serif;
+  --title-weight: 900;
+  --stroke: 4px;
+  --roughness: 0;
+  --radius: 18;
+  --shadow-offset: 8;
+  --shadow-alpha: 1;
+  --title-stroke: 0;
+  --hl-radius: 0px;
+  --paper: #221C30;
+  --paper-dot: #3A3150;
+  --title-ink: #FFFFFF;
+  --paper-pattern: linear-gradient(var(--paper-dot) 2px, transparent 2px), linear-gradient(90deg, var(--paper-dot) 2px, transparent 2px);
+  --paper-size: 48px 48px;
+  --paper-pos: 0 0;
+}

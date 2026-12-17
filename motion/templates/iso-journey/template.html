@@ -1,0 +1,93 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "一个选题的旅程"
+ },
+ {
+  "id": "steps",
+  "type": "string",
+  "label": "站点 JSON：[{icon, label}] 3–7 站",
+  "default": "[{\"icon\": \"💡\", \"label\": \"冒出想法\"}, {\"icon\": \"🔍\", \"label\": \"找对标\"}, {\"icon\": \"✍️\", \"label\": \"写稿\"}, {\"icon\": \"🎙\", \"label\": \"录口播\"}, {\"icon\": \"🎬\", \"label\": \"剪辑\"}, {\"icon\": \"🚀\", \"label\": \"发布\"}]"
+ },
+ {
+  "id": "token",
+  "type": "string",
+  "label": "走在路上的东西（emoji）",
+  "default": "📦"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .d-lab { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; }
+  .d-sub { position: absolute; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .d-box { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 900; color: var(--ink); line-height: 1.25; }
+  .d-box small { font-weight: 700; color: var(--ink-soft); font-size: .62em; margin-top: .2em; }
+  .d-note { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }
+  .d-stamp { position: absolute; font-weight: 900; color: var(--pen-red); border: .12em solid var(--pen-red); border-radius: .2em; padding: .05em .4em; white-space: nowrap; }
+  .ij-i { position: absolute; display: flex; align-items: center; justify-content: center; line-height: 1; }
+  .ij-l { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; text-align: center; }
+  .ij-t { position: absolute; line-height: 1; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const PAL = ['--pen-red', '--pen-blue', '--marker', '--ink', '--ink-soft'].map(C).filter(Boolean);
+    const st = (K.parse(K.V.steps) || []).slice(0, 7), n = st.length;
+    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
+    const top = (K.V.title ? T.bottom : H * .06) + 60 * S, bot = H * .92;
+    // 等距网格上的 Z 字形路线
+    // 之字形排列：横版左右排开、上下交错；竖版上下排开、左右交错
+    const tw = portrait ? Math.min(W * .5, (bot - top) / (n + .8) * 1.7) : Math.min(W * .9 / (n + .2), (bot - top) * .6), th = tw * .5;
+    const raw = st.map((_, k) => portrait ? [W / 2 + (k % 2 ? 1 : -1) * tw * .32, top + th * 1.2 + k * th * 1.15] : [W * .05 + tw * .55 + k * (W * .9 - tw * 1.1) / Math.max(1, n - 1), (top + bot) / 2 + (k % 2 ? 1 : -1) * th * .45]);
+    const dx = 0, dy = 0;
+    const pts = raw.map(([x, y]) => [x + dx, y + dy]), fs = Math.min(tw * .17, (portrait ? 40 : 32) * S);
+    pts.forEach(([x, y], k) => {
+      const col = PAL[k % PAL.length], t = .5 + k * .25, d = th * .35;
+      const g = SV('g'); document.getElementById('ink').appendChild(g);
+      K.path(`M ${x - tw / 2} ${y} L ${x} ${y + th / 2} L ${x} ${y + th / 2 + d} L ${x - tw / 2} ${y + d} Z`, C('--ink'), K.SW * .4, col, g).setAttribute('fill-opacity', .55);
+      K.path(`M ${x + tw / 2} ${y} L ${x} ${y + th / 2} L ${x} ${y + th / 2 + d} L ${x + tw / 2} ${y + d} Z`, C('--ink'), K.SW * .4, col, g).setAttribute('fill-opacity', .35);
+      K.path(`M ${x} ${y - th / 2} L ${x + tw / 2} ${y} L ${x} ${y + th / 2} L ${x - tw / 2} ${y} Z`, C('--ink'), K.SW * .5, C('--card'), g);
+      tl.fromTo(g, { opacity: 0, y: -40 * S }, { opacity: 1, y: 0, duration: .35, ease: 'bounce.out' }, t);
+      const ic = K.el('ij-i', st[k].icon || '•', { left: x - tw * .25 + 'px', top: y - th * .9 + 'px', width: tw * .5 + 'px', height: th * .8 + 'px', fontSize: th * .55 + 'px' });
+      const lb = K.el('ij-l', st[k].label || '', { fontSize: fs + 'px' }); lb.style.left = x - lb.offsetWidth / 2 + 'px'; lb.style.top = y + th / 2 + d + 6 * S + 'px';
+      tl.fromTo([ic, lb], { opacity: 0, y: 10 * S }, { opacity: 1, y: 0, duration: .3 }, t + .2);
+    });
+    const tk = K.el('ij-t', K.V.token || '●', { fontSize: th * .5 + 'px' }), off = (p) => ({ x: p[0] - tk.offsetWidth / 2, y: p[1] - tk.offsetHeight * .9 });
+    tl.set(tk, Object.assign({ opacity: 0 }, off(pts[0])), 0); tl.to(tk, { opacity: 1, duration: .2 }, .6 + n * .25);
+    let t = .8 + n * .25;
+    for (let k = 1; k < n; k++) { const a = off(pts[k - 1]), b = off(pts[k]), o = { f: 0 };
+      tl.to(o, { f: 1, duration: .55, ease: 'power1.inOut', onUpdate: () => gsap.set(tk, { x: a.x + (b.x - a.x) * o.f, y: a.y + (b.y - a.y) * o.f - Math.sin(Math.PI * o.f) * th * .5 }) }, t); t += .7; }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

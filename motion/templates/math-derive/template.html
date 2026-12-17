@@ -1,0 +1,84 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "为什么日更也没涨粉"
+ },
+ {
+  "id": "steps",
+  "type": "string",
+  "label": "推导 JSON：[[左边, 右边], …] 2–5 行，左边可空",
+  "default": "[[\"涨粉\", \"曝光 × 转化\"], [\"\", \"（发得多）×（没人想关注）\"], [\"\", \"很多 × 接近 0\"], [\"\", \"几乎为 0\"]]"
+ },
+ {
+  "id": "hl",
+  "type": "string",
+  "label": "要高亮的那一行（从 1 数，可空）",
+  "default": "2"
+ },
+ {
+  "id": "result",
+  "type": "string",
+  "label": "结论框（可空）",
+  "default": "先解决「为什么关注你」"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .md-l { position: absolute; font-family: 'Times New Roman', 'LXGW WenKai', 'Kaiti SC', 'STKaiti', sans-serif; font-style: italic; color: #1C2B4A; white-space: nowrap; font-weight: 700; }
+  .md-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #1C2B4A; }
+  .md-r { position: absolute; font-weight: 900; color: #B3261E; white-space: nowrap; border: 4px solid #B3261E; padding: .2em .6em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const st = (K.parse(K.V.steps) || []).slice(0, 5), hl = parseInt(K.V.hl) || 0;
+    K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#FBFAF4');
+    for (let k = 0; k < 30; k++) { const y = H * k / 30; K.path(`M 0 ${y} L ${W} ${y}`, '#D7E3F0', 1 * S); }
+    K.path(`M ${W * .08} 0 L ${W * .08} ${H}`, '#F0B7B7', 2 * S);
+    if (K.V.title) { const t = K.el('md-t', K.V.title, { top: H * .07 + 'px', fontSize: (portrait ? 56 : 50) * S + 'px' }); tl.fromTo(t, { opacity: 0 }, { opacity: 1, duration: .4 }, .1); }
+    const fs = Math.min((portrait ? 54 : 52) * S, W * .8 / 16), eqx = portrait ? W * .32 : W * .38, top = H * (portrait ? .22 : .24), lh = fs * 1.9;
+    let t = .5;
+    st.forEach(([l, r], i) => {
+      const y = top + i * lh;
+      if (i + 1 === hl) { const b = K.path(K.shape(W * .1, y - fs * .25, W * .82, fs * 1.5, 6 * S), null, 0, '#FFF2A8'); tl.fromTo(b, { scaleX: 0, svgOrigin: `${W * .1} ${y}` }, { scaleX: 1, duration: .35 }, t); }
+      if (l) { const le = K.el('md-l', l, { top: y + 'px', fontSize: fs + 'px' }); le.style.left = eqx - le.offsetWidth - fs * .5 + 'px'; tl.fromTo(le, { opacity: 0 }, { opacity: 1, duration: .3 }, t); }
+      const eq = K.el('md-l', '=', { left: eqx - fs * .3 + 'px', top: y + 'px', fontSize: fs + 'px', fontStyle: 'normal' }); tl.fromTo(eq, { opacity: 0 }, { opacity: 1, duration: .2 }, t + .1);
+      const re = K.el('md-l', r, { left: eqx + fs * .5 + 'px', top: y + 'px', fontSize: fs + 'px' }); tl.fromTo(re, { opacity: 0, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)', duration: Math.max(.4, [...r].length * .05), ease: 'none' }, t + .2);
+      t += .4 + Math.max(.4, [...r].length * .05) + .2;
+    });
+    if (K.V.result) { const rr = K.el('md-r', '∴ ' + K.V.result, { fontSize: fs * 1.05 + 'px' }); rr.style.left = Math.max(W * .1, eqx - rr.offsetWidth * .3) + 'px'; rr.style.top = top + st.length * lh + fs * .4 + 'px';
+      tl.fromTo(rr, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)' }, t + .2); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

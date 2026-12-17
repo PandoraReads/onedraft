@@ -1,0 +1,3500 @@
+{
+ "_说明": "版式选用指南的手写数据（layout_catalog.py 读它生成 layout_guide.md）。intents = 这句话在干什么 → 候选版式（按推荐顺序）。layouts 里每个版式：i 意图、w 什么时候用、x 示范口播、t 调性（纸感 / 科技 / 复古 / 趣味 / 高级 / 新闻 / 数据），s 位置（open 开场 / body 正文 / turn 转场 / end 结尾 / over 叠在录屏或实拍上）。新做版式时在这里补一条，check_script 会提醒漏写。",
+ "intents": [
+  {
+   "id": "hook",
+   "name": "开场钩子 / 片名",
+   "signal": "第 1–2 句；反常识、结果先行、抛问题、亮片名",
+   "picks": [
+    "frame-break",
+    "tape-title",
+    "collage-title",
+    "frame-question",
+    "variety-pop",
+    "ransom-title",
+    "text-flash-cuts",
+    "spy-titles",
+    "synthwave-title",
+    "anime-dash",
+    "sticker-slap",
+    "kino-montage",
+    "impasto-strokes",
+    "woodcut-carve",
+    "series-open",
+    "travel-poster",
+    "trailer",
+    "multi-cursor"
+   ]
+  },
+  {
+   "id": "agenda",
+   "name": "预告本期内容",
+   "signal": "「今天讲 3 件事」「这期分几步」",
+   "picks": [
+    "agenda-flash",
+    "news-package",
+    "game-show",
+    "sketchnote-map",
+    "stained-window",
+    "soft-icons"
+   ]
+  },
+  {
+   "id": "pain",
+   "name": "痛点 / 焦虑场景",
+   "signal": "「你是不是也…」「每天都…」「越…越…」",
+   "picks": [
+    "notif-stack",
+    "pain-solution",
+    "silhouette-beat",
+    "vhs-tape",
+    "countdown",
+    "thermal-camera",
+    "comic-panels",
+    "manga-moment",
+    "office-helper",
+    "mood-forecast"
+   ]
+  },
+  {
+   "id": "concept",
+   "name": "定义 / 讲一个概念",
+   "signal": "「X 是什么」「所谓 X，就是…」",
+   "picks": [
+    "definition-card",
+    "term-chain",
+    "retro-lesson",
+    "chalk-board",
+    "stick-teacher",
+    "tablet-sketch",
+    "marker-words",
+    "glass-hero",
+    "gilded-initial",
+    "ink-bloom",
+    "shape-morph",
+    "liquid-morph",
+    "prompt-form"
+   ]
+  },
+  {
+   "id": "list",
+   "name": "列清单 / 盘点几个",
+   "signal": "「5 个工具」「三个方法」「第一…第二…」",
+   "picks": [
+    "numbered-list",
+    "term-chain",
+    "boil-list",
+    "pastel-picks",
+    "receipt",
+    "quest-list",
+    "sticker-slap",
+    "brick-stack",
+    "soft-icons",
+    "stained-window",
+    "pop-wall",
+    "museum-exhibit",
+    "tool-card"
+   ]
+  },
+  {
+   "id": "compare",
+   "name": "二选一对比 / 前后变化",
+   "signal": "「A vs B」「用之前 / 用之后」「错误 vs 正确」",
+   "picks": [
+    "compare-card",
+    "before-after",
+    "ab-split",
+    "satellite-briefing",
+    "scoreboard",
+    "score-gauge",
+    "sticker-swap",
+    "venn",
+    "scope-wave",
+    "sketch-to-real"
+   ]
+  },
+  {
+   "id": "options",
+   "name": "多方案比较 / 选型 / 优先级",
+   "signal": "「这几个怎么选」「先做哪个」",
+   "picks": [
+    "option-wall",
+    "briefing-board",
+    "quadrant",
+    "radar",
+    "spreadsheet",
+    "pixel-rpg",
+    "pop-wall"
+   ]
+  },
+  {
+   "id": "number",
+   "name": "一个关键数字",
+   "signal": "句子里有一个最重要的数字 / 金额 / 时长 / 百分比",
+   "picks": [
+    "hero-stat",
+    "dual-stat",
+    "firefly-text",
+    "split-flap",
+    "microscope-zoom",
+    "map-explainer",
+    "kino-montage",
+    "score-gauge",
+    "hud-lock"
+   ]
+  },
+  {
+   "id": "trend",
+   "name": "数据趋势 / 占比 / 排名 / 规模",
+   "signal": "多个数字、「从 X 涨到 Y」「每 10 个人里有 3 个」「谁反超」",
+   "picks": [
+    "data-story",
+    "data-bar",
+    "pen-plotter",
+    "pictogram-count",
+    "pictogram-beats",
+    "data-blocks",
+    "data-stripes",
+    "agent-sim",
+    "long-pan",
+    "funnel",
+    "transit-map",
+    "scale-zoom",
+    "iso-crowd"
+   ]
+  },
+  {
+   "id": "process",
+   "name": "流程 / 步骤 / 工作流",
+   "signal": "「第一步…然后…最后」「整个流程是」",
+   "picks": [
+    "workflow-flow",
+    "whiteboard-flow",
+    "assembly-steps",
+    "assembly-line",
+    "instruction-manual",
+    "route-map",
+    "station-path",
+    "iso-journey",
+    "one-line",
+    "recipe",
+    "origami-fold",
+    "pixel-quest",
+    "desktop-flythrough",
+    "multi-cursor"
+   ]
+  },
+  {
+   "id": "structure",
+   "name": "框架 / 层级 / 组成 / 原理",
+   "signal": "「由几部分组成」「底层是」「背后其实是」",
+   "picks": [
+    "framework",
+    "isometric-stack",
+    "exploded",
+    "teardown",
+    "cutaway",
+    "xray-reveal",
+    "precise-mechanism",
+    "logic-tree",
+    "cycle",
+    "popup-book",
+    "sketchnote-map",
+    "riso-layers",
+    "lidar-survey"
+   ]
+  },
+  {
+   "id": "cause",
+   "name": "原因分析 / 推导 / 拆问题",
+   "signal": "「为什么」「因为…所以…」「问题出在」",
+   "picks": [
+    "proof-steps",
+    "math-derive",
+    "fishbone",
+    "logic-tree",
+    "detective-board",
+    "flow-field",
+    "precise-mechanism",
+    "telestrator"
+   ]
+  },
+  {
+   "id": "evidence",
+   "name": "证据 / 辟谣 / 核对 / 揭秘",
+   "signal": "「网上都说…其实」「我查了原文」「真相是」",
+   "picks": [
+    "archive-lighttable",
+    "evidence-timeline",
+    "case-file",
+    "security-xray",
+    "xray-reveal",
+    "lidar-survey",
+    "radar-scan",
+    "hud-lock",
+    "thermal-camera"
+   ]
+  },
+  {
+   "id": "demo",
+   "name": "演示操作（没有录屏时）",
+   "signal": "讲怎么点、怎么用，但这句没安排录屏",
+   "picks": [
+    "browser-demo",
+    "terminal",
+    "chat-thread",
+    "ui-morph",
+    "living-screencast",
+    "desktop-flythrough",
+    "office-helper",
+    "tablet-sketch"
+   ]
+  },
+  {
+   "id": "story",
+   "name": "讲故事 / 场景 / 人物",
+   "signal": "「有个朋友」「那天晚上」「我第一次…」",
+   "picks": [
+    "comic-panels",
+    "manga-moment",
+    "crayon-page",
+    "shadow-play",
+    "pen-wash",
+    "ukiyo-scroll",
+    "travel-poster",
+    "rubber-sign",
+    "portal-worlds",
+    "tilt-shift",
+    "iso-crowd",
+    "dither-print",
+    "vhs-tape",
+    "newsreel"
+   ]
+  },
+  {
+   "id": "quote",
+   "name": "金句 / 观点 / 结论",
+   "signal": "一句话能单独截图转发；段落收尾的判断",
+   "picks": [
+    "quote-card",
+    "kinetic-quote",
+    "aurora-quote",
+    "firefly-text",
+    "woodcut-carve",
+    "ink-bloom",
+    "scratch-film",
+    "double-exposure",
+    "impasto-strokes",
+    "gilded-initial",
+    "marker-words",
+    "tape-title",
+    "ransom-title"
+   ]
+  },
+  {
+   "id": "news",
+   "name": "新闻 / 资讯 / 发布",
+   "signal": "「刚刚」「昨天 X 发布了」「今天 AI 圈」",
+   "picks": [
+    "breaking-news",
+    "news-headline",
+    "caption-news",
+    "news-package",
+    "newsreel",
+    "radar-scan"
+   ]
+  },
+  {
+   "id": "growth",
+   "name": "成长 / 升级 / 进度 / 坚持",
+   "signal": "「从 0 到 1」「升级了」「一年后」",
+   "picks": [
+    "pixel-rpg",
+    "pixel-quest",
+    "quest-list",
+    "brick-stack",
+    "score-gauge",
+    "agent-sim",
+    "data-blocks",
+    "timeline",
+    "station-path",
+    "mood-forecast"
+   ]
+  },
+  {
+   "id": "time",
+   "name": "时间线 / 历程",
+   "signal": "年份、「后来」「这三年」",
+   "picks": [
+    "timeline",
+    "evidence-timeline",
+    "transit-map",
+    "long-pan",
+    "ukiyo-scroll",
+    "city-symphony",
+    "station-path"
+   ]
+  },
+  {
+   "id": "fun",
+   "name": "节奏点 / 调侃 / 情绪起伏",
+   "signal": "反转、吐槽、玩梗、语气词多的句子",
+   "picks": [
+    "variety-pop",
+    "game-show",
+    "microgame",
+    "rubber-sign",
+    "sticker-swap",
+    "portal-worlds",
+    "office-helper",
+    "silhouette-beat",
+    "text-flash-cuts"
+   ]
+  },
+  {
+   "id": "turn",
+   "name": "转场 / 章节切换",
+   "signal": "每章第一句；「接下来」「说完 A 再说 B」",
+   "picks": [
+    "chapter-bar",
+    "color-wipe",
+    "station-path",
+    "camera-journey",
+    "text-flash-cuts",
+    "shape-morph",
+    "liquid-morph"
+   ]
+  },
+  {
+   "id": "recap",
+   "name": "回顾总结",
+   "signal": "「总结一下」「记住这三点」",
+   "picks": [
+    "recap",
+    "sketchnote-map",
+    "stained-window",
+    "chalk-board",
+    "case-file",
+    "receipt",
+    "ransom-title"
+   ]
+  },
+  {
+   "id": "cta",
+   "name": "引导关注 / 导流 / 下期",
+   "signal": "「关注」「评论区」「下期」「领取」",
+   "picks": [
+    "guide-card",
+    "trailer",
+    "brand-outro"
+   ]
+  },
+  {
+   "id": "over",
+   "name": "叠在录屏 / 实拍上",
+   "signal": "这句是 screen 或 aroll，但想加一层信息",
+   "picks": [
+    "collage-card",
+    "side-tags",
+    "screen-annotate",
+    "telestrator",
+    "vertical-frame",
+    "ab-split",
+    "agenda-flash",
+    "color-wipe"
+   ]
+  }
+ ],
+ "layouts": {
+  "ab-split": {
+   "i": [
+    "compare",
+    "over"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "同一件事用 / 不用两段效果并排对比，左右两段视频（或截图）同时播放",
+   "x": "同一句话，左边是没用 Skill 写的，右边是用了的，你自己看。"
+  },
+  "agenda-flash": {
+   "i": [
+    "agenda"
+   ],
+   "t": "高级",
+   "s": "open",
+   "w": "开头 5 秒用超大字砸出本期 2–4 个环节",
+   "x": "这期就三件事：装插件、写导演 Skill、让它复用。"
+  },
+  "agent-sim": {
+   "i": [
+    "trend",
+    "growth"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "讲一群人随时间的此消彼长（留存、淘汰、传播）",
+   "x": "100 个说要日更的人，一年后还在更的，只剩 15 个。"
+  },
+  "anime-dash": {
+   "i": [
+    "hook",
+    "fun"
+   ],
+   "t": "趣味",
+   "s": "open",
+   "w": "热血、赶 deadline、冲刺感的一句话",
+   "x": "离发布只剩一小时，我要把这条视频剪完！"
+  },
+  "archive-lighttable": {
+   "i": [
+    "evidence"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "核对原文 / 原始资料，发现流传的说法不对",
+   "x": "网上都说这句话是乔布斯说的，我翻了原始采访，根本不是。"
+  },
+  "assembly-line": {
+   "i": [
+    "process"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "一个东西经过几道工序被加工成成品（原稿→成片）",
+   "x": "一段口播进去，切口误、配字幕、加画面，出来就是成片。"
+  },
+  "assembly-steps": {
+   "i": [
+    "process"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "像组装说明书一样分步骤，适合搭建类教程",
+   "x": "搭这套系统只要四步，跟着装就行。"
+  },
+  "aurora-quote": {
+   "i": [
+    "quote"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "抒情、温柔的金句，适合段落收尾或片尾前",
+   "x": "慢一点没关系，方向对就行。"
+  },
+  "before-after": {
+   "i": [
+    "compare"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "同一件事改之前 / 改之后，强调变化",
+   "x": "以前剪一条要 3 小时，现在 20 分钟。"
+  },
+  "boil-list": {
+   "i": [
+    "list"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "轻松口吻的清单，线条一直轻轻抖，像手绘动画",
+   "x": "我每天必开的三个工具：Obsidian、剪映、Claude。"
+  },
+  "brand-outro": {
+   "i": [
+    "cta"
+   ],
+   "t": "高级",
+   "s": "end",
+   "w": "片尾最后一句（固定用）",
+   "x": "—"
+  },
+  "breaking-news": {
+   "i": [
+    "news",
+    "hook"
+   ],
+   "t": "新闻",
+   "s": "open",
+   "w": "爆炸性消息开场，红色突发条",
+   "x": "刚刚，OpenAI 又发了一个新模型。"
+  },
+  "brick-stack": {
+   "i": [
+    "list",
+    "growth"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "一点点积累、搭起来的过程（习惯、系统、作品集）",
+   "x": "每天一块小积木，30 天后就是一座塔。"
+  },
+  "briefing-board": {
+   "i": [
+    "options"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "几个方案逐项打勾打叉，最后拍板选一个",
+   "x": "三个剪辑方案我逐项比了一遍，最后选了剪映草稿。"
+  },
+  "browser-demo": {
+   "i": [
+    "demo"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "没录屏时模拟浏览器里搜索、点击、出结果",
+   "x": "打开网页，搜「OneDraft」，第一条就是。"
+  },
+  "camera-journey": {
+   "i": [
+    "turn",
+    "process"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "几张画面卡摆在大画布上，镜头沿红线一路推过去，一镜到底串起一整段",
+   "x": "从选题、写稿、录制到剪辑，这一路我都交给了 AI。"
+  },
+  "caption-news": {
+   "i": [
+    "news"
+   ],
+   "t": "新闻",
+   "s": "body",
+   "w": "静音也能看懂的大字新闻，适合信息密集的资讯句",
+   "x": "Claude 新版本：长文更稳，价格不变。"
+  },
+  "case-file": {
+   "i": [
+    "evidence",
+    "recap"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "把一个人 / 工具 / 案例当成案卷建档，最后盖章定性",
+   "x": "这个爆款我拆了一遍：标题、开头、结构，全在这儿。"
+  },
+  "chalk-board": {
+   "i": [
+    "concept",
+    "recap"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "像老师上课在黑板上写要点、圈重点",
+   "x": "记住一个公式：好选题 = 具体的人 + 具体的痛。"
+  },
+  "chapter-bar": {
+   "i": [
+    "turn"
+   ],
+   "t": "纸感",
+   "s": "turn",
+   "w": "章节切换条（工作台按 chapter 自动加，一般不用手写）",
+   "x": "第二部分：怎么写导演稿。"
+  },
+  "chat-thread": {
+   "i": [
+    "demo",
+    "story"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "群聊 / 私聊 / 和 AI 对话的过程，一条条气泡出现",
+   "x": "我在群里 @ 了一下 Bot，它两秒就回了。"
+  },
+  "city-symphony": {
+   "i": [
+    "time",
+    "fun"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "很多小事踩着节拍堆起来（一天的节奏、一年的打卡）",
+   "x": "365 天，每一格都是一条视频。"
+  },
+  "color-wipe": {
+   "i": [
+    "turn",
+    "over"
+   ],
+   "t": "高级",
+   "s": "turn",
+   "w": "整屏色块扫过 + 一句大字，强转场或强调",
+   "x": "但是，问题来了。"
+  },
+  "comic-panels": {
+   "i": [
+    "story",
+    "pain"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "一个小场景拆成几格漫画讲",
+   "x": "老板说要做视频，我打开剪映，然后盯着屏幕发呆了一小时。"
+  },
+  "compare-card": {
+   "i": [
+    "compare"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "两个东西左右各列几条优缺点",
+   "x": "写长文选 Claude 还是 ChatGPT？我各列三条。"
+  },
+  "countdown": {
+   "i": [
+    "pain",
+    "hook"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "时间紧迫、倒计时、限时",
+   "x": "你只有 3 秒抓住观众。"
+  },
+  "crayon-page": {
+   "i": [
+    "story"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "温暖的小故事、童年回忆、简单的愿景",
+   "x": "我想要的生活很简单：一间小房子，每天写点东西。"
+  },
+  "cutaway": {
+   "i": [
+    "structure"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "把一个东西剖开，看里面有哪些零件",
+   "x": "一条好视频剖开来看，其实就四个零件。"
+  },
+  "cycle": {
+   "i": [
+    "structure"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "闭环 / 飞轮 / 循环往复的几个环节",
+   "x": "写、发、看数据、改，这个循环转起来就停不下来。"
+  },
+  "data-bar": {
+   "i": [
+    "trend"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "几项数据横向比大小",
+   "x": "三个平台的完播率：小红书 42%，抖音 31%，B 站 58%。"
+  },
+  "data-blocks": {
+   "i": [
+    "trend",
+    "growth"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "两组数据一年年堆高，看谁反超",
+   "x": "第三年，视频收入第一次超过了图文。"
+  },
+  "data-stripes": {
+   "i": [
+    "trend"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "一长串数据（每天 / 每月）用色条深浅讲故事",
+   "x": "这是我一整年的更新记录，颜色越深更得越多。"
+  },
+  "data-story": {
+   "i": [
+    "trend"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "一条折线讲涨跌，标出拐点",
+   "x": "粉丝在第三个月突然涨起来，就是因为这条视频。"
+  },
+  "definition-card": {
+   "i": [
+    "concept"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "给一个词下定义，最标准的概念卡",
+   "x": "Agent，说白了就是能自己动手干活的 AI。"
+  },
+  "desktop-flythrough": {
+   "i": [
+    "demo",
+    "process"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "一份东西在几个 App 之间流转（Obsidian→剪映→发布）",
+   "x": "笔记写完，自动进剪映，剪好直接发出去。"
+  },
+  "detective-board": {
+   "i": [
+    "cause",
+    "evidence"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "几条线索用红线连起来，推出一个结论",
+   "x": "播放量低、完播率低、点赞也低，线索都指向一个地方：开头。"
+  },
+  "dither-print": {
+   "i": [
+    "story"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "讲历史、老照片、第一次传回来的画面",
+   "x": "1966 年，第一张月球近照就是这样一行行传回地球的。"
+  },
+  "double-exposure": {
+   "i": [
+    "quote",
+    "story"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "讲人和经历、灵感来源，偏抒情",
+   "x": "你看过的每一部作品，最后都会变成你做出来的样子。"
+  },
+  "evidence-timeline": {
+   "i": [
+    "evidence",
+    "time"
+   ],
+   "t": "新闻",
+   "s": "body",
+   "w": "多个来源按时间排开，指向同一个结论",
+   "x": "官方公告、用户截图、媒体报道，时间线全对上了。"
+  },
+  "exploded": {
+   "i": [
+    "structure"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "把一个整体炸开成几块，标出每块名字",
+   "x": "一个好提示词拆开是五块：角色、任务、背景、格式、例子。"
+  },
+  "firefly-text": {
+   "i": [
+    "quote",
+    "number"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "光点聚成一个词或数字，适合安静的强调",
+   "x": "最后留下来的，只有两个字：坚持。"
+  },
+  "fishbone": {
+   "i": [
+    "cause"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "一个问题有好几类原因",
+   "x": "视频没流量，原因无非这四类。"
+  },
+  "flow-field": {
+   "i": [
+    "cause",
+    "trend"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "很多分散的东西最后汇成一股（注意力、流量、资金）",
+   "x": "所有的流量，最后都流向了同一个地方。"
+  },
+  "frame-break": {
+   "i": [
+    "hook"
+   ],
+   "t": "趣味",
+   "s": "open",
+   "w": "海报里的东西冲出画框，强钩子开场",
+   "x": "这个工具，真的不讲武德。"
+  },
+  "framework": {
+   "i": [
+    "structure"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "讲一个方法论框架的几个部分（PARA、5W1H）",
+   "x": "PARA 就四个格子：项目、领域、资源、归档。"
+  },
+  "funnel": {
+   "i": [
+    "trend",
+    "process"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "层层筛选、转化率",
+   "x": "1000 个人看到，100 个点进来，最后 3 个下单。"
+  },
+  "game-show": {
+   "i": [
+    "fun",
+    "agenda"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "综艺感的出场 + 成绩单，适合盘点比赛结果",
+   "x": "五个 AI 同台比剪辑，成绩出来了。"
+  },
+  "gilded-initial": {
+   "i": [
+    "concept",
+    "quote"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "很正式、有仪式感的一段话或原则",
+   "x": "我给自己定的第一条原则：只写自己真用过的。"
+  },
+  "glass-hero": {
+   "i": [
+    "concept",
+    "list"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "隆重介绍一个产品 / 功能和它的几个卖点",
+   "x": "OneDraft 1.0：一键成片、横竖都能出、草稿能改。"
+  },
+  "guide-card": {
+   "i": [
+    "cta"
+   ],
+   "t": "纸感",
+   "s": "end",
+   "w": "引导关注、评论、领取资料的小卡",
+   "x": "模板我放在评论区了，自己去领。"
+  },
+  "hero-stat": {
+   "i": [
+    "number"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "一个大数字翻滚计数 + 单位 + 换算",
+   "x": "用了一个月，我省下了 1280 分钟。"
+  },
+  "hud-lock": {
+   "i": [
+    "evidence",
+    "number"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "锁定一个目标做分析，读数一条条打出来",
+   "x": "我把这个爆款标题放进去分析了一下。"
+  },
+  "impasto-strokes": {
+   "i": [
+    "hook",
+    "quote"
+   ],
+   "t": "高级",
+   "s": "open",
+   "w": "大气的标题、有分量的一句话",
+   "x": "做内容，就是一场长跑。"
+  },
+  "ink-bloom": {
+   "i": [
+    "quote",
+    "concept"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "中式、古意、哲理感的一句话",
+   "x": "慢慢来，比较快。"
+  },
+  "instruction-manual": {
+   "i": [
+    "process"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "像说明书一样的编号步骤，最后一步说明书里没有（反转）",
+   "x": "按教程一步步做都没问题，最后一步，教程里没写。"
+  },
+  "isometric-stack": {
+   "i": [
+    "structure"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "从底层到上层一层层叠起来",
+   "x": "最底层是笔记，中间是 Skill，最上面才是成片。"
+  },
+  "iso-crowd": {
+   "i": [
+    "story",
+    "trend"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "讲一群人、一个团队、不同角色站位",
+   "x": "一个人的公司，其实有五个 AI 同事。"
+  },
+  "iso-journey": {
+   "i": [
+    "process",
+    "growth"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "一段旅程的几站，小东西一路走过去",
+   "x": "一个选题从想法到发布，要经过这五站。"
+  },
+  "kinetic-quote": {
+   "i": [
+    "quote"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "一句话像砖块一样砌起来，适合有力量的观点",
+   "x": "工具会过时，但搭系统的能力不会。"
+  },
+  "kino-montage": {
+   "i": [
+    "hook",
+    "number"
+   ],
+   "t": "高级",
+   "s": "open",
+   "w": "斜切色块 + 大数字砸下，宣言式开场",
+   "x": "一年，365 条，一条没断。"
+  },
+  "lidar-survey": {
+   "i": [
+    "evidence",
+    "structure"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "从一堆杂乱信息里扫出隐藏的结构",
+   "x": "看似杂乱的 100 条爆款，扫一遍就看出规律了。"
+  },
+  "liquid-morph": {
+   "i": [
+    "turn",
+    "concept"
+   ],
+   "t": "高级",
+   "s": "turn",
+   "w": "几个关键词之间流动变形，讲「从 A 变成 B」",
+   "x": "想法变成文字，文字变成视频。"
+  },
+  "living-screencast": {
+   "i": [
+    "demo"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "小人在界面里走来走去点按钮，代替枯燥录屏",
+   "x": "你只要点这里，再点这里，就好了。"
+  },
+  "logic-tree": {
+   "i": [
+    "cause",
+    "structure"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "一个问题往下拆成几个分支",
+   "x": "涨粉慢，可以拆成三个问题来看。"
+  },
+  "long-pan": {
+   "i": [
+    "time",
+    "trend"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "一个长画卷横移过去，数字从少到多",
+   "x": "从第一个用户到第一万个，走了两年。"
+  },
+  "manga-moment": {
+   "i": [
+    "story",
+    "pain"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "戏剧性的瞬间，拆成几格黑白漫画",
+   "x": "那一刻我才发现：文件根本没保存。"
+  },
+  "map-explainer": {
+   "i": [
+    "number",
+    "structure"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "从全局一层层放大到一个点，最后给数字",
+   "x": "全国 1000 万博主，知识区 50 万，做 AI 的只有 2 万。"
+  },
+  "marker-words": {
+   "i": [
+    "concept",
+    "quote"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "几个关键词用马克笔写在白纸上，箭头串起来",
+   "x": "选题、结构、钩子，三个词记住就够了。"
+  },
+  "math-derive": {
+   "i": [
+    "cause"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "像推公式一样算一笔账",
+   "x": "一条视频省 2 小时，一个月 30 条，就是 60 小时。"
+  },
+  "microgame": {
+   "i": [
+    "fun",
+    "list"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "一关一个指令、越来越快，适合快节奏连续小任务",
+   "x": "选题、写稿、录音、剪辑、发布，五关一口气通关。"
+  },
+  "microscope-zoom": {
+   "i": [
+    "number",
+    "evidence"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "放大看细节，一级级放大找到关键",
+   "x": "放大到每一帧看，问题出在第三秒。"
+  },
+  "mood-forecast": {
+   "i": [
+    "pain",
+    "growth"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "用天气预报讲一周的状态 / 心情变化",
+   "x": "周一阴，周三有暴雨，周五终于放晴。"
+  },
+  "museum-exhibit": {
+   "i": [
+    "list"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "把几个作品 / 工具当展品陈列，有收藏感",
+   "x": "这三个工具，是我用了三年留下来的镇馆之宝。"
+  },
+  "news-headline": {
+   "i": [
+    "news"
+   ],
+   "t": "新闻",
+   "s": "body",
+   "w": "一条新闻标题卡",
+   "x": "昨天，剪映上线了 AI 自动剪辑。"
+  },
+  "news-package": {
+   "i": [
+    "news",
+    "agenda"
+   ],
+   "t": "新闻",
+   "s": "open",
+   "w": "电视新闻开场：串联单 + 标题条，适合资讯合集开头",
+   "x": "本周 AI 圈三件大事。"
+  },
+  "newsreel": {
+   "i": [
+    "story",
+    "news"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "老电影字幕卡，讲过去的事或复古调侃",
+   "x": "很久很久以前，剪一条视频要一整天。"
+  },
+  "notif-stack": {
+   "i": [
+    "pain",
+    "hook"
+   ],
+   "t": "科技",
+   "s": "open",
+   "w": "通知一条条压下来，信息过载、被打扰",
+   "x": "早上一睁眼，99+ 条消息。"
+  },
+  "numbered-list": {
+   "i": [
+    "list"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "最标准的编号清单",
+   "x": "让我效率翻倍的 5 个 AI 工具。"
+  },
+  "office-helper": {
+   "i": [
+    "fun",
+    "demo",
+    "pain"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "调侃「AI 助手主动来帮忙」的场景",
+   "x": "你刚打开文档，AI 就跳出来问：要我帮你写吗？"
+  },
+  "one-line": {
+   "i": [
+    "process"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "一根线串起所有节点，强调一气呵成",
+   "x": "从选题到发布，一条线走到底。"
+  },
+  "option-wall": {
+   "i": [
+    "options"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "几个方案摆一墙，标价格 / 优缺点",
+   "x": "市面上五个剪辑工具，我都试过了。"
+  },
+  "origami-fold": {
+   "i": [
+    "process"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "一步步折出来，最后展开成结论",
+   "x": "一张白纸折三下，就是一个完整的视频结构。"
+  },
+  "pain-solution": {
+   "i": [
+    "pain"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "痛点在上、方案在下的标准卡",
+   "x": "剪辑太慢？一键出草稿。"
+  },
+  "pastel-picks": {
+   "i": [
+    "list"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "种草清单，粉彩卡片弹出来，小红书感",
+   "x": "这三个小众 App，用过就回不去了。"
+  },
+  "pen-plotter": {
+   "i": [
+    "trend"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "笔头一笔笔画出数据曲线",
+   "x": "这是我过去 12 个月的播放量曲线。"
+  },
+  "pen-wash": {
+   "i": [
+    "story"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "城市、街景、场景感的回忆",
+   "x": "那年我在杭州，每天下班后去咖啡馆写东西。"
+  },
+  "pencil-hatch": {
+   "i": [
+    "concept",
+    "structure"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "科普插画感，先勾轮廓再涂色标注",
+   "x": "大脑处理信息，大概分三个区域。"
+  },
+  "pictogram-beats": {
+   "i": [
+    "trend",
+    "fun"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "图标踩点出现，讲比例或节奏",
+   "x": "每 10 个人里，有 7 个刷到就划走。"
+  },
+  "pictogram-count": {
+   "i": [
+    "trend",
+    "number"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "同一个符号铺满一片，最后点亮其中几个",
+   "x": "100 个人里，只有 1 个会真的去做。"
+  },
+  "pixel-quest": {
+   "i": [
+    "growth",
+    "process"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "像素小人一关关跳到终点，阶段性成长",
+   "x": "新手村、第一千粉、第一个商单、全职，一关关打过来。"
+  },
+  "pixel-rpg": {
+   "i": [
+    "growth",
+    "options"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "属性条上涨、LEVEL UP，学会一个技能 / 工具后的提升",
+   "x": "学会这个 Skill，剪辑效率直接 +80。"
+  },
+  "pop-wall": {
+   "i": [
+    "list",
+    "options"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "同一个东西印一面墙，最后有一格不一样（讲与众不同）",
+   "x": "满屏都是一样的模板视频，你要做那个不一样的。"
+  },
+  "popup-book": {
+   "i": [
+    "structure",
+    "story"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "一层层立起来，最后一层是结论",
+   "x": "一层是选题，一层是结构，最上面一层是你的观点。"
+  },
+  "portal-worlds": {
+   "i": [
+    "fun",
+    "story"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "穿越几个平行世界（如果换一种选择会怎样）",
+   "x": "如果当初我没开始做视频，现在会在哪个世界？"
+  },
+  "precise-mechanism": {
+   "i": [
+    "structure",
+    "cause"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "几个环节像齿轮联动，一个带动一个",
+   "x": "选题带动写稿，写稿带动剪辑，一环扣一环。"
+  },
+  "proof-steps": {
+   "i": [
+    "cause"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "一步步逻辑推导出结论",
+   "x": "如果时间有限，又必须日更，那唯一的办法就是自动化。"
+  },
+  "quadrant": {
+   "i": [
+    "options"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "两条轴分四类，讲优先级 / 分类",
+   "x": "重要又紧急的先做，不重要不紧急的直接删。"
+  },
+  "quest-list": {
+   "i": [
+    "list",
+    "growth"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "任务清单逐个打勾，有闯关感",
+   "x": "今天的任务：写稿、录音、剪辑，全部完成。"
+  },
+  "quote-card": {
+   "i": [
+    "quote"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "最标准的金句卡",
+   "x": "工具会过时，但搭建系统的能力不会。"
+  },
+  "radar": {
+   "i": [
+    "options"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "多维能力对比（3–8 项）",
+   "x": "从速度、质量、价格、易用、生态五个维度比一比。"
+  },
+  "radar-scan": {
+   "i": [
+    "evidence",
+    "news"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "扫描一圈，目标一个个被发现",
+   "x": "我扫了一遍最近的热门选题，发现这几个机会。"
+  },
+  "recap": {
+   "i": [
+    "recap"
+   ],
+   "t": "纸感",
+   "s": "end",
+   "w": "最标准的回顾总结",
+   "x": "总结一下今天的三个要点。"
+  },
+  "receipt": {
+   "i": [
+    "list",
+    "recap"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "像小票一样列出花了什么 / 得到什么，最后有合计",
+   "x": "做一条视频的成本清单：时间 2 小时，工具 0 元。"
+  },
+  "recipe": {
+   "i": [
+    "process",
+    "structure"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "像调配方一样把几种配料按比例倒进去",
+   "x": "好提示词的配方：角色 1 份，任务 2 份，例子 3 份。"
+  },
+  "retro-lesson": {
+   "i": [
+    "concept"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "老科普片口吻讲一个知识点，轻松有梗",
+   "x": "小朋友们，今天我们来认识一下什么叫 API。"
+  },
+  "riso-layers": {
+   "i": [
+    "structure"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "几层叠加才得到完整画面（几个要素缺一不可）",
+   "x": "内容、包装、发布时机，三层叠在一起才有爆款。"
+  },
+  "route-map": {
+   "i": [
+    "process",
+    "growth"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "学习 / 成长路线图，几个站点",
+   "x": "零基础学 AI 剪辑，按这条路线走。"
+  },
+  "rubber-sign": {
+   "i": [
+    "fun",
+    "cta"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "小人蹦出来举牌说一句话，俏皮提醒",
+   "x": "注意！这一步千万别跳过。"
+  },
+  "satellite-briefing": {
+   "i": [
+    "compare"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "同一个地方前后两张俯视图滑块对比",
+   "x": "一年前和现在的工作台，你看变化有多大。"
+  },
+  "scale-zoom": {
+   "i": [
+    "trend",
+    "number"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "从大到小一层层缩，讲规模 / 筛选",
+   "x": "全网 1 亿条视频，推给你 300 条，你只看完 1 条。"
+  },
+  "scope-wave": {
+   "i": [
+    "compare",
+    "trend"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "波形从乱变稳（或反过来），讲状态变化",
+   "x": "用了这套系统，我的更新节奏终于稳定了。"
+  },
+  "scoreboard": {
+   "i": [
+    "compare"
+   ],
+   "t": "新闻",
+   "s": "body",
+   "w": "两方比分对决",
+   "x": "Claude 对 GPT，三局两胜。"
+  },
+  "score-gauge": {
+   "i": [
+    "compare",
+    "number",
+    "growth"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "分数从旧分摆到新分，讲提升",
+   "x": "上一版 42 分，这一版 66 分。"
+  },
+  "screen-annotate": {
+   "i": [
+    "over"
+   ],
+   "t": "纸感",
+   "s": "over",
+   "w": "录屏上画圈、箭头标注（写在 screen 句的 annotate 里）",
+   "x": "注意看左上角这个按钮。"
+  },
+  "security-xray": {
+   "i": [
+    "evidence"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "一件件过安检，揪出有问题的那个",
+   "x": "这五条文案里，只有一条有问题，你看出来了吗？"
+  },
+  "series-open": {
+   "i": [
+    "hook"
+   ],
+   "t": "纸感",
+   "s": "open",
+   "w": "系列节目的固定开场",
+   "x": "欢迎来到 AI 工作流第 3 期。"
+  },
+  "shadow-play": {
+   "i": [
+    "story"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "像皮影戏一样讲一段寓言 / 小故事",
+   "x": "从前有个博主，每天都在等灵感。"
+  },
+  "shape-morph": {
+   "i": [
+    "concept",
+    "turn"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "同一个东西换几种形态，每种对应一个词",
+   "x": "同一个想法，可以是笔记、是视频、也可以是课程。"
+  },
+  "side-tags": {
+   "i": [
+    "over"
+   ],
+   "t": "科技",
+   "s": "over",
+   "w": "录屏旁一列关键词胶囊随口播弹出",
+   "x": "装插件、配密钥、跑起来，三步。"
+  },
+  "silhouette-beat": {
+   "i": [
+    "pain",
+    "fun"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "大家都在一个节奏，只有你慢半拍（焦虑 / 同辈压力）",
+   "x": "身边的人都在日更，只有你还卡在第一条。"
+  },
+  "sketch-to-real": {
+   "i": [
+    "compare",
+    "process"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "草图→蓝图→成品，想法落地",
+   "x": "这是我画在纸上的草图，这是最后做出来的样子。"
+  },
+  "sketchnote-map": {
+   "i": [
+    "recap",
+    "structure",
+    "agenda"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "中间一个主题，四周长出要点，像视觉笔记",
+   "x": "围绕「个人品牌」，我总结了六个关键词。"
+  },
+  "soft-icons": {
+   "i": [
+    "list",
+    "agenda"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "几个 3D 图标逐个亮起，讲功能 / 工具组合",
+   "x": "笔记、日历、剪辑、发布，四个工具串成一条线。"
+  },
+  "spreadsheet": {
+   "i": [
+    "options",
+    "trend"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "表格逐行填，最后翻出藏起来的一列让结论反转",
+   "x": "看价格它最便宜，但算上时间成本，它最贵。"
+  },
+  "split-flap": {
+   "i": [
+    "number",
+    "hook"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "翻牌一格格翻出答案，揭晓感",
+   "x": "答案是：AI 剪辑。"
+  },
+  "spy-titles": {
+   "i": [
+    "hook"
+   ],
+   "t": "复古",
+   "s": "open",
+   "w": "复古间谍片头，碎片拼出片名，悬疑感开场",
+   "x": "代号 OneDraft，任务：一个人做完整条视频。"
+  },
+  "stained-window": {
+   "i": [
+    "list",
+    "recap",
+    "agenda"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "几块彩色玻璃逐块点亮，每块一个词",
+   "x": "专注、复盘、分享，这三个习惯照亮了我这一年。"
+  },
+  "station-path": {
+   "i": [
+    "turn",
+    "process",
+    "time"
+   ],
+   "t": "纸感",
+   "s": "turn",
+   "w": "长视频章节切换，小人走到下一站",
+   "x": "第二站：写稿。"
+  },
+  "stick-teacher": {
+   "i": [
+    "concept",
+    "list"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "火柴人拿教鞭一条条讲要点",
+   "x": "写开头记住三点。"
+  },
+  "sticker-slap": {
+   "i": [
+    "list",
+    "hook"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "贴纸啪啪拍上来，一个个关键词 / 标签",
+   "x": "拖延、焦虑、完美主义，你中了几个？"
+  },
+  "sticker-swap": {
+   "i": [
+    "compare",
+    "fun"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "同一个东西被一次次换标签，本质没变（调侃）",
+   "x": "它从「效率工具」变成「AI 助手」又变成「Agent」，其实还是那个东西。"
+  },
+  "synthwave-title": {
+   "i": [
+    "hook"
+   ],
+   "t": "科技",
+   "s": "open",
+   "w": "霓虹复古未来感的片名",
+   "x": "2026，AI 剪辑元年。"
+  },
+  "tablet-sketch": {
+   "i": [
+    "concept",
+    "demo"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "平板上边画边讲，画框、箭头和字",
+   "x": "我画一下你就懂了：这边是输入，这边是输出。"
+  },
+  "tape-title": {
+   "i": [
+    "hook",
+    "quote"
+   ],
+   "t": "高级",
+   "s": "open",
+   "w": "超粗大字压在胶带上，定格一个关键词",
+   "x": "重点就一个词：自动化。"
+  },
+  "teardown": {
+   "i": [
+    "structure"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "一层层拆开再合上，讲内部构成",
+   "x": "把这个爆款拆开，一共四层。"
+  },
+  "telestrator": {
+   "i": [
+    "over",
+    "cause"
+   ],
+   "t": "新闻",
+   "s": "over",
+   "w": "画面定格，在上面画圈画箭头分析（像体育解说）",
+   "x": "暂停一下，你看这里，就是这一步做错了。"
+  },
+  "terminal": {
+   "i": [
+    "demo"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "命令行一行行打字运行",
+   "x": "输入这一行命令，回车，就装好了。"
+  },
+  "text-flash-cuts": {
+   "i": [
+    "hook",
+    "fun",
+    "turn"
+   ],
+   "t": "高级",
+   "s": "open",
+   "w": "一句一闪、硬切推进，强节奏",
+   "x": "不是工具不行，是你不会用。"
+  },
+  "thermal-camera": {
+   "i": [
+    "evidence",
+    "pain"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "扫一遍找出「最热」的地方（最耗时、最费钱、最火）",
+   "x": "我扫了一遍一天的时间，最烫的是这里：剪辑。"
+  },
+  "tilt-shift": {
+   "i": [
+    "story"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "移轴小世界俯视，讲一个场景里同时发生的几件事",
+   "x": "在这个小镇里，每个人都在做自己的小生意。"
+  },
+  "timeline": {
+   "i": [
+    "time"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "最标准的时间线",
+   "x": "我做博主这三年，经历了这四个阶段。"
+  },
+  "tool-card": {
+   "i": [
+    "list"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "介绍一个工具：名字、用途、价格",
+   "x": "第一个工具：Claude，写长文最稳。"
+  },
+  "trailer": {
+   "i": [
+    "cta",
+    "hook"
+   ],
+   "t": "高级",
+   "s": "end",
+   "w": "下期预告 / 系列预告，电影预告片感",
+   "x": "下期，我会把整个工作台开源。"
+  },
+  "transit-map": {
+   "i": [
+    "trend",
+    "time"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "线路一条条长出来，讲扩张 / 版图变大",
+   "x": "从一个账号开始，现在长成了五条产品线。"
+  },
+  "travel-poster": {
+   "i": [
+    "hook",
+    "story"
+   ],
+   "t": "复古",
+   "s": "open",
+   "w": "讲一个地方、一次出发",
+   "x": "这期，我们去大理。"
+  },
+  "ui-morph": {
+   "i": [
+    "demo"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "一个形状变成按钮→加载→搜索框→卡片，讲点一下背后发生了什么",
+   "x": "你只点了一下，后台已经跑完了五步。"
+  },
+  "ukiyo-scroll": {
+   "i": [
+    "story",
+    "time"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "卷轴展开，讲一段历史或古意故事",
+   "x": "活字印刷用了 400 年，才走到今天。"
+  },
+  "variety-pop": {
+   "i": [
+    "hook",
+    "fun"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "综艺花字砸出来，情绪高点",
+   "x": "我直接震惊！"
+  },
+  "venn": {
+   "i": [
+    "compare",
+    "concept"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "两三个圈的交集，讲「恰好在中间的那个」",
+   "x": "你擅长的、喜欢的、别人需要的，交集就是你的选题。"
+  },
+  "vertical-frame": {
+   "i": [
+    "over"
+   ],
+   "t": "纸感",
+   "s": "over",
+   "w": "把横版素材装进竖版装饰框（工作台自动用）",
+   "x": "（横版录屏放进竖版时自动加）"
+  },
+  "vhs-tape": {
+   "i": [
+    "pain",
+    "story"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "深夜、监控视角、被困住的感觉",
+   "x": "凌晨两点，他还在改第七版。"
+  },
+  "whiteboard-flow": {
+   "i": [
+    "process"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "白板上边讲边画流程",
+   "x": "整个流程我画一下：写稿、录音、剪辑。"
+  },
+  "woodcut-carve": {
+   "i": [
+    "quote"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "一刀刀刻出来的一句话，坚定、有分量",
+   "x": "能坚持下来的人，最后都赢了。"
+  },
+  "xray-reveal": {
+   "i": [
+    "structure",
+    "evidence"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "聚光圈扫过表面，露出底下真正在做的事",
+   "x": "表面上它只是个按钮，底下其实跑了五个步骤。"
+  },
+  "workflow-flow": {
+   "i": [
+    "process"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "最标准的工作流节点图",
+   "x": "我的自动化工作流：触发、处理、输出。"
+  },
+  "scratch-film": {
+   "i": [
+    "quote"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "黑底发光刻线，孤独但坚持的一句话",
+   "x": "在黑暗里，也要自己发光。"
+  },
+  "collage-card": {
+   "i": [
+    "over",
+    "hook",
+    "quote"
+   ],
+   "t": "趣味",
+   "s": "over",
+   "w": "叠在口播 / 录屏上的米白纸片字幕卡（bg 用 green）：钩子、关键结论、本段要点，重点词用【】标红",
+   "x": "现在看到的口播和动效包装，全部都是 AI 做的。"
+  },
+  "ransom-title": {
+   "i": [
+    "hook",
+    "quote",
+    "recap"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "杂志剪下的字母一个个拍上来拼成大字，旁边贴圈注和便利贴；适合风格展示、结尾点题、关键词定格",
+   "x": "更多的动效风格，我整理成了一份文档。"
+  },
+  "frame-question": {
+   "i": [
+    "hook",
+    "pain"
+   ],
+   "t": "高级",
+   "s": "open",
+   "w": "四角括号框住两行铺垫 + 一行黄色问题，抛问题式开场",
+   "x": "你有没有想过，剪一条视频到底要多久？"
+  },
+  "dual-stat": {
+   "i": [
+    "number",
+    "compare"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "两三个图标 + 大数字滚动 + 黄色标签，并排讲几个关键数字（可 bg green 叠在口播上）",
+   "x": "以前自己剪要 10 小时，现在 3 小时，额外花费 0 元。"
+  },
+  "collage-title": {
+   "i": [
+    "hook",
+    "quote"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "每个字一块不同颜色、不同字体的剪报纸片，歪着贴上（纯大字版；要圈注和便签用 ransom-title）",
+   "x": "STYLE。"
+  },
+  "term-chain": {
+   "i": [
+    "concept",
+    "list"
+   ],
+   "t": "清爽",
+   "s": "overlay",
+   "w": "画面上方白底小卡：名词 → 比喻、中心卡 + 卫星标签、几张卡串成链条；绿幕叠在口播上，一句一换",
+   "x": "Token 就是话费，API 就是插座。"
+  },
+  "prompt-form": {
+   "i": [
+    "concept"
+   ],
+   "t": "清爽",
+   "s": "full",
+   "w": "一张表单（背景 / 要求 / 限制…）逐行高亮打字、弹出小标签，最后盖章「一次就能用」；讲提示词框架、模板怎么填",
+   "x": "按这三段式来写：背景、要求、限制。"
+  },
+  "multi-cursor": {
+   "i": [
+    "process",
+    "hook"
+   ],
+   "t": "科技",
+   "s": "full",
+   "w": "几个带名字和状态的彩色光标，主光标逐句打字、旧句变灰上推、关键词选中高亮；讲多个 Agent 协作 / AI 正在写，也可当无口播片头",
+   "x": "需求只说一次，Claude 写代码、Codex 跑测试。"
+  },
+  "bo-title": {
+   "i": [
+    "hook"
+   ],
+   "t": "趣味",
+   "s": "open",
+   "w": "片头亮片名：方块头机器人掉下来 + 樱桃红标题块；BotOffice 风格片的默认片头",
+   "x": "这期聊聊我的 AI 同事们。"
+  },
+  "bo-chapter": {
+   "i": [
+    "turn"
+   ],
+   "t": "趣味",
+   "s": "turn",
+   "w": "进入新章节：整屏章节色 + CHAPTER 标签 + 大标题；配合风格包按章节换底色",
+   "x": "第一部分，一个群里怎么让三家 Agent 接力。"
+  },
+  "bo-window": {
+   "i": [
+    "demo",
+    "concept"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "讲多个 Agent / 同事在一个群里接力：窗口卡里左边成员、右边消息逐条出现，最后按下发送",
+   "x": "我把需求丢进群里，三家 Agent 自己分工。"
+  },
+  "bo-evidence": {
+   "i": [
+    "evidence"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "摆证据：几条用户反馈 / 推文 / 评论截图斜贴在墙上，胶带 + 一句结论标签（名字用真实来源或标明示例）",
+   "x": "看看大家都怎么用它。"
+  },
+  "bo-branch": {
+   "i": [
+    "concept"
+   ],
+   "t": "清爽",
+   "s": "body",
+   "w": "一个东西分出几条（仓库 → 工作区、需求 → 分工）：根卡 + 黑线 + 分支卡",
+   "x": "同一个仓库，开两个工作区，互不打架。"
+  },
+  "bo-sticky": {
+   "i": [
+    "demo",
+    "quote"
+   ],
+   "t": "清爽",
+   "s": "body",
+   "w": "代码 / 文档上的一处重点：窗口里放代码（-/+ 标红绿），黄便签拍上去写意见",
+   "x": "我直接在这一行写意见，它就改。"
+  },
+  "bo-badge": {
+   "i": [
+    "concept"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "介绍一个 Bot / 员工 / 角色：BotOffice 工牌落下来（部门、职责、工号、工时、等级）",
+   "x": "这位是我的选题编辑，每天早上交 3 个选题。"
+  },
+  "bo-flow": {
+   "i": [
+    "process"
+   ],
+   "t": "清爽",
+   "s": "body",
+   "w": "一条流程 / 流水线的几步：步骤卡 + 虚线 + 小球跑过每一步（3–5 步）",
+   "x": "从选题到发布，一共四步。"
+  },
+  "bo-compare": {
+   "i": [
+    "compare",
+    "number"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "用之前 / 用之后、旧方法 / 新方法的数字对比：两张卡 + VS + 进度条",
+   "x": "以前写一条文案要 6 小时，现在 1 小时。"
+  },
+  "bo-checklist": {
+   "i": [
+    "list",
+    "process"
+   ],
+   "t": "清爽",
+   "s": "body",
+   "w": "清单 / 检查项逐条打勾，最后盖一个「全部搞定」圆章（3–6 条）",
+   "x": "上线前检查这 5 件事。"
+  },
+  "bo-fan": {
+   "i": [
+    "list"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "盘点几个工具 / 产品：卡片叠成一摞再扇形展开，最后一张（主推的）跳出来",
+   "x": "我每天用的就这 4 个工具。"
+  },
+  "bo-phone": {
+   "i": [
+    "demo"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "人不在时后台进度 / 手机上收到通知：手机升起，通知一条条落下",
+   "x": "早上醒来，手机上已经是同事们的进度。"
+  },
+  "bo-timeline": {
+   "i": [
+    "time"
+   ],
+   "t": "清爽",
+   "s": "body",
+   "w": "一天 / 一段时间里的几个节点：时间轴画出来，卡片上下交错（3–5 个）",
+   "x": "跟着我过一天：早上九点，大家已经坐好了。"
+  },
+  "bo-cycle": {
+   "i": [
+    "concept"
+   ],
+   "t": "清爽",
+   "s": "body",
+   "w": "一个会循环 / 越转越好的过程：虚线环转动 + 圆心 + 3–4 个节点",
+   "x": "做完复盘，写进记忆，下次就更快。"
+  },
+  "bo-quote": {
+   "i": [
+    "quote"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "金句 / 观点收束：白色引语卡落下，关键词划荧光笔；配 botoffice-pink 或纸色底",
+   "x": "说到底，你不是一个人在创业。"
+  },
+  "bo-outro": {
+   "i": [
+    "cta"
+   ],
+   "t": "趣味",
+   "s": "end",
+   "w": "收尾 / 下期见：方块机器人 + 一句标语 + 账号胶囊；配 botoffice-night 是夜景版",
+   "x": "人下班了，办公室还亮着，我们下期见。"
+  }
+ },
+ "scenarios": [
+  {
+   "topic": "工具 / 产品介绍",
+   "scene": "隆重介绍一个工具 / 产品",
+   "eg": "今天给你介绍一个神器：OneDraft。",
+   "picks": [
+    "glass-hero",
+    "tool-card",
+    "museum-exhibit",
+    "soft-icons",
+    "frame-break"
+   ]
+  },
+  {
+   "topic": "工具 / 产品介绍",
+   "scene": "讲它能干哪几件事",
+   "eg": "它能写稿、剪辑、出封面。",
+   "picks": [
+    "soft-icons",
+    "stained-window",
+    "sticker-slap",
+    "numbered-list",
+    "pastel-picks"
+   ]
+  },
+  {
+   "topic": "工具 / 产品介绍",
+   "scene": "讲价格 / 套餐",
+   "eg": "免费版够用，会员一个月 99。",
+   "picks": [
+    "receipt",
+    "spreadsheet",
+    "option-wall",
+    "scoreboard"
+   ]
+  },
+  {
+   "topic": "工具 / 产品介绍",
+   "scene": "讲它的原理 / 背后怎么跑的",
+   "eg": "你点一下，背后其实跑了五步。",
+   "picks": [
+    "xray-reveal",
+    "ui-morph",
+    "cutaway",
+    "teardown",
+    "precise-mechanism"
+   ]
+  },
+  {
+   "topic": "工具 / 产品介绍",
+   "scene": "讲它在几个 App 之间串起来",
+   "eg": "笔记写完自动进剪映。",
+   "picks": [
+    "desktop-flythrough",
+    "one-line",
+    "workflow-flow",
+    "transit-map"
+   ]
+  },
+  {
+   "topic": "工具 / 产品介绍",
+   "scene": "演示界面操作（没录屏）",
+   "eg": "打开设置，点这里，开启。",
+   "picks": [
+    "browser-demo",
+    "living-screencast",
+    "ui-morph",
+    "office-helper"
+   ]
+  },
+  {
+   "topic": "工具 / 产品介绍",
+   "scene": "演示命令行 / 安装",
+   "eg": "一行命令就装好了。",
+   "picks": [
+    "terminal",
+    "living-screencast"
+   ]
+  },
+  {
+   "topic": "工具 / 产品介绍",
+   "scene": "演示和 AI 对话",
+   "eg": "我问它：帮我列 10 个选题。",
+   "picks": [
+    "chat-thread",
+    "terminal",
+    "office-helper"
+   ]
+  },
+  {
+   "topic": "工具 / 产品介绍",
+   "scene": "讲版本更新 / 新功能",
+   "eg": "这次更新加了三个功能。",
+   "picks": [
+    "breaking-news",
+    "soft-icons",
+    "glass-hero",
+    "caption-news"
+   ]
+  },
+  {
+   "topic": "测评 / 对比",
+   "scene": "两个工具正面对比",
+   "eg": "Claude 和 GPT，写长文谁更强？",
+   "picks": [
+    "compare-card",
+    "scoreboard",
+    "ab-split",
+    "radar",
+    "venn"
+   ]
+  },
+  {
+   "topic": "测评 / 对比",
+   "scene": "同一任务两种效果并排",
+   "eg": "左边没用、右边用了。",
+   "picks": [
+    "ab-split",
+    "before-after",
+    "satellite-briefing"
+   ]
+  },
+  {
+   "topic": "测评 / 对比",
+   "scene": "多个工具横评",
+   "eg": "五个剪辑工具我都试了。",
+   "picks": [
+    "option-wall",
+    "spreadsheet",
+    "briefing-board",
+    "radar",
+    "game-show"
+   ]
+  },
+  {
+   "topic": "测评 / 对比",
+   "scene": "打分 / 评级",
+   "eg": "我给它打 8 分。",
+   "picks": [
+    "score-gauge",
+    "scoreboard",
+    "pixel-rpg",
+    "hero-stat"
+   ]
+  },
+  {
+   "topic": "测评 / 对比",
+   "scene": "优缺点",
+   "eg": "优点很明显，缺点也有两个。",
+   "picks": [
+    "compare-card",
+    "briefing-board",
+    "security-xray"
+   ]
+  },
+  {
+   "topic": "测评 / 对比",
+   "scene": "改之前 vs 改之后",
+   "eg": "以前 3 小时，现在 20 分钟。",
+   "picks": [
+    "before-after",
+    "score-gauge",
+    "scope-wave",
+    "sketch-to-real"
+   ]
+  },
+  {
+   "topic": "测评 / 对比",
+   "scene": "测评结论 / 最终推荐",
+   "eg": "最后我选了它。",
+   "picks": [
+    "briefing-board",
+    "split-flap",
+    "pop-wall",
+    "tape-title"
+   ]
+  },
+  {
+   "topic": "清单盘点",
+   "scene": "N 个工具 / 方法",
+   "eg": "5 个让我效率翻倍的工具。",
+   "picks": [
+    "numbered-list",
+    "boil-list",
+    "pastel-picks",
+    "museum-exhibit",
+    "soft-icons"
+   ]
+  },
+  {
+   "topic": "清单盘点",
+   "scene": "逐个介绍清单里的一项",
+   "eg": "第一个是 Obsidian。",
+   "picks": [
+    "tool-card",
+    "glass-hero",
+    "sticker-slap",
+    "brick-stack"
+   ]
+  },
+  {
+   "topic": "清单盘点",
+   "scene": "清单一口气快闪",
+   "eg": "选题、写稿、录音、剪辑、发布。",
+   "picks": [
+    "microgame",
+    "text-flash-cuts",
+    "city-symphony",
+    "sticker-slap"
+   ]
+  },
+  {
+   "topic": "清单盘点",
+   "scene": "必备 / 种草清单",
+   "eg": "这三个 App 用过就回不去。",
+   "picks": [
+    "pastel-picks",
+    "receipt",
+    "museum-exhibit"
+   ]
+  },
+  {
+   "topic": "清单盘点",
+   "scene": "任务 / 待办清单",
+   "eg": "今天的任务全部完成。",
+   "picks": [
+    "quest-list",
+    "receipt",
+    "pixel-rpg"
+   ]
+  },
+  {
+   "topic": "清单盘点",
+   "scene": "这几个里哪个不一样",
+   "eg": "满屏模板里，你要做不一样的那个。",
+   "picks": [
+    "pop-wall",
+    "security-xray",
+    "pictogram-count"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "整个流程总览",
+   "eg": "整个流程就三步。",
+   "picks": [
+    "workflow-flow",
+    "whiteboard-flow",
+    "route-map",
+    "iso-journey",
+    "one-line"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "第 N 步（分步讲）",
+   "eg": "第二步，把它存成 Skill。",
+   "picks": [
+    "station-path",
+    "assembly-steps",
+    "instruction-manual",
+    "pixel-quest"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "加工流水线（输入→输出）",
+   "eg": "一段口播进去，出来就是成片。",
+   "picks": [
+    "assembly-line",
+    "recipe",
+    "funnel"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "配方 / 配比",
+   "eg": "角色 1 份、例子 3 份。",
+   "picks": [
+    "recipe",
+    "riso-layers",
+    "exploded"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "说明书照做但有坑",
+   "eg": "教程里没写的最后一步。",
+   "picks": [
+    "instruction-manual",
+    "security-xray"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "顺序很重要",
+   "eg": "先跑稳、再存 Skill、最后定时。",
+   "picks": [
+    "iso-journey",
+    "station-path",
+    "one-line",
+    "origami-fold"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "一步步折出成品",
+   "eg": "三下就折出一个结构。",
+   "picks": [
+    "origami-fold",
+    "popup-book",
+    "brick-stack"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "准备工作 / 需要的东西",
+   "eg": "开始前你要准备三样东西。",
+   "picks": [
+    "receipt",
+    "soft-icons",
+    "quest-list"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "等待 AI 跑完",
+   "eg": "让它跑一会儿。",
+   "picks": [
+    "living-screencast",
+    "ui-morph",
+    "office-helper"
+   ]
+  },
+  {
+   "topic": "AI 资讯 / 快讯",
+   "scene": "突发大新闻",
+   "eg": "刚刚，又一个新模型发布了。",
+   "picks": [
+    "breaking-news",
+    "news-headline",
+    "synthwave-title"
+   ]
+  },
+  {
+   "topic": "AI 资讯 / 快讯",
+   "scene": "一周资讯合集开场",
+   "eg": "本周 AI 圈三件大事。",
+   "picks": [
+    "news-package",
+    "agenda-flash",
+    "radar-scan"
+   ]
+  },
+  {
+   "topic": "AI 资讯 / 快讯",
+   "scene": "一条资讯要点",
+   "eg": "价格不变，长文更稳。",
+   "picks": [
+    "caption-news",
+    "news-headline",
+    "soft-icons"
+   ]
+  },
+  {
+   "topic": "AI 资讯 / 快讯",
+   "scene": "扫描新机会 / 信号",
+   "eg": "我扫了一遍最近的热门方向。",
+   "picks": [
+    "radar-scan",
+    "hud-lock",
+    "thermal-camera"
+   ]
+  },
+  {
+   "topic": "AI 资讯 / 快讯",
+   "scene": "事件来龙去脉",
+   "eg": "这件事前后发生了什么。",
+   "picks": [
+    "evidence-timeline",
+    "timeline",
+    "long-pan"
+   ]
+  },
+  {
+   "topic": "AI 资讯 / 快讯",
+   "scene": "老新闻 / 历史回顾",
+   "eg": "两年前，大家还在说……",
+   "picks": [
+    "newsreel",
+    "dither-print",
+    "ukiyo-scroll"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "一句话定义",
+   "eg": "Agent 就是能自己动手的 AI。",
+   "picks": [
+    "definition-card",
+    "marker-words",
+    "chalk-board",
+    "retro-lesson"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "像上课一样讲一个知识点",
+   "eg": "今天我们来认识 API。",
+   "picks": [
+    "retro-lesson",
+    "chalk-board",
+    "stick-teacher",
+    "tablet-sketch"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "由几部分组成",
+   "eg": "一个好提示词有五块。",
+   "picks": [
+    "exploded",
+    "framework",
+    "cutaway",
+    "teardown",
+    "riso-layers"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "层级 / 底层到上层",
+   "eg": "底层是笔记，上面是 Skill。",
+   "picks": [
+    "isometric-stack",
+    "popup-book",
+    "brick-stack"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "背后的机制 / 联动",
+   "eg": "一个环节带动下一个。",
+   "picks": [
+    "precise-mechanism",
+    "cycle",
+    "flow-field"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "揭开表面看本质",
+   "eg": "表面是按钮，底下跑了五步。",
+   "picks": [
+    "xray-reveal",
+    "lidar-survey",
+    "cutaway",
+    "microscope-zoom"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "从 A 变成 B",
+   "eg": "想法变文字，文字变视频。",
+   "picks": [
+    "liquid-morph",
+    "shape-morph",
+    "sketch-to-real"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "类比 / 打比方",
+   "eg": "它就像一个随叫随到的实习生。",
+   "picks": [
+    "comic-panels",
+    "rubber-sign",
+    "iso-crowd",
+    "tablet-sketch"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "尺度 / 从宏观到微观",
+   "eg": "从全网到你的推荐页。",
+   "picks": [
+    "scale-zoom",
+    "map-explainer",
+    "microscope-zoom"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "科普插画感讲结构",
+   "eg": "大脑分三个区域。",
+   "picks": [
+    "pencil-hatch",
+    "cutaway",
+    "exploded"
+   ]
+  },
+  {
+   "topic": "方法论 / 认知框架",
+   "scene": "提出一个框架",
+   "eg": "PARA 就四个格子。",
+   "picks": [
+    "framework",
+    "quadrant",
+    "sketchnote-map",
+    "stained-window"
+   ]
+  },
+  {
+   "topic": "方法论 / 认知框架",
+   "scene": "优先级 / 分类",
+   "eg": "重要紧急的先做。",
+   "picks": [
+    "quadrant",
+    "logic-tree",
+    "briefing-board"
+   ]
+  },
+  {
+   "topic": "方法论 / 认知框架",
+   "scene": "交集 / 甜区",
+   "eg": "擅长、喜欢、被需要的交集。",
+   "picks": [
+    "venn",
+    "quadrant"
+   ]
+  },
+  {
+   "topic": "方法论 / 认知框架",
+   "scene": "闭环 / 飞轮",
+   "eg": "写、发、看数据、改。",
+   "picks": [
+    "cycle",
+    "precise-mechanism",
+    "one-line"
+   ]
+  },
+  {
+   "topic": "方法论 / 认知框架",
+   "scene": "公式 / 算一笔账",
+   "eg": "好选题 = 具体的人 + 具体的痛。",
+   "picks": [
+    "math-derive",
+    "chalk-board",
+    "recipe",
+    "marker-words"
+   ]
+  },
+  {
+   "topic": "方法论 / 认知框架",
+   "scene": "核心原则 / 准则",
+   "eg": "我的第一条原则：只写用过的。",
+   "picks": [
+    "gilded-initial",
+    "woodcut-carve",
+    "tape-title",
+    "kinetic-quote"
+   ]
+  },
+  {
+   "topic": "方法论 / 认知框架",
+   "scene": "几个要素缺一不可",
+   "eg": "内容、包装、时机三层叠在一起。",
+   "picks": [
+    "riso-layers",
+    "stained-window",
+    "popup-book"
+   ]
+  },
+  {
+   "topic": "观点 / 评论",
+   "scene": "抛出鲜明观点",
+   "eg": "我不推荐新手一上来就买课。",
+   "picks": [
+    "tape-title",
+    "kinetic-quote",
+    "text-flash-cuts",
+    "impasto-strokes"
+   ]
+  },
+  {
+   "topic": "观点 / 评论",
+   "scene": "逻辑推导",
+   "eg": "如果时间有限又要日更，只能自动化。",
+   "picks": [
+    "proof-steps",
+    "math-derive",
+    "logic-tree"
+   ]
+  },
+  {
+   "topic": "观点 / 评论",
+   "scene": "反驳 / 辟谣",
+   "eg": "网上都说……其实原文不是。",
+   "picks": [
+    "archive-lighttable",
+    "evidence-timeline",
+    "case-file",
+    "split-flap"
+   ]
+  },
+  {
+   "topic": "观点 / 评论",
+   "scene": "换汤不换药的调侃",
+   "eg": "改了三次名，还是那个东西。",
+   "picks": [
+    "sticker-swap",
+    "pop-wall"
+   ]
+  },
+  {
+   "topic": "观点 / 评论",
+   "scene": "段落收尾金句",
+   "eg": "工具会过时，能力不会。",
+   "picks": [
+    "quote-card",
+    "kinetic-quote",
+    "aurora-quote",
+    "woodcut-carve"
+   ]
+  },
+  {
+   "topic": "观点 / 评论",
+   "scene": "哲理 / 慢下来",
+   "eg": "慢慢来，比较快。",
+   "picks": [
+    "ink-bloom",
+    "aurora-quote",
+    "firefly-text",
+    "scratch-film"
+   ]
+  },
+  {
+   "topic": "避坑 / 误区",
+   "scene": "痛点 + 解决办法一张卡",
+   "eg": "剪辑太慢？一键出草稿。",
+   "picks": [
+    "pain-solution",
+    "before-after",
+    "compare-card"
+   ]
+  },
+  {
+   "topic": "避坑 / 误区",
+   "scene": "错误 vs 正确",
+   "eg": "很多人这样写，正确是这样。",
+   "picks": [
+    "compare-card",
+    "before-after",
+    "security-xray"
+   ]
+  },
+  {
+   "topic": "避坑 / 误区",
+   "scene": "一堆东西里揪出问题",
+   "eg": "五条文案里只有一条有问题。",
+   "picks": [
+    "security-xray",
+    "thermal-camera",
+    "telestrator",
+    "microscope-zoom"
+   ]
+  },
+  {
+   "topic": "避坑 / 误区",
+   "scene": "原因有好几类",
+   "eg": "没流量无非四类原因。",
+   "picks": [
+    "fishbone",
+    "logic-tree",
+    "detective-board"
+   ]
+  },
+  {
+   "topic": "避坑 / 误区",
+   "scene": "暂停回放指出错误",
+   "eg": "暂停一下，就是这一步错了。",
+   "picks": [
+    "telestrator",
+    "microscope-zoom"
+   ]
+  },
+  {
+   "topic": "避坑 / 误区",
+   "scene": "提醒注意 / 前方有坑",
+   "eg": "注意！这一步千万别跳过。",
+   "picks": [
+    "rubber-sign",
+    "color-wipe",
+    "variety-pop"
+   ]
+  },
+  {
+   "topic": "避坑 / 误区",
+   "scene": "90% 的人都……",
+   "eg": "每 10 个人里有 9 个用错。",
+   "picks": [
+    "pictogram-count",
+    "pictogram-beats",
+    "hero-stat"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "学习路线",
+   "eg": "零基础按这条路线走。",
+   "picks": [
+    "route-map",
+    "transit-map",
+    "iso-journey",
+    "pixel-quest"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "一天的节奏 / 时间分配",
+   "eg": "上午写稿，下午剪辑。",
+   "picks": [
+    "city-symphony",
+    "timeline",
+    "data-stripes"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "时间花在哪 / 最耗时的",
+   "eg": "最烫的是剪辑。",
+   "picks": [
+    "thermal-camera",
+    "data-bar",
+    "pictogram-beats"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "省下多少时间",
+   "eg": "一个月省 1280 分钟。",
+   "picks": [
+    "hero-stat",
+    "math-derive",
+    "firefly-text"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "状态起伏",
+   "eg": "周一阴，周五放晴。",
+   "picks": [
+    "mood-forecast",
+    "data-story",
+    "scope-wave"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "坚持打卡",
+   "eg": "365 天一格一格。",
+   "picks": [
+    "city-symphony",
+    "data-stripes",
+    "brick-stack"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "记笔记 / 视觉笔记",
+   "eg": "我把这本书画成了一页。",
+   "picks": [
+    "sketchnote-map",
+    "chalk-board",
+    "marker-words"
+   ]
+  },
+  {
+   "topic": "经验 / 复盘",
+   "scene": "几个阶段",
+   "eg": "做博主三年，四个阶段。",
+   "picks": [
+    "timeline",
+    "station-path",
+    "pixel-quest",
+    "transit-map"
+   ]
+  },
+  {
+   "topic": "经验 / 复盘",
+   "scene": "数据增长曲线",
+   "eg": "第三个月突然涨了。",
+   "picks": [
+    "data-story",
+    "pen-plotter",
+    "data-blocks",
+    "long-pan"
+   ]
+  },
+  {
+   "topic": "经验 / 复盘",
+   "scene": "从 0 到 1 / 升级",
+   "eg": "从新手村打到第一个商单。",
+   "picks": [
+    "pixel-quest",
+    "pixel-rpg",
+    "brick-stack"
+   ]
+  },
+  {
+   "topic": "经验 / 复盘",
+   "scene": "一年的总账",
+   "eg": "一年 365 条，一条没断。",
+   "picks": [
+    "kino-montage",
+    "receipt",
+    "data-stripes",
+    "hero-stat"
+   ]
+  },
+  {
+   "topic": "经验 / 复盘",
+   "scene": "此消彼长 / 留存",
+   "eg": "100 个人一年后剩 15 个。",
+   "picks": [
+    "agent-sim",
+    "pictogram-count",
+    "funnel"
+   ]
+  },
+  {
+   "topic": "经验 / 复盘",
+   "scene": "版图扩张",
+   "eg": "一个账号长成五条产品线。",
+   "picks": [
+    "transit-map",
+    "map-explainer",
+    "iso-crowd"
+   ]
+  },
+  {
+   "topic": "经验 / 复盘",
+   "scene": "回忆一个场景",
+   "eg": "那年在杭州的咖啡馆。",
+   "picks": [
+    "pen-wash",
+    "dither-print",
+    "travel-poster",
+    "double-exposure"
+   ]
+  },
+  {
+   "topic": "案例拆解",
+   "scene": "拆一个爆款的结构",
+   "eg": "这条爆款拆开有四层。",
+   "picks": [
+    "teardown",
+    "cutaway",
+    "exploded",
+    "case-file"
+   ]
+  },
+  {
+   "topic": "案例拆解",
+   "scene": "线索推理",
+   "eg": "所有线索都指向开头。",
+   "picks": [
+    "detective-board",
+    "evidence-timeline",
+    "fishbone"
+   ]
+  },
+  {
+   "topic": "案例拆解",
+   "scene": "从杂乱里找规律",
+   "eg": "100 条爆款扫一遍看出规律。",
+   "picks": [
+    "lidar-survey",
+    "data-stripes",
+    "radar-scan"
+   ]
+  },
+  {
+   "topic": "案例拆解",
+   "scene": "给案例建档",
+   "eg": "这个案例的档案在这。",
+   "picks": [
+    "case-file",
+    "museum-exhibit"
+   ]
+  },
+  {
+   "topic": "案例拆解",
+   "scene": "锁定分析一个对象",
+   "eg": "把这个标题放进去分析。",
+   "picks": [
+    "hud-lock",
+    "microscope-zoom",
+    "telestrator"
+   ]
+  },
+  {
+   "topic": "案例拆解",
+   "scene": "漏斗 / 转化",
+   "eg": "1000 人看到，3 人下单。",
+   "picks": [
+    "funnel",
+    "scale-zoom",
+    "pictogram-count"
+   ]
+  },
+  {
+   "topic": "提示词 / 实操演示",
+   "scene": "展示提示词",
+   "eg": "我用的提示词是这样写的。",
+   "picks": [
+    "terminal",
+    "chat-thread",
+    "recipe"
+   ]
+  },
+  {
+   "topic": "提示词 / 实操演示",
+   "scene": "提示词的组成",
+   "eg": "角色、任务、背景、格式、例子。",
+   "picks": [
+    "recipe",
+    "exploded",
+    "riso-layers"
+   ]
+  },
+  {
+   "topic": "提示词 / 实操演示",
+   "scene": "提示词前后效果",
+   "eg": "加了一句，效果完全不同。",
+   "picks": [
+    "ab-split",
+    "before-after",
+    "compare-card"
+   ]
+  },
+  {
+   "topic": "提示词 / 实操演示",
+   "scene": "提示词过安检",
+   "eg": "这句「写好一点」太模糊。",
+   "picks": [
+    "security-xray",
+    "telestrator"
+   ]
+  },
+  {
+   "topic": "数据 / 报告解读",
+   "scene": "一个核心数字",
+   "eg": "完播率 58%。",
+   "picks": [
+    "hero-stat",
+    "split-flap",
+    "firefly-text",
+    "score-gauge"
+   ]
+  },
+  {
+   "topic": "数据 / 报告解读",
+   "scene": "几项比大小",
+   "eg": "三个平台的完播率。",
+   "picks": [
+    "data-bar",
+    "radar",
+    "spreadsheet"
+   ]
+  },
+  {
+   "topic": "数据 / 报告解读",
+   "scene": "趋势",
+   "eg": "这一年的增长曲线。",
+   "picks": [
+    "data-story",
+    "pen-plotter",
+    "data-stripes"
+   ]
+  },
+  {
+   "topic": "数据 / 报告解读",
+   "scene": "比例 / 每 N 个人",
+   "eg": "每 10 个人里有 3 个。",
+   "picks": [
+    "pictogram-beats",
+    "pictogram-count",
+    "iso-crowd"
+   ]
+  },
+  {
+   "topic": "数据 / 报告解读",
+   "scene": "反超 / 此消彼长",
+   "eg": "第三年视频超过了图文。",
+   "picks": [
+    "data-blocks",
+    "agent-sim",
+    "scoreboard"
+   ]
+  },
+  {
+   "topic": "数据 / 报告解读",
+   "scene": "结论反转",
+   "eg": "算上时间成本，它最贵。",
+   "picks": [
+    "spreadsheet",
+    "split-flap",
+    "math-derive"
+   ]
+  },
+  {
+   "topic": "数据 / 报告解读",
+   "scene": "规模层层收窄",
+   "eg": "全国 1000 万，知识区 50 万。",
+   "picks": [
+    "map-explainer",
+    "scale-zoom",
+    "funnel"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "打工人日常小剧场",
+   "eg": "老板说要做视频，我盯着屏幕发呆。",
+   "picks": [
+    "comic-panels",
+    "manga-moment",
+    "office-helper",
+    "vhs-tape"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "戏剧性瞬间",
+   "eg": "那一刻我才发现没保存。",
+   "picks": [
+    "manga-moment",
+    "comic-panels",
+    "text-flash-cuts"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "深夜 / 被困住",
+   "eg": "凌晨两点还在改第七版。",
+   "picks": [
+    "vhs-tape",
+    "countdown",
+    "silhouette-beat"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "温暖小愿景",
+   "eg": "我想要的生活很简单。",
+   "picks": [
+    "crayon-page",
+    "pen-wash",
+    "aurora-quote"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "寓言 / 小故事",
+   "eg": "从前有个博主每天等灵感。",
+   "picks": [
+    "shadow-play",
+    "ukiyo-scroll",
+    "crayon-page"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "平行世界 / 如果当初",
+   "eg": "如果当初没开始做视频……",
+   "picks": [
+    "portal-worlds",
+    "double-exposure"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "一个地方 / 出发",
+   "eg": "这期我们去大理。",
+   "picks": [
+    "travel-poster",
+    "tilt-shift",
+    "iso-journey"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "一群人各忙各的",
+   "eg": "小镇里每个人都在做小生意。",
+   "picks": [
+    "tilt-shift",
+    "iso-crowd"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "同辈压力 / 落后半拍",
+   "eg": "别人都在日更，只有我卡住。",
+   "picks": [
+    "silhouette-beat",
+    "agent-sim",
+    "notif-stack"
+   ]
+  },
+  {
+   "topic": "自动化 / Bot",
+   "scene": "Bot 一晚上干了什么",
+   "eg": "一觉醒来，它帮我干完了。",
+   "picks": [
+    "notif-stack",
+    "chat-thread",
+    "funnel",
+    "receipt"
+   ]
+  },
+  {
+   "topic": "自动化 / Bot",
+   "scene": "触发条件",
+   "eg": "有新动态就自动开工。",
+   "picks": [
+    "radar-scan",
+    "ui-morph",
+    "precise-mechanism"
+   ]
+  },
+  {
+   "topic": "自动化 / Bot",
+   "scene": "Bot / Skill / 定时三者关系",
+   "eg": "Bot 干活，Skill 是方法，Routine 管时间。",
+   "picks": [
+    "soft-icons",
+    "iso-crowd",
+    "framework",
+    "venn"
+   ]
+  },
+  {
+   "topic": "自动化 / Bot",
+   "scene": "自动化流水线",
+   "eg": "抓取、整理、发给我。",
+   "picks": [
+    "assembly-line",
+    "workflow-flow",
+    "one-line"
+   ]
+  },
+  {
+   "topic": "自动化 / Bot",
+   "scene": "AI 主动来帮忙",
+   "eg": "你刚打开文档，它就问要不要帮忙。",
+   "picks": [
+    "office-helper",
+    "chat-thread"
+   ]
+  },
+  {
+   "topic": "自动化 / Bot",
+   "scene": "权限 / 哪些动作要先问我",
+   "eg": "发送、删除一定先问我。",
+   "picks": [
+    "security-xray",
+    "briefing-board"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "系列节目开场",
+   "eg": "欢迎来到 AI 工作流第 3 期。",
+   "picks": [
+    "series-open",
+    "news-package",
+    "spy-titles"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "强钩子第一句（配出镜）",
+   "eg": "这个工具真的不讲武德。",
+   "picks": [
+    "frame-break",
+    "variety-pop",
+    "anime-dash"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "宣言式开场",
+   "eg": "一年 365 条，一条没断。",
+   "picks": [
+    "kino-montage",
+    "impasto-strokes",
+    "synthwave-title"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "悬念开场",
+   "eg": "代号 OneDraft，任务：一个人做完。",
+   "picks": [
+    "spy-titles",
+    "countdown",
+    "split-flap"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "本期目录",
+   "eg": "这期就三件事。",
+   "picks": [
+    "agenda-flash",
+    "news-package",
+    "stained-window"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "章节切换",
+   "eg": "第二部分：怎么写稿。",
+   "picks": [
+    "chapter-bar",
+    "station-path",
+    "color-wipe",
+    "camera-journey"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "情绪转折",
+   "eg": "但是，问题来了。",
+   "picks": [
+    "color-wipe",
+    "text-flash-cuts",
+    "liquid-morph"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "一镜到底串整段",
+   "eg": "从选题到发布这一路。",
+   "picks": [
+    "camera-journey",
+    "long-pan",
+    "one-line"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "回顾总结",
+   "eg": "总结一下三个要点。",
+   "picks": [
+    "recap",
+    "sketchnote-map",
+    "stained-window",
+    "chalk-board"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "引导关注 / 评论",
+   "eg": "模板放在评论区了。",
+   "picks": [
+    "guide-card",
+    "rubber-sign"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "下期预告",
+   "eg": "下期我会开源工作台。",
+   "picks": [
+    "trailer",
+    "split-flap"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "片尾",
+   "eg": "—",
+   "picks": [
+    "brand-outro"
+   ]
+  },
+  {
+   "topic": "叠在录屏 / 出镜上（通用）",
+   "scene": "录屏里圈出按钮 / 区域",
+   "eg": "注意看左上角这个按钮。",
+   "picks": [
+    "screen-annotate",
+    "telestrator"
+   ]
+  },
+  {
+   "topic": "叠在录屏 / 出镜上（通用）",
+   "scene": "录屏旁列出关键词 / 步骤",
+   "eg": "装插件、配密钥、跑起来。",
+   "picks": [
+    "side-tags",
+    "screen-annotate"
+   ]
+  },
+  {
+   "topic": "叠在录屏 / 出镜上（通用）",
+   "scene": "横版录屏放进竖版视频",
+   "eg": "（工作台自动加装饰框）",
+   "picks": [
+    "vertical-frame"
+   ]
+  },
+  {
+   "topic": "叠在录屏 / 出镜上（通用）",
+   "scene": "出镜时叠一句大字",
+   "eg": "重点就一个词：自动化。",
+   "picks": [
+    "tape-title",
+    "color-wipe"
+   ]
+  },
+  {
+   "topic": "叠在录屏 / 出镜上（通用）",
+   "scene": "出镜时叠一张要点纸片卡",
+   "eg": "全部都是 AI 自动做出来的。",
+   "picks": [
+    "collage-card",
+    "tape-title"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "拼贴感片名 / 结尾点题",
+   "eg": "更多的动效风格都在这。",
+   "picks": [
+    "ransom-title",
+    "sticker-slap",
+    "tape-title"
+   ]
+  }
+ ],
+ "aroll_fx": [
+  {
+   "name": "彩色蜡笔描边",
+   "when": "最常用的人物描边：出镜强调一句话、开场自证、讲到自己的经历",
+   "note": "场景最广，拿不准就用它"
+  },
+  {
+   "name": "人物出场",
+   "when": "第一次出镜 / 开场亮相、换场后重新出镜",
+   "note": "一条片子用 1 次"
+  },
+  {
+   "name": "高光时刻",
+   "when": "高光时刻：给出结论、晒成果、金句出镜",
+   "note": "一条片子 1–2 次"
+  },
+  {
+   "name": "手写描边",
+   "when": "加趣味：吐槽、反转、自嘲、轻松的句子",
+   "note": "别和严肃结论放一起"
+  }
+ ]
+}

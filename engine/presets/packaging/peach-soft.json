@@ -1,0 +1,100 @@
+{
+  "id": "peach-soft",
+  "order": 7,
+  "name": "杏桃温柔种草",
+  "desc": "杏桃工作室：暖杏色底、圆体标题、柔和上滑。贴纸偏可爱，音效中等。适合生活方式、学习方法、温柔向推荐。",
+  "style_pack": "peach-studio",
+  "layout_tones": [
+    "趣味",
+    "纸感"
+  ],
+  "titles": {
+    "preset": "杏桃圆体",
+    "anim_out": "渐隐",
+    "sfx": "Ding，可爱提示音"
+  },
+  "layouts": {
+    "anim_in": "向上滑动",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "screens": {
+    "anim_in": "渐显"
+  },
+  "chapter": {
+    "style": "top-bar",
+    "transition": "叠化",
+    "transition_dur": 0.5
+  },
+  "pip": {
+    "shape": "circle",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "mid"
+  },
+  "bgm": {
+    "volume": 0.22
+  },
+  "stickers": {
+    "density": "mid",
+    "flavor": "可爱"
+  },
+  "caption_variants": [
+    {
+      "id": "round",
+      "name": "白字杏色边",
+      "captions": {
+        "font": "仓耳舒圆体W02",
+        "size": 9,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#C8643C",
+          "width": 40
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#FFE08A",
+          "scale": 1.05
+        },
+        "anim_in": "弹入",
+        "anim_dur": 0.25,
+        "karaoke": false
+      }
+    },
+    {
+      "id": "dark",
+      "name": "深棕字白边",
+      "captions": {
+        "font": "仓耳舒圆体W02",
+        "size": 9,
+        "color": "#5A2E1A",
+        "stroke": {
+          "color": "#FFFFFF",
+          "width": 40
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#E0793E",
+          "scale": 1.0
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false
+      }
+    }
+  ],
+  "from": [
+    "12-04"
+  ],
+  "aroll_fx": {
+    "opening": "人物出场",
+    "max": 3,
+    "only": [
+      "彩色蜡笔描边",
+      "手写描边",
+      "高光时刻"
+    ]
+  }
+}

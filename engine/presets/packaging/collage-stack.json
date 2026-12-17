@@ -1,0 +1,122 @@
+{
+  "id": "collage-stack",
+  "order": 2,
+  "name": "拼贴上屏下人",
+  "desc": "对标「Codex 包装视频自动剪辑动效」：录屏时上屏下人（深蓝到酒红的渐变底，录屏在上，口播圆角小窗在下方居中），口播时全屏并叠米白纸片字幕卡；版式用拼贴杂志风（暖白报纸底、黑粗体、朱红错位投影、黄胶带），结尾剪报拼字。白色粗体字幕放在屏和人中间。适合 AI 工具教程、工作流演示、包装感强的口播。",
+  "from": [
+    "12-04",
+    "XHS6a925c4c"
+  ],
+  "style_pack": "collage-zine",
+  "layout_tones": [
+    "趣味",
+    "纸感",
+    "科技"
+  ],
+  "titles": {
+    "preset": "黄色手写大字",
+    "anim_out": "渐隐",
+    "sfx": "啵1"
+  },
+  "layouts": {
+    "anim_in": "轻微放大",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "screens": {
+    "layout": "stack",
+    "bg": [
+      "#141A33",
+      "#5A1A2B"
+    ],
+    "anim_in": "向上滑动"
+  },
+  "chapter": {
+    "style": "none",
+    "transition": "撕纸",
+    "transition_dur": 0.4
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": true,
+    "stack": {
+      "corner": "bc",
+      "size_px": 700,
+      "ratio": 0.9,
+      "margin_px": 70
+    }
+  },
+  "sfx": {
+    "density": "mid"
+  },
+  "bgm": {
+    "volume": 0.2
+  },
+  "stickers": {
+    "density": "low",
+    "flavor": "手绘"
+  },
+  "caption_variants": [
+    {
+      "id": "white",
+      "name": "白色粗体（屏人中间）",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 8.5,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#111111",
+          "width": 18
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#F5C542",
+          "scale": 1.0
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false,
+        "y_ui": -230,
+        "landscape": {
+          "y_ui": -780,
+          "size": 6
+        }
+      }
+    },
+    {
+      "id": "card",
+      "name": "黑字米白条",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 8,
+        "color": "#161616",
+        "stroke": null,
+        "bg": {
+          "color": "#F3EEE3",
+          "alpha": 1.0,
+          "round": 0.1,
+          "height": 0.16,
+          "width": 0.18
+        },
+        "keywords": {
+          "color": "#E8432E",
+          "scale": 1.0
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false,
+        "y_ui": -230,
+        "landscape": {
+          "y_ui": -780,
+          "size": 6
+        }
+      }
+    }
+  ],
+  "notes": "导演稿配合：钩子 / 关键句在口播上叠 collage-card（bg green）；结尾或风格展示用 ransom-title；录屏句照常写 screen，工作台会自动排成上屏下人。横版没有上屏下人，录屏按普通方式铺。",
+  "aroll_fx": {
+    "opening": "人物出场",
+    "max": 3
+  }
+}

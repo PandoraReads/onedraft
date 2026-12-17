@@ -1,0 +1,57 @@
+{
+ "id": "p06-punch-zoom",
+ "order": 8,
+ "name": "P06 · 科技测评·冲屏变焦",
+ "desc": "参考样式：录屏一出现就从放大 + 模糊弹回（动感缩小），章节处冲屏扭曲转场，白色粗体黑描边大字幕，音效密集。适合工具测评、商单、录屏多的视频。",
+ "from": [
+  "P06",
+  "dbs8"
+ ],
+ "style_pack": "glass-gradient",
+ "captions": {
+  "font": "得意黑",
+  "size": 10,
+  "color": "#FFFFFF",
+  "stroke": {
+   "color": "#111111",
+   "width": 50
+  },
+  "bg": null,
+  "keywords": {
+   "color": "#FFD60A",
+   "scale": 1.1
+  },
+  "anim_in": null,
+  "anim_dur": 0.25,
+  "karaoke": false
+ },
+ "titles": {
+  "preset": "荧光便签",
+  "anim_out": "渐隐",
+  "sfx": "滴，提示音"
+ },
+ "layouts": {
+  "anim_in": "动感缩小",
+  "anim_out": "渐隐",
+  "sfx": "嗖"
+ },
+ "screens": {
+  "anim_in": "动感缩小"
+ },
+ "chapter": {
+  "style": "top-bar",
+  "transition": "冲屏扭曲",
+  "transition_dur": 0.4
+ },
+ "pip": {
+  "shape": "circle",
+  "corner": "br",
+  "on_broll": true
+ },
+ "sfx": {
+  "density": "high"
+ },
+ "bgm": {
+  "volume": 0.22
+ }
+}

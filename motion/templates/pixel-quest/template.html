@@ -1,0 +1,90 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "新手做博主的五关"
+ },
+ {
+  "id": "stages",
+  "type": "string",
+  "label": "平台 JSON：[\"…\"] 3–6 个",
+  "default": "[\"开号\", \"第一条\", \"第一个赞\", \"第一个爆款\", \"第一笔收入\"]"
+ },
+ {
+  "id": "goal",
+  "type": "string",
+  "label": "终点旗子上的字",
+  "default": "通关！"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .pq-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: linear-gradient(180deg, #2B2F6B, #5B5FB8 55%, #F4A36B); image-rendering: pixelated; }
+  .pq-l { position: absolute; font-weight: 900; color: #fff; white-space: nowrap; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; text-shadow: 2px 2px 0 #000; }
+  .pq-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #FFE76A; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; text-shadow: 3px 3px 0 #000; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const st = (K.parse(K.V.stages) || []).slice(0, 6), n = st.length, px = 13 * S;
+    const bg = K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#3E4290');
+    // 远景：模糊的像素山（景深）
+    for (let k = 0; k < 8; k++) { const x = W * k / 7, h = H * (.15 + .1 * K.rnd()); const m = K.path(`M ${x - W * .12} ${H * .7} L ${x} ${H * .7 - h} L ${x + W * .12} ${H * .7} Z`, null, 0, '#6A6FC8'); m.setAttribute('opacity', .6); m.style.filter = 'blur(3px)'; }
+    K.path(K.shape(-5, H * .7, W + 10, H * .3 + 5, 0), null, 0, '#2B2F6B');
+    if (K.V.title) { const t = K.el('pq-t', K.V.title, { top: H * .06 + 'px', fontSize: (portrait ? 56 : 50) * S + 'px' }); tl.fromTo(t, { opacity: 0 }, { opacity: 1, duration: .3 }, .1); }
+    // 平台：逐级升高
+    const pw = W * (portrait ? .3 : .16), ph = px * 4, plat = st.map((s, i) => { const f = n > 1 ? i / (n - 1) : 0; return [W * (portrait ? (i % 2 ? .6 : .12) : .06 + .78 * f), H * (portrait ? .82 - .12 * i : .78 - .1 * i)]; });
+    const fs = (portrait ? 30 : 26) * S;
+    plat.forEach(([x, y], i) => { const g = SV('g'); document.getElementById('ink').appendChild(g);
+      K.path(K.shape(x, y, pw, ph, 0), '#000', 2 * S, '#7BC043', g); K.path(K.shape(x, y + ph, pw, ph * 1.5, 0), '#000', 2 * S, '#8B5A2B', g);
+      for (let k = 0; k < pw / (px * 3); k++) K.path(K.shape(x + k * px * 3, y + ph * 1.5, px, px, 0), null, 0, '#6B4220', g);
+      const l = K.el('pq-l', st[i], { fontSize: fs + 'px' }); l.style.left = x + pw / 2 - l.offsetWidth / 2 + 'px'; l.style.top = y + ph * 2.7 + 'px';
+      tl.fromTo([g, l], { opacity: 0, y: 30 * S }, { opacity: 1, y: 0, duration: .3, ease: 'back.out(2)' }, .3 + i * .1); });
+    // 旗子
+    const [gx, gy] = plat[n - 1], fx = gx + pw * .75; K.path(`M ${fx} ${gy} L ${fx} ${gy - 120 * S}`, '#fff', 4 * S); const flag = K.path(`M ${fx} ${gy - 120 * S} L ${fx + 60 * S} ${gy - 100 * S} L ${fx} ${gy - 80 * S} Z`, '#000', 2 * S, '#E5372B');
+    const gl = K.el('pq-l', K.V.goal || '', { fontSize: fs * 1.4 + 'px', color: '#FFE76A' }); gl.style.left = Math.min(W - gl.offsetWidth - 10 * S, fx - gl.offsetWidth / 2) + 'px'; gl.style.top = gy - 120 * S - gl.offsetHeight - 10 * S + 'px'; tl.set(gl, { opacity: 0 }, 0);
+    // 像素小人：方块拼的，一路跳
+    const hero = SV('g'); document.getElementById('ink').appendChild(hero);
+    [[1, 0, '#F4C9A0'], [2, 0, '#F4C9A0'], [0, 1, '#E5372B'], [1, 1, '#E5372B'], [2, 1, '#E5372B'], [3, 1, '#E5372B'], [1, 2, '#2F6FE0'], [2, 2, '#2F6FE0'], [1, 3, '#000'], [2, 3, '#000']].forEach(([a, b, c]) => K.path(K.shape(a * px, b * px, px, px, 0), null, 0, c, hero));
+    const at = (i) => ({ x: plat[i][0] + pw * .4, y: plat[i][1] - px * 4 });
+    hero.setAttribute('transform', `translate(${at(0).x},${at(0).y})`);
+    let t = .5 + n * .1 + .3;
+    for (let i = 1; i < n; i++) { const a = at(i - 1), b = at(i), o = { f: 0 };
+      tl.to(o, { f: 1, duration: .55, ease: 'none', onUpdate: () => hero.setAttribute('transform', `translate(${a.x + (b.x - a.x) * o.f},${a.y + (b.y - a.y) * o.f - Math.sin(Math.PI * o.f) * 140 * S})`) }, t);
+      const coin = K.el('pq-l', '+1', { fontSize: fs + 'px', color: '#FFE76A' }); coin.style.left = b.x + 'px'; coin.style.top = b.y - 40 * S + 'px'; tl.set(coin, { opacity: 0 }, 0); tl.fromTo(coin, { opacity: 1, y: 0 }, { opacity: 0, y: -40 * S, duration: .5 }, t + .55);
+      t += .8; }
+    tl.call(() => hero.setAttribute('transform', `translate(${at(0).x},${at(0).y})`), null, .01);
+    tl.fromTo(flag, { scaleY: .2, svgOrigin: `${fx} ${gy - 100 * S}` }, { scaleY: 1, duration: .3, ease: 'back.out(3)' }, t); tl.fromTo(gl, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(3)' }, t + .1);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

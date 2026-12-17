@@ -1,0 +1,43 @@
+id: vertical-frame
+name: 竖版装饰框
+semantic: [container]
+use_when: 横版录屏改竖版发布：标题在上，录屏嵌在装饰窗口里，下方留给字幕和口播小窗
+aspects: [9x16]
+overlay: background                  # 作为最底层背景；录屏、圈注按 window 位置缩放后叠在上面
+duration_rule: "只渲染入场动画 2 秒 + 1 张静帧（剪映里视频接静帧铺满全片）"
+slots:
+  title: 标题，最多两行（用 \n 手动换行），自动缩放
+  subtitle: 顶部胶囊标签，如栏目名（可空）
+  brand: 底部署名（可空）
+  caption: 拍立得下沿的手写说明（仅 polaroid，可空）
+  window: "录屏窗口 {x,y,w,h}，默认 {40,470,1000,750}（4:3 录屏）；各款式共用，切换款式不用改草稿脚本"
+frames:                              # 一键切换：数据里 "frame"
+  tape: 手帐胶带 —— 手绘双笔描边 + 两角粉色胶带（默认）
+  notebook: 笔记本 —— 横线纸 + 红色页边线 + 活页孔，窗口别一枚回形针
+  sticky: 便利贴 —— 标题写在大便利贴上，窗口四角彩色便利贴
+  polaroid: 拍立得 —— 白色相纸 + 阴影 + 顶部胶带，下沿可手写一句说明
+palettes:                            # 一键切换：数据里 "palette"；与款式任意组合（4 × 6 = 24 种）
+  cream: 奶油（默认）
+  mint: 薄荷
+  sakura: 樱花
+  sky: 天空蓝
+  kraft: 牛皮纸
+  night: 夜间深色（墨色、描边自动变浅色）
+favorites:                           # 2026-12-03 选定
+  frames: [tape, notebook]
+  palettes: [cream, sky, mint]
+  note: 夜间配色标题不够醒目，不作常用
+title_mode: |
+  jianying（推荐）：模板只给标题留位置，标题用剪映文字层生成（花字 / 描边 / 阴影 / 底色 + 入场动画），在剪映里可直接改。
+  反馈：短视频标题更适合剪映那种有边框的花字，不要只用手写体。
+  标题预设：荧光便签（得意黑 + 黄底）/ 综艺描边（优设标题黑 + 粗黑边）/
+  手帐描边（庞门正道标题体 + 白边 + 黄投影）/ 撞色描边（抖音美好体 + 白边）；真正的剪映花字待验证后按 ID 接入。
+  html：标题由模板用手写体绘制（旧方式）。
+layout:
+  title_zone: "y 60–420"
+  window: "y 470–1220"
+  below_window: "y 1260–1800：字幕（约 y 1330）、口播小窗（右下）"
+styles_tested: [handdrawn-notes]
+source: 原创（OneDraft 项目）
+license: 项目自有
+feedback: 2026-12-03 选定竖版默认用装饰框方案；v1–v3 三个方案试下来都可用；要更多款式和配色（已加）

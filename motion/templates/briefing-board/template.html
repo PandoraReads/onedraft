@@ -1,0 +1,102 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "三种剪辑方案，哪个能落地"
+ },
+ {
+  "id": "options",
+  "type": "string",
+  "label": "方案 JSON：[\"…\"] 2–4 个",
+  "default": "[\"全手动\", \"外包\", \"工作台\"]"
+ },
+ {
+  "id": "criteria",
+  "type": "string",
+  "label": "检查项 JSON：[{name, results: [true/false…]}]，results 和方案一一对应",
+  "default": "[{\"name\": \"一天能出几条\", \"results\": [false, true, true]}, {\"name\": \"成本可控\", \"results\": [true, false, true]}, {\"name\": \"风格统一\", \"results\": [false, false, true]}]"
+ },
+ {
+  "id": "winner",
+  "type": "string",
+  "label": "胜出的方案（从 1 数）",
+  "default": "3"
+ },
+ {
+  "id": "stamp",
+  "type": "string",
+  "label": "印章字",
+  "default": "就它了"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .d-lab { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; }
+  .d-sub { position: absolute; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .d-box { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 900; color: var(--ink); line-height: 1.25; }
+  .d-box small { font-weight: 700; color: var(--ink-soft); font-size: .62em; margin-top: .2em; }
+  .d-note { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }
+  .d-stamp { position: absolute; font-weight: 900; color: var(--pen-red); border: .12em solid var(--pen-red); border-radius: .2em; padding: .05em .4em; white-space: nowrap; }
+  .bb-h { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--ink); text-align: center; background: var(--card); border: 3px solid var(--ink); border-radius: .3em; }
+  .bb-c { position: absolute; display: flex; align-items: center; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+  .bb-m { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const op = (K.parse(K.V.options) || []).slice(0, 4), cr = (K.parse(K.V.criteria) || []).slice(0, 5), no = op.length, nc = cr.length, win = Math.max(1, Math.min(no, parseInt(K.V.winner) || 1)) - 1;
+    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
+    const top = (K.V.title ? T.bottom : H * .06) + 40 * S, bot = H * .9, lw = W * (portrait ? .3 : .24), x0 = W * .04 + lw, cw = (W * .92 - lw) / no, rh = Math.min((bot - top) / (nc + 1.4), 130 * S), hh = rh * 1.2;
+    const fs = Math.min(rh * .32, (portrait ? 38 : 34) * S);
+    op.forEach((o, j) => { const e = K.el('bb-h', o, { left: x0 + j * cw + 8 * S + 'px', top: top + 'px', width: cw - 16 * S + 'px', height: hh + 'px', fontSize: Math.min(fs * 1.2, (cw - 16 * S) / Math.max(2, [...o].length) * .9) + 'px' });
+      const pin = K.path(K.roughEllipse(x0 + j * cw + cw / 2, top + 4 * S, 9 * S, 9 * S, 0), null, 0, C('--pen-red'));
+      tl.fromTo([e, pin], { opacity: 0, y: -20 * S }, { opacity: 1, y: 0, duration: .3, ease: 'back.out(2)' }, .4 + j * .15); });
+    let t = .5 + no * .15 + .3;
+    const yes = C('--pen-blue'), no_ = C('--pen-red');
+    cr.forEach((c, i) => {
+      const y = top + hh + 20 * S + i * rh;
+      const ln = K.path(`M ${W * .04} ${y + rh} L ${W * .96} ${y + rh}`, C('--ink-soft'), K.SW * .3); ln.setAttribute('opacity', .4);
+      const e = K.el('bb-c', c.name || '', { left: W * .04 + 'px', top: y + 'px', height: rh + 'px', fontSize: fs + 'px', width: lw - 10 * S + 'px', whiteSpace: 'normal' });
+      tl.fromTo(e, { opacity: 0, x: -10 * S }, { opacity: 1, x: 0, duration: .25 }, t);
+      (c.results || []).slice(0, no).forEach((ok, j) => { const m = K.el('bb-m', ok ? '✓' : '✗', { left: x0 + j * cw + 'px', top: y + 'px', width: cw + 'px', height: rh + 'px', fontSize: rh * .6 + 'px', color: ok ? yes : no_ });
+        tl.fromTo(m, { opacity: 0, scale: 2 }, { opacity: 1, scale: 1, duration: .2, ease: 'power3.in' }, t + .25 + j * .12); });
+      t += .3 + no * .12 + .2;
+    });
+    // 拍板：胜出那列框起来 + 盖章
+    const wx = x0 + win * cw, frame = K.drawable(K.path(K.shape(wx + 2 * S, top - 8 * S, cw - 4 * S, hh + 28 * S + nc * rh, 8 * S), C('--pen-red'), 5 * S));
+    tl.to(frame, { strokeDashoffset: 0, duration: .5 }, t + .1);
+    if (K.V.stamp) { const s = K.el('d-stamp', K.V.stamp, { fontSize: Math.min(cw * .22, 70 * S) + 'px' }); s.style.left = wx + cw / 2 - s.offsetWidth / 2 + 'px'; s.style.top = top + hh + nc * rh * .5 - s.offsetHeight / 2 + 'px';
+      tl.fromTo(s, { opacity: 0, scale: 2.4, rotation: -20 }, { opacity: .92, scale: 1, rotation: -12, duration: .3, ease: 'power4.in' }, t + .6); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

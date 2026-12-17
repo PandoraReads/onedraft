@@ -1,0 +1,1 @@
+{"title": "一句话让 Claude 写好周报", "window": "Claude Code", "lines": [{"type": "in", "text": "帮我把这周的会议记录整理成周报，按项目分组"}, {"type": "out", "text": "好的，读取了 12 份会议记录……"}, {"type": "out", "text": "✓ 已按 3 个项目整理，保存为 周报-12月第1周.md"}]}

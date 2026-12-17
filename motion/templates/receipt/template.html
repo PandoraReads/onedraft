@@ -1,0 +1,96 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（店名位置）",
+  "default": "AI 工具月度账单"
+ },
+ {
+  "id": "items",
+  "type": "string",
+  "label": "条目 JSON：[{name, value}]",
+  "default": "[{\"name\": \"ChatGPT Plus\", \"value\": \"¥145\"}, {\"name\": \"Claude Pro\", \"value\": \"¥145\"}, {\"name\": \"Midjourney\", \"value\": \"¥72\"}, {\"name\": \"剪映 VIP\", \"value\": \"¥30\"}]"
+ },
+ {
+  "id": "total",
+  "type": "string",
+  "label": "合计 JSON：{name, value}",
+  "default": "{\"name\": \"合计\", \"value\": \"¥392\"}"
+ },
+ {
+  "id": "footer",
+  "type": "string",
+  "label": "底部一句话",
+  "default": "每天省 2 小时，值不值？"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .rc { color: var(--ink); }
+  .rc-row { display: flex; justify-content: space-between; align-items: baseline; gap: .6em; white-space: nowrap; }
+  .rc-row .dots { flex: 1; border-bottom: 3px dotted var(--ink-soft); transform: translateY(-.25em); }
+  .rc-head { text-align: center; font-weight: 900; }
+  .rc-sep { border-top: 3px dashed var(--ink-soft); }
+  .rc-total { font-weight: 900; }
+  .rc-foot { text-align: center; color: var(--ink-soft); }
+  .barcode { height: 1.6em; background: repeating-linear-gradient(90deg, var(--ink) 0 3px, transparent 3px 6px, var(--ink) 6px 10px, transparent 10px 12px, var(--ink) 12px 13px, transparent 13px 17px); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const items = K.parse(K.V.items), tot = K.parse(K.V.total || '{}'), n = items.length;
+    const pw = portrait ? W * .78 : W * .38, x = (W - pw) / 2, fs = (portrait ? 44 : 38) * S, lh = fs * 1.75;
+    const h = lh * (n + 4.3) + (K.V.footer ? lh * 2.4 : lh * .6) + 60 * S, y = Math.max(H * .05, (H - h) / 2);
+    const so = 12 * S;
+    let d = `M ${x} ${y} L ${x + pw} ${y} L ${x + pw} ${y + h}`;
+    const zz = 16; for (let k = zz; k >= 0; k--) d += ` L ${x + pw * k / zz} ${y + h + (k % 2 ? 18 * S : 0)}`;
+    d += ' Z';
+    const sh = K.path(d, null, 0, C('--ink')); sh.setAttribute('transform', `translate(${so},${so})`); sh.setAttribute('opacity', .14);
+    const paper = K.path(d, C('--card-stroke') || C('--ink'), 2 * S, C('--card'));
+    const clip = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath'); clip.id = 'rcclip';
+    const cr = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); cr.setAttribute('x', 0); cr.setAttribute('y', 0); cr.setAttribute('width', W); cr.setAttribute('height', 0);
+    clip.appendChild(cr); K.svg.appendChild(clip); sh.setAttribute('clip-path', 'url(#rcclip)'); paper.setAttribute('clip-path', 'url(#rcclip)');
+    tl.to(cr, { attr: { height: y + h + 40 * S }, duration: .9, ease: 'power1.out' }, .2);
+    const box = K.el('rc mono', null, { left: x + 44 * S + 'px', top: y + 34 * S + 'px', width: pw - 88 * S + 'px', fontSize: fs + 'px' });
+    const add = (cls, html, t) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html; e.style.minHeight = lh + 'px'; e.style.display = cls.includes('rc-row') ? 'flex' : 'block'; box.appendChild(e); tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .15 }, t); return e; };
+    const esc = (s) => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    let t = .8;
+    const hd = add('rc-head', esc(K.V.title || ''), t); hd.style.fontSize = fs * 1.25 + 'px'; t += .3;
+    const sep = () => { const e = add('rc-sep', '', t); e.style.minHeight = '0'; e.style.margin = lh * .35 + 'px 0'; t += .15; };
+    sep();
+    items.forEach((it) => { add('rc-row', `<span>${esc(it.name)}</span><span class="dots"></span><span>${esc(it.value)}</span>`, t); t += .45; });
+    sep();
+    const tr = add('rc-row rc-total', `<span>${esc(tot.name || '合计')}</span><span class="dots"></span><span>${esc(tot.value || '')}</span>`, t + .2); tr.style.fontSize = fs * 1.3 + 'px';
+    tl.fromTo(tr, { scale: 1.25, transformOrigin: '100% 50%' }, { scale: 1, duration: .35, ease: 'back.out(2)' }, t + .2); t += .9;
+    if (K.V.footer) { add('rc-foot', esc(K.V.footer), t); t += .3; const bc = add('barcode', '', t); bc.style.minHeight = '0'; bc.style.margin = lh * .3 + 'px 12%'; }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

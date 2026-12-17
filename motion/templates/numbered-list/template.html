@@ -1,0 +1,75 @@
+<!doctype html>
+<html data-composition-variables='[
+  {"id":"title","type":"string","label":"标题","default":"5 个让我效率翻倍的 AI 工具"},
+  {"id":"items","type":"string","label":"条目 JSON：[{text, sub?}]，3–6 条","default":"[{\"text\":\"Claude\",\"sub\":\"写作 + 编程\"},{\"text\":\"Obsidian\",\"sub\":\"第二大脑\"},{\"text\":\"MiniMax\",\"sub\":\"配音\"},{\"text\":\"剪映\",\"sub\":\"剪辑\"},{\"text\":\"Notion\",\"sub\":\"项目管理\"}]"},
+  {"id":"highlight","type":"string","label":"红笔圈注的条目序号（0 = 不圈）","default":"0"},
+  {"id":"bg","type":"string","label":"背景：paper / green / white","default":"paper"}
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .item { display: flex; align-items: center; }
+  .item .text { font-weight: 700; line-height: 1.15; }
+  .item .sub { color: var(--ink-soft); margin-left: 0.6em; }
+  .item.stack { flex-direction: column; align-items: flex-start; justify-content: center; }
+  .item.stack .sub { margin-left: 0; margin-top: 0.15em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    // 编号清单：标题 → 每条依次 画卡片 + 红色序号弹出 + 文字滑入 → （可选）红笔圈出重点条
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const items = K.parse(K.V.items), n = items.length, hi = parseInt(K.V.highlight || '0', 10);
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
+
+    // 排版：竖版一列；横版 ≤4 条一列居中，5–6 条两列
+    const boxes = [], top = T.bottom + (portrait ? 90 : 70) * S, bottom = H * (portrait ? 0.9 : 0.92);
+    const cols = !portrait && n >= 5 ? 2 : 1, rows = Math.ceil(n / cols);
+    const gapY = (portrait ? 52 : 38) * S, gapX = 70 * S;
+    const bw = cols === 2 ? (W * 0.86 - gapX) / 2 : W * (portrait ? 0.78 : 0.6);
+    const bh = Math.min((portrait ? 250 : 175) * S, (bottom - top - gapY * (rows - 1)) / rows);
+    const totalH = rows * bh + (rows - 1) * gapY, y0 = top + (bottom - top - totalH) / 2;
+    const x0 = (W - (cols * bw + (cols - 1) * gapX)) / 2;
+    for (let i = 0; i < n; i++) {
+      const c = cols === 2 ? Math.floor(i / rows) : 0, r = cols === 2 ? i % rows : i;   // 两列时先排左列
+      boxes.push({ x: x0 + c * (bw + gapX), y: y0 + r * (bh + gapY), w: bw, h: bh });
+    }
+    const SK = K.V.reveal === 'skeleton', T0 = SK ? 1.9 : 1.3, STEP = SK ? 1.4 : (portrait ? 0.9 : 0.8);
+    const sks = SK ? boxes.map((b, i) => K.skeleton(tl, b, 1.1 + i * .12)) : [];
+    const fs = Math.min(bh * 0.36, (portrait ? 76 : 56) * S);
+    boxes.forEach((b, i) => {
+      const t = T0 + i * STEP;
+      if (SK) sks[i].hide(t);
+      K.card(tl, b, t);
+      const r = Math.min(bh * 0.3, (portrait ? 48 : 42) * S);
+      K.badge(tl, b.x + r + 28 * S, b.y + b.h / 2, r, i + 1, t + 0.12);
+      const long = (items[i].text || '').length + (items[i].sub || '').length > (portrait ? 14 : 18);
+      const e = K.el('item' + (long ? ' stack' : ''), null, { left: b.x + 2 * r + 60 * S + 'px', top: b.y + 'px', width: b.w - 2 * r - 90 * S + 'px', height: b.h + 'px' });
+      K.el('text', items[i].text || '', { position: 'static', fontSize: fs + 'px' }, e);
+      if (items[i].sub) K.el('sub', items[i].sub, { position: 'static', fontSize: fs * 0.62 + 'px' }, e);
+      tl.fromTo(e, { opacity: 0, x: 30 * S }, { opacity: 1, x: 0, duration: 0.35, ease: 'power2.out' }, t + 0.25);
+    });
+    if (hi >= 1 && hi <= n) {
+      const b = boxes[hi - 1], t = T0 + n * STEP + 0.2;
+      const p = K.drawable(K.path(K.roughEllipse(b.x + b.w / 2, b.y + b.h / 2, b.w * (portrait ? 0.54 : 0.58), b.h * 0.85, 10 * S), C('--pen-red'), K.SW * 1.1));
+      tl.to(p, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, t);
+    }
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+ "topic": "口播视频怎么从稿子走到成片：导演稿是什么",
+ "note": "示例草稿：演示「草稿 → 项目 → 成片」的完整流程。口播是系统语音合成的，出镜画面是占位图。",
+ "platform": [
+  "小红书",
+  "抖音",
+  "B站"
+ ],
+ "aspect": "9x16",
+ "created": "2026-12-17 12:00",
+ "from_flow": "",
+ "intent": "own",
+ "record_mode": "talking",
+ "duration": "60-90 秒",
+ "claimed": "",
+ "archived": false,
+ "archived_at": ""
+}

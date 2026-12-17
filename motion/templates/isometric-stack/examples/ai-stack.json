@@ -1,0 +1,1 @@
+{"title": "AI 应用的 4 层结构", "layers": [{"name": "算力", "sub": "GPU / 云"}, {"name": "大模型", "sub": "Claude、GPT"}, {"name": "工具与记忆", "sub": "MCP、知识库"}, {"name": "你的工作流", "sub": "Agent 帮你干活"}], "highlight": "4"}

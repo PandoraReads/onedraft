@@ -1,0 +1,74 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "大标题",
+  "default": "AI 剪辑 2026"
+ },
+ {
+  "id": "sub",
+  "type": "string",
+  "label": "副标题（可空）",
+  "default": "NEW SEASON"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .sw-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; font-style: italic; color: transparent; background: linear-gradient(180deg, #FFFFFF 0%, #B8E9FF 45%, #3A1C6E 50%, #FF9AE8 75%, #FFFFFF 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: .02em #FF4FD8; filter: drop-shadow(0 .06em 0 #2A0E4A) drop-shadow(0 0 .2em rgba(255,79,216,.6)); }
+  .sw-s { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #3FF0FF; letter-spacing: .5em; text-shadow: 0 0 10px #3FF0FF; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const sky = K.path(K.shape(-5, -5, W + 10, H * .6 + 5, 0), null, 0, '#1A0B3A'), gnd = K.path(K.shape(-5, H * .6, W + 10, H * .4 + 5, 0), null, 0, '#12062A');
+    // 条纹夕阳
+    const sr = Math.min(W, H) * .26, scx = W / 2, scy = H * .6;
+    const defs = SV('defs'), gr = SV('linearGradient'); gr.setAttribute('id', 'sun'); gr.setAttribute('x1', 0); gr.setAttribute('y1', 0); gr.setAttribute('x2', 0); gr.setAttribute('y2', 1);
+    [['0%', '#FFE76A'], ['60%', '#FF6AB0'], ['100%', '#B63CFF']].forEach(([o, c]) => { const s = SV('stop'); s.setAttribute('offset', o); s.setAttribute('stop-color', c); gr.appendChild(s); }); defs.appendChild(gr); document.getElementById('ink').appendChild(defs);
+    const sun = SV('g'); document.getElementById('ink').appendChild(sun);
+    K.path(`M ${scx - sr} ${scy} A ${sr} ${sr} 0 0 1 ${scx + sr} ${scy} Z`, null, 0, 'url(#sun)', sun);
+    for (let k = 0; k < 6; k++) { const y = scy - sr * (.1 + k * .13); K.path(K.shape(scx - sr, y, sr * 2, (6 - k) * 2.2 * S, 0), null, 0, '#1A0B3A', sun); }
+    tl.fromTo(sun, { y: sr * .8 }, { y: 0, duration: 1.4, ease: 'power2.out' }, .1);
+    // 透视网格：横线不断朝镜头滚，竖线放射
+    const hz = H * .6, vp = W / 2;
+    for (let k = -14; k <= 14; k++) { const p = K.path(`M ${vp + k * W * .02} ${hz} L ${vp + k * W * .16} ${H}`, '#FF4FD8', 2 * S); p.setAttribute('opacity', .8); }
+    const hl = []; for (let k = 0; k < 12; k++) { const p = K.path(`M 0 0 L ${W} 0`, '#FF4FD8', 2 * S); hl.push(p); }
+    const o = { f: 0 }; const upd = () => hl.forEach((p, k) => { const z = ((k + o.f) % 12) / 12, y = hz + (H - hz) * z * z; p.setAttribute('transform', `translate(0,${y})`); p.setAttribute('opacity', .2 + .8 * z); });
+    upd(); tl.to(o, { f: 12, duration: 6, ease: 'none', onUpdate: upd }, 0);
+    // 镀铬大字
+    const tt = K.V.title || '', fs = Math.min(W * .9 / Math.max(3, [...tt].length) * 1.15, (portrait ? 160 : 180) * S), te = K.el('sw-t', tt, { top: H * .26 + 'px', fontSize: fs + 'px' });
+    tl.fromTo(te, { opacity: 0, scale: 2.2, y: -60 * S }, { opacity: 1, scale: 1, y: 0, duration: .45, ease: 'power4.in' }, 1.2);
+    tl.fromTo(['#layer', '#ink'], { x: 0 }, { x: 10 * S, duration: .04, repeat: 5, yoyo: true }, 1.65); tl.set(['#layer', '#ink'], { x: 0 }, 1.9);
+    if (K.V.sub) { const s = K.el('sw-s', K.V.sub, { top: H * .26 + fs * 1.15 + 'px', fontSize: (portrait ? 40 : 36) * S + 'px' }); tl.fromTo(s, { opacity: 0, letterSpacing: '1.4em' }, { opacity: 1, letterSpacing: '.5em', duration: .6 }, 1.9); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

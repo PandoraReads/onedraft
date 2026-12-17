@@ -1,0 +1,79 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "你的一天，在 AI 眼里是这样"
+ },
+ {
+  "id": "spots",
+  "type": "string",
+  "label": "沿路的地点 JSON：[\"…\"] 2–6 个",
+  "default": "[\"起床\", \"开会\", \"写稿\", \"剪辑\", \"下班\"]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .ts-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: linear-gradient(180deg, #A8D5A2, #7FBF7A 40%, #6FAF6A 60%, #9CCB94); }
+  .ts-blur { position: absolute; left: 0; width: 100%; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .ts-l { position: absolute; font-weight: 900; color: #1F2A1E; background: #FFFDF4; border: 3px solid #1F2A1E; border-radius: .4em; padding: .05em .45em; white-space: nowrap; }
+  .ts-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const sp = (K.parse(K.V.spots) || []).slice(0, 6), n = sp.length;
+    const ink = document.getElementById('ink'), sc = SV('g'); ink.appendChild(sc);
+    const P = (d, c, w, f) => K.path(d, c, w, f, sc);
+    P(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#86C27F');
+    // 路：一条 S 形路，小房子沿路摆
+    const ry = (f) => H * .5 + Math.sin(f * Math.PI * 2) * H * (portrait ? .18 : .12), rx = (f) => W * (.04 + .92 * f);
+    let d = ''; for (let k = 0; k <= 60; k++) { const f = k / 60; d += (k ? ' L ' : 'M ') + rx(f) + ' ' + ry(f); }
+    P(d, '#6E6E66', 46 * S).setAttribute('fill', 'none'); const dash = P(d, '#F4F1E0', 4 * S); dash.setAttribute('fill', 'none'); dash.setAttribute('stroke-dasharray', `${16 * S} ${14 * S}`);
+    const hcols = ['#E85D4A', '#F2B43D', '#4A90D9', '#F4F1E0', '#8E6CCF'];
+    for (let k = 0; k < 26; k++) { const f = K.rnd(), x = rx(f) + (K.rnd() - .5) * W * .06, y = ry(f) + (K.rnd() > .5 ? 1 : -1) * (60 + 80 * K.rnd()) * S, s = (22 + 20 * K.rnd()) * S;
+      P(K.shape(x - s / 2, y - s * .6, s, s * .6, 2 * S), '#3A3A34', 1.5 * S, hcols[k % 5]); P(`M ${x - s * .6} ${y - s * .6} L ${x} ${y - s * 1.1} L ${x + s * .6} ${y - s * .6} Z`, '#3A3A34', 1.5 * S, '#9C5B3B'); }
+    for (let k = 0; k < 30; k++) { const x = W * K.rnd(), y = H * K.rnd(), r = (10 + 14 * K.rnd()) * S; P(K.roughEllipse(x, y, r, r, 0), null, 0, '#4F8F4A').setAttribute('opacity', .8); }
+    // 上下虚化带
+    const defs = SV('defs'); ink.appendChild(defs);
+    [[0, H * .24], [H * .76, H * .24]].forEach(([y, h], k) => { const cp = SV('clipPath'); cp.setAttribute('id', 'tsc' + k); const r = SV('rect'); r.setAttribute('x', 0); r.setAttribute('y', y); r.setAttribute('width', W); r.setAttribute('height', h); cp.appendChild(r); defs.appendChild(cp);
+      const cl = sc.cloneNode(true); cl.setAttribute('clip-path', `url(#tsc${k})`); cl.style.filter = `blur(${7 * S}px)`; ink.appendChild(cl); });
+    // 小车沿路跑
+    const car = K.path(K.shape(-14 * S, -8 * S, 28 * S, 16 * S, 4 * S), '#222', 2 * S, '#FFD23F'), o = { f: 0 };
+    tl.to(o, { f: 1, duration: 1.0 * n + 1, ease: 'none', onUpdate: () => { const f = o.f, x = rx(f), y = ry(f), x2 = rx(f + .01), y2 = ry(f + .01); car.setAttribute('transform', `translate(${x},${y}) rotate(${Math.atan2(y2 - y, x2 - x) * 180 / Math.PI})`); } }, .5);
+    const fs = (portrait ? 38 : 32) * S;
+    sp.forEach((s, i) => { const f = (i + .5) / n, x = rx(f), y = ry(f), e = K.el('ts-l', s, { fontSize: fs + 'px' }); e.style.left = x - e.offsetWidth / 2 + 'px'; e.style.top = y - 70 * S - e.offsetHeight + 'px';
+      const pin = K.path(`M ${x} ${y - 70 * S} L ${x} ${y - 20 * S}`, '#1F2A1E', 3 * S); tl.fromTo([e, pin], { opacity: 0, y: -20 * S }, { opacity: 1, y: 0, duration: .3, ease: 'back.out(2)' }, .5 + (1.0 * n + 1) * f); });
+    if (K.V.title) { const t = K.el('ts-t', K.V.title, { top: H * .07 + 'px', fontSize: (portrait ? 64 : 56) * S + 'px' }); tl.fromTo(t, { opacity: 0 }, { opacity: 1, duration: .4 }, .2); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

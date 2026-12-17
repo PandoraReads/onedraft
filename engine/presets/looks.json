@@ -1,0 +1,64 @@
+{
+ "_说明": "画面风格包：滤镜 + 美颜 + 美妆 + 肤色。数值都是剪映滑杆原值（0~100）。按题材命名，可设为常用。",
+ "_常用": [
+  "口播·常用"
+ ],
+ "口播·常用": {
+  "_来源": "测试15 A3，12-03 选定；磨皮 40→20（测试18：测试素材本身已磨皮过，换未磨皮素材时可再评估）；匀肤 30→20（12-03）",
+  "beauty": {
+   "skin.smooth": 20,
+   "skin.whitening": 15,
+   "skin.even": 20,
+   "shape.slim": 15,
+   "skin.bright_eye": 30
+  }
+ },
+ "口播·自然": {
+  "filter": "自然",
+  "filter_intensity": 40,
+  "beauty": {
+   "skin.smooth": 30,
+   "skin.even": 30,
+   "skin.dark_circle": 30
+  }
+ },
+ "口播·暖肤": {
+  "filter": "奶油肤",
+  "filter_intensity": 50,
+  "beauty": {
+   "skin.smooth": 40,
+   "skin.whitening": 15,
+   "skin.even": 30,
+   "skin.bright_eye": 25
+  },
+  "skin_tone": "暖白",
+  "skin_tone_intensity": 40,
+  "cold_warm": 60
+ },
+ "口播·上镜": {
+  "filter": "白皙",
+  "filter_intensity": 40,
+  "beauty": {
+   "skin.smooth": 45,
+   "skin.whitening": 20,
+   "skin.even": 35,
+   "shape.slim": 15,
+   "skin.bright_eye": 30
+  },
+  "makeup": "原生",
+  "makeup_intensity": 50
+ },
+ "录屏·清晰明亮": {
+  "filter": "高清明亮",
+  "filter_intensity": 50
+ },
+ "录屏·科技冷调": {
+  "filter": "清冷",
+  "filter_intensity": 45
+ },
+ "录屏·自然清晰": {
+  "filter": "自然清晰",
+  "filter_intensity": 60
+ },
+ "_录屏默认": "不加滤镜（12-03：三个录屏滤镜看不出太大区别）"
+}

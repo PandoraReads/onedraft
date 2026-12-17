@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- OneDraft 封面模板（BotOffice 风格，12-09）。一个页面装全部模板，由 make_cover.py 注入 window.COVER = {template, size, data} 后截图。
+     尺寸：xhs 1080×1440（小红书 3:4）、b169 1920×1080（B站 16:9）、b43 1440×1080（B站 4:3）。 -->
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="cover.css"></head>
+<body><div id="cv"></div>
+<script>
+const SIZES = { xhs: [1080, 1440], b169: [1920, 1080], b43: [1440, 1080] };
+const COL = { yellow: '#FFD84D', pink: '#F6A9DC', mint: '#A8E6C4', sky: '#A9DCF5', lilac: '#C9B8F5', red: '#E63946', green: '#2FA884', white: '#FFFFFF', paper: '#F3EFE6', night: '#221C30' };
+const col = (c, d) => COL[c] || (c && c[0] === '#' ? c : COL[d] || d);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 关键词着色：line 里出现 key 的那段包成 <span class=cls>
+const mark = (line, key, cls) => { line = String(line); const i = key ? line.indexOf(key) : -1; return i < 0 ? esc(line) : esc(line.slice(0, i)) + `<span class="${cls}">${esc(key)}</span>` + esc(line.slice(i + key.length)); };
+// 缩字号直到不超宽
+function fit(el, maxW, max, min) { let f = max; el.style.fontSize = f + 'px'; while (f > min && el.scrollWidth > maxW) { f -= 4; el.style.fontSize = f + 'px'; } return f; }
+const T = {};
+
+/* A · 大字块 + 白边人像贴纸 */
+T.sticker = (d, sz, W, H) => {
+  const L = { xhs: { tx: 70, ty: 100, tw: 940, fs: 190, px: 330, ph: 900, pb: 0 }, b169: { tx: 100, ty: 150, tw: 1060, fs: 190, px: 1150, ph: 1010, pb: 0 }, b43: { tx: 80, ty: 130, tw: 840, fs: 160, px: 830, ph: 900, pb: 0 } }[sz];
+  const lines = d.lines || ['标题第一行', '第二行'], ki = d.key_line == null ? lines.length - 1 : d.key_line;
+  let h = `<div class="ab" style="left:${L.tx}px;top:${L.ty - 30}px"><span class="chip mono" style="background:${col(d.chip_color, 'yellow')}">${esc(d.chip || '')}</span></div>`;
+  h += `<div class="ab" id="tt" style="left:${L.tx}px;top:${L.ty + 80}px">` + lines.map((l, i) => i === ki
+      ? `<div style="margin:${L.fs * .18}px 0 ${L.fs * .1}px"><span class="blk fl" style="background:${col(d.key_bg, 'red')};color:${d.key_bg && d.key_bg !== 'red' && d.key_bg !== 'night' ? '#16130F' : '#fff'};transform:rotate(-2deg);transform-origin:left center">${esc(l)}</span></div>`
+      : `<div class="tl fl">${mark(l, d.hl, 'hl')}</div>`).join('') + `</div>`;
+  if (d.sub) h += `<div class="ab" id="sb" style="left:${L.tx}px"><span class="chip" style="font-size:44px">${esc(d.sub)}</span></div>`;
+  h += `<img class="person" id="pp" src="${esc(d.person_white || d.person)}" style="left:${L.px}px;bottom:${L.pb}px;height:${L.ph}px">`;
+  return [h, () => {
+    document.querySelectorAll('#tt .fl').forEach(e => fit(e, L.tw - (e.classList.contains('blk') ? 40 : 0), L.fs, 70));
+    const tt = document.getElementById('tt'), sb = document.getElementById('sb');
+    if (sb) sb.style.top = (tt.offsetTop + tt.offsetHeight + 46) + 'px';
+    if (sz === 'xhs') { const pp = document.getElementById('pp'); pp.style.left = (W - pp.offsetWidth * .86) + 'px'; }
+  }];
+};
+
+/* B · 窗口卡 + 黑边人像 + 便签 */
+T.window = (d, sz, W, H) => {
+  const L = { xhs: { wx: 50, wy: 150, ww: 980, wh: 560, fs: 140, ph: 760, px: 300, nx: 640, ny: 70 }, b169: { wx: 90, wy: 110, ww: 1180, wh: 840, fs: 170, ph: 1000, px: 1180, nx: 1050, ny: 70 }, b43: { wx: 70, wy: 110, ww: 920, wh: 840, fs: 150, ph: 860, px: 900, nx: 760, ny: 70 } }[sz];
+  const lines = d.lines || ['标题', '第二行'];
+  let h = `<div class="ab box" style="left:${L.wx}px;top:${L.wy}px;width:${L.ww}px;${sz === 'xhs' ? 'padding-bottom:56px' : 'height:' + L.wh + 'px'};border-radius:30px;overflow:hidden"><div class="bar mono"><i style="background:#E63946"></i><i style="background:#FFD84D"></i><i style="background:#2FA884"></i><span style="margin-left:14px">${esc(d.window || '你的账号名')}</span></div>
+    <div id="tt" style="padding:${sz === 'xhs' ? 50 : 70}px 60px 0">` + lines.map(l => `<div class="tl fl" style="margin-bottom:.08em">${mark(l, d.hl, 'mk')}</div>`).join('') + (d.sub ? `<div class="fl" style="margin-top:34px;font-weight:700;font-size:46px;color:#4a443b">${esc(d.sub)}</div>` : '') + `</div></div>`;
+  h += `<img class="person" id="pp" src="${esc(d.person_black || d.person)}" style="left:${L.px}px;bottom:0;height:${L.ph}px;z-index:3">`;
+  if (d.note) h += `<div class="note" style="left:${L.nx}px;top:${L.ny}px;width:${sz === 'xhs' ? 330 : 360}px;height:${sz === 'xhs' ? 200 : 220}px;font-size:${sz === 'xhs' ? 64 : 70}px;transform:rotate(7deg);z-index:3">${esc(d.note).replace(/\\n|\n/g, '<br>')}</div>`;
+  return [h, () => {
+    const tw = sz === 'xhs' ? L.ww - 120 : L.px - L.wx - 60;
+    document.querySelectorAll('#tt .tl').forEach(e => fit(e, tw, L.fs, 70));
+    if (sz === 'xhs') { const pp = document.getElementById('pp'); pp.style.left = (W - pp.offsetWidth * .84) + 'px'; }
+  }];
+};
+
+/* C · BotOffice 工牌：人像装进工牌照片框，头顶出框 */
+T.badge = (d, sz, W, H) => {
+  const L = { xhs: { bx: 440, by: 610, bw: 570, tx: 70, ty: 90, tw: 940, fs: 160 }, b169: { bx: 1170, by: 60, bw: 640, tx: 100, ty: 190, tw: 1000, fs: 170 }, b43: { bx: 820, by: 80, bw: 560, tx: 70, ty: 170, tw: 720, fs: 140 } }[sz];
+  const lines = d.lines || ['标题', '第二行'], ph = Math.round(L.bw * (sz === 'xhs' ? .74 : .95));
+  let h = `<div class="ab" id="tt" style="left:${L.tx}px;top:${L.ty}px">` + lines.map(l => `<div class="tl fl">${mark(l, d.hl, 'hl')}</div>`).join('') + `</div>`;
+  if (d.sub) h += `<div class="ab" id="sb" style="left:${L.tx}px"><span class="chip" style="background:${col(d.chip_color, 'yellow')};font-size:44px">${esc(d.sub)}</span></div>`;
+  h += `<div class="ab" style="left:${L.bx + L.bw / 2 - 16}px;top:${sz === 'xhs' ? L.by - 110 : -10}px;width:32px;height:${sz === 'xhs' ? 140 : L.by + 30}px;background:repeating-linear-gradient(#16130F 0 22px,#fff 22px 34px);border:5px solid #16130F"></div>
+    <div class="ab box" style="left:${L.bx}px;top:${L.by}px;width:${L.bw}px;border-radius:36px;overflow:visible;box-shadow:18px 18px 0 #16130F">
+      <div style="background:#16130F;color:#fff;padding:22px 34px;display:flex;justify-content:space-between;align-items:center;border-radius:28px 28px 0 0"><span class="disp" style="font-weight:700;font-size:44px">BotOffice</span><span class="mono" style="font-weight:700;font-size:56px;color:#E63946">${esc(d.dept || 'CEO')}</span></div>
+      <div style="position:relative;margin:28px 30px 0;height:${ph}px;border:6px solid #16130F;border-radius:22px;background:${col(d.photo_bg, 'pink')}"><div style="position:absolute;inset:0;overflow:hidden;border-radius:16px"><img src="${esc(d.person)}" style="position:absolute;left:50%;bottom:0;height:112%;transform:translateX(-50%)"></div></div>
+      <div style="padding:24px 34px 30px"><div style="font-weight:900;font-size:58px;line-height:1.15">${esc(d.name || '你的名字')}</div><div style="font-weight:700;font-size:32px;color:#4a443b">${esc(d.role || '一人公司主理人')}</div><div class="mono" style="font-size:30px;margin-top:6px">ID · ${esc(d.id || 'PD-001')}</div></div></div>`;
+  return [h, () => {
+    document.querySelectorAll('#tt .fl').forEach(e => fit(e, L.tw, L.fs, 70));
+    const tt = document.getElementById('tt'), sb = document.getElementById('sb');
+    if (sb) sb.style.top = (tt.offsetTop + tt.offsetHeight + 40) + 'px';
+  }];
+};
+
+/* D · 数字承诺：红色大圆数字 + 标题 + 要点胶囊 + 白边人像 */
+T.number = (d, sz, W, H) => {
+  const L = { xhs: { cx: 70, cy: 80, cr: 300, tx: 70, tw: 940, fs: 150, ph: 880 }, b169: { cx: 100, cy: 90, cr: 360, tx: 100, tw: 1060, fs: 150, ph: 1010 }, b43: { cx: 70, cy: 80, cr: 320, tx: 70, tw: 820, fs: 128, ph: 880 } }[sz];
+  const lines = d.lines || ['标题'], pts = (d.points || []).slice(0, 3);
+  let h = `<div class="ab" style="left:${L.cx}px;top:${L.cy}px;width:${L.cr}px;height:${L.cr}px;border-radius:50%;background:#E63946;border:8px solid #16130F;box-shadow:16px 16px 0 #16130F;color:#fff;display:flex;align-items:center;justify-content:center;transform:rotate(-6deg)"><span class="disp" style="font-weight:700;font-size:${L.cr * .62}px;line-height:1">${esc(d.number || '5')}</span><span style="font-weight:900;font-size:${L.cr * .17}px;margin:${L.cr * .2}px 0 0 6px">${esc(d.unit || '个')}</span></div>`;
+  h += `<div class="ab" id="tt" style="left:${L.tx}px;top:${L.cy + L.cr + 50}px">` + lines.map(l => `<div class="tl fl">${mark(l, d.hl, 'mk')}</div>`).join('') + `</div>`;
+  h += `<div class="ab" id="pt" style="left:${L.tx}px;display:flex;flex-wrap:wrap;gap:22px;width:${L.tw}px">` + pts.map((p, i) => `<span class="chip" style="font-size:40px;background:${['#FFD84D', '#A8E6C4', '#F6A9DC'][i]}">${esc(p)}</span>`).join('') + `</div>`;
+  h += `<img class="person" id="pp" src="${esc(d.person_white || d.person)}" style="right:${sz === 'xhs' ? -60 : -40}px;bottom:0;height:${L.ph}px">`;
+  return [h, () => {
+    document.querySelectorAll('#tt .fl').forEach(e => fit(e, sz === 'xhs' ? L.tw : L.tw, L.fs, 64));
+    const tt = document.getElementById('tt'), pt = document.getElementById('pt');
+    pt.style.top = (tt.offsetTop + tt.offsetHeight + 40) + 'px';
+    if (sz === 'xhs') { pt.style.width = '520px'; pt.style.flexDirection = 'column'; pt.style.alignItems = 'flex-start'; }
+  }];
+};
+
+function render(c) {
+  const [W, H] = SIZES[c.size] || SIZES.xhs, d = c.data || {}, cv = document.getElementById('cv');
+  cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.style.setProperty('--u', '1px');
+  cv.style.setProperty('--bg', col(d.bg, 'paper')); cv.className = d.pattern === 'none' ? '' : (d.pattern || 'dot');
+  if (d.bg === 'night') cv.style.setProperty('--dotc', 'rgba(255,255,255,.14)');
+  const [html, after] = (T[c.template] || T.sticker)(d, c.size, W, H);
+  cv.innerHTML = html;
+  return Promise.all([document.fonts.ready, ...[...cv.querySelectorAll('img')].map(i => i.complete ? 1 : new Promise(r => { i.onload = i.onerror = r; }))]).then(() => { after && after(); return [W, H]; });
+}
+window.__render = render;
+if (window.COVER) render(window.COVER).then(() => document.body.dataset.ready = '1');
+</script></body></html>

@@ -1,0 +1,98 @@
+{
+  "id": "variety-fun",
+  "order": 4,
+  "name": "综艺种草",
+  "desc": "黄底粗描边、综艺花字砸出来、音效和贴纸都密，节奏快。版式动感放大进场，章节弹跳转场。适合工具种草、好物推荐、吐槽、轻松向盘点。",
+  "style_pack": "neo-brutal-yellow",
+  "layout_tones": [
+    "趣味",
+    "纸感"
+  ],
+  "titles": {
+    "preset": "综艺描边",
+    "anim_out": "渐隐",
+    "sfx": "闪亮登场音效"
+  },
+  "layouts": {
+    "anim_in": "动感放大",
+    "anim_out": "渐隐",
+    "sfx": "啵1"
+  },
+  "screens": {
+    "anim_in": "动感缩小"
+  },
+  "chapter": {
+    "style": "top-bar",
+    "transition": "弹跳",
+    "transition_dur": 0.4
+  },
+  "pip": {
+    "shape": "circle",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "high"
+  },
+  "bgm": {
+    "volume": 0.24
+  },
+  "stickers": {
+    "density": "high",
+    "flavor": "综艺"
+  },
+  "caption_variants": [
+    {
+      "id": "pop",
+      "name": "白字粗黑边 + 弹入",
+      "captions": {
+        "font": "得意黑",
+        "size": 9.5,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#111111",
+          "width": 55
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#FF4F9A",
+          "scale": 1.15
+        },
+        "anim_in": "弹入",
+        "anim_dur": 0.25,
+        "karaoke": false
+      }
+    },
+    {
+      "id": "yellow",
+      "name": "黑字黄底条",
+      "captions": {
+        "font": "得意黑",
+        "size": 9,
+        "color": "#111111",
+        "stroke": null,
+        "bg": {
+          "color": "#FFD60A",
+          "alpha": 1.0,
+          "round": 0.3,
+          "height": 0.16,
+          "width": 0.18
+        },
+        "keywords": {
+          "color": "#E5484D",
+          "scale": 1.1
+        },
+        "anim_in": "弹入",
+        "anim_dur": 0.25,
+        "karaoke": false
+      }
+    }
+  ],
+  "from": [
+    "12-04"
+  ],
+  "aroll_fx": {
+    "opening": "人物出场",
+    "max": 4
+  }
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "坚持日更的人，一年后还剩多少"
+ },
+ {
+  "id": "a",
+  "type": "string",
+  "label": "A 组 JSON：{name, start: 0–1}（开始时占比）",
+  "default": "{\"name\": \"还在更\", \"start\": 0.9}"
+ },
+ {
+  "id": "b",
+  "type": "string",
+  "label": "B 组名字",
+  "default": "停更了"
+ },
+ {
+  "id": "end",
+  "type": "string",
+  "label": "结束时 A 组占比（0–1）",
+  "default": "0.15"
+ },
+ {
+  "id": "steps",
+  "type": "string",
+  "label": "几代 / 几个阶段（3–12）",
+  "default": "12"
+ },
+ {
+  "id": "unit",
+  "type": "string",
+  "label": "代的单位",
+  "default": "个月"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .c-lab { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; }
+  .c-sub { position: absolute; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .c-big { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
+  .c-note { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 800; color: var(--ink-soft); }
+  .as-bar { position: absolute; height: 1.2em; border: 2px solid var(--ink); border-radius: .3em; overflow: hidden; }
+  .as-k { position: absolute; font-weight: 900; white-space: nowrap; display: flex; align-items: center; gap: .4em; }
+  .as-k i { width: .8em; height: .8em; border-radius: 50%; display: inline-block; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const A = K.parse(K.V.a) || {}, st = Math.max(3, Math.min(12, parseInt(K.V.steps) || 12)), p0 = +A.start || .5, p1 = Math.max(0, Math.min(1, parseFloat(K.V.end) || .1));
+    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
+    const top = (K.V.title ? T.bottom : H * .06) + (portrait ? 160 : 120) * S, bot = H * .9, x0 = W * .06, x1 = W * .94, N = portrait ? 120 : 140;
+    const ca = C('--pen-blue'), cb = C('--ink-soft'), fs = (portrait ? 34 : 30) * S;
+    const ag = [];
+    for (let i = 0; i < N; i++) { const x = x0 + (x1 - x0) * K.rnd(), y = top + (bot - top) * K.rnd(), r = 9 * S; const g = SV('g'); document.getElementById('ink').appendChild(g);
+      const body = K.path(K.roughEllipse(0, 0, r, r, 0), null, 0, ca, g); K.path(K.roughEllipse(0, -r * 1.5, r * .6, r * .6, 0), null, 0, ca, g);
+      g.setAttribute('transform', `translate(${x},${y})`); ag.push({ g, x, y, cut: K.rnd() }); }
+    // 每个小人有一个「变色时刻」：按 A 组占比从 p0 降到 p1 排好
+    const dur = st * .45, t0 = .8;
+    ag.forEach((a, i) => {
+      const pts = []; let x = a.x, y = a.y; for (let k = 0; k < 6; k++) { x = Math.max(x0, Math.min(x1, x + (K.rnd() - .5) * 140 * S)); y = Math.max(top, Math.min(bot, y + (K.rnd() - .5) * 140 * S)); pts.push([x, y]); }
+      pts.forEach(([px, py], k) => tl.to(a.g, { attr: { transform: `translate(${px},${py})` }, duration: dur / 6, ease: 'sine.inOut' }, t0 + k * dur / 6));
+      const startA = a.cut < p0, endA = a.cut < p1;
+      tl.set(a.g.querySelectorAll('path'), { attr: { fill: startA ? ca : cb } }, 0);
+      if (startA && !endA) { const when = t0 + dur * (p0 - a.cut) / ((p0 - p1) || 1); tl.to(a.g.querySelectorAll('path'), { attr: { fill: cb }, duration: .2 }, when); }
+    });
+    // 顶部：代数 + 占比条
+    const gen = K.el('c-big', '0', { fontSize: (portrait ? 46 : 40) * S + 'px' }); gen.style.left = x0 + 'px'; gen.style.top = top - (portrait ? 140 : 100) * S + 'px';
+    const o = { v: 0 }; tl.to(o, { v: st, duration: dur, ease: 'none', onUpdate: () => gen.textContent = `第 ${Math.round(o.v)} ${K.V.unit || ''}` }, t0);
+    const bw = W * (portrait ? .5 : .36), bar = K.el('as-bar', null, { left: x1 - bw + 'px', top: top - (portrait ? 130 : 92) * S + 'px', width: bw + 'px', fontSize: fs + 'px', background: cb });
+    const fill = K.el(null, null, { position: 'absolute', left: 0, top: 0, height: '100%', width: p0 * 100 + '%', background: ca }, bar);
+    tl.to(fill, { width: p1 * 100 + '%', duration: dur, ease: 'none' }, t0);
+    [[A.name, ca], [K.V.b, cb]].forEach(([nm, col], k) => { const e = K.el('as-k', null, { fontSize: fs * .9 + 'px', color: col }); e.innerHTML = `<i style="background:${col}"></i>`; e.appendChild(document.createTextNode(nm || '')); e.style.left = x1 - bw + k * bw * .5 + 'px'; e.style.top = top - (portrait ? 80 : 50) * S + 'px'; });
+    const pc = K.el('c-big', Math.round(p0 * 100) + '%', { fontSize: (portrait ? 90 : 80) * S + 'px', color: ca }); pc.style.left = W / 2 - pc.offsetWidth / 2 + 'px'; pc.style.top = (top + bot) / 2 - pc.offsetHeight / 2 + 'px';
+    tl.set(pc, { opacity: 0 }, 0); tl.call(() => { pc.textContent = Math.round(p1 * 100) + '%'; pc.style.left = W / 2 - pc.offsetWidth / 2 + 'px'; }, null, t0 + dur); tl.fromTo(pc, { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: .4 }, t0 + dur + .1);
+    tl.to(ag.map((a) => a.g), { opacity: .35, duration: .3 }, t0 + dur);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>
