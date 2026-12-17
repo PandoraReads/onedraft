@@ -77,17 +77,28 @@ async function renderAbout(sec) {
   let C = {};
   try { C = await api('/api/config'); } catch (e) {}
   const A = C.about || {}, cs = A.contacts || [];
-  const chip = (c) => c.url
-    ? `<a class="od-c" href="${esc(c.url)}" target="_blank" rel="noopener"><b>${esc(c.label)}</b>${esc(c.value)}</a>`
-    : `<button type="button" class="od-c" data-copy="${esc(c.value)}" title="点击复制"><b>${esc(c.label)}</b>${esc(c.value)}</button>`;
+  const gh = (A.repo && !/OWNER/.test(A.repo)) ? { label: 'GitHub', value: 'onedraft', url: A.repo } : null;
+  const contacts = gh ? [...cs, gh] : [...cs];
+  const ICONS = { '微信': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9.5 4.5c-3.3 0-6 2.2-6 5 0 1.6.9 3 2.3 3.9l-.6 1.9 2.1-1.1c.7.2 1.4.3 2.2.3h.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 20.5c3.6 0 6.5-2.1 6.5-4.8s-2.9-4.8-6.5-4.8-6.5 2.1-6.5 4.8c0 1.5.8 2.8 2.1 3.7l-.5 1.7 1.9-1c.9.3 1.9.4 3 .4z" stroke-linejoin="round"/></svg>',
+    'B 站': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7.5 5.5 5 3M16.5 5.5 19 3" stroke-linecap="round"/><rect x="3.5" y="5.5" width="17" height="13" rx="3.5"/><path d="M9 10.5v3M15 10.5v3" stroke-linecap="round"/></svg>',
+    'B站': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7.5 5.5 5 3M16.5 5.5 19 3" stroke-linecap="round"/><rect x="3.5" y="5.5" width="17" height="13" rx="3.5"/><path d="M9 10.5v3M15 10.5v3" stroke-linecap="round"/></svg>',
+    'X（推特）': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4.5 4.5 19.5 19.5M19.5 4.5l-15 15" stroke-linecap="round"/></svg>',
+    'GitHub': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.5a8.5 8.5 0 0 0-2.7 16.6c.4.1.6-.2.6-.4v-1.6c-2.4.5-3-1-3-1-.4-1-1-1.3-1-1.3-.8-.5 0-.5 0-.5.9 0 1.4.9 1.4.9.8 1.4 2.2 1 2.7.8 0-.6.3-1 .6-1.3-2-.2-4-1-4-4.4 0-1 .3-1.8.9-2.4-.1-.3-.4-1.2.1-2.4 0 0 .7-.2 2.4.9a8.3 8.3 0 0 1 4.4 0c1.7-1.1 2.4-.9 2.4-.9.5 1.2.2 2.1.1 2.4.6.6.9 1.4.9 2.4 0 3.4-2 4.2-4 4.4.4.4.7 1 .7 2v2.6c0 .2.2.5.6.4A8.5 8.5 0 0 0 12 3.5z" stroke-linejoin="round"/></svg>' };
+  const icon = (c) => ICONS[c.label] || '';
   sec.innerHTML = `<header><h2>关于 OneDraft</h2><p>${esc(A.tagline || '')}</p></header>
-    <div class="od-about"><span class="dot"></span><div><b>${esc(C.brand_en || 'OneDraft')}</b><span class="k">版本 ${esc(C.version || '—')} · ${C.is_desktop ? '应用版' : '源码运行'} · ${esc(A.license || 'MIT')} 许可</span></div></div>
-    ${A.author ? `<div class="od-ab-author"><b>作者</b>${esc(A.author)}</div>` : ''}
-    <div class="od-cs">${cs.map(chip).join('')}${A.repo && !/OWNER/.test(A.repo) ? `<a class="od-c" href="${esc(A.repo)}" target="_blank" rel="noopener"><b>GitHub</b>onedraft</a>` : ''}</div>
-    ${A.note ? `<p class="k" style="margin-top:10px">${esc(A.note)}</p>` : ''}
-    <p class="k">${esc(A.copyright || '')} · 第三方来源与署名见 THIRD_PARTY.md · 剪映、CapCut 是字节跳动的产品，OneDraft 与它没有关联。</p>`;
-  const svg = document.querySelector('.brand .dot svg'), dot = sec.querySelector('.od-about .dot');   // 用顶栏那个 Logo
-  if (svg && dot) dot.innerHTML = svg.outerHTML;
+    <div class="abA">
+      <div class="abA-banner"></div>
+      <div class="abA-logo"><span class="dot"></span></div>
+      <h3>${esc(C.brand_en || 'OneDraft')}</h3>
+      <p class="abA-meta">版本 ${esc(C.version || '—')} · ${C.is_desktop ? '应用版' : '源码运行'} · ${esc(A.license || 'MIT')} 许可</p>
+      ${A.author ? `<div class="abA-author"><i>${esc(A.author[0] || '')}</i><div><b>${esc(A.author)}</b><span>独立开发 · ${esc(A.author)}的数字花园</span></div></div>` : ''}
+      <div class="abA-cs">${contacts.map((c) => c.url
+        ? `<a class="abA-c" href="${esc(c.url)}" target="_blank" rel="noopener">${icon(c)}<span><b>${esc(c.label)}</b>${esc(c.value)}</span></a>`
+        : `<button type="button" class="abA-c" data-copy="${esc(c.value)}" title="点击复制微信号">${icon(c)}<span><b>${esc(c.label)}</b>${esc(c.value)}<em>点击复制</em></span></button>`).join('')}</div>
+      <p class="abA-legal">${esc(A.copyright || '')}</p>
+    </div>`;
+  const dot = sec.querySelector('.abA-logo .dot');
+  if (dot) { const svg = document.querySelector('.brand .dot svg'); if (svg) dot.innerHTML = svg.outerHTML; }
   sec.querySelectorAll('[data-copy]').forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('已复制微信号：' + b.dataset.copy); } catch { toast('微信号：' + b.dataset.copy); } });
 }
 

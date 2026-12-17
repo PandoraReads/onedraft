@@ -105,3 +105,25 @@
 #ps-about .od-c:hover { border-color: var(--ink); color: var(--ink); }
 #ps-about .od-c b { font-weight: 800; }
 #ps-about .od-c b::after { content: "："; font-weight: 600; }
+/* ── 关于 OneDraft：品牌名片 ── */
+#ps-about .dot { display: inline-grid; place-items: center; }
+#ps-about .od-logo { display: block; }
+#ps-about .abA { margin-top: 12px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; text-align: center; padding: 0 24px 22px; }
+#ps-about .abA-banner { height: 76px; margin: -24px -24px 0; background: linear-gradient(120deg, #7C9BFF, #F1A3CB 55%, #FFB27E); }
+#ps-about .abA-logo { width: 72px; height: 72px; margin: -36px auto 0; border-radius: 18px; background: #fff; border: 1px solid var(--line); display: grid; place-items: center; box-shadow: 0 6px 18px rgba(0,0,0,.10); overflow: hidden; }
+#ps-about .abA-logo .od-logo { width: 56px; height: 56px; }
+#ps-about .abA h3 { margin: 10px 0 2px; font-size: 22px; font-weight: 800; }
+#ps-about .abA-meta { margin: 0; font-size: 12.5px; color: var(--soft); }
+#ps-about .abA-author { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 14px auto 4px; }
+#ps-about .abA-author i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; color: #fff; background: linear-gradient(135deg, #E0559A, #F2733A); font-size: 15px; }
+#ps-about .abA-author div { text-align: left; }
+#ps-about .abA-author b { display: block; font-size: 14.5px; }
+#ps-about .abA-author span { font-size: 12px; color: var(--soft); }
+#ps-about .abA-cs { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px; }
+#ps-about .abA-c { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: inherit; font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; transition: border-color .15s, transform .15s; }
+#ps-about .abA-c:hover { border-color: var(--ink); transform: translateY(-1px); }
+#ps-about .abA-c svg { width: 18px; height: 18px; color: var(--ink); opacity: .8; }
+#ps-about .abA-c span { text-align: left; line-height: 1.3; }
+#ps-about .abA-c b { display: block; font-size: 11px; font-weight: 700; color: var(--soft); }
+#ps-about .abA-c em { display: block; font-style: normal; font-size: 10.5px; color: var(--soft); opacity: .8; }
+#ps-about .abA-legal { margin: 16px 0 0; font-size: 11.5px; line-height: 1.7; color: var(--soft); }
