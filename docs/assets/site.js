@@ -24,7 +24,7 @@ const OD_SITE = { owner: 'OWNER', repo: 'onedraft' };   // ← 发布时把 OWNE
 
   // 顶栏：滚动后加阴影
   const nav = document.getElementById('nav');
-  const onScroll = () => { nav.classList.toggle('on', window.scrollY > 8); topBtn.classList.toggle('on', window.scrollY > 600); markDock(); };
+  const onScroll = () => { nav.classList.toggle('on', window.scrollY > 8); topBtn.classList.toggle('on', window.scrollY > 600); };
   const topBtn = document.getElementById('topBtn');
   topBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   addEventListener('scroll', onScroll, { passive: true });
@@ -52,15 +52,7 @@ const OD_SITE = { owner: 'OWNER', repo: 'onedraft' };   // ← 发布时把 OWNE
     fits(); addEventListener('resize', fits);
   });
 
-  // 右侧悬浮条：滚到哪个区块就亮哪个
-  const dockLinks = [...document.querySelectorAll('.dock a')];
-  const secs = dockLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-  function markDock() {
-    let cur = null;
-    secs.forEach((s) => { if (s.getBoundingClientRect().top < innerHeight * 0.45) cur = s.id; });
-    dockLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + cur));
-  }
-  onScroll();   // 顶栏和悬浮条的初始状态（放到这里是因为 onScroll 会用到 secs）
+  onScroll();   // 顶栏的初始状态
 
   // 演示视频：打开时播放，关掉时暂停
   const modal = document.getElementById('demoModal'), video = modal.querySelector('video');
