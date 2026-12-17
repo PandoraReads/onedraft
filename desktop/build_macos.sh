@@ -119,11 +119,15 @@ if [ -n "${CODESIGN_IDENTITY:-}" ]; then
   [ -n "${ENTITLEMENTS:-}" ] && SIGN_OPTS+=(--entitlements "$ENTITLEMENTS")
 fi
 if [ -n "${CODESIGN_IDENTITY:-}" ]; then
-  echo "   用「$CODESIGN_IDENTITY」逐个签名（hardened runtime；chromium 保留 Google 的签名）"
+  echo "   用「${CODESIGN_IDENTITY}」逐个签名（hardened runtime；chromium 保留 Google 的签名）"
   N=0
   while IFS= read -r -d '' f; do
     case "$f" in *"/chromium/"*) continue ;; esac
-    codesign "${SIGN_OPTS[@]}" "$f" || exit 1
+    if [[ "$f" == *"/playwright/driver/node" ]]; then   # V8 要 JIT：hardened runtime 下必须给这个二进制开 allow-jit，否则启动即崩
+      codesign "${SIGN_OPTS[@]}" --entitlements "$ROOT/desktop/entitlements-node.plist" "$f" || exit 1
+    else
+      codesign "${SIGN_OPTS[@]}" "$f" || exit 1
+    fi
     N=$((N + 1))
   done < <(find "$APP" -type f -print0 | while IFS= read -r -d '' f; do
     file -b "$f" | grep -q "^Mach-O" || continue
