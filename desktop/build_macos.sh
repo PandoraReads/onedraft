@@ -115,11 +115,18 @@ echo "== 5/6 签名"
 #   自检和示例冒烟跑完、确认包没被写坏之后，先把公证票据 staple 到 .app，再打 DMG，最后把 DMG 也提交公证并 staple。
 SIGN_OPTS=(--force --sign "${CODESIGN_IDENTITY:--}")
 if [ -n "${CODESIGN_IDENTITY:-}" ]; then
-  SIGN_OPTS+=(--options runtime)
+  SIGN_OPTS+=(--options runtime --timestamp)   # 公证要求安全时间戳
   [ -n "${ENTITLEMENTS:-}" ] && SIGN_OPTS+=(--entitlements "$ENTITLEMENTS")
 fi
 if [ -n "${CODESIGN_IDENTITY:-}" ]; then
-  echo "   用「${CODESIGN_IDENTITY}」逐个签名（hardened runtime；chromium 保留 Google 的签名）"
+  # 包里的 Chromium（Playwright 构建）是 ad-hoc 签名，公证要求每个可执行文件都是 Developer ID + hardened runtime：
+  # 用同一张证书 deep-sign 整个浏览器 .app（helper 一起），浏览器要 JIT，授权文件单独给
+  while IFS= read -r -d '' capp; do
+    echo "   重签 ${capp#$APP/}（chromium，deep）"
+    codesign --force --deep --sign "$CODESIGN_IDENTITY" --options runtime --timestamp \
+      --entitlements "$ROOT/desktop/entitlements-chrome.plist" "$capp" || exit 1
+  done < <(find "$APP/Contents/Resources/chromium" -name "*.app" -type d -print0 2>/dev/null | sort -r)
+  echo "   用「${CODESIGN_IDENTITY}」逐个签名（hardened runtime；chromium 已整体重签）"
   N=0
   while IFS= read -r -d '' f; do
     case "$f" in *"/chromium/"*) continue ;; esac
