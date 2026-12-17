@@ -162,6 +162,8 @@ python.org 下载慢可以换镜像：`PYTHON_MIRROR=https://mirrors.huaweicloud
 
 **没有剪映能用吗？** 能。粗剪、字幕、版式、预览成片都不依赖剪映；只有最后一步「推送剪映」需要剪映专业版。
 
+**对标视频下载都支持吗？** B 站开箱即用（应用内置 yt-dlp，公开视频直接下）。小红书、抖音的反爬和登录态各家不同，默认**依赖本机的下载脚本**：装了 WorkBuddy 会自动用它的技能（`~/.workbuddy/skills/…`），也可以在 `config.json` 的 `integrations` 里指定自己的脚本路径（`xhs_fetch` / `douyin_fetch`）。没配脚本时点下载会明确提示。
+
 **支持 Windows 吗？** 支持。应用安装包目前只打包了 macOS（Apple Silicon）；Windows / Linux 用源码运行，功能和 macOS 一样（浏览器打开工作台）：PowerShell 里跑 `workbench/setup.ps1`（Python / ffmpeg 缺什么它引导装什么），然后 `.venv\Scripts\python onedraft.py serve`。「推送剪映」需要装 Windows 版剪映专业版，工作台会自动找它的默认草稿目录。
 
 **我的素材会上传吗？** 不会。转写用本机 SenseVoice 模型，版式在本机无头浏览器里渲染，成片在本机用 ffmpeg 合成。只有你在工作台里主动点「AI 写稿 / AI 拆解」时，稿子的文字才会发给你配置的大模型接口。
