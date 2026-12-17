@@ -65,6 +65,11 @@ mkdir -p "$RS/chromium"; cp -R "$CHROME_DIR" "$RS/chromium/"
 "$PY" desktop/make_icon.py "$BUILD/icon"
 echo "   资源体积：$(du -sh "$RS" | cut -f1)"
 
+echo "→ 下载 yt-dlp（B 站等视频站下载用，约 3 MB 的 zipapp）"
+mkdir -p "$RS/bin"
+curl -L --fail -s -o "$RS/bin/yt-dlp.py" "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.pyz" || { echo "✗ yt-dlp 下载失败"; exit 1; }
+"$BUILD/venv/bin/python" -c "import zipfile,sys; zipfile.ZipFile('$RS/bin/yt-dlp.py').testzip() is None or sys.exit(1)" && echo "   yt-dlp 就绪"
+
 echo "== 3/6 冻结脚本（PyInstaller）"
 # ffmpeg、Chromium、模型不交给 PyInstaller：它会去分析数据目录里每个二进制的依赖并改写它们，Chromium 这种自带整套框架的会被弄坏。
 # 这三样（连同根证书）在 PyInstaller 跑完后原样拷进 Contents/Resources。

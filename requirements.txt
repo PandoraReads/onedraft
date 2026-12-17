@@ -4,5 +4,6 @@ sherpa-onnx==2.0.3
 numpy>=1.26
 jieba==0.42.1
 playwright==1.65.3
+yt-dlp
 pillow>=10.4
 pywebview>=5.3

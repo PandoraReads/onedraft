@@ -110,13 +110,28 @@ def download_xhs(video: dict, cfg: dict, root: Path) -> dict:
     return info
 
 
-def download_bilibili(video: dict, cfg: dict, root: Path) -> dict:
+def _ytdlp_cmd() -> list:
+    """下载用 yt-dlp：优先 PATH 里的可执行文件；应用版用打包时内置的 yt-dlp.py（zipapp，跑在包内 Python 上）；
+    源码运行用 requirements 里装好的模块。都没有就明确报错。"""
     ytdlp = shutil.which("yt-dlp")
-    if not ytdlp:
-        raise ProcessError(
-            "B站视频下载需要 yt-dlp：pip install yt-dlp（当前环境未安装）。"
-            "发现模块已可用，安装后即可自动下载。"
-        )
+    if ytdlp: return [ytdlp]
+    bundled = OP.CODE_ROOT / "bin" / "yt-dlp.py"
+    if getattr(sys, "frozen", False) and bundled.is_file():
+        return [sys.executable, str(bundled)]
+    if not getattr(sys, "frozen", False):
+        try:
+            import yt_dlp  # noqa: F401
+            return [sys.executable, "-m", "yt_dlp"]
+        except ImportError:
+            pass
+    raise ProcessError(
+        "B 站下载需要 yt-dlp：应用版请重新下载最新安装包（已内置）；"
+        "源码运行在虚拟环境里 pip install yt-dlp 后重启工作台即可。"
+    )
+
+
+def download_bilibili(video: dict, cfg: dict, root: Path) -> dict:
+    cmd0 = _ytdlp_cmd()
     videos_dir = root / cfg.get("paths", {}).get("videos_dir", "data/videos")
     outdir = videos_dir / f"bili-{video['note_id']}"
     outdir.mkdir(parents=True, exist_ok=True)
@@ -125,7 +140,7 @@ def download_bilibili(video: dict, cfg: dict, root: Path) -> dict:
            "bv*[vcodec^=avc][height<=1080]+ba/"
            "b[vcodec^=avc][height<=1080]/"
            "bv*[height<=1080]+ba/b[height<=1080]/best")
-    cmd = [ytdlp, "-f", fmt, "--merge-output-format", "mp4",
+    cmd = [*cmd0, "-f", fmt, "--merge-output-format", "mp4",
            "--write-subs", "--sub-langs", "ai-zh,zh-CN",
            "-o", str(outdir / "video.%(ext)s"), video.get("source_url", "")]
     p = _run(cmd, timeout=1200)
