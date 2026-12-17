@@ -588,7 +588,7 @@ def stage_layouts(pid, st):
     css, asp = _style_css(p), p["aspect"]
     out = W(pid) / "layouts"; out.mkdir(exist_ok=True); n = 0
     # 12-09：一条视频里换底色。visual.style 单独指定的优先；没指定、且本片用 BotOffice 系列时，按章节轮换章节色（没有章节就每两个版式换一次）
-    fam = ["botoffice", "botoffice-pink", "botoffice-yellow", "botoffice-mint", "botoffice-sky", "botoffice-lilac"]
+    fam = [f for f in ("botoffice", "botoffice-night") if (ROOT / "motion/styles" / f"{f}.css").exists()]
     rotate = style_name(p) in fam and sc.get("style_rotate", p.get("style_rotate", True)) is not False
     chap, chap_of = 1, {}
     for l in sc["lines"]:

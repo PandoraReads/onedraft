@@ -326,7 +326,7 @@ lay("bo-quote", "BotOffice 金句卡", "BotOffice 样片 15：白色引语卡倾
     if ($('#k')) tl.from($('#k'), { ...pop, rotation: 30 }, 1.5);
     tl.to($('#q'), { rotation: -1.5, duration: .4, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 2.2);""",
     lambda d: H(d, 2.2), {"default": {}},
-    {"i": ["quote", "emphasis"], "t": "趣味", "s": "body", "w": "金句 / 观点收束：白色引语卡落下，关键词划荧光笔；配 botoffice-pink 或纸色底", "x": "说到底，你不是一个人在创业。"})
+    {"i": ["quote", "emphasis"], "t": "趣味", "s": "body", "w": "金句 / 观点收束：白色引语卡落下，关键词划荧光笔；配纸色底", "x": "说到底，你不是一个人在创业。"})
 
 # ---------------------------------------------------------------- 16 片尾
 lay("bo-outro", "BotOffice 片尾", "BotOffice 样片 16：机器人落下（樱桃红投影），标语弹出（后半句换色），下期见胶囊，最后眨眼；推荐配 botoffice-night",

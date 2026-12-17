@@ -3,7 +3,7 @@
 **配画面先看 `layout_guide.md`（按句子意图挑版式）**，这里查变量。写导演稿时 `visual.layout` 只能填下面的英文名；`visual.data` 的键只能用该版式列出的变量 id。
 值是数组 / 对象的变量，直接写 JSON（不要写成字符串）。`bg` 一般不填（工作台自己定）。
 
-共 180 个版式、23 个风格包。
+共 180 个版式、18 个风格包。
 
 ## 版式
 
@@ -177,7 +177,7 @@
 - `by`：署名 / 补一句（可空）　默认：`—— 有一盏灯，一直为你亮着`
 - `tag`：角落标签（可空）　默认：`今日金句`
 - `hold`：停几秒　默认：`2.0`
-- 用途：金句 / 观点收束：白色引语卡落下，关键词划荧光笔；配 botoffice-pink 或纸色底　例句：「说到底，你不是一个人在创业。」（意图：金句 / 观点 / 结论）
+- 用途：金句 / 观点收束：白色引语卡落下，关键词划荧光笔；配 纸色底　例句：「说到底，你不是一个人在创业。」（意图：金句 / 观点 / 结论）
 - 示例：`motion/templates/bo-quote/examples/default.json`
 
 ### bo-sticky（bo-sticky）
@@ -1382,17 +1382,12 @@
 
 ## 风格包（`style_pack` / `visual.style`）
 
-**常用（优先选，第一个是默认）**：`botoffice`、`botoffice-pink`、`botoffice-yellow`、`botoffice-mint`、`botoffice-sky`、`botoffice-lilac`、`botoffice-night`、`handdrawn-notes`、`swiss`、`neo-brutal`、`warm-cinema`、`watercolor`、`glass-gradient`、`peach-studio`
+**常用（优先选，第一个是默认）**：`botoffice`、`botoffice-night`、`handdrawn-notes`、`swiss`、`neo-brutal`、`warm-cinema`、`watercolor`、`glass-gradient`、`peach-studio`
 
 - `art-deco` 装饰艺术：墨绿底、香槟金双线边框、角落扇形、底部放射光、宋体宽字距标题。适合高级感、榜单、颁奖式盘点。
 - `bauhaus` 包豪斯：暖米色底、红黄蓝三原色 + 黑、几何大圆块、方角粗线。适合设计感强的框架、对比、方法论。
 - `botoffice` BotOffice 纸感红（常用）：品牌主风格：暖纸色底 + 墨黑粗描边 + 硬投影 + 樱桃红点缀（和 botoffice.ai、BotOffice 办公室同一套色）。片头片尾、讲产品、讲观点用。
-- `botoffice-lilac` BotOffice 薰衣草（常用）：整屏薰衣草方格底，流程 / 看板 / 协作类段落用。
-- `botoffice-mint` BotOffice 薄荷（常用）：整屏薄荷绿点底，结构 / 分支 / 「一个项目开两个…」类讲解用。
 - `botoffice-night` BotOffice 夜班（常用）：深紫夜色方格底（对应 BotOffice「下班后办公室还在加班」的夜景），手机 / 远程 / 收尾段落用；标题白字，卡片仍是白底黑字。
-- `botoffice-pink` BotOffice 粉（常用）：整屏粉色方点底，章节页 / 引出新话题用（
-- `botoffice-sky` BotOffice 天蓝（常用）：整屏天蓝方格底，原理 / 技术概念（如 Git worktree）讲解用。
-- `botoffice-yellow` BotOffice 黄（常用）：整屏黄色方格底，实操步骤 / 「试一下」类段落用。
 - `collage-zine` 拼贴杂志：暖白报纸底 + 细颗粒，黑粗体字，白卡片配朱红错位硬投影，黄色胶带划重点。适合 AI 工具教程、包装感强的口播。来源：对标「Codex 包装视频自动剪辑动效」（只取风格特征，重新实现）。
 - `editorial-serif` 文学社论：深墨绿底、金线描边卡片、米白字、金黄强调、宋体大标题，像一份讲究的杂志社论。适合观点、金句、人文话题。
 - `film-noir` 黑白胶片：暗灰底、胶片颗粒和暗角、纯白字、一道血红强调。适合悬念开场、反转、"真相是……"类内容。
@@ -1414,7 +1409,7 @@
 
 ## 标题样式（`visual.title.preset`）
 
-常用：botoffice、botoffice-pink、botoffice-yellow、botoffice-mint、botoffice-sky、botoffice-lilac、botoffice-night、handdrawn-notes、swiss、neo-brutal、warm-cinema、watercolor、glass-gradient、peach-studio
+常用：botoffice、botoffice-night、handdrawn-notes、swiss、neo-brutal、warm-cinema、watercolor、glass-gradient、peach-studio
 
 全部：荧光便签、综艺描边、手帐描边、撞色描边、常用·新青年体+云朵、常用·抖音美好体+爱心、瑞士红条、暖纸宋体、玻璃白卡、杏桃圆体、水彩文楷、黄底黑字、黄色手写大字、黄字粗衬线、重点词、重点词·无动画
 

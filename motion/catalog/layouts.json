@@ -5872,39 +5872,9 @@
    "cat": "其他"
   },
   {
-   "name": "botoffice-lilac",
-   "label": "BotOffice 薰衣草",
-   "desc": "整屏薰衣草方格底，流程 / 看板 / 协作类段落用。",
-   "cat": "其他"
-  },
-  {
-   "name": "botoffice-mint",
-   "label": "BotOffice 薄荷",
-   "desc": "整屏薄荷绿点底，结构 / 分支 / 「一个项目开两个…」类讲解用。",
-   "cat": "其他"
-  },
-  {
    "name": "botoffice-night",
    "label": "BotOffice 夜班",
    "desc": "深紫夜色方格底（对应 BotOffice「下班后办公室还在加班」的夜景），手机 / 远程 / 收尾段落用；标题白字，卡片仍是白底黑字。",
-   "cat": "其他"
-  },
-  {
-   "name": "botoffice-pink",
-   "label": "BotOffice 粉",
-   "desc": "整屏粉色方点底，章节页 / 引出新话题用（",
-   "cat": "其他"
-  },
-  {
-   "name": "botoffice-sky",
-   "label": "BotOffice 天蓝",
-   "desc": "整屏天蓝方格底，原理 / 技术概念（如 Git worktree）讲解用。",
-   "cat": "其他"
-  },
-  {
-   "name": "botoffice-yellow",
-   "label": "BotOffice 黄",
-   "desc": "整屏黄色方格底，实操步骤 / 「试一下」类段落用。",
    "cat": "其他"
   },
   {
