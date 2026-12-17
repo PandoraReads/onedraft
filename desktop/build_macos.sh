@@ -128,13 +128,17 @@ if [ -n "${CODESIGN_IDENTITY:-}" ]; then
   done < <(find "$APP/Contents/Resources/chromium" -name "*.app" -type d -print0 2>/dev/null | sort -r)
   echo "   用「${CODESIGN_IDENTITY}」逐个签名（hardened runtime；chromium 已整体重签）"
   N=0
+  TEAM="${CODESIGN_IDENTITY##*(}"
+  TEAM="${TEAM%%)*}"   # 从证书名里取 Team ID（括号里那段）
   while IFS= read -r -d '' f; do
-    case "$f" in *"/chromium/"*) continue ;; esac
-    if [[ "$f" == *"/playwright/driver/node" ]]; then   # V8 要 JIT：hardened runtime 下必须给这个二进制开 allow-jit，否则启动即崩
-      codesign "${SIGN_OPTS[@]}" --entitlements "$ROOT/desktop/entitlements-node.plist" "$f" || exit 1
-    else
-      codesign "${SIGN_OPTS[@]}" "$f" || exit 1
-    fi
+    case "$f" in
+      *"/chromium/"*)   # deep-sign 已覆盖大部分；漏网的裸 dylib（如 Framework Libraries/ 下）在这里补签
+        if codesign -dv "$f" 2>&1 | grep -q "TeamIdentifier=${TEAM}"; then continue; fi
+        codesign "${SIGN_OPTS[@]}" --entitlements "$ROOT/desktop/entitlements-chrome.plist" "$f" || exit 1 ;;
+      *"/playwright/driver/node")   # V8 要 JIT：hardened runtime 下必须给这个二进制开 allow-jit，否则启动即崩
+        codesign "${SIGN_OPTS[@]}" --entitlements "$ROOT/desktop/entitlements-node.plist" "$f" || exit 1 ;;
+      *) codesign "${SIGN_OPTS[@]}" "$f" || exit 1 ;;
+    esac
     N=$((N + 1))
   done < <(find "$APP" -type f -print0 | while IFS= read -r -d '' f; do
     file -b "$f" | grep -q "^Mach-O" || continue
