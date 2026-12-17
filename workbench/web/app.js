@@ -935,8 +935,7 @@ async function renderLayouts(body) {
   const cur = LIB.styles.find((s) => s.name === state.style) || LIB.styles[0];
   const sw = (s) => ['--paper', '--card', '--ink', '--marker', '--pen-red'].filter((k) => s.vars[k]).map((k) => `<i style="background:${s.vars[k]}"></i>`).join('');
   const chip = (s) => `<button class="schip ${s.name === state.style ? 'on' : ''} ${s.fav ? 'fav' : ''}" data-v="${s.name}"><span class="sw">${sw(s)}</span>${esc(s.label)}</button>`;   // 12-15：不再展示 css 头注释里的长说明（desc），悬停提示一并去掉
-  body.innerHTML = `<div class="stylebar"><span class="sbl">★ 常用</span>${LIB.styles.filter((s) => s.fav).map(chip).join('')}</div>
-    ${styleGroups().map(([c, arr]) => `<div class="stylebar more"><span class="sbl">${esc(c)}</span><span class="chips">${arr.map(chip).join('')}</span></div>`).join('')}
+  body.innerHTML = `<div class="stylebar">${LIB.styles.map(chip).join('')}</div>
     <div class="stylenow"><div class="sn-t"><b>${esc(cur.label)}</b><span>${esc(cur.name)}</span></div>
       <button class="btn sm ${state.picks?.has('风格包|' + cur.name) ? 'primary' : ''}" id="spick" title="把这个风格包选中，之后可以「添加至草稿」">${state.picks?.has('风格包|' + cur.name) ? '✓ 已选这个风格' : '＋ 选中这个风格'}</button>
       <span class="count">${LIB.styles.length} 风格 · ${LIB.layouts.length} 版式</span>
@@ -1206,15 +1205,8 @@ async function renderPresets() {
 function styleLabel(name) { return (LIB.styles.find((s) => s.name === name) || {}).label || name || '手绘标注'; }
 function styleOptions(cur) {
   const o = (s) => `<option value="${s.name}" ${s.name === cur ? 'selected' : ''}>${esc(s.label)}</option>`;
-  const fav = LIB.styles.filter((s) => s.fav), rest = LIB.styles.filter((s) => !s.fav);
-  return `${fav.length ? `<optgroup label="★ 常用">${fav.map(o).join('')}</optgroup>` : ''}${styleGroups().map(([c, arr]) => `<optgroup label="${esc(c)}">${arr.map(o).join('')}</optgroup>`).join('')}`;
+  return LIB.styles.map(o).join('');
 }
-// 风格不再分类，非常用的全部放一组，按名字排
-function styleGroups() {
-  const arr = LIB.styles.filter((s) => !s.fav).sort((a, b) => a.label.localeCompare(b.label, 'zh'));
-  return arr.length ? [['更多', arr]] : [];
-}
-
 // ---------------- 启动 ----------------
 applyTheme();
 (async () => {

@@ -109,13 +109,32 @@ cp THIRD_PARTY.md LICENSE "$LIC/"
 "$PY" desktop/collect_licenses.py "$VENV" "$LIC"
 
 echo "== 5/6 签名"
-codesign --force --deep --sign "${CODESIGN_IDENTITY:--}" "$APP"
-codesign --verify --deep --strict "$APP"
-if [ -n "${NOTARY_PROFILE:-}" ]; then
-  echo "   提交公证（${NOTARY_PROFILE}）…"
-  xcrun notarytool submit "$APP" --keychain-profile "$NOTARY_PROFILE" --wait
-  xcrun stapler staple "$APP"
+# ad-hoc（默认）：没公证，用户第一次打开要右键 → 打开（macOS 15 起还要去「系统设置 → 隐私与安全性」点「仍要打开」）。
+# 公证：设 CODESIGN_IDENTITY（Developer ID Application 证书）+ NOTARY_PROFILE（xcrun notarytool store-credentials 存的凭证名），
+#   所有我们带的二进制逐个用证书签（--options runtime，公证强制要求）；chromium/ 除外——里面是 Google 签好名的 Chrome for Testing，别动它。
+#   自检和示例冒烟跑完、确认包没被写坏之后，先把公证票据 staple 到 .app，再打 DMG，最后把 DMG 也提交公证并 staple。
+SIGN_OPTS=(--force --sign "${CODESIGN_IDENTITY:--}")
+if [ -n "${CODESIGN_IDENTITY:-}" ]; then
+  SIGN_OPTS+=(--options runtime)
+  [ -n "${ENTITLEMENTS:-}" ] && SIGN_OPTS+=(--entitlements "$ENTITLEMENTS")
 fi
+if [ -n "${CODESIGN_IDENTITY:-}" ]; then
+  echo "   用「$CODESIGN_IDENTITY」逐个签名（hardened runtime；chromium 保留 Google 的签名）"
+  N=0
+  while IFS= read -r -d '' f; do
+    case "$f" in *"/chromium/"*) continue ;; esac
+    codesign "${SIGN_OPTS[@]}" "$f" || exit 1
+    N=$((N + 1))
+  done < <(find "$APP" -type f -print0 | while IFS= read -r -d '' f; do
+    file -b "$f" | grep -q "^Mach-O" || continue
+    printf '%s\0' "$f"
+  done)
+  echo "   已签 $N 个二进制"
+  codesign "${SIGN_OPTS[@]}" "$APP" || exit 1
+else
+  codesign --force --deep --sign - "$APP"
+fi
+codesign --verify --deep --strict "$APP"
 echo "   产物：${APP}（$(du -sh "$APP" | cut -f1)）"
 
 echo "== 6/7 自检：在纯净环境里把打好的包跑一遍（没有 Homebrew、没有用户配置）"
@@ -127,18 +146,37 @@ env -i HOME="$BUILD/selfcheck-home" PATH=/usr/bin:/bin TMPDIR="${TMPDIR:-/tmp}" 
   "$APP/Contents/MacOS/OneDraft" desktop/selfcheck.py "$STD_MODS" "$THIRD_MODS" || { echo "✗ 应用包自检没过，打包终止（产物不可用）"; exit 1; }
 # 用户和 agent 在应用包里跑的命令行入口：体检要能过（服务启动和体检共用的那几步在这里真跑一遍）
 DOC="$(env -i HOME="$BUILD/selfcheck-home" PATH=/usr/bin:/bin TMPDIR="${TMPDIR:-/tmp}" OC_DRAFTS="$BUILD/selfcheck-home/drafts" \
-  "$APP/Contents/MacOS/OneDraft" onedraft.py doctor 2>&1)" || { echo "$DOC" | tail -12; echo "✗ 应用包里的 onedraft.py doctor 没过，打包终止"; exit 1; }
+  "$APP/Contents/MacOS/OneDraft" "$ROOT/dist/OneDraft.app/Contents/Resources/onedraft.py" doctor 2>&1)" || { echo "$DOC" | tail -12; echo "✗ 应用包里的 onedraft.py doctor 没过，打包终止"; exit 1; }
 echo "   onedraft.py doctor：$(echo "$DOC" | grep -c '^✓') 项 ✓"
 # 示例项目整条跑一遍并推送一份草稿，再验签名：运行中只要有代码往应用包里写过文件（缓存、刷新出来的目录……），签名就会坏
 env -i HOME="$BUILD/selfcheck-home" PATH=/usr/bin:/bin TMPDIR="${TMPDIR:-/tmp}" OC_DRAFTS="$BUILD/selfcheck-home/drafts" OC_NO_BROWSER=1 \
-  "$APP/Contents/MacOS/OneDraft" desktop/smoke.py || { echo "✗ 应用包里跑示例项目没过，打包终止"; exit 1; }
+  "$APP/Contents/MacOS/OneDraft" "$ROOT/desktop/smoke.py" || { echo "✗ 应用包里跑示例项目没过，打包终止"; exit 1; }
 CS_OUT="$( { codesign --verify --deep --strict "$APP" 2>&1 || true; } | head -5 )"   # 完好时 codesign 没有输出（别用管道 grep：空输出会让它在 pipefail 下返回 1）
 if ! codesign --verify --deep --strict "$APP" >/dev/null 2>&1; then echo "$CS_OUT"; echo "✗ 跑过示例项目之后签名坏了（有代码往应用包里写文件），打包终止"; exit 1; fi
 echo "   示例项目跑通、推送出草稿，跑过之后签名仍然完整"
+
+if [ -n "${NOTARY_PROFILE:-}" ]; then
+  # .app 本身也要有公证票据（DMG 的票据不会传递给里面的 App）：zip 提交 → staple 进 App
+  ZIP="$BUILD/OneDraft-app-notarize.zip"
+  echo "   公证 .app（${NOTARY_PROFILE}）：压缩提交苹果，几分钟到一小时不等…"
+  ditto -c -k --keepParent "$APP" "$ZIP"
+  xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait || { echo "✗ .app 公证没过：xcrun notarytool log <提交ID> --keychain-profile $NOTARY_PROFILE 看原因"; exit 1; }
+  xcrun stapler staple "$APP" || { echo "✗ staple .app 失败"; exit 1; }
+  xcrun stapler validate "$APP"
+  rm -f "$ZIP"
+fi
 
 [ "${SKIP_DMG:-0}" = "1" ] && exit 0
 echo "== 7/7 DMG"
 STAGE="$BUILD/dmg"; rm -rf "$STAGE"; mkdir -p "$STAGE"
 cp -R "$APP" "$STAGE/"; ln -s /Applications "$STAGE/Applications"
 hdiutil create -quiet -volname "OneDraft" -srcfolder "$STAGE" -ov -format UDZO "$DIST/OneDraft-$VERSION-arm64.dmg"
-echo "   产物：$DIST/OneDraft-$VERSION-arm64.dmg（$(du -sh "$DIST/OneDraft-$VERSION-arm64.dmg" | cut -f1)）"
+DMG="$DIST/OneDraft-$VERSION-arm64.dmg"
+if [ -n "${NOTARY_PROFILE:-}" ]; then
+  echo "   公证 DMG（${NOTARY_PROFILE}）：提交苹果，几分钟到一小时不等…"
+  xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait || { echo "✗ 公证没过：xcrun notarytool log <提交ID> 看原因"; exit 1; }
+  xcrun stapler staple "$DMG" || { echo "✗ staple DMG 失败"; exit 1; }
+  xcrun stapler validate "$DMG"
+  echo "   ✅ 公证完成：这个 DMG 用户下载后直接打开，没有任何「右键 / xattr」步骤"
+fi
+echo "   产物：$DMG（$(du -sh "$DMG" | cut -f1)）"
