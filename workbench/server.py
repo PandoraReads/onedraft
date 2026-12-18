@@ -3,7 +3,8 @@
 启动：python3 onedraft.py serve（打开工作台），或 python3 workbench/server.py；应用版由 desktop/launcher.py 启动
 浏览器打开 http://127.0.0.1:8766
 """
-import hashlib, json, time, mimetypes, os, re, shutil, subprocess, sys, threading, urllib.parse, urllib.request, webbrowser
+import hashlib, html, io, json, time, mimetypes, os, re, shutil, subprocess, sys, threading, urllib.parse, urllib.request, webbrowser, zipfile
+from html.parser import HTMLParser
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 
@@ -35,6 +36,52 @@ PREVIEW = OP.WORK / "layout_preview"
 def jl(f, d=None):
     try: return json.load(open(f, encoding="utf-8"))
     except Exception: return d
+
+
+# ---------------- 首页拖入的文稿文件：读出正文给输入框（全部标准库，不装新依赖） ----------------
+HOME_FILE_MAX = 10 << 20   # 大小上限
+HOME_TEXT_LIMIT = 12000    # 提取出的正文截断，防止撑爆 AI 的输入
+
+
+class _HTMLText(HTMLParser):
+    """html → 纯文本：跳过 script/style/head，块级标签换成行，只留文章内容。"""
+    SKIP = {"script", "style", "noscript", "head", "svg"}
+    BREAK = {"p", "br", "div", "li", "tr", "h1", "h2", "h3", "h4", "h5", "h6", "section", "article", "blockquote", "pre"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True); self.out = []; self.skip = 0
+    def handle_starttag(self, tag, attrs):
+        if tag in self.SKIP: self.skip += 1
+        elif tag in self.BREAK: self.out.append("\n")
+    def handle_endtag(self, tag):
+        if tag in self.SKIP: self.skip = max(0, self.skip - 1)
+        elif tag in self.BREAK: self.out.append("\n")
+    def handle_data(self, d):
+        if not self.skip: self.out.append(d)
+
+
+def home_file_text(name, data):
+    """txt / md 直读；html 提取正文（不把源码塞给 AI）；docx 解 word/document.xml。超限/不认识的类型抛 ValueError。"""
+    ext = Path(name).suffix.lower()
+    if len(data) > HOME_FILE_MAX: raise ValueError("文件超过 10MB")
+    if ext in (".txt", ".md", ".markdown", ".srt", ".vtt", ".csv", ".json", ".log"):
+        try: text = data.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            try: text = data.decode("gbk")
+            except UnicodeDecodeError: text = data.decode("utf-8", "replace")
+    elif ext in (".html", ".htm"):
+        p = _HTMLText(); p.feed(data.decode("utf-8", "replace")); p.close()
+        text = "".join(p.out)
+    elif ext == ".docx":
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z: xml = z.read("word/document.xml").decode("utf-8", "replace")
+        except Exception as e: raise ValueError(f"docx 打不开（{str(e)[:60]}）")
+        text = "\n".join("".join(re.findall(r"<w:t[^>]*>([^<]*)</w:t>", seg)) for seg in xml.split("</w:p>"))
+        text = html.unescape(text)
+    else:
+        raise ValueError("支持的类型：txt / md / html / docx / srt / csv / json（pdf 暂不支持，先转成文字再拖进来）")
+    text = re.sub(r"\n{3,}", "\n\n", "\n".join(l.rstrip() for l in text.splitlines())).strip()
+    return text[:HOME_TEXT_LIMIT] + ("…（太长，已截断）" if len(text) > HOME_TEXT_LIMIT else "")
 
 
 def layout_vars(name):
@@ -346,6 +393,18 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/projects":
                 b = self.body(); pid = P.create(b["title"], b.get("aspect", "9x16"), b.get("style") or "", b.get("script") or None, b.get("mode", "talking"))
                 return self.send_json({"id": pid})
+            if path == "/api/home/file":   # 首页拖入文稿：txt / md / html / docx 读出正文
+                name = Path(q.get("name") or "未命名").name
+                n = int(self.headers.get("Content-Length") or 0)
+                if n > HOME_FILE_MAX: return self.send_json({"error": "文件超过 10MB"}, 400)
+                data, left = b"", n
+                while left > 0:
+                    chunk = self.rfile.read(min(1 << 20, left))
+                    if not chunk: break
+                    data += chunk; left -= len(chunk)
+                try: text = home_file_text(name, data)
+                except ValueError as e: return self.send_json({"error": str(e)}, 400)
+                return self.send_json({"ok": True, "name": name, "text": text})
             m = re.match(r"^/api/projects/([^/]+)/([\w-]+)$", path)
             if m:
                 pid, act = m.groups()

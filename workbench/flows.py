@@ -69,7 +69,7 @@ def parse(text):
 INTAKE = """{{user}}在工作台首页输入了一段话，要据此写一条短视频。请把它拆成字段，只输出 JSON：
 {"topic": "一句话选题（不超过 30 字，用{{user}}的原意）", "outline": ["大纲要点，{{user}}写了就逐条照抄，没写就空数组"],
  "requirements": "{{user}}的其他要求（语气、受众、要提到的东西、不要什么……），没有就空", "duration": 秒数或 null,
- "aspect": "9x16 / 16x9 / null", "platform": ["提到的平台"], "record_mode": "talking / screencast / null"}
+ "aspect": "9x16 / 16x9 / null", "platform": ["提到的平台"], "record_mode": "talking / screencast / tts / null"}
 
 {{user}}的输入：
 """
@@ -112,7 +112,7 @@ UNDERSTAND = """你是{{user}}的短视频编导助理，在 OneDraft 首页和�
  "aspect": "9x16 或 16x9；没说写 null",
  "duration": 目标秒数（整数）或 null,
  "platform": ["对方提到的发布平台"],
- "record_mode": "talking（出镜口播 + 另录录屏）或 screencast（边操作边讲）；没说写 null"
+ "record_mode": "talking（出镜口播 + 另录录屏）或 screencast（边操作边讲）或 tts（不出镜，配音 + 素材）；没说写 null"
 }}
 原则：只整理{{user}}说过的，不替对方补充新要求，尽量保留原话；后来说的话优先于前面的。
 """
@@ -246,7 +246,7 @@ def start(b):
     pl = f["plan"] or {}
     if pl.get("aspect") in ("9x16", "16x9"): f["input"]["aspect"] = pl["aspect"]
     if pl.get("duration"): f["input"]["duration"] = str(pl["duration"])
-    if pl.get("record_mode") in ("talking", "screencast"): f["input"]["record_mode"] = pl["record_mode"]
+    if pl.get("record_mode") in ("talking", "screencast", "tts"): f["input"]["record_mode"] = pl["record_mode"]
     if need == "text" and pl.get("topic"): f["title"] = pl["topic"][:40]
     FL[fid] = f; _save(f)
     _kick(f)
@@ -482,7 +482,8 @@ def s_project(f, job):
     if not sc.get("lines"): raise RuntimeError("导演稿是空的，建不了项目")
     m = _jl(OP.SCRIPTS / f["cid"] / "draft.json", {}) or {}
     title = sc.get("topic") or m.get("topic") or f["title"]
-    mode = "screencast" if (sc.get("record_mode") or m.get("record_mode")) == "screencast" else "talking"
+    rm = sc.get("record_mode") or m.get("record_mode") or f["input"].get("record_mode") or ""
+    mode = "screencast" if rm == "screencast" else "tts" if rm == "tts" else "talking"
     pid = P.create(title, sc.get("aspect") or f["input"]["aspect"], "", f"scripts/{f['cid']}/script.json", mode)
     p = P.load(pid); p["from_flow"] = f["id"]; p["from_draft"] = f["cid"]; P.save(pid, p)
     f["pid"] = pid
@@ -524,7 +525,8 @@ def board(limit=12):
         proj = plist.get(real[0]["id"]) if real else None
         mat, need = "todo", []
         if proj:
-            need = ([] if proj.get("aroll") else ["口播视频" if proj.get("mode") != "screencast" else "录屏"]) + [f"录屏：{k}" for k, v in (proj.get("screens") or {}).items() if not v]
+            # 配音 + 素材：口播由 AI 配音 / 上传的配音音频在转写阶段合成，aroll 空是正常态不算缺；screens 列表空 = 缺
+            need = ([] if proj.get("aroll") or proj.get("mode") == "tts" else ["口播视频" if proj.get("mode") != "screencast" else "录屏"]) + [f"录屏：{k}" for k, v in (proj.get("screens") or {}).items() if not v]
             mat = "done" if not need else "wait"
         elif run_step == "project": mat = "todo"
         cut = None

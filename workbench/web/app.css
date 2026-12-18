@@ -677,3 +677,11 @@ a.tcopy { text-decoration: none; display: inline-block; } .bdm-ops a { padding: 
 .slotrow .swhy { font-size: 12px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
 .airow { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
 .airow .k { color: var(--soft); font-size: 12px; flex: 1; min-width: 200px; }
+
+/* 12-18 配音音频卡 + 录屏位一位多条 */
+.file.is-aud .audmark { height: 100px; display: grid; place-items: center; font-size: 34px; color: var(--soft); background: var(--sunk, #f4f4f6); }
+.slotstack { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.slotstack .sadd { align-self: flex-start; border: 1px dashed var(--line-strong); background: none; border-radius: 8px; padding: 4px 10px; font: 600 12px var(--font); color: var(--soft); cursor: pointer; }
+.slotstack .sadd:hover { color: var(--ink); border-color: var(--accent); }
+.slotrow .sdel { border: 0; background: none; color: var(--soft); font-size: 14px; cursor: pointer; padding: 2px 6px; flex: none; }
+.slotrow .sdel:hover { color: var(--err, #e5484d); }

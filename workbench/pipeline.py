@@ -142,6 +142,15 @@ def screen_slot(v):
     return (str(v) if v else ""), 0.0
 
 
+def screen_slots(v):
+    """12-18 录屏位支持一位多条素材：值可以是上面两种单值，也可以是
+    [{"file", "start", "why"}, ...] 列表（按顺序接续播，前一条播完自动换下一条）。返回 [(文件名, 起点秒), ...]。"""
+    if isinstance(v, list):
+        return [(str(x.get("file") or ""), float(x.get("start") or 0)) for x in v if isinstance(x, dict) and x.get("file")]
+    fn, s = screen_slot(v)
+    return [(fn, s)] if fn else []
+
+
 def list_projects():
     PROJECTS.mkdir(exist_ok=True)
     out = []
@@ -227,25 +236,41 @@ def W(pid): return pdir(pid) / "work"
 def TTS(p): return p.get("mode") == "tts"
 
 
+def _tts_wrap(pid, p, audio, out):
+    """配音音频 + 背景图包装成「口播视频」（转写、粗剪、字幕、对齐全按视频走）。"""
+    Wd, Ht = CANVAS[p["aspect"]]
+    sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
+    try:
+        bg = OP.resolve(stack_bg(packaging_of(p, sc or {}) or {}, p["aspect"]))
+        vin = ["-loop", "1", "-i", str(bg)]
+    except Exception:
+        vin = ["-f", "lavfi", "-i", f"color=c=0x15161a:s={Wd}x{Ht}:r=30"]
+    sh(["ffmpeg", "-v", "error", "-y", *vin, "-i", str(audio), "-vf", f"scale={Wd}:{Ht},fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
+        "-tune", "stillimage", "-c:a", "aac", "-b:a", "160k", "-shortest", str(out)])
+
+
 def tts_aroll(pid, p):
-    """配音 + 素材模式：口播稿用 MiniMax 配音，配音 + 背景图做成一条「口播视频」，后面转写、粗剪、字幕、对齐全部照常走。"""
+    """配音 + 素材模式：口播稿用 MiniMax 配音（项目里指派了 voice_audio 音频时用自己的配音，跳过 AI），
+    配音 + 背景图做成一条「口播视频」（aroll 指向它），后面转写、粗剪、字幕、对齐全部照常走。"""
     import tts as TT
+    out = pdir(pid) / "raw" / "配音口播.mp4"
+    cur = p.get("voice_audio") or ""
+    if cur:
+        src = pdir(pid) / "raw" / cur   # 12-18 用自己的配音音频：包装成口播视频，不调 MiniMax
+        if not src.exists(): raise RuntimeError(f"配音音频「{cur}」不在 raw/ 里（到「素材」里重新选一下）")
+        h = hashlib.md5(f"own|{src.stat().st_size}|{int(src.stat().st_mtime)}".encode()).hexdigest()[:12]
+        if p.get("tts_hash") == h and out.exists(): return "配音没变，沿用"
+        _tts_wrap(pid, p, src, out)
+        p = load(pid); p["aroll"] = out.name; p["tts_hash"] = h; save(pid, p)
+        return f"用自己的配音「{cur}」"
     sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
     if not sc: raise RuntimeError("配音 + 素材模式要先有文案（从草稿建项目）")
     text = TT.script_text(sc["lines"]); voice = p.get("voice") or TT.cfg().get("default_voice") or ""
     h = hashlib.md5(f"{text}|{voice}|{p.get('voice_speed', 1)}".encode()).hexdigest()[:12]
-    out = pdir(pid) / "raw" / "配音口播.mp4"
     if p.get("tts_hash") == h and out.exists(): return "配音没变，沿用"
     mp3 = pdir(pid) / "raw" / "配音.mp3"
     r = TT.synthesize(text, voice, str(mp3), speed=float(p.get("voice_speed", 1)))
-    Wd, Ht = CANVAS[p["aspect"]]
-    try:
-        bg = OP.resolve(stack_bg(packaging_of(p, sc) or {}, p["aspect"]))
-        vin = ["-loop", "1", "-i", str(bg)]
-    except Exception:
-        vin = ["-f", "lavfi", "-i", f"color=c=0x15161a:s={Wd}x{Ht}:r=30"]
-    sh(["ffmpeg", "-v", "error", "-y", *vin, "-i", str(mp3), "-vf", f"scale={Wd}:{Ht},fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
-        "-tune", "stillimage", "-c:a", "aac", "-b:a", "160k", "-shortest", str(out)])
+    _tts_wrap(pid, p, mp3, out)
     p = load(pid); p["aroll"] = out.name; p["tts_hash"] = h; save(pid, p)
     return f"配音 {r['chars']} 字"
 
@@ -841,9 +866,11 @@ def stage_timeline(pid, st):
                 if f.exists() and not (BS.get(l["id"]) or {}).get("off"):
                     brolls.append({"src": rel(f), "start": t0, "dur": min(media_dur(f), max(0.5, t1 - t0)), "id": l["id"]})
             elif v.get("type") == "screen" and not sc_mode:
-                k = screen_key(l); fn, s_start = screen_slot((p.get("screens") or {}).get(k))
-                if fn:
-                    screens.append({"src": rel(pdir(pid) / "raw" / fn), "start": t0, "end": t1, "key": k, "id": l["id"], "s_start": s_start})
+                k = screen_key(l)
+                slots = screen_slots((p.get("screens") or {}).get(k))
+                if slots:
+                    screens.append({"srcs": [rel(pdir(pid) / "raw" / fn) for fn, _ in slots], "starts": [s0 for _, s0 in slots],
+                                    "start": t0, "end": t1, "key": k, "id": l["id"]})
             for w_, fx_ in (l.get("kw_fx") or {}).items():   # 12-11 导演稿给重点词拖了花字 / 文字动画：说到这个词时弹出大字
                 if not w_ or not isinstance(fx_, dict) or not any(fx_.get(k) for k in ("huazi", "anim_in", "anim_loop", "anim_out")): continue
                 at = word_time(KW_TOKS, w_, t0, t1)
@@ -880,24 +907,40 @@ def stage_timeline(pid, st):
                 merged[-1]["end"] = s_["end"]
             else:
                 merged.append(dict(s_))
-        offs, key_started = {}, {}   # 12-15 游标按「文件」共享：一条录屏填多个位时接着播，不再从头重放；
-        for s_ in merged:            # 某位自己设了起点（s_start）时，它第一段从那秒起播并接管游标
-            if s_.get("s_start") and not key_started.get(s_["key"]): o = s_["s_start"]
-            else: o = offs.get(s_["src"], 0.0)
-            key_started[s_["key"]] = True
-            dur = s_["end"] - s_["start"]
-            md = media_dur(OP.resolve(s_["src"])); dur = min(dur, max(0.5, md - o))
-            if STK:   # 上屏下人：渐变背景 + 录屏放上半屏
-                frames.append({"src": stack_bg(PKG, asp), "start": s_["start"], "end": s_["start"] + dur, "track": "装饰框"})
-                win = STK_WIN
-            elif portrait:   # 竖版：装饰框 + 录屏放进窗口
-                frames.append({"src": frame_png(pid, p), "start": s_["start"], "end": s_["start"] + dur, "track": "装饰框"})
-                win = {"x": 40, "y": 470, "w": 1000, "h": 750}
-            else:
-                win = None
-            tl["overlays_screens"] = True
-            s_.update(dur=dur, offset=o, window=win); offs[s_["src"]] = o + dur
-        screens = merged
+        offs, key_started, slot_i = {}, {}, {}   # 12-15 游标按「文件」共享：一条录屏填多个位时接着播，不再从头重放
+        seg_out = []                              # 12-18 一位配多条录屏：按列表顺序接续，上一条播完自动换下一条（从它自己的起点起）
+        for s_ in merged:
+            srcs, starts, key = s_["srcs"], s_["starts"], s_["key"]
+            key_first = not key_started.get(key); idx = slot_i.get(key, 0)
+            need, at = s_["end"] - s_["start"], s_["start"]
+            while need > 0.05:
+                if idx >= len(srcs): idx = len(srcs) - 1   # 素材用尽：钉在最后一条上
+                src = srcs[idx]
+                o = offs.get(src)
+                if o is None: o = starts[idx] or 0.0
+                elif key_first and starts[idx]: o = starts[idx]   # 位首次用素材且配了起点：接管游标（多位共用一条录屏时各自从自己的位置看）
+                md = media_dur(OP.resolve(src)); remain = md - o
+                if remain <= 0.3:
+                    if idx + 1 < len(srcs): offs[src] = md; idx += 1; continue   # 这条播完了：换位内下一条
+                    take = min(need, 0.5)   # 真没了：兜底 0.5 秒（老行为），残尾丢弃
+                else:
+                    take = min(need, remain)
+                if STK:   # 上屏下人：渐变背景 + 录屏放上半屏
+                    frames.append({"src": stack_bg(PKG, asp), "start": at, "end": at + take, "track": "装饰框"})
+                    win = STK_WIN
+                elif portrait:   # 竖版：装饰框 + 录屏放进窗口
+                    frames.append({"src": frame_png(pid, p), "start": at, "end": at + take, "track": "装饰框"})
+                    win = {"x": 40, "y": 470, "w": 1000, "h": 750}
+                else:
+                    win = None
+                tl["overlays_screens"] = True
+                seg_out.append({"src": src, "start": at, "dur": take, "offset": o, "window": win, "key": key})
+                offs[src] = o + take
+                need -= take; at += take; key_first = False
+                if remain <= 0.3 or (take >= remain - 0.05 and idx + 1 < len(srcs)): idx += 1   # 播完了（或兜底段出完）：下段换下一条；兜底段直接收尾
+                if remain <= 0.3: break
+            slot_i[key] = idx; key_started[key] = True
+        screens = seg_out
         # 版式最多播到下一个画面事件（下一个版式或录屏）开始，不盖住后面的录屏
         layouts.sort(key=lambda x: x["start"])
         starts = sorted([x["start"] for x in layouts if not x.get("over")] + [s_["start"] for s_ in screens] + [b_["start"] for b_ in brolls])
@@ -1434,7 +1477,7 @@ def screen_transcript(pid, fn):
 
 def screen_plan(pid, keys=None):
     """12-15 AI 找录屏起点：长录屏被几个录屏位分着用（或某位该从中间看）时，
-    按每个位要的画面在转写里定位起点，写回 screens（值升级为 {file, start, why}）。"""
+    按每个位要的画面在转写里定位起点，写回 screens（12-18 位配多条录屏时每条各一个起点，保持列表结构）。"""
     import ai
     p = load(pid); sc = _script(pid, p)
     if not sc: raise ValueError("这个项目没有文案")
@@ -1446,36 +1489,51 @@ def screen_plan(pid, keys=None):
     if keys: slots = {k: n for k, n in slots.items() if k in keys}
     use = {}
     for k, need in slots.items():
-        fn, cur = screen_slot((p.get("screens") or {}).get(k))
-        if fn: use[k] = {"file": fn, "need": need, "now": cur}
+        fns = screen_slots((p.get("screens") or {}).get(k))
+        if fns: use[k] = {"need": need, "files": [{"file": fn, "now": s} for fn, s in fns]}
     if not use: raise ValueError("还没有录屏位绑了文件：先在素材区把录屏拖到位上")
     trs = {}
     for u in use.values():
-        if u["file"] not in trs:
-            try: trs[u["file"]] = screen_transcript(pid, u["file"])
-            except Exception as ex: trs[u["file"]] = {"error": str(ex)[:120]}
+        for f_ in u["files"]:
+            if f_["file"] not in trs:
+                try: trs[f_["file"]] = screen_transcript(pid, f_["file"])
+                except Exception as ex: trs[f_["file"]] = {"error": str(ex)[:120]}
     files_txt = []
     for fn, tr in trs.items():
         segs = [{"t": round(float(x.get("start") or 0), 1), "text": ((x.get("text_punct") or x.get("text") or "").strip())[:60]}
                 for x in (tr.get("segments") or []) if (x.get("text_punct") or x.get("text") or "").strip()]
         head = f"录屏文件「{fn}」" + ("（没有声音 / 转写为空，只能保持原起点）" if tr.get("error") or not segs else "的转写：")
         files_txt.append(head + ("" if tr.get("error") or not segs else "\n" + json.dumps(segs, ensure_ascii=False)[:8000]))
-    slots_txt = "\n".join(f"- 位「{k}」要的画面：{u['need'] or '（没写，按位名理解）'}；现在从 {u['now']} 秒开始；用的是「{u['file']}」" for k, u in use.items())
+    slots_txt = "\n".join(
+        f"- 位「{k}」要的画面：{u['need'] or '（没写，按位名理解）'}；配了 {len(u['files'])} 条录屏（按顺序接着播）：" +
+        "；".join(f"「{f_['file']}」（现在从 {f_['now']} 秒开始）" for f_ in u["files"])
+        for k, u in use.items())
     r = ai.chat_json("screen", "你帮剪辑师定位录屏片段，只输出 JSON。",
-                     "一条长录屏常常被文案里的几个「录屏位」分着用。请按每个位要的画面，在对应录屏文件的转写里找最合适的开始秒数"
-                     "——转写里从哪里开始讲 / 开始演示那个内容，就从那里稍微往前一点开始；找不到明显对应的就保持原起点。\n"
+                     "一条长录屏常常被文案里的几个「录屏位」分着用；有的位还配了不止一条录屏（按顺序接着播）。"
+                     "请按每个位要的画面，在对应录屏文件的转写里找最合适的开始秒数——转写里从哪里开始讲 / 开始演示那个内容，就从那里稍微往前一点开始；找不到明显对应的就保持原起点。\n"
                      "【录屏文件】\n" + "\n\n".join(files_txt) + "\n【录屏位】\n" + slots_txt +
-                     '\n只输出 JSON：{"starts": [{"key": "位名", "start": 秒数, "why": "一句话理由"}]}，每个位一条，start 是数字。')
+                     '\n只输出 JSON：{"starts": [{"key": "位名", "file": "录屏文件名", "start": 秒数, "why": "一句话理由"}]}，'
+                     "每个位的每条录屏各一条（AI 没把握的条目可以不返回、保持原起点），start 是数字。")
     got = {}
     for x in r.get("starts") or []:
-        k = x.get("key")
+        k = x.get("key"); fn = x.get("file")
         if k not in use: continue
-        try: got[k] = {"file": use[k]["file"], "start": round(max(0.0, float(x.get("start") or 0)), 1), "why": str(x.get("why") or "")[:80]}
+        tgt = next((f_ for f_ in use[k]["files"] if f_["file"] == fn), use[k]["files"][0])   # 没给 file（或给错）按第一条算
+        try: got[(k, tgt["file"])] = {"file": tgt["file"], "start": round(max(0.0, float(x.get("start") or 0)), 1), "why": str(x.get("why") or "")[:80]}
         except (TypeError, ValueError): pass
     if not got: raise ai.AIError("AI 没给出起点建议，再试一次或在位上手动填起点")
-    for k, g in got.items(): p["screens"][k] = g
+    changed = []
+    for (k, fn), g in got.items():
+        cur = (p.get("screens") or {}).get(k)
+        if isinstance(cur, list):   # 多条：更新列表里对应的那条，其他保持
+            for f_ in cur:
+                if (f_.get("file") or "") == fn: f_.update(g); changed.append(k); break
+        else:   # 单条（老结构）：整体升级为 {file, start, why}
+            fn0, _ = screen_slot(cur)
+            if not fn0 or fn0 == fn: p["screens"][k] = g; changed.append(k)
     save(pid, p)
-    return {"changed": list(got), "starts": got}
+    changed = sorted(set(changed))
+    return {"changed": changed, "starts": {k: g for (k, _), g in got.items()}}
 
 
 def motion_fill(pid, keys=None):
@@ -1485,7 +1543,7 @@ def motion_fill(pid, keys=None):
     p = load(pid)
     if not p.get("script"): raise ValueError("这个项目没有文案")
     f = pdir(pid) / p["script"]; sc = jload(f)
-    empty = [k for k in screen_needs(sc) if not screen_slot((p.get("screens") or {}).get(k))[0]]
+    empty = [k for k in screen_needs(sc) if not screen_slots((p.get("screens") or {}).get(k))]
     todo = [k for k in (keys or empty) if k in empty] if keys else empty
     if not todo: raise ValueError("没有需要补的录屏位（都有文件了，或在「常用设置」里选中要补的位）")
     lines = [l for l in sc.get("lines", []) if (l.get("visual") or {}).get("type") == "screen" and screen_key(l) in todo]

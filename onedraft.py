@@ -38,7 +38,7 @@ def _missing(p, sc):
     miss = []
     if not p.get("aroll") and p.get("mode") != "tts": miss.append("讲解录屏" if p.get("mode") == "screencast" else "口播/原片视频")
     for k in (P.screen_needs(sc) if sc else []):
-        if not P.screen_slot((p.get("screens") or {}).get(k))[0]: miss.append("录屏位：" + k)
+        if not P.screen_slots((p.get("screens") or {}).get(k)): miss.append("录屏位：" + k)
     return miss
 
 

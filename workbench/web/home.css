@@ -4,6 +4,7 @@
 .hm-hello { font-family: var(--font-display); font-weight: var(--display-weight, 700); font-size: 32px; text-align: center; margin: 14px 0 22px; cursor: pointer; user-select: none; }
 .hm-box { background: var(--panel); border: 2px solid var(--line-strong); border-radius: 20px; box-shadow: var(--shadow); padding: 16px 18px 14px; transition: border-color .15s; }
 .hm-box:focus-within { border-color: var(--accent); }
+.hm-box.drag { border-color: var(--accent); border-style: dashed; background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
 .hm-box textarea { font-family: var(--font); width: 100%; border: 0; outline: 0; resize: none; background: transparent; font-size: 17px; line-height: 1.6; min-height: 92px; max-height: 320px; overflow-y: hidden; display: block; padding: 0; box-shadow: none; color: var(--ink); }
 .hm-box textarea::placeholder { color: var(--faint); }
 .hm-foot { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; margin-top: 6px; }

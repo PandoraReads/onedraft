@@ -31,11 +31,12 @@ function renderHome() {
         <div id="hmConv"></div>
         <textarea id="hmInp" placeholder="例如：
 https://www.xiaohongshu.com/explore/…  复刻这条，但换成讲 Claude Code
-或：用 AI 做一人公司，第一年最该避开的 5 个坑，60 秒竖版"></textarea>
+或：用 AI 做一人公司，第一年最该避开的 5 个坑，60 秒竖版
+（txt / md / html / docx 文稿可以直接拖进来）"></textarea>
         <div class="hm-foot">
           <span class="hm-opt">画幅 <select id="hmAspect"><option value="9x16">竖版 9:16</option><option value="16x9">横版 16:9</option></select></span>
           <span class="hm-opt">时长 <select id="hmDur"><option value="60–90">60–90 秒</option><option value="30–60">30–60 秒</option><option value="120–180">2–3 分钟</option></select></span>
-          <span class="hm-opt">录制 <select id="hmRec"><option value="talking">口播（+ 录屏）</option><option value="screencast">纯录屏</option></select></span>
+          <span class="hm-opt">录制 <select id="hmRec"><option value="talking">口播（+ 录屏）</option><option value="screencast">纯录屏</option><option value="tts">配音 + 素材</option></select></span>
           <button class="hm-toggle" id="hmDeep" title="用 GLM 看封面和开头逐帧，复刻出来的画面和动效更像，多几分钟"><i></i>深度拆解（看画面）</button>
           <button class="btn ghost hm-cbtn" id="hmBack">返回修改</button><span class="hm-sp"></span>
           <button class="btn hm-cbtn" id="hmSend">发送</button>
@@ -55,6 +56,23 @@ https://www.xiaohongshu.com/explore/…  复刻这条，但换成讲 Claude Code
     t.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); return HOME.u ? homeStart() : homeGo(); }
       if (HOME.u && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); homeReply(); }
+    });
+    // 文稿文件直接拖进输入框：txt / md / html / docx 读出内容追加（后端 /api/home/file 解析）
+    t.addEventListener('dragover', (e) => { e.preventDefault(); t.classList.add('drag'); });
+    t.addEventListener('dragleave', () => t.classList.remove('drag'));
+    t.addEventListener('drop', async (e) => {
+      e.preventDefault(); t.classList.remove('drag');
+      const fs = [...(e.dataTransfer.files || [])]; if (!fs.length) return;
+      for (const f of fs) {
+        try {
+          const r = await fetch(`/api/home/file?name=${encodeURIComponent(f.name)}`, { method: 'POST', body: f });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok || j.error) { toast(j.error || `「${f.name}」读不出来`, true); continue; }
+          if (t.value && !t.value.endsWith('\n')) t.value += '\n';
+          t.value += `\n【文件：${f.name}】\n${j.text}\n`;
+        } catch (err) { toast(`「${f.name}」读不出来：${err.message}`, true); }
+      }
+      t.dispatchEvent(new Event('input')); t.focus();
     });
     $('#hmSend').onclick = homeReply; $('#hmBack').onclick = homeEndChat;
     $('#hmDeep').onclick = () => { HOME.deep = !HOME.deep; $('#hmDeep').classList.toggle('on', HOME.deep); homeDrawActs(); };
@@ -139,7 +157,7 @@ function homeConfirm() {
     own ? '' : chip('topic', '选题', u.topic || (isLink ? '沿用对标的选题' : '还没定'), { def: !u.topic && isLink, cls: !u.topic && !isLink ? 'miss' : '' }),
     chip('aspect', '画幅', asp === '16x9' ? '横版 16:9' : '竖版 9:16', { def: !u.aspect }),
     chip('duration', '时长', durTxt, { def: !u.duration }),
-    chip('record_mode', '录制', rec === 'screencast' ? '纯录屏' : '口播 + 录屏', { def: !u.record_mode }),
+    chip('record_mode', '录制', rec === 'screencast' ? '纯录屏' : rec === 'tts' ? '配音 + 素材' : '口播 + 录屏', { def: !u.record_mode }),
     !isLink && !own && (u.outline || []).length ? chip('outline', '大纲', `${u.outline.length} 点`) : '',
     u.content_req ? chip('content_req', '内容', cut(u.content_req)) : '',
     u.visual_req ? chip('visual_req', '画面', cut(u.visual_req)) : '',
@@ -175,7 +193,7 @@ function homeConfirm() {
 function homeChipEdit(k) {
   const u = HOME.u;
   if (k === 'aspect') { u.aspect = (u.aspect || $('#hmAspect').value) === '16x9' ? '9x16' : '16x9'; return homeConfirm(); }
-  if (k === 'record_mode') { u.record_mode = (u.record_mode || $('#hmRec').value) === 'screencast' ? 'talking' : 'screencast'; return homeConfirm(); }
+  if (k === 'record_mode') { const R = ['talking', 'screencast', 'tts'], cur = u.record_mode || $('#hmRec').value; u.record_mode = R[(R.indexOf(cur) + 1) % R.length]; return homeConfirm(); }
   const LAB = { topic: '选题', duration: '时长（秒）', outline: '大纲（一行一点）', content_req: '内容要求 · 交给写口播稿', visual_req: '画面要求 · 交给写导演稿', ref_use: '从对标借鉴什么' };
   const val = k === 'outline' ? (u.outline || []).join('\n') : u[k] == null ? '' : String(u[k]);
   const multi = ['outline', 'content_req', 'visual_req'].includes(k);

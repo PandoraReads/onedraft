@@ -143,7 +143,8 @@ async function renderProject(isPoll) {
   const sig = JSON.stringify([D.status, D.files, D.project, D.artifacts]);
   if (isPoll && sig === LAST) return; LAST = sig;
   const p = D.project, st = D.status, portrait = p.aspect === '9x16', SCM = p.mode === 'screencast', TTSM = p.mode === 'tts', RWM = p.mode === 'rework';
-  const sfile = (v) => (typeof v === 'object' && v ? v.file : v) || '';   // 12-15 录屏位两种形态：老字符串 / {file, start, why}
+  const slotsOf = (v) => (Array.isArray(v) ? v : typeof v === 'object' && v ? [v] : v ? [{ file: v, start: 0 }] : []).filter((x) => x && x.file);   // 12-18 一位多条录屏：[{file,start,why},...] / 单值 / 空都认
+  const missSlot = (v) => !slotsOf(v).length;
   if (TTSM && !window.MEDIA) { try { window.MEDIA = await api('/api/media/config'); } catch (e) { window.MEDIA = { voices: [], presets: [] }; } }
   const VOICES = TTSM ? [...((MEDIA.minimax || {}).voices || []), ...(MEDIA.presets || [])].filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i) : [];
   const PK_ALIAS = { 'p01-series': ['default', 'series'], 'p02-steps': ['default', 'steps'] };
@@ -157,6 +158,8 @@ async function renderProject(isPoll) {
   const looks = Object.keys(LIB.presets.looks || {}).filter((k) => !k.startsWith('_'));
   const scroll = $('#projectDetail').scrollTop;
   const vids = D.files.raw.filter((f) => /\.(mp4|mov|m4v|mkv|webm)$/i.test(f));
+  const auds = D.files.raw.filter((f) => /\.(m4a|mp3|wav|aac|flac|ogg)$/i.test(f));   // 12-18 配音音频：tts 模式可指派为口播
+  const scrUses = (f) => Object.entries(p.screens || {}).filter(([, v]) => slotsOf(v).some((x) => x.file === f)).map(([k]) => k);   // 这条文件被哪些录屏位引用
   $('#projectDetail').innerHTML = `
   <div class="ph">
     <h1>${esc(p.title)}</h1>
@@ -171,7 +174,7 @@ async function renderProject(isPoll) {
   </div>
   ${err ? `<div class="banner err">「${esc(err.name)}」出错了：${esc(err.msg)}　—— 改好后点这一步右上角的 ↻ 重跑，或再点一键剪辑。</div>` : ''}
   ${p.note ? `<div class="banner warn">${esc(p.note)}</div>` : ''}
-  ${(() => { const miss = [...(!p.aroll ? [SCM ? '录屏' : RWM ? '原片视频' : '口播视频'] : []), ...Object.entries(p.screens || {}).filter(([, v]) => !sfile(v)).map(([k]) => '录屏：' + k)];
+  ${(() => { const miss = [...(!p.aroll && !TTSM ? [SCM ? '录屏' : RWM ? '原片视频' : '口播视频'] : []), ...Object.entries(p.screens || {}).filter(([, v]) => missSlot(v)).map(([k]) => '录屏：' + k)];
      const next = RWM ? '「AI 生成剪辑方案」' : '「▶ 一键剪辑」';
      const extra = RWM ? '' : '；缺的录屏位也可以点「用动效补」，AI 直接生成画面';
      return miss.length && !p.archived ? `<div class="banner next"><b>下一步：</b>上传 ${miss.length} 个素材到下面「素材」里，选好后点${next}${extra}<div class="chips">${miss.map((m) => `<span>${esc(m)}</span>`).join('')}</div></div>` : ''; })()}
@@ -182,25 +185,32 @@ async function renderProject(isPoll) {
   <div class="grid2">
       <div class="card">
         <h3><span class="n">1</span>素材</h3>
-        ${vids.length ? '' : `<div class="banner warn">${SCM ? '项目里还没有视频。把讲解录屏（和摄像头画面，如果有）拖到下面的框里，或点「打开项目文件夹」直接放进去。' : '项目里还没有视频。把口播和录屏拖到下面的框里，或点「打开项目文件夹」直接放进去。'}</div>`}
-        ${TTSM ? `<div class="banner info big">配音 + 素材模式：不用上传口播。点「一键剪辑」会先用 MiniMax 把口播稿配成音，再按句子配素材。要用录屏的句子，把录屏拖到下面。</div>` : ''}
-        <div class="drop ${vids.length ? 'has' : ''}" id="drop">${vids.length ? `<div class="files">${vids.map((f) => `
-          <div class="file ${f === p.aroll ? 'role-aroll' : ''}">
-            <video src="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}#t=1" preload="metadata" muted></video>
-            <div class="nm">${f === p.aroll ? `<span class="role">${mainName}</span>` : ''}${f === p.camera ? '<span class="role cam">摄像头</span>' : ''}${Object.entries(p.screens || {}).filter(([k, v]) => sfile(v) === f).map(([k]) => `<span class="role scr">${esc(k)}</span>`).join('')}${esc(f)}</div>
-          </div>`).join('')}</div>` : ''}<div class="drophint" id="dropHint">把口播 / 录屏文件拖到这里上传　·　<a href="#" id="openRaw">打开项目文件夹</a></div></div>
+        ${vids.length + auds.length ? '' : `<div class="banner warn">${SCM ? '项目里还没有素材。把讲解录屏（和摄像头画面，如果有）拖到下面的框里，或点「打开项目文件夹」直接放进去。' : '项目里还没有素材。把口播 / 录屏 / 配音音频拖到下面的框里，或点「打开项目文件夹」直接放进去。'}</div>`}
+        ${TTSM ? `<div class="banner info big">配音 + 素材模式：口播不用单独准备——默认用 AI 把口播稿配成音；也可以在下面选一条自己的配音音频。要用录屏的句子，把录屏拖到下面（一个位可以配多条，按顺序接着播）。</div>` : ''}
+        <div class="drop ${vids.length + auds.length ? 'has' : ''}" id="drop">${vids.length + auds.length ? `<div class="files">${[...vids.map((f) => ({ f, aud: 0 })), ...auds.map((f) => ({ f, aud: 1 }))].map(({ f, aud }) => `
+          <div class="file ${f === p.aroll ? 'role-aroll' : ''} ${aud ? 'is-aud' : ''}">
+            ${aud ? '<div class="audmark">♪</div>' : `<video src="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}#t=1" preload="metadata" muted></video>`}
+            <div class="nm">${f === p.aroll && !TTSM ? `<span class="role">${mainName}</span>` : ''}${f === p.voice_audio ? '<span class="role">配音</span>' : ''}${f === p.camera ? '<span class="role cam">摄像头</span>' : ''}${scrUses(f).map((k) => `<span class="role scr">${esc(k)}</span>`).join('')}${esc(f)}</div>
+          </div>`).join('')}</div>` : ''}<div class="drophint" id="dropHint">把口播 / 录屏 / 配音音频拖到这里上传　·　<a href="#" id="openRaw">打开项目文件夹</a></div></div>
         <div class="assign">
-          ${TTSM ? '' : `<span class="k">${SCM ? '讲解录屏（带声音）' : RWM ? '原片视频' : '口播视频'}</span>`}
-          <select data-k="aroll" ${TTSM ? 'hidden' : ''}><option value="">（选一个）</option>${vids.map((f) => `<option ${f === p.aroll ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>
+          ${TTSM ? `<span class="k">配音音频（可选）</span><select data-k="voice_audio"><option value="">（不选：用 AI 按口播稿配音）</option>${(p.voice_audio && !auds.includes(p.voice_audio) ? [p.voice_audio] : []).concat(auds).map((f) => `<option ${f === p.voice_audio ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>${auds.length ? '' : '<span class="k" style="color:var(--soft);grid-column:2">还没有音频文件——把配音（mp3 / m4a / wav）拖到上面，就能用自己的声音</span>'}`
+            : `<span class="k">${SCM ? '讲解录屏（带声音）' : RWM ? '原片视频' : '口播视频'}</span>
+          <select data-k="aroll"><option value="">（选一个）</option>${vids.map((f) => `<option ${f === p.aroll ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>`}
           ${SCM ? `<span class="k">摄像头画面（可选）</span><select data-k="camera"><option value="">（没有）</option>${vids.map((f) => `<option ${f === p.camera ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>` : ''}
-          ${(D.needs || []).map((k) => { const sv = p.screens?.[k], sfn = sfile(sv), sst = typeof sv === 'object' && sv ? (sv.start || 0) : 0, swhy = typeof sv === 'object' && sv ? (sv.why || '') : '';
-            return `<span class="k">${esc(k)}</span><span class="slotrow"><select data-screen="${esc(k)}"><option value="">（还没有）</option>${vids.map((f) => `<option ${sfn === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>` +
-              (sfn ? `<input type="number" class="sstart" data-ss="${esc(k)}" min="0" step="0.5" value="${sst || 0}" title="这条录屏从第几秒开始给这个位用（一条录屏分给几个位时，后面的位接着前面的进度播；填了起点就从这秒开始）">${swhy ? `<em class="swhy" title="${esc(swhy)}">${esc(swhy)}</em>` : ''}` : '') + `</span>`; }).join('')}
+          ${(D.needs || []).map((k) => {
+            const persist = slotsOf(p.screens?.[k]);
+            const list = [...persist, ...((window.TEMP_SLOTS || {})[k] || [])];   // 12-18「＋加一条」的未选行只存内存，选了文件才写进项目
+            return `<span class="k">${esc(k)}</span><div class="slotstack">${list.map((it, i) =>
+              `<span class="slotrow"><select data-screen="${esc(k)}" data-i="${i}" data-pc="${persist.length}"><option value="">（还没有）</option>${vids.map((f) => `<option ${it.file === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>` +
+              (it.file ? `<input type="number" class="sstart" data-ss="${esc(k)}" data-i="${i}" data-pc="${persist.length}" min="0" step="0.5" value="${it.start || 0}" title="这条录屏从第几秒开始给这个位用；多条时按顺序接着播，每条各有起点">${(it.why || '') ? `<em class="swhy" title="${esc(it.why)}">${esc(it.why)}</em>` : ''}` : '') +
+              (list.length > 1 ? `<button type="button" class="sdel" data-sd="${esc(k)}" data-i="${i}" data-pc="${persist.length}" title="从这个位移除这条录屏">✕</button>` : '') + `</span>`).join('')}
+              <button type="button" class="sadd" data-sa="${esc(k)}" title="这个位再加一条录屏，按顺序接着播">＋ 加一条录屏</button></div>`;
+          }).join('')}
         </div>
-        ${(D.needs || []).length && !SCM && !TTSM ? `<div class="airow">
+        ${(D.needs || []).length && !SCM ? `<div class="airow">
           <button class="btn sm" id="screenPlan">🎯 AI 找录屏起点</button>
-          ${Object.entries(p.screens || {}).some(([k, v]) => !sfile(v)) || (D.needs || []).some((k) => !sfile(p.screens?.[k])) ? `<button class="btn sm" id="motionFill">✨ 没录屏的位用动效补</button>` : ''}
-          <span class="k">一条录屏录了一次、文案里要用在几个位？都选同一条文件，AI 会按每个位要的画面定各自从哪秒开始；缺录屏的位可以直接让 AI 配动效画面。</span></div>` : ''}
+          ${Object.entries(p.screens || {}).some(([, v]) => missSlot(v)) || (D.needs || []).some((k) => missSlot(p.screens?.[k])) ? `<button class="btn sm" id="motionFill">✨ 没录屏的位用动效补</button>` : ''}
+          <span class="k">一条录屏录了一次、文案里要用在几个位？都选同一条文件，AI 会按每个位要的画面定各自从哪秒开始；一个位也可以点「＋ 加一条录屏」配多条，按顺序接着播；缺录屏的位可以直接让 AI 配动效画面。</span></div>` : ''}
         ${D.script && (D.needs || []).length ? `<details><summary>文案里要的录屏都是什么</summary><ul>${D.script.lines.filter((l) => l.visual?.type === 'screen').map((l) => `<li>${esc(l.id)}：${esc(l.visual.need)}</li>`).join('')}</ul></details>` : ''}
       </div>
       <div class="card ps-pick">
@@ -291,16 +301,37 @@ async function renderProject(isPoll) {
     const v = e.target.value;
     await api(`/api/projects/${encodeURIComponent(pid)}/update`, v ? { style: v, style_custom: true } : { style_custom: false }); LAST = ''; renderProject();
   });
+  // 12-18 录屏位一位多条：screensDump 把项目里的值（字符串 / 对象 / 数组）统一成列表，改完写回
+  // （一条时仍写单值对象 {file,start,why}，多条写数组；未选择的空行只存在 TEMP_SLOTS 内存里，选了文件才写进项目）
+  window.TEMP_SLOTS = window.TEMP_SLOTS || {};
+  const screensDump = (k) => { const v = p.screens?.[k]; return (Array.isArray(v) ? v : typeof v === 'object' && v ? [v] : v ? [{ file: v, start: 0 }] : []).map((x) => ({ file: x.file || '', start: Number(x.start) || 0, why: x.why || '' })); };
+  const writeScreens = async (k, list) => {
+    const clean = list.filter((x) => x.file);
+    const v = !clean.length ? '' : clean.length === 1 ? { file: clean[0].file, start: clean[0].start || 0, why: clean[0].why || '' } : clean;
+    await api(`/api/projects/${encodeURIComponent(pid)}/update`, { screens: { ...(p.screens || {}), [k]: v } }); LAST = ''; renderProject();
+  };
   $$('select[data-screen]').forEach((s) => s.onchange = async () => {
-    const cur = p.screens?.[s.dataset.screen];
-    const v = s.value ? { file: s.value, start: (typeof cur === 'object' && cur ? cur.start : 0) || 0, why: (typeof cur === 'object' && cur && cur.why) || '' } : "";
-    await api(`/api/projects/${encodeURIComponent(pid)}/update`, { screens: { ...(p.screens || {}), [s.dataset.screen]: v } }); LAST = ''; renderProject();
+    const k = s.dataset.screen, i = Number(s.dataset.i) || 0, pc = Number(s.dataset.pc) || 0;
+    if (!s.value) {   // 选回空：持久行删掉；临时行直接移除
+      if (i < pc) { const list = screensDump(k); list.splice(i, 1); delete TEMP_SLOTS[k]; await writeScreens(k, list); }
+      else { (TEMP_SLOTS[k] || []).splice(i - pc, 1); renderProject(); }
+      return;
+    }
+    if (i < pc) { const list = screensDump(k); list[i] = { ...(list[i] || { start: 0, why: '' }), file: s.value }; await writeScreens(k, list); }
+    else { const list = screensDump(k); list.push({ file: s.value, start: 0, why: '' }); (TEMP_SLOTS[k] || []).splice(i - pc, 1); await writeScreens(k, list); }   // 临时行固化
   });
   $$('input[data-ss]').forEach((i) => i.onchange = async () => {   // 12-15 录屏位的起点（秒）：一条录屏分几个位时，给某个位指定从哪秒开始看
-    const k = i.dataset.ss, fn = sfile(p.screens?.[k]); if (!fn) return;
-    await api(`/api/projects/${encodeURIComponent(pid)}/update`, { screens: { ...(p.screens || {}), [k]: { file: fn, start: Math.max(0, Number(i.value) || 0) } } });
-    toast('起点已保存，重跑「生成时间线」后生效'); LAST = '';
+    const k = i.dataset.ss, list = screensDump(k), j = Number(i.dataset.i) || 0;
+    if (!list[j] || !list[j].file) return;
+    list[j].start = Math.max(0, Number(i.value) || 0);
+    await writeScreens(k, list); toast('起点已保存，重跑「生成时间线」后生效');
   });
+  $$('.sdel').forEach((b) => b.onclick = async () => {
+    const k = b.dataset.sd, i = Number(b.dataset.i) || 0, pc = Number(b.dataset.pc) || 0;
+    if (i < pc) { const list = screensDump(k); list.splice(i, 1); await writeScreens(k, list); }
+    else { (TEMP_SLOTS[k] || []).splice(i - pc, 1); renderProject(); }
+  });
+  $$('.sadd').forEach((b) => b.onclick = () => { (TEMP_SLOTS[b.dataset.sa] ||= []).push({ file: '', start: 0, why: '' }); renderProject(); });
   $('#screenPlan') && ($('#screenPlan').onclick = () => pjJob(pid, 'screen-plan', '正在转写录屏并给每个位定起点……几分钟'));
   $('#motionFill') && ($('#motionFill').onclick = () => pjJob(pid, 'motion-fill', 'AI 正在给缺的录屏位配动效画面……'));
   $('#rwGo') && ($('#rwGo').onclick = async () => {
