@@ -4,7 +4,7 @@
 
 # OneDraft
 
-**本地优先的视频创作工作台：从选题、对标拆解、导演稿，到剪辑成片、一键推送剪映。**
+<h3>一站式 AI 视频剪辑工作台，从选题、对标拆解、导演稿，到剪辑成片、一键推送剪映。</h3>
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)](../../releases)
