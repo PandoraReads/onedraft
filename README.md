@@ -12,7 +12,7 @@
 
 [下载 macOS 版](../../releases) · [在线介绍页](https://PandoraReads.github.io/onedraft/) · [从源码运行](#从源码运行) · [给 Agent 用](#给-agent-用cli--http)
 
-<sub>作者 <b>潘多拉</b> · <a href="https://space.bilibili.com/386246701">B 站：潘多拉的数字花园</a> · <a href="https://x.com/Rae_Pam1984">X：@Rae_Pam1984</a> · 微信 PandoraReads</sub>
+![OneDraft 工作台首页](docs/assets/img/ui-hero.webp)
 
 </div>
 
