@@ -43,13 +43,25 @@ OneDraft 的做法是把这件事前置成一份契约——**导演稿**：逐�
 
 ## 界面
 
-| 首页 · 一个入口 | 项目 · 素材与包装 | 草稿 · 选题到导演稿 |
-|---|---|---|
-| ![首页](docs/assets/img/ui-home.webp) | ![项目](docs/assets/img/ui-project.webp) | ![草稿](docs/assets/img/ui-drafts.webp) |
+**项目 · 素材与包装**
 
-| 对标库 | Motion 版式库 | 设置 · 创作者与 AI |
-|---|---|---|
-| ![对标库](docs/assets/img/ui-breakdowns.webp) | ![素材库](docs/assets/img/ui-library.webp) | ![设置](docs/assets/img/ui-settings.webp) |
+![项目](docs/assets/img/ui-project.webp)
+
+**草稿 · 选题到导演稿**
+
+![草稿](docs/assets/img/ui-drafts.webp)
+
+**对标库**
+
+![对标库](docs/assets/img/ui-breakdowns.webp)
+
+**Motion 版式库**
+
+![素材库](docs/assets/img/ui-library.webp)
+
+**设置 · 创作者与 AI**
+
+![设置](docs/assets/img/ui-settings.webp)
 
 更多截图和演示视频见[在线介绍页](https://PandoraReads.github.io/onedraft/)。
 
