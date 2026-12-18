@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/logo.svg" alt="OneDraft" width="72" height="72">
+![OneDraft](docs/assets/logo.svg)
 
 # OneDraft
 
@@ -8,7 +8,7 @@
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)](../../releases)
-[![GitHub Releases](https://img.shields.io/github/v/release/PandoraReads/onedraft?label=Download)](../../releases)
+[![Download](https://img.shields.io/badge/Download-v2026.12.18-004AEF)](../../releases)
 
 [下载 macOS 版](../../releases) · [在线介绍页](https://PandoraReads.github.io/onedraft/) · [从源码运行](#从源码运行) · [给 Agent 用](#给-agent-用cli--http)
 
