@@ -107,6 +107,7 @@ function brollDraw(pid, running) {
   const rows = B.rows.filter((r) => BRS.all || r.broll), nB = B.rows.filter((r) => r.broll && !r.off).length;
   const picked = B.rows.filter((r) => r.broll && !r.off && (r.clip || r.pick || r.local || r.motion)).length;
   const thumb = (c) => c && c.thumb ? `<img src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : '';
+  const moreBtn = (items) => `<details class="br-more"><summary title="更多操作">⋯</summary><div class="br-menu">${items}</div></details>`;
   const row = (r) => {
     if (!r.broll) return `<div class="br-row br-plain"><div class="br-id">${esc(r.id)}</div><div class="br-txt">${esc(r.text)}<small>现在是${r.type === 'layout' ? '版式' : r.type === 'screen' ? '录屏' : '出镜'}画面</small></div>
       <div class="br-addq"><input type="text" placeholder="想要什么画面（中英文都行）" data-addq="${esc(r.id)}"><button class="btn sm" data-bract="add" data-id="${esc(r.id)}" ${running ? 'disabled' : ''}>改成素材</button></div></div>`;
@@ -125,9 +126,11 @@ function brollDraw(pid, running) {
         <div class="br-q"><input type="text" value="${esc(r.query)}" data-q="${esc(r.id)}" placeholder="英文搜索词，比如 person typing laptop night"><button class="btn sm" data-bract="search" data-id="${esc(r.id)}">搜一批</button></div>
         ${(r.cands || []).length ? `<div class="br-cands">${r.cands.map((c) => `<button class="br-cand ${r.pick && r.pick.id === c.id ? 'on' : ''}" data-cand="${esc(c.id)}" data-id="${esc(r.id)}" data-url="${esc(c.url)}" title="${esc(c.site)} · ${esc(c.author || '')} · ${Math.round(c.dur)} 秒">${thumb(c)}<span>${Math.round(c.dur)}″</span></button>`).join('')}</div>` : ''}
         <div class="br-acts">
-          ${r.off ? `<button class="btn sm" data-bract="on" data-id="${esc(r.id)}">恢复素材</button>` : `<button class="btn sm ghost" data-bract="auto" data-id="${esc(r.id)}">${r.motion ? '换回素材' : '重新挑'}</button><button class="btn sm ghost" data-bract="motion" data-id="${esc(r.id)}" title="AI 选一个版式，把这句的内容做成动态图文画面">用动效</button><button class="btn sm ghost" data-bract="off" data-id="${esc(r.id)}">这句不要素材</button>${r.motion || r.m_layout ? `<button class="btn sm ghost" data-craft="${esc(r.id)}" title="改提示词 / 指定版式，渲染预览，满意再采纳">⚙ 工坊</button>` : ''}`}
-          <select class="br-localsel" data-id="${esc(r.id)}"><option value="">用本地文件…</option>${(window.PRAW || []).map((f) => `<option ${f === r.local ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>
-          <button class="btn sm ghost" data-bract="remove" data-id="${esc(r.id)}">改回原来的画面</button></div>
+          ${r.off ? `<button class="btn sm" data-bract="on" data-id="${esc(r.id)}">恢复素材</button>`
+            : (r.motion || r.m_layout ? `<button class="btn sm primary" data-craft="${esc(r.id)}" title="改提示词 / 指定版式，渲染预览，满意再采纳">重新生成动效</button><button class="btn sm ghost" data-bract="auto" data-id="${esc(r.id)}">换回素材</button>`
+              : `<button class="btn sm ghost" data-bract="motion" data-id="${esc(r.id)}" title="AI 选一个版式，把这句的内容做成动态图文画面">用动效</button><button class="btn sm ghost" data-bract="auto" data-id="${esc(r.id)}">重新挑</button>`)}
+          ${r.off ? '' : moreBtn(`<button class="btn sm ghost" data-bract="off" data-id="${esc(r.id)}">这句不要素材</button><label class="br-morefile">用本地文件<select class="br-localsel" data-id="${esc(r.id)}"><option value="">选文件…</option>${(window.PRAW || []).map((f) => `<option ${f === r.local ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label><button class="btn sm ghost" data-bract="remove" data-id="${esc(r.id)}">改回原来的画面</button>`)}
+        </div>
       </div></div>`;
   };
   host.innerHTML = `<div class="card brcard" data-aspect="${BRS.aspect}">
@@ -168,6 +171,7 @@ function brollDraw(pid, running) {
   });
   $$('.br-cur video', host).forEach((v) => { v.onmouseenter = () => v.play(); v.onmouseleave = () => v.pause(); });
   $$('.br-localsel', host).forEach((s) => s.onchange = () => s.value && act({ id: s.dataset.id, act: 'local', file: s.value }));
+  $$('.br-more', host).forEach((d) => d.addEventListener('toggle', () => { if (d.open) $$('.br-more', host).forEach((o) => { if (o !== d) o.open = false; }); }));
   const ab = $('#brAi', host); if (ab) ab.onclick = () => act({ act: 'ai_pick' }, ab);
   $('#brAll', host).onchange = (e) => { BRS.all = e.target.checked; brollDraw(pid, running); };
   const run = $('#brRun', host);
