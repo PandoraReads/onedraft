@@ -972,6 +972,11 @@ function coverDialog(b) {
 
 async function renderLayouts(body) {
   const portrait = state.aspect === '9x16';
+  // 12-18 风格与动效解耦：默认「预览跟随风格」关闭——版式卡片用固定的中性风格渲染（看的是动效结构），
+  // 切风格 chips 只改「选中的风格」（要添加至草稿的那个），不重刷所有卡片预览；打开开关才恢复联动换皮。
+  try { state.libFollow = localStorage.getItem('od-libfollow') === '1'; } catch {}
+  if (!state.baseStyle) state.baseStyle = (LIB.styles.find((s) => s.name === 'neo-brutal') || LIB.styles[0]).name;
+  const prevStyle = state.libFollow ? state.style : state.baseStyle;
   const cur = LIB.styles.find((s) => s.name === state.style) || LIB.styles[0];
   const sw = (s) => ['--paper', '--card', '--ink', '--marker', '--pen-red'].filter((k) => s.vars[k]).map((k) => `<i style="background:${s.vars[k]}"></i>`).join('');
   const chip = (s) => `<button class="schip ${s.name === state.style ? 'on' : ''} ${s.fav ? 'fav' : ''}" data-v="${s.name}"><span class="sw">${sw(s)}</span>${esc(s.label)}</button>`;   // 12-15：不再展示 css 头注释里的长说明（desc），悬停提示一并去掉
@@ -979,6 +984,7 @@ async function renderLayouts(body) {
     <div class="stylenow"><div class="sn-t"><b>${esc(cur.label)}</b><span>${esc(cur.name)}</span></div>
       <button class="btn sm ${state.picks?.has('风格包|' + cur.name) ? 'primary' : ''}" id="spick" title="把这个风格包选中，之后可以「添加至草稿」">${state.picks?.has('风格包|' + cur.name) ? '✓ 已选这个风格' : '＋ 选中这个风格'}</button>
       <span class="count">${LIB.styles.length} 风格 · ${LIB.layouts.length} 版式</span>
+      <label class="followw" title="打开后，切风格会联动刷新下面所有版式的预览；默认关闭，看版式动效结构不被风格打扰"><input type="checkbox" id="libFollow" ${state.libFollow ? 'checked' : ''}>预览跟随风格</label>
       <div class="seg" id="segAspect"><button data-v="16x9" class="${!portrait ? 'on' : ''}">横版</button><button data-v="9x16" class="${portrait ? 'on' : ''}">竖版</button></div></div>
     ${(() => {
       const card = (l) => `
@@ -988,13 +994,22 @@ async function renderLayouts(body) {
       return batches.map((bt) => { const xs = LIB.layouts.filter((l) => l.batch === bt);
         return `<h2 class="sec" style="margin-top:18px">${bt > 1 ? (xs[0].batch_name || '新增') : '基础版式'}（${xs.length}）</h2><div class="lgrid ${portrait ? 'portrait' : 'landscape'}">${xs.map(card).join('')}</div>`; }).join('');
     })()}`;
-  $$('.schip', body).forEach((b) => b.onclick = () => { state.style = b.dataset.v; renderLayouts(body); });
+  $$('.schip', body).forEach((b) => b.onclick = () => {
+    state.style = b.dataset.v;
+    if (state.libFollow) return renderLayouts(body);   // 联动开：整页换皮（原行为）
+    // 联动关：只更新「选中风格」的展示，不重刷卡片预览
+    $$('.schip', body).forEach((x) => x.classList.toggle('on', x.dataset.v === state.style));
+    const cur = LIB.styles.find((s) => s.name === state.style);
+    const sn = $('.stylenow .sn-t'); if (sn) sn.innerHTML = `<b>${esc(cur.label)}</b><span>${esc(cur.name)}</span>`;
+    const sp = $('#spick'); if (sp) { const has = state.picks?.has('风格包|' + state.style); sp.className = `btn sm ${has ? 'primary' : ''}`; sp.textContent = has ? '✓ 已选这个风格' : '＋ 选中这个风格'; }
+  });
+  $('#libFollow') && ($('#libFollow').onchange = (e) => { state.libFollow = e.target.checked; try { localStorage.setItem('od-libfollow', e.target.checked ? '1' : '0'); } catch {} renderLayouts(body); });
   $$('#segAspect button').forEach((b) => b.onclick = () => { state.aspect = b.dataset.v; renderLayouts(body); });
   const io = new IntersectionObserver((ents) => ents.forEach(async (en) => {
     if (!en.isIntersecting) return; io.unobserve(en.target);
     const name = en.target.dataset.name, l = LIB.layouts.find((x) => x.name === name); if (!l.previewable) return;
     try {
-      const r = await api('/api/preview-layout', { name, style: state.style, aspect: state.aspect });
+      const r = await api('/api/preview-layout', { name, style: prevStyle, aspect: state.aspect });
       $('.frame', en.target).innerHTML = `<iframe src="${r.url}" loading="lazy"></iframe>`;
     } catch (e) { $('.frame', en.target).innerHTML = `<div class="na">预览失败：${esc(e.message)}</div>`; }
   }), { rootMargin: '200px' });

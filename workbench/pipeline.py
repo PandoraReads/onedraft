@@ -692,28 +692,91 @@ def _cut_clip(src, e, need, out, lid, Wd, Ht):
     e["built"] = key
 
 
-def _motion_clip(pid, p, l, e, need, out):
-    """12-15 动效补位：AI 选一个版式、填上这句的真实内容，渲染成动画片段充当 B-roll。
-    产物和素材站片段同路径（work/broll/<句id>.mp4），时间线零改动直接用；版式短了补末帧、长了截掉。"""
+MOTION_CHECK_PROMPT = """这是给短视频渲染的同一支动态图文画面的三帧截图（按时间顺序）。请体检：
+1) 有没有大面积的纯绿色色块，或明显没填内容的空白占位框？
+2) 有没有文字超出卡片边界、被截断、或互相重叠到看不清？
+3) 构图是否大体居中、可读？
+只输出 JSON：{"pass": true 或 false, "issues": ["问题1", "问题2"]}（pass 为 false 才写 issues，最多 3 条，中文）。"""
+
+
+def _motion_check(vid):
+    """12-18 动效自检：渲染出的片段抽三帧给视觉模型体检（绿幕空框 / 文字超框 / 构图）。
+    返回 (ok, issues)；视觉模型没配或调用失败返回 (True, [])——不阻塞流水线，只等于跳过自检。"""
     import ai
+    frames = []
+    try:
+        md = media_dur(vid)
+        for i, at in enumerate((0.25, 0.55, 0.85)):
+            f = vid.with_name(f"{vid.stem}_chk{i}.jpg")
+            sh(["ffmpeg", "-v", "error", "-y", "-ss", f"{md * at:.2f}", "-i", str(vid), "-frames:v", "1", "-vf", "scale=360:-2", str(f)])
+            frames.append(f)
+        r = ai.chat_json_msgs("deep", [{"role": "user", "content": [ai.image_part(f) for f in frames] +
+                                                     [{"type": "text", "text": MOTION_CHECK_PROMPT}]}],
+                              retries=0, max_tokens=800, timeout=120)
+        return bool(r.get("pass")), [str(x)[:80] for x in (r.get("issues") or [])][:3]
+    except Exception:
+        return True, []
+    finally:
+        for f in frames:
+            try: f.unlink()
+            except OSError: pass
+
+
+def _motion_clip(pid, p, l, e, need, out, prev_layout=""):
+    """12-15 动效补位：AI 选一个版式、填上这句的真实内容，渲染成动画片段充当 B-roll。
+    产物和素材站片段同路径（work/broll/<句id>.mp4），时间线零改动直接用；版式短了补末帧、长了截掉。
+    12-18 自检（项目设置 motion_check，默认开）：
+    · 相邻两句动效不用同一版式（连屏一个模子很难看）——代码级检查，零成本；
+    · 渲染后抽三帧给视觉模型体检（绿幕空框 / 文字超框），不合格带着问题重选一次版式重渲；
+    · 视觉模型没配或调用失败只跳过视觉检查，不阻塞流水线。检查结果记在 broll.json 的 m_check。"""
+    import ai
+    import writer as WR
     lid = l["id"]; key = f"{lid}|{l.get('text', '')}|{round(need, 1)}"
     dst = out / f"{lid}.mp4"
     if e.get("m_built") == key and dst.exists(): return
-    if not e.get("m_data") or e.get("m_key") != key:
-        import writer as WR
-        cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", []))
-               for x in (jload(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])}
+    cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", []))
+           for x in (jload(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])}
+
+    def pick(avoid=(), issues=()):
+        extra = ""
+        if prev_layout: extra += f"\n上一个镜头刚用了「{prev_layout}」版式，选一个不同的，别让相邻两屏一个模子。"
+        if avoid: extra += "\n不要再选这些版式（刚试过有问题）：" + "、".join(avoid) + "。"
+        if issues: extra += "\n上一版画面有这些问题，这次要避免：" + "；".join(issues) + "。"
         r = ai.chat_json("motion", "你给短视频配动态图文画面，只输出 JSON。",
                          f"这句口播：「{l.get('text', '')}」" + (f"（想要的画面：{e.get('zh')}）" if e.get("zh") else "") +
                          f"\n这句在成片里约 {need:.1f} 秒。从下面的版式里选一个最适合把这句内容放上屏幕的，按它的变量填这句的真实内容"
                          "（数字、对比、步骤、清单、金句优先做成版式；纯情绪句用大字标题类）。\n可用版式（名字 + 变量）：\n" + WR.layouts_text()[:12000] +
-                         "\n只输出 JSON：{\"layout\": \"版式名\", \"data\": {按变量填}}")
+                         extra + "\n只输出 JSON：{\"layout\": \"版式名\", \"data\": {按变量填}}")
         name = (r.get("layout") or "").strip()
         if name not in cat: raise RuntimeError(f"AI 选的版式「{name or '（空）'}」不在版式库里")
-        data = {k: v for k, v in (r.get("data") or {}).items() if k in cat[name]}
-        e["m_layout"], e["m_data"], e["m_key"] = name, data, key
+        return name, {k: v for k, v in (r.get("data") or {}).items() if k in cat[name]}
+
+    def render():
+        render_layout(e["m_layout"], _style_css(p), p["aspect"], e["m_data"], tmp)
+
+    if not e.get("m_data") or e.get("m_key") != key:
+        e["m_layout"], e["m_data"], e["m_key"] = *pick(), key
     tmp = out / f"{lid}_motion.mp4"
-    render_layout(e["m_layout"], _style_css(p), p["aspect"], e["m_data"], tmp)
+    render()
+    used, chk = [e["m_layout"]], {}
+    if prev_layout and e["m_layout"] == prev_layout:   # 和上一句撞版式：换一个重渲
+        try:
+            e["m_layout"], e["m_data"] = pick(avoid=used, issues=("和上一个镜头的版式重复",))
+            render(); used.append(e["m_layout"]); chk["fixed"] = "重复版式"
+        except Exception:
+            pass   # 重选失败沿用原版
+    if p.get("motion_check", True):
+        ok, iss = _motion_check(tmp)
+        chk.update(ok=ok, issues=iss)
+        if not ok:   # 体检不过：带着问题重选一次，再检一次；仍不过就用这版并如实记录
+            try:
+                e["m_layout"], e["m_data"] = pick(avoid=used, issues=iss)
+                render(); used.append(e["m_layout"])
+                ok2, iss2 = _motion_check(tmp)
+                chk.update(ok=ok2, issues=iss2, fixed=(chk.get("fixed") or "体检不过，已换版式重渲"))
+            except Exception:
+                chk["fixed"] = "体检不过，重选版式失败"
+    e["m_check"] = chk
     md = media_dur(tmp)
     if md < need - 0.05:
         sh(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-vf", f"tpad=stop_mode=clone:stop_duration={need - md + 0.2:.2f},fps=30,format=yuv420p",
@@ -756,7 +819,7 @@ def stage_broll(pid, st):
             S.setdefault(l["id"], {}).update(motion=True, m_why="没填素材站 Key，AI 用动效补")
         jsave(W(pid) / "broll.json", S)
     c = MD.config(); Wd, Ht = CANVAS[p["aspect"]]; out = W(pid) / "broll"; out.mkdir(exist_ok=True)
-    ok, miss = 0, []
+    ok, miss, prev_layout = 0, [], ""   # 12-18 相邻动效句的版式去重：把上一句动效用的版式传下去
     for l in lines:
         a = al[l["id"]]; v = l.get("visual") or {}; need = round(max(1.0, a["span_end"] - a["start"]) + 0.3, 2)
         e = S.setdefault(l["id"], {}); e.update(text=l.get("text", ""), need=need, zh=v.get("zh", ""))
@@ -765,7 +828,7 @@ def stage_broll(pid, st):
         if e.get("off"): continue
         try:
             if e.get("motion"):
-                _motion_clip(pid, p, l, e, need, out)
+                _motion_clip(pid, p, l, e, need, out, prev_layout=prev_layout)
             elif e.get("local"):
                 src = pdir(pid) / "raw" / e["local"]
                 if not src.exists(): raise RuntimeError(f"本地文件 {e['local']} 不见了")
@@ -785,7 +848,7 @@ def stage_broll(pid, st):
                         else: pick, why = long_[0], "素材站排第一的"
                         if pick: e["pick"], e["why"] = pick, why
                 if e.get("motion"):
-                    _motion_clip(pid, p, l, e, need, out)
+                    _motion_clip(pid, p, l, e, need, out, prev_layout=prev_layout)
                 else:
                     if not e.get("pick"): raise RuntimeError("没挑到合适的素材，在面板里换个搜索词或点「用动效」")
                     src = MD.fetch(e["pick"])
@@ -793,6 +856,7 @@ def stage_broll(pid, st):
             e["err"] = ""; ok += 1
         except Exception as ex:
             e["err"] = str(ex)[:240]; miss.append(l["id"])
+        if e.get("motion") and e.get("m_layout"): prev_layout = e["m_layout"]
         jsave(W(pid) / "broll.json", S)
     nm = sum(1 for l in lines if (S.get(l["id"]) or {}).get("motion") and not (S.get(l["id"]) or {}).get("off"))
     return f"配好 {ok} 段素材" + (f"（其中动效 {nm} 段）" if nm else "") + (f"；{len(miss)} 句没配上（{'、'.join(miss)}），先用口播画面" if miss else "")
