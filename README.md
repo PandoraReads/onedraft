@@ -16,7 +16,7 @@
 
 </div>
 
-**English:** OneDraft is a local-first video creation workbench: topic → benchmark breakdown → a per-line "director script" → a deterministic editing pipeline (ffmpeg + headless Chromium/GSAP layouts + pyJianYingDraft) → one click to push a JianYing (CapCut China) draft for final polish. Your footage, keys and drafts never leave your Mac. The editing engine has no model in it — models only help write the contract.
+OneDraft 是一个本地优先的视频创作工作台：从选题、对标拆解，到逐句的「导演稿」，再到一条确定性剪辑流水线（ffmpeg + 无头 Chromium/GSAP 版式渲染 + pyJianYingDraft），最后一键推送剪映草稿精修。你的素材、密钥和草稿都不离开这台 Mac。剪辑引擎里没有任何模型——模型只帮你写契约。
 
 ---
 
