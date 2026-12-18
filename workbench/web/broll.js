@@ -125,7 +125,7 @@ function brollDraw(pid, running) {
         <div class="br-q"><input type="text" value="${esc(r.query)}" data-q="${esc(r.id)}" placeholder="英文搜索词，比如 person typing laptop night"><button class="btn sm" data-bract="search" data-id="${esc(r.id)}">搜一批</button></div>
         ${(r.cands || []).length ? `<div class="br-cands">${r.cands.map((c) => `<button class="br-cand ${r.pick && r.pick.id === c.id ? 'on' : ''}" data-cand="${esc(c.id)}" data-id="${esc(r.id)}" data-url="${esc(c.url)}" title="${esc(c.site)} · ${esc(c.author || '')} · ${Math.round(c.dur)} 秒">${thumb(c)}<span>${Math.round(c.dur)}″</span></button>`).join('')}</div>` : ''}
         <div class="br-acts">
-          ${r.off ? `<button class="btn sm" data-bract="on" data-id="${esc(r.id)}">恢复素材</button>` : `<button class="btn sm ghost" data-bract="auto" data-id="${esc(r.id)}">${r.motion ? '换回素材' : '重新挑'}</button><button class="btn sm ghost" data-bract="motion" data-id="${esc(r.id)}" title="AI 选一个版式，把这句的内容做成动态图文画面">用动效</button><button class="btn sm ghost" data-bract="off" data-id="${esc(r.id)}">这句不要素材</button>`}
+          ${r.off ? `<button class="btn sm" data-bract="on" data-id="${esc(r.id)}">恢复素材</button>` : `<button class="btn sm ghost" data-bract="auto" data-id="${esc(r.id)}">${r.motion ? '换回素材' : '重新挑'}</button><button class="btn sm ghost" data-bract="motion" data-id="${esc(r.id)}" title="AI 选一个版式，把这句的内容做成动态图文画面">用动效</button><button class="btn sm ghost" data-bract="off" data-id="${esc(r.id)}">这句不要素材</button>${r.motion || r.m_layout ? `<button class="btn sm ghost" data-craft="${esc(r.id)}" title="改提示词 / 指定版式，渲染预览，满意再采纳">⚙ 工坊</button>` : ''}`}
           <select class="br-localsel" data-id="${esc(r.id)}"><option value="">用本地文件…</option>${(window.PRAW || []).map((f) => `<option ${f === r.local ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>
           <button class="btn sm ghost" data-bract="remove" data-id="${esc(r.id)}">改回原来的画面</button></div>
       </div></div>`;
@@ -174,4 +174,50 @@ function brollDraw(pid, running) {
   if (run) run.onclick = async () => { run.disabled = true; const r = await api(`/api/projects/${encodeURIComponent(pid)}/run`, { stages: ['broll', 'timeline', 'preview'] }); if (!r.ok) toast(r.msg, true); BRS.msg = null; LAST = ''; renderProject(); };
   const cp = $('#brCopy', host);
   if (cp) cp.onclick = () => { navigator.clipboard.writeText('视频素材来源：\n' + B.credits.map((c) => `${c.site} · ${c.author} · ${c.page}`).join('\n')); cp.textContent = '已复制'; };
+  // 12-18 动效工坊：单句精修——改提示词 / 指定版式 → 渲染预览 → 满意再采纳
+  $$('[data-craft]', host).forEach((btn) => btn.onclick = () => {
+    const r = B.rows.find((x) => x.id === btn.dataset.craft); if (!r) return;
+    openCraft(pid, r, running);
+  });
 }
+
+function closeCraft() { const m = document.getElementById('craftMask'); if (m) m.remove(); }
+
+async function openCraft(pid, r, running) {
+  closeCraft();
+  const layouts = (typeof LIB !== 'undefined' && LIB && LIB.layouts || []).map((x) => x.name);
+  const mask = document.createElement('div');
+  mask.id = 'craftMask'; mask.className = 'craft-mask';
+  mask.innerHTML = `<div class="craft-sheet">
+    <div class="craft-head"><b>动效工坊 · ${esc(r.id)}</b><span>${esc((r.text || '').slice(0, 40))}${(r.text || '').length > 40 ? '…' : ''} · 约 ${r.need || '?'} 秒</span><button class="btn sm ghost" id="cClose">✕</button></div>
+    <label class="f">想要什么画面（提示词，留给 AI 的要求；留空 = 只按这句内容配）<textarea id="cPrompt" rows="2" placeholder="例如：大字金句居中，突出「确定性」三个字；或：三步流程，第一步高亮">${esc(r.m_prompt || '')}</textarea></label>
+    <label class="f">版式（留空 = 让 AI 从 180 个里挑）<select id="cLayout"><option value="">让 AI 选</option>${layouts.map((n) => `<option ${n === r.m_layout ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
+    <div class="craft-btns"><button class="btn primary" id="cGo">渲染预览</button><button class="btn" id="cApply" disabled title="满意这版再采纳；采纳后点面板右上角「按现在的选择重新剪」生效">采纳这版</button><span class="k" id="cMsg"></span></div>
+    <div class="craft-prev" id="cPrev"><div class="craft-empty">点「渲染预览」看效果——预览不影响成片，满意才采纳。</div></div>
+  </div>`;
+  document.body.appendChild(mask);
+  mask.onclick = (e) => { if (e.target === mask) closeCraft(); };
+  $('#cClose').onclick = closeCraft;
+  const msg = (t, bad) => { const el = $('#cMsg'); el.style.color = bad ? 'var(--err, #e5484d)' : 'var(--soft)'; el.textContent = t; };
+  const go = $('#cGo');
+  go.onclick = async () => {
+    go.disabled = true; go.textContent = '渲染中…（十几秒）'; msg('');
+    $('#cPrev').innerHTML = '<div class="craft-empty">正在让 AI 选版式 / 填内容并渲染……</div>';
+    try {
+      const res = await api(`/api/projects/${encodeURIComponent(pid)}/motion-craft`, { id: r.id, prompt: $('#cPrompt').value.trim(), layout: $('#cLayout').value });
+      $('#cPrev').innerHTML = `<video src="${esc(res.preview)}?t=${Date.now()}" controls autoplay muted loop playsinline></video><div class="k">版式：${esc(res.layout)} · ${res.need} 秒</div>`;
+      $('#cApply').disabled = false; msg('预览好了，满意就点「采纳这版」');
+    } catch (e) { $('#cPrev').innerHTML = `<div class="craft-empty">没渲染出来：${esc(e.message)}</div>`; msg('渲染失败', true); }
+    go.disabled = false; go.textContent = '渲染预览';
+  };
+  $('#cApply').onclick = async () => {
+    $('#cApply').disabled = true; msg('采纳中…');
+    try {
+      const res = await api(`/api/projects/${encodeURIComponent(pid)}/motion-craft`, { id: r.id, apply: true });
+      msg(''); closeCraft(); toast(res.msg || '已采纳');
+      LAST = ''; renderProject();
+      const runBtn = $('#brRun'); if (runBtn && !runBtn.disabled) runBtn.click();   // 采纳后自动重跑 时间线→预览
+    } catch (e) { msg(e.message, true); $('#cApply').disabled = false; }
+  };
+}
+

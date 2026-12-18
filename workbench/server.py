@@ -412,6 +412,9 @@ class H(BaseHTTPRequestHandler):
                     return self.send_json(JOBS.submit("screen-plan", pid, P.screen_plan, pid, (self.body() or {}).get("keys"), lane="dl"))
                 if act == "motion-fill":   # 12-15 空录屏位 AI 动效补位
                     return self.send_json(JOBS.submit("motion-fill", pid, P.motion_fill, pid, (self.body() or {}).get("keys"), lane="ai"))
+                if act == "motion-craft":   # 12-18 动效工坊：单句精修（draft 渲染预览 / apply 采纳落位）
+                    try: return self.send_json(P.motion_craft(pid, self.body()))
+                    except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
                 if act == "rework":   # 12-15 成片重剪：存要求，重跑 方案→预览 全链
                     b = self.body() or {}; p = P.load(pid)
                     if b.get("note") is not None: p["rework_note"] = str(b["note"])[:2000]; P.save(pid, p)

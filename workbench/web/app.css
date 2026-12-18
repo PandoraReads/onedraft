@@ -702,3 +702,18 @@ a.tcopy { text-decoration: none; display: inline-block; } .bdm-ops a { padding: 
 
 .stylenow .followw { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--soft); cursor: pointer; white-space: nowrap; }
 .stylenow .followw input { accent-color: var(--accent); margin: 0; }
+
+/* 12-18 动效工坊抽屉（B-roll 面板 ⚙ 工坊） */
+.craft-mask { position: fixed; inset: 0; background: rgba(10, 12, 30, .45); display: grid; place-items: center; z-index: 60; }
+.craft-sheet { width: min(680px, 94vw); max-height: 88vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 18px 20px; }
+.craft-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+.craft-head b { font-size: 16px; color: var(--ink); }
+.craft-head span { flex: 1; color: var(--soft); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.craft-sheet label.f { display: block; margin: 10px 0; font-size: 13px; font-weight: 600; color: var(--soft); }
+.craft-sheet label.f textarea, .craft-sheet label.f select { width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 13.5px; color: var(--ink); background: var(--panel-2); }
+.craft-sheet label.f textarea:focus, .craft-sheet label.f select:focus { outline: none; border-color: var(--accent); }
+.craft-btns { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; }
+.craft-btns .k { font-size: 12px; }
+.craft-prev video { width: 100%; max-height: 420px; border-radius: 12px; background: #000; display: block; }
+.craft-prev .k { margin-top: 6px; display: block; color: var(--soft); font-size: 12px; }
+.craft-empty { padding: 40px 12px; text-align: center; color: var(--soft); font-size: 13px; background: var(--sunk, #f4f4f6); border-radius: 12px; }

@@ -788,6 +788,62 @@ def _motion_clip(pid, p, l, e, need, out, prev_layout=""):
     e["m_built"] = key
 
 
+def motion_craft(pid, b):
+    """12-18 动效工坊：单句精修（B-roll 面板「⚙ 工坊」）。两段式：
+    draft：按提示词 / 指定版式（空 = 让 AI 选）渲染一版预览到 work/broll/<句id>_draft.mp4，不碰正式产物；
+    apply：把刚预览的这版落地为正式动效（挪成 work/broll/<句id>.mp4 + 写回 broll.json），
+    之后点面板右上角「按现在的选择重新剪」（broll 阶段会因 m_built 缓存直接跳过重渲，只重跑时间线→预览）。"""
+    import ai
+    import writer as WR
+    lid = (b.get("id") or "").strip()
+    p = load(pid); sc = _script(pid, p)
+    if not sc: raise ValueError("这个项目没有文案")
+    l = next((x for x in sc["lines"] if x["id"] == lid), None)
+    if not l: raise ValueError(f"找不到句子 {lid}")
+    S = jload(W(pid) / "broll.json", {}) or {}
+    e = S.setdefault(lid, {})
+    a = {x["id"]: x for x in (jload(W(pid) / "align.json", []) or [])}.get(lid)
+    need = round(max(1.0, (a["span_end"] - a["start"]) if a else 3.0) + 0.3, 2)
+    lays = (jload(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])
+    cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", [])) for x in lays}
+    out = W(pid) / "broll"; out.mkdir(exist_ok=True)
+    draft = out / f"{lid}_draft.mp4"
+    if b.get("apply"):
+        d = e.get("m_draft")
+        if not d: raise ValueError("先渲染一版预览再采纳")
+        if not draft.exists(): raise ValueError("预览文件不见了，重新渲染一版再采纳")
+        shutil.move(str(draft), str(out / f"{lid}.mp4"))
+        key = f"{lid}|{l.get('text', '')}|{round(need, 1)}"
+        e.update(m_layout=d["layout"], m_data=d["data"], m_prompt=d.get("prompt", ""),
+                 m_built=key, m_key=key, motion=True, off=False, m_why="工坊精修", err="")
+        e.pop("pick", None)
+        jsave(W(pid) / "broll.json", S)
+        return {"ok": True, "msg": "已采纳。点面板右上角「按现在的选择重新剪」即可看到新画面", "layout": d["layout"]}
+    prompt = (b.get("prompt") or "").strip()
+    layout = (b.get("layout") or "").strip()
+    if layout and layout not in cat: raise ValueError(f"版式「{layout}」不在版式库里")
+    if layout:
+        r = ai.chat_json("motion", "你给短视频填动态图文内容，只输出 JSON。",
+                         f"这句口播：「{l.get('text', '')}」" + (f"\n想要的画面 / 要求：{prompt}" if prompt else "") +
+                         f"\n用版式「{layout}」，它的变量有：{json.dumps(sorted(cat[layout]), ensure_ascii=False)}。"
+                         "\n按变量填这句的真实内容，只输出 JSON：{\"data\": {按变量填}}")
+        data = {k: v for k, v in (r.get("data") or {}).items() if k in cat[layout]}
+    else:
+        r = ai.chat_json("motion", "你给短视频配动态图文画面，只输出 JSON。",
+                         f"这句口播：「{l.get('text', '')}」" + (f"\n想要的画面 / 要求：{prompt}" if prompt else "") +
+                         f"\n这句在成片里约 {need:.1f} 秒。从下面的版式里选一个最适合把这句内容放上屏幕的，按它的变量填这句的真实内容"
+                         "（数字、对比、步骤、清单、金句优先做成版式；纯情绪句用大字标题类）。\n可用版式（名字 + 变量）：\n" + WR.layouts_text()[:12000] +
+                         "\n只输出 JSON：{\"layout\": \"版式名\", \"data\": {按变量填}}")
+        layout = (r.get("layout") or "").strip()
+        if layout not in cat: raise ValueError(f"AI 选的版式「{layout or '（空）'}」不在版式库里")
+        data = {k: v for k, v in (r.get("data") or {}).items() if k in cat[layout]}
+    render_layout(layout, _style_css(p), p["aspect"], data, draft)
+    e["m_draft"] = {"layout": layout, "data": data, "prompt": prompt}
+    jsave(W(pid) / "broll.json", S)
+    return {"ok": True, "layout": layout, "data": data, "need": need,
+            "preview": f"/files/projects/{pid}/work/broll/{lid}_draft.mp4"}
+
+
 def stage_broll(pid, st):
     """导演稿里 visual.type = broll 的句子：去 Pexels / Pixabay 搜、（可选）AI 看预览帧挑片、下载，裁成画布尺寸的静音片段。
     12-15 起没有素材可用时自动用 AI 动效补位（work/broll/<id>.mp4 同路径，时间线无感）。
