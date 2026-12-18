@@ -160,6 +160,7 @@ async function renderProject(isPoll) {
   const vids = D.files.raw.filter((f) => /\.(mp4|mov|m4v|mkv|webm)$/i.test(f));
   const auds = D.files.raw.filter((f) => /\.(m4a|mp3|wav|aac|flac|ogg)$/i.test(f));   // 12-18 配音音频：tts 模式可指派为口播
   const scrUses = (f) => Object.entries(p.screens || {}).filter(([, v]) => slotsOf(v).some((x) => x.file === f)).map(([k]) => k);   // 这条文件被哪些录屏位引用
+  const scrLines = D.script ? D.script.lines.filter((l) => l.visual?.type === 'screen') : [];   // 12-18 右侧「文案 · 录屏要什么」卡用
   $('#projectDetail').innerHTML = `
   <div class="ph">
     <h1>${esc(p.title)}</h1>
@@ -211,11 +212,13 @@ async function renderProject(isPoll) {
           <button class="btn sm" id="screenPlan">🎯 AI 找录屏起点</button>
           ${Object.entries(p.screens || {}).some(([, v]) => missSlot(v)) || (D.needs || []).some((k) => missSlot(p.screens?.[k])) ? `<button class="btn sm" id="motionFill">✨ 没录屏的位用动效补</button>` : ''}
           <span class="k">一条录屏录了一次、文案里要用在几个位？都选同一条文件，AI 会按每个位要的画面定各自从哪秒开始；一个位也可以点「＋ 加一条录屏」配多条，按顺序接着播；缺录屏的位可以直接让 AI 配动效画面。</span></div>` : ''}
-        ${D.script && (D.needs || []).length ? `<details><summary>文案里要的录屏都是什么</summary><ul>${D.script.lines.filter((l) => l.visual?.type === 'screen').map((l) => `<li>${esc(l.id)}：${esc(l.visual.need)}</li>`).join('')}</ul></details>` : ''}
       </div>
-      <div class="card ps-pick">
-        <h3><span class="n">2</span>包装<small class="pssub">包装是默认值，下面「剪辑设置」里单独改的会覆盖它</small></h3>
-        ${pkgSettingsHTML(p, PK, { part: 'pick' })}
+      <div class="card ps-script">
+        <h3>文案 · 录屏要什么</h3>
+        ${scrLines.length ? `<ul class="scrneed">${scrLines.map((l) => { const need = l.visual?.need || '', c = need.indexOf('：') < 0 ? need.indexOf(':') : need.indexOf('：');
+          return `<li><b>${esc(l.id)}</b>${c > 0 ? `<span class="slotname">${esc(need.slice(0, c))}</span><span>${esc(need.slice(c + 1))}</span>` : `<span>${esc(need || '（没写要求）')}</span>`}</li>`; }).join('')}</ul>` : ''}
+        ${D.script && D.script.lines.length ? `<ol class="alllines">${D.script.lines.map((l) => `<li><b>${esc(l.id)}</b><span>${esc(l.text)}</span></li>`).join('')}</ol>`
+          : `<div class="banner info">这个项目没有文案（纯口播 / 重剪），不需要录屏。在左边选好素材就能剪。</div>`}
       </div>
     </div>
   ${RWM ? `<div class="card"><h3><span class="n">✂</span>AI 重剪这条成片</h3>
@@ -225,6 +228,11 @@ async function renderProject(isPoll) {
       <span class="k">可以离开这个页面，处理在后台继续。背景音乐太重的片子转写会不准，方案也会跟着不准。</span></div>
     ${D.plan ? `<details><summary>剪辑方案明细（每段为什么保留）</summary><table class="t"><tr><th>原片时间</th><th>作用</th><th>理由</th></tr>${(D.plan.ranges || []).map((r) => `<tr><td>${r.start.toFixed(1)}–${r.end.toFixed(1)}s</td><td>${esc({ hook: '钩子', pain: '痛点', concept: '概念', point: '要点', demo: '演示', pitfall: '避坑', summary: '总结', cta: '行动号召' }[r.role] || r.role)}</td><td>${esc(r.why || '')}</td></tr>`).join('')}</table></details>` : ''}
   </div>` : ''}
+  <div class="grid2 ps-row">
+      <div class="card ps-pick">
+        <h3><span class="n">2</span>包装<small class="pssub">包装是默认值，下面「剪辑设置」里单独改的会覆盖它</small></h3>
+        ${pkgSettingsHTML(p, PK, { part: 'pick' })}
+      </div>
   <div class="card ps-card">
     <h3><span class="n">3</span>剪辑设置</h3>
     ${pkgSettingsHTML(p, PK, { other: `
@@ -237,6 +245,7 @@ async function renderProject(isPoll) {
 ` })}
         <p style="color:var(--soft);margin-bottom:0">改完设置，从「渲染版式」重跑即可${SCM ? '；改「不说话的操作段」要从「粗剪」重跑' : ''}。</p>
       </div>
+    </div>
 
   <div id="brollHost"></div>
   <div class="card flow">
