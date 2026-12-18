@@ -217,7 +217,7 @@ async function renderProject(isPoll) {
         <h3>文案 · 录屏要什么</h3>
         ${scrLines.length ? `<ul class="scrneed">${scrLines.map((l) => { const need = l.visual?.need || '', c = need.indexOf('：') < 0 ? need.indexOf(':') : need.indexOf('：');
           return `<li><b>${esc(l.id)}</b>${c > 0 ? `<span class="slotname">${esc(need.slice(0, c))}</span><span>${esc(need.slice(c + 1))}</span>` : `<span>${esc(need || '（没写要求）')}</span>`}</li>`; }).join('')}</ul>` : ''}
-        ${D.script && D.script.lines.length ? `<ol class="alllines">${D.script.lines.map((l) => `<li><b>${esc(l.id)}</b><span>${esc(l.text)}</span></li>`).join('')}</ol>`
+        ${D.script && D.script.lines.length ? `<details class="allwrap"><summary>全部 ${D.script.lines.length} 句</summary><ol class="alllines">${D.script.lines.map((l) => `<li><b>${esc(l.id)}</b><span>${esc(l.text)}</span></li>`).join('')}</ol></details>`
           : `<div class="banner info">这个项目没有文案（纯口播 / 重剪），不需要录屏。在左边选好素材就能剪。</div>`}
       </div>
     </div>
