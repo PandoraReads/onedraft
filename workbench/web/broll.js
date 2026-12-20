@@ -98,7 +98,7 @@ async function brollMount(pid, D, running) {
   if (BRS.pid !== pid) { BRS.pid = pid; BRS.data = null; BRS.all = false; BRS.msg = null; }
   window.PRAW = ((D.files || {}).raw || []).map((f) => (typeof f === 'string' ? f : f.name)).filter((f) => /\.(mp4|mov|m4v|webm)$/i.test(f || ''));
   if (BRS.data) brollDraw(pid, running);
-  try { BRS.data = await api(`/api/projects/${encodeURIComponent(pid)}/broll`); } catch (e) { host.innerHTML = `<div class="card"><div class="banner err big">素材面板读不出来：${esc(e.message)}（工作台后台可能是旧版本，重启一次「启动 OneDraft」）</div></div>`; return; }
+  try { BRS.data = await api(`/api/projects/${encodeURIComponent(pid)}/broll`); window.BRSX = BRS.data; if (window.tlFxDraw) window.tlFxDraw(pid, BRS.data); } catch (e) { host.innerHTML = `<div class="card"><div class="banner err big">素材面板读不出来：${esc(e.message)}（工作台后台可能是旧版本，重启一次「启动 OneDraft」）</div></div>`; return; }
   if ($('#brollHost')) brollDraw(pid, running);
 }
 
@@ -178,6 +178,7 @@ function brollDraw(pid, running) {
   if (run) run.onclick = async () => { run.disabled = true; const r = await api(`/api/projects/${encodeURIComponent(pid)}/run`, { stages: ['broll', 'timeline', 'preview'] }); if (!r.ok) toast(r.msg, true); BRS.msg = null; LAST = ''; renderProject(); };
   const cp = $('#brCopy', host);
   if (cp) cp.onclick = () => { navigator.clipboard.writeText('视频素材来源：\n' + B.credits.map((c) => `${c.site} · ${c.author} · ${c.page}`).join('\n')); cp.textContent = '已复制'; };
+  if (window.tlFxDraw) window.tlFxDraw(pid, BRS.data);   // 12-20 面板变化联动时间线画布
   // 12-18 动效工坊：单句精修——改提示词 / 指定版式 → 渲染预览 → 满意再采纳
   $$('[data-craft]', host).forEach((btn) => btn.onclick = () => {
     const r = B.rows.find((x) => x.id === btn.dataset.craft); if (!r) return;
@@ -225,3 +226,4 @@ async function openCraft(pid, r, running) {
   };
 }
 
+window.openCraft = openCraft;   // 12-20 时间线详情栏也要开工坊抽屉
