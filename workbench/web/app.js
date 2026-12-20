@@ -144,6 +144,8 @@ window.tlTip = function () {
   return t;
 };
 window.tlTipHide = function () { const t = document.querySelector('.tl-tip'); if (t) t.style.display = 'none'; };
+// 录屏小条拖动时画的「插到这里」线；换一个位置 / 松手 / 取消都要擦掉
+window.tlDragClear = function () { document.querySelectorAll('.tl-chip.ins-before, .tl-chip.ins-after').forEach((x) => x.classList.remove('ins-before', 'ins-after')); };
 
 async function renderProject(isPoll) {
   const pid = state.pid; if (!pid) return;
@@ -186,7 +188,17 @@ async function renderProject(isPoll) {
     }).filter(Boolean);
     return { al, total, pct, lines, skey, slots };
   })() : null;
-   // 12-18 右侧「文案 · 录屏要什么」卡用
+  // 12-20 录屏块：这个位配了多条素材时，每条画成一个小条——拖 ⠿ 换播放顺序，从素材池拖录屏到小条上 = 插到那个位置
+  const scrBlock = (s) => {
+    const many = s.segs.length > 1;
+    const sel2 = state.selBlock?.kind === 'screen' && state.selBlock?.key === s.key ? 'sel' : '';
+    const one = (x) => esc(x.file) + (x.start ? ` · 从 ${x.start}s 起` : '');
+    return `<div class="tl-block tl-scr ${sel2} ${s.segs.length ? '' : 'tl-miss'}" style="left:${TL.pct(s.t0).toFixed(2)}%;width:${Math.max(many ? 9 : 6, TL.pct(s.t1) - TL.pct(s.t0)).toFixed(2)}%" data-slot="${esc(s.key)}" data-t0="${s.t0}" data-t1="${s.t1}" data-need="${esc(s.need)}">` +
+      `<b>${esc(s.key)}${many ? ` · ${s.segs.length} 条` : ''}</b>` +
+      (!s.segs.length ? `<small>还没配 · 拖录屏进来</small>`
+        : many ? `<div class="tl-chips">${s.segs.map((x, i) => `<div class="tl-chip" draggable="true" data-i="${i}" title="${esc(one(x))}　·　拖动换顺序"><i class="grip">⠿</i><span>${esc(x.file)}</span></div>`).join('')}</div>`
+        : `<small>${one(s.segs[0])}</small>`) + '</div>';
+  };
   $('#projectDetail').innerHTML = `
   <div class="ph">
     <h1>${esc(p.title)}</h1>
@@ -225,19 +237,19 @@ async function renderProject(isPoll) {
       ${pkgSettingsHTML(p, PK, { part: 'pick' })}
     </div>
     <div class="card tl-card">
-      <h3><span class="n">▶</span>时间线 <span class="tl-sub">按导演稿逐句自动排列 · 素材卡拖到块上指派 · 悬停看要求 · 点击块在下方编辑</span></h3>
+      <h3><span class="n">▶</span>时间线 <span class="tl-sub">按导演稿逐句自动排列 · 一个位配了多条录屏时拖 ⠿ 换顺序 · 素材卡拖到块上指派 · 点击块在下方编辑</span></h3>
       <div class="tl">
         <div class="tl-ruler"><span class="tl-lab"></span>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<span>${Math.round(TL.total * i / 6)}s</span>`).join('')}</div>
         <div class="tl-row tl-script"><div class="tl-lab">导演稿</div><div class="tl-lane">${TL.lines.map((l) => { const a = TL.al[l.id], v = l.visual || {}, need = v.need || '';
           return `<div class="tl-sline ${state.selBlock?.kind === 'line' && state.selBlock?.id === l.id ? 'sel' : ''}" style="left:${TL.pct(a.start).toFixed(2)}%;width:${(TL.pct(a.span_end) - TL.pct(a.start)).toFixed(2)}%" data-line="${esc(l.id)}" data-t="${esc(l.text || '')}" data-need="${esc(need)}" title="${esc(l.id)} ${esc(l.text || '')}"><b>${esc(l.id)}</b>${esc((l.text || '').slice(0, 9))}${(l.text || '').length > 9 ? '…' : ''}${need ? `<span class="k">◆${esc(need.slice(0, 10))}</span>` : ''}</div>`; }).join('') || '<div class="tl-empty">导演稿还没有对齐时间（先跑「对齐文案」）</div>'}</div></div>
         <div class="tl-row"><div class="tl-lab">口播</div><div class="tl-lane">${p.aroll ? `<div class="tl-block tl-voice" data-aroll="1" title="锁定：字幕和所有画面按它对齐"><b>口播视频（基准轨）</b><small>${esc(p.aroll)} · 决定全片长度 ${TL.total.toFixed(1)}s · 字幕按它逐字对齐</small></div>` : `<div class="tl-empty">${TTSM ? '配音还没生成（点「一键剪辑」会自动配）' : '还没选口播视频'}</div>`}</div></div>
-        <div class="tl-row"><div class="tl-lab">录屏</div><div class="tl-lane">${TL.slots.length ? TL.slots.map((s) => `<div class="tl-block tl-scr ${state.selBlock?.kind === 'screen' && state.selBlock?.key === s.key ? 'sel' : ''} ${s.segs.length ? '' : 'tl-miss'}" style="left:${TL.pct(s.t0).toFixed(2)}%;width:${Math.max(6, TL.pct(s.t1) - TL.pct(s.t0)).toFixed(2)}%" data-slot="${esc(s.key)}" data-t0="${s.t0}" data-t1="${s.t1}" data-need="${esc(s.need)}"><span class="grip">⠿</span><b>${esc(s.key)}</b><small>${s.segs.length ? `${s.segs.length} 段 · ${esc(s.segs[0].file)}${s.segs.length > 1 ? ' 等' : ''}` : '还没配 · 拖录屏进来'}</small></div>`).join('') : '<div class="tl-empty">导演稿里没有录屏句</div>'}${TL.slots.length ? '' : ''}</div></div>
+        <div class="tl-row tl-scrrow"><div class="tl-lab">录屏</div><div class="tl-lane">${TL.slots.length ? TL.slots.map(scrBlock).join('') : '<div class="tl-empty">导演稿里没有录屏句</div>'}</div></div>
         <div class="tl-row"><div class="tl-lab">动效</div><div class="tl-lane" id="tlFxLane"><div class="tl-empty">素材状态加载中…</div></div></div>
         <div class="tl-row"><div class="tl-lab">音频</div><div class="tl-lane"><div class="tl-block tl-aud" data-voice="1" title="拖音频文件到这里 = 用自己的配音"><b>${p.voice_audio ? '配音 · ' + esc(p.voice_audio) : 'AI 配音'}</b><small>${TTSM ? 'MiniMax 按口播稿配' : '口播原声'} · ${TL.total.toFixed(1)}s</small></div>${p.bgm ? `<div class="tl-block tl-aud"><b>BGM · ${esc(p.bgm)}</b><small>全程 ${Math.round((p.bgm_volume || 0.22) * 100)}%</small></div>` : ''}</div></div>
       </div>
       <div id="tlInsp">${state.selBlock ? (window.tlInspHTML ? window.tlInspHTML(pid, p, D, TL, window.BRSX || null, running) : '') : '<div class="tl-insp-empty">点击时间线上的任何块，在这里查看导演稿要求并编辑它。悬停块可快看。</div>'}</div>
     </div>
-  ` : `
+  </div>` : `
   <div class="grid2">
       <div class="card">
         <h3><span class="n">1</span>素材</h3>
@@ -284,7 +296,7 @@ async function renderProject(isPoll) {
       <span class="k">可以离开这个页面，处理在后台继续。背景音乐太重的片子转写会不准，方案也会跟着不准。</span></div>
     ${D.plan ? `<details><summary>剪辑方案明细（每段为什么保留）</summary><table class="t"><tr><th>原片时间</th><th>作用</th><th>理由</th></tr>${(D.plan.ranges || []).map((r) => `<tr><td>${r.start.toFixed(1)}–${r.end.toFixed(1)}s</td><td>${esc({ hook: '钩子', pain: '痛点', concept: '概念', point: '要点', demo: '演示', pitfall: '避坑', summary: '总结', cta: '行动号召' }[r.role] || r.role)}</td><td>${esc(r.why || '')}</td></tr>`).join('')}</table></details>` : ''}
   </div>` : ''}
-  <div class="grid2 ps-row">
+  ${(!SCM && !RWM && TL) ? '<div class="ps-row">' : '<div class="grid2 ps-row">'}
   ${(!SCM && !RWM && TL) ? '' : `      <div class="card ps-pick">
         <h3><span class="n">2</span>包装<small class="pssub">包装是默认值，下面「剪辑设置」里单独改的会覆盖它</small></h3>
         ${pkgSettingsHTML(p, PK, { part: 'pick' })}
@@ -493,6 +505,15 @@ async function renderProject(isPoll) {
   if (TL) {
     window.TLX = TL; window.TLXP = { pid, p, D, running };
     const tip = window.tlTip(); tip.style.display = 'none';
+    // 拖动时每次移动 / 每进入一个新元素，都先擦掉上一次画的插入线（捕获阶段，先于小条自己的事件），停着的小条再画新的；松手 / 取消也擦
+    if (!window.__tlDragBound) {
+      window.__tlDragBound = true;
+      const clr = () => window.tlDragClear();
+      document.addEventListener('dragenter', clr, true);
+      document.addEventListener('dragover', clr, true);
+      document.addEventListener('drop', clr, true);
+      document.addEventListener('dragend', () => { window.__tlDrag = null; clr(); document.querySelectorAll('.tl-chip.dragging').forEach((x) => x.classList.remove('dragging')); }, true);
+    }
     const tipShow = (e, html) => { tip.innerHTML = html; tip.style.display = 'block'; const r2 = e.currentTarget.getBoundingClientRect();
       tip.style.left = Math.max(8, Math.min(window.innerWidth - 350, r2.left)) + 'px'; tip.style.top = (window.scrollY + r2.bottom + 8) + 'px'; };
     const tipHide = () => { tip.style.display = 'none'; };
@@ -506,7 +527,7 @@ async function renderProject(isPoll) {
         tipShow(e, `<b>${esc(s.key)} · ${s.segs.length} 段</b><br>${s.segs.length ? s.segs.map((x) => esc(x.file)).join(' → ') : '还没配素材'}<br><span style="color:#FFE44D">◆ ${esc(s.need || '（无特别要求）')}</span>`); });
       el.addEventListener('mouseleave', tipHide);
       el.addEventListener('click', () => { state.selBlock = { kind: 'screen', key: el.dataset.slot }; LAST = ''; renderProject(); });
-      el.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('application/x-od-assign')) { e.preventDefault(); el.classList.add('drag-hi'); } });
+      el.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('application/x-od-assign')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; el.classList.add('drag-hi'); } });
       el.addEventListener('dragleave', () => el.classList.remove('drag-hi'));
       el.addEventListener('drop', (e) => {
         el.classList.remove('drag-hi');
@@ -515,7 +536,46 @@ async function renderProject(isPoll) {
         const f = e.dataTransfer.getData('text/plain'), aud = e.dataTransfer.getData('application/x-od-assign') === '1';
         if (aud) return toast('录屏位要拖视频文件', true);
         const list = screensDump(el.dataset.slot); list.push({ file: f, start: 0, why: '' });
-        writeScreens(el.dataset.slot, list); toast(`「${f}」已加进「${el.dataset.slot}」`);
+        writeScreens(el.dataset.slot, list); toast(`「${f}」已加进「${el.dataset.slot}」，重跑「生成时间线」后生效`);
+      });
+      // 位里配了多条：小条拖 ⠿ 换顺序（只在同一个位里）；从素材池拖录屏到小条上 = 插到它前面 / 后面。
+      // 拖动期间拿不到 dataTransfer 的内容，所以「现在拖的是哪个位的第几条」记在 window.__tlDrag 里
+      el.querySelectorAll('.tl-chip').forEach((chip) => {
+        const where = (e) => { const r = chip.getBoundingClientRect(); return Number(chip.dataset.i) + (e.clientX < r.left + r.width / 2 ? 0 : 1); };   // 插到第几条之前
+        chip.addEventListener('dragstart', (e) => {
+          window.__tlDrag = { slot: el.dataset.slot, i: Number(chip.dataset.i) };
+          e.dataTransfer.setData('application/x-od-order', '1'); e.dataTransfer.effectAllowed = 'move'; chip.classList.add('dragging');
+        });
+        // Chromium 里指针刚进入一个元素时先派发 dragenter，要等指针在它上面再动一下才有 dragover；
+        // 「拖过去直接松手」就只有 dragenter，所以两种事件都画插入线（松手后的位置按松手坐标另算，不依赖这条线）
+        const over = (e) => {
+          const ty = [...e.dataTransfer.types], ord = ty.includes('application/x-od-order');
+          if (!ord && !ty.includes('application/x-od-assign')) return;
+          if (ord && (window.__tlDrag || {}).slot !== el.dataset.slot) return;   // 不跨位：要挪到别的位，从素材池拖过去
+          e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = ord ? 'move' : 'copy';
+          const before = where(e) === Number(chip.dataset.i);
+          chip.classList.toggle('ins-before', before); chip.classList.toggle('ins-after', !before);
+        };
+        chip.addEventListener('dragenter', over);
+        chip.addEventListener('dragover', over);
+        chip.addEventListener('drop', async (e) => {
+          const ty = [...e.dataTransfer.types], ord = ty.includes('application/x-od-order'), src = window.__tlDrag || {};
+          if (!ord && !ty.includes('application/x-od-assign')) return;
+          if (ord && src.slot !== el.dataset.slot) return;
+          e.preventDefault(); e.stopPropagation(); window.tlDragClear();
+          const k = el.dataset.slot, list = screensDump(k), to = where(e);
+          if (ord) {
+            const x = list[src.i];
+            if (!x || src.i === to || src.i + 1 === to) return;   // 放回了原处
+            list.splice(src.i, 1); list.splice(src.i < to ? to - 1 : to, 0, x);
+            await writeScreens(k, list); toast(`「${k}」的播放顺序改好了，重跑「生成时间线」后生效`);
+          } else {
+            const f = e.dataTransfer.getData('text/plain'), aud = e.dataTransfer.getData('application/x-od-assign') === '1';
+            if (aud) return toast('录屏位要拖视频文件', true);
+            list.splice(to, 0, { file: f, start: 0, why: '' });
+            await writeScreens(k, list); toast(`「${f}」已插进「${k}」第 ${to + 1} 条，重跑「生成时间线」后生效`);
+          }
+        });
       });
     });
     $$('[data-aroll]').forEach((el) => {
@@ -1603,7 +1663,7 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
     H.push('<div class="insp-btns"><button class="btn sm" data-ins="add" data-k="' + esc(s.key) + '">＋ 加一条录屏</button>' +
       '<button class="btn sm ghost" data-ins="plan" data-k="' + esc(s.key) + '" title="AI 读这条录屏的转写，给这个位定起点">🎯 AI 找起点</button>' +
       (missSlot(p.screens?.[s.key]) ? '<button class="btn sm ghost" data-ins="fill" data-k="' + esc(s.key) + '" title="没有录屏素材时，AI 选版式把这句内容做成动效">✨ 用动效补</button>' : '') + '</div>');
-    H.push('<div class="tl-insp-note">多条按顺序接着播：上一条播完自动换下一条；每条可单独设起点。</div>');
+    H.push('<div class="tl-insp-note">多条按顺序接着播：上一条播完自动换下一条；每条可单独设起点。顺序也可以直接在时间线上拖这个小条的 ⠿。</div>');
     return H.join('');
   }
   if (sel.kind === 'fx' && BD && BD.rows) {
@@ -1666,7 +1726,7 @@ window.tlFxDraw = function (pid, BD) {
     const a = TLX.al[r.id];
     const st = r.motion ? 'AI 动效 · ' + (r.m_layout || '') : r.local ? '本地 · ' + r.local : r.pick ? (r.pick.site || '素材站') : '还没配';
     const okc = r.m_check ? (r.m_check.ok ? ' · ✓' : ' · 自检未过') : '';
-    return '<div class="tl-block tl-fx ' + (state.selBlock && state.selBlock.kind === 'fx' && state.selBlock.id === r.id ? 'sel' : '') + '" style="left:' + TLX.pct(a.start).toFixed(2) + '%;width:' + Math.max(6, TLX.pct(a.span_end) - TLX.pct(a.start)).toFixed(2) + '%" data-fxid="' + esc(r.id) + '"><span class="grip">⠿</span><b>' + esc(r.id) + ' ' + esc(st) + '</b><small>' + Number(r.need || 0).toFixed(1) + 's' + okc + '</small></div>';
+    return '<div class="tl-block tl-fx ' + (state.selBlock && state.selBlock.kind === 'fx' && state.selBlock.id === r.id ? 'sel' : '') + '" style="left:' + TLX.pct(a.start).toFixed(2) + '%;width:' + Math.max(6, TLX.pct(a.span_end) - TLX.pct(a.start)).toFixed(2) + '%" data-fxid="' + esc(r.id) + '"><b>' + esc(r.id) + ' ' + esc(st) + '</b><small>' + Number(r.need || 0).toFixed(1) + 's' + okc + '</small></div>';
   }).join('') : '<div class="tl-empty">导演稿里没有配素材句</div>';
   document.querySelectorAll('#tlFxLane .tl-block').forEach((el) => {
     const rid = el.dataset.fxid, row = BX.rows.find((x) => x.id === rid);
