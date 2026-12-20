@@ -804,3 +804,8 @@ button.mini:disabled { opacity: .4; }
 .tl-card .br-cand.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .tl-duo .drop { margin-bottom: 0; }
 @media (max-width: 1180px) { .tl-duo { grid-template-columns: 1fr; } }
+
+/* 12-20 布局 v2：素材池+包装并排，时间线全宽 */
+.tl-top { grid-template-columns: minmax(300px, 1fr) minmax(380px, 1.4fr); }
+.tl-top .tl-card { grid-column: 1 / -1; }   /* 时间线独占一整排 */
+@media (max-width: 1180px) { .tl-top { grid-template-columns: 1fr; } }

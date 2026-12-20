@@ -201,7 +201,7 @@ async function renderProject(isPoll) {
   ${st.draft && done('push') ? `<div class="banner ok">已推送到剪映草稿箱：「${esc(st.draft)}」。打开剪映就能看到，接着精修吧。</div>` : ''}
 
   ${(!SCM && !RWM && TL) ? `
-  <div class="tl-duo">
+  <div class="grid2 tl-top">
     <div class="card pool-card">
       <h3><span class="n">1</span>素材池</h3>
       <div class="drop ${vids.length + auds.length ? 'has' : ''}" id="drop">${vids.length + auds.length ? `<div class="files">${[...vids.map((f) => ({ f, aud: 0 })), ...auds.map((f) => ({ f, aud: 1 }))].map(({ f, aud }) => `
@@ -209,7 +209,11 @@ async function renderProject(isPoll) {
             ${aud ? '<div class="audmark">♪</div>' : `<video src="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}#t=1" preload="metadata" muted></video>`}
             <div class="nm">${f === p.aroll && !TTSM ? `<span class="role">${mainName}</span>` : ''}${f === p.voice_audio ? '<span class="role">配音</span>' : ''}${f === p.camera ? '<span class="role cam">摄像头</span>' : ''}${scrUses(f).map((k) => `<span class="role scr">${esc(k)}</span>`).join('')}${esc(f)}</div>
           </div>`).join('')}</div>` : ''}<div class="drophint" id="dropHint">把素材文件拖到这里上传，或点框选文件　·　<a href="#" id="openRaw">打开项目文件夹</a></div></div>
-      <div class="pooltip">🖱 素材卡拖到右侧轨道块上 = 指派（录屏位 / 口播 / 配音 / B-roll）· 悬停块看导演稿要求 · 点击块在下方编辑</div>
+      <div class="pooltip">🖱 素材卡拖到下面时间线的轨道块上 = 指派（录屏位 / 口播 / 配音 / B-roll）· 悬停块看导演稿要求 · 点击块在下方编辑</div>
+    </div>
+    <div class="card ps-pick">
+      <h3><span class="n">2</span>包装<small class="pssub">包装是默认值，下面「剪辑设置」里单独改的会覆盖它</small></h3>
+      ${pkgSettingsHTML(p, PK, { part: 'pick' })}
     </div>
     <div class="card tl-card">
       <h3><span class="n">▶</span>时间线 <span class="tl-sub">按导演稿逐句自动排列 · 拖 ⠿ 换序 · 悬停看要求 · 点击块在下方编辑</span></h3>
@@ -217,14 +221,13 @@ async function renderProject(isPoll) {
         <div class="tl-ruler"><span class="tl-lab"></span>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<span>${Math.round(TL.total * i / 6)}s</span>`).join('')}</div>
         <div class="tl-row tl-script"><div class="tl-lab">导演稿</div><div class="tl-lane">${TL.lines.map((l) => { const a = TL.al[l.id], v = l.visual || {}, need = v.need || '';
           return `<div class="tl-sline ${state.selBlock?.kind === 'line' && state.selBlock?.id === l.id ? 'sel' : ''}" style="left:${TL.pct(a.start).toFixed(2)}%;width:${(TL.pct(a.span_end) - TL.pct(a.start)).toFixed(2)}%" data-line="${esc(l.id)}" data-t="${esc(l.text || '')}" data-need="${esc(need)}" title="${esc(l.id)} ${esc(l.text || '')}"><b>${esc(l.id)}</b>${esc((l.text || '').slice(0, 9))}${(l.text || '').length > 9 ? '…' : ''}${need ? `<span class="k">◆${esc(need.slice(0, 10))}</span>` : ''}</div>`; }).join('') || '<div class="tl-empty">导演稿还没有对齐时间（先跑「对齐文案」）</div>'}</div></div>
-        <div class="tl-row"><div class="tl-lab">口播</div><div class="tl-lane">${p.aroll ? `<div class="tl-block tl-voice" data-aroll="1" title="锁定：字幕和所有画面按它对齐"><b>口播视频</b><small>${esc(p.aroll)} · ${TL.total.toFixed(1)}s · 锁定</small></div>` : `<div class="tl-empty">${TTSM ? '配音还没生成（点「一键剪辑」会自动配）' : '还没选口播视频'}</div>`}</div></div>
+        <div class="tl-row"><div class="tl-lab">口播</div><div class="tl-lane">${p.aroll ? `<div class="tl-block tl-voice" data-aroll="1" title="锁定：字幕和所有画面按它对齐"><b>口播视频（基准轨）</b><small>${esc(p.aroll)} · 决定全片长度 ${TL.total.toFixed(1)}s · 字幕按它逐字对齐</small></div>` : `<div class="tl-empty">${TTSM ? '配音还没生成（点「一键剪辑」会自动配）' : '还没选口播视频'}</div>`}</div></div>
         <div class="tl-row"><div class="tl-lab">录屏</div><div class="tl-lane">${TL.slots.length ? TL.slots.map((s) => `<div class="tl-block tl-scr ${state.selBlock?.kind === 'screen' && state.selBlock?.key === s.key ? 'sel' : ''} ${s.segs.length ? '' : 'tl-miss'}" style="left:${TL.pct(s.t0).toFixed(2)}%;width:${Math.max(6, TL.pct(s.t1) - TL.pct(s.t0)).toFixed(2)}%" data-slot="${esc(s.key)}" data-t0="${s.t0}" data-t1="${s.t1}" data-need="${esc(s.need)}"><span class="grip">⠿</span><b>${esc(s.key)}</b><small>${s.segs.length ? `${s.segs.length} 段 · ${esc(s.segs[0].file)}${s.segs.length > 1 ? ' 等' : ''}` : '还没配 · 拖录屏进来'}</small></div>`).join('') : '<div class="tl-empty">导演稿里没有录屏句</div>'}${TL.slots.length ? '' : ''}</div></div>
         <div class="tl-row"><div class="tl-lab">动效</div><div class="tl-lane" id="tlFxLane"><div class="tl-empty">素材状态加载中…</div></div></div>
         <div class="tl-row"><div class="tl-lab">音频</div><div class="tl-lane"><div class="tl-block tl-aud" data-voice="1" title="拖音频文件到这里 = 用自己的配音"><b>${p.voice_audio ? '配音 · ' + esc(p.voice_audio) : 'AI 配音'}</b><small>${TTSM ? 'MiniMax 按口播稿配' : '口播原声'} · ${TL.total.toFixed(1)}s</small></div>${p.bgm ? `<div class="tl-block tl-aud"><b>BGM · ${esc(p.bgm)}</b><small>全程 ${Math.round((p.bgm_volume || 0.22) * 100)}%</small></div>` : ''}</div></div>
       </div>
       <div id="tlInsp">${state.selBlock ? (window.tlInspHTML ? window.tlInspHTML(pid, p, D, TL, window.BRSX || null, running) : '') : '<div class="tl-insp-empty">点击时间线上的任何块，在这里查看导演稿要求并编辑它。悬停块可快看。</div>'}</div>
     </div>
-  </div>
   ` : `
   <div class="grid2">
       <div class="card">
@@ -273,10 +276,10 @@ async function renderProject(isPoll) {
     ${D.plan ? `<details><summary>剪辑方案明细（每段为什么保留）</summary><table class="t"><tr><th>原片时间</th><th>作用</th><th>理由</th></tr>${(D.plan.ranges || []).map((r) => `<tr><td>${r.start.toFixed(1)}–${r.end.toFixed(1)}s</td><td>${esc({ hook: '钩子', pain: '痛点', concept: '概念', point: '要点', demo: '演示', pitfall: '避坑', summary: '总结', cta: '行动号召' }[r.role] || r.role)}</td><td>${esc(r.why || '')}</td></tr>`).join('')}</table></details>` : ''}
   </div>` : ''}
   <div class="grid2 ps-row">
-      <div class="card ps-pick">
+  ${(!SCM && !RWM && TL) ? '' : `      <div class="card ps-pick">
         <h3><span class="n">2</span>包装<small class="pssub">包装是默认值，下面「剪辑设置」里单独改的会覆盖它</small></h3>
         ${pkgSettingsHTML(p, PK, { part: 'pick' })}
-      </div>
+      </div>`}
   <div class="card ps-card">
     <h3><span class="n">3</span>剪辑设置</h3>
     ${pkgSettingsHTML(p, PK, { other: `
