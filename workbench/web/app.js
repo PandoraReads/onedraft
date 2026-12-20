@@ -189,7 +189,7 @@ async function renderProject(isPoll) {
         ${vids.length + auds.length ? '' : `<div class="banner warn">${SCM ? '项目里还没有素材。把讲解录屏（和摄像头画面，如果有）拖到下面的框里，或点「打开项目文件夹」直接放进去。' : '项目里还没有素材。把口播 / 录屏 / 配音音频拖到下面的框里，或点「打开项目文件夹」直接放进去。'}</div>`}
         ${TTSM ? `<div class="banner info big">配音 + 素材模式：口播不用单独准备——默认用 AI 把口播稿配成音；也可以在下面选一条自己的配音音频。要用录屏的句子，把录屏拖到下面（一个位可以配多条，按顺序接着播）。</div>` : ''}
         <div class="drop ${vids.length + auds.length ? 'has' : ''}" id="drop">${vids.length + auds.length ? `<div class="files">${[...vids.map((f) => ({ f, aud: 0 })), ...auds.map((f) => ({ f, aud: 1 }))].map(({ f, aud }) => `
-          <div class="file ${f === p.aroll ? 'role-aroll' : ''} ${aud ? 'is-aud' : ''}">
+          <div class="file ${f === p.aroll ? 'role-aroll' : ''} ${aud ? 'is-aud' : ''}" draggable="true" data-df="${esc(f)}" data-daud="${aud}" title="拖到下面的选择框可以直接指派">
             ${aud ? '<div class="audmark">♪</div>' : `<video src="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}#t=1" preload="metadata" muted></video>`}
             <div class="nm">${f === p.aroll && !TTSM ? `<span class="role">${mainName}</span>` : ''}${f === p.voice_audio ? '<span class="role">配音</span>' : ''}${f === p.camera ? '<span class="role cam">摄像头</span>' : ''}${scrUses(f).map((k) => `<span class="role scr">${esc(k)}</span>`).join('')}${esc(f)}</div>
           </div>`).join('')}</div>` : ''}<div class="drophint" id="dropHint">把口播 / 录屏 / 配音音频拖到这里上传　·　<a href="#" id="openRaw">打开项目文件夹</a></div></div>
@@ -367,6 +367,33 @@ async function renderProject(isPoll) {
     }
     toast('上传完成'); LAST = ''; renderProject();
   };
+  // 12-20 素材卡直接拖到选择框完成指派：拖到录屏位 / 口播 / 摄像头 / 配音音频都行，
+  // drop 后程序化触发对应 select 的 change——持久行改文件、临时行固化、写回逻辑全部复用，零新代码路径
+  $$('#drop .file').forEach((card) => {
+    card.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('text/plain', card.dataset.df);
+      e.dataTransfer.setData('application/x-od-assign', card.dataset.daud);
+      e.dataTransfer.effectAllowed = 'copyMove';
+    });
+  });
+  $$('.assign select').forEach((sel) => {
+    sel.addEventListener('dragover', (e) => {
+      if (![...e.dataTransfer.types].includes('application/x-od-assign')) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; sel.classList.add('drag-hi');
+    });
+    sel.addEventListener('dragleave', () => sel.classList.remove('drag-hi'));
+    sel.addEventListener('drop', (e) => {
+      sel.classList.remove('drag-hi');
+      if (![...e.dataTransfer.types].includes('application/x-od-assign')) return;
+      e.preventDefault();
+      const f = e.dataTransfer.getData('text/plain'), aud = e.dataTransfer.getData('application/x-od-assign') === '1';
+      const wantAud = sel.dataset.k === 'voice_audio';
+      if ((wantAud ? !aud : aud) || ![...sel.options].some((o) => o.value === f)) { toast(wantAud ? '类型不对：配音音频要拖音频文件' : '类型不对：这里要拖视频文件', true); return; }
+      sel.value = f; sel.dispatchEvent(new Event('change'));
+      const to = sel.dataset.screen ? `「${sel.dataset.screen}」` : wantAud ? '配音音频' : sel.dataset.k === 'camera' ? '摄像头' : '口播';
+      toast(`「${f}」已指派到 ${to}，重跑后会用上`);
+    });
+  });
 }
 
 function flowSummary(st) {
