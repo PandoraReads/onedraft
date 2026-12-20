@@ -738,3 +738,9 @@ a.tcopy { text-decoration: none; display: inline-block; } .bdm-ops a { padding: 
 .assign select.drag-hi, .slotrow select.drag-hi { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 8px; }
 .drop .file[draggable] { cursor: grab; }
 .drop .file[draggable]:active { cursor: grabbing; }
+
+/* 12-20 录屏位多条素材：拖行首 ⠿ 调整播放顺序 */
+.slotrow .sdrag { cursor: grab; color: var(--soft); font-size: 14px; user-select: none; flex: none; padding: 0 1px; }
+.slotrow .sdrag:active { cursor: grabbing; color: var(--accent); }
+.slotrow.drop-hi { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 8px; }
+.slotrow.dragging { opacity: .45; }

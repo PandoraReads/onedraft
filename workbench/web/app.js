@@ -202,7 +202,7 @@ async function renderProject(isPoll) {
             const persist = slotsOf(p.screens?.[k]);
             const list = [...persist, ...((window.TEMP_SLOTS || {})[k] || [])];   // 12-18「＋加一条」的未选行只存内存，选了文件才写进项目
             return `<span class="k">${esc(k)}</span><div class="slotstack">${list.map((it, i) =>
-              `<span class="slotrow"><select data-screen="${esc(k)}" data-i="${i}" data-pc="${persist.length}"><option value="">（还没有）</option>${vids.map((f) => `<option ${it.file === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>` +
+              `<span class="slotrow" data-slotk="${esc(k)}" data-si="${i}">${list.length > 1 ? `<i class="sdrag" draggable="true" title="拖动调整这几条录屏的播放顺序">⠿</i>` : ''}<select data-screen="${esc(k)}" data-i="${i}" data-pc="${persist.length}"><option value="">（还没有）</option>${vids.map((f) => `<option ${it.file === f ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>` +
               (it.file ? `<input type="number" class="sstart" data-ss="${esc(k)}" data-i="${i}" data-pc="${persist.length}" min="0" step="0.5" value="${it.start || 0}" title="这条录屏从第几秒开始给这个位用；多条时按顺序接着播，每条各有起点">${(it.why || '') ? `<em class="swhy" title="${esc(it.why)}">${esc(it.why)}</em>` : ''}` : '') +
               (list.length > 1 ? `<button type="button" class="sdel" data-sd="${esc(k)}" data-i="${i}" data-pc="${persist.length}" title="从这个位移除这条录屏">✕</button>` : '') + `</span>`).join('')}
               <button type="button" class="sadd" data-sa="${esc(k)}" title="这个位再加一条录屏，按顺序接着播">＋ 加一条录屏</button></div>`;
@@ -339,6 +339,37 @@ async function renderProject(isPoll) {
     const k = b.dataset.sd, i = Number(b.dataset.i) || 0, pc = Number(b.dataset.pc) || 0;
     if (i < pc) { const list = screensDump(k); list.splice(i, 1); await writeScreens(k, list); }
     else { (TEMP_SLOTS[k] || []).splice(i - pc, 1); renderProject(); }
+  });
+  // 12-20 一位多条录屏：拖行首 ⠿ 调整播放顺序（拖到哪行就插到哪行前面），松手即写回
+  $$('.sdrag').forEach((h) => {
+    h.addEventListener('dragstart', (e) => {
+      const row = h.closest('.slotrow');
+      e.dataTransfer.setData('application/x-od-order', row.dataset.slotk + '|' + row.dataset.si);
+      e.dataTransfer.effectAllowed = 'move';
+      row.classList.add('dragging');
+    });
+    h.addEventListener('dragend', () => {
+      h.closest('.slotrow')?.classList.remove('dragging');
+      $$('.slotrow.drop-hi').forEach((x) => x.classList.remove('drop-hi'));
+    });
+  });
+  $$('.slotrow[data-slotk]').forEach((row) => {
+    row.addEventListener('dragover', (e) => {
+      if (![...e.dataTransfer.types].includes('application/x-od-order')) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = 'move'; row.classList.add('drop-hi');
+    });
+    row.addEventListener('dragleave', () => row.classList.remove('drop-hi'));
+    row.addEventListener('drop', (e) => {
+      row.classList.remove('drop-hi');
+      if (![...e.dataTransfer.types].includes('application/x-od-order')) return;
+      e.preventDefault();
+      const mark = e.dataTransfer.getData('application/x-od-order').split('|');
+      const k = mark[0], from = Number(mark[1]), to = Number(row.dataset.si);
+      const list = screensDump(k);
+      if (isNaN(from) || from === to || from >= list.length || to >= list.length) return;
+      const [mv] = list.splice(from, 1); list.splice(to, 0, mv);
+      writeScreens(k, list); toast(`「${mv.file}」已排到第 ${to + 1} 位，重跑后按新顺序播`);
+    });
   });
   $$('.sadd').forEach((b) => b.onclick = () => { (TEMP_SLOTS[b.dataset.sa] ||= []).push({ file: '', start: 0, why: '' }); renderProject(); });
   $('#screenPlan') && ($('#screenPlan').onclick = () => pjJob(pid, 'screen-plan', '正在转写录屏并给每个位定起点……几分钟'));
