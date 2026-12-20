@@ -161,6 +161,23 @@ async function renderProject(isPoll) {
   const auds = D.files.raw.filter((f) => /\.(m4a|mp3|wav|aac|flac|ogg)$/i.test(f));   // 12-18 配音音频：tts 模式可指派为口播
   const scrUses = (f) => Object.entries(p.screens || {}).filter(([, v]) => slotsOf(v).some((x) => x.file === f)).map(([k]) => k);   // 这条文件被哪些录屏位引用
   const scrLines = D.script ? D.script.lines.filter((l) => l.visual?.type === 'screen') : [];   // 12-18 右侧「文案 · 录屏要什么」卡用
+  // 12-20 时间线画布数据（talking / tts 模式）：导演稿逐句 × 对齐时间 × 录屏位聚合；SCM / RWM 不画布走旧布局
+  const TL = (!SCM && !RWM && D.script && D.align.length) ? (() => {
+    const al = {}; D.align.forEach((a) => { al[a.id] = a; });
+    const total = Math.max(0.1, D.align[D.align.length - 1].span_end);
+    const skey = (l) => { const s = String((l.visual || {}).need || l.id).split('：')[0].split(':')[0].trim(); return s.replace(/\s*后半$/, ''); };
+    const lines = D.align ? D.script.lines.filter((l) => al[l.id]) : [];
+    const pct = (t) => Math.max(0, Math.min(100, t / total * 100));
+    const slots = (D.needs || []).map((k) => {
+      const ls = lines.filter((l) => (l.visual || {}).type === 'screen' && skey(l) === k);
+      if (!ls.length) return null;
+      const t0 = Math.min(...ls.map((l) => al[l.id].start));
+      const t1 = Math.max(...ls.map((l) => al[l.id].span_end));
+      return { key: k, t0, t1, segs: slotsOf(p.screens?.[k]), need: ls.map((l) => (l.visual || {}).need || '').find(Boolean) || '', lines: ls };
+    }).filter(Boolean);
+    return { al, total, pct, lines, skey, slots };
+  })() : null;
+   // 12-18 右侧「文案 · 录屏要什么」卡用
   $('#projectDetail').innerHTML = `
   <div class="ph">
     <h1>${esc(p.title)}</h1>
@@ -183,6 +200,32 @@ async function renderProject(isPoll) {
   ${st.queued ? `<div class="banner run">排队中：同时跑的项目已满，前面的跑完会自动开始。可以离开这个页面。</div>` : running ? `<div class="banner run">正在处理：${esc((st.order.map((s) => st.stages[s]).find((x) => x.state === 'running') || {}).name || '')}……可以离开这个页面，处理会在后台继续。</div>` : ''}
   ${st.draft && done('push') ? `<div class="banner ok">已推送到剪映草稿箱：「${esc(st.draft)}」。打开剪映就能看到，接着精修吧。</div>` : ''}
 
+  ${(!SCM && !RWM && TL) ? `
+  <div class="tl-duo">
+    <div class="card pool-card">
+      <h3><span class="n">1</span>素材池</h3>
+      <div class="drop ${vids.length + auds.length ? 'has' : ''}" id="drop">${vids.length + auds.length ? `<div class="files">${[...vids.map((f) => ({ f, aud: 0 })), ...auds.map((f) => ({ f, aud: 1 }))].map(({ f, aud }) => `
+          <div class="file ${f === p.aroll ? 'role-aroll' : ''} ${aud ? 'is-aud' : ''}" draggable="true" data-df="${esc(f)}" data-daud="${aud}" title="拖到右侧轨道可以直接指派">
+            ${aud ? '<div class="audmark">♪</div>' : `<video src="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}#t=1" preload="metadata" muted></video>`}
+            <div class="nm">${f === p.aroll && !TTSM ? `<span class="role">${mainName}</span>` : ''}${f === p.voice_audio ? '<span class="role">配音</span>' : ''}${f === p.camera ? '<span class="role cam">摄像头</span>' : ''}${scrUses(f).map((k) => `<span class="role scr">${esc(k)}</span>`).join('')}${esc(f)}</div>
+          </div>`).join('')}</div>` : ''}<div class="drophint" id="dropHint">把素材文件拖到这里上传，或点框选文件　·　<a href="#" id="openRaw">打开项目文件夹</a></div></div>
+      <div class="pooltip">🖱 素材卡拖到右侧轨道块上 = 指派（录屏位 / 口播 / 配音 / B-roll）· 悬停块看导演稿要求 · 点击块在下方编辑</div>
+    </div>
+    <div class="card tl-card">
+      <h3><span class="n">▶</span>时间线 <span class="tl-sub">按导演稿逐句自动排列 · 拖 ⠿ 换序 · 悬停看要求 · 点击块在下方编辑</span></h3>
+      <div class="tl">
+        <div class="tl-ruler"><span class="tl-lab"></span>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<span>${Math.round(TL.total * i / 6)}s</span>`).join('')}</div>
+        <div class="tl-row tl-script"><div class="tl-lab">导演稿</div><div class="tl-lane">${TL.lines.map((l) => { const a = TL.al[l.id], v = l.visual || {}, need = v.need || '';
+          return `<div class="tl-sline ${state.selBlock?.kind === 'line' && state.selBlock?.id === l.id ? 'sel' : ''}" style="left:${TL.pct(a.start).toFixed(2)}%;width:${(TL.pct(a.span_end) - TL.pct(a.start)).toFixed(2)}%" data-line="${esc(l.id)}" data-t="${esc(l.text || '')}" data-need="${esc(need)}" title="${esc(l.id)} ${esc(l.text || '')}"><b>${esc(l.id)}</b>${esc((l.text || '').slice(0, 9))}${(l.text || '').length > 9 ? '…' : ''}${need ? `<span class="k">◆${esc(need.slice(0, 10))}</span>` : ''}</div>`; }).join('') || '<div class="tl-empty">导演稿还没有对齐时间（先跑「对齐文案」）</div>'}</div></div>
+        <div class="tl-row"><div class="tl-lab">口播</div><div class="tl-lane">${p.aroll ? `<div class="tl-block tl-voice" data-aroll="1" title="锁定：字幕和所有画面按它对齐"><b>口播视频</b><small>${esc(p.aroll)} · ${TL.total.toFixed(1)}s · 锁定</small></div>` : `<div class="tl-empty">${TTSM ? '配音还没生成（点「一键剪辑」会自动配）' : '还没选口播视频'}</div>`}</div></div>
+        <div class="tl-row"><div class="tl-lab">录屏</div><div class="tl-lane">${TL.slots.length ? TL.slots.map((s) => `<div class="tl-block tl-scr ${state.selBlock?.kind === 'screen' && state.selBlock?.key === s.key ? 'sel' : ''} ${s.segs.length ? '' : 'tl-miss'}" style="left:${TL.pct(s.t0).toFixed(2)}%;width:${Math.max(6, TL.pct(s.t1) - TL.pct(s.t0)).toFixed(2)}%" data-slot="${esc(s.key)}" data-t0="${s.t0}" data-t1="${s.t1}" data-need="${esc(s.need)}"><span class="grip">⠿</span><b>${esc(s.key)}</b><small>${s.segs.length ? `${s.segs.length} 段 · ${esc(s.segs[0].file)}${s.segs.length > 1 ? ' 等' : ''}` : '还没配 · 拖录屏进来'}</small></div>`).join('') : '<div class="tl-empty">导演稿里没有录屏句</div>'}${TL.slots.length ? '' : ''}</div></div>
+        <div class="tl-row"><div class="tl-lab">动效</div><div class="tl-lane" id="tlFxLane"><div class="tl-empty">素材状态加载中…</div></div></div>
+        <div class="tl-row"><div class="tl-lab">音频</div><div class="tl-lane"><div class="tl-block tl-aud" data-voice="1" title="拖音频文件到这里 = 用自己的配音"><b>${p.voice_audio ? '配音 · ' + esc(p.voice_audio) : 'AI 配音'}</b><small>${TTSM ? 'MiniMax 按口播稿配' : '口播原声'} · ${TL.total.toFixed(1)}s</small></div>${p.bgm ? `<div class="tl-block tl-aud"><b>BGM · ${esc(p.bgm)}</b><small>全程 ${Math.round((p.bgm_volume || 0.22) * 100)}%</small></div>` : ''}</div></div>
+      </div>
+      <div id="tlInsp">${state.selBlock ? (window.tlInspHTML ? window.tlInspHTML(pid, p, D, TL, window.BRSX || null, running) : '') : '<div class="tl-insp-empty">点击时间线上的任何块，在这里查看导演稿要求并编辑它。悬停块可快看。</div>'}</div>
+    </div>
+  </div>
+  ` : `
   <div class="grid2">
       <div class="card">
         <h3><span class="n">1</span>素材</h3>
@@ -221,6 +264,7 @@ async function renderProject(isPoll) {
           : `<div class="banner info">这个项目没有文案（纯口播 / 重剪），不需要录屏。在左边选好素材就能剪。</div>`}
       </div>
     </div>
+  `}
   ${RWM ? `<div class="card"><h3><span class="n">✂</span>AI 重剪这条成片</h3>
     ${D.plan ? `<div class="banner ok big">方案已出：保留 ${D.plan.kept} 秒 / 删掉 ${D.plan.dropped} 秒（${(D.plan.ranges || []).length} 段）。${esc(D.plan.summary || '')}</div>` : `<div class="banner info big">上传原片后点下面的按钮：本机转写 → AI 挑出值得保留的区间 → 按方案剪出紧凑新片，字幕照常加。</div>`}
     <label class="f">重剪要求（可选）<textarea id="rwNote" rows="2" placeholder="例如：只保留讲方法和演示的部分，砍掉开头寒暄；目标 60 秒内">${esc(p.rework_note || '')}</textarea></label>
@@ -425,6 +469,124 @@ async function renderProject(isPoll) {
       toast(`「${f}」已指派到 ${to}，重跑后会用上`);
     });
   });
+  // 12-20 时间线画布绑定（talking / tts；SCM / RWM 走旧布局不进来）
+  if (TL) {
+    window.TLX = TL; window.TLXP = { pid, p, D, running };
+    const tip = document.createElement('div'); tip.className = 'tl-tip'; tip.style.display = 'none'; document.body.appendChild(tip);
+    const tipShow = (e, html) => { tip.innerHTML = html; tip.style.display = 'block'; const r2 = e.currentTarget.getBoundingClientRect();
+      tip.style.left = Math.max(8, Math.min(window.innerWidth - 350, r2.left)) + 'px'; tip.style.top = (window.scrollY + r2.bottom + 8) + 'px'; };
+    const tipHide = () => { tip.style.display = 'none'; };
+    $$('.tl-sline').forEach((el) => {
+      el.addEventListener('mouseenter', (e) => tipShow(e, `<b>${esc(el.dataset.line)}</b>　${esc(el.dataset.t || '')}<br><span style="color:#FFE44D">◆ ${esc(el.dataset.need || '（无特别要求）')}</span>`));
+      el.addEventListener('mouseleave', tipHide);
+      el.addEventListener('click', () => { state.selBlock = { kind: 'line', id: el.dataset.line }; LAST = ''; renderProject(); });
+    });
+    $$('.tl-block[data-slot]').forEach((el) => {
+      el.addEventListener('mouseenter', (e) => { const s = TL.slots.find((x) => x.key === el.dataset.slot); if (!s) return;
+        tipShow(e, `<b>${esc(s.key)} · ${s.segs.length} 段</b><br>${s.segs.length ? s.segs.map((x) => esc(x.file)).join(' → ') : '还没配素材'}<br><span style="color:#FFE44D">◆ ${esc(s.need || '（无特别要求）')}</span>`); });
+      el.addEventListener('mouseleave', tipHide);
+      el.addEventListener('click', () => { state.selBlock = { kind: 'screen', key: el.dataset.slot }; LAST = ''; renderProject(); });
+      el.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('application/x-od-assign')) { e.preventDefault(); el.classList.add('drag-hi'); } });
+      el.addEventListener('dragleave', () => el.classList.remove('drag-hi'));
+      el.addEventListener('drop', (e) => {
+        el.classList.remove('drag-hi');
+        if (![...e.dataTransfer.types].includes('application/x-od-assign')) return;
+        e.preventDefault();
+        const f = e.dataTransfer.getData('text/plain'), aud = e.dataTransfer.getData('application/x-od-assign') === '1';
+        if (aud) return toast('录屏位要拖视频文件', true);
+        const list = screensDump(el.dataset.slot); list.push({ file: f, start: 0, why: '' });
+        writeScreens(el.dataset.slot, list); toast(`「${f}」已加进「${el.dataset.slot}」`);
+      });
+    });
+    $$('[data-aroll]').forEach((el) => {
+      el.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('application/x-od-assign')) { e.preventDefault(); el.classList.add('drag-hi'); } });
+      el.addEventListener('dragleave', () => el.classList.remove('drag-hi'));
+      el.addEventListener('drop', async (e) => {
+        el.classList.remove('drag-hi');
+        if (![...e.dataTransfer.types].includes('application/x-od-assign')) return;
+        e.preventDefault();
+        const f = e.dataTransfer.getData('text/plain'), aud = e.dataTransfer.getData('application/x-od-assign') === '1';
+        if (aud) return toast('口播要拖视频文件', true);
+        await api(`/api/projects/${encodeURIComponent(pid)}/update`, { aroll: f }); toast(`口播已换成「${f}」`); LAST = ''; renderProject();
+      });
+    });
+    $$('[data-voice]').forEach((el) => {
+      el.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('application/x-od-assign')) { e.preventDefault(); el.classList.add('drag-hi'); } });
+      el.addEventListener('dragleave', () => el.classList.remove('drag-hi'));
+      el.addEventListener('drop', async (e) => {
+        el.classList.remove('drag-hi');
+        if (![...e.dataTransfer.types].includes('application/x-od-assign')) return;
+        e.preventDefault();
+        const f = e.dataTransfer.getData('text/plain'), aud = e.dataTransfer.getData('application/x-od-assign') === '1';
+        if (!aud) return toast('配音要拖音频文件', true);
+        await api(`/api/projects/${encodeURIComponent(pid)}/update`, { voice_audio: f }); toast(`配音已换成「${f}」`); LAST = ''; renderProject();
+      });
+    });
+    const insp = document.getElementById('tlInsp');
+    if (insp) {
+      insp.addEventListener('click', async (e) => {
+        const sb = e.target.closest('[data-ins]');
+        if (sb) {
+          const k = sb.dataset.k, act2 = sb.dataset.ins, i = Number(sb.dataset.i);
+          if (act2 === 'plan') { try { await api(`/api/projects/${encodeURIComponent(pid)}/screen-plan`, { keys: [k] }); toast('AI 正在转写录屏、找这一位的起点……'); LAST = ''; renderProject(); } catch (ex) { toast(ex.message, true); } return; }
+          if (act2 === 'fill') { try { await api(`/api/projects/${encodeURIComponent(pid)}/motion-fill`, { keys: [k] }); toast('AI 正在给这一位配动效画面……'); LAST = ''; renderProject(); } catch (ex) { toast(ex.message, true); } return; }
+          const list = screensDump(k);
+          if (act2 === 'up' && i > 0) { [list[i - 1], list[i]] = [list[i], list[i - 1]]; await writeScreens(k, list); }
+          else if (act2 === 'down' && i < list.length - 1) { [list[i + 1], list[i]] = [list[i], list[i + 1]]; await writeScreens(k, list); }
+          else if (act2 === 'del') { list.splice(i, 1); await writeScreens(k, list); }
+          else if (act2 === 'add') { (window.TEMP_SLOTS[k] ||= []).push({ file: '', start: 0, why: '' }); renderProject(); }
+          return;
+        }
+        const fb = e.target.closest('[data-fx]');
+        if (fb) {
+          const id = fb.dataset.id, a2 = fb.dataset.fx;
+          try {
+            if (a2 === 'search') {
+              const q = (document.getElementById('inspQ') || {}).value || '';
+              const r2 = await api(`/api/projects/${encodeURIComponent(pid)}/broll`, { id, act: 'search', query: q });
+              window.BRSX = r2; tlFxDraw(pid, r2); document.getElementById('tlInsp').innerHTML = tlInspHTML(pid, p, D, TL, r2, running); toast('搜到一批候选，点缩略图挑选');
+            } else if (a2 === 'pick') {
+              const r2 = await api(`/api/projects/${encodeURIComponent(pid)}/broll`, { id, act: 'pick', cand: fb.dataset.cand });
+              window.BRSX = r2; toast('选好了，重跑「配素材」会剪进去'); LAST = ''; renderProject();
+            } else if (a2 === 'motion') {
+              const r2 = await api(`/api/projects/${encodeURIComponent(pid)}/broll`, { id, act: 'motion' });
+              window.BRSX = r2; toast('改成 AI 动效了'); LAST = ''; renderProject();
+            } else if (a2 === 'repick') {
+              const r2 = await api(`/api/projects/${encodeURIComponent(pid)}/broll`, { id, act: 'repick' });
+              window.BRSX = r2; toast('清掉了选择，重跑时按默认规则重挑'); LAST = ''; renderProject();
+            } else if (a2 === 'craft') {
+              const row = ((window.BRSX || {}).rows || []).find((x) => x.id === id);
+              if (row && window.openCraft) window.openCraft(pid, row, running);
+            } else if (a2 === 'preview') {
+              const row = ((window.BRSX || {}).rows || []).find((x) => x.id === id);
+              if (row && row.clip) window.open(row.clip, '_blank');
+            }
+          } catch (ex) { toast(ex.message, true); }
+          return;
+        }
+        const ab2 = e.target.closest('[data-head]');
+        if (ab2) {
+          try { await api(`/api/projects/${encodeURIComponent(pid)}/${ab2.dataset.head}`, { keys: D.needs || [] });
+            toast(ab2.dataset.head === 'screen-plan' ? 'AI 正在转写录屏、给每个位定起点……' : 'AI 正在给缺素材的位配动效……'); LAST = ''; renderProject();
+          } catch (ex) { toast(ex.message, true); }
+        }
+      });
+      insp.addEventListener('change', async (e) => {
+        const st = e.target.closest('[data-ins="start"]');
+        if (st) {
+          const k = st.dataset.k, i = Number(st.dataset.i), list = screensDump(k);
+          if (list[i] && list[i].file) { list[i].start = Math.max(0, Number(st.value) || 0); await writeScreens(k, list); toast('起点已保存，重跑「生成时间线」后生效'); }
+          return;
+        }
+        const lf = e.target.closest('[data-localse]');
+        if (lf && lf.value) {
+          try { const r2 = await api(`/api/projects/${encodeURIComponent(pid)}/broll`, { id: lf.dataset.id, act: 'local', file: lf.value });
+            window.BRSX = r2; toast('这句用本地素材了'); LAST = ''; renderProject();
+          } catch (ex) { toast(ex.message, true); }
+        }
+      });
+    }
+  }
 }
 
 function flowSummary(st) {
