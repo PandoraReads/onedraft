@@ -33,6 +33,9 @@ jobs:
           du -sh dist/*
 
       - name: Upload artifact
+        # 只有手动触发（workflow_dispatch）才传临时构件；推标签发版直接挂 Release，
+        # 免得 650 MB 的 DMG 占用账号级 Actions artifact 存储配额导致发版失败
+        if: github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: OneDraft-macOS-arm64
