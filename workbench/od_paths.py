@@ -108,19 +108,56 @@ def chrome_exe():
     return None
 
 
+class _LaunchedBrowser:
+    """让 launch_persistent_context 的返回值用起来和 Browser 一样：new_page(viewport=...) / close() / with。
+    BrowserContext.new_page() 不收 viewport，这里先建页再 set_viewport_size；close() 时把临时 profile 目录删掉。"""
+
+    def __init__(self, ctx, prof):
+        self._ctx, self._prof = ctx, prof
+
+    def new_page(self, **kw):
+        vp = kw.pop("viewport", None)
+        pg = self._ctx.new_page(**kw)
+        if vp: pg.set_viewport_size(vp)
+        return pg
+
+    def close(self):
+        try: self._ctx.close()
+        finally:
+            import shutil
+            shutil.rmtree(self._prof, ignore_errors=True)
+
+    def __getattr__(self, name):
+        return getattr(self._ctx, name)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+
 def launch_chromium(pw, **kw):
     """后台起一个 Chromium / Chrome 打开本地页面。版式渲染、封面、截图都走这里，别处不用各自找浏览器。"""
+    import tempfile
     kw = {"headless": True, "args": ["--allow-file-access-from-files", "--hide-scrollbars", "--force-color-profile=srgb", "--no-sandbox"], **kw}
-    # 数据目录必须在包外：包是只读的（公证后往里写任何东西都会破坏签名），Chromium 默认会往 .app 里写首跑标记 / 配置
-    prof = WORK / "chromium-profile"
-    try:
-        prof.mkdir(parents=True, exist_ok=True)
-        kw["args"] += ["--user-data-dir=" + str(prof), "--crash-dumps-dir=" + str(prof)]
-    except Exception:
-        pass
+    # 数据目录必须在包外：包是只读的（公证后往里写任何东西都会破坏签名），Chromium 默认会往 .app 里写首跑标记 / 配置。
+    # Playwright 1.65+ 不允许在 launch(args) 里传 --user-data-dir，改用 launch_persistent_context(user_data_dir, ...)；
+    # 每次起独立临时目录，避免并发渲染抢同一份 profile 的 SingletonLock，关掉时自动清理。
+    WORK.mkdir(parents=True, exist_ok=True)
+    prof = Path(tempfile.mkdtemp(prefix="chromium-profile-", dir=str(WORK)))
+    kw["args"] = list(kw["args"]) + ["--crash-dumps-dir=" + str(prof)]
     exe = chrome_exe()
     if exe: kw["executable_path"] = exe
-    return pw.chromium.launch(**kw)
+    try:
+        ctx = pw.chromium.launch_persistent_context(str(prof), **kw)
+    except Exception:
+        import shutil
+        shutil.rmtree(prof, ignore_errors=True)
+        raise
+    return _LaunchedBrowser(ctx, prof)
+
+
 USER_CFG_FILE = CONF_DIR / "config.json"
 
 

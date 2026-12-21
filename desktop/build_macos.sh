@@ -16,6 +16,16 @@
 #   SKIP_DMG=1         只出 .app
 set -euo pipefail
 
+# 连续给几百个二进制签名时，codesign 偶发报 "Input/output error"：重试几次再判失败
+cs() {
+  local n=0
+  until codesign "$@"; do
+    n=$((n + 1))
+    if [ "$n" -ge 4 ]; then echo "✗ codesign 连续失败：$*" >&2; return 1; fi
+    sleep 1
+  done
+}
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 BUILD="${BUILD_DIR:-$ROOT/desktop/.build}"; mkdir -p "$BUILD"
 DIST="$ROOT/dist"; APP="$DIST/OneDraft.app"
@@ -189,13 +199,18 @@ echo "   示例项目跑通、推送出草稿，跑过之后签名仍然完整"
 find "$APP/Contents/Resources/chromium" -name "INSTALLATION_COMPLETE" -delete 2>/dev/null || true
 # 实测有效的补签顺序：主二进制和 Framework 主二进制先单独签（--deep 对 Chrome 的嵌套结构签出来的
 # 会被苹果判 invalid），再重封 Framework 和 .app，最后整包重封
-CHROME_APP="$APP/Contents/Resources/chromium/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app"
-for f in "$CHROME_APP/Contents/MacOS/Google Chrome for Testing" \
-         "$CHROME_APP/Contents/Frameworks/Google Chrome for Testing Framework.framework/Versions/159.0.8154.6/Google Chrome for Testing Framework"; do
+CHROME_APP="$(find "$APP/Contents/Resources/chromium" -maxdepth 4 -name "*.app" -type d | head -1)"
+[ -d "$CHROME_APP" ] || { echo "✗ 包内没找到 Chromium .app"; exit 1; }
+CHROME_BIN="$CHROME_APP/Contents/MacOS/$(basename "$CHROME_APP" .app)"
+CHROME_FW="$(find "$CHROME_APP/Contents/Frameworks" -name "* Framework" -type f | head -1)"
+CHROME_FWB="$(find "$CHROME_APP/Contents/Frameworks" -maxdepth 1 -name "*.framework" -type d | head -1)"
+for f in "$CHROME_BIN" "$CHROME_FW"; do
+  [ -f "$f" ] || { echo "✗ 没找到 Chromium 二进制：$f"; exit 1; }
   cs "$f" --force --sign "${CODESIGN_IDENTITY:--}" --options runtime --timestamp \
     --entitlements "$ROOT/desktop/entitlements-chrome.plist"
 done
-cs "$CHROME_APP/Contents/Frameworks/Google Chrome for Testing Framework.framework" \
+[ -d "$CHROME_FWB" ] || { echo "✗ 没找到 Chromium Framework"; exit 1; }
+cs "$CHROME_FWB" \
   --force --sign "${CODESIGN_IDENTITY:--}" --options runtime --timestamp
 cs "$CHROME_APP" --force --sign "${CODESIGN_IDENTITY:--}" --options runtime --timestamp
 cs "$APP" "${SIGN_OPTS[@]}"
