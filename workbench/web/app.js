@@ -88,7 +88,7 @@ $('#newProject').onclick = async () => {
       <button class="mode" data-mode="rework"><b>成片重剪</b><span>已经有一条完整的片子？上传上来，AI 按转写挑出值得保留的部分，重新剪紧凑，字幕照常加。不用选文案。</span></button>
     </div>
     <div class="row" style="margin-top:12px">
-      <label class="f">文案（Claude 写好的 script.json）<select id="np_script"><option value="">不用文案（纯口播）</option>
+      <label class="f">文案（script.json，任意 AI 或手写都可以）<select id="np_script"><option value="">不用文案（纯口播）</option>
         ${LIB.scripts.map((s) => `<option value="${esc(s.path)}">${esc(s.topic)}（${s.lines} 句）</option>`).join('')}</select></label>
     </div>
     <div class="row" style="margin-top:12px">
@@ -110,7 +110,7 @@ $('#newProject').onclick = async () => {
     } catch (e) {
       btn.disabled = false; btn.textContent = '创建';
       $('#np_err')?.remove();
-      btn.closest('.row').insertAdjacentHTML('beforebegin', `<div class="banner err" id="np_err">没创建成功：${esc(e.message)}。项目没有保存，请把这段话发给 Claude。</div>`);
+      btn.closest('.row').insertAdjacentHTML('beforebegin', `<div class="banner err" id="np_err">没创建成功：${esc(e.message)}。项目没有保存，请把这段话发给 AI 助手。</div>`);
     }
   };
 };
