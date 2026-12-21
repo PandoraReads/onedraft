@@ -884,7 +884,7 @@ CODE_VER = code_version()
 
 
 def app_version():
-    """给「关于」看的版本号：应用版是 Info.plist 里的（打包那天，如 2026.12.17）；源码运行用代码指纹（和 /api/version 一样）。"""
+    """给「关于」看的版本号：应用版是 Info.plist 里的（如 0.2.0）；源码运行用代码指纹（和 /api/version 一样）。"""
     if OP.IS_FROZEN and sys.platform == "darwin":
         try:
             import plistlib

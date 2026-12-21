@@ -8,7 +8,7 @@
 # 用法：bash desktop/build_macos.sh
 #   产物：dist/OneDraft.app、dist/OneDraft-<版本>-arm64.dmg
 # 可选环境变量：
-#   ONEDRAFT_VERSION   版本号（默认按日期，如 2026.12.17）
+#   ONEDRAFT_VERSION   版本号（如 0.2.0 或 v0.2.0，开头的 v 会自动去掉；默认按日期，如 2026.12.17）
 #   BUILD_DIR          中间产物目录（默认 desktop/.build，已在 .gitignore 里）
 #   MODELS_DIR         转写模型目录（默认 desktop/.build/models，没有就自动下载）
 #   CODESIGN_IDENTITY  签名证书；默认 - （ad-hoc：没公证，第一次打开要右键 → 打开）
@@ -26,10 +26,21 @@ cs() {
   done
 }
 
+# 大文件传苹果公证 S3 偶发 abortedUpload（分片上传中断、还没进入扫描）：重试最多 3 次
+notarize() {
+  local n=0
+  until xcrun notarytool submit "$1" --keychain-profile "$NOTARY_PROFILE" --wait; do
+    n=$((n + 1))
+    if [ "$n" -ge 3 ]; then echo "✗ 公证提交连续失败：$1" >&2; return 1; fi
+    echo "   公证上传中断，10 秒后重试（第 $n 次）…"
+    sleep 10
+  done
+}
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 BUILD="${BUILD_DIR:-$ROOT/desktop/.build}"; mkdir -p "$BUILD"
 DIST="$ROOT/dist"; APP="$DIST/OneDraft.app"
-VERSION="${ONEDRAFT_VERSION:-$(date +%Y.%m.%d)}"
+VERSION="${ONEDRAFT_VERSION:-$(date +%Y.%m.%d)}"; VERSION="${VERSION#v}"   # git 标签用 v0.2.0，包内版本号和 DMG 文件名用 0.2.0
 VENV="$BUILD/venv"; PY="$VENV/bin/python"
 RS="$BUILD/resources"
 
@@ -222,7 +233,7 @@ if [ -n "${NOTARY_PROFILE:-}" ]; then
   ZIP="$BUILD/OneDraft-app-notarize.zip"
   echo "   公证 .app（${NOTARY_PROFILE}）：压缩提交苹果，几分钟到一小时不等…"
   ditto -c -k --keepParent "$APP" "$ZIP"
-  xcrun notarytool submit "$ZIP" --keychain-profile "$NOTARY_PROFILE" --wait || { echo "✗ .app 公证没过：xcrun notarytool log <提交ID> --keychain-profile $NOTARY_PROFILE 看原因"; exit 1; }
+  notarize "$ZIP" || { echo "✗ .app 公证没过：xcrun notarytool log <提交ID> --keychain-profile $NOTARY_PROFILE 看原因"; exit 1; }
   xcrun stapler staple "$APP" || { echo "✗ staple .app 失败"; exit 1; }
   xcrun stapler validate "$APP"
   rm -f "$ZIP"
@@ -236,7 +247,7 @@ hdiutil create -quiet -volname "OneDraft" -srcfolder "$STAGE" -ov -format UDZO "
 DMG="$DIST/OneDraft-$VERSION-arm64.dmg"
 if [ -n "${NOTARY_PROFILE:-}" ]; then
   echo "   公证 DMG（${NOTARY_PROFILE}）：提交苹果，几分钟到一小时不等…"
-  xcrun notarytool submit "$DMG" --keychain-profile "$NOTARY_PROFILE" --wait || { echo "✗ 公证没过：xcrun notarytool log <提交ID> 看原因"; exit 1; }
+  notarize "$DMG" || { echo "✗ 公证没过：xcrun notarytool log <提交ID> 看原因"; exit 1; }
   xcrun stapler staple "$DMG" || { echo "✗ staple DMG 失败"; exit 1; }
   xcrun stapler validate "$DMG"
   echo "   ✅ 公证完成：这个 DMG 用户下载后直接打开，没有任何「右键 / xattr」步骤"
