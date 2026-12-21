@@ -815,7 +815,7 @@ def motion_craft(pid, b):
         shutil.move(str(draft), str(out / f"{lid}.mp4"))
         key = f"{lid}|{l.get('text', '')}|{round(need, 1)}"
         e.update(m_layout=d["layout"], m_data=d["data"], m_prompt=d.get("prompt", ""),
-                 m_built=key, m_key=key, motion=True, off=False, m_why="工坊精修", err="")
+                 m_built=key, m_key=key, motion=True, off=False, m_why="工坊精修", err="", stale=True)   # 采纳后成片还没重剪
         e.pop("pick", None)
         jsave(W(pid) / "broll.json", S)
         return {"ok": True, "msg": "已采纳。点面板右上角「按现在的选择重新剪」即可看到新画面", "layout": d["layout"]}
@@ -909,7 +909,7 @@ def stage_broll(pid, st):
                     if not e.get("pick"): raise RuntimeError("没挑到合适的素材，在面板里换个搜索词或点「用动效」")
                     src = MD.fetch(e["pick"])
                     _cut_clip(src, e, need, out, l["id"], Wd, Ht)
-            e["err"] = ""; ok += 1
+            e["err"] = ""; e.pop("stale", None); ok += 1   # 12-20 这句按现在的选择重新出了片段，「改过没重剪」的记号清掉
         except Exception as ex:
             e["err"] = str(ex)[:240]; miss.append(l["id"])
         if e.get("motion") and e.get("m_layout"): prev_layout = e["m_layout"]
@@ -1437,6 +1437,7 @@ def broll_view(pid):
         rows.append({"id": l["id"], "text": l.get("text", ""), "type": t, "broll": is_b, "query": e.get("query") or v.get("query") or "", "alt": e.get("alt") or v.get("alt") or [],
                      "zh": v.get("zh", ""), "pick": e.get("pick"), "why": e.get("why") or (("AI 选这句：" + e["why_pick"]) if e.get("why_pick") else ""), "cands": e.get("cands") or [], "off": bool(e.get("off")), "local": e.get("local", ""),
                      "motion": bool(e.get("motion")), "m_layout": e.get("m_layout") or "", "m_why": e.get("m_why") or "",
+                     "m_check": e.get("m_check"), "m_prompt": e.get("m_prompt") or "", "stale": bool(e.get("stale")),   # 12-20 后三个给时间线画布用：素材块显示动效自检结果、动效工坊抽屉预填提示词、选了又改的句子提示去重新剪
                      "err": e.get("err", ""), "need": e.get("need") or (round(al[l["id"]]["span_end"] - al[l["id"]]["start"], 1) if l["id"] in al else None),
                      "clip": f"/files/projects/{pid}/work/broll/{l['id']}.mp4?v={int(f.stat().st_mtime)}" if f.exists() and is_b else ""})
     credits = sorted({(r["pick"]["site"], r["pick"].get("author", ""), r["pick"].get("page", "")) for r in rows if r["broll"] and r.get("pick") and not r["off"] and not r["local"]})
@@ -1536,7 +1537,7 @@ def broll_act(pid, b):
             old = l.get("visual") or {"type": "aroll"}
             keep = {k: v for k, v in old.items() if k == "title"}
             l["visual"] = {"type": "broll", "query": q, "alt": [], "zh": b.get("query") or "", **keep}
-            e.clear(); e["query"] = q
+            e.clear(); e["query"] = q; e["stale"] = True
             if old.get("type") != "broll": e["prev"] = old   # 改回去时恢复原来的画面（版式 / 出镜大字）
         else:
             prev = (S.get(lid) or {}).get("prev")
@@ -1548,20 +1549,20 @@ def broll_act(pid, b):
         if not q: raise ValueError("先写搜索词")
         e["query"] = q; e["cands"] = MD.search(q, p["aspect"], float(e.get("need") or 0))[:12]
         if not e["cands"]: raise ValueError(f"「{q}」没搜到合适的素材（方向、清晰度、时长都要够），换个词试试")
-    elif act == "pick":
+    elif act == "pick":   # 12-20 起 pick / motion / repick / local / off / add 都记一笔 stale（改过、还没重新剪）；stage_broll 给这句重新出片后清掉
         c = next((x for x in e.get("cands") or [] if x["id"] == b.get("cand")), None)
         if not c: raise ValueError("这个候选已经不在列表里了，重新搜一次")
-        e.update(pick=c, why="你选的", local="", off=False, err=""); e.pop("offset", None); e.pop("motion", None); e.pop("m_built", None)
+        e.update(pick=c, why="你选的", local="", off=False, err=""); e.pop("offset", None); e.pop("motion", None); e.pop("m_built", None); e["stale"] = True
     elif act == "motion":   # 12-15 用动效补这句：AI 选版式渲染成片段（重跑 broll 阶段时生成）
-        e.update(motion=True, local="", off=False, err=""); e.pop("pick", None); e.pop("why", None); e.pop("m_built", None)
+        e.update(motion=True, local="", off=False, err=""); e.pop("pick", None); e.pop("why", None); e.pop("m_built", None); e["stale"] = True
     elif act == "repick":   # 重新让 AI / 默认规则挑
-        e.pop("pick", None); e.pop("why", None); e.pop("motion", None)
-    elif act == "off": e["off"] = True
+        e.pop("pick", None); e.pop("why", None); e.pop("motion", None); e["stale"] = True
+    elif act == "off": e["off"] = True; e["stale"] = True
     elif act == "on": e["off"] = False
     elif act == "local":
         fn = b.get("file") or ""
         if not (pdir(pid) / "raw" / fn).exists(): raise ValueError("先把文件放进项目素材文件夹")
-        e.update(local=fn, off=False, err=""); e.pop("motion", None)
+        e.update(local=fn, off=False, err=""); e.pop("motion", None); e["stale"] = True
     else:
         raise ValueError(f"不认识的操作：{act}")
     S.pop(None, None); jsave(W(pid) / "broll.json", S)

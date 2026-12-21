@@ -732,7 +732,7 @@ a.tcopy { text-decoration: none; display: inline-block; } .bdm-ops a { padding: 
 .br-more[open] summary { color: var(--ink); border-color: var(--accent); background: var(--accent-soft); }
 .br-more .br-menu { position: absolute; right: 0; top: calc(100% + 6px); background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; display: flex; flex-direction: column; gap: 4px; min-width: 200px; z-index: 30; }
 .br-more .br-menu .btn { justify-content: flex-start; white-space: nowrap; }
-.br-more .br-morefile { display: flex; align-items: center; gap: 6px; padding: 6px 8px; font-size: 12.5px; color: var(--soft); }
+.br-more .br-morefile { display: flex; align-items: center; gap: 6px; padding: 6px 8px; font-size: 12.5px; color: var(--soft); white-space: nowrap; }   /* 12-20 菜单窄的时候「用本地文件」别被挤成竖排 */
 .br-more .br-morefile select { flex: 1; max-width: 150px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; font: 600 12.5px var(--font); color: var(--ink); background: var(--panel-2); }
 
 /* 12-20 素材卡拖到选择框指派：拖入高亮 */
@@ -789,10 +789,29 @@ a.tcopy { text-decoration: none; display: inline-block; } .bdm-ops a { padding: 
 /* 悬停快看浮层 */
 .tl-tip { position: absolute; z-index: 80; width: 320px; background: #14120E; color: #F3F1E9; border-radius: 11px; padding: 10px 12px; font-size: 12px; line-height: 1.6; box-shadow: 0 8px 26px rgba(0,0,0,.3); pointer-events: none; }
 .tl-tip b { color: #FFE44D; }
+/* 12-20 第二期：B-roll 面板的能力搬进画布——工具条 / 素材块的三种样子 / 详情栏（预览 + 搜索 + 候选 + 操作） */
+.tl-card h3 { flex-wrap: wrap; row-gap: 6px; }   /* 工具条放在标题行右侧，窄屏时自动换到下一行 */
+.tl-tools { margin-left: auto; display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; font-size: 12.5px; }
+.tl-tools .tl-count { color: var(--soft); font-weight: 600; white-space: nowrap; }
+.tl-tools .br-all { font-size: 12.5px; gap: 5px; white-space: nowrap; }
+.tl-tools .br-more summary { padding: 3px 10px; font-size: 12px; border-radius: 999px; }
+.tl-credlink { display: block; padding: 6px 8px; font-size: 12.5px; color: var(--ink); text-decoration: none; border-radius: 8px; }
+.tl-credlink:hover { background: var(--sunk); }
+.tl-block.sel { z-index: 2; }
+.tl-fx { padding: 3px 6px; }                                                      /* 素材块通常很窄：左右内边距小一点，字才放得下 */
+.tl-fx b, .tl-fx small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }   /* 实在放不下就省略号，不硬切 */
+.tl-fx.tl-off { background: #F9F5FD; border-style: dashed; border-color: #DCCBF4; opacity: .85; }   /* 这句关了素材：留个暗块，点开能恢复 */
+.tl-fx.tl-ghost { background: transparent; border: 1px dashed #CFCABA; color: #8a857a; }            /* 不是素材句：勾了「显示全部句子」才出现，点开能改成素材 */
+.tl-fx.tl-ghost b { color: #8a857a; }
+[data-theme="studio"] .tl-fx.tl-ghost { border-color: rgba(255,255,255,.25); color: #b9b5ad; }
+[data-theme="studio"] .tl-fx.tl-ghost b { color: #b9b5ad; }
 /* 详情栏 */
 #tlInsp { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; min-height: 60px; font-size: 13px; }
-.tl-insp-h { margin-bottom: 6px; font-size: 14px; }
-.tl-insp-h b { color: var(--ink); }
+.tl-insp-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; font-size: 14px; }
+.tl-insp-h .tl-st { font-size: 11.5px; font-weight: 800; padding: 2px 10px; border-radius: 999px; background: var(--ok-bg, #E6F6EF); color: var(--ok-ink, #0E8A5F); }
+.tl-insp-h .tl-st-none, .tl-insp-h .tl-st-pick, .tl-insp-h .tl-st-motion, .tl-insp-h .tl-st-local { background: var(--warn-bg, #FFF1D6); color: var(--warn-ink, #9A6A00); }
+.tl-insp-h .tl-st-off, .tl-insp-h .tl-st-plain { background: var(--sunk, #F1EFE8); color: var(--soft); }
+.tl-insp-h .tl-pos { margin-left: auto; color: var(--soft); font-size: 12px; font-weight: 500; }
 .tl-insp-req { padding: 4px 0; border-bottom: 1px dashed #F0EDE4; line-height: 1.5; }
 .tl-insp-note { margin-top: 6px; color: var(--soft); font-size: 12px; }
 .tl-insp-empty { padding: 18px 8px; text-align: center; color: var(--soft); font-size: 12.5px; }
@@ -806,13 +825,24 @@ a.tcopy { text-decoration: none; display: inline-block; } .bdm-ops a { padding: 
 button.mini { border: 1px solid var(--line); background: none; border-radius: 7px; padding: 2px 8px; font-size: 12px; cursor: pointer; color: var(--soft); flex: none; }
 button.mini:hover:not(:disabled) { color: var(--ink); border-color: var(--accent); }
 button.mini:disabled { opacity: .4; }
-.tl-card .br-q { display: flex; gap: 8px; margin: 8px 0; }
-.tl-card .br-q input { flex: 1; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; font: 600 12.5px var(--font); }
-.tl-card .br-cands { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0; }
-.tl-card .br-cand { border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--panel-2); padding: 0; display: flex; flex-direction: column; align-items: center; }
-.tl-card .br-cand img { width: 108px; height: 60px; object-fit: cover; display: block; }
-.tl-card .br-cand span { font-size: 11px; color: var(--soft); padding: 2px; }
-.tl-card .br-cand.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+/* 素材句详情栏：左边预览、右边搜索 + 候选 + 状态 + 操作 */
+.fx-grid { display: grid; gap: 16px; margin-top: 10px; align-items: start; }
+.fx-prev { border-radius: 12px; overflow: hidden; background: #111; display: grid; place-items: center; }
+.fx-prev video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.fx-prev .fx-empty { padding: 12px 10px; text-align: center; color: #cfcabd; font-size: 11.5px; font-weight: 600; line-height: 1.5; }
+.fx-main { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.fx-main .banner { margin: 0; font-size: 13px; padding: 9px 12px; }
+.fx-main .tl-insp-note { margin-top: 0; line-height: 1.6; }
+.fx-addq { display: flex; gap: 8px; margin: 10px 0 6px; }
+.fx-addq input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; font: 600 12.5px var(--font); }
+#tlInsp .br-q { display: flex; gap: 8px; margin: 0; }
+#tlInsp .br-q input { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; font: 600 12.5px var(--font); }
+/* 候选缩略图：面板里是 74px 竖版，画布里地方紧，改成横着排的 16:9 小图（悬停播放，和面板一样） */
+#tlInsp .br-cands { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; margin: 0; padding: 2px 2px 6px; }
+#tlInsp .br-cand { position: relative; flex: none; width: 108px; height: 62px; aspect-ratio: auto; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--panel-2); padding: 0; }
+#tlInsp .br-cand img, #tlInsp .br-cand video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#tlInsp .br-cand span { position: absolute; right: 4px; bottom: 4px; z-index: 1; font-size: 11px; font-weight: 800; color: #fff; background: rgba(0,0,0,.6); border-radius: 6px; padding: 1px 5px; }
+#tlInsp .br-cand.on { border-color: var(--ok, #16B57E); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ok, #16B57E) 30%, transparent); }
 .tl-duo .drop { margin-bottom: 0; }
 @media (max-width: 1180px) { .tl-duo { grid-template-columns: 1fr; } }
 

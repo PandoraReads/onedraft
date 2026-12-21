@@ -237,14 +237,14 @@ async function renderProject(isPoll) {
       ${pkgSettingsHTML(p, PK, { part: 'pick' })}
     </div>
     <div class="card tl-card">
-      <h3><span class="n">▶</span>时间线 <span class="tl-sub">按导演稿逐句自动排列 · 一个位配了多条录屏时拖 ⠿ 换顺序 · 素材卡拖到块上指派 · 点击块在下方编辑</span></h3>
+      <h3><span class="n">▶</span>时间线 <span class="tl-sub">按导演稿逐句自动排列 · 一个位配了多条录屏时拖 ⠿ 换顺序 · 素材卡拖到块上指派 · 点击块在下方编辑</span><span class="tl-tools" id="tlTools"></span></h3>
       <div class="tl">
         <div class="tl-ruler"><span class="tl-lab"></span>${[0, 1, 2, 3, 4, 5, 6].map((i) => `<span>${Math.round(TL.total * i / 6)}s</span>`).join('')}</div>
         <div class="tl-row tl-script"><div class="tl-lab">导演稿</div><div class="tl-lane">${TL.lines.map((l) => { const a = TL.al[l.id], v = l.visual || {}, need = v.need || '';
           return `<div class="tl-sline ${state.selBlock?.kind === 'line' && state.selBlock?.id === l.id ? 'sel' : ''}" style="left:${TL.pct(a.start).toFixed(2)}%;width:${(TL.pct(a.span_end) - TL.pct(a.start)).toFixed(2)}%" data-line="${esc(l.id)}" data-t="${esc(l.text || '')}" data-need="${esc(need)}" title="${esc(l.id)} ${esc(l.text || '')}"><b>${esc(l.id)}</b>${esc((l.text || '').slice(0, 9))}${(l.text || '').length > 9 ? '…' : ''}${need ? `<span class="k">◆${esc(need.slice(0, 10))}</span>` : ''}</div>`; }).join('') || '<div class="tl-empty">导演稿还没有对齐时间（先跑「对齐文案」）</div>'}</div></div>
         <div class="tl-row"><div class="tl-lab">口播</div><div class="tl-lane">${p.aroll ? `<div class="tl-block tl-voice" data-aroll="1" title="锁定：字幕和所有画面按它对齐"><b>口播视频（基准轨）</b><small>${esc(p.aroll)} · 决定全片长度 ${TL.total.toFixed(1)}s · 字幕按它逐字对齐</small></div>` : `<div class="tl-empty">${TTSM ? '配音还没生成（点「一键剪辑」会自动配）' : '还没选口播视频'}</div>`}</div></div>
         <div class="tl-row tl-scrrow"><div class="tl-lab">录屏</div><div class="tl-lane">${TL.slots.length ? TL.slots.map(scrBlock).join('') : '<div class="tl-empty">导演稿里没有录屏句</div>'}</div></div>
-        <div class="tl-row"><div class="tl-lab">动效</div><div class="tl-lane" id="tlFxLane"><div class="tl-empty">素材状态加载中…</div></div></div>
+        <div class="tl-row"><div class="tl-lab" title="素材 / 动效：导演稿里标了「素材」的句子铺的网络素材或 AI 动效。点块在下面搜素材、换画面；勾右上角「显示全部句子」可以把别的句子也改成素材">素材</div><div class="tl-lane" id="tlFxLane"><div class="tl-empty">素材状态加载中…</div></div></div>
         <div class="tl-row"><div class="tl-lab">音频</div><div class="tl-lane"><div class="tl-block tl-aud" data-voice="1" title="拖音频文件到这里 = 用自己的配音"><b>${p.voice_audio ? '配音 · ' + esc(p.voice_audio) : 'AI 配音'}</b><small>${TTSM ? 'MiniMax 按口播稿配' : '口播原声'} · ${TL.total.toFixed(1)}s</small></div>${p.bgm ? `<div class="tl-block tl-aud"><b>BGM · ${esc(p.bgm)}</b><small>全程 ${Math.round((p.bgm_volume || 0.22) * 100)}%</small></div>` : ''}</div></div>
       </div>
       <div id="tlInsp">${state.selBlock ? (window.tlInspHTML ? window.tlInspHTML(pid, p, D, TL, window.BRSX || null, running) : '') : '<div class="tl-insp-empty">点击时间线上的任何块，在这里查看导演稿要求并编辑它。悬停块可快看。</div>'}</div>
@@ -618,32 +618,7 @@ async function renderProject(isPoll) {
           return;
         }
         const fb = e.target.closest('[data-fx]');
-        if (fb) {
-          const id = fb.dataset.id, a2 = fb.dataset.fx;
-          try {
-            if (a2 === 'search') {
-              const q = (document.getElementById('inspQ') || {}).value || '';
-              const r2 = await api(`/api/projects/${encodeURIComponent(pid)}/broll`, { id, act: 'search', query: q });
-              window.BRSX = r2; tlFxDraw(pid, r2); document.getElementById('tlInsp').innerHTML = tlInspHTML(pid, p, D, TL, r2, running); toast('搜到一批候选，点缩略图挑选');
-            } else if (a2 === 'pick') {
-              const r2 = await api(`/api/projects/${encodeURIComponent(pid)}/broll`, { id, act: 'pick', cand: fb.dataset.cand });
-              window.BRSX = r2; toast('选好了，重跑「配素材」会剪进去'); LAST = ''; renderProject();
-            } else if (a2 === 'motion') {
-              const r2 = await api(`/api/projects/${encodeURIComponent(pid)}/broll`, { id, act: 'motion' });
-              window.BRSX = r2; toast('改成 AI 动效了'); LAST = ''; renderProject();
-            } else if (a2 === 'repick') {
-              const r2 = await api(`/api/projects/${encodeURIComponent(pid)}/broll`, { id, act: 'repick' });
-              window.BRSX = r2; toast('清掉了选择，重跑时按默认规则重挑'); LAST = ''; renderProject();
-            } else if (a2 === 'craft') {
-              const row = ((window.BRSX || {}).rows || []).find((x) => x.id === id);
-              if (row && window.openCraft) window.openCraft(pid, row, running);
-            } else if (a2 === 'preview') {
-              const row = ((window.BRSX || {}).rows || []).find((x) => x.id === id);
-              if (row && row.clip) window.open(row.clip, '_blank');
-            }
-          } catch (ex) { toast(ex.message, true); }
-          return;
-        }
+        if (fb) { tlFxClick(fb, { pid, p, D, TL, running }); return; }   // 素材句的全部操作在文件尾的 tlFxClick
         const ab2 = e.target.closest('[data-head]');
         if (ab2) {
           try { await api(`/api/projects/${encodeURIComponent(pid)}/${ab2.dataset.head}`, { keys: D.needs || [] });
@@ -658,12 +633,8 @@ async function renderProject(isPoll) {
           if (list[i] && list[i].file) { list[i].start = Math.max(0, Number(st.value) || 0); await writeScreens(k, list); toast('起点已保存，重跑「生成时间线」后生效'); }
           return;
         }
-        const lf = e.target.closest('[data-localse]');
-        if (lf && lf.value) {
-          try { const r2 = await api(`/api/projects/${encodeURIComponent(pid)}/broll`, { id: lf.dataset.id, act: 'local', file: lf.value });
-            window.BRSX = r2; toast('这句用本地素材了'); LAST = ''; renderProject();
-          } catch (ex) { toast(ex.message, true); }
-        }
+        const lf = e.target.closest('[data-fxsel]');
+        if (lf && lf.value) tlFxChange(lf, { pid, p, D, TL, running });
       });
     }
   }
@@ -1639,7 +1610,40 @@ function bdBindManage(root, inModal) {
       catch (er) { toast(er.message, true); ev.target.disabled = false; } };
   });
 }
-// ---------------- 12-20 时间线画布：详情栏渲染 + 动效轨增量绘制 ----------------
+// ---------------- 12-20 时间线画布：详情栏渲染 + 素材轨增量绘制 + 素材操作 ----------------
+// 12-20 第二期：B-roll 面板的能力搬进画布。时间线标题右侧的工具条（显示全部句子 / AI 帮我挑句子 / 重新剪 / 素材来源）和
+// 点开一句后的详情栏（搜一批 / 候选挑选 / 用 AI 动效 / 重新生成动效 / 不要素材 / 本地文件 / 改回原来的画面）调的都是面板
+// 同一个接口。改完整页重渲染（搜一批只重画面板和画布，保住输入框焦点）：面板和画布始终是同一份数据，面板留在原位，两边都能操作。
+const TL_VT = { aroll: '出镜', screen: '录屏', layout: '版式', broll: '素材 / B-roll' };
+
+// 这句现在是什么画面：块上、悬停、详情栏标题共用一个说法。块窄，块上用短说法（第三个）；选了还没剪进成片的，块上第二行开头带一个「待…」（第四个）
+// r.clip = work 里有这句的片段文件（详情栏能预览）；r.stale = 选了之后又改过、还没重新剪（后端记的；旧数据没这个字段 = 没改过）。
+// 先看现在选的是什么，再看剪没剪：片段文件在但选择改过了，算「待剪 / 待生成」，不算完成。
+function tlFxState(r) {
+  if (r.off) return ['off', '不用素材'];
+  const has = !!r.clip, site = (r.pick && r.pick.site) || '素材站';
+  if (r.motion) return has && !r.stale ? ['clip', 'AI 动效'] : ['motion', 'AI 动效 · ' + (has ? '待剪' : '待生成'), 'AI 动效', has ? '待剪' : '待生成'];
+  if (r.local) return has && !r.stale ? ['clip', '本地文件'] : ['local', '本地文件 · 待剪', '本地文件', '待剪'];
+  if (r.pick) return has && !r.stale ? ['clip', site] : ['pick', site + ' · 已挑未剪', site, '待剪'];
+  return ['none', '还没配', '还没配', '点这里配画面'];
+}
+
+// 详情栏里候选缩略图悬停播放预览（和面板一样）；搜索词框里按回车 = 搜一批 / 改成素材
+document.addEventListener('mouseover', (e) => {
+  const c = e.target.closest && e.target.closest('#tlInsp .br-cand[data-url]');
+  if (!c || c.querySelector('video')) return;
+  const v = document.createElement('video'); v.src = c.dataset.url; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; c.appendChild(v);
+});
+document.addEventListener('mouseout', (e) => {
+  const c = e.target.closest && e.target.closest('#tlInsp .br-cand[data-url]');
+  if (c && !c.contains(e.relatedTarget)) { const v = c.querySelector('video'); if (v) v.remove(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.isComposing || !e.target || e.target.id !== 'inspQ') return;
+  const b = document.querySelector('#tlInsp [data-fx="search"], #tlInsp [data-fx="add"]:not([disabled])');
+  if (b) { e.preventDefault(); b.click(); }
+});
+
 function tlInspHTML(pid, p, D, TL, BD, running) {
   const sel = state.selBlock || {};
   const missSlot = (v) => !(Array.isArray(v) ? v : typeof v === 'object' && v ? [v] : v ? [{ file: v, start: 0 }] : []).filter((x) => x && x.file).length;
@@ -1647,6 +1651,7 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
   const head = (t) => '<div class="tl-insp-h"><b>' + esc(t) + '</b></div>';
   const req = (t) => '<div class="tl-insp-req">' + escq(t) + '</div>';
   const empty = (t) => '<div class="tl-empty">' + escq(t) + '</div>';
+  const addq = (id) => '<div class="fx-addq"><input id="inspQ" placeholder="想要什么画面（中英文都行），留空 = 按这句口播配"><button class="btn sm" data-fx="add" data-id="' + escq(id) + '"' + (running ? ' disabled' : '') + '>改成素材画面</button></div>';
   const H = [];
   if (sel.kind === 'screen' && TL) {
     const s = TL.slots.find((x) => x.key === sel.key);
@@ -1669,33 +1674,61 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
   if (sel.kind === 'fx' && BD && BD.rows) {
     const r = BD.rows.find((x) => x.id === sel.id);
     if (!r) return empty('这句不在素材清单里了。');
-    const a = TL && TL.al[r.id];
-    H.push(head(r.id + ' · ' + (r.broll ? 'B-roll / 动效' : r.type)));
+    const a = TL && TL.al[r.id], st = r.broll ? tlFxState(r) : ['plain', (TL_VT[r.type] || '出镜') + '画面'], rid = escq(r.id);
+    H.push('<div class="tl-insp-h"><b>' + rid + '</b><span class="tl-st tl-st-' + st[0] + '">' + escq(st[1]) + '</span>' +
+      (a ? '<span class="tl-pos">在成片里 ' + a.start.toFixed(1) + '–' + a.span_end.toFixed(1) + 's · 约 ' + (r.need || '?') + ' 秒</span>' : '') + '</div>');
     if (r.text) H.push(req('口播：' + r.text));
     if (r.zh) H.push(req('导演稿要求：' + r.zh));
-    H.push('<div class="craft-prev" style="margin:8px 0">' + (r.clip ? '<video src="' + escq(r.clip) + '" controls muted loop playsinline></video>' : empty(r.motion ? '动效还没渲染，点面板右上角「重新剪」生成' : '还没下载素材')) + '</div>');
-    if (r.broll && !r.off) {
-      H.push('<div class="br-q"><input id="inspQ" value="' + escq(r.query) + '" placeholder="英文搜索词，比如 person typing laptop night"><button class="btn sm" data-fx="search" data-id="' + escq(r.id) + '"' + (running ? ' disabled' : '') + '>搜一批</button></div>');
-      if ((r.cands || []).length) {
-        H.push('<div class="br-cands">' + r.cands.map((c) =>
-          '<button class="br-cand ' + (r.pick && r.pick.id === c.id ? 'on' : '') + '" data-fx="pick" data-id="' + escq(r.id) + '" data-cand="' + escq(c.id) + '" title="' + escq((c.site || '') + ' · ' + (c.author || '') + ' · ' + Math.round(c.dur) + '秒') + '">' + (c.thumb ? '<img src="' + escq(c.thumb) + '" alt="" onerror="this.remove()">' : '') + '<span>' + Math.round(c.dur) + '″</span></button>').join('') + '</div>');
-        const st = r.motion ? 'AI 动效' + (r.m_layout ? ' · ' + r.m_layout : '') : r.local ? '本地 · ' + r.local : r.pick ? (r.pick.site || '素材站') : '还没配';
-        H.push('<div class="tl-insp-note">状态：' + escq(st) + (r.why ? ' · ' + escq(r.why) : '') + '</div>');
-        H.push('<div class="insp-btns"><button class="btn sm ghost" data-fx="motion" data-id="' + escq(r.id) + '">用 AI 动效</button>' +
-          '<button class="btn sm ghost" data-fx="repick" data-id="' + escq(r.id) + '">重新挑</button>' +
-          '<select data-localse data-id="' + escq(r.id) + '"><option value="">用本地文件…</option>' + (window.PRAW || []).map((fn) => '<option' + (fn === r.local ? ' selected' : '') + '>' + escq(fn) + '</option>').join('') + '</select>' +
-          '<button class="btn sm ghost" data-fx="craft" data-id="' + escq(r.id) + '" title="改这句的提示词或版式，重新生成后满意再采纳">↻ 重新生成动效</button>' +
-          (r.clip ? '<button class="btn sm ghost" data-fx="preview" data-id="' + escq(r.id) + '">▶ 看片段</button>' : '') + '</div>');
-        if (r.err) H.push('<div class="banner warn big">' + escq(r.err) + '</div>');
-      } else {
-        H.push('<div class="tl-insp-note">' + (r.motion ? '这句用的是 AI 动效。想换画面：点「重新生成动效」改提示词或版式；也可以在下面搜网络素材。' : '还没搜到候选：改搜索词点「搜一批」，或直接用 AI 动效。') + '</div>');
-        H.push('<div class="insp-btns"><button class="btn sm ghost" data-fx="motion" data-id="' + escq(r.id) + '">' + (r.motion ? '重做 AI 动效' : '用 AI 动效') + '</button>' +
-          (r.motion ? '<button class="btn sm ghost" data-fx="craft" data-id="' + escq(r.id) + '" title="改这句的提示词或版式，重新生成后满意再采纳">↻ 重新生成动效</button>' : '') + '</div>');
-      }
-    } else {
-      H.push('<div class="insp-btns"><button class="btn sm ghost" data-fx="repick" data-id="' + escq(r.id) + '">重新挑素材</button></div>');
+    if (!r.broll) {
+      // 出镜 / 录屏 / 版式句（勾了「显示全部句子」才出现在素材轨里）：可以直接改成素材句，改的是导演稿
+      H.push(addq(r.id));
+      H.push('<div class="tl-insp-note">现在是' + escq(TL_VT[r.type] || '出镜') + '画面。改成素材后，这句剪辑时铺满网络素材或 AI 动效，口播自动变小窗；改动会同步回草稿的导演稿。</div>');
+      return H.join('');
     }
-    if (a) H.push('<div class="tl-insp-note">位置：' + a.start.toFixed(1) + '–' + a.span_end.toFixed(1) + 's · 约 ' + (r.need || '?') + ' 秒</div>');
+    const M = [];
+    if (r.off) {
+      M.push('<div class="banner info big">这句先不用素材，显示口播画面</div>');
+      M.push('<div class="insp-btns"><button class="btn sm" data-fx="on" data-id="' + rid + '">恢复素材</button></div>');
+      M.push('<div class="tl-insp-note">也可以从素材池拖一个视频到这句的块上，会自动恢复并换成那个文件。</div>');
+    } else {
+      const isM = !!r.motion;   // 这句现在选的是 AI 动效：主按钮是「重新生成动效」。（换回素材后旧的版式名还留在数据里，但那不是当前选择——按它判断的话「换回素材」点了按钮不变）
+      if (r.err) M.push('<div class="banner warn big">' + escq(r.err) + '</div>');
+      if (BD.ready === false) M.push('<div class="banner warn big">还没填素材站 Key：到「常用设置 → 素材与配音」里填 Pexels 或 Pixabay 的 Key，填好就能搜。AI 动效和本地文件不受影响。</div>');
+      M.push('<div class="br-q"><input id="inspQ" value="' + escq(r.query) + '" placeholder="英文搜索词，比如 person typing laptop night"><button class="btn sm" data-fx="search" data-id="' + rid + '">搜一批</button></div>');
+      // 状态说明：挑选 / 动效理由、动效自检、改动有没有剪进成片
+      const notes = [];
+      if (r.motion && r.m_why) notes.push('动效理由：' + r.m_why); else if (!r.motion && r.why) notes.push('挑选理由：' + r.why);
+      const mc = r.m_check || {}, cut = st[0] === 'clip';   // 自检结果是剪进成片那版动效的；待剪 / 待生成的先不提
+      if (r.motion && cut) {
+        if (mc.ok === true) notes.push('动效自检 ✓' + (mc.fixed ? '（' + mc.fixed + '）' : ''));
+        else if (mc.ok === false) notes.push('动效自检未过：' + (mc.issues || []).join('；') + (mc.fixed ? '（' + mc.fixed + '）' : ''));
+        else if (mc.fixed) notes.push('已自动调整：' + mc.fixed);
+      }
+      const old = !!r.clip && !cut && !r.off;   // 预览里是改之前的片段
+      if (!cut && st[0] !== 'none') notes.push((old ? '预览里是改之前的片段。' : '') + '改动还没剪进成片，点右上角「按现在的选择重新剪」生效');
+      else if (old) notes.push('预览里是上一次的片段；这句现在还没选画面，下面挑一个');
+      if (notes.length) M.push('<div class="tl-insp-note">' + notes.map(escq).join('<br>') + '</div>');
+      if ((r.cands || []).length) M.push('<div class="br-cands">' + r.cands.map((c) => {
+        const on = r.pick && r.pick.id === c.id;
+        return '<button class="br-cand ' + (on ? 'on' : '') + '" data-fx="pick" data-id="' + rid + '" data-cand="' + escq(c.id) + '" data-url="' + escq(c.url) + '" title="' + escq((c.site || '') + ' · ' + (c.author || '') + ' · ' + Math.round(c.dur) + ' 秒' + (on ? ' · 已选' : '')) + '">' +
+          (c.thumb ? '<img src="' + escq(c.thumb) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<span>' + Math.round(c.dur) + '″</span></button>';
+      }).join('') + '</div>');
+      else M.push('<div class="tl-insp-note">' + (isM ? '没有现成的候选：这句现在用的是 AI 动效。想换成网络素材，改搜索词点「搜一批」，点缩略图挑选。' : '没有现成的候选：改搜索词点「搜一批」（网络素材），或点「用 AI 动效」让 AI 把这句内容做成动态画面。') + '</div>');
+      M.push('<div class="br-acts">' +
+        (isM
+          ? '<button class="btn sm primary" data-fx="craft" data-id="' + rid + '" title="改提示词或指定版式，渲染预览，满意再采纳">↻ 重新生成动效</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">换回素材</button>'
+          : '<button class="btn sm ghost" data-fx="motion" data-id="' + rid + '" title="AI 选一个版式，把这句的内容做成动态图文画面">用 AI 动效</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">重新挑</button>') +
+        '<details class="br-more"><summary title="更多操作">⋯ 更多</summary><div class="br-menu">' +
+        '<button class="btn sm ghost" data-fx="off" data-id="' + rid + '">这句不要素材</button>' +
+        '<label class="br-morefile">用本地文件<select data-fxsel="local" data-id="' + rid + '"><option value="">选文件…</option>' + (window.PRAW || []).map((fn) => '<option' + (fn === r.local ? ' selected' : '') + '>' + escq(fn) + '</option>').join('') + '</select></label>' +
+        (isM ? '' : '<button class="btn sm ghost" data-fx="craft" data-id="' + rid + '" title="自己写提示词或指定版式，渲染预览，满意再采纳">自定提示词 / 版式生成动效…</button>') +
+        '<button class="btn sm ghost" data-fx="remove" data-id="' + rid + '">改回原来的画面</button>' +
+        '</div></details></div>');
+    }
+    const wide = String(p.aspect || '9x16').startsWith('16');
+    const prev = r.clip ? '<video src="' + escq(r.clip) + '" controls muted loop playsinline preload="metadata"></video>'
+      : '<div class="fx-empty">' + escq(r.off ? '不用素材' : r.local ? '本地文件已选，重新剪之后出现在这里' : r.motion ? '动效还没渲染' : r.pick ? '已挑好，还没剪进成片' : '还没配画面') + '</div>';
+    H.push('<div class="fx-grid" style="grid-template-columns:' + (wide ? 216 : 124) + 'px minmax(0, 1fr)"><div class="fx-prev" style="aspect-ratio:' + (wide ? '16 / 9' : '9 / 16') + '">' + prev + '</div><div class="fx-main">' + M.join('') + '</div></div>');
     return H.join('');
   }
   if (sel.kind === 'line') {
@@ -1704,16 +1737,37 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
     const v = l.visual || {};
     H.push(head(sel.id + ' · 导演稿'));
     if (l.text) H.push(req('口播：' + l.text));
-    H.push(req('画面：' + ({ aroll: '出镜', screen: '录屏', layout: '版式', broll: '素材/B-roll' }[v.type] || '出镜') + (v.need ? ' —— ' + v.need : '')));
+    H.push(req('画面：' + (TL_VT[v.type] || '出镜') + (v.need ? ' —— ' + v.need : '')));
     if ((v.keywords || []).length) H.push(req('重点词：' + v.keywords.join('、')));
     if (a) H.push('<div class="tl-insp-note">在成片里的位置：' + a.start.toFixed(1) + '–' + a.span_end.toFixed(1) + 's</div>');
-    H.push('<div class="tl-insp-note">要改这一句的画面，去「草稿」页改导演稿，或点击时间线下方对应素材块。</div>');
+    const br = BD && BD.rows ? BD.rows.find((x) => x.id === sel.id) : null;
+    if (br && br.broll) {
+      H.push('<div class="insp-btns"><button class="btn sm" data-fx="goto" data-goto="' + escq(sel.id) + '">在素材轨里改这句的画面 →</button></div>');
+      H.push('<div class="tl-insp-note">这句的素材 / 动效在下面的素材轨里：点它的块可以搜网络素材、换 AI 动效。其他改动去「草稿」页改导演稿。</div>');
+    } else if (br) {
+      H.push(addq(sel.id));
+      H.push('<div class="tl-insp-note">现在是' + escq(TL_VT[v.type] || '出镜') + '画面。想给这句铺网络素材或 AI 动效：在上面写想要什么画面，点「改成素材画面」。其他改动去「草稿」页改导演稿。</div>');
+    } else H.push('<div class="tl-insp-note">要改这一句的画面，去「草稿」页改导演稿，或点击时间线下方对应素材块。</div>');
     return H.join('');
   }
   return '<div class="tl-insp-empty">点击时间线上的任何块，在这里查看导演稿要求并编辑它。</div>';
 }
 
-// 动效 / B-roll 轨增量绘制：broll 数据到位后填充（不整页重刷，保住选中态和滚动位置）
+// 工具条（时间线标题右侧）：和面板头部同一组操作——统计 / 显示全部句子 / AI 帮我挑句子 / 重新剪 / 素材来源
+function tlToolsHTML(B, nB, picked, cut, running) {
+  const escq = (s) => esc(String(s ?? ''));
+  const todo = picked - cut;   // 选了但还没出片段、或选了之后又改过的
+  return '<span class="tl-count">' + (nB ? nB + ' 句配素材 · 已选好 ' + picked + ' 句' + (picked < nB ? '' : todo ? ' · ' + todo + ' 句待剪' : ' · 都剪好了') : '导演稿里还没有配素材的句子') + (B.tts ? ' · 配音模式下出镜句自动补素材' : '') + '</span>' +
+    '<label class="br-all"><input type="checkbox" id="tlFxAll"' + (window.TL_FX_ALL ? ' checked' : '') + '> 显示全部句子</label>' +
+    '<button class="btn sm" id="tlFxAi" data-fx="ai"' + (running ? ' disabled' : '') + ' title="AI 读一遍导演稿，从出镜句里挑适合配空镜的几句，写好搜索词">AI 帮我挑句子</button>' +
+    '<button class="btn sm primary" id="tlFxRun"' + (running || !nB ? ' disabled' : '') + ' title="按每句现在的选择搜素材 / 生成动效，剪进成片并出预览">' + (picked < nB ? '搜素材并剪进去' : '按现在的选择重新剪') + '</button>' +
+    (B.credits.length ? '<details class="br-more tl-cred"><summary title="这条片子用了哪些素材站的视频">素材来源 ' + B.credits.length + '</summary><div class="br-menu">' +
+      B.credits.map((c) => '<a class="tl-credlink" href="' + escq(c.page) + '" target="_blank" rel="noopener">' + escq(c.site) + ' · ' + escq(c.author || '作者') + '</a>').join('') +
+      '<button class="btn sm ghost" id="tlFxCopy">复制来源清单</button></div></details>' : '');
+}
+
+// 素材 / 动效轨增量绘制：broll 数据到位后填充，顺带画工具条。默认只画素材句；关掉素材的句子留成暗块（能点开恢复），
+// 勾了「显示全部句子」时其余句子画成灰色虚线块（点开可以直接改成素材句）。
 window.tlFxDraw = function (pid, BD) {
   const lane = document.getElementById('tlFxLane');
   const TLX = window.TLX, XP = window.TLXP || {}, BX = BD || window.BRSX;
@@ -1721,18 +1775,24 @@ window.tlFxDraw = function (pid, BD) {
   window.tlTipHide();
   if (!BX || !BX.rows) { lane.innerHTML = '<div class="tl-empty">素材状态加载中…</div>'; return; }
   window.BRSX = BX;
-  const rows = BX.rows.filter((r) => r.broll && !r.off && TLX.al[r.id]);
-  lane.innerHTML = rows.length ? rows.map((r) => {
-    const a = TLX.al[r.id];
-    const st = r.motion ? 'AI 动效 · ' + (r.m_layout || '') : r.local ? '本地 · ' + r.local : r.pick ? (r.pick.site || '素材站') : '还没配';
-    const okc = r.m_check ? (r.m_check.ok ? ' · ✓' : ' · 自检未过') : '';
-    return '<div class="tl-block tl-fx ' + (state.selBlock && state.selBlock.kind === 'fx' && state.selBlock.id === r.id ? 'sel' : '') + '" style="left:' + TLX.pct(a.start).toFixed(2) + '%;width:' + Math.max(6, TLX.pct(a.span_end) - TLX.pct(a.start)).toFixed(2) + '%" data-fxid="' + esc(r.id) + '"><b>' + esc(r.id) + ' ' + esc(st) + '</b><small>' + Number(r.need || 0).toFixed(1) + 's' + okc + '</small></div>';
-  }).join('') : '<div class="tl-empty">导演稿里没有配素材句</div>';
+  if (window.TL_FX_ALL_PID !== pid) { window.TL_FX_ALL_PID = pid; window.TL_FX_ALL = false; }   // 「显示全部句子」换项目后回到默认
+  const rowsAll = BX.rows.filter((r) => TLX.al[r.id]), act = rowsAll.filter((r) => r.broll), on = act.filter((r) => !r.off);
+  const picked = on.filter((r) => r.pick || r.local || r.motion).length;   // 已选好 = 挑了候选 / 选了本地文件 / 用了 AI 动效
+  const cut = on.filter((r) => (r.pick || r.local || r.motion) && r.clip && !r.stale).length;   // 剪进去了 = 出过片段、之后没再改选择
+  const show = window.TL_FX_ALL ? rowsAll : act, selFx = state.selBlock && state.selBlock.kind === 'fx' ? state.selBlock.id : '';
+  lane.innerHTML = show.length ? show.map((r) => {
+    const a = TLX.al[r.id], st = tlFxState(r), ghost = !r.broll, mc = r.m_check || {}, minW = ghost ? 3 : 8;   // 块太窄字放不下：给个最小宽度（幽灵块多且短，给小一点免得互相压）
+    const okc = r.motion && st[0] === 'clip' ? (mc.ok === true ? '✓ ' : mc.ok === false ? '自检未过 · ' : '') : '';   // 放第二行开头：块窄的时候先被省略的是后面的时长，不是自检结果
+    const lab = ghost ? (TL_VT[r.type] || '出镜') : r.off ? '不用素材' : st[2] || st[1];
+    return '<div class="tl-block tl-fx' + (ghost ? ' tl-ghost' : '') + (r.off ? ' tl-off' : '') + (selFx === r.id ? ' sel' : '') + '" style="left:' + TLX.pct(a.start).toFixed(2) + '%;width:' + Math.max(minW, TLX.pct(a.span_end) - TLX.pct(a.start)).toFixed(2) + '%" data-fxid="' + esc(r.id) + '" data-fxst="' + st[0] + '"><b>' + esc(r.id) + ' ' + esc(lab) + '</b><small>' +
+      (ghost ? '点这里改成素材' : r.off ? '显示口播画面' : esc((st[3] ? st[3] + ' · ' : '') + (st[0] === 'clip' && r.motion ? okc + (r.m_layout ? r.m_layout + ' · ' : '') : '')) + Number(r.need || 0).toFixed(1) + 's') + '</small></div>';
+  }).join('') : '<div class="tl-empty">导演稿里没有配素材的句子：点右上角「AI 帮我挑句子」，或勾「显示全部句子」后点句子手动改</div>';
   document.querySelectorAll('#tlFxLane .tl-block').forEach((el) => {
-    const rid = el.dataset.fxid, row = BX.rows.find((x) => x.id === rid);
-    el.addEventListener('mouseenter', (e) => {
+    const rid = el.dataset.fxid, row = BX.rows.find((x) => x.id === rid), st = tlFxState(row);
+    el.addEventListener('mouseenter', () => {
       const tp = window.tlTip();
-      tp.innerHTML = '<b>' + esc(rid) + ' · 导演稿要求</b><br>' + esc(row.text || '') + '<br><span style="color:#FFE44D">◆ ' + esc(row.zh || row.query || '（无特别要求）') + '</span><br><span style="color:#9a968a">' + esc((row.pick && row.pick.site) || (row.motion ? 'AI 动效' : row.local ? '本地' : '还没配')) + '</span>';
+      tp.innerHTML = '<b>' + esc(rid) + ' · 导演稿要求</b><br>' + esc(row.text || '') + '<br><span style="color:#FFE44D">◆ ' + esc(row.zh || row.query || '（无特别要求）') + '</span><br><span style="color:#9a968a">' +
+        esc(!row.broll ? '现在是' + (TL_VT[row.type] || '出镜') + '画面 · 点这里改成素材' : st[1] + (row.motion && row.m_layout ? ' · ' + row.m_layout : row.local ? ' · ' + row.local : '')) + '</span>';
       tp.style.display = 'block'; const r3 = el.getBoundingClientRect();
       tp.style.left = Math.max(8, Math.min(window.innerWidth - 350, r3.left)) + 'px'; tp.style.top = (window.scrollY + r3.bottom + 8) + 'px';
     });
@@ -1745,12 +1805,86 @@ window.tlFxDraw = function (pid, BD) {
       if (![...e.dataTransfer.types].includes('application/x-od-assign')) return;
       e.preventDefault();
       const f = e.dataTransfer.getData('text/plain'), aud = e.dataTransfer.getData('application/x-od-assign') === '1';
-      if (aud) return toast('B-roll 要拖视频文件', true);
+      if (aud) return toast('素材画面要拖视频文件', true);
       try {
-        const r2 = await api('/api/projects/' + encodeURIComponent(pid) + '/broll', { id: rid, act: 'local', file: f });
-        window.BRSX = r2; toast('「' + f + '」成了这句的本地素材'); LAST = ''; renderProject();
+        const url = '/api/projects/' + encodeURIComponent(pid) + '/broll';
+        if (!row.broll) await api(url, { id: rid, act: 'add', query: '' });   // 还不是素材句：先改成素材句
+        const r2 = await api(url, { id: rid, act: 'local', file: f });
+        window.BRSX = r2; state.selBlock = { kind: 'fx', id: rid };
+        toast('「' + f + '」成了这句的素材' + (row.off ? '，这句恢复用素材' : '') + '，点「按现在的选择重新剪」生效'); LAST = ''; renderProject();
       } catch (ex) { toast(ex.message, true); }
     });
   });
+  const tools = document.getElementById('tlTools');
+  if (tools) {
+    tools.innerHTML = tlToolsHTML(BX, act.length, picked, cut, XP.running);
+    const all = document.getElementById('tlFxAll'); if (all) all.onchange = (e2) => { window.TL_FX_ALL = e2.target.checked; window.tlFxDraw(pid, BX); };
+    const ai = document.getElementById('tlFxAi'); if (ai) ai.onclick = () => tlFxClick(ai, { pid, running: XP.running });
+    const run = document.getElementById('tlFxRun');
+    if (run) run.onclick = async () => {
+      run.disabled = true;
+      try { const r = await api('/api/projects/' + encodeURIComponent(pid) + '/run', { stages: ['broll', 'timeline', 'preview'] }); if (!r.ok) toast(r.msg, true); }
+      catch (ex) { toast(ex.message, true); }
+      LAST = ''; renderProject();
+    };
+    const cp = document.getElementById('tlFxCopy');
+    if (cp) cp.onclick = () => { navigator.clipboard.writeText('视频素材来源：\n' + BX.credits.map((c) => c.site + ' · ' + c.author + ' · ' + c.page).join('\n')); cp.textContent = '已复制'; };
+  }
   if (state.selBlock && state.selBlock.kind === 'fx') document.getElementById('tlInsp').innerHTML = tlInspHTML(XP.pid, XP.p, XP.D, TLX, BX, XP.running);
 };
+
+// 详情栏 / 工具条上的素材操作：全部走 B-roll 面板同一个接口。成功后整页重渲染（面板跟着一起更新）；
+// 只有「搜一批」不整页重渲染——重画面板和画布，保住输入框焦点，方便改词再搜。
+async function tlFxClick(btn, ctx) {
+  const pid = ctx.pid, id = btn.dataset.id || '', a = btn.dataset.fx, B = window.BRSX || {};
+  if (a === 'goto') { state.selBlock = { kind: 'fx', id: btn.dataset.goto }; LAST = ''; renderProject(); return; }
+  if (a === 'craft') { const row = (B.rows || []).find((x) => x.id === id); if (row && window.openCraft) window.openCraft(pid, row, ctx.running); return; }
+  const q = ((document.getElementById('inspQ') || {}).value || '').trim();
+  if (a === 'search' && !q) { toast('先写搜索词', true); const inp = document.getElementById('inspQ'); if (inp) inp.focus(); return; }
+  const body = a === 'search' ? { id, act: 'search', query: q }
+    : a === 'add' ? { id, act: 'add', query: q }
+    : a === 'pick' ? { id, act: 'pick', cand: btn.dataset.cand }
+    : a === 'ai' ? { act: 'ai_pick' }
+    : { id, act: a };
+  const cand = btn.classList.contains('br-cand'), was = btn.textContent;
+  btn.disabled = true;
+  if (!cand) btn.textContent = a === 'search' ? '搜索中…' : a === 'ai' ? 'AI 在读导演稿…' : '处理中…';
+  try {
+    const r = await api('/api/projects/' + encodeURIComponent(pid) + '/broll', body);
+    window.BRSX = r;
+    if (a === 'search') {
+      const n = ((r.rows || []).find((x) => x.id === id) || {}).cands || [];
+      toast(n.length + ' 个候选，点缩略图挑选（悬停可预览）；也可以从素材池拖视频到这句的块上');
+      const insp = document.getElementById('tlInsp');
+      if (typeof brollDraw === 'function' && typeof BRS !== 'undefined' && BRS.data) { BRS.data = r; BRS.msg = null; brollDraw(pid, ctx.running); }   // 面板和画布一起重画
+      else if (insp) insp.innerHTML = tlInspHTML(pid, ctx.p, ctx.D, ctx.TL, r, ctx.running);
+      const inp = document.getElementById('inspQ');
+      if (inp) { inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch {} }
+      return;
+    }
+    const sync = r.synced ? '，也同步到了草稿的导演稿' : r.synced_err ? '（同步草稿没成功：' + r.synced_err + '）' : '';
+    const row = (r.rows || []).find((x) => x.id === id) || {};
+    toast(a === 'pick' ? id + ' 选好了，点「按现在的选择重新剪」生效'
+      : a === 'motion' ? id + ' 改成 AI 动效了，点「按现在的选择重新剪」生效'
+      : a === 'repick' ? '清掉了选择，重新剪时按默认规则重挑'
+      : a === 'off' ? id + ' 不用素材了，显示口播画面'
+      : a === 'on' ? id + ' 恢复用素材' + (row.clip && !row.stale ? '' : '，点「按现在的选择重新剪」生效')
+      : a === 'remove' ? id + ' 改回原来的画面了' + sync
+      : a === 'add' ? id + ' 改成素材画面了' + sync + '，点「搜一批」挑候选'
+      : a === 'ai' ? 'AI 挑了 ' + ((r.changed || []).join('、') || '（没有新增）') + '，搜索词写好了' + sync + '。看一眼候选，没问题就点「搜素材并剪进去」'
+      : '好了');
+    LAST = ''; renderProject();
+  } catch (ex) {
+    toast(ex.message, true);
+    btn.disabled = false; if (!cand) btn.textContent = was;
+  }
+}
+
+// 详情栏「用本地文件」下拉：选了文件就走面板的 local 动作
+async function tlFxChange(sel, ctx) {
+  if (!sel.value) return;
+  try {
+    const r = await api('/api/projects/' + encodeURIComponent(ctx.pid) + '/broll', { id: sel.dataset.id, act: 'local', file: sel.value });
+    window.BRSX = r; toast(sel.dataset.id + ' 用本地素材「' + sel.value + '」了，点「按现在的选择重新剪」生效'); LAST = ''; renderProject();
+  } catch (ex) { toast(ex.message, true); sel.value = ''; }
+}
