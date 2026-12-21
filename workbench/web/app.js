@@ -459,13 +459,13 @@ async function renderProject(isPoll) {
     $$('.tl-sline').forEach((el) => {
       el.addEventListener('mouseenter', (e) => tipShow(e, `<b>${esc(el.dataset.line)}</b>　${esc(el.dataset.t || '')}<br><span style="color:#FFE44D">◆ ${esc(el.dataset.need || '（无特别要求）')}</span>`));
       el.addEventListener('mouseleave', tipHide);
-      el.addEventListener('click', () => { state.selBlock = { kind: 'line', id: el.dataset.line }; LAST = ''; renderProject(); });
+      el.addEventListener('click', () => { state.selBlock = { kind: 'line', id: el.dataset.line }; state.selScroll = 1; LAST = ''; renderProject(); });   // selScroll：重绘后详情栏不在屏幕里就滚进屏幕
     });
     $$('.tl-block[data-slot]').forEach((el) => {
       el.addEventListener('mouseenter', (e) => { const s = TL.slots.find((x) => x.key === el.dataset.slot); if (!s) return;
         tipShow(e, `<b>${esc(s.key)} · ${s.segs.length} 段</b><br>${s.segs.length ? s.segs.map((x) => esc(x.file)).join(' → ') : '还没配素材'}<br><span style="color:#FFE44D">◆ ${esc(s.need || '（无特别要求）')}</span>`); });
       el.addEventListener('mouseleave', tipHide);
-      el.addEventListener('click', () => { state.selBlock = { kind: 'screen', key: el.dataset.slot }; LAST = ''; renderProject(); });
+      el.addEventListener('click', () => { state.selBlock = { kind: 'screen', key: el.dataset.slot }; state.selScroll = 1; LAST = ''; renderProject(); });   // selScroll：重绘后详情栏不在屏幕里就滚进屏幕
       el.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('application/x-od-assign')) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; el.classList.add('drag-hi'); } });
       el.addEventListener('dragleave', () => el.classList.remove('drag-hi'));
       el.addEventListener('drop', (e) => {
@@ -518,7 +518,7 @@ async function renderProject(isPoll) {
       });
     });
     // 12-21 主素材 / 摄像头 / 配音 / 原片时间的每一句和区间 / 成片重剪的原片取舍条：点块 = 在下方详情栏里选文件、看说明；素材卡拖到块上 = 直接指派
-    const selClick = (el, kind, extra) => el.addEventListener('click', (e) => { if (e.target.closest('select, button, input, a')) return; state.selBlock = { kind, ...(extra || {}) }; LAST = ''; renderProject(); });
+    const selClick = (el, kind, extra) => el.addEventListener('click', (e) => { if (e.target.closest('select, button, input, a')) return; state.selBlock = { kind, ...(extra || {}) }; state.selScroll = 1; LAST = ''; renderProject(); });   // selScroll：重绘后详情栏不在屏幕里就滚进屏幕
     const dropZone = (el, key, what, wantAud) => {
       el.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('application/x-od-assign')) { e.preventDefault(); el.classList.add('drag-hi'); } });
       el.addEventListener('dragleave', () => el.classList.remove('drag-hi'));
@@ -543,6 +543,10 @@ async function renderProject(isPoll) {
       const card = document.querySelector('.tl-card'); if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }));
     const insp = document.getElementById('tlInsp');
+    if (insp && state.selScroll) {   // 12-21 点了时间线里的块：详情栏不在屏幕里就滚进来——时间线在素材池下面一整排，屏幕不够高时详情栏在屏幕外，不滚的话点了像没反应
+      state.selScroll = 0;
+      if (window.tlInspIntoView) { window.tlInspIntoView(); if (state.selBlock && state.selBlock.kind === 'fx') setTimeout(window.tlInspIntoView, 600); }   // 素材句：素材轨取到最新状态后详情栏还会重画一次，稍后再对一次位置（已经在屏幕里就不动）
+    }
     if (insp) {
       insp.addEventListener('click', async (e) => {
         const sb = e.target.closest('[data-ins]');
@@ -1776,6 +1780,17 @@ function tlToolsHTML(B, nB, picked, cut, errs, running) {
 
 // 项目页每次重渲染后调用：取每句的素材状态，画时间线的素材轨和工具条。
 // 同一个项目先用上次拿到的数据画一遍（不闪「加载中」），再取最新的一份重画；换了项目就不复用旧数据。
+// 12-21 点了时间线里的块以后，把详情栏滚进屏幕；整条都已经在屏幕里就不动。
+// 时间线在素材池下面一整排，屏幕不够高时详情栏长在屏幕外，不滚的话点了块像没反应（预览、搜素材、换动效都在详情栏里）。
+// 底边贴屏幕底：点的那一块（素材轨就在音频轨上面）尽量还留在眼前
+window.tlInspIntoView = function () {
+  const insp = document.getElementById('tlInsp'); if (!insp) return;
+  const box = insp.closest('#projectDetail');   // 项目页的滚动容器
+  const b = box ? box.getBoundingClientRect() : { top: 0, bottom: window.innerHeight };
+  const top = Math.max(0, b.top), bottom = Math.min(window.innerHeight, b.bottom), r = insp.getBoundingClientRect();
+  if (r.height && r.top >= top - 1 && r.bottom <= bottom + 1) return;
+  insp.scrollIntoView({ block: 'end', behavior: 'smooth' });
+};
 window.tlFxMount = function (pid, D, running) {
   const lane = document.getElementById('tlFxLane');
   if (!lane || !D || !D.script) return;   // 没有导演稿的项目（纯口播 / 录屏即口播不选文案 / 成片重剪出方案之前）没有素材轨
@@ -1832,7 +1847,7 @@ window.tlFxDraw = function (pid, BD) {
       tp.style.left = Math.max(8, Math.min(window.innerWidth - 350, r3.left)) + 'px'; tp.style.top = (window.scrollY + r3.bottom + 8) + 'px';
     });
     el.addEventListener('mouseleave', window.tlTipHide);
-    el.addEventListener('click', () => { state.selBlock = { kind: 'fx', id: rid }; LAST = ''; renderProject(); });
+    el.addEventListener('click', () => { state.selBlock = { kind: 'fx', id: rid }; state.selScroll = 1; LAST = ''; renderProject(); });   // selScroll：重绘后详情栏不在屏幕里就滚进屏幕
     el.addEventListener('dragover', (e) => { if ([...e.dataTransfer.types].includes('application/x-od-assign')) { e.preventDefault(); el.classList.add('drag-hi'); } });
     el.addEventListener('dragleave', () => el.classList.remove('drag-hi'));
     el.addEventListener('drop', async (e) => {
@@ -1845,7 +1860,7 @@ window.tlFxDraw = function (pid, BD) {
         const url = '/api/projects/' + encodeURIComponent(pid) + '/broll';
         if (!row.broll) await api(url, { id: rid, act: 'add', query: '' });   // 还不是素材句：先改成素材句
         const r2 = await api(url, { id: rid, act: 'local', file: f });
-        window.BRSX = r2; state.selBlock = { kind: 'fx', id: rid };
+        window.BRSX = r2; state.selBlock = { kind: 'fx', id: rid }; state.selScroll = 1;
         toast('「' + f + '」成了这句的素材' + (row.off ? '，这句恢复用素材' : '') + '，点「按现在的选择重新剪」生效'); LAST = ''; renderProject();
       } catch (ex) { toast(ex.message, true); }
     });
@@ -1862,7 +1877,7 @@ window.tlFxDraw = function (pid, BD) {
       setTimeout(go, 80);
     };
     const eb = document.getElementById('tlFxErr');
-    if (eb) eb.onclick = () => { state.selBlock = { kind: 'fx', id: errs[0].id }; LAST = ''; renderProject(); };   // 点一下跳到第一句没配好的
+    if (eb) eb.onclick = () => { state.selBlock = { kind: 'fx', id: errs[0].id }; state.selScroll = 1; LAST = ''; renderProject(); };   // 点一下跳到第一句没配好的
     const run = document.getElementById('tlFxRun');
     if (run) run.onclick = async () => {
       run.disabled = true; if (window.TLXP) window.TLXP.running = true;   // 跑的途中画布要是被重画（素材数据刚取回来），按钮保持禁用
@@ -1880,7 +1895,7 @@ window.tlFxDraw = function (pid, BD) {
 // 只有「搜一批」不整页重渲染——只重画详情栏（新候选的缩略图），保住输入框焦点，方便改词再搜。
 async function tlFxClick(btn, ctx) {
   const pid = ctx.pid, id = btn.dataset.id || '', a = btn.dataset.fx, B = window.BRSX || {};
-  if (a === 'goto') { state.selBlock = { kind: 'fx', id: btn.dataset.goto }; LAST = ''; renderProject(); return; }
+  if (a === 'goto') { state.selBlock = { kind: 'fx', id: btn.dataset.goto }; state.selScroll = 1; LAST = ''; renderProject(); return; }
   if (a === 'craft') { const row = (B.rows || []).find((x) => x.id === id); if (row && window.openCraft) window.openCraft(pid, row, ctx.running); return; }
   const q = ((document.getElementById('inspQ') || {}).value || '').trim();
   if (a === 'search' && !q) { toast('先写搜索词', true); const inp = document.getElementById('inspQ'); if (inp) inp.focus(); return; }

@@ -859,3 +859,4 @@ button.mini:disabled { opacity: .4; }
 .rw-keep.rw-narrow i { display: none; }   /* 很窄的一段只放得下 L#：作用名看悬停提示 */
 .rw-keep:hover { background: #D3E8D0; }
 .rw-keep.sel { outline: 2px solid var(--accent, #2B5CE6); }
+.tl-card { overflow-anchor: none; }   /* 点块只重绘时间线：别让浏览器的滚动锚定拿时间线里的块当锚点，把详情页自己往下拽（窄屏下点一次跳 44~80px） */
