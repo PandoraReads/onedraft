@@ -512,7 +512,7 @@ async function wdApply(ids, it) {
       catch (e) { return wrNote('err', esc(e.message)); }
     }
     await wrLoad();
-    return wrNote('ok', `改成素材空镜：${esc(qs.join('、'))}${syn ? '，已同步到用这份导演稿建的项目' : ''}。项目页的「获取更多素材（B-roll）」里能搜片、换片`);
+    return wrNote('ok', `改成素材空镜：${esc(qs.join('、'))}${syn ? '，已同步到用这份导演稿建的项目' : ''}。到项目页的时间线里点这些句子的素材块，就能搜片、换片`);
   }
   if (it.kind === 'layout') return wrDo('regen-lines', { ids, instruction: `这几句的画面改用版式「${it.name}」（${it.label}），按这个版式的变量用这句的真实内容把 data 填好，其他字段不变` });
   let errs = 0;

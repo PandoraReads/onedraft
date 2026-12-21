@@ -1,5 +1,6 @@
-// 12-11 素材站 B-roll + MiniMax 配音：设置页「素材与配音」、项目页「获取更多素材（B-roll）」面板
-const BRS = { pid: null, all: false, data: null, busy: '' };
+// 12-11 素材站 B-roll + MiniMax 配音：设置页「素材与配音」+ 动效工坊抽屉。
+// 12-21：项目页那块「获取更多素材（B-roll）」面板撤掉了——逐句搜素材、挑候选、换 AI 动效都在时间线画布里做（app.js 尾部的 tlFx*）；
+// 这里只留设置页和工坊抽屉（画布详情栏的「重新生成动效」经 window.openCraft 打开）。
 
 // ---------- 常用设置 → 素材与配音 ----------
 (function () {
@@ -90,102 +91,6 @@ async function renderMediaSettings(sec) {
   };
 }
 
-// ---------- 项目页 → 获取更多素材（B-roll）面板 ----------
-async function brollMount(pid, D, running) {
-  const host = $('#brollHost'); if (!host) return;
-  if (!D.script) { host.innerHTML = ''; return; }
-  BRS.aspect = (D.project || {}).aspect || '9x16';
-  if (BRS.pid !== pid) { BRS.pid = pid; BRS.data = null; BRS.all = false; BRS.msg = null; }
-  window.PRAW = ((D.files || {}).raw || []).map((f) => (typeof f === 'string' ? f : f.name)).filter((f) => /\.(mp4|mov|m4v|webm)$/i.test(f || ''));
-  if (BRS.data) brollDraw(pid, running);
-  try { BRS.data = await api(`/api/projects/${encodeURIComponent(pid)}/broll`); window.BRSX = BRS.data; if (window.tlFxDraw) window.tlFxDraw(pid, BRS.data); } catch (e) { host.innerHTML = `<div class="card"><div class="banner err big">素材面板读不出来：${esc(e.message)}（工作台后台可能是旧版本，重启一次「启动 OneDraft」）</div></div>`; return; }
-  if ($('#brollHost')) brollDraw(pid, running);
-}
-
-function brollDraw(pid, running) {
-  const host = $('#brollHost'), B = BRS.data; if (!host || !B) return;
-  const rows = B.rows.filter((r) => BRS.all || r.broll), nB = B.rows.filter((r) => r.broll && !r.off).length;
-  const picked = B.rows.filter((r) => r.broll && !r.off && (r.clip || r.pick || r.local || r.motion)).length;
-  const thumb = (c) => c && c.thumb ? `<img src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : '';
-  const moreBtn = (items) => `<details class="br-more"><summary title="更多操作">⋯</summary><div class="br-menu">${items}</div></details>`;
-  const row = (r) => {
-    if (!r.broll) return `<div class="br-row br-plain"><div class="br-id">${esc(r.id)}</div><div class="br-txt">${esc(r.text)}<small>现在是${r.type === 'layout' ? '版式' : r.type === 'screen' ? '录屏' : '出镜'}画面</small></div>
-      <div class="br-addq"><input type="text" placeholder="想要什么画面（中英文都行）" data-addq="${esc(r.id)}"><button class="btn sm" data-bract="add" data-id="${esc(r.id)}" ${running ? 'disabled' : ''}>改成素材</button></div></div>`;
-    const cur = r.local ? `<div class="br-cur br-local"><span>本地文件</span><b>${esc(r.local)}</b></div>`
-      : r.clip ? `<div class="br-cur"><video src="${esc(r.clip)}" muted loop playsinline preload="metadata"></video>${r.motion ? '<span class="br-src">AI 动效</span>' : r.pick ? `<span class="br-src">${esc(r.pick.site)} · ${esc(r.pick.author || '')}</span>` : ''}</div>`
-      : r.motion ? `<div class="br-cur br-local"><span>AI 动效</span><b>${esc(r.m_layout || '还没渲染，点「按现在的选择重新剪」')}</b></div>`
-      : r.pick ? `<div class="br-cur">${thumb(r.pick)}<span class="br-src">${esc(r.pick.site)} · ${esc(r.pick.author || '')}</span><span class="br-tag">还没剪进去</span></div>`
-      : `<div class="br-cur br-empty"><span>还没配</span></div>`;
-    return `<div class="br-row ${r.off ? 'off' : ''}" data-row="${esc(r.id)}">
-      <div class="br-id">${esc(r.id)}${r.need ? `<small>${r.need} 秒</small>` : ''}</div>
-      ${cur}
-      <div class="br-main">
-        <div class="br-txt">${esc(r.text)}${r.m_why && !r.off ? `<small>${esc(r.m_why)}</small>` : r.why && !r.off ? `<small>挑选理由：${esc(r.why)}</small>` : ''}</div>
-        ${r.err && !r.off ? `<div class="banner warn big">${esc(r.err)}</div>` : ''}
-        ${r.off ? `<div class="banner info big">这句先不用素材，显示口播画面</div>` : ''}
-        <div class="br-q"><input type="text" value="${esc(r.query)}" data-q="${esc(r.id)}" placeholder="英文搜索词，比如 person typing laptop night"><button class="btn sm" data-bract="search" data-id="${esc(r.id)}">搜一批</button></div>
-        ${(r.cands || []).length ? `<div class="br-cands">${r.cands.map((c) => `<button class="br-cand ${r.pick && r.pick.id === c.id ? 'on' : ''}" data-cand="${esc(c.id)}" data-id="${esc(r.id)}" data-url="${esc(c.url)}" title="${esc(c.site)} · ${esc(c.author || '')} · ${Math.round(c.dur)} 秒">${thumb(c)}<span>${Math.round(c.dur)}″</span></button>`).join('')}</div>` : ''}
-        <div class="br-acts">
-          ${r.off ? `<button class="btn sm" data-bract="on" data-id="${esc(r.id)}">恢复素材</button>`
-            : (r.motion || r.m_layout ? `<button class="btn sm primary" data-craft="${esc(r.id)}" title="改提示词 / 指定版式，渲染预览，满意再采纳">重新生成动效</button><button class="btn sm ghost" data-bract="auto" data-id="${esc(r.id)}">换回素材</button>`
-              : `<button class="btn sm ghost" data-bract="motion" data-id="${esc(r.id)}" title="AI 选一个版式，把这句的内容做成动态图文画面">用动效</button><button class="btn sm ghost" data-bract="auto" data-id="${esc(r.id)}">重新挑</button>`)}
-          ${r.off ? '' : moreBtn(`<button class="btn sm ghost" data-bract="off" data-id="${esc(r.id)}">这句不要素材</button><label class="br-morefile">用本地文件<select class="br-localsel" data-id="${esc(r.id)}"><option value="">选文件…</option>${(window.PRAW || []).map((f) => `<option ${f === r.local ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select></label><button class="btn sm ghost" data-bract="remove" data-id="${esc(r.id)}">改回原来的画面</button>`)}
-        </div>
-      </div></div>`;
-  };
-  host.innerHTML = `<div class="card brcard" data-aspect="${BRS.aspect}">
-    <div class="flowhead"><h3><span class="n">✦</span>获取更多素材（B-roll）</h3>
-      <span class="k">${nB ? `${nB} 句配素材，已选好 ${picked} 句` : '导演稿里还没有配素材的句子'}${B.tts ? ' · 配音模式下出镜句会自动补素材' : ''}</span><span style="flex:1"></span>
-      <label class="br-all"><input type="checkbox" id="brAll" ${BRS.all ? 'checked' : ''}> 显示全部句子</label>
-      <button class="btn" id="brAi" ${running ? 'disabled' : ''} title="AI 读一遍导演稿，从出镜句里挑适合配空镜的几句，写好搜索词">AI 帮我挑句子</button>
-      <button class="btn primary" id="brRun" ${running || !nB ? 'disabled' : ''}>${picked < nB ? '搜素材并剪进去' : '按现在的选择重新剪'}</button></div>
-    ${!B.ready ? `<div class="banner warn big">还没填素材站 Key：到「常用设置 → 素材与配音」里填 Pexels 或 Pixabay 的 Key，填好就能搜。</div>` : ''}
-    ${BRS.msg ? `<div class="banner ${BRS.msg[0]} big">${BRS.msg[1]}</div>` : ''}
-    ${rows.length ? `<div class="br-list">${rows.map(row).join('')}</div>` : `<div class="br-none">这份导演稿还没有素材句。点右上角「AI 帮我挑句子」，或勾上「显示全部句子」自己点「改成素材」。改动会同步回草稿的导演稿。</div>`}
-    ${B.credits.length ? `<details class="br-cred"><summary>素材来源（${B.credits.length}）</summary><ul>${B.credits.map((c) => `<li>${esc(c.site)} · ${esc(c.author)} · <a href="${esc(c.page)}" target="_blank">${esc(c.page)}</a></li>`).join('')}</ul>
-      <button class="btn sm" id="brCopy">复制来源清单</button></details>` : ''}
-  </div>`;
-  const act = async (b, btn) => {
-    if (btn && btn.tagName === 'BUTTON') { btn.disabled = true; btn.textContent = b.act === 'ai_pick' ? 'AI 在读导演稿…' : b.act === 'search' || b.act === 'add' ? '搜索中…' : '处理中…'; }
-    try {
-      const r = await api(`/api/projects/${encodeURIComponent(pid)}/broll`, b); BRS.data = r;
-      const sync = r.synced ? '，也同步到了草稿的导演稿' : r.synced_err ? `（同步草稿没成功：${esc(r.synced_err)}）` : '';
-      BRS.msg = b.act === 'pick' || b.act === 'local' ? ['ok', `${esc(b.id)} 换好了，点右上角「按现在的选择重新剪」生效`]
-        : b.act === 'motion' ? ['ok', `${esc(b.id)} 改成 AI 动效了，点右上角「按现在的选择重新剪」生效`]
-        : b.act === 'ai_pick' ? ['ok', `AI 挑了 ${esc((r.changed || []).join('、'))}，搜索词写好了${sync}。看一眼候选，没问题就点「搜素材并剪进去」`]
-        : b.act === 'add' ? ['ok', `${esc(b.id)} 改成素材了${sync}`] : b.act === 'remove' ? ['ok', `${esc(b.id)} 改回原来的画面了${sync}`] : null;
-    }
-    catch (e) { BRS.msg = ['err', esc(e.message)]; }
-    brollDraw(pid, running);
-  };
-  $$('[data-bract]', host).forEach((b) => b.onclick = () => {
-    const id = b.dataset.id, a = b.dataset.bract;
-    if (a === 'search') return act({ id, act: 'search', query: $(`[data-q="${id}"]`, host).value.trim() }, b);
-    if (a === 'add') return act({ id, act: 'add', query: $(`[data-addq="${id}"]`, host).value.trim() }, b);
-    act({ id, act: a }, b);
-  });
-  $$('.br-cand', host).forEach((c) => {
-    c.onclick = () => act({ id: c.dataset.id, act: 'pick', cand: c.dataset.cand }, c);
-    c.onmouseenter = () => { if ($('video', c)) return; const v = document.createElement('video'); v.src = c.dataset.url; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; c.appendChild(v); };
-    c.onmouseleave = () => { const v = $('video', c); if (v) v.remove(); };
-  });
-  $$('.br-cur video', host).forEach((v) => { v.onmouseenter = () => v.play(); v.onmouseleave = () => v.pause(); });
-  $$('.br-localsel', host).forEach((s) => s.onchange = () => s.value && act({ id: s.dataset.id, act: 'local', file: s.value }));
-  $$('.br-more', host).forEach((d) => d.addEventListener('toggle', () => { if (d.open) $$('.br-more', host).forEach((o) => { if (o !== d) o.open = false; }); }));
-  const ab = $('#brAi', host); if (ab) ab.onclick = () => act({ act: 'ai_pick' }, ab);
-  $('#brAll', host).onchange = (e) => { BRS.all = e.target.checked; brollDraw(pid, running); };
-  const run = $('#brRun', host);
-  if (run) run.onclick = async () => { run.disabled = true; const r = await api(`/api/projects/${encodeURIComponent(pid)}/run`, { stages: ['broll', 'timeline', 'preview'] }); if (!r.ok) toast(r.msg, true); BRS.msg = null; LAST = ''; renderProject(); };
-  const cp = $('#brCopy', host);
-  if (cp) cp.onclick = () => { navigator.clipboard.writeText('视频素材来源：\n' + B.credits.map((c) => `${c.site} · ${c.author} · ${c.page}`).join('\n')); cp.textContent = '已复制'; };
-  if (window.tlFxDraw) window.tlFxDraw(pid, BRS.data);   // 12-20 面板变化联动时间线画布
-  // 12-18 动效工坊：单句精修——改提示词 / 指定版式 → 渲染预览 → 满意再采纳
-  $$('[data-craft]', host).forEach((btn) => btn.onclick = () => {
-    const r = B.rows.find((x) => x.id === btn.dataset.craft); if (!r) return;
-    openCraft(pid, r, running);
-  });
-}
-
 function closeCraft() { const m = document.getElementById('craftMask'); if (m) m.remove(); }
 
 async function openCraft(pid, r, running) {
@@ -197,7 +102,7 @@ async function openCraft(pid, r, running) {
     <div class="craft-head"><b>动效工坊 · ${esc(r.id)}</b><span>${esc((r.text || '').slice(0, 40))}${(r.text || '').length > 40 ? '…' : ''} · 约 ${r.need || '?'} 秒</span><button class="btn sm ghost" id="cClose">✕</button></div>
     <label class="f">想要什么画面（提示词，留给 AI 的要求；留空 = 只按这句内容配）<textarea id="cPrompt" rows="2" placeholder="例如：大字金句居中，突出「确定性」三个字；或：三步流程，第一步高亮">${esc(r.m_prompt || '')}</textarea></label>
     <label class="f">版式（留空 = 让 AI 从 180 个里挑）<select id="cLayout"><option value="">让 AI 选</option>${layouts.map((n) => `<option ${n === r.m_layout ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label>
-    <div class="craft-btns"><button class="btn primary" id="cGo">渲染预览</button><button class="btn" id="cApply" disabled title="满意这版再采纳；采纳后点面板右上角「按现在的选择重新剪」生效">采纳这版</button><span class="k" id="cMsg"></span></div>
+    <div class="craft-btns"><button class="btn primary" id="cGo">渲染预览</button><button class="btn" id="cApply" disabled title="满意这版再采纳；采纳后自动重新剪进成片">采纳这版</button><span class="k" id="cMsg"></span></div>
     <div class="craft-prev" id="cPrev"><div class="craft-empty">点「渲染预览」看效果——预览不影响成片，满意才采纳。</div></div>
   </div>`;
   document.body.appendChild(mask);
@@ -221,7 +126,7 @@ async function openCraft(pid, r, running) {
       const res = await api(`/api/projects/${encodeURIComponent(pid)}/motion-craft`, { id: r.id, apply: true });
       msg(''); closeCraft(); toast(res.msg || '已采纳');
       LAST = ''; renderProject();
-      const runBtn = $('#brRun'); if (runBtn && !runBtn.disabled) runBtn.click();   // 采纳后自动重跑 时间线→预览
+      const runBtn = $('#tlFxRun'); if (runBtn && !runBtn.disabled) runBtn.click();   // 采纳后自动重跑（时间线画布工具条上的「按现在的选择重新剪」：素材 → 时间线 → 预览）；正在跑 / 没有素材句时不点
     } catch (e) { msg(e.message, true); $('#cApply').disabled = false; }
   };
 }

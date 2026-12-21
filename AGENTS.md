@@ -86,7 +86,7 @@ python3 motion/tools/check_script.py projects/<pid>/script.json     # 用装了�
 ## 安全规则
 
 1. `raw/` 只读。上传/替换素材请让用户操作，或放新文件进去（不覆盖同名）。
-2. 不手改 `work/` 下任何产物——先改契约（script.json / broll 面板数据），再跑对应阶段重新生成。
+2. 不手改 `work/` 下任何产物——先改契约（script.json / 时间线画布里的逐句素材），再跑对应阶段重新生成。
 3. 同一项目不要并发 `run`（引擎会拒绝第二个，但别依赖这个）。
 4. `script-set` 前引擎会自动备份旧稿；不要删除这些备份。
 5. 改动只落在 `projects/<pid>/` 和 `scripts/<draft>/`；其他目录（对标库 breakdown/、_work/、engine/、motion/）不要动。
@@ -117,7 +117,7 @@ $OD status <pid> / transcript <pid> / align <pid> / timeline <pid> / preview <pi
 
 ## HTTP API（备用，工作台运行时 127.0.0.1:8766）
 
-CLI 能做的 HTTP 都能做，路径同构：`GET /api/projects/<pid>`（全貌）、`POST /api/projects/<pid>/update`（改字段）、`/run`、`/rework`、`/screen-plan`、`/motion-fill`、`/broll`（素材面板动作 search/pick/local/motion/off）、`/push`、`/upload?name=`。
+CLI 能做的 HTTP 都能做，路径同构：`GET /api/projects/<pid>`（全貌）、`POST /api/projects/<pid>/update`（改字段）、`/run`、`/rework`、`/screen-plan`、`/motion-fill`、`/broll`（逐句素材动作 search/pick/local/motion/off；项目页时间线画布的素材块用的就是它）、`/push`、`/upload?name=`。
 
 ## 三个现成 Runbook
 
@@ -143,7 +143,7 @@ $OD run <pid> timeline preview
 ```
 $OD motion-fill <pid>            # 空录屏位：AI 选版式把句子内容做成动态图文（改 script.json）
 $OD run <pid> layouts timeline preview
-# B-roll 句没素材可用：面板动作 POST /api/projects/<pid>/broll {"id":"L5","act":"motion"}，再 run broll timeline preview
+# B-roll 句没素材可用：POST /api/projects/<pid>/broll {"id":"L5","act":"motion"}，再 run broll timeline preview
 ```
 
 ### 4. 成片重剪（用户给了一条完整视频）

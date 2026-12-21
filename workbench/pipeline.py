@@ -789,10 +789,10 @@ def _motion_clip(pid, p, l, e, need, out, prev_layout=""):
 
 
 def motion_craft(pid, b):
-    """12-18 动效工坊：单句精修（B-roll 面板「⚙ 工坊」）。两段式：
+    """12-18 动效工坊：单句精修（时间线画布详情栏「重新生成动效」）。两段式：
     draft：按提示词 / 指定版式（空 = 让 AI 选）渲染一版预览到 work/broll/<句id>_draft.mp4，不碰正式产物；
     apply：把刚预览的这版落地为正式动效（挪成 work/broll/<句id>.mp4 + 写回 broll.json），
-    之后点面板右上角「按现在的选择重新剪」（broll 阶段会因 m_built 缓存直接跳过重渲，只重跑时间线→预览）。"""
+    采纳后页面自动点时间线工具条的「按现在的选择重新剪」（broll 阶段会因 m_built 缓存直接跳过重渲，只重跑时间线→预览）。"""
     import ai
     import writer as WR
     lid = (b.get("id") or "").strip()
@@ -818,7 +818,7 @@ def motion_craft(pid, b):
                  m_built=key, m_key=key, motion=True, off=False, m_why="工坊精修", err="", stale=True)   # 采纳后成片还没重剪
         e.pop("pick", None)
         jsave(W(pid) / "broll.json", S)
-        return {"ok": True, "msg": "已采纳。点面板右上角「按现在的选择重新剪」即可看到新画面", "layout": d["layout"]}
+        return {"ok": True, "msg": "已采纳这版动效", "layout": d["layout"]}
     prompt = (b.get("prompt") or "").strip()
     layout = (b.get("layout") or "").strip()
     if layout and layout not in cat: raise ValueError(f"版式「{layout}」不在版式库里")
@@ -847,7 +847,7 @@ def motion_craft(pid, b):
 def stage_broll(pid, st):
     """导演稿里 visual.type = broll 的句子：去 Pexels / Pixabay 搜、（可选）AI 看预览帧挑片、下载，裁成画布尺寸的静音片段。
     12-15 起没有素材可用时自动用 AI 动效补位（work/broll/<id>.mp4 同路径，时间线无感）。
-    状态存 work/broll.json：每句的搜索词、候选、选中的素材、是否关掉、本地替换文件。项目页 B-roll 面板改的也是它。"""
+    状态存 work/broll.json：每句的搜索词、候选、选中的素材、是否关掉、本地替换文件。项目页时间线画布里逐句改素材，改的也是它。"""
     import media as MD
     p = load(pid); sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
     if not sc: raise Skip("没有文案")
@@ -897,7 +897,7 @@ def stage_broll(pid, st):
                         if cands: break
                     e["cands"] = cands[:12]
                     long_ = [x for x in cands if x["dur"] >= need] or cands
-                    if not long_:   # 12-15 搜不到不再报错：动效兜底，之后在面板改词重搜还能换回真素材
+                    if not long_:   # 12-15 搜不到不再报错：动效兜底，之后在时间线画布里改词重搜还能换回真素材
                         e["motion"] = True; e["m_why"] = f"「{e['query'] or '这句'}」没搜到合适素材，AI 用动效补"
                     else:
                         if c.get("ai_pick"): pick, why = MD.ai_pick(l.get("text", ""), long_, v.get("zh", ""), W(pid) / "broll")
@@ -906,7 +906,7 @@ def stage_broll(pid, st):
                 if e.get("motion"):
                     _motion_clip(pid, p, l, e, need, out, prev_layout=prev_layout)
                 else:
-                    if not e.get("pick"): raise RuntimeError("没挑到合适的素材，在面板里换个搜索词或点「用动效」")
+                    if not e.get("pick"): raise RuntimeError("没挑到合适的素材：到项目页的时间线里点这句的素材块，换个搜索词或点「用 AI 动效」")
                     src = MD.fetch(e["pick"])
                     _cut_clip(src, e, need, out, l["id"], Wd, Ht)
             e["err"] = ""; e.pop("stale", None); ok += 1   # 12-20 这句按现在的选择重新出了片段，「改过没重剪」的记号清掉
@@ -1418,13 +1418,13 @@ def write_publish_copy(pid, p):
     return OP.rel(out)
 
 
-# ---------------- 12-11 项目页 B-roll 面板 ----------------
+# ---------------- 12-11 项目页逐句素材（B-roll）：时间线画布的素材轨 + 详情栏调的接口 ----------------
 def _script(pid, p):
     return jload(pdir(pid) / p["script"], None) if p.get("script") else None
 
 
 def broll_view(pid):
-    """面板数据：每句（素材句 + 可以改成素材的出镜句）的文字、搜索词、候选、选中、状态。"""
+    """素材数据：每句（素材句 + 可以改成素材的出镜句）的文字、搜索词、候选、选中、状态。"""
     import media as MD
     p = load(pid); sc = _script(pid, p); S = jload(W(pid) / "broll.json", {}) or {}
     al = {a["id"]: a for a in (jload(W(pid) / "align.json", []) or [])}
@@ -1509,7 +1509,7 @@ def broll_auto(pid, p, sc, S):
         S[l["id"]] = {"query": q, "alt": l["visual"]["alt"], "why_pick": x.get("why") or "", "prev": old}
         got.append(l["id"])
     if not got: raise ValueError("AI 没挑出合适的句子，可以手动在下面点「改成素材」")
-    for lid in got:   # 先搜一批候选，面板里马上能看到缩略图（Key 没填就跳过）
+    for lid in got:   # 先搜一批候选，时间线画布里马上能看到缩略图（Key 没填就跳过）
         try: S[lid]["cands"] = MD.search(S[lid]["query"], p["aspect"], 0)[:12]
         except Exception: pass
     return got
