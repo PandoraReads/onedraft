@@ -257,7 +257,7 @@ def tts_aroll(pid, p):
     cur = p.get("voice_audio") or ""
     if cur:
         src = pdir(pid) / "raw" / cur   # 12-18 用自己的配音音频：包装成口播视频，不调 MiniMax
-        if not src.exists(): raise RuntimeError(f"配音音频「{cur}」不在 raw/ 里（到「素材」里重新选一下）")
+        if not src.exists(): raise RuntimeError(f"配音音频「{cur}」不在 raw/ 里（到项目页时间线的「音频」块里重新选一下）")
         h = hashlib.md5(f"own|{src.stat().st_size}|{int(src.stat().st_mtime)}".encode()).hexdigest()[:12]
         if p.get("tts_hash") == h and out.exists(): return "配音没变，沿用"
         _tts_wrap(pid, p, src, out)
@@ -280,7 +280,7 @@ def stage_transcribe(pid, st):
     if TTS(p):
         m = tts_aroll(pid, p); _log(pid, st, f"配音：{m}"); p = load(pid)
     if not p.get("aroll"):
-        raise RuntimeError("还没指定讲解录屏（在「素材」里选一个）" if SC(p) else "还没指定口播视频（在「素材」里选一个）")
+        raise RuntimeError("还没指定讲解录屏（在项目页的时间线里选一个）" if SC(p) else "还没指定口播视频（在项目页的时间线里选一个）")
     src = pdir(pid) / "raw" / p["aroll"]
     wav = W(pid) / "aroll16k.wav"
     wav.parent.mkdir(parents=True, exist_ok=True)   # 手工放进来的项目（比如示例）可能还没有 work/
@@ -677,6 +677,39 @@ def frame_png(pid, p):
 def media_dur(f):
     out = sh(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(f)])
     return float(out.strip() or 0)
+
+
+_cache = {}   # 文件路径 -> (mtime_ns, 大小, 结果)。项目页每 2.5 秒取一次全貌：文件没变就不重复 ffprobe / 读盘解析
+
+
+def _cached(f, make):
+    """按文件读一样东西并缓存，文件变了（修改时间或大小不同）才重读；读不了返回 None。"""
+    try:
+        st_ = f.stat()
+        if _cache.get(str(f), (0, 0, None))[:2] != (st_.st_mtime_ns, st_.st_size):
+            _cache[str(f)] = (st_.st_mtime_ns, st_.st_size, make(f))
+        return _cache[str(f)][2]
+    except Exception:
+        return None
+
+
+def src_view(pid, p):
+    """12-21 时间线画布的「原片时间轴」：没有逐句时间的项目（没选文案的口播 / 录屏即口播不选文案 / 成片重剪出方案之前）按主素材自己的时间画。
+    给主素材时长、转写的每一句、粗剪保留 / 加速 / 剪掉的区间（都是原片时间）。没有主素材、或文件读不出来时长，返回 None。"""
+    f = pdir(pid) / "raw" / p["aroll"] if p.get("aroll") else None
+    if not f or not f.exists():
+        return None
+    d = _cached(f, media_dur)
+    if not d or d != d:   # 读不出时长（None / 0 / NaN）
+        return None
+    r2 = lambda x: round(float(x), 2)
+    segs = [{"start": r2(g["start"]), "end": r2(g["end"]), "text": (g.get("text_punct") or g.get("text") or "").strip()[:60]}
+            for g in ((_cached(W(pid) / "transcript.json", lambda x: jload(x, {}) or {}) or {}).get("segments") or [])
+            if g.get("start") is not None and (g.get("text_punct") or g.get("text"))]
+    rc = _cached(W(pid) / "roughcut.json", lambda x: jload(x, {}) or {}) or {}
+    return {"dur": r2(d), "segs": segs,
+            "cuts": [{"s": r2(c["src_start"]), "e": r2(c["src_end"]), "v": c.get("speed")} for c in (rc.get("cuts") or [])],
+            "removed": [{"s": r2(x["start"]), "e": r2(x["end"])} for x in (rc.get("removed") or [])]}
 
 
 def _cut_clip(src, e, need, out, lid, Wd, Ht):

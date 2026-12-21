@@ -135,8 +135,6 @@ h2.sec { margin: 6px 0 12px; font-size: 18px; }
 .drop { border: 2px dashed var(--line-strong); border-radius: 12px; padding: 16px; text-align: center; color: var(--soft); margin-top: 12px; }
 .drop.over { border-color: var(--accent); background: var(--accent-soft); color: var(--ink); }
 #drop { cursor: pointer; }   /* 12-20 点框可以打开文件选择器 */
-.assign { display: grid; grid-template-columns: 120px 1fr; gap: 8px 12px; align-items: center; margin-top: 12px; }
-.assign .k { font-weight: 700; }
 .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
 .mode { text-align: left; border: 1.5px solid var(--line); border-radius: 12px; background: var(--panel-2); padding: 12px 14px; cursor: pointer; font: inherit; color: var(--ink); }
 .mode b { display: block; font-size: 16px; margin-bottom: 4px; } .mode span { font-size: 13px; color: var(--soft); line-height: 1.5; }
@@ -670,35 +668,11 @@ a.tcopy { text-decoration: none; display: inline-block; } .bdm-ops a { padding: 
 .lcard.picked .tpick { background: var(--accent); color: var(--accent-ink, #fff); }
 .lcard .tpick { left: auto; right: 10px; }
 
-/* 12-15 素材驱动：录屏位起点输入、AI 按钮行 */
-.assign { grid-template-columns: auto 1fr; }
-.slotrow { display: flex; gap: 8px; align-items: center; min-width: 0; }
-.slotrow select { flex: 1; min-width: 0; }
-.slotrow .sstart { width: 86px; flex: none; padding: 6px 8px; border: 1px solid var(--line, #ccc); border-radius: 8px; font: 600 13px var(--font); }
-.slotrow .swhy { font-size: 12px; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px; }
-.airow { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
-.airow .k { color: var(--soft); font-size: 12px; flex: 1; min-width: 200px; }
-
-/* 12-18 配音音频卡 + 录屏位一位多条 */
+/* 12-18 配音音频卡 */
 .file.is-aud .audmark { height: 100px; display: grid; place-items: center; font-size: 34px; color: var(--soft); background: var(--sunk, #f4f4f6); }
-.slotstack { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.slotstack .sadd { align-self: flex-start; border: 1px dashed var(--line-strong); background: none; border-radius: 8px; padding: 4px 10px; font: 600 12px var(--font); color: var(--soft); cursor: pointer; }
-.slotstack .sadd:hover { color: var(--ink); border-color: var(--accent); }
-.slotrow .sdel { border: 0; background: none; color: var(--soft); font-size: 14px; cursor: pointer; padding: 2px 6px; flex: none; }
-.slotrow .sdel:hover { color: var(--err, #e5484d); }
 
-/* 12-18 项目页布局：素材 ↔ 文案/录屏提示 左右对照；包装 ↔ 剪辑设置 同排双栏 */
+/* 12-18 项目页：剪辑设置独占一排（.ps-row）。12-21 起第一模块（素材池 + 包装 + 时间线）在所有模式下都是 .tl-top，旧的素材下拉 / 文案卡布局撤掉了 */
 .ps-row { grid-template-columns: minmax(420px, 1fr) minmax(380px, 1fr); }
-.grid2.ps-row > .ps-card { grid-column: auto; }   /* theme.css 里剪辑设置卡默认占满整行（且 theme.css 后加载），用更高特异性取消 */
-.grid2.ps-row .ps-card .psbody { grid-template-columns: 1fr; }   /* 只在包装 + 剪辑设置同排的旧布局里改单栏；剪辑设置独占一排（12-20 起）时用 theme.css 的两栏 */
-.ps-script h3 { margin-bottom: 8px; }
-.ps-script .scrneed { list-style: none; margin: 0 0 10px; padding: 0; }
-.ps-script .scrneed li { display: flex; gap: 8px; align-items: baseline; padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.5; }
-.ps-script .scrneed li b { color: var(--accent); flex: none; font-family: var(--font-mono, monospace); font-size: 12px; }
-.ps-script .scrneed .slotname { flex: none; background: var(--run-bg); color: var(--run-ink); border-radius: 6px; padding: 0 6px; font-weight: 700; font-size: 12px; }
-.ps-script .alllines { list-style: none; margin: 0; padding: 0; max-height: 460px; overflow-y: auto; }
-.ps-script .alllines li { display: flex; gap: 8px; align-items: baseline; padding: 4px 8px; font-size: 13px; line-height: 1.5; border-bottom: 1px dashed var(--line); }
-.ps-script .alllines li b { flex: none; color: var(--soft); font-family: var(--font-mono, monospace); font-size: 12px; }
 @media (max-width: 1180px) { .grid2, .ps-row { grid-template-columns: 1fr; } }
 
 .stylenow .followw { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--soft); cursor: pointer; white-space: nowrap; }
@@ -719,11 +693,6 @@ a.tcopy { text-decoration: none; display: inline-block; } .bdm-ops a { padding: 
 .craft-prev .k { margin-top: 6px; display: block; color: var(--soft); font-size: 12px; }
 .craft-empty { padding: 40px 12px; text-align: center; color: var(--soft); font-size: 13px; background: var(--sunk, #f4f4f6); border-radius: 12px; }
 
-.ps-script .allwrap { margin-top: 4px; }
-.ps-script .allwrap summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--soft); padding: 6px 8px; border-top: 1px solid var(--line); user-select: none; }
-.ps-script .allwrap summary:hover { color: var(--ink); }
-.ps-script .allwrap[open] summary { border-bottom: 1px dashed var(--line); margin-bottom: 4px; }
-
 /* 12-18 B-roll 操作分层：主按钮直接露出，低频操作收进「⋯ 更多」 */
 .br-more { position: relative; }
 .br-more summary { list-style: none; cursor: pointer; border: 1px solid var(--line); border-radius: 8px; padding: 4px 11px; font-size: 13px; font-weight: 700; color: var(--soft); background: none; user-select: none; }
@@ -735,16 +704,9 @@ a.tcopy { text-decoration: none; display: inline-block; } .bdm-ops a { padding: 
 .br-more .br-morefile { display: flex; align-items: center; gap: 6px; padding: 6px 8px; font-size: 12.5px; color: var(--soft); white-space: nowrap; }   /* 12-20 菜单窄的时候「用本地文件」别被挤成竖排 */
 .br-more .br-morefile select { flex: 1; max-width: 150px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; font: 600 12.5px var(--font); color: var(--ink); background: var(--panel-2); }
 
-/* 12-20 素材卡拖到选择框指派：拖入高亮 */
-.assign select.drag-hi, .slotrow select.drag-hi { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 8px; }
+/* 12-20 素材卡可以拖：拖到时间线的块上指派，拖入时块高亮（.tl-block.drag-hi 在下面时间线那段） */
 .drop .file[draggable] { cursor: grab; }
 .drop .file[draggable]:active { cursor: grabbing; }
-
-/* 12-20 录屏位多条素材：拖行首 ⠿ 调整播放顺序 */
-.slotrow .sdrag { cursor: grab; color: var(--soft); font-size: 14px; user-select: none; flex: none; padding: 0 1px; }
-.slotrow .sdrag:active { cursor: grabbing; color: var(--accent); }
-.slotrow.drop-hi { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 8px; }
-.slotrow.dragging { opacity: .45; }
 
 /* 12-20 项目页第一模块：素材池（左 3）+ 时间线画布（右 7） */
 .tl-duo { display: grid; grid-template-columns: 3fr 7fr; gap: 16px; align-items: start; }
@@ -862,3 +824,38 @@ button.mini:disabled { opacity: .4; }
 .tl-top .ps-pick .pspk { padding: 4px 8px 4px 4px; gap: 6px; font-size: 12.5px; }
 .tl-top .ps-pick .pspk i { min-width: 30px; height: 24px; font-size: 12px; }
 .tl-top .ps-pick .psdesc { font-size: 12.5px; line-height: 1.6; }
+
+/* 12-21 四种模式都画时间线：说明条 / 还没指派的空位块 / 文件不见了的块 / 摄像头轨 / 原片时间的转写分段和区间条 / 详情栏里的下拉 / 成片重剪的「原片取舍」条 */
+.tl-note { margin: 0 0 8px; padding: 7px 12px; border-radius: 10px; background: var(--warn-bg, #FFF1D6); color: var(--warn-ink, #9A6A00); font-size: 12.5px; line-height: 1.6; }
+.tl-note + .tl-note { margin-top: -3px; }   /* 连着两条时收窄一点间距 */
+.tl-block.tl-drop { background: transparent; border: 1.5px dashed #C9C4B4; color: #8f8a7e; min-width: min(300px, 97%); }   /* 还没指派：空位块，素材卡能拖上来，点了在下方详情栏里选 */
+.tl-block.tl-drop b { color: #6f6b60; }
+.tl-voice.tl-miss { background: #FCE9E9; border: 1.5px dashed #E5A0A0; }   /* 选过的文件不在素材池里了（改名 / 删了） */
+.tl-block.tl-cam { background: #DFF3F1; border: 1.5px solid #8FCFC6; }
+.tl-row.tl-mainrow, .tl-row.tl-mainrow .tl-lane { min-height: 64px; }   /* 主素材行高一点 */
+.tl-row.tl-mainrow.tl-src, .tl-row.tl-mainrow.tl-src .tl-lane { min-height: 76px; }   /* 按原片时间画时再高一点：块里是两行字，下沿还要留一条放加速 / 剪掉的区间条 */
+.tl-voice.tl-srcmain { left: 0; width: 100%; justify-content: flex-start; padding-top: 6px; z-index: 0; }   /* 盖住整条轨道：区间条是按整条轨道定位的，两边要对齐 */
+.tl-ov { position: absolute; bottom: 10px; height: 13px; min-width: 4px; z-index: 1; border-radius: 5px; overflow: hidden; display: flex; align-items: center; cursor: pointer; font-size: 9.5px; font-weight: 800; line-height: 1; }
+.tl-ov span { padding: 0 4px; white-space: nowrap; background: rgba(255,255,255,.78); border-radius: 4px; height: 100%; display: flex; align-items: center; }   /* 字下面垫一层白底：斜纹上看得清 */
+.tl-ov.tl-thin span { display: none; }   /* 太窄的区间（不到 2% 宽）放不下字：只留斜纹，原因看悬停提示或点开 */
+.tl-ov.tl-fast { background: repeating-linear-gradient(135deg, #FFE7A3 0 5px, #F5C94B 5px 10px); color: #6B4A00; }   /* 没人说话的操作段：加速播放，没有剪掉 */
+.tl-ov.tl-cut { background: repeating-linear-gradient(135deg, #F1EFE8 0 4px, #D9D5C8 4px 8px); color: #8a857a; }   /* 粗剪剪掉的 */
+.tl-ov:hover { box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.3); }
+.tl-ov.sel { outline: 2px solid var(--accent, #2B5CE6); outline-offset: 1px; z-index: 3; }
+.tl-seg { padding: 3px 5px; }   /* 转写分段：句子多、块窄，左右内边距小一点 */
+.tl-sline.tl-guess { border-style: dotted; }   /* 还没对齐：位置是按字数估的 */
+.tl-ruler span.tl-lab { flex: none; }   /* 标尺最左的空格和各轨的标签一样宽（64px）。原先被 .tl-ruler span 的 flex:1 撑大，整条刻度往右偏了约 70px */
+.tl-audrow { display: flex; gap: 8px; width: 100%; align-items: stretch; }   /* 音频行的块并排（原先各自绝对定位，配音和 BGM 会叠在一起） */
+.tl-audrow .tl-block { position: static; flex: 0 1 auto; min-width: 0; }
+.tl-insp-sel { display: flex; align-items: center; gap: 8px; margin: 8px 0 2px; flex-wrap: wrap; font-size: 12.5px; font-weight: 600; }
+.tl-insp-sel select { max-width: min(420px, 100%); }
+/* 成片重剪：「AI 重剪」卡里的「原片取舍」条——原片时间里保留的区间是绿色并标 L#，其余是灰色斜纹（删掉的）；点保留段 = 选中时间线里对应的那句 */
+.rw-scale { display: flex; align-items: center; gap: 8px; margin: 2px 0 12px; font-size: 11.5px; color: var(--soft); font-weight: 600; }
+.rw-strip { position: relative; flex: 1; height: 30px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: repeating-linear-gradient(135deg, #F1EFE8 0 5px, #DEDBD0 5px 10px); }
+.rw-grid { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, transparent 0 calc(100% - 1px), rgba(0,0,0,.14) calc(100% - 1px) 100%); }   /* 时间刻度：一格 = RWSTEP 秒（背景宽度由页面按原片总长设） */
+.rw-keep { position: absolute; top: 3px; bottom: 3px; border: 0; border-radius: 6px; background: #E4F0E2; color: #2F5D2C; padding: 0 6px; font: 800 10.5px var(--font); white-space: nowrap; overflow: hidden; cursor: pointer; }
+.rw-keep b { margin-right: 4px; }
+.rw-keep i { font-style: normal; }
+.rw-keep.rw-narrow i { display: none; }   /* 很窄的一段只放得下 L#：作用名看悬停提示 */
+.rw-keep:hover { background: #D3E8D0; }
+.rw-keep.sel { outline: 2px solid var(--accent, #2B5CE6); }

@@ -374,6 +374,7 @@ class H(BaseHTTPRequestHandler):
                 return self.send_json({"project": p, "status": st, "script": sc, "files": files, "artifacts": arts, "layouts": lays,
                                        "align": jl(W / "align.json", []), "roughcut": {"removed": rc.get("removed", []), "takes": rc.get("takes", []), "report": rc.get("report")} if rc else None,
                                        "captions": (jl(W / "captions.json", {}) or {}).get("captions", []), "needs": P.screen_needs(sc) if sc and p.get("mode") != "screencast" else [],
+                                       "src": P.src_view(pid, p),   # 12-21 原片时间轴（主素材时长 / 转写分段 / 粗剪的保留·加速·剪掉区间）：时间线画布给没有逐句时间的项目用
                                        "plan": jl(W / "plan.json"), "rework": p.get("mode") == "rework",
                                        "fast": [c for c in (rc or {}).get("cuts", []) if c.get("speed")]})
             return self.send_error(404)

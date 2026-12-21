@@ -119,6 +119,8 @@ $OD status <pid> / transcript <pid> / align <pid> / timeline <pid> / preview <pi
 
 CLI 能做的 HTTP 都能做，路径同构：`GET /api/projects/<pid>`（全貌）、`POST /api/projects/<pid>/update`（改字段）、`/run`、`/rework`、`/screen-plan`、`/motion-fill`、`/broll`（逐句素材动作 search/pick/local/motion/off；项目页时间线画布的素材块用的就是它）、`/push`、`/upload?name=`。
 
+项目页第一模块是「素材池 + 包装 + 时间线」，12-21 起四种模式（口播 + 录屏 / 录屏即口播 / 配音 + 素材 / 成片重剪）都画时间线：有导演稿并对齐过的按成片时间排；有导演稿还没对齐的按字数估算位置（虚线框，只是看个大概）；没有导演稿的按主素材自己的时间画（`GET /api/projects/<pid>` 里的 `src`：主素材时长、转写的每一句、粗剪的保留 / 加速 / 剪掉区间）。主素材、录屏位、摄像头、配音都在时间线的块上指派：素材卡拖到块上，或点块在下方详情栏里选。旧的「素材」下拉和「文案 · 录屏要什么」卡已经撤掉。
+
 ## 三个现成 Runbook
 
 ### 1. 换某几句的画面版式
