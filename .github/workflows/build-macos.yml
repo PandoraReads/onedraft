@@ -2,8 +2,11 @@ name: Build macOS app
 
 # 打 v* 标签（或在 Actions 页手动点运行）时，在 Apple Silicon 的 macOS runner 上打包 OneDraft.app 和 DMG，
 # 挂到对应的 GitHub Release 上。脚本和本机打包用的是同一个：desktop/build_macos.sh。
-# 要公证的话：把开发者证书装进 runner 的钥匙串，用 `xcrun notarytool store-credentials` 建好凭证，
-# 再给这个 job 配两个环境变量 CODESIGN_IDENTITY（证书 SHA-1）和 NOTARY_PROFILE（凭证名），脚本会自动提交公证并 staple。
+# 没配证书时 CI 出的是 ad-hoc 未公证包（用户第一次打开要右键 → 打开）。要公证有两条路：
+#   a) 把开发者证书装进 runner 的钥匙串，用 `xcrun notarytool store-credentials` 建好凭证，
+#      再给这个 job 配两个环境变量 CODESIGN_IDENTITY（证书 SHA-1）和 NOTARY_PROFILE（凭证名），脚本会自动提交公证并 staple；
+#   b) 证书不上 CI：在本机带证书打包，把公证 DMG 挂到这个标签的 Release 上（gh release create / upload），
+#      CI 跑到「Attach to release」看到同名文件就跳过，不会拿未公证包覆盖它（overwrite_files: false）。
 
 on:
   push:
@@ -49,3 +52,6 @@ jobs:
         with:
           files: dist/*.dmg
           generate_release_notes: true
+          # 这个 action 默认 overwrite_files: true——Release 上已有同名文件会先删再传。
+          # CI 出的是未公证包，不能盖掉本机先挂上去的公证 DMG（见文件开头的 b 方案）
+          overwrite_files: false

@@ -69,7 +69,7 @@ OneDraft 的做法是把这件事前置成一份契约——**导演稿**：逐�
 
 1. 到 [Releases](../../releases) 下载 `OneDraft-<版本>-arm64.dmg`（Apple Silicon；约 650 MB，Python、FFmpeg、Chromium、转写模型全部内置，装完即用、不需要联网）。
 2. 打开 DMG，把 **OneDraft** 拖进「应用程序」。
-3. 第一次打开：应用没有经过 Apple 公证，需要在 **OneDraft 上右键 → 打开**（或「系统设置 → 隐私与安全性 → 仍要打开」）。
+3. 第一次打开：Release 里的安装包带 Apple 公证的话（v0.2.0 是，Release 说明里有写），直接双击就能打开；没有公证的版本，需要在 **OneDraft 上右键 → 打开**（或「系统设置 → 隐私与安全性 → 仍要打开」）。
 4. 打开后在「常用设置 → AI 模型」填一个大模型的 API Key（写稿和 AI 拆解要用；转写、版式、剪辑不需要）。支持任何 OpenAI 兼容接口，内置 DeepSeek、智谱 GLM 的预设。
 5. 想用「推送剪映」：安装 [剪映专业版](https://www.capcut.cn/)（macOS 版），工作台会自动找到草稿目录；没装也能剪辑和看预览。
 
@@ -167,6 +167,8 @@ SKIP_DMG=1 bash desktop/build_macos.sh   # 只出 .app
 ```
 
 python.org 下载慢可以换镜像：`PYTHON_MIRROR=https://mirrors.huaweicloud.com/python bash desktop/build_macos.sh`。打 `v*` 标签后 GitHub Actions 会做同样的事并把 DMG 挂到 Release 上。
+
+默认出的是 ad-hoc 签名包（没公证，第一次打开要右键 → 打开）。要用开发者证书签名并送 Apple 公证，设 `CODESIGN_IDENTITY="Developer ID Application: …"` 和 `NOTARY_PROFILE=<用 xcrun notarytool store-credentials 存的凭证名>` 再跑，脚本会公证 `.app`、staple、出 DMG 后再公证 DMG。GitHub Actions 上没有证书，挂到 Release 的是未公证包；Release 上已经有同名的公证包时它不会覆盖——发公证版就在本机打好后传上去（`gh release upload <标签> dist/*.dmg --clobber`）。
 
 ## 常见问题
 
