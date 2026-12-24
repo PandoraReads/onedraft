@@ -3,9 +3,11 @@
 
 图案和工作台网页的 favicon 是同一个：深色圆角方块，两根白色短柱、一根品牌渐变长柱、右上角一个红点。
 
-为什么要两份：macOS 26 起，系统显示旧格式的 .icns 时会把它缩小、垫在一块银灰色玻璃底板上（这圈边是系统加的，
-图标文件里没有），怎么画都躲不开；新格式（Icon Composer 的 .icon）系统才按原样渲染。打包时 build_macos.sh 用
-Xcode 的 actool 把 OneDraft.icon 编译成 Assets.car 放进应用，新系统读它；.icns 留给旧系统。没有 Xcode 就只有 .icns。
+为什么要两份：macOS 26 起，旧格式的 .icns 如果图案里有半透明的地方（实测 macOS 27.2），系统会把它缩小、垫在一块
+银灰色玻璃底板上（这圈边是系统加的，图标文件里没有；以前两根白柱是半透明的，所以带了这圈边）。新格式
+（Icon Composer 的 .icon）系统按原样渲染，圆角也是新系统的形状。打包时 build_macos.sh 用 Xcode 的 actool 把
+OneDraft.icon 编译成 Assets.car 放进应用，新系统读它；.icns 留给旧系统（柱子压成不透明的，新系统读它也不垫底板）。
+没有 Xcode 就只有 .icns。
 
 用法：python3 desktop/make_icon.py <输出目录>        需要 Pillow；生成 iconset 后调用系统的 iconutil
 """
@@ -47,15 +49,21 @@ def draw_marks(im, o, k):
     d.ellipse(box(35.5, 9.5, 8, 8), fill=(240, 49, 62, 255))
 
 
-def logo(size, tile_ratio=0.806, transparent_outside=True):
-    """macOS 图标的规范：圆角方块只占画布的约 80%，四周留白；tile_ratio=1 时铺满（网页 / 介绍页用）。"""
+def logo(size, tile_ratio=0.806, transparent_outside=True, solid_marks=False):
+    """macOS 图标的规范：圆角方块只占画布的约 80%，四周留白；tile_ratio=1 时铺满（网页 / 介绍页用）。
+    solid_marks=True：柱子先压实在深色方块上再输出（给系统的 .icns 用）。直接往方块上画的话，两根半透明的白柱
+    在图里是透的：旧系统上会透出桌面或访达的背景色，macOS 26 起还会因此被系统垫上底板。新格式的 .icon 是系统把
+    柱子层叠在底色上，没有这个问题。"""
     S = size
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0) if transparent_outside else DARK)
     side = round(S * tile_ratio); o = (S - side) // 2
     tile = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     ImageDraw.Draw(tile).rounded_rectangle((o, o, o + side, o + side), radius=round(side * 18 / 64), fill=DARK)
-    draw_marks(tile, o, side / 64)
-    im.alpha_composite(tile)
+    if solid_marks:
+        im.alpha_composite(tile)
+        marks_on = Image.new("RGBA", (S, S), (0, 0, 0, 0)); draw_marks(marks_on, o, side / 64); im.alpha_composite(marks_on)
+    else:
+        draw_marks(tile, o, side / 64); im.alpha_composite(tile)
     return im
 
 
@@ -93,7 +101,7 @@ def main():
     if iconset.exists(): shutil.rmtree(iconset)
     iconset.mkdir()
     for s in (16, 32, 128, 256, 512):
-        logo(s).save(iconset / f"icon_{s}x{s}.png"); logo(s * 2).save(iconset / f"icon_{s}x{s}@2x.png")
+        logo(s, solid_marks=True).save(iconset / f"icon_{s}x{s}.png"); logo(s * 2, solid_marks=True).save(iconset / f"icon_{s}x{s}@2x.png")
     subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(out / "OneDraft.icns")], check=True)
     shutil.rmtree(iconset)
     icon_composer(out)
