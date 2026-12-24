@@ -2,7 +2,8 @@
 // 纯本地 canvas，无依赖；尊重 prefers-reduced-motion；触屏设备不启用。
 // 配色取自站内品牌色系（蓝 / 粉 / 橙 / 紫 / 绿），叠色用 multiply 出颜料感。
 (function () {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // 【临时关闭】减少动效检测——看完效果后恢复这行
+  // if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if (matchMedia('(hover: none)').matches) return;            // 触屏不画
 
   const canvas = document.createElement('canvas');
