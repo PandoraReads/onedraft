@@ -148,12 +148,6 @@ button { font-family: inherit; }
 .two .bigcard { grid-template-columns: 1fr; gap: 32px; padding: 48px; margin-top: 0; align-items: start; }
 
 /* ---------- 功能 tabs（图标圆） ---------- */
-.ftabs { display: flex; justify-content: center; align-items: center; gap: 34px; flex-wrap: wrap; margin-bottom: 48px; }
-.ftabs button { display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0; width: 56px; justify-content: center; border: 0; border-radius: 54px; background: var(--ink); color: #fff; cursor: pointer; overflow: hidden; transition: width .2s, padding .2s; }
-.ftabs button svg { width: 24px; height: 24px; flex: none; }
-.ftabs button span { white-space: nowrap; opacity: 0; font-size: 18px; font-weight: 600; }
-.ftabs button.on { width: auto; padding: 0 28px; }
-.ftabs button.on span { opacity: 1; }
 .mode { display: none; border-radius: var(--r-md); padding: 56px; background: linear-gradient(135deg, #E6EAFB, #E9EEF6 60%, #DDEBF1); box-shadow: var(--shadow-card); grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
 .mode.on { display: grid; }
 .mode h3 { font-size: 28px; line-height: 36px; margin-bottom: 16px; }
@@ -334,3 +328,29 @@ footer .legal { margin-top: 48px; display: flex; justify-content: space-between;
   .btn-hero, .ftabs button, .tabs button { transition: none; }
   .layouts video { display: none; }
 }
+
+/* ---------- 玻璃质感（与应用首页一致：半透明 + 背景模糊 + 细描边 + 顶部高光） ---------- */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(42% 34% at 10% 6%, rgba(124, 155, 255, .15), transparent 70%),
+              radial-gradient(40% 32% at 90% 18%, rgba(241, 163, 203, .12), transparent 70%),
+              radial-gradient(46% 36% at 50% 104%, rgba(255, 178, 126, .10), transparent 70%); }
+.panel, .bigcard, .mode, .perf .card, .eco .card, .facts .card, .faq details, .tabs {
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, .8);
+  box-shadow: 0 12px 40px rgba(4, 6, 47, .07), inset 0 1px 0 rgba(255, 255, 255, .85); }
+.panel, .bigcard, .mode, .perf .card, .eco .card, .facts .card, .faq details { background-color: rgba(255, 255, 255, .52); background-image: none; }
+.panel { background-image: linear-gradient(135deg, rgba(228, 233, 251, .62), rgba(197, 234, 240, .34) 70%); }
+.panel.g2 { background-image: linear-gradient(135deg, rgba(253, 235, 210, .62), rgba(249, 213, 184, .36) 70%); }
+.panel.g3 { background-image: linear-gradient(135deg, rgba(233, 228, 251, .62), rgba(220, 211, 244, .36) 70%); }
+.panel.g4 { background-image: linear-gradient(135deg, rgba(251, 227, 241, .62), rgba(244, 207, 230, .36) 70%); }
+.bigcard { background-image: linear-gradient(135deg, rgba(228, 233, 251, .62), rgba(197, 234, 240, .34) 70%); }
+.bigcard.peach { background-image: linear-gradient(135deg, rgba(253, 235, 210, .62), rgba(249, 213, 184, .36) 70%); }
+.bigcard.lav { background-image: linear-gradient(135deg, rgba(233, 228, 251, .62), rgba(220, 211, 244, .36) 70%); }
+.bigcard.pink { background-image: linear-gradient(135deg, rgba(251, 227, 241, .62), rgba(244, 207, 230, .36) 70%); }
+.mode { background-image: linear-gradient(135deg, rgba(228, 233, 251, .55), rgba(221, 235, 241, .36) 60%, rgba(197, 234, 240, .32)); }
+.perf .card { background-image: linear-gradient(135deg, rgba(227, 238, 255, .6), rgba(207, 234, 242, .36) 70%); }
+.perf .card + .card { background-image: linear-gradient(135deg, rgba(251, 227, 241, .6), rgba(244, 207, 230, .36) 70%); }
+.eco .card, .facts .card, .faq details { background-image: linear-gradient(180deg, rgba(255, 255, 255, .74), rgba(255, 255, 255, .48)); }
+.tabs { background: rgba(255, 255, 255, .6); }
+.modal .box { background: rgba(255, 255, 255, .78); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); border: 1px solid rgba(255, 255, 255, .7); }
