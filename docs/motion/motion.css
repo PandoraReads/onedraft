@@ -4,6 +4,7 @@
 .mhero { padding: 120px 0 0; text-align: center; background: radial-gradient(70% 60% at 50% 0%, #FFFFFF 0%, var(--bg) 72%); }
 .mhero h1 { font-size: 52px; line-height: 64px; margin: 26px 0 20px; letter-spacing: -.6px; font-weight: 900; }
 .mhero .sub { max-width: 640px; margin: 0 auto; color: var(--muted); font-size: 18px; line-height: 30px; }
+.mhero .sub a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
 .mhero .stats { margin: 26px auto 0; display: inline-flex; align-items: center; gap: 0; color: var(--muted); font-size: 15px; }
 .mhero .stats b { color: var(--ink); font-size: 21px; margin-right: 6px; }
 .mhero .stats i { font-style: normal; margin: 0 18px; color: #C3C6D6; }
@@ -27,7 +28,7 @@
 
 /* ---------- 网格与卡片 ---------- */
 .grid-wrap { padding: 28px 0 20px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 22px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(272px, 1fr)); gap: 20px; }
 .mcard { display: flex; flex-direction: column; border-radius: var(--r-md); background: #fff; box-shadow: var(--shadow-card); overflow: hidden; cursor: pointer; transition: transform .15s, box-shadow .15s; }
 .mcard:hover { transform: translateY(-3px); box-shadow: 0 14px 36px rgba(4, 6, 47, .1); }
 .mcard .pv { position: relative; aspect-ratio: 16 / 9; background: #F1F1EC; overflow: hidden; }
@@ -49,6 +50,7 @@
 .mcard .ops a.dl { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: var(--r-xs); background: var(--ink); color: #fff; font-size: 13px; font-weight: 600; text-decoration: none; }
 .mcard .ops a.dl:hover { background: #1A1A2E; }
 .empty { padding: 80px 0; text-align: center; display: grid; gap: 12px; justify-items: center; }
+.empty[hidden] { display: none; }
 .empty b { color: var(--ink); font-size: 20px; }
 .empty span { color: var(--muted); }
 .btn-hero.sm { width: auto; padding: 0 24px; height: 46px; font-size: 15px; }
