@@ -61,7 +61,6 @@
 <section class="sec" id="workflow">
   <div class="container">
     <div class="sec-head">
-      <p class="eyebrow">工作流</p>
       <h2>从选题到成片，一条流水线跑完</h2>
       <p>导演稿是整条流程的契约：每一句口播配什么画面、什么版式、什么音效，都写清楚。剪辑引擎照着它执行，结果可重复、可修改。</p>
     </div>
@@ -141,10 +140,30 @@
 </section>
 
 <!-- 核心能力 -->
+<section class="sec" id="why">
+  <div class="container">
+    <div class="sec-head">
+      <h2>为什么是导演稿，而不是一键成片</h2>
+    </div>
+    <div class="why">
+      <div class="card c1"><div><b>确定性</b><p>剪辑里没有模型。同样一份导演稿，跑一百次结果都一样；哪里不对，能定位到具体哪一句、哪个版式。</p></div><span>不抽卡</span></div>
+      <div class="card c2"><div><b>可修改</b><p>想换一个画面，改契约里的那一行，从「渲染版式」起重跑两个阶段，不用从头再来。</p></div><span>局部重跑</span></div>
+      <div class="card c3"><div><b>人和 Agent 同一份契约</b><p>你能读、Agent 能写。把配画面这件事交给 Agent 时，不需要靠截图和口头描述来回对齐。</p></div><span>JSON · CLI · HTTP</span></div>
+      <div class="card c4"><div><b>本地优先</b><p>重活都在本机：转写、渲染、合成。联网的只有可选的 AI 写稿，用的是你自己的 Key。</p></div><span>离线可用</span></div>
+    </div>
+    <div class="facts">
+      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="12" rx="2.5"/><path d="M9 20.5h6M12 16.5v4" stroke-linecap="round"/></svg></i><h3>macOS 应用版</h3><p>Python、FFmpeg、Chromium、转写模型全部内置，装完即用。</p></div>
+      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></i><h3>源码运行</h3><p><code style="font-size:13px">bash workbench/setup.sh</code> 一条命令装好依赖和模型。</p></div>
+      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" stroke-linecap="round"/></svg></i><h3>MIT 开源</h3><p>代码、版式、示例全部公开，欢迎提 Issue 和 PR。</p></div>
+      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" stroke-linecap="round"/></svg></i><h3>本机离线转写</h3><p>SenseVoice + Silero VAD，逐字时间戳，不上传音频。</p></div>
+      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M5 7.5l4 4.5-4 4.5M12.5 17h6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i><h3>Agent 接口</h3><p>CLI 与本地 HTTP API 同构，外部 Agent 可以直接操作项目。</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="sec">
   <div class="container">
     <div class="sec-head">
-      <p class="eyebrow">核心能力</p>
       <h2>把「每句话配什么画面」这件事做扎实</h2>
       <p>做讲解视频，最磨人的不是按按钮，而是不知道每句话该配什么画面，以及把写好的稿子变成一版能剪的时间线。</p>
     </div>
@@ -192,7 +211,6 @@
 <section class="sec" id="modes">
   <div class="container">
     <div class="sec-head">
-      <p class="eyebrow">能做什么</p>
       <h2>四种项目，覆盖常见的讲解视频</h2>
       <p>从口播配录屏，到边操作边讲、配音配空镜、给一条成片重剪。同一个工作台，按项目选模式。</p>
     </div>
@@ -252,48 +270,11 @@
 </section>
 
 <!-- 界面与版式 -->
-<section class="sec" id="screens">
-  <div class="container">
-    <div class="split">
-      <h2>界面实拍与版式成片</h2>
-      <div class="tabs" data-tabs="scr">
-        <button class="on" data-pane="scr-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4.5" width="18" height="13" rx="3"/><path d="M3 9h18" stroke-linecap="round"/></svg>工作台实拍</button>
-        <button data-pane="scr-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M10 9.5v5l4.5-2.5z" stroke-linejoin="round"/></svg>版式与成片</button>
-      </div>
-    </div>
-
-    <div class="tabpane on" id="scr-1">
-      <div class="shots">
-        <figure><figcaption>首页 · 一个入口</figcaption><img src="assets/img/ui-home.webp" alt="首页" loading="lazy"></figure>
-        <figure><figcaption>项目 · 素材与包装</figcaption><img src="assets/img/ui-project.webp" alt="项目" loading="lazy"></figure>
-        <figure><figcaption>草稿 · 选题到导演稿</figcaption><img src="assets/img/ui-drafts.webp" alt="草稿" loading="lazy"></figure>
-        <figure><figcaption>对标库</figcaption><img src="assets/img/ui-breakdowns.webp" alt="对标库" loading="lazy"></figure>
-        <figure><figcaption>素材库 · Motion 版式</figcaption><img src="assets/img/ui-library.webp" alt="素材库" loading="lazy"></figure>
-        <figure><figcaption>常用设置 · 创作者与目录</figcaption><img src="assets/img/ui-settings.webp" alt="设置" loading="lazy"></figure>
-      </div>
-    </div>
-    <div class="tabpane" id="scr-2">
-      <div class="layouts">
-        <figure class="wide"><video src="assets/video/layouts/compare-card_claude-vs-gpt_16x9.mp4" autoplay muted loop playsinline></video><figcaption>对比卡 compare-card</figcaption></figure>
-        <figure><video src="assets/video/layouts/data-bar_apex-big_16x9.mp4" autoplay muted loop playsinline></video><figcaption>关键数字 data-bar</figcaption></figure>
-        <figure><video src="assets/video/layouts/definition-card_agent_16x9.mp4" autoplay muted loop playsinline></video><figcaption>定义卡 definition-card</figcaption></figure>
-        <figure><video src="assets/video/layouts/framework_content-cycle_16x9.mp4" autoplay muted loop playsinline></video><figcaption>循环图 framework</figcaption></figure>
-        <figure><video src="assets/video/layouts/timeline_ai-coding_16x9.mp4" autoplay muted loop playsinline></video><figcaption>时间线 timeline</figcaption></figure>
-        <figure><video src="assets/video/layouts/numbered-list_ai-tools_16x9.mp4" autoplay muted loop playsinline></video><figcaption>编号清单 numbered-list</figcaption></figure>
-        <figure><video src="assets/video/layouts/quote-card_system_16x9.mp4" autoplay muted loop playsinline></video><figcaption>金句卡 quote-card</figcaption></figure>
-        <figure><video src="assets/video/layouts/tool-card_obsidian_16x9.mp4" autoplay muted loop playsinline></video><figcaption>工具卡 tool-card</figcaption></figure>
-        <figure><video src="assets/video/layouts/news-headline_model-release_16x9.mp4" autoplay muted loop playsinline></video><figcaption>突发新闻 news-headline</figcaption></figure>
-      </div>
-      <p class="liblink"><a href="/motion/">这里只是 9 个例子 —— 应用里全部 <b data-motion-count>180</b> 套版式都在「<u>动效库</u>」在线预览、免费下载导入 →</a></p>
-    </div>
-  </div>
-</section>
 
 <!-- 生态 -->
 <section class="sec sec-eco" id="agent">
   <div class="container">
     <div class="sec-head">
-      <p class="eyebrow">生态</p>
       <h2>接进你已有的工作流</h2>
       <p>给 Agent 一份能读写的契约，给剪映一份能继续精修的草稿。</p>
     </div>
@@ -324,47 +305,13 @@
 </section>
 
 <!-- 数据与隐私 -->
-<section class="sec">
-  <div class="container">
-    <div class="sec-head">
-      <p class="eyebrow">本地优先</p>
-      <h2>数据都在你自己的电脑上</h2>
-    </div>
-    <div class="privacy">
-      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" stroke-linecap="round"/></svg></i><h3>素材不出本机</h3><p>转写、版式渲染、成片合成都在本机完成。只有你主动点「AI 写稿 / AI 拆解」时，稿子的文字才会发给你配置的模型接口。</p></div>
-      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M13.5 4.5l-7 8h4.5l-1 7 7.5-8.5h-4.5z" stroke-linejoin="round"/></svg></i><h3>Key 只存在本机</h3><p>API Key 写在你用户目录的配置文件里（<code>ai_config.json</code>），不进项目文件夹、不进 git，也没有账号系统。</p></div>
-      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M12 3.5l7.5 3v5.5c0 4.5-3 7.8-7.5 9.5-4.5-1.7-7.5-5-7.5-9.5V6.5z" stroke-linejoin="round"/><path d="M9 12l2.2 2.2L15.5 10" stroke-linecap="round" stroke-linejoin="round"/></svg></i><h3>开源可审计</h3><p>MIT 许可。仓库里就是应用版的全部源码，第三方来源与署名在 <code>THIRD_PARTY.md</code> 里列全。</p></div>
-    </div>
-  </div>
-</section>
 
 <!-- 为什么 -->
-<section class="sec" id="why">
-  <div class="container">
-    <div class="sec-head">
-      <p class="eyebrow">设计原则</p>
-      <h2>为什么是导演稿，而不是一键成片</h2>
-    </div>
-    <div class="why">
-      <div class="card c1"><div><b>确定性</b><p>剪辑里没有模型。同样一份导演稿，跑一百次结果都一样；哪里不对，能定位到具体哪一句、哪个版式。</p></div><span>不抽卡</span></div>
-      <div class="card c2"><div><b>可修改</b><p>想换一个画面，改契约里的那一行，从「渲染版式」起重跑两个阶段，不用从头再来。</p></div><span>局部重跑</span></div>
-      <div class="card c3"><div><b>人和 Agent 同一份契约</b><p>你能读、Agent 能写。把配画面这件事交给 Agent 时，不需要靠截图和口头描述来回对齐。</p></div><span>JSON · CLI · HTTP</span></div>
-      <div class="card c4"><div><b>本地优先</b><p>重活都在本机：转写、渲染、合成。联网的只有可选的 AI 写稿，用的是你自己的 Key。</p></div><span>离线可用</span></div>
-    </div>
-    <div class="facts">
-      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3.5" y="4.5" width="17" height="12" rx="2.5"/><path d="M9 20.5h6M12 16.5v4" stroke-linecap="round"/></svg></i><h3>macOS 应用版</h3><p>Python、FFmpeg、Chromium、转写模型全部内置，装完即用。</p></div>
-      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg></i><h3>源码运行</h3><p><code style="font-size:13px">bash workbench/setup.sh</code> 一条命令装好依赖和模型。</p></div>
-      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" stroke-linecap="round"/></svg></i><h3>MIT 开源</h3><p>代码、版式、示例全部公开，欢迎提 Issue 和 PR。</p></div>
-      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" stroke-linecap="round"/></svg></i><h3>本机离线转写</h3><p>SenseVoice + Silero VAD，逐字时间戳，不上传音频。</p></div>
-      <div class="card"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M5 7.5l4 4.5-4 4.5M12.5 17h6.5" stroke-linecap="round" stroke-linejoin="round"/></svg></i><h3>Agent 接口</h3><p>CLI 与本地 HTTP API 同构，外部 Agent 可以直接操作项目。</p></div>
-    </div>
-  </div>
-</section>
 
 <!-- 常见问题 -->
 <section class="sec" id="faq">
   <div class="container">
-    <div class="sec-head"><p class="eyebrow">Q&amp;A</p><h2>你可能想知道</h2></div>
+    <div class="sec-head"><h2>你可能想知道</h2></div>
     <div class="faq">
       <details open><summary>OneDraft 收费吗？</summary><div class="a">软件本身 MIT 开源、免费。AI 写稿和 AI 拆解调用你自己的大模型 Key，按量计费，一条视频通常几分到几毛钱；转写、版式渲染、剪辑都在本机，不产生费用。配音（MiniMax）和空镜（Pexels / Pixabay）是可选功能，不填 Key 不影响主流程。</div></details>
       <details><summary>没有剪映能用吗？</summary><div class="a">能。粗剪、字幕、版式、预览成片都不依赖剪映；只有最后一步「推送剪映」需要装剪映专业版（macOS / Windows 都支持，工作台会自动找各平台的默认草稿目录）。</div></details>
@@ -407,7 +354,6 @@ bash workbench/setup.sh
         <li><a data-gh="releases" target="_blank" rel="noopener">下载 macOS 版</a></li>
         <li><a data-gh="releases" target="_blank" rel="noopener">更新记录</a></li>
         <li><a href="#workflow">工作流</a></li>
-        <li><a href="#screens">界面与版式</a></li>
         <li><a href="/motion/">动效库（<span data-motion-count>180</span> 套版式）</a></li>
       </ul></div>
       <div><h4>文档</h4><ul>
