@@ -76,10 +76,10 @@ button { font-family: inherit; }
 .hero .note { margin-top: 16px; font-size: 14px; line-height: 22px; color: var(--muted); }
 .hero .note i { font-style: normal; margin: 0 8px; color: #C3C6D6; }
 
-.hero-visual { position: relative; margin-top: 56px; border-radius: var(--r-md); padding: 64px 96px 0; min-height: 520px; background: linear-gradient(135deg, #D6E4FF 0%, #BFD8FF 42%, #CFE8F4 100%); overflow: hidden; text-align: left; }
+.hero-visual { position: relative; margin-top: 56px; border-radius: var(--r-md); padding: 64px 96px 0; min-height: 520px; overflow: hidden; text-align: left; }
 .hero-visual .shot { position: relative; z-index: 2; width: 82%; margin: 0 auto; border-radius: 14px 14px 0 0; overflow: hidden; box-shadow: var(--shadow-float); background: #fff; }
 .hero-visual .shot img { width: 100%; height: auto; }
-.hero-visual .float { position: absolute; z-index: 3; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: var(--shadow-float); }
+.hero-visual .float { position: absolute; z-index: 3; border-radius: 14px; overflow: hidden; background: #fff; box-shadow: var(--shadow-float); will-change: transform; transition: transform .15s ease-out; }
 .hero-visual .float video, .hero-visual .float img { width: 100%; height: auto; }
 .hero-visual .f1 { width: 20%; left: 40px; top: 300px; transform: rotate(-3deg); }
 .hero-visual .f2 { width: 22%; right: 44px; top: 140px; transform: rotate(2.5deg); }

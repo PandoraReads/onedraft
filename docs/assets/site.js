@@ -78,3 +78,26 @@ const OD_SITE = { owner: 'PandoraReads', repo: 'onedraft' };
 fetch('/motion/catalog.json').then(r => r.ok ? r.json() : null).then((c) => {
   if (c && c.count) document.querySelectorAll('[data-motion-count]').forEach((e) => { e.textContent = c.count; });
 }).catch(() => {});
+
+// 首屏三张浮卡随鼠标 3D 纵轴旋转（视差）；减少动效用户不启用
+(function () {
+  const hv = document.querySelector('.hero-visual');
+  if (!hv || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const cards = [
+    { el: hv.querySelector('.f1'), max: 12, base: 'rotate(-3deg)' },
+    { el: hv.querySelector('.f2'), max: 8,  base: 'rotate(2.5deg)' },
+    { el: hv.querySelector('.f3'), max: 16, base: 'rotate(-2deg)' },
+  ].filter((c) => c.el);
+  hv.addEventListener('pointermove', (e) => {
+    if (e.pointerType && e.pointerType !== 'mouse') return;
+    const r = hv.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width - 0.5;    // -0.5 ~ 0.5
+    const ny = (e.clientY - r.top) / r.height - 0.5;
+    for (const c of cards) {
+      c.el.style.transform = `perspective(900px) rotateY(${(nx * c.max).toFixed(2)}deg) rotateX(${(-ny * c.max).toFixed(2)}deg) ${c.base}`;
+    }
+  });
+  hv.addEventListener('pointerleave', () => {
+    for (const c of cards) c.el.style.transform = c.base;   // 回落到各自的静态倾角
+  });
+})();
