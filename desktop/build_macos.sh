@@ -126,7 +126,7 @@ mkdir -p "$APP/Contents/Resources/stdlib"
 rsync -a --prune-empty-dirs --exclude '__pycache__/' --exclude '*.pyc' --exclude 'site-packages/' --exclude 'test/' --exclude 'idlelib/' \
   --exclude 'tkinter/' --exclude 'turtledemo/' --exclude 'ensurepip/' --exclude 'lib2to3/' --exclude 'lib-dynload/' --exclude 'config-*/' \
   --include '*/' --include '*.py' --exclude '*' "$STDLIB_SRC/" "$APP/Contents/Resources/stdlib/"
-echo "== 4/6 收尾：Info.plist、许可"
+echo "== 4/6 收尾：Info.plist、图标、许可"
 PLIST="$APP/Contents/Info.plist"
 MIN_MACOS="${MIN_MACOS:-$("$PY" desktop/build_tools.py min-macos "$APP")}"
 echo "   最低系统版本：macOS $MIN_MACOS"
@@ -137,6 +137,21 @@ plutil -replace CFBundleDisplayName -string "OneDraft" "$PLIST"
 plutil -replace CFBundleName -string "OneDraft" "$PLIST"
 plutil -replace LSApplicationCategoryType -string "public.app-category.productivity" "$PLIST"
 plutil -replace NSHumanReadableCopyright -string "Copyright © 2026 Rae Pam（潘多拉）· MIT License · 微信 PandoraReads" "$PLIST"
+# 应用图标：macOS 26 起，旧的 .icns 会被系统缩小后垫在一块银灰色玻璃底板上（这圈边是系统加的）。新格式的 OneDraft.icon
+# 系统才按原样渲染：用 Xcode 的 actool 编译成 Assets.car 放进应用，Info.plist 里用 CFBundleIconName 指向它。
+# PyInstaller 放进去的 OneDraft.icns 原样留着，给 macOS 15 及更早的系统用。没有能编译新格式的 Xcode（比如 CI 的 runner）
+# 就只有 .icns，打包照常进行。
+ICON="$BUILD/icon"; rm -rf "$ICON/car" "$ICON/actool.log"; mkdir -p "$ICON/car"   # 上一次打包留下的日志别混进这次的提示里
+if xcode-select -p >/dev/null 2>&1 && xcrun --find actool >/dev/null 2>&1 && xcrun actool "$ICON/OneDraft.icon" --compile "$ICON/car" \
+     --platform macosx --minimum-deployment-target "$MIN_MACOS" --app-icon OneDraft \
+     --output-partial-info-plist "$ICON/car/partial.plist" --output-format human-readable-text >"$ICON/actool.log" 2>&1; then
+  cp "$ICON/car/Assets.car" "$APP/Contents/Resources/Assets.car"
+  plutil -replace CFBundleIconName -string OneDraft "$PLIST"
+  echo "   图标：新格式（macOS 26 起不再被系统垫底板）+ .icns（旧系统用）"
+else
+  echo "   ⚠ 没编成新格式图标，只用 .icns：macOS 26 起图标会带系统加的底板"
+  grep -m 3 -i "error" "$ICON/actool.log" 2>/dev/null || echo "     （这台机器上没有带 actool 的 Xcode）"
+fi
 LIC="$APP/Contents/Resources/licenses"; mkdir -p "$LIC"
 cp THIRD_PARTY.md LICENSE "$LIC/"
 "$PY" desktop/collect_licenses.py "$VENV" "$LIC"
