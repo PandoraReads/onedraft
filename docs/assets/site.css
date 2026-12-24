@@ -358,3 +358,28 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 /* FAQ 关键词：墨色加粗——正文是灰蓝，关键词更深更重，靠对比出重点 */
 .faq summary mark { background: none; color: inherit; padding: 0; }
 .faq .a b { color: var(--ink); font-weight: 650; }
+
+/* ---------- 首屏浮卡动效 ---------- */
+/* 右上角：盖住截图里静止的轨道指针，叠一根缓慢右移的动画指针 */
+.hero-visual .f2 { padding: 0; }
+.hero-visual .f2 i { position: absolute; display: block; }
+.hero-visual .f2 .ph-patch { left: 81.04%; top: 57%; width: 1.12%; height: 12.9%; background: url("assets/img/playhead-patch.png") center / 100% 100% no-repeat; }
+.hero-visual .f2 .ph-line { top: 57.44%; height: 11.95%; width: 2px; margin-left: -1px; background: #C44456; opacity: 0; animation: od-playhead 9s linear infinite; }
+.hero-visual .f2 .ph-line::before { content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%); border: 6px solid transparent; border-top: 8px solid #C44456; border-bottom: 0; }
+@keyframes od-playhead { 0% { left: 81.4%; opacity: 0 } 5% { opacity: 1 } 90% { left: 96.2%; opacity: 1 } 96%, 100% { left: 96.2%; opacity: 0 } }
+/* 右下角：阶段勾逐个从灰变绿，循环 */
+@keyframes od-check {
+  0%, 5% { background-color: #E5E7F0; background-image: none; }
+  9%, 93% { background-color: #2BB673; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  100% { background-color: #E5E7F0; background-image: none; }
+}
+.hero-visual .f3 span::before { animation: od-check 5.6s linear infinite; }
+.hero-visual .f3 span:nth-child(3)::before { animation-delay: .55s; }
+.hero-visual .f3 span:nth-child(4)::before { animation-delay: 1.1s; }
+.hero-visual .f3 span:nth-child(5)::before { animation-delay: 1.65s; }
+.hero-visual .f3 span:nth-child(6)::before { animation-delay: 2.2s; }
+.hero-visual .f3 span:nth-child(7)::before { animation-delay: 2.75s; }
+.hero-visual .f3 span:nth-child(8)::before { animation-delay: 3.3s; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-visual .f2 .ph-line, .hero-visual .f3 span::before { animation: none; }
+}
