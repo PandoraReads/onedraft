@@ -1,0 +1,76 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "words",
+  "type": "string",
+  "label": "大词 JSON：[\"…\"] 2–4 个，按顺序用箭头连",
+  "default": "[\"输入\", \"思考\", \"输出\"]"
+ },
+ {
+  "id": "hl",
+  "type": "string",
+  "label": "要划荧光的词（从 1 数，可空）",
+  "default": "2"
+ },
+ {
+  "id": "note",
+  "type": "string",
+  "label": "底下一句（可空）",
+  "default": "中间那步，才是你的价值"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .mw-w { position: absolute; font-weight: 900; color: #111; font-family: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', sans-serif; white-space: nowrap; }
+  .mw-n { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 700; color: #333; font-family: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', sans-serif; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="5.79">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/marker-words/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 5.79);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const write = (el, text, t, cps) => { const ch = [...text], o = { n: 0 }; el.textContent = ''; tl.to(o, { n: ch.length, duration: Math.max(.2, ch.length / (cps || 14)), ease: 'none', onUpdate: () => el.textContent = ch.slice(0, Math.round(o.n)).join('') }, t); return t + Math.max(.2, ch.length / (cps || 14)); };
+    const ws = (K.parse(K.V.words) || []).slice(0, 4), n = ws.length, hl = parseInt(K.V.hl) || 0;
+    K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#FFFFFF');
+    const fs = Math.min((portrait ? 150 : 130) * S, (portrait ? H * .6 / n : W * .8 / n) * .55);
+    const pos = ws.map((_, i) => portrait ? [W / 2, H * (.16 + .62 * i / Math.max(1, n - 1))] : [W * (.14 + .72 * i / Math.max(1, n - 1)), H * .44]);
+    const wid = ws.map((w) => { const m = K.el('mw-w', w, { fontSize: fs + 'px', visibility: 'hidden' }); const v = m.offsetWidth; m.remove(); return v; });
+    let t = .3;
+    ws.forEach((w, i) => {
+      const [x, y] = pos[i], e = K.el('mw-w', w, { fontSize: fs + 'px' }), ew = e.offsetWidth; e.style.left = x - ew / 2 + 'px'; e.style.top = y - fs * .6 + 'px';
+      if (i + 1 === hl) { const hlp = K.path(`M ${x - ew * .55} ${y + fs * .1} L ${x + ew * .55} ${y + fs * .05}`, '#FFE600', fs * .55); hlp.setAttribute('opacity', .85); hlp.setAttribute('stroke-linecap', 'square'); document.getElementById('ink').insertBefore(hlp, document.getElementById('ink').firstChild.nextSibling);
+        const len = ew * 1.1; hlp.style.strokeDasharray = len; tl.fromTo(hlp, { strokeDashoffset: len }, { strokeDashoffset: 0, duration: .35 }, t + .7); }
+      e.textContent = ''; t = write(e, w, t, 6);
+      if (i < n - 1) { const [x2, y2] = pos[i + 1], gap = portrait ? fs * .8 : 0, a = portrait ? `M ${x} ${y + fs * .6} Q ${x + W * .15} ${(y + y2) / 2} ${x2} ${y2 - fs * .75}` : `M ${x + ew / 2 + 20 * S} ${y} Q ${(x + ew / 2 + x2 - wid[i + 1] / 2) / 2} ${y - fs * .9} ${x2 - wid[i + 1] / 2 - 20 * S} ${y2}`;
+        const ar = K.drawable(K.path(a, '#E5372B', 8 * S)); ar.setAttribute('fill', 'none'); ar.setAttribute('stroke-linecap', 'round'); tl.to(ar, { strokeDashoffset: 0, duration: .4 }, t + .1); t += .5; }
+    });
+    if (K.V.note) { const nt = K.el('mw-n', '', { top: H * (portrait ? .9 : .78) + 'px', fontSize: (portrait ? 48 : 44) * S + 'px' }); write(nt, K.V.note, t + .4, 14); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

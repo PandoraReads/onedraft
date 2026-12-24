@@ -1,0 +1,16 @@
+/* 风格包：文学社论 (editorial-serif)。深墨绿底、金线描边卡片、米白字、金黄强调、宋体大标题，像一份讲究的杂志社论。适合观点、金句、人文话题。参考：awesome-opus5-5-videos 合集里的「动态排版 / 社论风」题材（只取方向，原创实现）。 */
+:root {
+  --paper: #13261E; --paper-dot: #13261E;
+  --ink: #F3E9D6; --ink-soft: #B6AC97; --title-ink: #F3E9D6;
+  --marker: #E7B54A; --marker-alpha: 0; --hl-radius: 0; --kw: rgba(231, 181, 74, .45);
+  --pen-red: #E7B54A; --pen-blue: #9EC9B0;
+  --card: #1D3A2D; --card-stroke: #E7B54A; --shadow-color: #07110D;
+  --accent-fill: #E7B54A; --on-accent: #13261E;
+  --font-hand: 'Songti SC', 'Noto Serif CJK SC', 'Source Han Serif SC', Georgia, serif; --title-weight: 900;
+  --stroke: 1.6px; --roughness: 0; --radius: 2; --title-stroke: 0;
+  --shadow-offset: 10; --shadow-alpha: 0.5;
+}
+html #root.bg-paper { background-color: #13261E;
+  background-image: linear-gradient(90deg, rgba(243,233,214,.06) 1px, transparent 1px), radial-gradient(ellipse at 50% 30%, rgba(243,233,214,.06), transparent 70%);
+  background-size: calc(100% / 8) 100%, 100% 100%; }
+html .title .txt { border-bottom: .06em solid #E7B54A; padding-bottom: .05em; }

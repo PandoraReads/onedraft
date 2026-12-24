@@ -1,0 +1,1 @@
+window.__OC_VARS = {"name": "OneDraft", "tagline": "一句话，出一条剪映草稿", "features": "[\"自动粗剪\", \"101 个版式\", \"一键包装\", \"推到剪映\"]", "bg": "paper"};

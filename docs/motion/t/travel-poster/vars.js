@@ -1,0 +1,1 @@
+window.__OC_VARS = {"place": "OneDraft 岛", "tagline": "下一站：", "date": "2026 · 冬季开航", "bg": "paper"};

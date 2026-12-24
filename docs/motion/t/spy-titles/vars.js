@@ -1,0 +1,1 @@
+window.__OC_VARS = {"kicker": "你的账号名 出品", "title": "偷走你时间的 Bot", "subtitle": "一场 24 小时的追踪", "bg": "paper"};

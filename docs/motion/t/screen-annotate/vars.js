@@ -1,0 +1,1 @@
+window.__OC_VARS = {"annotations": "[]", "preset": "redpen", "bg": "white"};

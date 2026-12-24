@@ -1,0 +1,15 @@
+/* 风格包：包豪斯 (bauhaus)。暖米色底、红黄蓝三原色 + 黑、几何大圆块、方角粗线。适合设计感强的框架、对比、方法论。参考：mg-styles-15 V11（MIT，Vincentwei1021）。 */
+:root {
+  --paper: #F1E9DA; --paper-dot: #F1E9DA;
+  --ink: #111111; --ink-soft: #5A5348;
+  --marker: #F2B705; --marker-alpha: 1; --hl-radius: 0;
+  --pen-red: #E03C31; --pen-blue: #1E4FA3;
+  --card: #FFFDF7; --card-stroke: #111111;
+  --accent-fill: #1E4FA3; --on-accent: #FFFFFF;
+  --font-hand: 'PingFang SC', 'Noto Sans CJK SC', sans-serif; --title-weight: 900;
+  --stroke: 5px; --roughness: 0; --radius: 1; --title-stroke: 0;
+  --shadow-offset: 10; --shadow-alpha: 1; --shadow-color: #E03C31;
+}
+html #root.bg-paper { background-color: #F1E9DA;
+  background-image: radial-gradient(circle at 92% 12%, #F2B705 0 9%, transparent 9.2%), radial-gradient(circle at 6% 92%, #1E4FA3 0 7%, transparent 7.2%),
+                    linear-gradient(135deg, transparent 88%, #E03C31 88% 91%, transparent 91%); background-size: 100% 100%; background-repeat: no-repeat; }

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"stations": "[\"和 AI 聊天\", \"让它做规划\", \"vibe coding\", \"Harness\", \"工作台\"]", "current": "3", "title": "", "accent": "", "desc": "", "kicker": "", "mascot": "on", "bg": "paper"};

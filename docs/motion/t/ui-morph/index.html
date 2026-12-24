@@ -1,0 +1,104 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "一个按钮背后发生了什么"
+ },
+ {
+  "id": "states",
+  "type": "string",
+  "label": "状态 JSON：[{kind: button|loader|search|toggle|card|check, label, text?}]，3–6 个",
+  "default": "[{\"kind\": \"button\", \"label\": \"你点了「生成」\", \"text\": \"生成周报\"}, {\"kind\": \"loader\", \"label\": \"读取会议记录\"}, {\"kind\": \"search\", \"label\": \"检索相关文件\", \"text\": \"会议记录 本周\"}, {\"kind\": \"card\", \"label\": \"整理成周报\", \"text\": \"周报 · 12月第1周\"}, {\"kind\": \"check\", \"label\": \"完成\"}]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .um-box { position: absolute; background: var(--card); border: calc(var(--stroke) * 1.2) solid var(--card-stroke, var(--ink)); overflow: hidden; box-sizing: border-box; }
+  .um-c { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .um-box.fill { background: var(--accent-fill, var(--marker)); } .um-box.fill .um-c { color: var(--on-accent, var(--ink)); }
+  .um-lbl { position: absolute; text-align: center; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .um-step { position: absolute; text-align: center; color: var(--ink-soft); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .um-dot { position: absolute; border-radius: 50%; background: var(--ink-soft); opacity: .35; }
+  .um-dot.on { background: var(--pen-red); opacity: 1; }
+  .um-line { position: absolute; height: .22em; border-radius: .11em; background: var(--ink-soft); opacity: .4; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="10.2">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/ui-morph/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 10.2);
+
+    const st = K.parse(K.V.states), n = st.length;
+    let cy = H * .5;
+    if (K.V.title) { const T = K.title(K.V.title); K.animTitle(tl, T, 0.2); cy = (T.bottom + H) / 2 - 40 * S; }
+    const fs = (portrait ? 48 : 42) * S, U = (portrait ? 1.15 : 1) * S;
+    const dims = { button: [460, 130, 65], loader: [150, 150, 75], search: [760, 120, 60], toggle: [260, 130, 65], card: [620, 380, 34], check: [180, 180, 90] };
+    const box = K.el('um-box', null, { left: W / 2 + 'px', top: cy + 'px', width: 10 + 'px', height: 10 + 'px', borderRadius: 5 + 'px' });
+    const fill = K.el('', null, { position: 'absolute', inset: 0, background: C('--accent-fill') || C('--marker'), opacity: 0 }, box);
+    const dots = st.map((_, i) => K.el('um-dot', null, { left: W / 2 + (i - (n - 1) / 2) * 34 * S - 7 * S + 'px', top: cy + 260 * U + fs * 2.6 + 'px', width: 14 * S + 'px', height: 14 * S + 'px' }));
+    const SL = 1.6, t0 = K.V.title ? 1.0 : .3;
+    const contents = [];
+    st.forEach((s, i) => {
+      const [w, h, r] = (dims[s.kind] || dims.button).map(v => v * U), t = t0 + i * SL;
+      tl.to(box, { left: W / 2 - w / 2, top: cy - h / 2, width: w, height: h, borderRadius: r, duration: .55, ease: 'expo.inOut' }, t);
+      const filled = s.kind === 'button' || s.kind === 'check';
+      tl.to(fill, { opacity: filled ? 1 : 0, duration: .25 }, t + .2);
+      const c = K.el('um-c', null, { opacity: 0, fontSize: fs + 'px', color: filled ? (C('--on-accent') || C('--ink')) : C('--ink') }, box); contents.push(c);
+      if (s.kind === 'button') c.textContent = s.text || '开始';
+      else if (s.kind === 'check') { c.textContent = '✓'; c.style.fontSize = h * .55 + 'px'; }
+      else if (s.kind === 'loader') {
+        const ring = K.el('', null, { position: 'absolute', left: '22%', top: '22%', width: '56%', height: '56%', borderRadius: '50%', boxSizing: 'border-box', border: `${7 * S}px solid ${C('--line') || 'rgba(127,127,127,.25)'}`, borderTopColor: C('--pen-red') }, c);
+        tl.fromTo(ring, { rotation: 0 }, { rotation: 720, duration: SL, ease: 'none' }, t + .3);
+      } else if (s.kind === 'search') {
+        c.style.justifyContent = 'flex-start'; c.style.paddingLeft = h * .4 + 'px'; c.style.fontWeight = 600;
+        const ic = document.createElement('span'); ic.textContent = '🔍 '; c.appendChild(ic);
+        const tx = document.createElement('span'); c.appendChild(tx); const full = s.text || '搜索…';
+        const o = { k: 0 }; tl.to(o, { k: [...full].length, duration: .7, ease: 'none', onUpdate: () => tx.textContent = [...full].slice(0, Math.round(o.k)).join('') }, t + .5);
+      } else if (s.kind === 'toggle') {
+        const knob = K.el('', null, { position: 'absolute', left: h * .12 + 'px', top: h * .12 + 'px', width: h * .76 + 'px', height: h * .76 + 'px', borderRadius: '50%', background: C('--ink') }, c);
+        tl.to(knob, { x: w - h, background: C('--pen-red'), duration: .35, ease: 'back.out(2)' }, t + .8);
+      } else if (s.kind === 'card') {
+        c.style.alignItems = 'flex-start'; c.style.justifyContent = 'flex-start'; c.style.flexDirection = 'column'; c.style.padding = h * .12 + 'px'; c.style.gap = h * .08 + 'px';
+        const hd = document.createElement('div'); hd.textContent = s.text || ''; hd.style.fontSize = fs * 1.0 + 'px'; c.appendChild(hd);
+        [.9, .75, .82, .5].forEach((p, k) => { const ln = K.el('um-line', null, { position: 'relative', width: p * 100 + '%', fontSize: fs + 'px' }, c);
+          tl.fromTo(ln, { scaleX: 0, transformOrigin: '0 50%' }, { scaleX: 1, duration: .3 }, t + .55 + k * .1); });
+      }
+      tl.to(contents.slice(0, -1), { opacity: 0, duration: .15 }, t);
+      tl.to(c, { opacity: 1, duration: .25 }, t + .4);
+      const lbl = K.el('um-lbl', s.label || '', { left: 0, width: W + 'px', top: cy + 260 * U + 'px', fontSize: fs + 'px', opacity: 0 });
+      const step = K.el('um-step', `${i + 1} / ${n}`, { left: 0, width: W + 'px', top: cy + 260 * U + fs * 1.5 + 'px', fontSize: fs * .6 + 'px', opacity: 0 });
+      tl.fromTo([lbl, step], { opacity: 0, y: 14 * S }, { opacity: 1, y: 0, duration: .3 }, t + .2);
+      if (i < n - 1) tl.to([lbl, step], { opacity: 0, duration: .15 }, t + SL);
+      tl.to(dots[i], { opacity: 1, backgroundColor: C('--pen-red'), scale: 1.3, duration: .2 }, t + .2);
+      if (i < n - 1) tl.to(dots[i], { opacity: .35, backgroundColor: C('--ink-soft'), scale: 1, duration: .2 }, t + SL);
+    });
+    tl.fromTo(box, { scale: 1 }, { scale: 1.08, duration: .18, yoyo: true, repeat: 1, ease: 'power1.inOut' }, t0 + (n - 1) * SL + .55);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

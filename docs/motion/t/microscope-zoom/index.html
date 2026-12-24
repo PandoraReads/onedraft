@@ -1,0 +1,78 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "levels",
+  "type": "string",
+  "label": "放大的层级 JSON：[{label, mag}] 2–4 级",
+  "default": "[{\"label\": \"一条视频\", \"mag\": \"×1\"}, {\"label\": \"前 3 秒\", \"mag\": \"×10\"}, {\"label\": \"第一句话\", \"mag\": \"×100\"}]"
+ },
+ {
+  "id": "finding",
+  "type": "string",
+  "label": "最后的发现",
+  "default": "决定 70% 的人走不走"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .mz-l { position: absolute; font-weight: 900; color: #E8FFF6; white-space: nowrap; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; text-shadow: 0 0 6px rgba(0,0,0,.7); }
+  .mz-f { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #fff; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="8.1">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/microscope-zoom/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 8.1);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);const BGP = (c) => K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, c);
+    const lv = (K.parse(K.V.levels) || []).slice(0, 4), n = lv.length;
+    BGP('#0A0A0A');
+    const cx = W / 2, cy = H * (portrait ? .46 : .42), R = Math.min(W, H) * (portrait ? .42 : .33);
+    const defs = SV('defs'), cp = SV('clipPath'); cp.setAttribute('id', 'mzc'); const c = SV('circle'); c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', R); cp.appendChild(c); defs.appendChild(cp); document.getElementById('ink').appendChild(defs);
+    const view = SV('g'); view.setAttribute('clip-path', 'url(#mzc)'); document.getElementById('ink').appendChild(view);
+    const pal = [['#F4D6E4', '#C25A8C'], ['#DDE8F6', '#3E6FB5'], ['#E4F2DA', '#4C9A4C'], ['#FBEBD0', '#C9822E']];
+    const layers = lv.map((l, i) => { const g = SV('g'); view.appendChild(g); const [bg, fg] = pal[i % 4];
+      K.path(K.shape(cx - R, cy - R, 2 * R, 2 * R, 0), null, 0, bg, g);
+      for (let k = 0; k < 26; k++) { const x = cx + (K.rnd() - .5) * 2 * R, y = cy + (K.rnd() - .5) * 2 * R, r = R * (.06 + .08 * K.rnd()); K.path(K.roughEllipse(x, y, r, r * (.7 + .4 * K.rnd()), r * .2), fg, 2 * S, fg, g).setAttribute('fill-opacity', .35); K.path(K.roughEllipse(x, y, r * .3, r * .3, 0), null, 0, fg, g); }
+      g.setAttribute('opacity', 0); return g; });
+    const rim = K.path(K.roughEllipse(cx, cy, R, R, 0), '#2A2A2A', 22 * S); rim.setAttribute('fill', 'none');
+    const fs = (portrait ? 40 : 36) * S;
+    let t = .3;
+    layers.forEach((g, i) => {
+      tl.set(g, { opacity: 1 }, t); if (i) tl.set(layers[i - 1], { opacity: 0 }, t + .5);
+      tl.fromTo(g, { scale: .3, svgOrigin: `${cx} ${cy}`, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(14px)', duration: .5, ease: 'power2.out' }, t);
+      tl.to(g, { filter: 'blur(0px)', duration: .6, ease: 'power2.out' }, t + .6);
+      const l = K.el('mz-l', `${lv[i].mag || ''}  ${lv[i].label || ''}`, { fontSize: fs + 'px' }); l.style.left = cx - l.offsetWidth / 2 + 'px'; l.style.top = cy + R + 30 * S + 'px';
+      tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: .2 }, t + .7); if (i < n - 1) tl.to(l, { opacity: 0, duration: .2 }, t + 1.6);
+      t += 1.8;
+    });
+    // 最后：圈出一个细胞 + 发现
+    const tx = cx + R * .15, ty = cy - R * .1, ring = K.drawable(K.path(K.roughEllipse(tx, ty, R * .22, R * .22, 3 * S), '#FFE14D', 6 * S)); ring.setAttribute('fill', 'none'); tl.to(ring, { strokeDashoffset: 0, duration: .5 }, t);
+    if (K.V.finding) { const f = K.el('mz-f', K.V.finding, { top: cy + R + 100 * S + 'px', fontSize: (portrait ? 52 : 46) * S + 'px', color: '#FFE14D' }); if (!portrait) f.style.top = cy + R + 80 * S + 'px'; tl.fromTo(f, { opacity: 0 }, { opacity: 1, duration: .4 }, t + .4); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

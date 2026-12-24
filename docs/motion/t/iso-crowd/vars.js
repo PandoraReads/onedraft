@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "一个人的公司，其实有 5 个岗位", "people": "[{\"label\": \"选题\"}, {\"label\": \"编剧\"}, {\"label\": \"剪辑\"}, {\"label\": \"运营\"}, {\"label\": \"客服\"}]", "center": "全是你", "bg": "paper"};

@@ -1,0 +1,122 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "从一个想法到能用的工具"
+ },
+ {
+  "id": "stages",
+  "type": "string",
+  "label": "三个阶段名 JSON：[..]",
+  "default": "[\"草图\", \"蓝图\", \"成品\"]"
+ },
+ {
+  "id": "name",
+  "type": "string",
+  "label": "成品名字",
+  "default": "周报生成器"
+ },
+ {
+  "id": "fields",
+  "type": "string",
+  "label": "成品里的几行 JSON：[..]，2–4 行",
+  "default": "[\"选择本周会议记录\", \"按项目自动分组\", \"一键导出到飞书\"]"
+ },
+ {
+  "id": "cta",
+  "type": "string",
+  "label": "成品按钮文字",
+  "default": "生成"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .sr-frame { position: absolute; overflow: hidden; border-radius: 14px; }
+  .sr-pane { position: absolute; inset: 0; }
+  .sr-lbl { position: absolute; font-weight: 900; white-space: nowrap; letter-spacing: .05em; }
+  .sr-tabs { position: absolute; display: flex; gap: .4em; font-weight: 800; white-space: nowrap; }
+  .sr-tabs span { padding: .2em .7em; border-radius: 999px; color: var(--ink-soft); border: 2px solid rgba(0,0,0,0); }
+  .sr-t { position: absolute; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="7.7">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/sketch-to-real/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 7.7);
+
+    const sg = K.parse(K.V.stages), fl = K.parse(K.V.fields);
+    let top = portrait ? H * .12 : H * .1;
+    if (K.V.title) { const T = K.title(K.V.title); K.animTitle(tl, T, 0.2); top = T.bottom + 30 * S; }
+    const fs = (portrait ? 40 : 32) * S;
+    const tabs = K.el('sr-tabs', null, { left: 0, width: W + 'px', justifyContent: 'center', top: top + 'px', fontSize: fs + 'px' });
+    const tabEls = sg.map((s) => { const e = document.createElement('span'); e.textContent = s; tabs.appendChild(e); return e; });
+    tabs.style.display = 'flex';
+    const fy = top + fs * 2.4, fw = portrait ? W * .84 : W * .56, fh = Math.min(H * .94 - fy, fw * (portrait ? 1.15 : .62)), fx = (W - fw) / 2;
+    const frame = K.el('sr-frame', null, { left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px' });
+    const NS = 'http://www.w3.org/2000/svg';
+    // 三层：纸 / 蓝图 / 成品，后一层用 clip-path 从左往右擦出
+    const looks = [
+      { bg: C('--paper'), line: C('--ink'), dash: '', w: 3.2, rough: 7, fill: 'none', txt: C('--ink-soft') },
+      { bg: '#1B3ED2', line: '#E8F0FF', dash: '', w: 1.6, rough: 0, fill: 'none', txt: '#E8F0FF' },
+      { bg: C('--card'), line: C('--card-stroke') || C('--ink'), dash: '', w: 2.2, rough: 0, fill: C('--paper'), txt: C('--ink') }];
+    const panes = looks.map((L, li) => {
+      const p = K.el('sr-pane', null, { background: L.bg }, frame);
+      const s = document.createElementNS(NS, 'svg'); s.setAttribute('width', fw); s.setAttribute('height', fh); s.style.position = 'absolute'; p.appendChild(s);
+      const P = (d, f, sw) => K.path(d, L.line, (sw || L.w) * S, f || 'none', s);
+      const pad = fw * .08, rr = (x, y, w, h) => L.rough ? K.roughRect(x, y, w, h, L.rough * S) : K.roundRect(x, y, w, h, li === 2 ? 12 * S : 2 * S);
+      if (li === 1) { for (let gx = 0; gx < fw; gx += 40 * S) K.path(`M ${gx} 0 L ${gx} ${fh}`, 'rgba(232,240,255,.12)', 1, 'none', s); for (let gy = 0; gy < fh; gy += 40 * S) K.path(`M 0 ${gy} L ${fw} ${gy}`, 'rgba(232,240,255,.12)', 1, 'none', s); }
+      const items = [];
+      items.push(P(rr(pad, pad, fw - 2 * pad, fh * .14), li === 2 ? C('--accent-fill') || C('--marker') : 'none'));
+      const rowH = (fh * .58) / Math.max(1, fl.length);
+      fl.forEach((_, k) => { const y = pad + fh * .2 + k * rowH; items.push(P(rr(pad, y, fh * .07, fh * .07), li === 2 ? C('--pen-blue') : 'none')); items.push(P(L.rough ? K.roughLine(pad + fh * .11, y + fh * .035, fw - pad, y + fh * .035, 4 * S) : `M ${pad + fh * .11} ${y + fh * .035} L ${fw - pad} ${y + fh * .035}`, 'none', li === 2 ? .8 : null)); });
+      const bw = fw * .3, bh = fh * .11, bx = fw - pad - bw, by = fh - pad - bh;
+      items.push(P(rr(bx, by, bw, bh), li === 2 ? C('--pen-red') : 'none'));
+      if (li === 1) { // 标注尺寸
+        K.path(`M ${pad} ${fh - pad * .45} L ${fw - pad} ${fh - pad * .45}`, '#E8F0FF', 1.2 * S, 'none', s).setAttribute('stroke-dasharray', `${6 * S} ${5 * S}`);
+        const dl = K.el('sr-t mono', `${Math.round(fw / S)} × ${Math.round(fh / S)}`, { left: fw / 2 - 60 * S + 'px', top: fh - pad * .45 - fs * .9 + 'px', fontSize: fs * .5 + 'px', color: '#E8F0FF' }, p);
+      }
+      if (li === 2) {
+        const nm = K.el('sr-t', K.V.name || '', { left: pad * 1.5 + 'px', top: pad + fh * .035 + 'px', fontSize: fh * .065 + 'px', fontWeight: 900, color: C('--on-accent') || C('--ink') }, p);
+        fl.forEach((f, k) => K.el('sr-t', f, { left: pad + fh * .11 + 'px', top: pad + fh * .2 + k * rowH - fh * .005 + 'px', fontSize: fh * .05 + 'px', fontWeight: 700, color: C('--ink'), background: C('--card'), paddingRight: '.4em' }, p));
+        K.el('sr-t', K.V.cta || '', { left: bx + 'px', width: bw + 'px', textAlign: 'center', top: by + bh * .18 + 'px', fontSize: bh * .45 + 'px', fontWeight: 900, color: '#fff' }, p);
+      }
+      return { p, items };
+    });
+    const t0 = K.V.title ? 1.0 : .3, SL = 1.7;
+    panes.forEach((pn, i) => {
+      const t = t0 + i * SL;
+      if (i === 0) { tl.fromTo(pn.p, { opacity: 0 }, { opacity: 1, duration: .2 }, t); pn.items.forEach((it, k) => { K.drawable(it); tl.to(it, { strokeDashoffset: 0, duration: .35 }, t + .15 + k * .1); }); }
+      else { tl.fromTo(pn.p, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: .7, ease: 'power2.inOut' }, t); }
+      tl.to(tabEls[i], { color: C('--ink'), borderColor: C('--ink'), duration: .2 }, t);
+      if (i) tl.to(tabEls[i - 1], { color: C('--ink-soft'), borderColor: 'rgba(0,0,0,0)', duration: .2 }, t);
+    });
+    tl.fromTo(frame, { scale: 1 }, { scale: 1.03, duration: .2, yoyo: true, repeat: 1 }, t0 + 2 * SL + .8);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

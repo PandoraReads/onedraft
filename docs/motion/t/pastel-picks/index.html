@@ -1,0 +1,70 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "我离不开的 4 个小工具"
+ },
+ {
+  "id": "items",
+  "type": "string",
+  "label": "卡片 JSON：[{icon, name, note?}] 2–6 张",
+  "default": "[{\"icon\": \"🧠\", \"name\": \"Claude\", \"note\": \"写稿搭子\"}, {\"icon\": \"🎬\", \"name\": \"剪映\", \"note\": \"最后精修\"}, {\"icon\": \"📒\", \"name\": \"Obsidian\", \"note\": \"存灵感\"}, {\"icon\": \"🤖\", \"name\": \"Grok Bot\", \"note\": \"定时干活\"}]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .pp-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #FFF3F6; background-image: radial-gradient(#FFD1DE 2px, transparent 2.6px); background-size: 34px 34px; }
+  .pp-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #4A2A3A; }
+  .pp-c { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15em; font-weight: 900; color: #4A2A3A; border-radius: 1em; box-shadow: 0 .35em 0 rgba(74,42,58,.18); }
+  .pp-c i { font-style: normal; font-size: 1.6em; line-height: 1; }
+  .pp-c small { font-weight: 700; font-size: .58em; color: #8A5A70; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.1">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/pastel-picks/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.1);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const it = (K.parse(K.V.items) || []).slice(0, 6), n = it.length, cols = ['#FFB5C8', '#B5E3FF', '#FFE6A3', '#C9F2C7', '#E2C9FF', '#FFD3B0'];
+    const bg = K.el('pp-bg'); tl.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: .3 }, 0);
+    const tt = K.el('pp-t', K.V.title || '', { top: H * (portrait ? .08 : .07) + 'px', fontSize: (portrait ? 76 : 66) * S + 'px' }); tl.fromTo(tt, { opacity: 0, y: -20 * S }, { opacity: 1, y: 0, duration: .4, ease: 'back.out(2)' }, .1);
+    const cols_ = portrait ? 2 : Math.min(n, n > 4 ? 3 : n), rows = Math.ceil(n / cols_), top = H * (portrait ? .22 : .25), bot = H * .92, gw = W * .88, cw = gw / cols_, ch = Math.min((bot - top) / rows, cw * .9), x0 = (W - gw) / 2;
+    it.forEach((x, i) => {
+      const cx = x0 + (i % cols_) * cw, cy = top + Math.floor(i / cols_) * ch, t = .5 + i * .25, g = 18 * S;
+      const c = K.el('pp-c', null, { left: cx + g + 'px', top: cy + g + 'px', width: cw - 2 * g + 'px', height: ch - 2 * g + 'px', background: cols[i % cols.length], fontSize: Math.min(ch * .17, (cw - 2 * g) / Math.max(4, [...(x.name || '')].length) * 1.1) + 'px' });
+      c.innerHTML = `<i>${x.icon || '✿'}</i><span></span>${x.note ? '<small></small>' : ''}`; c.querySelector('span').textContent = x.name || ''; if (x.note) c.querySelector('small').textContent = x.note;
+      tl.fromTo(c, { scale: 0, rotation: (i % 2 ? 8 : -8) }, { scale: 1, rotation: (i % 2 ? 2 : -2), duration: .45, ease: 'elastic.out(1, .5)' }, t);
+      tl.to(c, { y: -8 * S, duration: .9, yoyo: true, repeat: 3, ease: 'sine.inOut' }, t + .5 + (i % 3) * .2);
+      for (let k = 0; k < 2; k++) { const sx = cx + (k ? cw - g * 1.5 : g * 1.5), sy = cy + g * 1.5, r = 12 * S; const sp = K.el(null, '✦', { position: 'absolute', left: sx + 'px', top: sy + 'px', fontSize: 34 * S + 'px', color: '#FFFFFF', textShadow: '0 0 6px #FF8FB1' });
+        tl.fromTo(sp, { scale: 0, opacity: 0 }, { scale: 1, opacity: 1, duration: .25, yoyo: true, repeat: 1 }, t + .4 + k * .15); }
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "只看总数，你会选错"
+ },
+ {
+  "id": "columns",
+  "type": "string",
+  "label": "表头 JSON：[\"…\"] 2–6 列",
+  "default": "[\"方案\", \"总转化\", \"新粉转化\", \"老粉转化\"]"
+ },
+ {
+  "id": "rows",
+  "type": "string",
+  "label": "行 JSON：[[…], …] 2–6 行",
+  "default": "[[\"A\", \"8%\", \"12%\", \"6%\"], [\"B\", \"10%\", \"9%\", \"5%\"]]"
+ },
+ {
+  "id": "hidden",
+  "type": "string",
+  "label": "先藏起来、后面才打开的列（从 0 数，可空）",
+  "default": "2"
+ },
+ {
+  "id": "highlight",
+  "type": "string",
+  "label": "要高亮的格子 JSON：[[行, 列], …]（从 0 数，可空）",
+  "default": "[[0, 2], [0, 3]]"
+ },
+ {
+  "id": "note",
+  "type": "string",
+  "label": "底部一句（可空）",
+  "default": "拆开一看，A 每一组都更好"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .c-lab { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; }
+  .c-sub { position: absolute; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .c-big { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
+  .c-note { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 800; color: var(--ink-soft); }
+  .sp-c { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+  .sp-c.h { font-weight: 900; color: var(--ink); background: var(--card); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="6.2">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/spreadsheet/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 6.2);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const cs = K.parse(K.V.columns) || [], rs = K.parse(K.V.rows) || [], hid = K.V.hidden === '' ? -1 : parseInt(K.V.hidden), hl = K.parse(K.V.highlight) || [];
+    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
+    const nc = cs.length, nr = rs.length + 1, top = (K.V.title ? T.bottom : H * .08) + 50 * S, tw = W * (portrait ? .94 : .8), x0 = (W - tw) / 2;
+    const rh = Math.min((H * .78 - top) / nr, (portrait ? 110 : 100) * S), cw = tw / nc, fs = Math.min(rh * .4, cw / 5);
+    const grid = K.path(K.shape(x0, top, tw, rh * nr, 4 * S), C('--ink'), K.SW * .6, C('--card')); tl.fromTo(grid, { opacity: 0 }, { opacity: 1, duration: .3 }, .3);
+    const hdr = K.path(K.shape(x0, top, tw, rh, 4 * S), null, 0, C('--ink')); tl.fromTo(hdr, { opacity: 0 }, { opacity: 1, duration: .3 }, .4);
+    for (let r = 1; r < nr; r++) { const l = K.path(`M ${x0} ${top + r * rh} L ${x0 + tw} ${top + r * rh}`, C('--ink-soft'), K.SW * .3); tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: .2 }, .4); }
+    const colEls = cs.map(() => []);
+    const hasH = hid >= 0 && hid < nc;
+    cs.forEach((c, j) => { const e = K.el('sp-c', c, { left: x0 + j * cw + 'px', top: top + 'px', width: cw + 'px', height: rh + 'px', fontSize: fs + 'px', color: C('--paper') || '#fff', fontWeight: 900 }); colEls[j].push(e); if (!(hasH && j === hid)) tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .2 }, .5); });
+    rs.forEach((row, i) => row.forEach((v, j) => { const e = K.el('sp-c', String(v), { left: x0 + j * cw + 'px', top: top + (i + 1) * rh + 'px', width: cw + 'px', height: rh + 'px', fontSize: fs * 1.1 + 'px' }); colEls[j].push(e);
+      if (!(hasH && j === hid)) tl.fromTo(e, { opacity: 0, y: 8 * S }, { opacity: 1, y: 0, duration: .15 }, .8 + i * .35 + j * .06); }));
+    // 隐藏列：先不出现，后面的列往左挤；之后撑开
+    const t1 = .8 + rs.length * .35 + .6;
+    if (hasH) {
+      colEls[hid].forEach((e) => tl.set(e, { opacity: 0 }, 0));
+      for (let j = hid + 1; j < nc; j++) colEls[j].forEach((e) => { tl.set(e, { x: -cw }, 0); tl.to(e, { x: 0, duration: .5, ease: 'power3.inOut' }, t1); });
+      colEls[hid].forEach((e) => tl.fromTo(e, { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: .5, ease: 'power3.out', immediateRender: false }, t1 + .1));
+      const mark = K.path(K.shape(x0 + hid * cw, top, cw, rh * nr, 0), C('--pen-red'), K.SW * 1.2); mark.setAttribute('fill', 'none'); tl.fromTo(mark, { opacity: 0 }, { opacity: 1, duration: .3 }, t1 + .6);
+    }
+    const t2 = t1 + 1.1;
+    hl.forEach(([r, j], k) => { const e = colEls[j] && colEls[j][r + 1]; if (!e) return; const p = K.path(K.shape(x0 + j * cw + 4 * S, top + (r + 1) * rh + 4 * S, cw - 8 * S, rh - 8 * S, 4 * S), null, 0, C('--accent-fill') || C('--marker'));
+      e.parentNode.appendChild(e); tl.fromTo(p, { opacity: 0, scale: .6, svgOrigin: `${x0 + (j + .5) * cw} ${top + (r + 1.5) * rh}` }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(2)' }, t2 + k * .25); });
+    const END = t2 + hl.length * .25 + .3;
+    if (K.V.note) { const nt = K.el('c-note', K.V.note, { top: H * .86 + 'px', fontSize: (portrait ? 44 : 38) * S + 'px', color: C('--ink') }); tl.fromTo(nt, { opacity: 0, y: 16 * S }, { opacity: 1, y: 0, duration: .4 }, END); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

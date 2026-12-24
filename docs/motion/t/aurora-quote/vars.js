@@ -1,0 +1,1 @@
+window.__OC_VARS = {"quote": "工具会过时，判断力不会", "author": "—— 作者", "bg": "paper"};

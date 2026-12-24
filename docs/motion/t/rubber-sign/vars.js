@@ -1,0 +1,1 @@
+window.__OC_VARS = {"sign": "别再手动剪了！", "say": "听我的～", "body": "cup", "bg": "paper"};

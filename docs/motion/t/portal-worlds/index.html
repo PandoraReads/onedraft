@@ -1,0 +1,79 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "如果你不用 AI 剪辑……"
+ },
+ {
+  "id": "worlds",
+  "type": "string",
+  "label": "宇宙 JSON：[\"…\"] 2–5 个，越来越离谱",
+  "default": "[\"一条视频剪 3 天\", \"字幕一个字一个字敲\", \"剪完发现忘了开麦\"]"
+ },
+ {
+  "id": "final",
+  "type": "string",
+  "label": "最后回到的宇宙",
+  "default": "这个宇宙：一句话出草稿"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .pw-w { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; color: #fff; border-radius: 50%; line-height: 1.25; padding: 0 1.2em; }
+  .pw-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }
+  .pw-n { position: absolute; font-weight: 900; color: #7CFF6B; white-space: nowrap; font-family: 'SF Mono', Menlo, monospace; text-shadow: 0 0 6px #1F8A2E; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="7.7">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/portal-worlds/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 7.7);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const ws = (K.parse(K.V.worlds) || []).slice(0, 5).concat(K.V.final ? [K.V.final] : []), n = ws.length;
+    const tt = K.el('pw-t', K.V.title || '', { top: H * .06 + 'px', fontSize: (portrait ? 64 : 56) * S + 'px' }); tl.fromTo(tt, { opacity: 0 }, { opacity: 1, duration: .3 }, .1);
+    const cx = W / 2, cy = H * .52, R = Math.min(W, H) * (portrait ? .4 : .36);
+    const skies = ['#5B2A86', '#B8336A', '#2A6F97', '#8A5A00', '#3A3A3A', '#1F8A2E'];
+    // 传送门：绿色漩涡 = 多层旋转的弧
+    const ring = SV('g'); document.getElementById('ink').appendChild(ring);
+    for (let k = 0; k < 7; k++) { const r = R * (1.02 - k * .08); const p = K.path(`M ${cx + r} ${cy} A ${r} ${r * 1.15} 0 1 1 ${cx - r * .7} ${cy - r * .8}`, k % 2 ? '#7CFF6B' : '#2EC24A', (10 - k) * S, null, ring); p.setAttribute('fill', 'none'); }
+    tl.fromTo(ring, { scale: 0, rotation: 0, svgOrigin: `${cx} ${cy}` }, { scale: 1, rotation: 720 * 3, duration: 1.2 + n * 1.4, ease: 'none' }, .4);
+    tl.fromTo(ring, { scale: 0 }, { scale: 1, duration: .5, ease: 'back.out(2)' }, .4);
+    let t = .9;
+    ws.forEach((w, i) => {
+      const last = i === n - 1 && !!K.V.final, e = K.el('pw-w', w, { left: cx - R * .88 + 'px', top: cy - R * .88 * 1.1 + 'px', width: R * 1.76 + 'px', height: R * 1.76 * 1.1 + 'px', fontSize: Math.min(R * .2, R * 1.4 / Math.max(4, [...w].length) * 1.6) + 'px', background: last ? '#1F8A2E' : skies[i % skies.length] });
+      const lb = K.el('pw-n', last ? 'C-137 ✓' : `宇宙 #${(i + 1) * 31 + 7}`, { fontSize: (portrait ? 36 : 30) * S + 'px' }); lb.style.left = cx - lb.offsetWidth / 2 + 'px'; lb.style.top = cy - R * 1.15 * 1.1 - lb.offsetHeight + 'px';
+      tl.fromTo(e, { scale: 0, rotation: 90, opacity: 1 }, { scale: 1, rotation: 0, duration: .45, ease: 'power3.out' }, t);
+      tl.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .15 }, t + .2);
+      if (!(i === n - 1)) { tl.to(e, { scale: 3, opacity: 0, duration: .4, ease: 'power2.in' }, t + 1.1); tl.to(lb, { opacity: 0, duration: .1 }, t + 1.1); }
+      t += 1.4;
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

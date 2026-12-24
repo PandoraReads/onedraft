@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "我常用的 4 个工具", "tools": "[{\"name\": \"Claude\", \"desc\": \"写稿 · 拆解\", \"color\": \"pink\"}, {\"name\": \"剪映\", \"desc\": \"剪辑 · 字幕\", \"color\": \"yellow\"}, {\"name\": \"Obsidian\", \"desc\": \"笔记 · 素材\", \"color\": \"lilac\"}, {\"name\": \"BotOffice\", \"desc\": \"让它们一起干活\", \"color\": \"red\"}]", "hold": "1.5"};

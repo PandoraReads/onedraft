@@ -1,0 +1,1 @@
+window.__OC_VARS = {"items": "[\"剪辑插件安装\", \"导演 SKILL\", \"复用 SKILL\"]", "per": "1.2", "bg": "paper"};

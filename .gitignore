@@ -36,3 +36,5 @@ desktop/.build/
 /models/
 *.dmg
 /.tools/
+.vercel
+.env*

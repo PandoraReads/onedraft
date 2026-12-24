@@ -1,0 +1,101 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "kicker",
+  "type": "string",
+  "label": "左上小标签（英文 / 编号，可空）",
+  "default": "AI · EDITORIAL CUT"
+ },
+ {
+  "id": "headline",
+  "type": "string",
+  "label": "大字（用【】把重点词标红）",
+  "default": "全由【AI】完成"
+ },
+ {
+  "id": "sub",
+  "type": "string",
+  "label": "下面一行小字（可空）",
+  "default": ""
+ },
+ {
+  "id": "sticker",
+  "type": "string",
+  "label": "角上的贴纸 emoji（可空）",
+  "default": "✨"
+ },
+ {
+  "id": "pos",
+  "type": "string",
+  "label": "位置：top（上方）/ mid（中间）/ low（下方）",
+  "default": "top"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：green（叠在口播上，默认）/ paper / white",
+  "default": "green"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .cc-card { position: absolute; background: #F3EEE3; color: #161616; padding: .55em .75em .6em; box-sizing: border-box;
+    clip-path: polygon(0 3%, 6% 0, 18% 2%, 33% 0, 51% 2.5%, 68% 0, 84% 2%, 100% 0, 99% 50%, 100% 97%, 85% 100%, 66% 97.5%, 49% 100%, 30% 98%, 14% 100%, 0 97%, 1% 50%); }
+  .cc-k { display: inline-block; background: #161616; color: #F3EEE3; font-weight: 800; letter-spacing: .08em; padding: .15em .5em; font-family: 'SF Mono', Menlo, monospace; }
+  .cc-h { font-weight: 900; line-height: 1.12; margin-top: .25em; }
+  .cc-s { font-weight: 700; color: #6B645A; margin-top: .3em; }
+  .cc-tape { position: absolute; background: #F5C542; }
+  .cc-sh { position: absolute; background: #2A2420; }
+  .cc-st { position: absolute; display: flex; align-items: center; justify-content: center; line-height: 1; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="3.6">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/collage-card/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 3.6);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    // 【】里的字标成朱红
+    const rich = (el, t) => { el.innerHTML = ''; String(t || '').split(/(【[^】]*】)/).forEach((p) => { if (!p) return; const s = document.createElement('span');
+      if (p[0] === '【') { s.textContent = p.slice(1, -1); s.style.color = '#E8432E'; } else s.textContent = p; el.appendChild(s); }); };
+    const pos = K.V.pos || 'top', cw = W * (portrait ? .62 : .36), fs = (portrait ? 80 : 60) * S;
+    const card = K.el('cc-card', null, { width: cw + 'px', fontSize: fs + 'px' });
+    if (K.V.kicker) K.el('cc-k', K.V.kicker, { fontSize: fs * .3 + 'px' }, card);
+    const h = K.el('cc-h', '', {}, card); rich(h, K.V.headline);
+    if (K.V.sub) K.el('cc-s', K.V.sub, { fontSize: fs * .36 + 'px' }, card);
+    const ch = card.offsetHeight, x = portrait ? W * .06 : W * .05;
+    const y = pos === 'low' ? H * .62 : pos === 'mid' ? H * .4 - ch / 2 : H * (portrait ? .16 : .12);
+    card.style.left = x + 'px'; card.style.top = y + 'px';
+    const sh = K.el('cc-sh', null, { left: x + fs * .22 + 'px', top: y + fs * .28 + 'px', width: cw + 'px', height: ch + 'px', clipPath: getComputedStyle(card).clipPath });
+    card.parentNode.appendChild(card);
+    const tape = K.el('cc-tape', null, { width: cw * .32 + 'px', height: fs * .5 + 'px', left: x + cw * .34 + 'px', top: y - fs * .25 + 'px' });
+    tl.fromTo([sh, card], { y: 90 * S, rotation: -9, opacity: 0, transformOrigin: '20% 100%' }, { y: 0, rotation: -2.5, opacity: 1, duration: .45, ease: 'back.out(1.8)' }, .1);
+    tl.fromTo(tape, { scaleX: 0, rotation: 4, transformOrigin: '0% 50%' }, { scaleX: 1, duration: .25, ease: 'power2.out' }, .45);
+    if (K.V.sticker) {
+      const ss = fs * 2.2, sx = x + cw - ss * .55, sy = y - ss * .35;
+      const burst = K.path('M ' + [...Array(24).keys()].map((i) => { const a = i / 24 * Math.PI * 2, r = i % 2 ? ss * .32 : ss * .5; return `${sx + ss / 2 + Math.cos(a) * r} ${sy + ss / 2 + Math.sin(a) * r}`; }).join(' L ') + ' Z', '#161616', 3 * S, '#E8432E');
+      const st = K.el('cc-st', K.V.sticker, { left: sx + 'px', top: sy + 'px', width: ss + 'px', height: ss + 'px', fontSize: ss * .42 + 'px' });
+      tl.fromTo([burst, st], { scale: 0, rotation: -40, svgOrigin: `${sx + ss / 2} ${sy + ss / 2}`, transformOrigin: '50% 50%' }, { scale: 1, rotation: 0, duration: .4, ease: 'back.out(2.5)' }, .55);
+      tl.to(burst, { rotation: 20, svgOrigin: `${sx + ss / 2} ${sy + ss / 2}`, duration: 2.4, ease: 'none' }, .95);
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

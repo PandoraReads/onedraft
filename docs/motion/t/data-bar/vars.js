@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "Apex Dashboard 下载量", "mode": "bars", "bars": "[{\"label\": \"3 月\", \"value\": 8}, {\"label\": \"6 月\", \"value\": 21}, {\"label\": \"9 月\", \"value\": 45}, {\"label\": \"11 月\", \"value\": 68}]", "unit": "K", "highlight": "0", "big": "68K+", "caption": "累计下载，仍在增长", "bg": "paper"};

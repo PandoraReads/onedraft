@@ -1,0 +1,72 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "target",
+  "type": "string",
+  "label": "锁定的目标",
+  "default": "爆款标题"
+ },
+ {
+  "id": "readouts",
+  "type": "string",
+  "label": "读数 JSON：[{k, v}] 2–5 条",
+  "default": "[{\"k\": \"字数\", \"v\": \"14 字\"}, {\"k\": \"数字\", \"v\": \"有 ✓\"}, {\"k\": \"反差\", \"v\": \"强\"}, {\"k\": \"预测点击率\", \"v\": \"8.7%\"}]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .hl-t { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #D7F9FF; text-align: center; }
+  .hl-k { position: absolute; font-weight: 700; color: #6FA7B8; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; white-space: nowrap; }
+  .hl-v { position: absolute; font-weight: 900; color: #00E5FF; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; white-space: nowrap; text-shadow: 0 0 8px rgba(0,229,255,.6); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="5.57">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/hud-lock/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 5.57);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const write = (el, text, t, cps) => { const ch = [...text], o = { n: 0 }; el.textContent = ''; tl.to(o, { n: ch.length, duration: Math.max(.2, ch.length / (cps || 14)), ease: 'none', onUpdate: () => el.textContent = ch.slice(0, Math.round(o.n)).join('') }, t); return t + Math.max(.2, ch.length / (cps || 14)); };const BGP = (c) => K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, c);
+    const rd = (K.parse(K.V.readouts) || []).slice(0, 5), cyan = '#00E5FF';
+    BGP('#050B14');
+    for (let k = 0; k < 24; k++) { const y = H * k / 24; K.path(`M 0 ${y} L ${W} ${y}`, cyan, 1 * S).setAttribute('opacity', .06); }
+    const tw = W * (portrait ? .8 : .44), th = tw * .5, tx = portrait ? (W - tw) / 2 : W * .08, ty = portrait ? H * .14 : (H - th) / 2;
+    const tg = K.el('hl-t', K.V.target || '', { left: tx + 'px', top: ty + 'px', width: tw + 'px', height: th + 'px', fontSize: Math.min(th * .3, tw / Math.max(3, [...(K.V.target || '')].length) * .9) + 'px', background: 'rgba(0,229,255,.06)' });
+    tl.fromTo(tg, { opacity: 0 }, { opacity: 1, duration: .3 }, .2);
+    // 四个角标从远处收拢锁定
+    const L4 = 40 * S, corners = [[tx, ty, 1, 1], [tx + tw, ty, -1, 1], [tx, ty + th, 1, -1], [tx + tw, ty + th, -1, -1]].map(([x, y, sx, sy]) => { const p = K.path(`M ${x} ${y + sy * L4} L ${x} ${y} L ${x + sx * L4} ${y}`, cyan, 5 * S); p.setAttribute('fill', 'none'); return [p, sx, sy]; });
+    corners.forEach(([p, sx, sy]) => tl.fromTo(p, { x: -sx * 120 * S, y: -sy * 80 * S, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: .45, ease: 'power3.out' }, .5));
+    tl.to(corners.map((c) => c[0]), { opacity: .3, duration: .08, yoyo: true, repeat: 3 }, .95);
+    const scan = K.path(`M ${tx} 0 L ${tx + tw} 0`, cyan, 4 * S); scan.style.filter = `drop-shadow(0 0 ${6 * S}px ${cyan})`;
+    tl.fromTo(scan, { y: ty, opacity: 1 }, { y: ty + th, duration: .8, ease: 'none', repeat: 1, yoyo: true }, 1.2); tl.set(scan, { opacity: 0 }, 0); tl.set(scan, { opacity: 1 }, 1.2); tl.to(scan, { opacity: 0, duration: .2 }, 2.8);
+    const fs = (portrait ? 40 : 36) * S, rx = portrait ? tx : tx + tw + 80 * S, ry = portrait ? ty + th + 80 * S : ty;
+    const link = K.drawable(K.path(portrait ? `M ${tx + tw / 2} ${ty + th} L ${tx + tw / 2} ${ry - 20 * S}` : `M ${tx + tw} ${ty + th / 2} L ${rx - 20 * S} ${ty + th / 2}`, cyan, 2 * S)); tl.to(link, { strokeDashoffset: 0, duration: .3 }, 1.6);
+    let t = 1.9; rd.forEach((r, i) => { const y = ry + i * fs * 1.9; const k = K.el('hl-k', (r.k || '') + ' ▸', { left: rx + 'px', top: y + 'px', fontSize: fs * .8 + 'px' }); tl.fromTo(k, { opacity: 0 }, { opacity: 1, duration: .1 }, t);
+      const v = K.el('hl-v', '', { left: rx + fs * 6 + 'px', top: y - fs * .1 + 'px', fontSize: fs + 'px' }); t = write(v, r.v || '', t + .1, 18) + .15; });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

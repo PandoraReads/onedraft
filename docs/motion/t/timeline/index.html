@@ -1,0 +1,65 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "title", "type": "string", "label": "标题", "default": "AI 编程工具这一年"}, {"id": "events", "type": "string", "label": "事件 JSON：[{time, text}]，3–6 个", "default": "[{\"time\": \"2025.02\", \"text\": \"Vibe Coding 一词走红\"}, {\"time\": \"2025.05\", \"text\": \"Claude Code 正式发布\"}, {\"time\": \"2025.09\", \"text\": \"Agent 能连续工作数小时\"}, {\"time\": \"2026.03\", \"text\": \"人人都能做小工具\"}]"}, {"id": "highlight", "type": "string", "label": "红笔圈出第几个（0 = 不圈）", "default": "4"}, {"id": "bg", "type": "string", "label": "背景：paper / green / white", "default": "paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .tm { font-weight: 700; color: var(--pen-red); white-space: nowrap; }
+  .tx { font-weight: 700; line-height: 1.25; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="7.5">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/timeline/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 7.5);
+    // 时间线：标题 → 主线从头画到尾 → 每个节点依次：圆点弹出 + 时间 + 事件 → 红笔圈重点
+    const ev = K.parse(K.V.events) || [], n = ev.length, hi = parseInt(K.V.highlight || '0', 10);
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, .2);
+    const top = T.bottom + (portrait ? 100 : 80) * S, bot = H * .92, pts = [];
+    if (!portrait) {
+      const y = top + (bot - top) * .45, x0 = W * .08, x1 = W * .92;
+      const p = K.drawable(K.path(K.roughLine(x0, y, x1, y, 5 * S), C('--ink'), K.SW)); tl.to(p, { strokeDashoffset: 0, duration: .8 }, 1.0);
+      ev.forEach((e, i) => pts.push({ x: x0 + (x1 - x0) * (i + .5) / n, y, up: i % 2 === 0 }));
+    } else {
+      const x = W * .2, y0 = top, y1 = bot;
+      const p = K.drawable(K.path(K.roughLine(x, y0, x, y1, 5 * S), C('--ink'), K.SW)); tl.to(p, { strokeDashoffset: 0, duration: .8 }, 1.0);
+      ev.forEach((e, i) => pts.push({ x, y: y0 + (y1 - y0) * (i + .5) / n }));
+    }
+    const boxes = [];
+    ev.forEach((e, i) => {
+      const P = pts[i], t = 1.5 + i * .8, r = 16 * S;
+      const dot = K.path(K.roughEllipse(P.x, P.y, r, r, 2), null, 0, C('--pen-red'));
+      tl.fromTo(dot, { scale: 0, transformOrigin: '50% 50%' }, { scale: 1, duration: .3, ease: 'back.out(3)' }, t);
+      const fs = (portrait ? 64 : 44) * S, bw = portrait ? W * .68 : (W * .84) / n - 20 * S;
+      const tm = K.el('tm', e.time || '', { fontSize: fs * .85 + 'px' }), tx = K.el('tx', e.text || '', { fontSize: fs + 'px', width: bw + 'px' });
+      if (!portrait) {
+        tm.style.left = P.x - tm.offsetWidth / 2 + 'px'; tx.style.left = P.x - bw / 2 + 'px'; tx.style.textAlign = 'center';
+        if (P.up) { tm.style.top = P.y + 30 * S + 'px'; tx.style.top = P.y - 40 * S - tx.offsetHeight + 'px'; }
+        else { tm.style.top = P.y - 30 * S - tm.offsetHeight + 'px'; tx.style.top = P.y + 40 * S + 'px'; }
+      } else { tm.style.left = tx.style.left = P.x + 50 * S + 'px'; tm.style.top = P.y - tm.offsetHeight - 2 * S + 'px'; tx.style.top = P.y + 6 * S + 'px'; }
+      tl.fromTo([tm, tx], { opacity: 0, y: 12 * S }, { opacity: 1, y: 0, duration: .35, stagger: .1 }, t + .15);
+      boxes.push(tx);
+    });
+    if (hi >= 1 && hi <= n) {
+      const e = boxes[hi - 1], x = e.offsetLeft, y = e.offsetTop, w = e.offsetWidth, h = e.offsetHeight;
+      const p = K.drawable(K.path(K.roughEllipse(x + w / 2, y + h / 2, w * (portrait ? .56 : .6), h * .9 + 20 * S, 8 * S), C('--pen-red'), K.SW * 1.1));
+      tl.to(p, { strokeDashoffset: 0, duration: .6 }, 1.5 + n * .8 + .2);
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "window",
+  "type": "string",
+  "label": "窗口标题",
+  "default": "文案.docx"
+ },
+ {
+  "id": "ask",
+  "type": "string",
+  "label": "小助手的问题",
+  "default": "看起来你在写口播稿，需要帮忙吗？"
+ },
+ {
+  "id": "options",
+  "type": "string",
+  "label": "选项按钮 JSON：[\"…\"] 2–3 个",
+  "default": "[\"帮我写开头\", \"帮我改短\", \"不用了\"]"
+ },
+ {
+  "id": "pick",
+  "type": "string",
+  "label": "最后被点中的选项（从 1 数）",
+  "default": "1"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .oh-w { position: absolute; background: #ECE9D8; border: 3px solid #0A246A; box-shadow: .3em .3em 0 rgba(0,0,0,.25); }
+  .oh-bar { position: absolute; left: 0; top: 0; width: 100%; background: linear-gradient(90deg, #0A246A, #3A6EA5); color: #fff; font-weight: 800; padding: .2em .6em; box-sizing: border-box; font-family: Tahoma, 'PingFang SC', sans-serif; }
+  .oh-doc { position: absolute; background: #fff; border: 2px inset #ccc; color: #333; font-family: 'Times New Roman', 'Songti SC', serif; line-height: 1.6; padding: .6em; overflow: hidden; }
+  .oh-b { position: absolute; background: #FFFFE1; border: 2px solid #333; border-radius: .6em; color: #111; padding: .6em .8em; font-family: Tahoma, 'PingFang SC', sans-serif; font-weight: 700; line-height: 1.35; }
+  .oh-o { display: block; margin-top: .4em; padding: .15em .5em; border: 2px outset #ddd; background: #ECE9D8; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="9.0">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/office-helper/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 9.0);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const write = (el, text, t, cps) => { const ch = [...text], o = { n: 0 }; el.textContent = ''; tl.to(o, { n: ch.length, duration: Math.max(.2, ch.length / (cps || 14)), ease: 'none', onUpdate: () => el.textContent = ch.slice(0, Math.round(o.n)).join('') }, t); return t + Math.max(.2, ch.length / (cps || 14)); };const BGP = (c) => K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, c);
+    const op = (K.parse(K.V.options) || []).slice(0, 3), pick = Math.max(1, Math.min(op.length, parseInt(K.V.pick) || 1)) - 1;
+    BGP('#3A6EA5');
+    const ww = W * (portrait ? .92 : .64), wh = H * (portrait ? .5 : .72), wx = portrait ? (W - ww) / 2 : W * .05, wy = H * (portrait ? .06 : .1), fs = (portrait ? 34 : 30) * S;
+    const win = K.el('oh-w', null, { left: wx + 'px', top: wy + 'px', width: ww + 'px', height: wh + 'px' });
+    const bar = K.el('oh-bar', '📄 ' + (K.V.window || ''), { fontSize: fs * .9 + 'px' }, win);
+    const doc = K.el('oh-doc', '', { left: 14 * S + 'px', top: fs * 2 + 'px', width: ww - 28 * S + 'px', height: wh - fs * 2 - 14 * S + 'px', fontSize: fs + 'px', boxSizing: 'border-box' }, win);
+    tl.fromTo(win, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .25 }, .1);
+    let t = write(doc, '大家好，今天我想聊一聊……', .4, 10);
+    // 小助手：一张会眨眼的便利贴
+    const hx = portrait ? W * .62 : wx + ww + 30 * S, hy = portrait ? wy + wh + 80 * S : wy + wh * .55, hs = (portrait ? 170 : 160) * S;
+    const g = SV('g'); document.getElementById('ink').appendChild(g);
+    K.path(K.shape(hx, hy, hs, hs, 6 * S), '#B8A000', 4 * S, '#FFE45C', g); K.path(`M ${hx + hs * .75} ${hy + hs} L ${hx + hs} ${hy + hs * .75} L ${hx + hs} ${hy + hs} Z`, null, 0, '#E0C400', g);
+    const eyes = [K.path(K.roughEllipse(hx + hs * .35, hy + hs * .4, hs * .07, hs * .1, 0), null, 0, '#222', g), K.path(K.roughEllipse(hx + hs * .65, hy + hs * .4, hs * .07, hs * .1, 0), null, 0, '#222', g)];
+    K.path(`M ${hx + hs * .32} ${hy + hs * .65} Q ${hx + hs * .5} ${hy + hs * .8} ${hx + hs * .68} ${hy + hs * .65}`, '#222', 4 * S, null, g).setAttribute('fill', 'none');
+    tl.fromTo(g, { y: H * .4, opacity: 1 }, { y: 0, duration: .45, ease: 'back.out(2)' }, t + .2); tl.set(g, { opacity: 0 }, 0); tl.set(g, { opacity: 1 }, t + .2);
+    tl.to(eyes, { scaleY: .1, svgOrigin: `${hx + hs / 2} ${hy + hs * .4}`, duration: .08, yoyo: true, repeat: 1 }, t + 1.2); tl.to(g, { rotation: -6, svgOrigin: `${hx + hs / 2} ${hy + hs}`, duration: .15, yoyo: true, repeat: 3 }, t + .7);
+    // 气泡 + 选项
+    const bw = portrait ? W * .62 : W * .3, b = K.el('oh-b', null, { fontSize: fs + 'px', width: bw + 'px' }); const q = document.createElement('div'); q.textContent = K.V.ask || ''; b.appendChild(q);
+    const ob = op.map((o) => { const e = document.createElement('span'); e.className = 'oh-o'; e.textContent = '○ ' + o; b.appendChild(e); return e; });
+    b.style.left = (portrait ? W * .06 : hx - bw * .55) + 'px'; b.style.top = hy - b.offsetHeight - 30 * S + 'px';
+    tl.fromTo(b, { opacity: 0, scale: .6, transformOrigin: '80% 100%' }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(2)' }, t + .7);
+    if (ob[pick]) { tl.to(ob[pick], { backgroundColor: '#316AC5', color: '#fff', duration: .1 }, t + 2.0); tl.call(() => { ob[pick].textContent = '● ' + op[pick]; }, null, t + 2.0); tl.call(() => { ob[pick].textContent = '○ ' + op[pick]; }, null, .01);
+      tl.to(b, { opacity: 0, duration: .2 }, t + 2.5); tl.call(() => {}, null, t + 2.6); t = write(doc, '大家好，今天我想聊一聊……\n\n✨ 你有没有发现，越努力的人，越容易被算法忽略？', t + 2.6, 18); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

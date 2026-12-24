@@ -1,0 +1,7799 @@
+{
+ "generated": "2026-12-24",
+ "default_style": "neo-brutal",
+ "style_packs": [
+  {
+   "name": "art-deco",
+   "label": "装饰艺术",
+   "desc": "墨绿底、香槟金双线边框、角落扇形、底部放射光、宋体宽字距标题。适合高级感、榜单、颁奖式盘点。",
+   "cat": "其他"
+  },
+  {
+   "name": "bauhaus",
+   "label": "包豪斯",
+   "desc": "暖米色底、红黄蓝三原色 + 黑、几何大圆块、方角粗线。适合设计感强的框架、对比、方法论。",
+   "cat": "其他"
+  },
+  {
+   "name": "botoffice",
+   "label": "BotOffice 纸感红",
+   "desc": "品牌主风格：暖纸色底 + 墨黑粗描边 + 硬投影 + 樱桃红点缀（和 botoffice.ai、BotOffice 办公室同一套色）。片头片尾、讲产品、讲观点用。",
+   "cat": "其他"
+  },
+  {
+   "name": "botoffice-night",
+   "label": "BotOffice 夜班",
+   "desc": "深紫夜色方格底（对应 BotOffice「下班后办公室还在加班」的夜景），手机 / 远程 / 收尾段落用；标题白字，卡片仍是白底黑字。",
+   "cat": "其他"
+  },
+  {
+   "name": "collage-zine",
+   "label": "拼贴杂志",
+   "desc": "暖白报纸底 + 细颗粒，黑粗体字，白卡片配朱红错位硬投影，黄色胶带划重点。适合 AI 工具教程、包装感强的口播。来源：对标「Codex 包装视频自动剪辑动效」（只取风格特征，重新实现）。",
+   "cat": "其他"
+  },
+  {
+   "name": "editorial-serif",
+   "label": "文学社论",
+   "desc": "深墨绿底、金线描边卡片、米白字、金黄强调、宋体大标题，像一份讲究的杂志社论。适合观点、金句、人文话题。",
+   "cat": "其他"
+  },
+  {
+   "name": "film-noir",
+   "label": "黑白胶片",
+   "desc": "暗灰底、胶片颗粒和暗角、纯白字、一道血红强调。适合悬念开场、反转、\"真相是……\"类内容。",
+   "cat": "其他"
+  },
+  {
+   "name": "glass-gradient",
+   "label": "渐变玻璃",
+   "desc": "浅灰蓝底 + 左上淡蓝、右下淡粉两团柔光，半透明磨砂白卡、深蓝字。适合年轻向、潮流工具、产品发布。12-04 改：背景和「玻璃产品展示」版式一致。",
+   "cat": "其他"
+  },
+  {
+   "name": "handdrawn-notes",
+   "label": "手绘标注",
+   "desc": "纸面点阵、手写楷体、荧光笔、抖动线条。常用默认风格。",
+   "cat": "其他"
+  },
+  {
+   "name": "keynote",
+   "label": "发布会",
+   "desc": "纯黑舞台、大号白字、一圈柔和的彩色光晕、细描边卡片。适合产品发布、重大更新、金句收尾。",
+   "cat": "其他"
+  },
+  {
+   "name": "line-art",
+   "label": "黑金细线",
+   "desc": "黑底香槟金细线，干净克制的极简图解。适合概念图解、框架讲解。",
+   "cat": "其他"
+  },
+  {
+   "name": "neo-brutal",
+   "label": "米白粗描边",
+   "desc": "米白点阵底、黑粗描边圆角卡 + 硬投影、荧光黄标题。原「黑黄粗描边」，12-04 改名。来源：对标拆解 01（只取风格特征，重新实现）。",
+   "cat": "其他"
+  },
+  {
+   "name": "neo-brutal-yellow",
+   "label": "黑黄粗描边",
+   "desc": "整屏荧光黄底、黑粗描边白卡 + 硬投影、粉色荧光笔。来源：对标拆解 01（只取风格特征，重新实现）。",
+   "cat": "其他"
+  },
+  {
+   "name": "peach-studio",
+   "label": "杏桃工作室",
+   "desc": "杏桃渐变底 + 点阵、磨砂浅杏卡片、四角裁切线、黑色超粗黑体压在倾斜橙胶带上、红色细线点缀，适合 AI 工具教程、动效包装、剪辑类内容。来源：对标拆解（只取风格特征，重新实现）。",
+   "cat": "其他"
+  },
+  {
+   "name": "swiss",
+   "label": "瑞士排版",
+   "desc": "米灰底、黑字、一抹正红、细线方格、零装饰。适合干净的观点、数据、信息讲解。",
+   "cat": "其他"
+  },
+  {
+   "name": "warm-cinema",
+   "label": "暖纸电影感",
+   "desc": "米白暖纸 + 柔和暗角、衬线中文标题、单一橙色强调、细线卡片和黑色代码窗，适合全动画独白、经验分享、AI 方法讲解。来源：对标拆解（只取风格特征，重新实现）。",
+   "cat": "其他"
+  },
+  {
+   "name": "warm-notebook",
+   "label": "暖纸点点本",
+   "desc": "米白点点笔记本纸（和竖版录屏装饰框同一种纸）、衬线中文标题、单一橙色强调、细线卡片和黑色代码窗，适合全动画独白、经验分享、AI 方法讲解。由暖纸电影感改来（12-04 晚：从暖纸故事那版改成点点笔记本纸的背景）。",
+   "cat": "其他"
+  },
+  {
+   "name": "watercolor",
+   "label": "水彩",
+   "desc": "暖白纸、晕染色块、柔和蓝绿和橙、轻微抖动的手写线。适合温柔的情绪段、生活方式、读书分享。",
+   "cat": "其他"
+  }
+ ],
+ "intents": [
+  {
+   "id": "hook",
+   "name": "开场钩子 / 片名",
+   "signal": "第 1–2 句；反常识、结果先行、抛问题、亮片名",
+   "picks": [
+    "frame-break",
+    "tape-title",
+    "collage-title",
+    "frame-question",
+    "variety-pop",
+    "ransom-title",
+    "text-flash-cuts",
+    "spy-titles",
+    "synthwave-title",
+    "anime-dash",
+    "sticker-slap",
+    "kino-montage",
+    "impasto-strokes",
+    "woodcut-carve",
+    "series-open",
+    "travel-poster",
+    "trailer",
+    "multi-cursor"
+   ]
+  },
+  {
+   "id": "agenda",
+   "name": "预告本期内容",
+   "signal": "「今天讲 3 件事」「这期分几步」",
+   "picks": [
+    "agenda-flash",
+    "news-package",
+    "game-show",
+    "sketchnote-map",
+    "stained-window",
+    "soft-icons"
+   ]
+  },
+  {
+   "id": "pain",
+   "name": "痛点 / 焦虑场景",
+   "signal": "「你是不是也…」「每天都…」「越…越…」",
+   "picks": [
+    "notif-stack",
+    "pain-solution",
+    "silhouette-beat",
+    "vhs-tape",
+    "countdown",
+    "thermal-camera",
+    "comic-panels",
+    "manga-moment",
+    "office-helper",
+    "mood-forecast"
+   ]
+  },
+  {
+   "id": "concept",
+   "name": "定义 / 讲一个概念",
+   "signal": "「X 是什么」「所谓 X，就是…」",
+   "picks": [
+    "definition-card",
+    "term-chain",
+    "retro-lesson",
+    "chalk-board",
+    "stick-teacher",
+    "tablet-sketch",
+    "marker-words",
+    "glass-hero",
+    "gilded-initial",
+    "ink-bloom",
+    "shape-morph",
+    "liquid-morph",
+    "prompt-form"
+   ]
+  },
+  {
+   "id": "list",
+   "name": "列清单 / 盘点几个",
+   "signal": "「5 个工具」「三个方法」「第一…第二…」",
+   "picks": [
+    "numbered-list",
+    "term-chain",
+    "boil-list",
+    "pastel-picks",
+    "receipt",
+    "quest-list",
+    "sticker-slap",
+    "brick-stack",
+    "soft-icons",
+    "stained-window",
+    "pop-wall",
+    "museum-exhibit",
+    "tool-card"
+   ]
+  },
+  {
+   "id": "compare",
+   "name": "二选一对比 / 前后变化",
+   "signal": "「A vs B」「用之前 / 用之后」「错误 vs 正确」",
+   "picks": [
+    "compare-card",
+    "before-after",
+    "ab-split",
+    "satellite-briefing",
+    "scoreboard",
+    "score-gauge",
+    "sticker-swap",
+    "venn",
+    "scope-wave",
+    "sketch-to-real"
+   ]
+  },
+  {
+   "id": "options",
+   "name": "多方案比较 / 选型 / 优先级",
+   "signal": "「这几个怎么选」「先做哪个」",
+   "picks": [
+    "option-wall",
+    "briefing-board",
+    "quadrant",
+    "radar",
+    "spreadsheet",
+    "pixel-rpg",
+    "pop-wall"
+   ]
+  },
+  {
+   "id": "number",
+   "name": "一个关键数字",
+   "signal": "句子里有一个最重要的数字 / 金额 / 时长 / 百分比",
+   "picks": [
+    "hero-stat",
+    "dual-stat",
+    "firefly-text",
+    "split-flap",
+    "microscope-zoom",
+    "map-explainer",
+    "kino-montage",
+    "score-gauge",
+    "hud-lock"
+   ]
+  },
+  {
+   "id": "trend",
+   "name": "数据趋势 / 占比 / 排名 / 规模",
+   "signal": "多个数字、「从 X 涨到 Y」「每 10 个人里有 3 个」「谁反超」",
+   "picks": [
+    "data-story",
+    "data-bar",
+    "pen-plotter",
+    "pictogram-count",
+    "pictogram-beats",
+    "data-blocks",
+    "data-stripes",
+    "agent-sim",
+    "long-pan",
+    "funnel",
+    "transit-map",
+    "scale-zoom",
+    "iso-crowd"
+   ]
+  },
+  {
+   "id": "process",
+   "name": "流程 / 步骤 / 工作流",
+   "signal": "「第一步…然后…最后」「整个流程是」",
+   "picks": [
+    "workflow-flow",
+    "whiteboard-flow",
+    "assembly-steps",
+    "assembly-line",
+    "instruction-manual",
+    "route-map",
+    "station-path",
+    "iso-journey",
+    "one-line",
+    "recipe",
+    "origami-fold",
+    "pixel-quest",
+    "desktop-flythrough",
+    "multi-cursor"
+   ]
+  },
+  {
+   "id": "structure",
+   "name": "框架 / 层级 / 组成 / 原理",
+   "signal": "「由几部分组成」「底层是」「背后其实是」",
+   "picks": [
+    "framework",
+    "isometric-stack",
+    "exploded",
+    "teardown",
+    "cutaway",
+    "xray-reveal",
+    "precise-mechanism",
+    "logic-tree",
+    "cycle",
+    "popup-book",
+    "sketchnote-map",
+    "riso-layers",
+    "lidar-survey"
+   ]
+  },
+  {
+   "id": "cause",
+   "name": "原因分析 / 推导 / 拆问题",
+   "signal": "「为什么」「因为…所以…」「问题出在」",
+   "picks": [
+    "proof-steps",
+    "math-derive",
+    "fishbone",
+    "logic-tree",
+    "detective-board",
+    "flow-field",
+    "precise-mechanism",
+    "telestrator"
+   ]
+  },
+  {
+   "id": "evidence",
+   "name": "证据 / 辟谣 / 核对 / 揭秘",
+   "signal": "「网上都说…其实」「我查了原文」「真相是」",
+   "picks": [
+    "archive-lighttable",
+    "evidence-timeline",
+    "case-file",
+    "security-xray",
+    "xray-reveal",
+    "lidar-survey",
+    "radar-scan",
+    "hud-lock",
+    "thermal-camera"
+   ]
+  },
+  {
+   "id": "demo",
+   "name": "演示操作（没有录屏时）",
+   "signal": "讲怎么点、怎么用，但这句没安排录屏",
+   "picks": [
+    "browser-demo",
+    "terminal",
+    "chat-thread",
+    "ui-morph",
+    "living-screencast",
+    "desktop-flythrough",
+    "office-helper",
+    "tablet-sketch"
+   ]
+  },
+  {
+   "id": "story",
+   "name": "讲故事 / 场景 / 人物",
+   "signal": "「有个朋友」「那天晚上」「我第一次…」",
+   "picks": [
+    "comic-panels",
+    "manga-moment",
+    "crayon-page",
+    "shadow-play",
+    "pen-wash",
+    "ukiyo-scroll",
+    "travel-poster",
+    "rubber-sign",
+    "portal-worlds",
+    "tilt-shift",
+    "iso-crowd",
+    "dither-print",
+    "vhs-tape",
+    "newsreel"
+   ]
+  },
+  {
+   "id": "quote",
+   "name": "金句 / 观点 / 结论",
+   "signal": "一句话能单独截图转发；段落收尾的判断",
+   "picks": [
+    "quote-card",
+    "kinetic-quote",
+    "aurora-quote",
+    "firefly-text",
+    "woodcut-carve",
+    "ink-bloom",
+    "scratch-film",
+    "double-exposure",
+    "impasto-strokes",
+    "gilded-initial",
+    "marker-words",
+    "tape-title",
+    "ransom-title"
+   ]
+  },
+  {
+   "id": "news",
+   "name": "新闻 / 资讯 / 发布",
+   "signal": "「刚刚」「昨天 X 发布了」「今天 AI 圈」",
+   "picks": [
+    "breaking-news",
+    "news-headline",
+    "caption-news",
+    "news-package",
+    "newsreel",
+    "radar-scan"
+   ]
+  },
+  {
+   "id": "growth",
+   "name": "成长 / 升级 / 进度 / 坚持",
+   "signal": "「从 0 到 1」「升级了」「一年后」",
+   "picks": [
+    "pixel-rpg",
+    "pixel-quest",
+    "quest-list",
+    "brick-stack",
+    "score-gauge",
+    "agent-sim",
+    "data-blocks",
+    "timeline",
+    "station-path",
+    "mood-forecast"
+   ]
+  },
+  {
+   "id": "time",
+   "name": "时间线 / 历程",
+   "signal": "年份、「后来」「这三年」",
+   "picks": [
+    "timeline",
+    "evidence-timeline",
+    "transit-map",
+    "long-pan",
+    "ukiyo-scroll",
+    "city-symphony",
+    "station-path"
+   ]
+  },
+  {
+   "id": "fun",
+   "name": "节奏点 / 调侃 / 情绪起伏",
+   "signal": "反转、吐槽、玩梗、语气词多的句子",
+   "picks": [
+    "variety-pop",
+    "game-show",
+    "microgame",
+    "rubber-sign",
+    "sticker-swap",
+    "portal-worlds",
+    "office-helper",
+    "silhouette-beat",
+    "text-flash-cuts"
+   ]
+  },
+  {
+   "id": "turn",
+   "name": "转场 / 章节切换",
+   "signal": "每章第一句；「接下来」「说完 A 再说 B」",
+   "picks": [
+    "chapter-bar",
+    "color-wipe",
+    "station-path",
+    "camera-journey",
+    "text-flash-cuts",
+    "shape-morph",
+    "liquid-morph"
+   ]
+  },
+  {
+   "id": "recap",
+   "name": "回顾总结",
+   "signal": "「总结一下」「记住这三点」",
+   "picks": [
+    "recap",
+    "sketchnote-map",
+    "stained-window",
+    "chalk-board",
+    "case-file",
+    "receipt",
+    "ransom-title"
+   ]
+  },
+  {
+   "id": "cta",
+   "name": "引导关注 / 导流 / 下期",
+   "signal": "「关注」「评论区」「下期」「领取」",
+   "picks": [
+    "guide-card",
+    "trailer",
+    "brand-outro"
+   ]
+  },
+  {
+   "id": "over",
+   "name": "叠在录屏 / 实拍上",
+   "signal": "这句是 screen 或 aroll，但想加一层信息",
+   "picks": [
+    "collage-card",
+    "side-tags",
+    "screen-annotate",
+    "telestrator",
+    "vertical-frame",
+    "ab-split",
+    "agenda-flash",
+    "color-wipe"
+   ]
+  }
+ ],
+ "count": 180,
+ "layouts": [
+  {
+   "name": "ab-split",
+   "label": "双屏对比",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "compare",
+    "over"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "叠在录屏 / 实拍上"
+   ],
+   "when": "同一件事用 / 不用两段效果并排对比，左右两段视频（或截图）同时播放",
+   "example": "同一句话，左边是没用 Skill 写的，右边是用了的，你自己看。",
+   "duration": 9.4,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "同一句话，用 / 不用 Skill"
+    },
+    {
+     "id": "prompt",
+     "label": "顶部提示词条（可空）",
+     "default": "做一段 30 秒的动画：为什么我们会拖延"
+    },
+    {
+     "id": "left",
+     "label": "左屏 JSON：{label, tone: good|bad, caption?, src?（图片绝对路径；不填=绿幕，剪映里抠绿后垫视频）}",
+     "default": "{\"label\": \"✓ 用了新 Skill\", \"tone\": \"good\", \"caption\": \"有故事、有转场、字不挤\"}"
+    },
+    {
+     "id": "right",
+     "label": "右屏 JSON：{label, tone: good|bad, caption?, src?}",
+     "default": "{\"label\": \"✗ 没用 Skill\", \"tone\": \"bad\", \"caption\": \"字堆满屏，画面不动\"}"
+    },
+    {
+     "id": "hold",
+     "label": "两屏同时播放几秒",
+     "default": "6"
+    },
+    {
+     "id": "winner",
+     "label": "最后标出赢家：left / right / 空",
+     "default": "left"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "agenda-flash",
+   "label": "目录快闪",
+   "tone": "高级",
+   "slot": "开场",
+   "intents": [
+    "agenda"
+   ],
+   "intent_names": [
+    "预告本期内容"
+   ],
+   "when": "开头 5 秒用超大字砸出本期 2–4 个环节",
+   "example": "这期就三件事：装插件、写导演 Skill、让它复用。",
+   "duration": 4.1,
+   "vars": [
+    {
+     "id": "items",
+     "label": "环节 JSON：[\"环节 1\", \"环节 2\", …]（建议 2–4 个，每个 ≤8 字）",
+     "default": "[\"剪辑插件安装\", \"导演 SKILL\", \"复用 SKILL\"]"
+    },
+    {
+     "id": "per",
+     "label": "每个环节停几秒",
+     "default": "1.2"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper（自带动感暗底）/ green（只有大字，叠在素材上）/ white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "agent-sim",
+   "label": "小人模拟",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "trend",
+    "growth"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "when": "讲一群人随时间的此消彼长（留存、淘汰、传播）",
+   "example": "100 个说要日更的人，一年后还在更的，只剩 15 个。",
+   "duration": 8.4,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "坚持日更的人，一年后还剩多少"
+    },
+    {
+     "id": "a",
+     "label": "A 组 JSON：{name, start: 0–1}（开始时占比）",
+     "default": "{\"name\": \"还在更\", \"start\": 0.9}"
+    },
+    {
+     "id": "b",
+     "label": "B 组名字",
+     "default": "停更了"
+    },
+    {
+     "id": "end",
+     "label": "结束时 A 组占比（0–1）",
+     "default": "0.15"
+    },
+    {
+     "id": "steps",
+     "label": "几代 / 几个阶段（3–12）",
+     "default": "12"
+    },
+    {
+     "id": "unit",
+     "label": "代的单位",
+     "default": "个月"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "anime-dash",
+   "label": "速度线冲刺",
+   "tone": "趣味",
+   "slot": "开场",
+   "intents": [
+    "hook",
+    "fun"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "节奏点 / 调侃 / 情绪起伏"
+   ],
+   "when": "热血、赶 deadline、冲刺感的一句话",
+   "example": "离发布只剩一小时，我要把这条视频剪完！",
+   "duration": 4.1,
+   "vars": [
+    {
+     "id": "kicker",
+     "label": "左上小字（可空）",
+     "default": "EPISODE 03"
+    },
+    {
+     "id": "lines",
+     "label": "冲进来的句子 JSON：[\"…\"] 1–3 句",
+     "default": "[\"赶在发布前\", \"把视频剪完！\"]"
+    },
+    {
+     "id": "sub",
+     "label": "最后一句小字（可空）",
+     "default": "—— 工作台，出发"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "archive-lighttable",
+   "label": "放大镜核对",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "evidence"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘"
+   ],
+   "when": "核对原文 / 原始资料，发现流传的说法不对",
+   "example": "网上都说这句话是乔布斯说的，我翻了原始采访，根本不是。",
+   "duration": 7.3,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "网上都说，其实原文是"
+    },
+    {
+     "id": "docs",
+     "label": "资料 JSON：[{label, text}] 2–4 份",
+     "default": "[{\"label\": \"转载文章\", \"text\": \"Claude 一次能读 10 本书\"}, {\"label\": \"二手笔记\", \"text\": \"上下文无限长\"}, {\"label\": \"官方文档\", \"text\": \"上下文约 100 万 tokens\"}]"
+    },
+    {
+     "id": "target",
+     "label": "放大镜最后停在第几份（从 1 数）",
+     "default": "3"
+    },
+    {
+     "id": "claim",
+     "label": "被纠正的说法",
+     "default": "无限长"
+    },
+    {
+     "id": "truth",
+     "label": "原件上的说法",
+     "default": "100 万 tokens"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "assembly-line",
+   "label": "流水线加工",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "一个东西经过几道工序被加工成成品（原稿→成片）",
+   "example": "一段口播进去，切口误、配字幕、加画面，出来就是成片。",
+   "duration": 8.9,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一段口播是怎么变成视频的"
+    },
+    {
+     "id": "input",
+     "label": "最开始的东西",
+     "default": "🎙 一段口播"
+    },
+    {
+     "id": "stations",
+     "label": "工位 JSON：[{name, output}] 2–5 站",
+     "default": "[{\"name\": \"转写\", \"output\": \"📝 逐字稿\"}, {\"name\": \"粗剪\", \"output\": \"✂️ 去掉口误\"}, {\"name\": \"加版式\", \"output\": \"🎞 有画面\"}, {\"name\": \"推到剪映\", \"output\": \"✅ 草稿\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "assembly-steps",
+   "label": "组装步骤",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "像组装说明书一样分步骤，适合搭建类教程",
+   "example": "搭这套系统只要四步，跟着装就行。",
+   "duration": 7.7,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "3 步装好 Obsidian 插件"
+    },
+    {
+     "id": "steps",
+     "label": "步骤 JSON：[{text, sub?, icon?}]，2–6 步；icon 是一个符号或 emoji",
+     "default": "[{\"text\": \"打开设置\", \"sub\": \"左下角齿轮\", \"icon\": \"⚙\"}, {\"text\": \"关掉安全模式\", \"sub\": \"第三方插件\", \"icon\": \"🔓\"}, {\"text\": \"搜索并安装\", \"sub\": \"输入插件名\", \"icon\": \"🔍\"}, {\"text\": \"启用\", \"sub\": \"打开开关\", \"icon\": \"✓\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "aurora-quote",
+   "label": "极光金句",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "quote"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论"
+   ],
+   "when": "抒情、温柔的金句，适合段落收尾或片尾前",
+   "example": "慢一点没关系，方向对就行。",
+   "duration": 5.5,
+   "vars": [
+    {
+     "id": "quote",
+     "label": "金句",
+     "default": "工具会过时，判断力不会"
+    },
+    {
+     "id": "author",
+     "label": "署名（可空）",
+     "default": "—— 作者"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "before-after",
+   "label": "前后对比",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "compare"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化"
+   ],
+   "when": "同一件事改之前 / 改之后，强调变化",
+   "example": "以前剪一条要 3 小时，现在 20 分钟。",
+   "duration": 6.3,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "用 AI 之后，周报时间"
+    },
+    {
+     "id": "left",
+     "label": "之前 JSON：{label, value, unit, sub?}",
+     "default": "{\"label\": \"之前\", \"value\": 180, \"unit\": \"分钟\", \"sub\": \"翻聊天记录、凑字数\"}"
+    },
+    {
+     "id": "right",
+     "label": "之后 JSON：{label, value, unit, sub?}",
+     "default": "{\"label\": \"之后\", \"value\": 15, \"unit\": \"分钟\", \"sub\": \"一句话交给 Claude\"}"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "bo-badge",
+   "label": "BO·员工工牌",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "concept"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念"
+   ],
+   "when": "介绍一个 Bot / 员工 / 角色：BotOffice 工牌落下来（部门、职责、工号、工时、等级）",
+   "example": "这位是我的选题编辑，每天早上交 3 个选题。",
+   "duration": 4.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "左侧标题（可用 \\n 换行）",
+     "default": "新同事\\n报到"
+    },
+    {
+     "id": "desc",
+     "label": "左侧说明（可空）",
+     "default": "每个 Bot 一张工牌：部门、职责、工时，一眼看清"
+    },
+    {
+     "id": "dept",
+     "label": "部门代号（2 字母）",
+     "default": "CR"
+    },
+    {
+     "id": "name",
+     "label": "员工名",
+     "default": "选题编辑"
+    },
+    {
+     "id": "duty",
+     "label": "一句话职责",
+     "default": "每天早上交 3 个选题"
+    },
+    {
+     "id": "id",
+     "label": "工号",
+     "default": "CR-07"
+    },
+    {
+     "id": "hours",
+     "label": "工时",
+     "default": "9:00–18:00"
+    },
+    {
+     "id": "level",
+     "label": "等级",
+     "default": "Lv.3"
+    },
+    {
+     "id": "avatar",
+     "label": "头像里的字（1–2 个）",
+     "default": ">_"
+    },
+    {
+     "id": "button",
+     "label": "底部按钮（可空）",
+     "default": "招聘 · 1 金币"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-branch",
+   "label": "BO·分支图",
+   "tone": "清爽",
+   "slot": "主体",
+   "intents": [
+    "concept"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念"
+   ],
+   "when": "一个东西分出几条（仓库 → 工作区、需求 → 分工）：根卡 + 黑线 + 分支卡",
+   "example": "同一个仓库，开两个工作区，互不打架。",
+   "duration": 3.9,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "一个仓库，两个工作区"
+    },
+    {
+     "id": "root",
+     "label": "根卡 JSON：{title, desc, color?}",
+     "default": "{\"title\": \"main\", \"desc\": \"同一个仓库\", \"color\": \"yellow\"}"
+    },
+    {
+     "id": "branches",
+     "label": "分支 JSON：[{title, desc, color?}]（2–3 个）",
+     "default": "[{\"title\": \"notes-ui\", \"desc\": \"界面任务 · 独立目录\", \"color\": \"mint\"}, {\"title\": \"notes-docs\", \"desc\": \"文档任务 · 独立目录\", \"color\": \"pink\"}]"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-chapter",
+   "label": "BO·章节页",
+   "tone": "趣味",
+   "slot": "转场",
+   "intents": [
+    "turn"
+   ],
+   "intent_names": [
+    "转场 / 章节切换"
+   ],
+   "when": "进入新章节：整屏章节色 + CHAPTER 标签 + 大标题；配合风格包按章节换底色",
+   "example": "第一部分，一个群里怎么让三家 Agent 接力。",
+   "duration": 3.5,
+   "vars": [
+    {
+     "id": "tag",
+     "label": "章节标签",
+     "default": "CHAPTER 01"
+    },
+    {
+     "id": "title",
+     "label": "大标题（可用 \\n 换行）",
+     "default": "一个群，\\n三家 Agent"
+    },
+    {
+     "id": "desc",
+     "label": "说明一行（可空）",
+     "default": "方案、写码、复查，交给同一个群接力完成"
+    },
+    {
+     "id": "hat",
+     "label": "机器人帽子颜色",
+     "default": "yellow"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-checklist",
+   "label": "BO·清单打勾",
+   "tone": "清爽",
+   "slot": "主体",
+   "intents": [
+    "list",
+    "process"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "清单 / 检查项逐条打勾，最后盖一个「全部搞定」圆章（3–6 条）",
+   "example": "上线前检查这 5 件事。",
+   "duration": 5.3,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "上线前 5 件事"
+    },
+    {
+     "id": "items",
+     "label": "清单 JSON：字符串数组（3–6 条）",
+     "default": "[\"封面大字不超过 12 个\", \"开头 3 秒说结果\", \"字幕全部校对\", \"置顶评论写好\", \"发布时间定在晚 8 点\"]"
+    },
+    {
+     "id": "stamp",
+     "label": "最后的圆章（可空，可用 \\n 换行）",
+     "default": "全部\\n搞定"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-compare",
+   "label": "BO·前后对比",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "compare",
+    "number"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "一个关键数字"
+   ],
+   "when": "用之前 / 用之后、旧方法 / 新方法的数字对比：两张卡 + VS + 进度条",
+   "example": "以前写一条文案要 6 小时，现在 1 小时。",
+   "duration": 4.22,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "用之前 vs 用之后"
+    },
+    {
+     "id": "left",
+     "label": "左卡标签",
+     "default": "之前"
+    },
+    {
+     "id": "right",
+     "label": "右卡标签",
+     "default": "之后"
+    },
+    {
+     "id": "rows",
+     "label": "对比行 JSON：[{label, a, b, pa, pb}]，a/b 显示的值，pa/pb 条长 0–100（2–4 行）",
+     "default": "[{\"label\": \"写一条文案\", \"a\": \"6h\", \"b\": \"1h\", \"pa\": 75, \"pb\": 12}, {\"label\": \"剪一条视频\", \"a\": \"8h\", \"b\": \"2h\", \"pa\": 100, \"pb\": 25}, {\"label\": \"每周更新\", \"a\": \"1 条\", \"b\": \"4 条\", \"pa\": 15, \"pb\": 60}]"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-cycle",
+   "label": "BO·循环图",
+   "tone": "清爽",
+   "slot": "主体",
+   "intents": [
+    "concept"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念"
+   ],
+   "when": "一个会循环 / 越转越好的过程：虚线环转动 + 圆心 + 3–4 个节点",
+   "example": "做完复盘，写进记忆，下次就更快。",
+   "duration": 4.3,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "越用越顺手"
+    },
+    {
+     "id": "desc",
+     "label": "说明（可空，可用 \\n 换行）",
+     "default": "每次复盘都写进它的记忆，\\n下次少说一遍"
+    },
+    {
+     "id": "center",
+     "label": "圆心文字（≤3 字）",
+     "default": "记忆"
+    },
+    {
+     "id": "items",
+     "label": "环上节点：字符串数组（3–4 个，按顺时针）",
+     "default": "[\"做\", \"复盘\", \"写进记忆\", \"下次更快\"]"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-evidence",
+   "label": "BO·证据墙",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "evidence"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘"
+   ],
+   "when": "摆证据：几条用户反馈 / 推文 / 评论截图斜贴在墙上，胶带 + 一句结论标签（名字用真实来源或标明示例）",
+   "example": "看看大家都怎么用它。",
+   "duration": 4.55,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "大家怎么用"
+    },
+    {
+     "id": "cards",
+     "label": "卡片 JSON：[{name, handle?, quote, tag, color?}]（2–3 张）",
+     "default": "[{\"name\": \"示例用户 A\", \"handle\": \"@sample_1\", \"quote\": \"“排队的任务回家前就跑完了。”\", \"tag\": \"出门后用手机看进度\", \"color\": \"pink\"}, {\"name\": \"示例用户 B\", \"handle\": \"@sample_2\", \"quote\": \"“三家 Agent 在一个群里接力。”\", \"tag\": \"一个群处理三个仓库\", \"color\": \"sky\"}, {\"name\": \"示例用户 C\", \"handle\": \"@sample_3\", \"quote\": \"“谁在等我回话，点一下就知道。”\", \"tag\": \"工位卡一眼看谁卡住\", \"color\": \"mint\"}]"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-fan",
+   "label": "BO·工具卡扇形",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "list"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个"
+   ],
+   "when": "盘点几个工具 / 产品：卡片叠成一摞再扇形展开，最后一张（主推的）跳出来",
+   "example": "我每天用的就这 4 个工具。",
+   "duration": 4.2,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "我常用的 4 个工具"
+    },
+    {
+     "id": "tools",
+     "label": "工具 JSON：[{name, desc, letter?, color?}]（3–5 个；最后一个会跳出来）",
+     "default": "[{\"name\": \"Claude\", \"desc\": \"写稿 · 拆解\", \"color\": \"pink\"}, {\"name\": \"剪映\", \"desc\": \"剪辑 · 字幕\", \"color\": \"yellow\"}, {\"name\": \"Obsidian\", \"desc\": \"笔记 · 素材\", \"color\": \"lilac\"}, {\"name\": \"BotOffice\", \"desc\": \"让它们一起干活\", \"color\": \"red\"}]"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-flow",
+   "label": "BO·流水线",
+   "tone": "清爽",
+   "slot": "主体",
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "一条流程 / 流水线的几步：步骤卡 + 虚线 + 小球跑过每一步（3–5 步）",
+   "example": "从选题到发布，一共四步。",
+   "duration": 6.3,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "一条视频的流水线"
+    },
+    {
+     "id": "steps",
+     "label": "步骤 JSON：[{title, desc?, color?}]（3–5 步）",
+     "default": "[{\"title\": \"选题\", \"desc\": \"对标库挑一条\"}, {\"title\": \"文案\", \"desc\": \"导演稿 + 口播\"}, {\"title\": \"剪辑\", \"desc\": \"自动出剪映草稿\"}, {\"title\": \"发布\", \"desc\": \"标题 / 封面 / 话题\"}]"
+    },
+    {
+     "id": "summary",
+     "label": "底部总结（可空）",
+     "default": "选题 → 文案 → 剪辑 → 发布，一个群接力"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-outro",
+   "label": "BO·片尾",
+   "tone": "趣味",
+   "slot": "片尾",
+   "intents": [
+    "cta"
+   ],
+   "intent_names": [
+    "引导关注 / 导流 / 下期"
+   ],
+   "when": "收尾 / 下期见：方块机器人 + 一句标语 + 账号胶囊；配 botoffice-night 是夜景版",
+   "example": "人下班了，办公室还亮着，我们下期见。",
+   "duration": 3.9,
+   "vars": [
+    {
+     "id": "line",
+     "label": "标语前半句",
+     "default": "人下班了，"
+    },
+    {
+     "id": "line2",
+     "label": "标语后半句（换色，可空）",
+     "default": "办公室还亮着"
+    },
+    {
+     "id": "sub",
+     "label": "胶囊（可空）",
+     "default": "下期见 · 你的账号名"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-phone",
+   "label": "BO·手机通知",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "demo"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）"
+   ],
+   "when": "人不在时后台进度 / 手机上收到通知：手机升起，通知一条条落下",
+   "example": "早上醒来，手机上已经是同事们的进度。",
+   "duration": 4.7,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "你不在的时候"
+    },
+    {
+     "id": "desc",
+     "label": "说明（可空，可用 \\n 换行）",
+     "default": "同事们一直在干活，\\n回来看一眼就知道进度"
+    },
+    {
+     "id": "items",
+     "label": "通知 JSON：[{name, text, time?, color?}]（2–5 条）",
+     "default": "[{\"name\": \"Codex\", \"text\": \"接口跑通，等你看一眼\", \"time\": \"02:14\", \"color\": \"mint\"}, {\"name\": \"Claude\", \"text\": \"选题写好 3 个\", \"time\": \"07:30\", \"color\": \"pink\"}, {\"name\": \"Grok\", \"text\": \"复查完了，2 处要改\", \"time\": \"08:05\", \"color\": \"sky\"}, {\"name\": \"小黑\", \"text\": \"草稿已推到剪映\", \"time\": \"08:40\", \"color\": \"yellow\"}]"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-quote",
+   "label": "BO·金句卡",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "quote"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论"
+   ],
+   "when": "金句 / 观点收束：白色引语卡落下，关键词划荧光笔；配 纸色底",
+   "example": "说到底，你不是一个人在创业。",
+   "duration": 4.2,
+   "vars": [
+    {
+     "id": "quote",
+     "label": "金句（≤16 字）",
+     "default": "你不是一个人在创业"
+    },
+    {
+     "id": "mark",
+     "label": "要划荧光笔的词（必须是金句里的一段）",
+     "default": "创业"
+    },
+    {
+     "id": "by",
+     "label": "署名 / 补一句（可空）",
+     "default": "—— 有一盏灯，一直为你亮着"
+    },
+    {
+     "id": "tag",
+     "label": "角落标签（可空）",
+     "default": "今日金句"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "2.0"
+    }
+   ]
+  },
+  {
+   "name": "bo-sticky",
+   "label": "BO·便签批注",
+   "tone": "清爽",
+   "slot": "主体",
+   "intents": [
+    "demo",
+    "quote"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）",
+    "金句 / 观点 / 结论"
+   ],
+   "when": "代码 / 文档上的一处重点：窗口里放代码（-/+ 标红绿），黄便签拍上去写意见",
+   "example": "我直接在这一行写意见，它就改。",
+   "duration": 3.6,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "把意见写在代码旁边"
+    },
+    {
+     "id": "window",
+     "label": "窗口标题",
+     "default": "diff · style.css"
+    },
+    {
+     "id": "code",
+     "label": "代码行 JSON：字符串数组；以 - 开头标红、+ 开头标绿",
+     "default": "[\".toolbar {\", \"  display: flex;\", \"  gap: 4px;\", \"  padding: 8px 12px;\", \"}\", \"- .btn { margin: 0 2px; }\", \"+ .btn { margin: 0 12px; }\"]"
+    },
+    {
+     "id": "note",
+     "label": "便签大字（≤6 字）",
+     "default": "按钮太挤"
+    },
+    {
+     "id": "note_sub",
+     "label": "便签小字（可空）",
+     "default": "第 12 行，间距改 12px"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-timeline",
+   "label": "BO·时间线",
+   "tone": "清爽",
+   "slot": "主体",
+   "intents": [
+    "time"
+   ],
+   "intent_names": [
+    "时间线 / 历程"
+   ],
+   "when": "一天 / 一段时间里的几个节点：时间轴画出来，卡片上下交错（3–5 个）",
+   "example": "跟着我过一天：早上九点，大家已经坐好了。",
+   "duration": 3.95,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "跟着老板过一天"
+    },
+    {
+     "id": "events",
+     "label": "节点 JSON：[{time, text, color?}]（3–5 个）",
+     "default": "[{\"time\": \"09:00\", \"text\": \"大家坐好了\", \"color\": \"white\"}, {\"time\": \"11:00\", \"text\": \"招一位新同事\", \"color\": \"pink\"}, {\"time\": \"14:00\", \"text\": \"群里接力干活\", \"color\": \"sky\"}, {\"time\": \"17:00\", \"text\": \"看白板谁卡住\", \"color\": \"mint\"}, {\"time\": \"23:00\", \"text\": \"下班，办公室还亮\", \"color\": \"night\"}]"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-title",
+   "label": "BO·片头",
+   "tone": "趣味",
+   "slot": "开场",
+   "intents": [
+    "hook"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名"
+   ],
+   "when": "片头亮片名：方块头机器人掉下来 + 樱桃红标题块；BotOffice 风格片的默认片头",
+   "example": "这期聊聊我的 AI 同事们。",
+   "duration": 3.9,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（≤10 字）",
+     "default": "我的 AI 同事们"
+    },
+    {
+     "id": "sub",
+     "label": "副标题胶囊（可空）",
+     "default": "一人公司 · 第 12 期"
+    },
+    {
+     "id": "hat",
+     "label": "机器人帽子颜色：red / yellow / pink / mint / sky / lilac",
+     "default": "red"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "bo-window",
+   "label": "BO·窗口卡群聊",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "demo",
+    "concept"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）",
+    "定义 / 讲一个概念"
+   ],
+   "when": "讲多个 Agent / 同事在一个群里接力：窗口卡里左边成员、右边消息逐条出现，最后按下发送",
+   "example": "我把需求丢进群里，三家 Agent 自己分工。",
+   "duration": 5.33,
+   "vars": [
+    {
+     "id": "tag",
+     "label": "左上章节标签（可空）",
+     "default": "设置 → 群聊"
+    },
+    {
+     "id": "window",
+     "label": "窗口标题",
+     "default": "BotOffice · 群聊"
+    },
+    {
+     "id": "members",
+     "label": "成员 JSON：[{name, role, color?}]（2–5 个）",
+     "default": "[{\"name\": \"Claude\", \"role\": \"策划\", \"color\": \"pink\"}, {\"name\": \"Codex\", \"role\": \"写码\", \"color\": \"mint\"}, {\"name\": \"Grok\", \"role\": \"复查\", \"color\": \"sky\"}, {\"name\": \"小黑\", \"role\": \"剪辑\", \"color\": \"yellow\"}]"
+    },
+    {
+     "id": "messages",
+     "label": "消息 JSON：[{name, text, color?}]（1–4 条）",
+     "default": "[{\"name\": \"Claude\", \"text\": \"先拆成三步：界面、接口、测试。\", \"color\": \"pink\"}, {\"name\": \"Codex\", \"text\": \"界面写好了，接口跑通。\", \"color\": \"mint\"}, {\"name\": \"Grok\", \"text\": \"复查：第 12 行按钮太挤，其余没问题。\", \"color\": \"sky\"}]"
+    },
+    {
+     "id": "button",
+     "label": "右下角按钮（可空）",
+     "default": "发给群 →"
+    },
+    {
+     "id": "hold",
+     "label": "停几秒",
+     "default": "1.5"
+    }
+   ]
+  },
+  {
+   "name": "boil-list",
+   "label": "抖动手绘清单",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "list"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个"
+   ],
+   "when": "轻松口吻的清单，线条一直轻轻抖，像手绘动画",
+   "example": "我每天必开的三个工具：Obsidian、剪映、Claude。",
+   "duration": 5.0,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "做视频最耗时间的 4 件事"
+    },
+    {
+     "id": "items",
+     "label": "条目 JSON：[\"…\"] 2–6 条",
+     "default": "[\"想选题\", \"改文案\", \"找素材\", \"对字幕\"]"
+    },
+    {
+     "id": "hl",
+     "label": "要圈出来的条目（从 1 数，可空）",
+     "default": "4"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "brand-outro",
+   "label": "品牌片尾",
+   "tone": "高级",
+   "slot": "片尾",
+   "intents": [
+    "cta"
+   ],
+   "intent_names": [
+    "引导关注 / 导流 / 下期"
+   ],
+   "when": "片尾最后一句（固定用）",
+   "example": "—",
+   "duration": 3.0,
+   "vars": [
+    {
+     "id": "brand",
+     "label": "品牌名",
+     "default": "你的账号名"
+    },
+    {
+     "id": "tag",
+     "label": "黄色胶囊副标题",
+     "default": "AI 工作流 · 第二大脑"
+    },
+    {
+     "id": "slogan",
+     "label": "一句话",
+     "default": "带你把 AI 用进每天的工作和学习"
+    },
+    {
+     "id": "bg",
+     "label": "背景：dark / paper",
+     "default": "dark"
+    }
+   ]
+  },
+  {
+   "name": "breaking-news",
+   "label": "突发新闻",
+   "tone": "新闻",
+   "slot": "开场",
+   "intents": [
+    "news",
+    "hook"
+   ],
+   "intent_names": [
+    "新闻 / 资讯 / 发布",
+    "开场钩子 / 片名"
+   ],
+   "when": "爆炸性消息开场，红色突发条",
+   "example": "刚刚，OpenAI 又发了一个新模型。",
+   "duration": 8.8,
+   "vars": [
+    {
+     "id": "label",
+     "label": "角标",
+     "default": "突发"
+    },
+    {
+     "id": "headline",
+     "label": "标题",
+     "default": "Claude 发布新模型，编程能力再创新高"
+    },
+    {
+     "id": "points",
+     "label": "滚动条要点 JSON：[..]",
+     "default": "[\"长任务可连续工作数小时\", \"价格不变\", \"今天起全量开放\"]"
+    },
+    {
+     "id": "source",
+     "label": "来源",
+     "default": "官方博客"
+    },
+    {
+     "id": "time",
+     "label": "时间",
+     "default": "12月4日 10:00"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "brick-stack",
+   "label": "积木搭起来",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "list",
+    "growth"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "when": "一点点积累、搭起来的过程（习惯、系统、作品集）",
+   "example": "每天一块小积木，30 天后就是一座塔。",
+   "duration": 4.95,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一个账号是怎么搭起来的"
+    },
+    {
+     "id": "blocks",
+     "label": "积木 JSON：从下往上 [\"…\"] 2–7 块",
+     "default": "[\"选定赛道\", \"固定栏目\", \"稳定更新\", \"沉淀模板\", \"做成产品\"]"
+    },
+    {
+     "id": "top",
+     "label": "塔顶小旗（可空）",
+     "default": "🚩 起号成功"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "briefing-board",
+   "label": "方案逐项过检",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "options"
+   ],
+   "intent_names": [
+    "多方案比较 / 选型 / 优先级"
+   ],
+   "when": "几个方案逐项打勾打叉，最后拍板选一个",
+   "example": "三个剪辑方案我逐项比了一遍，最后选了剪映草稿。",
+   "duration": 6.43,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "三种剪辑方案，哪个能落地"
+    },
+    {
+     "id": "options",
+     "label": "方案 JSON：[\"…\"] 2–4 个",
+     "default": "[\"全手动\", \"外包\", \"工作台\"]"
+    },
+    {
+     "id": "criteria",
+     "label": "检查项 JSON：[{name, results: [true/false…]}]，results 和方案一一对应",
+     "default": "[{\"name\": \"一天能出几条\", \"results\": [false, true, true]}, {\"name\": \"成本可控\", \"results\": [true, false, true]}, {\"name\": \"风格统一\", \"results\": [false, false, true]}]"
+    },
+    {
+     "id": "winner",
+     "label": "胜出的方案（从 1 数）",
+     "default": "3"
+    },
+    {
+     "id": "stamp",
+     "label": "印章字",
+     "default": "就它了"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "browser-demo",
+   "label": "浏览器演示",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "demo"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）"
+   ],
+   "when": "没录屏时模拟浏览器里搜索、点击、出结果",
+   "example": "打开网页，搜「OneDraft」，第一条就是。",
+   "duration": 7.43,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "不用翻教程，搜这一句就够"
+    },
+    {
+     "id": "url",
+     "label": "地址栏",
+     "default": "x.com/search"
+    },
+    {
+     "id": "query",
+     "label": "搜索框里打的字",
+     "default": "Grok Bot 自动化"
+    },
+    {
+     "id": "results",
+     "label": "结果 JSON：[{title, desc}]，2–4 条",
+     "default": "[{\"title\": \"用 Grok Bot 搭群聊助手\", \"desc\": \"3 步接入，自动整理群消息\"}, {\"title\": \"定时任务模板合集\", \"desc\": \"日报 · 周报 · 资讯摘要\"}, {\"title\": \"常见报错怎么解决\", \"desc\": \"权限、频率限制、超时\"}]"
+    },
+    {
+     "id": "pick",
+     "label": "最后点第几条（从 1 开始）",
+     "default": "1"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "camera-journey",
+   "label": "一镜到底",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "turn",
+    "process"
+   ],
+   "intent_names": [
+    "转场 / 章节切换",
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "几张画面卡摆在大画布上，镜头沿红线一路推过去，一镜到底串起一整段",
+   "example": "从选题、写稿、录制到剪辑，这一路我都交给了 AI。",
+   "duration": 12.0,
+   "vars": [
+    {
+     "id": "scenes",
+     "label": "画面 JSON：[{kind: title|text|wave|steps|cards, text, sub?, items?}]",
+     "default": "[{\"kind\": \"title\", \"text\": \"AI 剪辑\"}, {\"kind\": \"wave\", \"text\": \"这段需要动效\"}, {\"kind\": \"cards\", \"text\": \"可以怎么动？\", \"items\": [\"文字弹入\", \"镜头推近\", \"图形生长\"]}, {\"kind\": \"steps\", \"text\": \"交给 AI 设计\", \"items\": [\"文案\", \"分镜\", \"动画\"]}]"
+    },
+    {
+     "id": "hold",
+     "label": "每个画面停几秒",
+     "default": "1.8"
+    },
+    {
+     "id": "thread",
+     "label": "红线串联：on / off",
+     "default": "on"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "caption-news",
+   "label": "字幕新闻",
+   "tone": "新闻",
+   "slot": "主体",
+   "intents": [
+    "news"
+   ],
+   "intent_names": [
+    "新闻 / 资讯 / 发布"
+   ],
+   "when": "静音也能看懂的大字新闻，适合信息密集的资讯句",
+   "example": "Claude 新版本：长文更稳，价格不变。",
+   "duration": 7.3,
+   "vars": [
+    {
+     "id": "kicker",
+     "label": "左上角标签",
+     "default": "一分钟新闻"
+    },
+    {
+     "id": "lines",
+     "label": "大字句子 JSON：[\"…\"] 2–5 句，数字会自动高亮",
+     "default": "[\"美国一年死掉 130 万箱蜜蜂\", \"蜂箱总数却涨了 6%\", \"因为养蜂人每年都在补\"]"
+    },
+    {
+     "id": "source",
+     "label": "来源（可空）",
+     "default": "来源：美国农业部"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "case-file",
+   "label": "复古案卷",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "evidence",
+    "recap"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘",
+    "回顾总结"
+   ],
+   "when": "把一个人 / 工具 / 案例当成案卷建档，最后盖章定性",
+   "example": "这个爆款我拆了一遍：标题、开头、结构，全在这儿。",
+   "duration": 6.97,
+   "vars": [
+    {
+     "id": "subject",
+     "label": "档案对象",
+     "default": "拖延症"
+    },
+    {
+     "id": "photo",
+     "label": "照片位置放的 emoji / 字",
+     "default": "🛋"
+    },
+    {
+     "id": "fields",
+     "label": "字段 JSON：[{k, v}] 2–5 条",
+     "default": "[{\"k\": \"作案时间\", \"v\": \"每天晚上 9 点后\"}, {\"k\": \"作案手法\", \"v\": \"「先刷一会儿手机」\"}, {\"k\": \"受害者\", \"v\": \"三个没剪完的视频\"}]"
+    },
+    {
+     "id": "verdict",
+     "label": "结案章",
+     "default": "已结案"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "chalk-board",
+   "label": "粉笔板书",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "concept",
+    "recap"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "回顾总结"
+   ],
+   "when": "像老师上课在黑板上写要点、圈重点",
+   "example": "记住一个公式：好选题 = 具体的人 + 具体的痛。",
+   "duration": 7.29,
+   "vars": [
+    {
+     "id": "title",
+     "label": "板书标题",
+     "default": "提示词三要素"
+    },
+    {
+     "id": "lines",
+     "label": "板书内容 JSON：[\"…\"] 2–5 行",
+     "default": "[\"① 你是谁（角色）\", \"② 要做什么（任务）\", \"③ 做成什么样（格式）\"]"
+    },
+    {
+     "id": "circle",
+     "label": "要圈出来的那一行（从 1 数，可空）",
+     "default": "3"
+    },
+    {
+     "id": "note",
+     "label": "右下角小字（可空）",
+     "default": "考试要考 ✓"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "chapter-bar",
+   "label": "章节条",
+   "tone": "纸感",
+   "slot": "转场",
+   "intents": [
+    "turn"
+   ],
+   "intent_names": [
+    "转场 / 章节切换"
+   ],
+   "when": "章节切换条（工作台按 chapter 自动加，一般不用手写）",
+   "example": "第二部分：怎么写导演稿。",
+   "duration": 1.0,
+   "vars": [
+    {
+     "id": "chapters",
+     "label": "章节 JSON",
+     "default": "[\"开场 · 3 个问题\", \"剪藏插件\", \"Anywhere\", \"推荐 Bot\", \"记忆管家\", \"收尾\"]"
+    },
+    {
+     "id": "current",
+     "label": "当前章节（从 1 开始）",
+     "default": "2"
+    },
+    {
+     "id": "bg",
+     "label": "背景：green（叠加用）/ paper",
+     "default": "green"
+    }
+   ]
+  },
+  {
+   "name": "chat-thread",
+   "label": "聊天对话",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "demo",
+    "story"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）",
+    "讲故事 / 场景 / 人物"
+   ],
+   "when": "群聊 / 私聊 / 和 AI 对话的过程，一条条气泡出现",
+   "example": "我在群里 @ 了一下 Bot，它两秒就回了。",
+   "duration": 10.25,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "在群里 @ 一下，Bot 就开工"
+    },
+    {
+     "id": "app",
+     "label": "聊天窗口名",
+     "default": "AI 工作群（3）"
+    },
+    {
+     "id": "messages",
+     "label": "消息 JSON：[{from: me|other|bot, name?, text}]",
+     "default": "[{\"from\": \"other\", \"name\": \"小王\", \"text\": \"周报谁来写？😭\"}, {\"from\": \"me\", \"text\": \"@Grok Bot 把本周会议记录整理成周报\"}, {\"from\": \"bot\", \"name\": \"Grok Bot\", \"text\": \"收到！读取 12 份记录中……\"}, {\"from\": \"bot\", \"name\": \"Grok Bot\", \"text\": \"✓ 周报已生成，按 3 个项目分组，已发到群文件\"}, {\"from\": \"other\", \"name\": \"小王\", \"text\": \"？？？这就好了\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "city-symphony",
+   "label": "节拍网格",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "time",
+    "fun"
+   ],
+   "intent_names": [
+    "时间线 / 历程",
+    "节奏点 / 调侃 / 情绪起伏"
+   ],
+   "when": "很多小事踩着节拍堆起来（一天的节奏、一年的打卡）",
+   "example": "365 天，每一格都是一条视频。",
+   "duration": 7.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一个博主的一天"
+    },
+    {
+     "id": "cells",
+     "label": "格子里的词 JSON：[\"…\"] 6–16 个",
+     "default": "[\"选题\", \"查资料\", \"写稿\", \"改稿\", \"录口播\", \"补录\", \"剪辑\", \"字幕\", \"封面\", \"标题\", \"发布\", \"回评论\"]"
+    },
+    {
+     "id": "beat",
+     "label": "每格间隔秒数",
+     "default": "0.25"
+    },
+    {
+     "id": "then",
+     "label": "左边（以前）JSON：{label, value}",
+     "default": "{\"label\": \"以前\", \"value\": \"6 小时\"}"
+    },
+    {
+     "id": "now",
+     "label": "右边（现在）JSON：{label, value}",
+     "default": "{\"label\": \"用了 Bot\", \"value\": \"40 分钟\"}"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "collage-card",
+   "label": "拼贴字幕卡",
+   "tone": "趣味",
+   "slot": "叠层",
+   "intents": [
+    "over",
+    "hook",
+    "quote"
+   ],
+   "intent_names": [
+    "叠在录屏 / 实拍上",
+    "开场钩子 / 片名",
+    "金句 / 观点 / 结论"
+   ],
+   "when": "叠在口播 / 录屏上的米白纸片字幕卡（bg 用 green）：钩子、关键结论、本段要点，重点词用【】标红",
+   "example": "现在看到的口播和动效包装，全部都是 AI 做的。",
+   "duration": 3.6,
+   "vars": [
+    {
+     "id": "kicker",
+     "label": "左上小标签（英文 / 编号，可空）",
+     "default": "AI · EDITORIAL CUT"
+    },
+    {
+     "id": "headline",
+     "label": "大字（用【】把重点词标红）",
+     "default": "全由【AI】完成"
+    },
+    {
+     "id": "sub",
+     "label": "下面一行小字（可空）",
+     "default": ""
+    },
+    {
+     "id": "sticker",
+     "label": "角上的贴纸 emoji（可空）",
+     "default": "✨"
+    },
+    {
+     "id": "pos",
+     "label": "位置：top（上方）/ mid（中间）/ low（下方）",
+     "default": "top"
+    },
+    {
+     "id": "bg",
+     "label": "背景：green（叠在口播上，默认）/ paper / white",
+     "default": "green"
+    }
+   ]
+  },
+  {
+   "name": "collage-title",
+   "label": "剪报字母",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "hook",
+    "quote"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "金句 / 观点 / 结论"
+   ],
+   "when": "每个字一块不同颜色、不同字体的剪报纸片，歪着贴上（纯大字版；要圈注和便签用 ransom-title）",
+   "example": "STYLE。",
+   "duration": 4.55,
+   "vars": [
+    {
+     "id": "text",
+     "label": "主标题（字母或汉字，建议 2–8 个）",
+     "default": "STYLE"
+    },
+    {
+     "id": "sub",
+     "label": "副标题（贴在胶带纸条上，可空）",
+     "default": "OOTD"
+    },
+    {
+     "id": "notes",
+     "label": "手写圈注 JSON：[\"…\"]（可空，最多 2 个）",
+     "default": "[\"定格动效\"]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "color-wipe",
+   "label": "色块转场",
+   "tone": "高级",
+   "slot": "转场",
+   "intents": [
+    "turn",
+    "over"
+   ],
+   "intent_names": [
+    "转场 / 章节切换",
+    "叠在录屏 / 实拍上"
+   ],
+   "when": "整屏色块扫过 + 一句大字，强转场或强调",
+   "example": "但是，问题来了。",
+   "duration": 1.9,
+   "vars": [
+    {
+     "id": "text",
+     "label": "大字",
+     "default": "Codex + Remotion"
+    },
+    {
+     "id": "sub",
+     "label": "下方小字（可空）",
+     "default": ""
+    },
+    {
+     "id": "color",
+     "label": "色块颜色（可空，默认风格包强调色）",
+     "default": ""
+    },
+    {
+     "id": "hold",
+     "label": "停留秒数",
+     "default": "1.0"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "comic-panels",
+   "label": "漫画分格",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "story",
+    "pain"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物",
+    "痛点 / 焦虑场景"
+   ],
+   "when": "一个小场景拆成几格漫画讲",
+   "example": "老板说要做视频，我打开剪映，然后盯着屏幕发呆了一小时。",
+   "duration": 6.2,
+   "vars": [
+    {
+     "id": "panels",
+     "label": "分格 JSON：[{icon, text, caption?}]，2–4 格；text 是对白",
+     "default": "[{\"icon\": \"😩\", \"text\": \"又要写周报了……\", \"caption\": \"周五下午 5 点\"}, {\"icon\": \"🤖\", \"text\": \"交给我，30 秒。\"}, {\"icon\": \"😎\", \"text\": \"这就下班！\", \"caption\": \"5 点 01 分\"}]"
+    },
+    {
+     "id": "boom",
+     "label": "最后一格的拟声字（可空）",
+     "default": "搞定!"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "compare-card",
+   "label": "对比",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "compare"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化"
+   ],
+   "when": "两个东西左右各列几条优缺点",
+   "example": "写长文选 Claude 还是 ChatGPT？我各列三条。",
+   "duration": 9.2,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "Claude vs ChatGPT：写长文选谁？"
+    },
+    {
+     "id": "mode",
+     "label": "vs 两方对比 / wrong_right 错误 vs 正确",
+     "default": "vs"
+    },
+    {
+     "id": "left",
+     "label": "左边（竖版为上方）JSON：{name, points[]}",
+     "default": "{\"name\":\"Claude\",\"points\":[\"长文逻辑更稳\",\"文风自然\",\"上下文更长\"]}"
+    },
+    {
+     "id": "right",
+     "label": "右边（竖版为下方）JSON：{name, points[]}",
+     "default": "{\"name\":\"ChatGPT\",\"points\":[\"联网搜索方便\",\"插件生态多\",\"出图一体\"]}"
+    },
+    {
+     "id": "winner",
+     "label": "红笔圈出胜者：left / right / 空",
+     "default": "left"
+    },
+    {
+     "id": "verdict",
+     "label": "结论（可空）",
+     "default": "写长文：Claude 胜"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "countdown",
+   "label": "倒计时分屏",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "pain",
+    "hook"
+   ],
+   "intent_names": [
+    "痛点 / 焦虑场景",
+    "开场钩子 / 片名"
+   ],
+   "when": "时间紧迫、倒计时、限时",
+   "example": "你只有 3 秒抓住观众。",
+   "duration": 12.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "发布前最后 9 秒"
+    },
+    {
+     "id": "panels",
+     "label": "每秒打开的一格 JSON：[\"…\"] 3–9 个",
+     "default": "[\"文案写好\", \"口播录完\", \"版式渲染\", \"字幕校对\", \"封面做好\", \"标题定稿\", \"音乐对齐\", \"导出草稿\", \"检查一遍\"]"
+    },
+    {
+     "id": "final",
+     "label": "归零时的大字",
+     "default": "发布！"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "crayon-page",
+   "label": "蜡笔绘本页",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "story"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物"
+   ],
+   "when": "温暖的小故事、童年回忆、简单的愿景",
+   "example": "我想要的生活很简单：一间小房子，每天写点东西。",
+   "duration": 9.0,
+   "vars": [
+    {
+     "id": "lines",
+     "label": "故事 JSON：[\"…\"] 1–3 行",
+     "default": "[\"小花每天都想做一条视频，\", \"可是每次都剪到半夜。\", \"有一天，她找到了一个好帮手。\"]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "cutaway",
+   "label": "剖开看内部",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "when": "把一个东西剖开，看里面有哪些零件",
+   "example": "一条好视频剖开来看，其实就四个零件。",
+   "duration": 6.0,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一个好提示词，里面是什么"
+    },
+    {
+     "id": "object",
+     "label": "外壳上的名字",
+     "default": "一条提示词"
+    },
+    {
+     "id": "parts",
+     "label": "里面的零件 JSON：[{label, desc?}] 2–6 个",
+     "default": "[{\"label\": \"角色\", \"desc\": \"你是谁\"}, {\"label\": \"目标\", \"desc\": \"要做成什么\"}, {\"label\": \"素材\", \"desc\": \"给它什么\"}, {\"label\": \"约束\", \"desc\": \"不能怎样\"}, {\"label\": \"格式\", \"desc\": \"长什么样\"}]"
+    },
+    {
+     "id": "hl",
+     "label": "要强调的零件（填 label，可空）",
+     "default": "素材"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "cycle",
+   "label": "循环图",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "when": "闭环 / 飞轮 / 循环往复的几个环节",
+   "example": "写、发、看数据、改，这个循环转起来就停不下来。",
+   "duration": 6.2,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "我的内容飞轮"
+    },
+    {
+     "id": "steps",
+     "label": "环节 JSON：[\"…\"] 3–6 个，顺时针",
+     "default": "[\"选题\", \"写稿\", \"录制\", \"剪辑发布\", \"看数据复盘\"]"
+    },
+    {
+     "id": "center",
+     "label": "中间的字（可空）",
+     "default": "每周转一圈"
+    },
+    {
+     "id": "loops",
+     "label": "高亮转几圈（1–2）",
+     "default": "1"
+    },
+    {
+     "id": "note",
+     "label": "底部一句（可空）",
+     "default": ""
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "data-bar",
+   "label": "数据",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "trend"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "when": "几项数据横向比大小",
+   "example": "三个平台的完播率：小红书 42%，抖音 31%，B 站 58%。",
+   "duration": 6.3,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "Apex Dashboard 下载量"
+    },
+    {
+     "id": "mode",
+     "label": "bars 条形图 / big 关键数字",
+     "default": "bars"
+    },
+    {
+     "id": "bars",
+     "label": "条形 JSON：[{label, value}]，2–6 条",
+     "default": "[{\"label\": \"3 月\", \"value\": 8}, {\"label\": \"6 月\", \"value\": 21}, {\"label\": \"9 月\", \"value\": 45}, {\"label\": \"11 月\", \"value\": 68}]"
+    },
+    {
+     "id": "unit",
+     "label": "单位",
+     "default": "K"
+    },
+    {
+     "id": "highlight",
+     "label": "高亮第几条（0 = 最大值）",
+     "default": "0"
+    },
+    {
+     "id": "big",
+     "label": "关键数字（big 模式）",
+     "default": "68K+"
+    },
+    {
+     "id": "caption",
+     "label": "数字下的说明（big 模式）",
+     "default": "累计下载，仍在增长"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "data-blocks",
+   "label": "方块堆数据",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "trend",
+    "growth"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "when": "两组数据一年年堆高，看谁反超",
+   "example": "第三年，视频收入第一次超过了图文。",
+   "duration": 5.9,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "两种做法，谁先赢"
+    },
+    {
+     "id": "labels",
+     "label": "横轴 JSON：[\"…\"] 3–8 个",
+     "default": "[\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\"]"
+    },
+    {
+     "id": "a",
+     "label": "第一组 JSON：{name, values: [...]}",
+     "default": "{\"name\": \"手动剪\", \"values\": [4, 4, 5, 5, 5, 6]}"
+    },
+    {
+     "id": "b",
+     "label": "第二组 JSON：{name, values: [...]}",
+     "default": "{\"name\": \"用工作台\", \"values\": [1, 2, 4, 6, 9, 12]}"
+    },
+    {
+     "id": "cross",
+     "label": "反超那一格的标注（可空）",
+     "default": "4 月反超"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "data-story",
+   "label": "折线趋势",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "trend"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "when": "一条折线讲涨跌，标出拐点",
+   "example": "粉丝在第三个月突然涨起来，就是因为这条视频。",
+   "duration": 6.85,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "Apex Dashboard 下载量"
+    },
+    {
+     "id": "points",
+     "label": "数据 JSON：[{x, y}]，4–12 个",
+     "default": "[{\"x\": \"1月\", \"y\": 3}, {\"x\": \"3月\", \"y\": 8}, {\"x\": \"5月\", \"y\": 15}, {\"x\": \"7月\", \"y\": 26}, {\"x\": \"9月\", \"y\": 41}, {\"x\": \"11月\", \"y\": 68}]"
+    },
+    {
+     "id": "unit",
+     "label": "单位（显示在最后一个点）",
+     "default": "K"
+    },
+    {
+     "id": "notes",
+     "label": "标注 JSON：[{at: 第几个点(从1数), text}]",
+     "default": "[{\"at\": 3, \"text\": \"上了插件市场首页\"}, {\"at\": 6, \"text\": \"出了视频教程\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "data-stripes",
+   "label": "色条数据",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "trend"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "when": "一长串数据（每天 / 每月）用色条深浅讲故事",
+   "example": "这是我一整年的更新记录，颜色越深更得越多。",
+   "duration": 6.6,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "我这一年每周的发布数"
+    },
+    {
+     "id": "values",
+     "label": "数据 JSON：[数字…] 8–60 个",
+     "default": "[1, 0, 2, 1, 1, 2, 3, 2, 1, 3, 4, 3, 2, 4, 5, 4, 3, 5, 6, 5, 7, 6, 5, 8, 7, 9, 8, 10, 9, 12]"
+    },
+    {
+     "id": "labels",
+     "label": "两端标签 JSON：[左, 右]（可空）",
+     "default": "[\"1 月\", \"12 月\"]"
+    },
+    {
+     "id": "notes",
+     "label": "标注 JSON：[{at: 第几根（从 0 开始）, text}] 0–3 条",
+     "default": "[{\"at\": 13, \"text\": \"开始用 Bot\"}, {\"at\": 29, \"text\": \"一周 12 条\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "definition-card",
+   "label": "定义",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "concept"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念"
+   ],
+   "when": "给一个词下定义，最标准的概念卡",
+   "example": "Agent，说白了就是能自己动手干活的 AI。",
+   "duration": 6.6,
+   "vars": [
+    {
+     "id": "term",
+     "label": "术语",
+     "default": "Agent"
+    },
+    {
+     "id": "alias",
+     "label": "英文 / 别名（可空）",
+     "default": "智能体"
+    },
+    {
+     "id": "definition",
+     "label": "一句话定义",
+     "default": "能自己拆解任务、调用工具、一步步把事做完的 AI"
+    },
+    {
+     "id": "marks",
+     "label": "重点词",
+     "default": "[\"拆解任务\", \"调用工具\"]"
+    },
+    {
+     "id": "example",
+     "label": "举个例子（可空）",
+     "default": "你说「订明天去上海的票」，它会自己查车次、比价、下单"
+    },
+    {
+     "id": "label",
+     "label": "小标签",
+     "default": "概念"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "desktop-flythrough",
+   "label": "应用间穿梭",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "demo",
+    "process"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）",
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "一份东西在几个 App 之间流转（Obsidian→剪映→发布）",
+   "example": "笔记写完，自动进剪映，剪好直接发出去。",
+   "duration": 8.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一条笔记，自己走完全程"
+    },
+    {
+     "id": "apps",
+     "label": "应用卡片 JSON：[{name, icon, note?}] 3–6 个，按经过顺序",
+     "default": "[{\"name\": \"微信\", \"icon\": \"💬\", \"note\": \"收到一段话\"}, {\"name\": \"Obsidian\", \"icon\": \"📝\", \"note\": \"存成笔记\"}, {\"name\": \"Claude\", \"icon\": \"✳️\", \"note\": \"改写成文案\"}, {\"name\": \"剪映\", \"icon\": \"🎬\", \"note\": \"变成视频\"}]"
+    },
+    {
+     "id": "item",
+     "label": "被传来传去的东西",
+     "default": "📄 灵感"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "detective-board",
+   "label": "线索板",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "cause",
+    "evidence"
+   ],
+   "intent_names": [
+    "原因分析 / 推导 / 拆问题",
+    "证据 / 辟谣 / 核对 / 揭秘"
+   ],
+   "when": "几条线索用红线连起来，推出一个结论",
+   "example": "播放量低、完播率低、点赞也低，线索都指向一个地方：开头。",
+   "duration": 7.78,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "为什么你的 Bot 总跑偏？"
+    },
+    {
+     "id": "center",
+     "label": "中心结论",
+     "default": "顺序错了"
+    },
+    {
+     "id": "clues",
+     "label": "线索 JSON：[{text}]，3–6 条",
+     "default": "[{\"text\": \"一上来就设定时任务\"}, {\"text\": \"没先跑通一次\"}, {\"text\": \"技能没教会\"}, {\"text\": \"记忆没打开\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "dither-print",
+   "label": "点阵逐行打印",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "story"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物"
+   ],
+   "when": "讲历史、老照片、第一次传回来的画面",
+   "example": "1966 年，第一张月球近照就是这样一行行传回地球的。",
+   "duration": 5.6,
+   "vars": [
+    {
+     "id": "text",
+     "label": "月球图下方印的一行字（可空，短）",
+     "default": "LUNA 9 · 月面"
+    },
+    {
+     "id": "caption",
+     "label": "下面一句（可空）",
+     "default": "1966 年，第一张月面近照就是这么传回来的"
+    },
+    {
+     "id": "header",
+     "label": "顶部纸条字（可空）",
+     "default": "FAX · 收到 1 页"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "double-exposure",
+   "label": "双重曝光",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "quote",
+    "story"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论",
+    "讲故事 / 场景 / 人物"
+   ],
+   "when": "讲人和经历、灵感来源，偏抒情",
+   "example": "你看过的每一部作品，最后都会变成你做出来的样子。",
+   "duration": 8.2,
+   "vars": [
+    {
+     "id": "words",
+     "label": "剪影里依次浮现的词 JSON：[\"…\"] 2–4 个",
+     "default": "[\"山\", \"海\", \"城市\", \"下一个作品\"]"
+    },
+    {
+     "id": "caption",
+     "label": "最后一句（可空）",
+     "default": "你看过的，都会变成你做的"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "dual-stat",
+   "label": "双数字",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "number",
+    "compare"
+   ],
+   "intent_names": [
+    "一个关键数字",
+    "二选一对比 / 前后变化"
+   ],
+   "when": "两三个图标 + 大数字滚动 + 黄色标签，并排讲几个关键数字（可 bg green 叠在口播上）",
+   "example": "以前自己剪要 10 小时，现在 3 小时，额外花费 0 元。",
+   "duration": 4.35,
+   "vars": [
+    {
+     "id": "items",
+     "label": "数字 JSON：[{icon, value, suffix?, label}]（1–3 个；icon 写 1–2 个字或 emoji）",
+     "default": "[{\"icon\": \"✳\", \"value\": \"2400\", \"suffix\": \"次\", \"label\": \"工具调用\"}, {\"icon\": \"▶\", \"value\": \"500\", \"suffix\": \"+次\", \"label\": \"脚本运行\"}]"
+    },
+    {
+     "id": "side",
+     "label": "位置：right / center / left",
+     "default": "right"
+    },
+    {
+     "id": "hold",
+     "label": "全部出完后停几秒",
+     "default": "2.5"
+    },
+    {
+     "id": "bg",
+     "label": "背景：green（叠在口播上，默认）/ paper / white",
+     "default": "green"
+    }
+   ]
+  },
+  {
+   "name": "evidence-timeline",
+   "label": "多源证据",
+   "tone": "新闻",
+   "slot": "主体",
+   "intents": [
+    "evidence",
+    "time"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘",
+    "时间线 / 历程"
+   ],
+   "when": "多个来源按时间排开，指向同一个结论",
+   "example": "官方公告、用户截图、媒体报道，时间线全对上了。",
+   "duration": 6.6,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "这条爆款，到底是怎么火的"
+    },
+    {
+     "id": "events",
+     "label": "证据 JSON：[{time, source, text}] 3–6 条，source 写来源类型",
+     "default": "[{\"time\": \"周一 20:00\", \"source\": \"截图\", \"text\": \"发布，播放 300\"}, {\"time\": \"周二 09:00\", \"source\": \"后台数据\", \"text\": \"完播率 62%\"}, {\"time\": \"周二 12:00\", \"source\": \"评论\", \"text\": \"有人问要模板\"}, {\"time\": \"周二 18:00\", \"source\": \"后台数据\", \"text\": \"推荐量翻 10 倍\"}]"
+    },
+    {
+     "id": "focus",
+     "label": "所有证据指向的那一条（从 1 数）",
+     "default": "3"
+    },
+    {
+     "id": "conclusion",
+     "label": "结论",
+     "default": "转折点：评论区有人要模板"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "exploded",
+   "label": "拆解图",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "when": "把一个整体炸开成几块，标出每块名字",
+   "example": "一个好提示词拆开是五块：角色、任务、背景、格式、例子。",
+   "duration": 7.5,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "一个 AI Agent 由什么组成"
+    },
+    {
+     "id": "center",
+     "label": "中心 JSON：{name, sub?}",
+     "default": "{\"name\": \"Agent\", \"sub\": \"智能体\"}"
+    },
+    {
+     "id": "parts",
+     "label": "部件 JSON：[{name, sub?}]，3–6 个",
+     "default": "[{\"name\": \"大模型\", \"sub\": \"大脑\"}, {\"name\": \"工具\", \"sub\": \"手脚\"}, {\"name\": \"记忆\", \"sub\": \"笔记本\"}, {\"name\": \"规划\", \"sub\": \"待办清单\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "firefly-text",
+   "label": "萤火聚字",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "quote",
+    "number"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论",
+    "一个关键数字"
+   ],
+   "when": "光点聚成一个词或数字，适合安静的强调",
+   "example": "最后留下来的，只有两个字：坚持。",
+   "duration": 5.6,
+   "vars": [
+    {
+     "id": "text",
+     "label": "聚成的字（短，1–6 个字）",
+     "default": "10 万+"
+    },
+    {
+     "id": "caption",
+     "label": "下面一句（可空）",
+     "default": "一个个小动作，聚成一次爆发"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "fishbone",
+   "label": "鱼骨图",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "cause"
+   ],
+   "intent_names": [
+    "原因分析 / 推导 / 拆问题"
+   ],
+   "when": "一个问题有好几类原因",
+   "example": "视频没流量，原因无非这四类。",
+   "duration": 6.3,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "AI 写的稿子为什么不像人话"
+    },
+    {
+     "id": "problem",
+     "label": "鱼头：问题",
+     "default": "不像人话"
+    },
+    {
+     "id": "causes",
+     "label": "鱼刺 JSON：[{label, items?: [\"…\"]}]，2–6 根",
+     "default": "[{\"label\": \"提示词\", \"items\": [\"没给例子\"]}, {\"label\": \"素材\", \"items\": [\"只给了主题\"]}, {\"label\": \"语气\", \"items\": [\"没说给谁看\"]}, {\"label\": \"流程\", \"items\": [\"一次生成不改\"]}]"
+    },
+    {
+     "id": "note",
+     "label": "底部一句（可空）",
+     "default": ""
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "flow-field",
+   "label": "流线汇聚",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "cause",
+    "trend"
+   ],
+   "intent_names": [
+    "原因分析 / 推导 / 拆问题",
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "when": "很多分散的东西最后汇成一股（注意力、流量、资金）",
+   "example": "所有的流量，最后都流向了同一个地方。",
+   "duration": 6.6,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "流量都流去哪了"
+    },
+    {
+     "id": "from",
+     "label": "起点说明",
+     "default": "所有刷到的人"
+    },
+    {
+     "id": "to",
+     "label": "终点说明",
+     "default": "你的主页"
+    },
+    {
+     "id": "caption",
+     "label": "收成一条之后的一句（可空）",
+     "default": "只有顺着这条路，才会留下"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "frame-break",
+   "label": "冲出画框",
+   "tone": "趣味",
+   "slot": "开场",
+   "intents": [
+    "hook"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名"
+   ],
+   "when": "海报里的东西冲出画框，强钩子开场",
+   "example": "这个工具，真的不讲武德。",
+   "duration": 5.2,
+   "vars": [
+    {
+     "id": "kicker",
+     "label": "小字（可空）",
+     "default": "第 3 期"
+    },
+    {
+     "id": "title",
+     "label": "海报标题",
+     "default": "别再手动整理了"
+    },
+    {
+     "id": "hero",
+     "label": "冲出来的东西（emoji 或 1–3 个字）",
+     "default": "🤖"
+    },
+    {
+     "id": "sub",
+     "label": "冲出后的一句（可空）",
+     "default": "让 Bot 替你干"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "frame-question",
+   "label": "取景框问题",
+   "tone": "高级",
+   "slot": "开场",
+   "intents": [
+    "hook",
+    "pain"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "痛点 / 焦虑场景"
+   ],
+   "when": "四角括号框住两行铺垫 + 一行黄色问题，抛问题式开场",
+   "example": "你有没有想过，剪一条视频到底要多久？",
+   "duration": 4.62,
+   "vars": [
+    {
+     "id": "lines",
+     "label": "铺垫行 JSON：[\"第一行\", \"第二行\"]（可空）",
+     "default": "[\"Claude：门槛最高\", \"风险也最高\"]"
+    },
+    {
+     "id": "question",
+     "label": "问题（强调色）",
+     "default": "为什么学长还要用它？"
+    },
+    {
+     "id": "side",
+     "label": "位置：right / center / left",
+     "default": "right"
+    },
+    {
+     "id": "hold",
+     "label": "全部出完后停几秒",
+     "default": "2.5"
+    },
+    {
+     "id": "bg",
+     "label": "背景：green（叠在口播上，默认）/ paper / white",
+     "default": "green"
+    }
+   ]
+  },
+  {
+   "name": "framework",
+   "label": "框架图",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "when": "讲一个方法论框架的几个部分（PARA、5W1H）",
+   "example": "PARA 就四个格子：项目、领域、资源、归档。",
+   "duration": 8.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "PARA：四个文件夹管好所有笔记"
+    },
+    {
+     "id": "mode",
+     "label": "pyramid 金字塔 / quadrant 四象限 / cycle 循环",
+     "default": "quadrant"
+    },
+    {
+     "id": "items",
+     "label": "条目 JSON：[{text, sub?}]；金字塔从上到下 3–5 层；四象限按 右上、左上、左下、右下；循环 3–6 个",
+     "default": "[{\"text\": \"Projects\", \"sub\": \"有截止日期的项目\"}, {\"text\": \"Areas\", \"sub\": \"长期负责的领域\"}, {\"text\": \"Resources\", \"sub\": \"感兴趣的资料\"}, {\"text\": \"Archives\", \"sub\": \"已完成 / 不再活跃\"}]"
+    },
+    {
+     "id": "axes",
+     "label": "四象限坐标轴 JSON：{x:[左,右], y:[下,上]}（可空）",
+     "default": "{}"
+    },
+    {
+     "id": "highlight",
+     "label": "红笔圈出第几个（0 = 不圈）",
+     "default": "1"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "funnel",
+   "label": "漏斗筛选",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "trend",
+    "process"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "层层筛选、转化率",
+   "example": "1000 个人看到，100 个点进来，最后 3 个下单。",
+   "duration": 7.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "Bot 一晚上帮你筛了多少人"
+    },
+    {
+     "id": "stages",
+     "label": "层 JSON：[{label, value}]，从上到下，2–5 层",
+     "default": "[{\"label\": \"找到线索\", \"value\": \"2000\"}, {\"label\": \"发出邮件\", \"value\": \"200\"}, {\"label\": \"收到回复\", \"value\": \"36\"}, {\"label\": \"约到通话\", \"value\": \"10\"}]"
+    },
+    {
+     "id": "note",
+     "label": "底部一句（可空）",
+     "default": "你睡觉的时候，它在干活"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "game-show",
+   "label": "节奏综艺",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "fun",
+    "agenda"
+   ],
+   "intent_names": [
+    "节奏点 / 调侃 / 情绪起伏",
+    "预告本期内容"
+   ],
+   "when": "综艺感的出场 + 成绩单，适合盘点比赛结果",
+   "example": "五个 AI 同台比剪辑，成绩出来了。",
+   "duration": 7.6,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "AI 这三年，踩着拍子来"
+    },
+    {
+     "id": "items",
+     "label": "依次登场 JSON：[{label, tag?}] 3–8 个",
+     "default": "[{\"label\": \"ChatGPT\", \"tag\": \"2022\"}, {\"label\": \"Claude\", \"tag\": \"2023\"}, {\"label\": \"Sora\", \"tag\": \"2024\"}, {\"label\": \"Agent\", \"tag\": \"2025\"}, {\"label\": \"你的 Bot\", \"tag\": \"2026\"}]"
+    },
+    {
+     "id": "grade",
+     "label": "成绩单大字",
+     "default": "S"
+    },
+    {
+     "id": "result",
+     "label": "成绩单一句",
+     "default": "全连击：你一个都没错过"
+    },
+    {
+     "id": "beat",
+     "label": "每拍秒数",
+     "default": "0.6"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "gilded-initial",
+   "label": "金箔首字",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "concept",
+    "quote"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "金句 / 观点 / 结论"
+   ],
+   "when": "很正式、有仪式感的一段话或原则",
+   "example": "我给自己定的第一条原则：只写自己真用过的。",
+   "duration": 6.36,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "关于专注"
+    },
+    {
+     "id": "letter",
+     "label": "大首字（一个字）",
+     "default": "专"
+    },
+    {
+     "id": "text",
+     "label": "正文（会自动换行）",
+     "default": "注不是不分心，而是分心之后，还能一次次回来。工具越多，越要守住这一件事。"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "glass-hero",
+   "label": "玻璃产品展示",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "concept",
+    "list"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "列清单 / 盘点几个"
+   ],
+   "when": "隆重介绍一个产品 / 功能和它的几个卖点",
+   "example": "OneDraft 1.0：一键成片、横竖都能出、草稿能改。",
+   "duration": 4.8,
+   "vars": [
+    {
+     "id": "name",
+     "label": "产品名",
+     "default": "OneDraft"
+    },
+    {
+     "id": "tagline",
+     "label": "一句话（可空）",
+     "default": "一句话，出一条剪映草稿"
+    },
+    {
+     "id": "features",
+     "label": "卖点 JSON：[\"…\"] 2–6 个",
+     "default": "[\"自动粗剪\", \"101 个版式\", \"一键包装\", \"推到剪映\"]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "guide-card",
+   "label": "导流小卡",
+   "tone": "纸感",
+   "slot": "片尾",
+   "intents": [
+    "cta"
+   ],
+   "intent_names": [
+    "引导关注 / 导流 / 下期"
+   ],
+   "when": "引导关注、评论、领取资料的小卡",
+   "example": "模板我放在评论区了，自己去领。",
+   "duration": 4.05,
+   "vars": [
+    {
+     "id": "label",
+     "label": "小标签",
+     "default": "往期 · 第 3 期"
+    },
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "100 个 Bot 小镇"
+    },
+    {
+     "id": "corner",
+     "label": "位置：tl / tr / bl / br",
+     "default": "tl"
+    },
+    {
+     "id": "hold",
+     "label": "停留秒数",
+     "default": "3"
+    },
+    {
+     "id": "bg",
+     "label": "背景：green（叠加用）/ paper",
+     "default": "green"
+    }
+   ]
+  },
+  {
+   "name": "hero-stat",
+   "label": "大数字",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "number"
+   ],
+   "intent_names": [
+    "一个关键数字"
+   ],
+   "when": "一个大数字翻滚计数 + 单位 + 换算",
+   "example": "用了一个月，我省下了 1280 分钟。",
+   "duration": 5.48,
+   "vars": [
+    {
+     "id": "pre",
+     "label": "数字上面一行",
+     "default": "用了一个月，我省下了"
+    },
+    {
+     "id": "number",
+     "label": "数字（只写数字）",
+     "default": "1280"
+    },
+    {
+     "id": "unit",
+     "label": "单位",
+     "default": "分钟"
+    },
+    {
+     "id": "sub",
+     "label": "下面一句（可空）",
+     "default": "≈ 21 个小时，差不多三个工作日"
+    },
+    {
+     "id": "chip",
+     "label": "角标（可空）",
+     "default": "↑ 每周 5 小时"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "hud-lock",
+   "label": "界面锁定扫描",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "evidence",
+    "number"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘",
+    "一个关键数字"
+   ],
+   "when": "锁定一个目标做分析，读数一条条打出来",
+   "example": "我把这个爆款标题放进去分析了一下。",
+   "duration": 5.57,
+   "vars": [
+    {
+     "id": "target",
+     "label": "锁定的目标",
+     "default": "爆款标题"
+    },
+    {
+     "id": "readouts",
+     "label": "读数 JSON：[{k, v}] 2–5 条",
+     "default": "[{\"k\": \"字数\", \"v\": \"14 字\"}, {\"k\": \"数字\", \"v\": \"有 ✓\"}, {\"k\": \"反差\", \"v\": \"强\"}, {\"k\": \"预测点击率\", \"v\": \"8.7%\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "impasto-strokes",
+   "label": "厚涂笔触",
+   "tone": "高级",
+   "slot": "开场",
+   "intents": [
+    "hook",
+    "quote"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "金句 / 观点 / 结论"
+   ],
+   "when": "大气的标题、有分量的一句话",
+   "example": "做内容，就是一场长跑。",
+   "duration": 5.0,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "慢一点，做深一点"
+    },
+    {
+     "id": "sub",
+     "label": "副标题（可空）",
+     "default": "2026 的内容计划"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "ink-bloom",
+   "label": "水墨晕开",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "quote",
+    "concept"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论",
+    "定义 / 讲一个概念"
+   ],
+   "when": "中式、古意、哲理感的一句话",
+   "example": "慢慢来，比较快。",
+   "duration": 4.94,
+   "vars": [
+    {
+     "id": "text",
+     "label": "竖排的字（一句，8–16 字最佳）",
+     "default": "慢慢来，比较快"
+    },
+    {
+     "id": "sub",
+     "label": "落款小字（可空）",
+     "default": "作者 · 冬"
+    },
+    {
+     "id": "seal",
+     "label": "印章字（1–2 字）",
+     "default": "随笔"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "instruction-manual",
+   "label": "说明书步骤",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "像说明书一样的编号步骤，最后一步说明书里没有（反转）",
+   "example": "按教程一步步做都没问题，最后一步，教程里没写。",
+   "duration": 5.75,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "装好你的第一个 Bot"
+    },
+    {
+     "id": "steps",
+     "label": "步骤 JSON：[{text, icon?}] 3–9 步",
+     "default": "[{\"text\": \"注册账号\", \"icon\": \"👤\"}, {\"text\": \"新建 Bot\", \"icon\": \"➕\"}, {\"text\": \"写一句话的任务\", \"icon\": \"✏️\"}, {\"text\": \"接上 Skill\", \"icon\": \"🧩\"}, {\"text\": \"设定时间\", \"icon\": \"⏰\"}, {\"text\": \"点运行\", \"icon\": \"▶️\"}]"
+    },
+    {
+     "id": "last",
+     "label": "最后一格（说明书里没有的那步，可空）",
+     "default": "去睡觉"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "iso-crowd",
+   "label": "等距小人场景",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "story",
+    "trend"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物",
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "when": "讲一群人、一个团队、不同角色站位",
+   "example": "一个人的公司，其实有五个 AI 同事。",
+   "duration": 4.95,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一个人的公司，其实有 5 个岗位"
+    },
+    {
+     "id": "people",
+     "label": "小人 JSON：[{label, color?}] 2–8 个",
+     "default": "[{\"label\": \"选题\"}, {\"label\": \"编剧\"}, {\"label\": \"剪辑\"}, {\"label\": \"运营\"}, {\"label\": \"客服\"}]"
+    },
+    {
+     "id": "center",
+     "label": "地板中间的字（可空）",
+     "default": "全是你"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "iso-journey",
+   "label": "等距旅程",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "process",
+    "growth"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "when": "一段旅程的几站，小东西一路走过去",
+   "example": "一个选题从想法到发布，要经过这五站。",
+   "duration": 7.6,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一个选题的旅程"
+    },
+    {
+     "id": "steps",
+     "label": "站点 JSON：[{icon, label}] 3–7 站",
+     "default": "[{\"icon\": \"💡\", \"label\": \"冒出想法\"}, {\"icon\": \"🔍\", \"label\": \"找对标\"}, {\"icon\": \"✍️\", \"label\": \"写稿\"}, {\"icon\": \"🎙\", \"label\": \"录口播\"}, {\"icon\": \"🎬\", \"label\": \"剪辑\"}, {\"icon\": \"🚀\", \"label\": \"发布\"}]"
+    },
+    {
+     "id": "token",
+     "label": "走在路上的东西（emoji）",
+     "default": "📦"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "isometric-stack",
+   "label": "层级堆叠",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "when": "从底层到上层一层层叠起来",
+   "example": "最底层是笔记，中间是 Skill，最上面才是成片。",
+   "duration": 6.6,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "AI 应用的 4 层结构"
+    },
+    {
+     "id": "layers",
+     "label": "层 JSON：[{name, sub?}]，从下往上，3–5 层",
+     "default": "[{\"name\": \"算力\", \"sub\": \"GPU / 云\"}, {\"name\": \"大模型\", \"sub\": \"Claude、GPT\"}, {\"name\": \"工具与记忆\", \"sub\": \"MCP、知识库\"}, {\"name\": \"你的工作流\", \"sub\": \"Agent 帮你干活\"}]"
+    },
+    {
+     "id": "highlight",
+     "label": "高亮哪一层（从下往上数，0 = 不高亮）",
+     "default": "4"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "kinetic-quote",
+   "label": "金句搭建",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "quote"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论"
+   ],
+   "when": "一句话像砖块一样砌起来，适合有力量的观点",
+   "example": "工具会过时，但搭系统的能力不会。",
+   "duration": 6.55,
+   "vars": [
+    {
+     "id": "lines",
+     "label": "垫底的句子 JSON：[..]，从下往上搭，2–5 句",
+     "default": "[\"每天花 10 分钟\", \"把重复的事写成提示词\", \"再把提示词交给定时任务\"]"
+    },
+    {
+     "id": "final",
+     "label": "最后站在上面的一句",
+     "default": "你就有了一个不下班的同事"
+    },
+    {
+     "id": "keywords",
+     "label": "重点词 JSON：[..]（可空）",
+     "default": "[\"定时任务\", \"不下班\"]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "kino-montage",
+   "label": "构成主义蒙太奇",
+   "tone": "高级",
+   "slot": "开场",
+   "intents": [
+    "hook",
+    "number"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "一个关键数字"
+   ],
+   "when": "斜切色块 + 大数字砸下，宣言式开场",
+   "example": "一年，365 条，一条没断。",
+   "duration": 5.1,
+   "vars": [
+    {
+     "id": "lines",
+     "label": "斜条里的短句 JSON：[\"…\"] 1–3 句",
+     "default": "[\"帝国大厦\", \"是谁盖的？\"]"
+    },
+    {
+     "id": "number",
+     "label": "砸下来的大数字",
+     "default": "2,500"
+    },
+    {
+     "id": "unit",
+     "label": "数字单位 / 说明",
+     "default": "人 / 每天"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "lidar-survey",
+   "label": "点云扫描",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "evidence",
+    "structure"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘",
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "when": "从一堆杂乱信息里扫出隐藏的结构",
+   "example": "看似杂乱的 100 条爆款，扫一遍就看出规律了。",
+   "duration": 7.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一堆杂乱的笔记里，藏着什么"
+    },
+    {
+     "id": "layers",
+     "label": "被扫出来的结构 JSON：[\"…\"] 2–5 层，从上到下",
+     "default": "[\"灵感\", \"选题\", \"文案\", \"视频\"]"
+    },
+    {
+     "id": "measure",
+     "label": "最后量出来的数字（可空）",
+     "default": "4 层工作流"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "liquid-morph",
+   "label": "液态变形",
+   "tone": "高级",
+   "slot": "转场",
+   "intents": [
+    "turn",
+    "concept"
+   ],
+   "intent_names": [
+    "转场 / 章节切换",
+    "定义 / 讲一个概念"
+   ],
+   "when": "几个关键词之间流动变形，讲「从 A 变成 B」",
+   "example": "想法变成文字，文字变成视频。",
+   "duration": 8.9,
+   "vars": [
+    {
+     "id": "words",
+     "label": "依次出现的词 JSON：[\"…\"] 2–5 个",
+     "default": "[\"想法\", \"文案\", \"画面\", \"作品\"]"
+    },
+    {
+     "id": "hold",
+     "label": "每个词停几秒",
+     "default": "1.0"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "living-screencast",
+   "label": "小人演示操作",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "demo"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）"
+   ],
+   "when": "小人在界面里走来走去点按钮，代替枯燥录屏",
+   "example": "你只要点这里，再点这里，就好了。",
+   "duration": 7.8,
+   "vars": [
+    {
+     "id": "window",
+     "label": "窗口标题",
+     "default": "Claude"
+    },
+    {
+     "id": "steps",
+     "label": "操作 JSON：[{button, result}] 2–5 步，小人依次去点",
+     "default": "[{\"button\": \"打开 Plan 模式\", \"result\": \"先列计划，不急着动手\"}, {\"button\": \"确认计划\", \"result\": \"按步骤执行\"}, {\"button\": \"让它自检\", \"result\": \"发现一处 bug 并修好\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "logic-tree",
+   "label": "逻辑树",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "cause",
+    "structure"
+   ],
+   "intent_names": [
+    "原因分析 / 推导 / 拆问题",
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "when": "一个问题往下拆成几个分支",
+   "example": "涨粉慢，可以拆成三个问题来看。",
+   "duration": 6.5,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "视频没流量，问题出在哪"
+    },
+    {
+     "id": "root",
+     "label": "根节点",
+     "default": "没流量"
+    },
+    {
+     "id": "branches",
+     "label": "分支 JSON：[{label, children?: [\"…\"]}]，2–4 个",
+     "default": "[{\"label\": \"没人点\", \"children\": [\"封面不抓人\", \"标题太平\"]}, {\"label\": \"点了就走\", \"children\": [\"开头没钩子\", \"节奏太慢\"]}, {\"label\": \"看完不转\", \"children\": [\"没有价值点\"]}]"
+    },
+    {
+     "id": "hl",
+     "label": "要强调的叶子（可空，填文字）",
+     "default": "开头没钩子"
+    },
+    {
+     "id": "note",
+     "label": "底部一句（可空）",
+     "default": ""
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "long-pan",
+   "label": "长镜头横移",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "time",
+    "trend"
+   ],
+   "intent_names": [
+    "时间线 / 历程",
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "when": "一个长画卷横移过去，数字从少到多",
+   "example": "从第一个用户到第一万个，走了两年。",
+   "duration": 11.0,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "从 0 到 1 万粉，一路上"
+    },
+    {
+     "id": "marks",
+     "label": "沿途的路标 JSON：[\"…\"] 3–6 个",
+     "default": "[\"第一条视频\", \"第一个爆款\", \"开始用工作台\", \"日更\", \"1 万粉\"]"
+    },
+    {
+     "id": "from",
+     "label": "起始数字",
+     "default": "0"
+    },
+    {
+     "id": "to",
+     "label": "最终数字",
+     "default": "10,000"
+    },
+    {
+     "id": "unit",
+     "label": "单位",
+     "default": "粉丝"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "manga-moment",
+   "label": "漫画分镜",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "story",
+    "pain"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物",
+    "痛点 / 焦虑场景"
+   ],
+   "when": "戏剧性的瞬间，拆成几格黑白漫画",
+   "example": "那一刻我才发现：文件根本没保存。",
+   "duration": 5.6,
+   "vars": [
+    {
+     "id": "panels",
+     "label": "分格 JSON：[{text, sfx?}] 3–6 格，按顺序",
+     "default": "[{\"text\": \"凌晨两点，还在剪视频\", \"sfx\": \"哈——\"}, {\"text\": \"突然想起：工作台！\", \"sfx\": \"叮！\"}, {\"text\": \"拖进去，点一下\", \"sfx\": \"咔\"}, {\"text\": \"草稿已生成\", \"sfx\": \"嗖——\"}]"
+    },
+    {
+     "id": "final",
+     "label": "最后一格大字（可空）",
+     "default": "睡觉！"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "map-explainer",
+   "label": "层层放大",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "number",
+    "structure"
+   ],
+   "intent_names": [
+    "一个关键数字",
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "when": "从全局一层层放大到一个点，最后给数字",
+   "example": "全国 1000 万博主，知识区 50 万，做 AI 的只有 2 万。",
+   "duration": 9.3,
+   "vars": [
+    {
+     "id": "levels",
+     "label": "层级 JSON：从大到小 [\"…\"] 2–5 层",
+     "default": "[\"整个互联网\", \"短视频平台\", \"知识类博主\", \"AI 赛道\", \"你\"]"
+    },
+    {
+     "id": "callout",
+     "label": "最后的关键数字 JSON：{label, value}",
+     "default": "{\"label\": \"每天新增的 AI 视频\", \"value\": \"3 万条\"}"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "marker-words",
+   "label": "马克笔大字",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "concept",
+    "quote"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "金句 / 观点 / 结论"
+   ],
+   "when": "几个关键词用马克笔写在白纸上，箭头串起来",
+   "example": "选题、结构、钩子，三个词记住就够了。",
+   "duration": 5.79,
+   "vars": [
+    {
+     "id": "words",
+     "label": "大词 JSON：[\"…\"] 2–4 个，按顺序用箭头连",
+     "default": "[\"输入\", \"思考\", \"输出\"]"
+    },
+    {
+     "id": "hl",
+     "label": "要划荧光的词（从 1 数，可空）",
+     "default": "2"
+    },
+    {
+     "id": "note",
+     "label": "底下一句（可空）",
+     "default": "中间那步，才是你的价值"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "math-derive",
+   "label": "公式推导",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "cause"
+   ],
+   "intent_names": [
+    "原因分析 / 推导 / 拆问题"
+   ],
+   "when": "像推公式一样算一笔账",
+   "example": "一条视频省 2 小时，一个月 30 条，就是 60 小时。",
+   "duration": 7.4,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "为什么日更也没涨粉"
+    },
+    {
+     "id": "steps",
+     "label": "推导 JSON：[[左边, 右边], …] 2–5 行，左边可空",
+     "default": "[[\"涨粉\", \"曝光 × 转化\"], [\"\", \"（发得多）×（没人想关注）\"], [\"\", \"很多 × 接近 0\"], [\"\", \"几乎为 0\"]]"
+    },
+    {
+     "id": "hl",
+     "label": "要高亮的那一行（从 1 数，可空）",
+     "default": "2"
+    },
+    {
+     "id": "result",
+     "label": "结论框（可空）",
+     "default": "先解决「为什么关注你」"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "microgame",
+   "label": "闯关快闪",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "fun",
+    "list"
+   ],
+   "intent_names": [
+    "节奏点 / 调侃 / 情绪起伏",
+    "列清单 / 盘点几个"
+   ],
+   "when": "一关一个指令、越来越快，适合快节奏连续小任务",
+   "example": "选题、写稿、录音、剪辑、发布，五关一口气通关。",
+   "duration": 8.56,
+   "vars": [
+    {
+     "id": "levels",
+     "label": "关卡指令 JSON：[\"…\"] 3–6 关",
+     "default": "[\"找到选题！\", \"写出钩子！\", \"剪掉废话！\", \"配上字幕！\"]"
+    },
+    {
+     "id": "boss",
+     "label": "Boss 关",
+     "default": "按时发布！"
+    },
+    {
+     "id": "win",
+     "label": "通关字",
+     "default": "CLEAR!"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "microscope-zoom",
+   "label": "显微镜下",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "number",
+    "evidence"
+   ],
+   "intent_names": [
+    "一个关键数字",
+    "证据 / 辟谣 / 核对 / 揭秘"
+   ],
+   "when": "放大看细节，一级级放大找到关键",
+   "example": "放大到每一帧看，问题出在第三秒。",
+   "duration": 8.1,
+   "vars": [
+    {
+     "id": "levels",
+     "label": "放大的层级 JSON：[{label, mag}] 2–4 级",
+     "default": "[{\"label\": \"一条视频\", \"mag\": \"×1\"}, {\"label\": \"前 3 秒\", \"mag\": \"×10\"}, {\"label\": \"第一句话\", \"mag\": \"×100\"}]"
+    },
+    {
+     "id": "finding",
+     "label": "最后的发现",
+     "default": "决定 70% 的人走不走"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "mood-forecast",
+   "label": "天气预报",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "pain",
+    "growth"
+   ],
+   "intent_names": [
+    "痛点 / 焦虑场景",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "when": "用天气预报讲一周的状态 / 心情变化",
+   "example": "周一阴，周三有暴雨，周五终于放晴。",
+   "duration": 6.3,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "学 AI 的心情天气预报"
+    },
+    {
+     "id": "days",
+     "label": "JSON：[{label, icon, temp, note?}]，3–5 天",
+     "default": "[{\"label\": \"第 1 周\", \"icon\": \"☀️\", \"temp\": \"28°\", \"note\": \"什么都新鲜\"}, {\"label\": \"第 2 周\", \"icon\": \"⛅\", \"temp\": \"21°\", \"note\": \"提示词不灵\"}, {\"label\": \"第 3 周\", \"icon\": \"🌧\", \"temp\": \"12°\", \"note\": \"想放弃\"}, {\"label\": \"第 4 周\", \"icon\": \"🌈\", \"temp\": \"30°\", \"note\": \"跑通第一个工作流\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "multi-cursor",
+   "label": "多光标协作",
+   "tone": "科技",
+   "slot": "全屏",
+   "intents": [
+    "process",
+    "hook"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流",
+    "开场钩子 / 片名"
+   ],
+   "when": "几个带名字和状态的彩色光标，主光标逐句打字、旧句变灰上推、关键词选中高亮；讲多个 Agent 协作 / AI 正在写，也可当无口播片头",
+   "example": "需求只说一次，Claude 写代码、Codex 跑测试。",
+   "duration": 7.8,
+   "vars": [
+    {
+     "id": "lines",
+     "label": "句子 JSON：[\"…\"]（逐句打出，画面上最多留 3 句）",
+     "default": "[\"所以我做了一个\", \"音效 skill。\", \"你肯定猜到\", \"这个视频的音效\", \"就是 AI 配的\"]"
+    },
+    {
+     "id": "marks",
+     "label": "要选中高亮的词 JSON：[\"…\"]（可空）",
+     "default": "[\"音效 skill\", \"AI 配的\"]"
+    },
+    {
+     "id": "cursors",
+     "label": "光标 JSON：[{name, color?}]（1–5 个；第一个负责打字）",
+     "default": "[{\"name\": \"Claude\"}, {\"name\": \"Codex\"}, {\"name\": \"Grok\"}]"
+    },
+    {
+     "id": "status",
+     "label": "主光标的状态词 JSON，按句轮流",
+     "default": "[\"准备中\", \"打字中\", \"思考中\", \"划重点\", \"输出中\"]"
+    },
+    {
+     "id": "hold",
+     "label": "全部出完后停几秒",
+     "default": "1.5"
+    },
+    {
+     "id": "bg",
+     "label": "背景：dark（默认，黑底）/ green（叠在画面上）/ paper / white",
+     "default": "dark"
+    }
+   ]
+  },
+  {
+   "name": "museum-exhibit",
+   "label": "展品陈列",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "list"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个"
+   ],
+   "when": "把几个作品 / 工具当展品陈列，有收藏感",
+   "example": "这三个工具，是我用了三年留下来的镇馆之宝。",
+   "duration": 6.5,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "我用过的 3 代笔记工具"
+    },
+    {
+     "id": "items",
+     "label": "展品 JSON：[{icon, name, year?, note?}]，2–4 件",
+     "default": "[{\"icon\": \"📓\", \"name\": \"纸质笔记本\", \"year\": \"2015\", \"note\": \"写完就找不到\"}, {\"icon\": \"🟩\", \"name\": \"Evernote\", \"year\": \"2018\", \"note\": \"越用越乱\"}, {\"icon\": \"💎\", \"name\": \"Obsidian\", \"year\": \"2022\", \"note\": \"双链 + 本地\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "news-headline",
+   "label": "新闻标题",
+   "tone": "新闻",
+   "slot": "主体",
+   "intents": [
+    "news"
+   ],
+   "intent_names": [
+    "新闻 / 资讯 / 发布"
+   ],
+   "when": "一条新闻标题卡",
+   "example": "昨天，剪映上线了 AI 自动剪辑。",
+   "duration": 6.85,
+   "vars": [
+    {
+     "id": "source",
+     "label": "栏目 / 来源标签",
+     "default": "AI 快讯"
+    },
+    {
+     "id": "date",
+     "label": "日期",
+     "default": "2026.12.03"
+    },
+    {
+     "id": "headline",
+     "label": "新闻标题",
+     "default": "Anthropic 发布新模型，编程能力再创新高"
+    },
+    {
+     "id": "marks",
+     "label": "重点词",
+     "default": "[\"编程能力\"]"
+    },
+    {
+     "id": "points",
+     "label": "要点 JSON，0–3 条",
+     "default": "[\"长任务可连续工作数小时\", \"价格不变\", \"今天起全量开放\"]"
+    },
+    {
+     "id": "credit",
+     "label": "信息来源（可空）",
+     "default": "来源：官方博客"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "news-package",
+   "label": "电视新闻包装",
+   "tone": "新闻",
+   "slot": "开场",
+   "intents": [
+    "news",
+    "agenda"
+   ],
+   "intent_names": [
+    "新闻 / 资讯 / 发布",
+    "预告本期内容"
+   ],
+   "when": "电视新闻开场：串联单 + 标题条，适合资讯合集开头",
+   "example": "本周 AI 圈三件大事。",
+   "duration": 5.88,
+   "vars": [
+    {
+     "id": "show",
+     "label": "节目名（台标）",
+     "default": "AI 早报"
+    },
+    {
+     "id": "date",
+     "label": "日期 / 期号（可空）",
+     "default": "12 月 4 日"
+    },
+    {
+     "id": "items",
+     "label": "串联单 JSON：[\"…\"] 3–6 条",
+     "default": "[\"Claude 新模型发布\", \"剪映上线 AI 字幕\", \"Grok Bot 能定时了\", \"本周工具推荐\"]"
+    },
+    {
+     "id": "current",
+     "label": "现在讲第几条（从 1 开始）",
+     "default": "3"
+    },
+    {
+     "id": "headline",
+     "label": "标题条大字（空则用当前条）",
+     "default": ""
+    },
+    {
+     "id": "sub",
+     "label": "标题条小字（可空）",
+     "default": "只要一句话，Bot 每天早上 8 点自己干活"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "newsreel",
+   "label": "老电影字幕卡",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "story",
+    "news"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物",
+    "新闻 / 资讯 / 发布"
+   ],
+   "when": "老电影字幕卡，讲过去的事或复古调侃",
+   "example": "很久很久以前，剪一条视频要一整天。",
+   "duration": 7.95,
+   "vars": [
+    {
+     "id": "cards",
+     "label": "字幕卡 JSON：[\"…\"] 1–4 张，一张一句",
+     "default": "[\"1926 年，报纸说：\", \"跳查尔斯顿舞会跳坏膝盖。\", \"孩子们照跳不误。\"]"
+    },
+    {
+     "id": "hold",
+     "label": "每张停几秒",
+     "default": "1.8"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "notif-stack",
+   "label": "通知轰炸",
+   "tone": "科技",
+   "slot": "开场",
+   "intents": [
+    "pain",
+    "hook"
+   ],
+   "intent_names": [
+    "痛点 / 焦虑场景",
+    "开场钩子 / 片名"
+   ],
+   "when": "通知一条条压下来，信息过载、被打扰",
+   "example": "早上一睁眼，99+ 条消息。",
+   "duration": 7.55,
+   "vars": [
+    {
+     "id": "time",
+     "label": "锁屏时间",
+     "default": "09:41"
+    },
+    {
+     "id": "date",
+     "label": "日期",
+     "default": "12月4日 星期五"
+    },
+    {
+     "id": "items",
+     "label": "通知 JSON：[{app, icon, text}]",
+     "default": "[{\"app\": \"邮件\", \"icon\": \"✉️\", \"text\": \"客户：方案今天能发吗？\"}, {\"app\": \"飞书\", \"icon\": \"💬\", \"text\": \"老板：周报写了吗\"}, {\"app\": \"日历\", \"icon\": \"📅\", \"text\": \"10:00 周会，还有 15 分钟\"}, {\"app\": \"微信\", \"icon\": \"🟢\", \"text\": \"工作群 99+ 条新消息\"}, {\"app\": \"提醒\", \"icon\": \"⏰\", \"text\": \"报销截止：今天\"}]"
+    },
+    {
+     "id": "count",
+     "label": "最后未读数字",
+     "default": "128"
+    },
+    {
+     "id": "punch",
+     "label": "最后一句（可空）",
+     "default": "每天早上都是这样？"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "numbered-list",
+   "label": "编号清单",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "list"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个"
+   ],
+   "when": "最标准的编号清单",
+   "example": "让我效率翻倍的 5 个 AI 工具。",
+   "duration": 7.6,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "5 个让我效率翻倍的 AI 工具"
+    },
+    {
+     "id": "items",
+     "label": "条目 JSON：[{text, sub?}]，3–6 条",
+     "default": "[{\"text\":\"Claude\",\"sub\":\"写作 + 编程\"},{\"text\":\"Obsidian\",\"sub\":\"第二大脑\"},{\"text\":\"MiniMax\",\"sub\":\"配音\"},{\"text\":\"剪映\",\"sub\":\"剪辑\"},{\"text\":\"Notion\",\"sub\":\"项目管理\"}]"
+    },
+    {
+     "id": "highlight",
+     "label": "红笔圈注的条目序号（0 = 不圈）",
+     "default": "0"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "office-helper",
+   "label": "办公小助手",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "fun",
+    "demo",
+    "pain"
+   ],
+   "intent_names": [
+    "节奏点 / 调侃 / 情绪起伏",
+    "演示操作（没有录屏时）",
+    "痛点 / 焦虑场景"
+   ],
+   "when": "调侃「AI 助手主动来帮忙」的场景",
+   "example": "你刚打开文档，AI 就跳出来问：要我帮你写吗？",
+   "duration": 9.0,
+   "vars": [
+    {
+     "id": "window",
+     "label": "窗口标题",
+     "default": "文案.docx"
+    },
+    {
+     "id": "ask",
+     "label": "小助手的问题",
+     "default": "看起来你在写口播稿，需要帮忙吗？"
+    },
+    {
+     "id": "options",
+     "label": "选项按钮 JSON：[\"…\"] 2–3 个",
+     "default": "[\"帮我写开头\", \"帮我改短\", \"不用了\"]"
+    },
+    {
+     "id": "pick",
+     "label": "最后被点中的选项（从 1 数）",
+     "default": "1"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "one-line",
+   "label": "一笔画",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "一根线串起所有节点，强调一气呵成",
+   "example": "从选题到发布，一条线走到底。",
+   "duration": 8.8,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "从小白到做出第一个 Bot"
+    },
+    {
+     "id": "steps",
+     "label": "节点 JSON：[\"…\"] 3–7 个，按顺序",
+     "default": "[\"第一次和 AI 聊天\", \"学会写提示词\", \"让它写代码\", \"存成 Skill\", \"做出自己的 Bot\"]"
+    },
+    {
+     "id": "final",
+     "label": "线尾写下的一句（可空）",
+     "default": "接下来，轮到你"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "option-wall",
+   "label": "多方案对比",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "options"
+   ],
+   "intent_names": [
+    "多方案比较 / 选型 / 优先级"
+   ],
+   "when": "几个方案摆一墙，标价格 / 优缺点",
+   "example": "市面上五个剪辑工具，我都试过了。",
+   "duration": 9.6,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "AI 写作工具怎么选？"
+    },
+    {
+     "id": "options",
+     "label": "方案 JSON：[{name, tag?, points:[..]}]，2–4 个",
+     "default": "[{\"name\": \"Claude\", \"tag\": \"长文\", \"points\": [\"逻辑稳\", \"文风自然\", \"上下文长\"]}, {\"name\": \"ChatGPT\", \"tag\": \"全能\", \"points\": [\"插件多\", \"联网快\", \"出图方便\"]}, {\"name\": \"Kimi\", \"tag\": \"中文\", \"points\": [\"读长文档\", \"免费额度多\", \"中文语感好\"]}]"
+    },
+    {
+     "id": "winner",
+     "label": "推荐的方案序号（0 = 不推荐）",
+     "default": "1"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "origami-fold",
+   "label": "折纸成形",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "一步步折出来，最后展开成结论",
+   "example": "一张白纸折三下，就是一个完整的视频结构。",
+   "duration": 7.3,
+   "vars": [
+    {
+     "id": "steps",
+     "label": "每一折的说明 JSON：[\"…\"] 2–4 步",
+     "default": "[\"对折：先定目标\", \"再折：拆成步骤\", \"压平：每步可执行\"]"
+    },
+    {
+     "id": "result",
+     "label": "折好后的卡片字",
+     "default": "一份能落地的计划"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "pain-solution",
+   "label": "痛点→方案",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "pain"
+   ],
+   "intent_names": [
+    "痛点 / 焦虑场景"
+   ],
+   "when": "痛点在上、方案在下的标准卡",
+   "example": "剪辑太慢？一键出草稿。",
+   "duration": 8.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "Bot 越用越多，最怕什么？"
+    },
+    {
+     "id": "pains",
+     "label": "痛点 JSON，2–4 条 [{text, level?: warn}]",
+     "default": "[{\"text\": \"越用越多、越杂\"}, {\"text\": \"账号丢了，记录全没了\", \"level\": \"warn\"}, {\"text\": \"想搬去别的 AI，不会迁\"}]"
+    },
+    {
+     "id": "solution",
+     "label": "方案 JSON {name, desc, points[]}",
+     "default": "{\"name\": \"记忆管家\", \"desc\": \"帮你同步、保留每一个 Bot\", \"points\": [\"一键导出人设和规则\", \"不用装软件，只要一个私有仓库\"]}"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "pastel-picks",
+   "label": "种草卡片",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "list"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个"
+   ],
+   "when": "种草清单，粉彩卡片弹出来，小红书感",
+   "example": "这三个小众 App，用过就回不去了。",
+   "duration": 4.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "我离不开的 4 个小工具"
+    },
+    {
+     "id": "items",
+     "label": "卡片 JSON：[{icon, name, note?}] 2–6 张",
+     "default": "[{\"icon\": \"🧠\", \"name\": \"Claude\", \"note\": \"写稿搭子\"}, {\"icon\": \"🎬\", \"name\": \"剪映\", \"note\": \"最后精修\"}, {\"icon\": \"📒\", \"name\": \"Obsidian\", \"note\": \"存灵感\"}, {\"icon\": \"🤖\", \"name\": \"Grok Bot\", \"note\": \"定时干活\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "pen-plotter",
+   "label": "绘图仪画曲线",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "trend"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "when": "笔头一笔笔画出数据曲线",
+   "example": "这是我过去 12 个月的播放量曲线。",
+   "duration": 10.64,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "我的粉丝是怎么涨起来的"
+    },
+    {
+     "id": "series",
+     "label": "曲线 JSON：[{label, values: [数字…]}] 1–3 条",
+     "default": "[{\"label\": \"粉丝\", \"values\": [120, 180, 260, 240, 520, 900, 1400, 2600, 4100]}, {\"label\": \"发布数\", \"values\": [2, 3, 3, 4, 6, 8, 8, 10, 12]}]"
+    },
+    {
+     "id": "xlabels",
+     "label": "横轴刻度 JSON：[\"…\"]（可空）",
+     "default": "[\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\", \"7月\", \"8月\", \"9月\"]"
+    },
+    {
+     "id": "final",
+     "label": "笔最后写下的字",
+     "default": "4,100"
+    },
+    {
+     "id": "note",
+     "label": "底部一句（可空）",
+     "default": ""
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "pen-wash",
+   "label": "钢笔淡彩",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "story"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物"
+   ],
+   "when": "城市、街景、场景感的回忆",
+   "example": "那年我在杭州，每天下班后去咖啡馆写东西。",
+   "duration": 6.0,
+   "vars": [
+    {
+     "id": "place",
+     "label": "画面上的地名 / 主题",
+     "default": "我的工作室"
+    },
+    {
+     "id": "caption",
+     "label": "底下一句（可空）",
+     "default": "在这里，每天做一条视频"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "pencil-hatch",
+   "label": "彩铅排线",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "concept",
+    "structure"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "when": "科普插画感，先勾轮廓再涂色标注",
+   "example": "大脑处理信息，大概分三个区域。",
+   "duration": 7.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一条视频的时间都花在哪"
+    },
+    {
+     "id": "parts",
+     "label": "色块 JSON：[{label, value: 占比 0–1}] 2–5 块",
+     "default": "[{\"label\": \"写稿\", \"value\": 0.35}, {\"label\": \"录制\", \"value\": 0.15}, {\"label\": \"剪辑\", \"value\": 0.4}, {\"label\": \"发布\", \"value\": 0.1}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "pictogram-beats",
+   "label": "图标卡点",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "trend",
+    "fun"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "节奏点 / 调侃 / 情绪起伏"
+   ],
+   "when": "图标踩点出现，讲比例或节奏",
+   "example": "每 10 个人里，有 7 个刷到就划走。",
+   "duration": 7.55,
+   "vars": [
+    {
+     "id": "title",
+     "label": "最后出现的总结标题（可空）",
+     "default": "一个 AI 工作日"
+    },
+    {
+     "id": "beats",
+     "label": "节拍 JSON：[{icon, text}]，3–6 个",
+     "default": "[{\"icon\": \"☀️\", \"text\": \"起床\"}, {\"icon\": \"🤖\", \"text\": \"AI 整理日程\"}, {\"icon\": \"✍️\", \"text\": \"写稿\"}, {\"icon\": \"🎬\", \"text\": \"剪辑\"}, {\"icon\": \"🌙\", \"text\": \"下班\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "pictogram-count",
+   "label": "符号阵列计数",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "trend",
+    "number"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "一个关键数字"
+   ],
+   "when": "同一个符号铺满一片，最后点亮其中几个",
+   "example": "100 个人里，只有 1 个会真的去做。",
+   "duration": 6.4,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "每 100 个看完视频的人里"
+    },
+    {
+     "id": "icon",
+     "label": "符号（emoji 或一个字）",
+     "default": "🧍"
+    },
+    {
+     "id": "count",
+     "label": "一共几个（10–200）",
+     "default": "100"
+    },
+    {
+     "id": "hl",
+     "label": "点亮几个",
+     "default": "3"
+    },
+    {
+     "id": "caption",
+     "label": "点亮的那几个是什么",
+     "default": "只有 3 个会点关注"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "pixel-quest",
+   "label": "像素闯关",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "growth",
+    "process"
+   ],
+   "intent_names": [
+    "成长 / 升级 / 进度 / 坚持",
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "像素小人一关关跳到终点，阶段性成长",
+   "example": "新手村、第一千粉、第一个商单、全职，一关关打过来。",
+   "duration": 6.5,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "新手做博主的五关"
+    },
+    {
+     "id": "stages",
+     "label": "平台 JSON：[\"…\"] 3–6 个",
+     "default": "[\"开号\", \"第一条\", \"第一个赞\", \"第一个爆款\", \"第一笔收入\"]"
+    },
+    {
+     "id": "goal",
+     "label": "终点旗子上的字",
+     "default": "通关！"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "pixel-rpg",
+   "label": "像素 RPG 升级",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "growth",
+    "options"
+   ],
+   "intent_names": [
+    "成长 / 升级 / 进度 / 坚持",
+    "多方案比较 / 选型 / 优先级"
+   ],
+   "when": "属性条上涨、LEVEL UP，学会一个技能 / 工具后的提升",
+   "example": "学会这个 Skill，剪辑效率直接 +80。",
+   "duration": 6.6,
+   "vars": [
+    {
+     "id": "speaker",
+     "label": "说话的角色",
+     "default": "村长"
+    },
+    {
+     "id": "lines",
+     "label": "对话 JSON：[\"…\"] 1–3 句",
+     "default": "[\"勇者啊，你终于学会了写提示词。\", \"现在，去打败拖延魔王吧！\"]"
+    },
+    {
+     "id": "stats",
+     "label": "属性条 JSON：[{label, from: 0–1, to: 0–1}] 1–4 条",
+     "default": "[{\"label\": \"效率\", \"from\": 0.3, \"to\": 0.9}, {\"label\": \"产量\", \"from\": 0.2, \"to\": 0.8}, {\"label\": \"熬夜\", \"from\": 0.9, \"to\": 0.2}]"
+    },
+    {
+     "id": "levelup",
+     "label": "升级字",
+     "default": "LEVEL UP!"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "pop-wall",
+   "label": "波普版画墙",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "list",
+    "options"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "多方案比较 / 选型 / 优先级"
+   ],
+   "when": "同一个东西印一面墙，最后有一格不一样（讲与众不同）",
+   "example": "满屏都是一样的模板视频，你要做那个不一样的。",
+   "duration": 5.2,
+   "vars": [
+    {
+     "id": "item",
+     "label": "被复制的东西（emoji 或 1–2 个字）",
+     "default": "🍌"
+    },
+    {
+     "id": "odd",
+     "label": "不一样的那一格（emoji 或字）",
+     "default": "⭐"
+    },
+    {
+     "id": "caption",
+     "label": "大字说明",
+     "default": "做得一样，就会被划走"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "popup-book",
+   "label": "立体书翻开",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "structure",
+    "story"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理",
+    "讲故事 / 场景 / 人物"
+   ],
+   "when": "一层层立起来，最后一层是结论",
+   "example": "一层是选题，一层是结构，最上面一层是你的观点。",
+   "duration": 4.65,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "做一条视频，像搭一本立体书"
+    },
+    {
+     "id": "layers",
+     "label": "立起来的纸片 JSON：从后往前 [\"…\"] 2–5 层",
+     "default": "[\"背景：选题\", \"中景：文案\", \"前景：画面\"]"
+    },
+    {
+     "id": "final",
+     "label": "最前面的小牌子（可空）",
+     "default": "翻开就是一条视频"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "portal-worlds",
+   "label": "传送门穿越",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "fun",
+    "story"
+   ],
+   "intent_names": [
+    "节奏点 / 调侃 / 情绪起伏",
+    "讲故事 / 场景 / 人物"
+   ],
+   "when": "穿越几个平行世界（如果换一种选择会怎样）",
+   "example": "如果当初我没开始做视频，现在会在哪个世界？",
+   "duration": 7.7,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "如果你不用 AI 剪辑……"
+    },
+    {
+     "id": "worlds",
+     "label": "宇宙 JSON：[\"…\"] 2–5 个，越来越离谱",
+     "default": "[\"一条视频剪 3 天\", \"字幕一个字一个字敲\", \"剪完发现忘了开麦\"]"
+    },
+    {
+     "id": "final",
+     "label": "最后回到的宇宙",
+     "default": "这个宇宙：一句话出草稿"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "precise-mechanism",
+   "label": "齿轮联动",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "structure",
+    "cause"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理",
+    "原因分析 / 推导 / 拆问题"
+   ],
+   "when": "几个环节像齿轮联动，一个带动一个",
+   "example": "选题带动写稿，写稿带动剪辑，一环扣一环。",
+   "duration": 6.3,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一条自动化是怎么转起来的"
+    },
+    {
+     "id": "parts",
+     "label": "齿轮 JSON：[{label, desc?}] 2–5 个，按传动顺序",
+     "default": "[{\"label\": \"触发\", \"desc\": \"每天 8 点\"}, {\"label\": \"Bot\", \"desc\": \"读邮件\"}, {\"label\": \"Skill\", \"desc\": \"写摘要\"}, {\"label\": \"推送\", \"desc\": \"发到微信\"}]"
+    },
+    {
+     "id": "note",
+     "label": "底部一句（可空）",
+     "default": "卡住一个齿，后面全停"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "prompt-form",
+   "label": "提示词表单",
+   "tone": "清爽",
+   "slot": "全屏",
+   "intents": [
+    "concept"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念"
+   ],
+   "when": "一张表单（背景 / 要求 / 限制…）逐行高亮打字、弹出小标签，最后盖章「一次就能用」；讲提示词框架、模板怎么填",
+   "example": "按这三段式来写：背景、要求、限制。",
+   "duration": 8.09,
+   "vars": [
+    {
+     "id": "title",
+     "label": "表单标题",
+     "default": "提示词 · 年终总结"
+    },
+    {
+     "id": "rows",
+     "label": "行 JSON：[{label, text, tag?}]（2–5 行）",
+     "default": "[{\"label\": \"背景\", \"text\": \"我是电商运营，这份年终总结要交给老板，老板最关心利润。\", \"tag\": \"告诉它你是谁\"}, {\"label\": \"要求\", \"text\": \"先写结论，再分成绩、问题、明年计划三块。\", \"tag\": \"要什么结果\"}, {\"label\": \"限制\", \"text\": \"一页以内，数据只用我给的，必须出现图表。\", \"tag\": \"规矩\"}]"
+    },
+    {
+     "id": "result",
+     "label": "全部填完后弹出的结果章（可空）",
+     "default": "一次就能用"
+    },
+    {
+     "id": "hold",
+     "label": "全部出完后停几秒",
+     "default": "2.0"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper（默认）/ green（叠在画面上）/ white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "proof-steps",
+   "label": "逻辑推导",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "cause"
+   ],
+   "intent_names": [
+    "原因分析 / 推导 / 拆问题"
+   ],
+   "when": "一步步逻辑推导出结论",
+   "example": "如果时间有限，又必须日更，那唯一的办法就是自动化。",
+   "duration": 7.3,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "为什么要先跑通一次再自动化？"
+    },
+    {
+     "id": "steps",
+     "label": "推导 JSON：[{text, why?}]，2–5 步",
+     "default": "[{\"text\": \"自动化 = 让它在你不看的时候干活\", \"why\": \"定义\"}, {\"text\": \"没跑通过，就不知道它会在哪出错\", \"why\": \"前提\"}, {\"text\": \"你不看的时候出错，就没人发现\", \"why\": \"推出\"}]"
+    },
+    {
+     "id": "conclusion",
+     "label": "结论",
+     "default": "所以：先手动跑通，再交给定时任务"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "quadrant",
+   "label": "四象限矩阵",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "options"
+   ],
+   "intent_names": [
+    "多方案比较 / 选型 / 优先级"
+   ],
+   "when": "两条轴分四类，讲优先级 / 分类",
+   "example": "重要又紧急的先做，不重要不紧急的直接删。",
+   "duration": 6.05,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "这些 AI 工具，先学哪个"
+    },
+    {
+     "id": "x",
+     "label": "横轴 JSON：{low, high, name?}",
+     "default": "{\"low\": \"难上手\", \"high\": \"好上手\", \"name\": \"上手难度\"}"
+    },
+    {
+     "id": "y",
+     "label": "纵轴 JSON：{low, high, name?}",
+     "default": "{\"low\": \"用处小\", \"high\": \"用处大\", \"name\": \"价值\"}"
+    },
+    {
+     "id": "quads",
+     "label": "四个象限名 JSON：[右上, 左上, 左下, 右下]（可空）",
+     "default": "[\"马上学\", \"值得啃\", \"先放着\", \"随手用\"]"
+    },
+    {
+     "id": "items",
+     "label": "点 JSON：[{label, x: 0–1, y: 0–1, hl?: true}]",
+     "default": "[{\"label\": \"Claude\", \"x\": 0.82, \"y\": 0.86, \"hl\": true}, {\"label\": \"Cursor\", \"x\": 0.38, \"y\": 0.78}, {\"label\": \"剪映\", \"x\": 0.9, \"y\": 0.44}, {\"label\": \"Notion AI\", \"x\": 0.64, \"y\": 0.3}, {\"label\": \"Midjourney\", \"x\": 0.3, \"y\": 0.4}]"
+    },
+    {
+     "id": "note",
+     "label": "底部一句（可空）",
+     "default": ""
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "quest-list",
+   "label": "任务清单",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "list",
+    "growth"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "when": "任务清单逐个打勾，有闯关感",
+   "example": "今天的任务：写稿、录音、剪辑，全部完成。",
+   "duration": 7.3,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "新手村任务：学会用 AI"
+    },
+    {
+     "id": "level",
+     "label": "等级徽章文字",
+     "default": "Lv.1"
+    },
+    {
+     "id": "quests",
+     "label": "任务 JSON：[{text, xp?}]，3–6 条",
+     "default": "[{\"text\": \"注册一个 AI 账号\", \"xp\": 50}, {\"text\": \"问出第一个好问题\", \"xp\": 100}, {\"text\": \"让 AI 帮你写一封邮件\", \"xp\": 150}, {\"text\": \"搭一个自动化工作流\", \"xp\": 300}]"
+    },
+    {
+     "id": "done",
+     "label": "完成了几条（从上往下打勾）",
+     "default": "3"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "quote-card",
+   "label": "金句",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "quote"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论"
+   ],
+   "when": "最标准的金句卡",
+   "example": "工具会过时，但搭建系统的能力不会。",
+   "duration": 5.8,
+   "vars": [
+    {
+     "id": "quote",
+     "label": "金句 / 观点（≤ 40 字为佳）",
+     "default": "工具会过时，但搭建系统的能力不会。"
+    },
+    {
+     "id": "marks",
+     "label": "荧光笔重点词 JSON 数组",
+     "default": "[\"搭建系统的能力\"]"
+    },
+    {
+     "id": "author",
+     "label": "署名 / 出处（可空）",
+     "default": "—— 作者"
+    },
+    {
+     "id": "label",
+     "label": "左上角小标签（可空），如 观点 / 金句 / 划重点",
+     "default": "划重点"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "radar",
+   "label": "雷达图",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "options"
+   ],
+   "intent_names": [
+    "多方案比较 / 选型 / 优先级"
+   ],
+   "when": "多维能力对比（3–8 项）",
+   "example": "从速度、质量、价格、易用、生态五个维度比一比。",
+   "duration": 5.4,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "Claude vs GPT：写作能力对比"
+    },
+    {
+     "id": "axes",
+     "label": "维度 JSON：[{label, a: 0–10, b?: 0–10}]，3–8 个",
+     "default": "[{\"label\": \"长文逻辑\", \"a\": 9, \"b\": 7}, {\"label\": \"中文语感\", \"a\": 8, \"b\": 7}, {\"label\": \"听指令\", \"a\": 9, \"b\": 8}, {\"label\": \"联网搜索\", \"a\": 6, \"b\": 9}, {\"label\": \"出图\", \"a\": 3, \"b\": 9}, {\"label\": \"上下文\", \"a\": 9, \"b\": 7}]"
+    },
+    {
+     "id": "names",
+     "label": "两组名字 JSON：{a, b}（只有一组就只填 a）",
+     "default": "{\"a\": \"Claude\", \"b\": \"GPT\"}"
+    },
+    {
+     "id": "note",
+     "label": "底部一句（可空）",
+     "default": ""
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "radar-scan",
+   "label": "雷达扫描",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "evidence",
+    "news"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘",
+    "新闻 / 资讯 / 发布"
+   ],
+   "when": "扫描一圈，目标一个个被发现",
+   "example": "我扫了一遍最近的热门选题，发现这几个机会。",
+   "duration": 6.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "这周 AI 圈的信号"
+    },
+    {
+     "id": "blips",
+     "label": "目标 JSON：[{label, angle: 0–360, dist: 0–1, hot?: true}] 2–6 个",
+     "default": "[{\"label\": \"Claude 新模型\", \"angle\": 40, \"dist\": 0.7, \"hot\": true}, {\"label\": \"剪映 AI 字幕\", \"angle\": 130, \"dist\": 0.5}, {\"label\": \"Sora 开放\", \"angle\": 220, \"dist\": 0.8}, {\"label\": \"Grok 定时任务\", \"angle\": 300, \"dist\": 0.4}]"
+    },
+    {
+     "id": "callout",
+     "label": "最后一句（可空）",
+     "default": "最强信号：Claude 新模型"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "ransom-title",
+   "label": "剪报拼字",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "hook",
+    "quote",
+    "recap"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "金句 / 观点 / 结论",
+    "回顾总结"
+   ],
+   "when": "杂志剪下的字母一个个拍上来拼成大字，旁边贴圈注和便利贴；适合风格展示、结尾点题、关键词定格",
+   "example": "更多的动效风格，我整理成了一份文档。",
+   "duration": 4.9,
+   "vars": [
+    {
+     "id": "word",
+     "label": "拼的大字（英文或短中文，≤6 个字最好看）",
+     "default": "STYLE"
+    },
+    {
+     "id": "tags",
+     "label": "圈注小标签 JSON：[\"…\"] 0–3 个",
+     "default": "[\"定格动效\", \"拼贴风\"]"
+    },
+    {
+     "id": "note",
+     "label": "便利贴上的字 JSON：[\"…\"] 0–3 行（可空）",
+     "default": "[\"一张提示词\", \"换个风格\", \"直接复用\"]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper（默认）/ green（叠在口播上）/ white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "recap",
+   "label": "回顾总结",
+   "tone": "纸感",
+   "slot": "片尾",
+   "intents": [
+    "recap"
+   ],
+   "intent_names": [
+    "回顾总结"
+   ],
+   "when": "最标准的回顾总结",
+   "example": "总结一下今天的三个要点。",
+   "duration": 7.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "今天这期你学到了"
+    },
+    {
+     "id": "items",
+     "label": "要点 JSON，2–5 条",
+     "default": "[\"Agent 是能自己把事做完的 AI\", \"PARA 用四个文件夹管好笔记\", \"先搭系统，再换工具\"]"
+    },
+    {
+     "id": "cta",
+     "label": "结尾引导（可空）",
+     "default": "觉得有用就点个收藏吧"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "receipt",
+   "label": "小票清单",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "list",
+    "recap"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "回顾总结"
+   ],
+   "when": "像小票一样列出花了什么 / 得到什么，最后有合计",
+   "example": "做一条视频的成本清单：时间 2 小时，工具 0 元。",
+   "duration": 7.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（店名位置）",
+     "default": "AI 工具月度账单"
+    },
+    {
+     "id": "items",
+     "label": "条目 JSON：[{name, value}]",
+     "default": "[{\"name\": \"ChatGPT Plus\", \"value\": \"¥145\"}, {\"name\": \"Claude Pro\", \"value\": \"¥145\"}, {\"name\": \"Midjourney\", \"value\": \"¥72\"}, {\"name\": \"剪映 VIP\", \"value\": \"¥30\"}]"
+    },
+    {
+     "id": "total",
+     "label": "合计 JSON：{name, value}",
+     "default": "{\"name\": \"合计\", \"value\": \"¥392\"}"
+    },
+    {
+     "id": "footer",
+     "label": "底部一句话",
+     "default": "每天省 2 小时，值不值？"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "recipe",
+   "label": "配方",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "process",
+    "structure"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流",
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "when": "像调配方一样把几种配料按比例倒进去",
+   "example": "好提示词的配方：角色 1 份，任务 2 份，例子 3 份。",
+   "duration": 9.0,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "一条好提示词的配方"
+    },
+    {
+     "id": "vessel",
+     "label": "容器名（可空）",
+     "default": "提示词"
+    },
+    {
+     "id": "items",
+     "label": "配料 JSON：[{name, amount}]，按倒入顺序，2–6 个",
+     "default": "[{\"name\": \"角色\", \"amount\": \"1 句\"}, {\"name\": \"背景信息\", \"amount\": \"3–5 句\"}, {\"name\": \"具体任务\", \"amount\": \"1 段\"}, {\"name\": \"输出格式\", \"amount\": \"1 份示例\"}, {\"name\": \"限制条件\", \"amount\": \"少许\"}]"
+    },
+    {
+     "id": "result",
+     "label": "成品一句话（可空）",
+     "default": "照着配，Claude 一次就懂"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "retro-lesson",
+   "label": "老科普小课堂",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "concept"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念"
+   ],
+   "when": "老科普片口吻讲一个知识点，轻松有梗",
+   "example": "小朋友们，今天我们来认识一下什么叫 API。",
+   "duration": 5.9,
+   "vars": [
+    {
+     "id": "kicker",
+     "label": "片头小字",
+     "default": "知识小课堂"
+    },
+    {
+     "id": "title",
+     "label": "这节讲什么",
+     "default": "为什么 AI 会一本正经地胡说"
+    },
+    {
+     "id": "points",
+     "label": "要点 JSON：[\"…\"] 2–4 条",
+     "default": "[\"它在猜下一个字\", \"猜得像，不等于对\", \"给它资料，它就少猜\"]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "riso-layers",
+   "label": "三版套印",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "when": "几层叠加才得到完整画面（几个要素缺一不可）",
+   "example": "内容、包装、发布时机，三层叠在一起才有爆款。",
+   "duration": 6.0,
+   "vars": [
+    {
+     "id": "layers",
+     "label": "三版分别代表 JSON：[\"…\"] 3 个",
+     "default": "[\"想法\", \"文案\", \"画面\"]"
+    },
+    {
+     "id": "result",
+     "label": "套印出来的大字",
+     "default": "一条好视频"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "route-map",
+   "label": "路线图",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "process",
+    "growth"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "when": "学习 / 成长路线图，几个站点",
+   "example": "零基础学 AI 剪辑，按这条路线走。",
+   "duration": 7.7,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "我的 AI 学习路线"
+    },
+    {
+     "id": "stations",
+     "label": "站点 JSON：[{name, sub?}]，3–7 站",
+     "default": "[{\"name\": \"会提问\", \"sub\": \"第 1 周\"}, {\"name\": \"会写提示词\", \"sub\": \"第 2 周\"}, {\"name\": \"用 AI 写作\", \"sub\": \"第 1 月\"}, {\"name\": \"搭工作流\", \"sub\": \"第 2 月\"}, {\"name\": \"做自己的 Agent\", \"sub\": \"第 3 月\"}]"
+    },
+    {
+     "id": "highlight",
+     "label": "终点后加大号站牌（1 = 加）",
+     "default": "1"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "rubber-sign",
+   "label": "弹跳小人举牌",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "fun",
+    "cta"
+   ],
+   "intent_names": [
+    "节奏点 / 调侃 / 情绪起伏",
+    "引导关注 / 导流 / 下期"
+   ],
+   "when": "小人蹦出来举牌说一句话，俏皮提醒",
+   "example": "注意！这一步千万别跳过。",
+   "duration": 4.6,
+   "vars": [
+    {
+     "id": "sign",
+     "label": "牌子上的字",
+     "default": "别再手动剪了！"
+    },
+    {
+     "id": "say",
+     "label": "气泡里的话（可空）",
+     "default": "听我的～"
+    },
+    {
+     "id": "body",
+     "label": "小人的样子：cup（咖啡杯）/ blob（团子）",
+     "default": "cup"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "satellite-briefing",
+   "label": "卫星前后对比",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "compare"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化"
+   ],
+   "when": "同一个地方前后两张俯视图滑块对比",
+   "example": "一年前和现在的工作台，你看变化有多大。",
+   "duration": 7.0,
+   "vars": [
+    {
+     "id": "place",
+     "label": "左上角地点 / 对象",
+     "default": "我的待办清单"
+    },
+    {
+     "id": "before",
+     "label": "之前 JSON：{label, size: 0–1}",
+     "default": "{\"label\": \"2025 年 1 月\", \"size\": 0.85}"
+    },
+    {
+     "id": "after",
+     "label": "之后 JSON：{label, size: 0–1}",
+     "default": "{\"label\": \"2026 年 1 月\", \"size\": 0.25}"
+    },
+    {
+     "id": "stat",
+     "label": "结论数字（可空）",
+     "default": "-70%"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "scale-zoom",
+   "label": "尺度漫游",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "trend",
+    "number"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "一个关键数字"
+   ],
+   "when": "从大到小一层层缩，讲规模 / 筛选",
+   "example": "全网 1 亿条视频，推给你 300 条，你只看完 1 条。",
+   "duration": 7.5,
+   "vars": [
+    {
+     "id": "stops",
+     "label": "站点 JSON：[{icon, label, scale}] 3–6 个，按顺序",
+     "default": "[{\"icon\": \"🌍\", \"label\": \"全网的视频\", \"scale\": \"每天 1 亿条\"}, {\"icon\": \"📱\", \"label\": \"你的推荐页\", \"scale\": \"每天 300 条\"}, {\"icon\": \"👀\", \"label\": \"你停下来看的\", \"scale\": \"每天 20 条\"}, {\"icon\": \"❤️\", \"label\": \"你点了关注的\", \"scale\": \"每天 1 条\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "scope-wave",
+   "label": "示波器波形",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "compare",
+    "trend"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "when": "波形从乱变稳（或反过来），讲状态变化",
+   "example": "用了这套系统，我的更新节奏终于稳定了。",
+   "duration": 9.2,
+   "vars": [
+    {
+     "id": "title",
+     "label": "左上角读数标题（可空）",
+     "default": "我的状态 · CH1"
+    },
+    {
+     "id": "states",
+     "label": "波形 JSON：[{label, type: flat|noise|sine|spike|square}] 2–4 段",
+     "default": "[{\"label\": \"刚开始：一片平\", \"type\": \"flat\"}, {\"label\": \"乱试一通\", \"type\": \"noise\"}, {\"label\": \"找到节奏\", \"type\": \"sine\"}, {\"label\": \"爆款来了\", \"type\": \"spike\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "score-gauge",
+   "label": "分数仪表盘",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "compare",
+    "number",
+    "growth"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "一个关键数字",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "when": "分数从旧分摆到新分，讲提升",
+   "example": "上一版 42 分，这一版 66 分。",
+   "duration": 6.4,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "加强版到底强多少？"
+    },
+    {
+     "id": "from",
+     "label": "起始分",
+     "default": "42"
+    },
+    {
+     "id": "to",
+     "label": "最终分",
+     "default": "66"
+    },
+    {
+     "id": "max",
+     "label": "满分",
+     "default": "100"
+    },
+    {
+     "id": "unit",
+     "label": "单位",
+     "default": "分"
+    },
+    {
+     "id": "from_label",
+     "label": "起始分的说明",
+     "default": "上一版"
+    },
+    {
+     "id": "to_label",
+     "label": "最终分的说明",
+     "default": "这一版"
+    },
+    {
+     "id": "sub",
+     "label": "底部一句（可空）",
+     "default": "四组对比，一条都没手动改"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "scoreboard",
+   "label": "比分牌",
+   "tone": "新闻",
+   "slot": "主体",
+   "intents": [
+    "compare"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化"
+   ],
+   "when": "两方比分对决",
+   "example": "Claude 对 GPT，三局两胜。",
+   "duration": 5.5,
+   "vars": [
+    {
+     "id": "title",
+     "label": "顶部小字（赛事名）",
+     "default": "长文写作 · 第 3 回合"
+    },
+    {
+     "id": "left",
+     "label": "左方 JSON：{name, score}",
+     "default": "{\"name\": \"Claude\", \"score\": 3}"
+    },
+    {
+     "id": "right",
+     "label": "右方 JSON：{name, score}",
+     "default": "{\"name\": \"ChatGPT\", \"score\": 2}"
+    },
+    {
+     "id": "comment",
+     "label": "解说一句话",
+     "default": "Claude 在逻辑连贯上再拿一分！"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "scratch-film",
+   "label": "胶片直刻",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "quote"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论"
+   ],
+   "when": "黑底发光刻线，孤独但坚持的一句话",
+   "example": "在黑暗里，也要自己发光。",
+   "duration": 6.2,
+   "vars": [
+    {
+     "id": "text",
+     "label": "刻出来的一句话",
+     "default": "在黑暗里，也要自己发光"
+    },
+    {
+     "id": "shape",
+     "label": "先刻出的形状：fish（小鱼）/ star（星星）/ heart（心）",
+     "default": "fish"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "screen-annotate",
+   "label": "录屏圈注",
+   "tone": "纸感",
+   "slot": "叠层",
+   "intents": [
+    "over"
+   ],
+   "intent_names": [
+    "叠在录屏 / 实拍上"
+   ],
+   "when": "录屏上画圈、箭头标注（写在 screen 句的 annotate 里）",
+   "example": "注意看左上角这个按钮。",
+   "duration": 5.0,
+   "vars": [
+    {
+     "id": "annotations",
+     "label": "标注 JSON 数组，见 meta.yaml",
+     "default": "[]"
+    },
+    {
+     "id": "preset",
+     "label": "圈注样式预设：redpen / marker / sticky / tape / badge / scribble / bracket / spotlight",
+     "default": "redpen"
+    },
+    {
+     "id": "bg",
+     "label": "背景：white 白底（正片叠底）/ green 绿幕 / paper 纸面",
+     "default": "white"
+    }
+   ]
+  },
+  {
+   "name": "security-xray",
+   "label": "安检扫描",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "evidence"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘"
+   ],
+   "when": "一件件过安检，揪出有问题的那个",
+   "example": "这五条文案里，只有一条有问题，你看出来了吗？",
+   "duration": 12.5,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "你的提示词，过一遍安检"
+    },
+    {
+     "id": "items",
+     "label": "过机的东西 JSON：[{label, flag?: true, reason?}] 2–5 件",
+     "default": "[{\"label\": \"角色设定\"}, {\"label\": \"任务目标\"}, {\"label\": \"\\\"写得好一点\\\"\", \"flag\": true, \"reason\": \"太模糊\"}, {\"label\": \"输出格式\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "series-open",
+   "label": "系列开场",
+   "tone": "纸感",
+   "slot": "开场",
+   "intents": [
+    "hook"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名"
+   ],
+   "when": "系列节目的固定开场",
+   "example": "欢迎来到 AI 工作流第 3 期。",
+   "duration": 4.05,
+   "vars": [
+    {
+     "id": "series",
+     "label": "系列标签",
+     "default": "我看谁不学"
+    },
+    {
+     "id": "title",
+     "label": "大标题",
+     "default": "Obsidian"
+    },
+    {
+     "id": "issue",
+     "label": "期数贴纸",
+     "default": "第 4 期"
+    },
+    {
+     "id": "tools_label",
+     "label": "工具区小标题",
+     "default": "这期用到"
+    },
+    {
+     "id": "tools",
+     "label": "本期工具 JSON",
+     "default": "[\"双链\", \"Dataview\", \"Apex 看板\"]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "shadow-play",
+   "label": "皮影戏幕",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "story"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物"
+   ],
+   "when": "像皮影戏一样讲一段寓言 / 小故事",
+   "example": "从前有个博主，每天都在等灵感。",
+   "duration": 9.0,
+   "vars": [
+    {
+     "id": "scenes",
+     "label": "每一幕的台词 JSON：[\"…\"] 2–4 幕",
+     "default": "[\"从前，有个博主天天熬夜剪片\", \"后来，他做了一个工作台\", \"现在，他每天十点就睡了\"]"
+    },
+    {
+     "id": "title",
+     "label": "幕布上方的戏名（可空）",
+     "default": "《剪片记》"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "shape-morph",
+   "label": "形变几何",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "concept",
+    "turn"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "转场 / 章节切换"
+   ],
+   "when": "同一个东西换几种形态，每种对应一个词",
+   "example": "同一个想法，可以是笔记、是视频、也可以是课程。",
+   "duration": 7.7,
+   "vars": [
+    {
+     "id": "steps",
+     "label": "每个形状对应的词 JSON：[\"…\"] 2–5 个（依次是圆、方、三角、星、六边形）",
+     "default": "[\"灵感\", \"结构\", \"重点\", \"爆点\"]"
+    },
+    {
+     "id": "caption",
+     "label": "底部一句（可空）",
+     "default": "同一个想法，换个形状讲"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "side-tags",
+   "label": "侧边关键词",
+   "tone": "科技",
+   "slot": "叠层",
+   "intents": [
+    "over"
+   ],
+   "intent_names": [
+    "叠在录屏 / 实拍上"
+   ],
+   "when": "录屏旁一列关键词胶囊随口播弹出",
+   "example": "装插件、配密钥、跑起来，三步。",
+   "duration": 4.95,
+   "vars": [
+    {
+     "id": "tags",
+     "label": "关键词 JSON：[\"词 1\", \"词 2\", …]（建议 2–5 个，每个 ≤6 字）",
+     "default": "[\"理解素材\", \"挑选片段\", \"黄金 3 秒\"]"
+    },
+    {
+     "id": "title",
+     "label": "胶囊上方小标题（可空）",
+     "default": "官方剪辑 Skill"
+    },
+    {
+     "id": "side",
+     "label": "放哪边：right / left",
+     "default": "right"
+    },
+    {
+     "id": "gap",
+     "label": "两个胶囊之间隔几秒",
+     "default": "0.7"
+    },
+    {
+     "id": "hold",
+     "label": "全部出完后停几秒",
+     "default": "2.5"
+    },
+    {
+     "id": "bg",
+     "label": "背景：green（叠在录屏上，默认）/ paper / white",
+     "default": "green"
+    }
+   ]
+  },
+  {
+   "name": "silhouette-beat",
+   "label": "剪影律动",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "pain",
+    "fun"
+   ],
+   "intent_names": [
+    "痛点 / 焦虑场景",
+    "节奏点 / 调侃 / 情绪起伏"
+   ],
+   "when": "大家都在一个节奏，只有你慢半拍（焦虑 / 同辈压力）",
+   "example": "身边的人都在日更，只有你还卡在第一条。",
+   "duration": 8.5,
+   "vars": [
+    {
+     "id": "crowd",
+     "label": "大家是谁",
+     "default": "日更的博主们"
+    },
+    {
+     "id": "odd",
+     "label": "慢半拍的那个是谁",
+     "default": "你"
+    },
+    {
+     "id": "caption",
+     "label": "最后一句（可空）",
+     "default": "找到自己的节奏，就跟上了"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "sketch-to-real",
+   "label": "草图到成品",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "compare",
+    "process"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "草图→蓝图→成品，想法落地",
+   "example": "这是我画在纸上的草图，这是最后做出来的样子。",
+   "duration": 7.7,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "从一个想法到能用的工具"
+    },
+    {
+     "id": "stages",
+     "label": "三个阶段名 JSON：[..]",
+     "default": "[\"草图\", \"蓝图\", \"成品\"]"
+    },
+    {
+     "id": "name",
+     "label": "成品名字",
+     "default": "周报生成器"
+    },
+    {
+     "id": "fields",
+     "label": "成品里的几行 JSON：[..]，2–4 行",
+     "default": "[\"选择本周会议记录\", \"按项目自动分组\", \"一键导出到飞书\"]"
+    },
+    {
+     "id": "cta",
+     "label": "成品按钮文字",
+     "default": "生成"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "sketchnote-map",
+   "label": "视觉笔记",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "recap",
+    "structure",
+    "agenda"
+   ],
+   "intent_names": [
+    "回顾总结",
+    "框架 / 层级 / 组成 / 原理",
+    "预告本期内容"
+   ],
+   "when": "中间一个主题，四周长出要点，像视觉笔记",
+   "example": "围绕「个人品牌」，我总结了六个关键词。",
+   "duration": 5.55,
+   "vars": [
+    {
+     "id": "center",
+     "label": "中心主题",
+     "default": "一人公司"
+    },
+    {
+     "id": "branches",
+     "label": "分支 JSON：[{icon, text}] 3–6 个",
+     "default": "[{\"icon\": \"💡\", \"text\": \"一个好产品\"}, {\"icon\": \"📣\", \"text\": \"一个内容号\"}, {\"icon\": \"🤖\", \"text\": \"一堆 Bot\"}, {\"icon\": \"💰\", \"text\": \"一个付费点\"}, {\"icon\": \"⏰\", \"text\": \"守住时间\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "soft-icons",
+   "label": "柔和 3D 图标",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "list",
+    "agenda"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "预告本期内容"
+   ],
+   "when": "几个 3D 图标逐个亮起，讲功能 / 工具组合",
+   "example": "笔记、日历、剪辑、发布，四个工具串成一条线。",
+   "duration": 5.5,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "今天要用到的 5 个工具"
+    },
+    {
+     "id": "items",
+     "label": "图标 JSON：[{icon, label}] 2–6 个",
+     "default": "[{\"icon\": \"🧠\", \"label\": \"写稿\"}, {\"icon\": \"🎙\", \"label\": \"录音\"}, {\"icon\": \"✂️\", \"label\": \"粗剪\"}, {\"icon\": \"🎞\", \"label\": \"版式\"}, {\"icon\": \"🚀\", \"label\": \"发布\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "split-flap",
+   "label": "翻牌揭晓",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "number",
+    "hook"
+   ],
+   "intent_names": [
+    "一个关键数字",
+    "开场钩子 / 片名"
+   ],
+   "when": "翻牌一格格翻出答案，揭晓感",
+   "example": "答案是：AI 剪辑。",
+   "duration": 5.88,
+   "vars": [
+    {
+     "id": "label",
+     "label": "上方小字",
+     "default": "Apex Dashboard 累计下载"
+    },
+    {
+     "id": "value",
+     "label": "翻出来的内容（≤10 个字符最好看）",
+     "default": "68,000+"
+    },
+    {
+     "id": "sub",
+     "label": "下方一句话（可空）",
+     "default": "一个人做的 Obsidian 插件"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "spreadsheet",
+   "label": "表格动画",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "options",
+    "trend"
+   ],
+   "intent_names": [
+    "多方案比较 / 选型 / 优先级",
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "when": "表格逐行填，最后翻出藏起来的一列让结论反转",
+   "example": "看价格它最便宜，但算上时间成本，它最贵。",
+   "duration": 6.2,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "只看总数，你会选错"
+    },
+    {
+     "id": "columns",
+     "label": "表头 JSON：[\"…\"] 2–6 列",
+     "default": "[\"方案\", \"总转化\", \"新粉转化\", \"老粉转化\"]"
+    },
+    {
+     "id": "rows",
+     "label": "行 JSON：[[…], …] 2–6 行",
+     "default": "[[\"A\", \"8%\", \"12%\", \"6%\"], [\"B\", \"10%\", \"9%\", \"5%\"]]"
+    },
+    {
+     "id": "hidden",
+     "label": "先藏起来、后面才打开的列（从 0 数，可空）",
+     "default": "2"
+    },
+    {
+     "id": "highlight",
+     "label": "要高亮的格子 JSON：[[行, 列], …]（从 0 数，可空）",
+     "default": "[[0, 2], [0, 3]]"
+    },
+    {
+     "id": "note",
+     "label": "底部一句（可空）",
+     "default": "拆开一看，A 每一组都更好"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "spy-titles",
+   "label": "间谍片头",
+   "tone": "复古",
+   "slot": "开场",
+   "intents": [
+    "hook"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名"
+   ],
+   "when": "复古间谍片头，碎片拼出片名，悬疑感开场",
+   "example": "代号 OneDraft，任务：一个人做完整条视频。",
+   "duration": 6.9,
+   "vars": [
+    {
+     "id": "kicker",
+     "label": "片名上方小字（可空）",
+     "default": "你的账号名 出品"
+    },
+    {
+     "id": "title",
+     "label": "片名（短）",
+     "default": "偷走你时间的 Bot"
+    },
+    {
+     "id": "subtitle",
+     "label": "片名下方一句（可空）",
+     "default": "一场 24 小时的追踪"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "stained-window",
+   "label": "彩窗点亮",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "list",
+    "recap",
+    "agenda"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "回顾总结",
+    "预告本期内容"
+   ],
+   "when": "几块彩色玻璃逐块点亮，每块一个词",
+   "example": "专注、复盘、分享，这三个习惯照亮了我这一年。",
+   "duration": 5.65,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一个好作品的五块拼图"
+    },
+    {
+     "id": "panes",
+     "label": "玻璃块 JSON：[\"…\"] 3–6 块",
+     "default": "[\"真实\", \"具体\", \"有用\", \"好看\", \"能复用\"]"
+    },
+    {
+     "id": "center",
+     "label": "最顶上的圆窗（可空）",
+     "default": "作品"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "station-path",
+   "label": "站点路线",
+   "tone": "纸感",
+   "slot": "转场",
+   "intents": [
+    "turn",
+    "process",
+    "time"
+   ],
+   "intent_names": [
+    "转场 / 章节切换",
+    "流程 / 步骤 / 工作流",
+    "时间线 / 历程"
+   ],
+   "when": "长视频章节切换，小人走到下一站",
+   "example": "第二站：写稿。",
+   "duration": 4.88,
+   "vars": [
+    {
+     "id": "stations",
+     "label": "站点 JSON：[\"名字\"] 或 [{name, desc?}]",
+     "default": "[\"和 AI 聊天\", \"让它做规划\", \"vibe coding\", \"Harness\", \"工作台\"]"
+    },
+    {
+     "id": "current",
+     "label": "当前第几站（从 1 开始）",
+     "default": "3"
+    },
+    {
+     "id": "title",
+     "label": "本站大标题（可空，默认用站点名）",
+     "default": ""
+    },
+    {
+     "id": "accent",
+     "label": "标题里要标强调色的词（可空）",
+     "default": ""
+    },
+    {
+     "id": "desc",
+     "label": "标题下一句（可空）",
+     "default": ""
+    },
+    {
+     "id": "kicker",
+     "label": "左上小字（可空，默认 STATION N · 站名）",
+     "default": ""
+    },
+    {
+     "id": "mascot",
+     "label": "小人：on / off",
+     "default": "on"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "stick-teacher",
+   "label": "火柴人讲解",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "concept",
+    "list"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "列清单 / 盘点几个"
+   ],
+   "when": "火柴人拿教鞭一条条讲要点",
+   "example": "写开头记住三点。",
+   "duration": 6.05,
+   "vars": [
+    {
+     "id": "title",
+     "label": "白板标题（可空）",
+     "default": "开头三秒要做到"
+    },
+    {
+     "id": "items",
+     "label": "要点 JSON：[\"…\"] 2–5 条",
+     "default": "[\"让人停下来\", \"让人看懂\", \"让人想看完\"]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "sticker-slap",
+   "label": "贴纸拍上来",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "list",
+    "hook"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "开场钩子 / 片名"
+   ],
+   "when": "贴纸啪啪拍上来，一个个关键词 / 标签",
+   "example": "拖延、焦虑、完美主义，你中了几个？",
+   "duration": 4.25,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一个好开头的 3 个零件"
+    },
+    {
+     "id": "stickers",
+     "label": "贴纸 JSON：[{icon, text}] 2–6 张",
+     "default": "[{\"icon\": \"❓\", \"text\": \"抛问题\"}, {\"icon\": \"🔥\", \"text\": \"给反差\"}, {\"icon\": \"🎁\", \"text\": \"许好处\"}]"
+    },
+    {
+     "id": "center",
+     "label": "中间大字（可空）",
+     "default": "前 3 秒"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "sticker-swap",
+   "label": "贴纸换主",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "compare",
+    "fun"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "节奏点 / 调侃 / 情绪起伏"
+   ],
+   "when": "同一个东西被一次次换标签，本质没变（调侃）",
+   "example": "它从「效率工具」变成「AI 助手」又变成「Agent」，其实还是那个东西。",
+   "duration": 8.8,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "同一个功能，被叫过多少名字"
+    },
+    {
+     "id": "place",
+     "label": "那块东西 / 地方",
+     "default": "自动回复"
+    },
+    {
+     "id": "owners",
+     "label": "依次贴上的标签 JSON：[{year, name}] 2–5 个",
+     "default": "[{\"year\": \"2015\", \"name\": \"关键词回复\"}, {\"year\": \"2020\", \"name\": \"智能客服\"}, {\"year\": \"2023\", \"name\": \"AI 助手\"}, {\"year\": \"2026\", \"name\": \"Agent\"}]"
+    },
+    {
+     "id": "note",
+     "label": "最后一句（可空）",
+     "default": "名字一直在换，它干的活没变"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "synthwave-title",
+   "label": "合成波片头",
+   "tone": "科技",
+   "slot": "开场",
+   "intents": [
+    "hook"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名"
+   ],
+   "when": "霓虹复古未来感的片名",
+   "example": "2026，AI 剪辑元年。",
+   "duration": 5.0,
+   "vars": [
+    {
+     "id": "title",
+     "label": "大标题",
+     "default": "AI 剪辑 2026"
+    },
+    {
+     "id": "sub",
+     "label": "副标题（可空）",
+     "default": "NEW SEASON"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "tablet-sketch",
+   "label": "平板速写",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "concept",
+    "demo"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "演示操作（没有录屏时）"
+   ],
+   "when": "平板上边画边讲，画框、箭头和字",
+   "example": "我画一下你就懂了：这边是输入，这边是输出。",
+   "duration": 10.95,
+   "vars": [
+    {
+     "id": "title",
+     "label": "画布顶上的标题（可空）",
+     "default": "Bot 是怎么接活的"
+    },
+    {
+     "id": "nodes",
+     "label": "依次画出的框 JSON：[\"…\"] 2–5 个，自动用箭头连起来",
+     "default": "[\"你发一句话\", \"Bot 拆任务\", \"调用 Skill\", \"交付结果\"]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "tape-title",
+   "label": "胶带大字",
+   "tone": "高级",
+   "slot": "开场",
+   "intents": [
+    "hook",
+    "quote"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "金句 / 观点 / 结论"
+   ],
+   "when": "超粗大字压在胶带上，定格一个关键词",
+   "example": "重点就一个词：自动化。",
+   "duration": 3.8,
+   "vars": [
+    {
+     "id": "kicker",
+     "label": "上方小字（可空）",
+     "default": "这期只讲一件事"
+    },
+    {
+     "id": "text",
+     "label": "大字（建议 2–8 个字）",
+     "default": "AI 剪辑"
+    },
+    {
+     "id": "sub",
+     "label": "下方一句（可空）",
+     "default": "动效包装怎么做"
+    },
+    {
+     "id": "tilt",
+     "label": "胶带倾斜角度",
+     "default": "-5"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "teardown",
+   "label": "分层拆开",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "when": "一层层拆开再合上，讲内部构成",
+   "example": "把这个爆款拆开，一共四层。",
+   "duration": 7.4,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一个 Skill 里面有什么"
+    },
+    {
+     "id": "layers",
+     "label": "层 JSON：从上到下 [{label, size?}] 2–6 层",
+     "default": "[{\"label\": \"说明（SKILL.md）\", \"size\": \"1 页\"}, {\"label\": \"示例\", \"size\": \"3 个\"}, {\"label\": \"脚本\", \"size\": \"可选\"}, {\"label\": \"素材 / 模板\", \"size\": \"可选\"}]"
+    },
+    {
+     "id": "name",
+     "label": "合上后显示的名字",
+     "default": "一个 Skill"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "telestrator",
+   "label": "战术板画线",
+   "tone": "新闻",
+   "slot": "叠层",
+   "intents": [
+    "over",
+    "cause"
+   ],
+   "intent_names": [
+    "叠在录屏 / 实拍上",
+    "原因分析 / 推导 / 拆问题"
+   ],
+   "when": "画面定格，在上面画圈画箭头分析（像体育解说）",
+   "example": "暂停一下，你看这里，就是这一步做错了。",
+   "duration": 5.8,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "这个开头，三秒钟做了三件事"
+    },
+    {
+     "id": "image",
+     "label": "底图（项目里的图片路径或网址，可空；空则画一块示意屏）",
+     "default": ""
+    },
+    {
+     "id": "marks",
+     "label": "标注 JSON：[{type: circle|arrow|box, x, y, x2?, y2?, r?, label}]，坐标 0–1",
+     "default": "[{\"type\": \"circle\", \"x\": 0.3, \"y\": 0.3, \"r\": 0.12, \"label\": \"① 大字钩子\"}, {\"type\": \"arrow\", \"x\": 0.75, \"y\": 0.2, \"x2\": 0.6, \"y2\": 0.55, \"label\": \"② 手指向结果\"}, {\"type\": \"box\", \"x\": 0.15, \"y\": 0.7, \"x2\": 0.85, \"y2\": 0.88, \"label\": \"③ 字幕先给答案\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "term-chain",
+   "label": "概念换算卡",
+   "tone": "清爽",
+   "slot": "叠加",
+   "intents": [
+    "concept",
+    "list"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "列清单 / 盘点几个"
+   ],
+   "when": "画面上方白底小卡：名词 → 比喻、中心卡 + 卫星标签、几张卡串成链条；绿幕叠在口播上，一句一换",
+   "example": "Token 就是话费，API 就是插座。",
+   "duration": 2.15,
+   "vars": [
+    {
+     "id": "cards",
+     "label": "卡片 JSON：[{icon, name, sub?}]（1–4 张；icon 写 emoji 或 1–2 个字）",
+     "default": "[{\"icon\": \"🪙\", \"name\": \"TOKEN\", \"sub\": \"使用额度\"}, {\"icon\": \"📞\", \"name\": \"话费\", \"sub\": \"用多少扣多少\"}]"
+    },
+    {
+     "id": "tags",
+     "label": "卫星标签 JSON：[\"…\"]（填了就是「中心卡 + 标签」模式，只用第一张卡）",
+     "default": "[]"
+    },
+    {
+     "id": "pos",
+     "label": "位置：top（画面上方，默认，给顶部标题条留位）/ middle",
+     "default": "top"
+    },
+    {
+     "id": "hold",
+     "label": "全部出完后停几秒（口播一句一换时用 1 左右）",
+     "default": "1.2"
+    },
+    {
+     "id": "bg",
+     "label": "背景：green（叠在口播上，默认）/ paper / white",
+     "default": "green"
+    }
+   ]
+  },
+  {
+   "name": "terminal",
+   "label": "终端打字",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "demo"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）"
+   ],
+   "when": "命令行一行行打字运行",
+   "example": "输入这一行命令，回车，就装好了。",
+   "duration": 6.4,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一句话让 Claude 写好周报"
+    },
+    {
+     "id": "window",
+     "label": "窗口标题",
+     "default": "Claude Code"
+    },
+    {
+     "id": "lines",
+     "label": "行 JSON：[{type: in|out, text}]；in 是输入（逐字打出），out 是回复",
+     "default": "[{\"type\": \"in\", \"text\": \"帮我把这周的会议记录整理成周报，按项目分组\"}, {\"type\": \"out\", \"text\": \"好的，读取了 12 份会议记录……\"}, {\"type\": \"out\", \"text\": \"✓ 已按 3 个项目整理，保存为 周报-12月第1周.md\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "text-flash-cuts",
+   "label": "文字闪切",
+   "tone": "高级",
+   "slot": "开场",
+   "intents": [
+    "hook",
+    "fun",
+    "turn"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "节奏点 / 调侃 / 情绪起伏",
+    "转场 / 章节切换"
+   ],
+   "when": "一句一闪、硬切推进，强节奏",
+   "example": "不是工具不行，是你不会用。",
+   "duration": 4.91,
+   "vars": [
+    {
+     "id": "words",
+     "label": "依次闪出的词 JSON：[\"…\"] 3–8 个",
+     "default": "[\"一个提示词\", \"一个 Skill\", \"一个定时任务\", \"一整晚\"]"
+    },
+    {
+     "id": "final",
+     "label": "最后停住的一句",
+     "default": "它替你干完了"
+    },
+    {
+     "id": "hold",
+     "label": "每个词停几秒",
+     "default": "0.55"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "thermal-camera",
+   "label": "热成像找热点",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "evidence",
+    "pain"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘",
+    "痛点 / 焦虑场景"
+   ],
+   "when": "扫一遍找出「最热」的地方（最耗时、最费钱、最火）",
+   "example": "我扫了一遍一天的时间，最烫的是这里：剪辑。",
+   "duration": 6.0,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "你的时间都烧在哪了"
+    },
+    {
+     "id": "spots",
+     "label": "热点 JSON：[{label, temp, x: 0–1, y: 0–1}] 2–5 个",
+     "default": "[{\"label\": \"回消息\", \"temp\": \"38°\", \"x\": 0.25, \"y\": 0.35}, {\"label\": \"找文件\", \"temp\": \"34°\", \"x\": 0.7, \"y\": 0.3}, {\"label\": \"重复剪辑\", \"temp\": \"45°\", \"x\": 0.55, \"y\": 0.7}, {\"label\": \"写周报\", \"temp\": \"29°\", \"x\": 0.2, \"y\": 0.75}]"
+    },
+    {
+     "id": "hot",
+     "label": "最热的那个（填 label，可空）",
+     "default": "重复剪辑"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "tilt-shift",
+   "label": "移轴微缩",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "story"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物"
+   ],
+   "when": "移轴小世界俯视，讲一个场景里同时发生的几件事",
+   "example": "在这个小镇里，每个人都在做自己的小生意。",
+   "duration": 8.1,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "你的一天，在 AI 眼里是这样"
+    },
+    {
+     "id": "spots",
+     "label": "沿路的地点 JSON：[\"…\"] 2–6 个",
+     "default": "[\"起床\", \"开会\", \"写稿\", \"剪辑\", \"下班\"]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "timeline",
+   "label": "时间线",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "time"
+   ],
+   "intent_names": [
+    "时间线 / 历程"
+   ],
+   "when": "最标准的时间线",
+   "example": "我做博主这三年，经历了这四个阶段。",
+   "duration": 7.5,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "AI 编程工具这一年"
+    },
+    {
+     "id": "events",
+     "label": "事件 JSON：[{time, text}]，3–6 个",
+     "default": "[{\"time\": \"2025.02\", \"text\": \"Vibe Coding 一词走红\"}, {\"time\": \"2025.05\", \"text\": \"Claude Code 正式发布\"}, {\"time\": \"2025.09\", \"text\": \"Agent 能连续工作数小时\"}, {\"time\": \"2026.03\", \"text\": \"人人都能做小工具\"}]"
+    },
+    {
+     "id": "highlight",
+     "label": "红笔圈出第几个（0 = 不圈）",
+     "default": "4"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "tool-card",
+   "label": "工具卡",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "list"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个"
+   ],
+   "when": "介绍一个工具：名字、用途、价格",
+   "example": "第一个工具：Claude，写长文最稳。",
+   "duration": 6.95,
+   "vars": [
+    {
+     "id": "name",
+     "label": "工具名",
+     "default": "Obsidian"
+    },
+    {
+     "id": "icon",
+     "label": "图标文字（1–2 字，可空则取名字首字母）",
+     "default": ""
+    },
+    {
+     "id": "tagline",
+     "label": "一句话介绍",
+     "default": "本地优先的 Markdown 笔记，搭第二大脑的首选"
+    },
+    {
+     "id": "tags",
+     "label": "标签 JSON",
+     "default": "[\"免费\", \"本地存储\", \"插件生态\"]"
+    },
+    {
+     "id": "features",
+     "label": "亮点 JSON，2–4 条",
+     "default": "[\"双向链接，笔记自动成网\", \"上千个社区插件\", \"数据全在自己电脑里\"]"
+    },
+    {
+     "id": "footer",
+     "label": "底部（价格 / 网址，可空）",
+     "default": "obsidian.md"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "trailer",
+   "label": "下期预告",
+   "tone": "高级",
+   "slot": "片尾",
+   "intents": [
+    "cta",
+    "hook"
+   ],
+   "intent_names": [
+    "引导关注 / 导流 / 下期",
+    "开场钩子 / 片名"
+   ],
+   "when": "下期预告 / 系列预告，电影预告片感",
+   "example": "下期，我会把整个工作台开源。",
+   "duration": 7.3,
+   "vars": [
+    {
+     "id": "lines",
+     "label": "逐句闪现的字幕 JSON：[..]，2–5 句",
+     "default": "[\"你以为 AI 只能聊天\", \"其实它能替你上班\", \"下一期\"]"
+    },
+    {
+     "id": "title",
+     "label": "最后的大标题",
+     "default": "让 Bot 自己跑一整天"
+    },
+    {
+     "id": "date",
+     "label": "上线时间（可空）",
+     "default": "周五 晚 8 点"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "transit-map",
+   "label": "线路图生长",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "trend",
+    "time"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "时间线 / 历程"
+   ],
+   "when": "线路一条条长出来，讲扩张 / 版图变大",
+   "example": "从一个账号开始，现在长成了五条产品线。",
+   "duration": 8.08,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "我的知识网络，三年长成这样"
+    },
+    {
+     "id": "lines",
+     "label": "线路 JSON：[{name, stations: [\"…\"]}] 1–5 条",
+     "default": "[{\"name\": \"AI 工具\", \"stations\": [\"ChatGPT\", \"Claude\", \"Cursor\", \"Agent\"]}, {\"name\": \"剪辑\", \"stations\": [\"剪映\", \"字幕\", \"版式\", \"自动化\"]}, {\"name\": \"写作\", \"stations\": [\"笔记\", \"选题\", \"文案\", \"Skill\"]}]"
+    },
+    {
+     "id": "years",
+     "label": "年份范围 JSON：[开始, 结束]（可空）",
+     "default": "[2023, 2026]"
+    },
+    {
+     "id": "total",
+     "label": "右下角总数（可空，如 21 条线）",
+     "default": "12 站"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "travel-poster",
+   "label": "旅行海报",
+   "tone": "复古",
+   "slot": "开场",
+   "intents": [
+    "hook",
+    "story"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "讲故事 / 场景 / 人物"
+   ],
+   "when": "讲一个地方、一次出发",
+   "example": "这期，我们去大理。",
+   "duration": 4.6,
+   "vars": [
+    {
+     "id": "place",
+     "label": "大字（地名 / 目的地）",
+     "default": "OneDraft 岛"
+    },
+    {
+     "id": "tagline",
+     "label": "上方小字",
+     "default": "下一站："
+    },
+    {
+     "id": "date",
+     "label": "底部小字（可空）",
+     "default": "2026 · 冬季开航"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "ui-morph",
+   "label": "界面变形",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "demo"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）"
+   ],
+   "when": "一个形状变成按钮→加载→搜索框→卡片，讲点一下背后发生了什么",
+   "example": "你只点了一下，后台已经跑完了五步。",
+   "duration": 10.2,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "一个按钮背后发生了什么"
+    },
+    {
+     "id": "states",
+     "label": "状态 JSON：[{kind: button|loader|search|toggle|card|check, label, text?}]，3–6 个",
+     "default": "[{\"kind\": \"button\", \"label\": \"你点了「生成」\", \"text\": \"生成周报\"}, {\"kind\": \"loader\", \"label\": \"读取会议记录\"}, {\"kind\": \"search\", \"label\": \"检索相关文件\", \"text\": \"会议记录 本周\"}, {\"kind\": \"card\", \"label\": \"整理成周报\", \"text\": \"周报 · 12月第1周\"}, {\"kind\": \"check\", \"label\": \"完成\"}]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "ukiyo-scroll",
+   "label": "卷轴展开",
+   "tone": "高级",
+   "slot": "主体",
+   "intents": [
+    "story",
+    "time"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物",
+    "时间线 / 历程"
+   ],
+   "when": "卷轴展开，讲一段历史或古意故事",
+   "example": "活字印刷用了 400 年，才走到今天。",
+   "duration": 5.25,
+   "vars": [
+    {
+     "id": "label",
+     "label": "竖排题签（4–8 字）",
+     "default": "做号三年记"
+    },
+    {
+     "id": "lines",
+     "label": "说明 JSON：[\"…\"] 2–4 行",
+     "default": "[\"第一年：什么都试\", \"第二年：只做一件事\", \"第三年：把它做成产品\"]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "variety-pop",
+   "label": "综艺花字",
+   "tone": "趣味",
+   "slot": "主体",
+   "intents": [
+    "hook",
+    "fun"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "节奏点 / 调侃 / 情绪起伏"
+   ],
+   "when": "综艺花字砸出来，情绪高点",
+   "example": "我直接震惊！",
+   "duration": 4.3,
+   "vars": [
+    {
+     "id": "words",
+     "label": "花字 JSON：[\"…\"] 1–4 个，依次砸出",
+     "default": "[\"什么？！\", \"一句话\", \"剪完了\"]"
+    },
+    {
+     "id": "sub",
+     "label": "下方小字（可空）",
+     "default": "这也太省事了吧"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "venn",
+   "label": "维恩图",
+   "tone": "数据",
+   "slot": "主体",
+   "intents": [
+    "compare",
+    "concept"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "定义 / 讲一个概念"
+   ],
+   "when": "两三个圈的交集，讲「恰好在中间的那个」",
+   "example": "你擅长的、喜欢的、别人需要的，交集就是你的选题。",
+   "duration": 5.45,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "好用的 AI 工作流 = 三件事的交集"
+    },
+    {
+     "id": "sets",
+     "label": "圈 JSON：2–3 个 [{label, items?: [\"…\"]}]",
+     "default": "[{\"label\": \"会提问\", \"items\": [\"说清目标\"]}, {\"label\": \"有素材\", \"items\": [\"笔记 / 资料\"]}, {\"label\": \"能复用\", \"items\": [\"存成 Skill\"]}]"
+    },
+    {
+     "id": "center",
+     "label": "交集里的字",
+     "default": "自动化"
+    },
+    {
+     "id": "note",
+     "label": "底部一句（可空）",
+     "default": ""
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "vertical-frame",
+   "label": "竖版装饰框",
+   "tone": "纸感",
+   "slot": "叠层",
+   "intents": [
+    "over"
+   ],
+   "intent_names": [
+    "叠在录屏 / 实拍上"
+   ],
+   "when": "把横版素材装进竖版装饰框（工作台自动用）",
+   "example": "（横版录屏放进竖版时自动加）",
+   "duration": 2.0,
+   "vars": [
+    {
+     "id": "title",
+     "label": "竖版标题（可含 \\n 手动换行）",
+     "default": "Apex 数据库：\n5 种视图 + 自动分组"
+    },
+    {
+     "id": "subtitle",
+     "label": "副标题 / 栏目名（可空）",
+     "default": "Obsidian 插件教程"
+    },
+    {
+     "id": "brand",
+     "label": "底部署名（可空）",
+     "default": "@你的账号名"
+    },
+    {
+     "id": "frame",
+     "label": "装饰框款式：tape 手帐胶带 / notebook 笔记本 / sticky 便利贴 / polaroid 拍立得",
+     "default": "tape"
+    },
+    {
+     "id": "title_mode",
+     "label": "标题：html 由本模板绘制 / jianying 只留位置，标题用剪映花字",
+     "default": "html"
+    },
+    {
+     "id": "palette",
+     "label": "背景配色：cream 奶油 / mint 薄荷 / sakura 樱花 / sky 天空蓝 / kraft 牛皮纸 / night 夜间",
+     "default": "cream"
+    },
+    {
+     "id": "caption",
+     "label": "拍立得下沿的手写说明（可空，仅 polaroid）",
+     "default": ""
+    },
+    {
+     "id": "window",
+     "label": "录屏窗口 JSON：{x,y,w,h}（画布像素）",
+     "default": "{\"x\":40,\"y\":470,\"w\":1000,\"h\":750}"
+    }
+   ]
+  },
+  {
+   "name": "vhs-tape",
+   "label": "录像带画面",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "pain",
+    "story"
+   ],
+   "intent_names": [
+    "痛点 / 焦虑场景",
+    "讲故事 / 场景 / 人物"
+   ],
+   "when": "深夜、监控视角、被困住的感觉",
+   "example": "凌晨两点，他还在改第七版。",
+   "duration": 6.6,
+   "vars": [
+    {
+     "id": "lines",
+     "label": "字幕 JSON：[\"…\"] 2–4 行",
+     "default": "[\"凌晨 2:13\", \"他还在剪那条视频\", \"这已经是第 7 版了\"]"
+    },
+    {
+     "id": "stamp",
+     "label": "右下角时间码",
+     "default": "DEC 04 2026"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "whiteboard-flow",
+   "label": "白板讲流程",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "白板上边讲边画流程",
+   "example": "整个流程我画一下：写稿、录音、剪辑。",
+   "duration": 11.23,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "从灵感到发布"
+    },
+    {
+     "id": "steps",
+     "label": "步骤 JSON：[\"…\"] 2–5 步",
+     "default": "[\"记下灵感\", \"写成文案\", \"录口播\", \"一键出草稿\"]"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "woodcut-carve",
+   "label": "木刻刻字",
+   "tone": "复古",
+   "slot": "主体",
+   "intents": [
+    "quote"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论"
+   ],
+   "when": "一刀刀刻出来的一句话，坚定、有分量",
+   "example": "能坚持下来的人，最后都赢了。",
+   "duration": 6.4,
+   "vars": [
+    {
+     "id": "text",
+     "label": "刻出来的字（8 字以内最好）",
+     "default": "一刀一刀来"
+    },
+    {
+     "id": "sub",
+     "label": "下方小字（可空）",
+     "default": "慢就是快"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "workflow-flow",
+   "label": "流程",
+   "tone": "纸感",
+   "slot": "主体",
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "when": "最标准的工作流节点图",
+   "example": "我的自动化工作流：触发、处理、输出。",
+   "duration": 7.2,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题",
+     "default": "我的 AI 写作工作流"
+    },
+    {
+     "id": "nodes",
+     "label": "节点 JSON：[{label,sub}]，3–5 个",
+     "default": "[{\"label\":\"收集灵感\",\"sub\":\"Readwise\"},{\"label\":\"整理大纲\",\"sub\":\"Obsidian\"},{\"label\":\"AI 初稿\",\"sub\":\"Claude\"},{\"label\":\"发布\",\"sub\":\"小红书\"}]"
+    },
+    {
+     "id": "highlight",
+     "label": "红笔圈注的节点序号（从 1 开始，0 = 不圈）",
+     "default": "3"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper 纸面 / green 绿幕 / white 白底",
+     "default": "paper"
+    }
+   ]
+  },
+  {
+   "name": "xray-reveal",
+   "label": "透视揭秘",
+   "tone": "科技",
+   "slot": "主体",
+   "intents": [
+    "structure",
+    "evidence"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理",
+    "证据 / 辟谣 / 核对 / 揭秘"
+   ],
+   "when": "聚光圈扫过表面，露出底下真正在做的事",
+   "example": "表面上它只是个按钮，底下其实跑了五个步骤。",
+   "duration": 7.3,
+   "vars": [
+    {
+     "id": "title",
+     "label": "标题（可空）",
+     "default": "你看到的 vs 它实际在做的"
+    },
+    {
+     "id": "surface",
+     "label": "表面这一层（一句话）",
+     "default": "「帮我写周报」"
+    },
+    {
+     "id": "surface_label",
+     "label": "表面标签",
+     "default": "你看到的"
+    },
+    {
+     "id": "inside",
+     "label": "里面那一层 JSON：[..]，3–6 条",
+     "default": "[\"读取 12 份会议记录\", \"识别 3 个项目\", \"抽出进展和风险\", \"按模板排版\", \"存到飞书文档\"]"
+    },
+    {
+     "id": "inside_label",
+     "label": "里层标签",
+     "default": "它实际在做的"
+    },
+    {
+     "id": "bg",
+     "label": "背景：paper / green / white",
+     "default": "paper"
+    }
+   ]
+  }
+ ]
+}

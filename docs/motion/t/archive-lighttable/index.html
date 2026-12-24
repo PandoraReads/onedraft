@@ -1,0 +1,106 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "网上都说，其实原文是"
+ },
+ {
+  "id": "docs",
+  "type": "string",
+  "label": "资料 JSON：[{label, text}] 2–4 份",
+  "default": "[{\"label\": \"转载文章\", \"text\": \"Claude 一次能读 10 本书\"}, {\"label\": \"二手笔记\", \"text\": \"上下文无限长\"}, {\"label\": \"官方文档\", \"text\": \"上下文约 100 万 tokens\"}]"
+ },
+ {
+  "id": "target",
+  "type": "string",
+  "label": "放大镜最后停在第几份（从 1 数）",
+  "default": "3"
+ },
+ {
+  "id": "claim",
+  "type": "string",
+  "label": "被纠正的说法",
+  "default": "无限长"
+ },
+ {
+  "id": "truth",
+  "type": "string",
+  "label": "原件上的说法",
+  "default": "100 万 tokens"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .d-lab { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; }
+  .d-sub { position: absolute; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .d-box { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 900; color: var(--ink); line-height: 1.25; }
+  .d-box small { font-weight: 700; color: var(--ink-soft); font-size: .62em; margin-top: .2em; }
+  .d-note { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }
+  .d-stamp { position: absolute; font-weight: 900; color: var(--pen-red); border: .12em solid var(--pen-red); border-radius: .2em; padding: .05em .4em; white-space: nowrap; }
+  .al-doc { position: absolute; background: #FFFDF6; border: 2px solid #CFC6B0; box-shadow: 0 .4em 1em rgba(0,0,0,.18); display: flex; flex-direction: column; justify-content: center; padding: 0 .8em; color: #2A251E; }
+  .al-doc b { font-size: .6em; color: #8A7F66; font-weight: 800; letter-spacing: .1em; }
+  .al-doc span { font-weight: 800; line-height: 1.3; }
+  .al-lens { position: absolute; border-radius: 50%; border: .35em solid #2A251E; overflow: hidden; background: #FFFDF6; box-shadow: 0 .6em 1.4em rgba(0,0,0,.3); display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; color: #2A251E; line-height: 1.2; }
+  .al-x { position: absolute; font-weight: 900; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="7.3">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/archive-lighttable/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 7.3);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const ds = (K.parse(K.V.docs) || []).slice(0, 4), n = ds.length, tg = Math.max(1, Math.min(n, parseInt(K.V.target) || n)) - 1;
+    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
+    const top = (K.V.title ? T.bottom : H * .06) + 40 * S, bot = H * .9;
+    const box = K.path(K.shape(W * .04, top, W * .92, bot - top, 10 * S), C('--ink'), K.SW * .5, '#F4F1E6'); tl.fromTo(box, { opacity: 0 }, { opacity: 1, duration: .3 }, .2);
+    const glow = K.path(K.shape(W * .06, top + 16 * S, W * .88, bot - top - 32 * S, 6 * S), null, 0, '#FFFFFF'); glow.setAttribute('opacity', .8);
+    const dw = portrait ? W * .78 : W * .84 / n - 30 * S, dh = portrait ? (bot - top) / n - 40 * S : (bot - top) * .5, fs = Math.min(dh * .16, (portrait ? 44 : 36) * S);
+    const pos = ds.map((d, i) => portrait ? [W * .11, top + 20 * S + i * ((bot - top) / n)] : [W * .08 + i * (W * .84 / n) + 15 * S, top + (bot - top - dh) / 2]);
+    const els = ds.map((d, i) => { const e = K.el('al-doc', null, { left: pos[i][0] + 'px', top: pos[i][1] + 'px', width: dw + 'px', height: dh + 'px', fontSize: fs + 'px', transform: `rotate(${(i % 2 ? 1 : -1) * 1.5}deg)` });
+      e.innerHTML = '<b></b><span></span>'; e.querySelector('b').textContent = d.label || ''; e.querySelector('span').textContent = d.text || ''; tl.fromTo(e, { opacity: 0, y: -30 * S }, { opacity: 1, y: 0, duration: .35 }, .4 + i * .2); return e; });
+    // 放大镜：依次扫过每份，最后停在目标上
+    const lr = Math.min(dw, dh) * (portrait ? .42 : .5), lens = K.el('al-lens', '', { width: 2 * lr + 'px', height: 2 * lr + 'px', fontSize: lr * .28 + 'px', left: 0, top: 0 });
+    const handle = K.el(null, null, { position: 'absolute', width: lr * .25 + 'px', height: lr * 1.1 + 'px', background: '#2A251E', borderRadius: lr * .1 + 'px', left: 0, top: 0 });
+    const at = (i) => ({ x: pos[i][0] + dw / 2 - lr, y: pos[i][1] + dh / 2 - lr });
+    tl.set([lens, handle], { opacity: 0 }, 0);
+    let t = .5 + n * .2 + .3;
+    tl.set(lens, at(0), 0); tl.to([lens, handle], { opacity: 1, duration: .3 }, t);
+    for (let i = 0; i <= tg; i++) { const p = at(i);
+      tl.to(lens, Object.assign({ duration: .7, ease: 'power2.inOut' }, p), t); tl.to(handle, { x: p.x + lr * 1.55, y: p.y + lr * 1.55, rotation: -45, duration: .7, ease: 'power2.inOut' }, t);
+      tl.call(() => { lens.textContent = ds[i].text || ''; }, null, t + .5); t += 1.0; }
+    tl.call(() => { lens.textContent = ''; }, null, .01);
+    // 纠正：旧说法划掉，原件说法放大
+    const fz = (portrait ? 56 : 50) * S, cx = K.el('al-x', K.V.claim || '', { fontSize: fz + 'px', color: C('--ink-soft') }), tr = K.el('al-x', K.V.truth || '', { fontSize: fz * 1.3 + 'px', color: C('--pen-red') });
+    const ny = portrait ? bot + 10 * S : bot - 90 * S; cx.style.left = W * .1 + 'px'; cx.style.top = ny + 'px'; tr.style.left = W * .1 + cx.offsetWidth + 60 * S + 'px'; tr.style.top = ny - fz * .2 + 'px';
+    const strike = K.drawable(K.path(`M ${W * .1 - 6 * S} ${ny + fz * .6} L ${W * .1 + cx.offsetWidth + 6 * S} ${ny + fz * .55}`, C('--pen-red'), 5 * S));
+    tl.fromTo(cx, { opacity: 0 }, { opacity: 1, duration: .3 }, t); tl.to(strike, { strokeDashoffset: 0, duration: .3 }, t + .4); tl.fromTo(tr, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2)' }, t + .7);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "5 个让我效率翻倍的 AI 工具", "items": "[{\"text\":\"Claude\",\"sub\":\"写作 + 编程\"},{\"text\":\"Obsidian\",\"sub\":\"第二大脑\"},{\"text\":\"MiniMax\",\"sub\":\"配音\"},{\"text\":\"剪映\",\"sub\":\"剪辑\"},{\"text\":\"Notion\",\"sub\":\"项目管理\"}]", "highlight": "0", "bg": "paper"};

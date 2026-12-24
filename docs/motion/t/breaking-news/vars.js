@@ -1,0 +1,1 @@
+window.__OC_VARS = {"label": "突发", "headline": "Claude 发布新模型，编程能力再创新高", "points": "[\"长任务可连续工作数小时\", \"价格不变\", \"今天起全量开放\"]", "source": "官方博客", "time": "12月4日 10:00", "bg": "paper"};

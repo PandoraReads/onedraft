@@ -73,3 +73,8 @@ const OD_SITE = { owner: 'PandoraReads', repo: 'onedraft' };
     lazy.forEach((v) => io.observe(v));
   }
 })();
+
+// 动效库版式数量：和 docs/motion/catalog.json 保持一致（本地打不开就静默保留占位数字）
+fetch('/motion/catalog.json').then(r => r.ok ? r.json() : null).then((c) => {
+  if (c && c.count) document.querySelectorAll('[data-motion-count]').forEach((e) => { e.textContent = c.count; });
+}).catch(() => {});

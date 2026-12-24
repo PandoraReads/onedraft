@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "把意见写在代码旁边", "window": "diff · style.css", "code": "[\".toolbar {\", \"  display: flex;\", \"  gap: 4px;\", \"  padding: 8px 12px;\", \"}\", \"- .btn { margin: 0 2px; }\", \"+ .btn { margin: 0 12px; }\"]", "note": "按钮太挤", "note_sub": "第 12 行，间距改 12px", "hold": "1.5"};

@@ -1,0 +1,85 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "为什么你的 Bot 总跑偏？"
+ },
+ {
+  "id": "center",
+  "type": "string",
+  "label": "中心结论",
+  "default": "顺序错了"
+ },
+ {
+  "id": "clues",
+  "type": "string",
+  "label": "线索 JSON：[{text}]，3–6 条",
+  "default": "[{\"text\": \"一上来就设定时任务\"}, {\"text\": \"没先跑通一次\"}, {\"text\": \"技能没教会\"}, {\"text\": \"记忆没打开\"}]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .clue { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; line-height: 1.25; padding: 0 .5em; }
+  .verdict { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; color: var(--on-accent, var(--ink)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="7.78">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/detective-board/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 7.78);
+
+    const clues = K.parse(K.V.clues), n = clues.length;
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
+    const top = T.bottom + 40 * S, cx = W / 2, cy = (top + H * .95) / 2;
+    const vw = (portrait ? 420 : 380) * S, vh = (portrait ? 200 : 170) * S;
+    const cw = (portrait ? 360 : 330) * S, chh = (portrait ? 170 : 140) * S;
+    const slots = [];
+    if (!portrait) { const ys = [top + chh * .2, H * .95 - chh * 1.2]; for (let i = 0; i < n; i++) { const row = i % 2, k = Math.floor(i / 2), m = Math.ceil(n / 2); slots.push([W * (0.12 + 0.76 * (m === 1 ? .5 : k / (m - 1))) - cw / 2, ys[row]]); } }
+    else { for (let i = 0; i < n; i++) { const side = i % 2, k = Math.floor(i / 2), m = Math.ceil(n / 2); const y = top + (H * .95 - top - chh) * (m === 1 ? .2 : k / (m - 1)); slots.push([side ? W * .97 - cw : W * .03, y + (side ? chh * .4 : 0)]); } }
+    const vb = { x: cx - vw / 2, y: cy - vh / 2, w: vw, h: vh };
+    clues.forEach((c, i) => {
+      const [x, y] = slots[i], t = 1.2 + i * .7, b = { x, y, w: cw, h: chh };
+      const rot = (K.rnd() - .5) * 6;
+      const g = K.card(tl, b, t);
+      const e = K.el('clue', c.text || '', { left: x + 'px', top: y + 'px', width: cw + 'px', height: chh + 'px', fontSize: Math.min(chh * .24, 40 * S, (cw - 30 * S) * 1.9 / Math.max(4, [...(c.text || '')].length)) + 'px', transform: `rotate(${rot}deg)` });
+      [g.shadow, g.face].forEach(p => p.setAttribute('transform', `rotate(${rot} ${x + cw / 2} ${y + chh / 2})`));
+      tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .25 }, t + .25);
+      const pin = K.path(K.roughEllipse(x + cw / 2, y + 6 * S, 12 * S, 12 * S, 0), null, 0, C('--pen-red'));
+      tl.fromTo(pin, { scale: 0, transformOrigin: `${x + cw / 2}px ${y + 6 * S}px` }, { scale: 1, duration: .2, ease: 'back.out(3)' }, t + .3);
+      const sx = x + cw / 2, sy = y + 6 * S, mx = (sx + cx) / 2, my = (sy + cy) / 2 + 40 * S;
+      const str = K.drawable(K.path(`M ${sx} ${sy} Q ${mx} ${my} ${cx} ${cy}`, C('--pen-red'), 4 * S));
+      tl.to(str, { strokeDashoffset: 0, duration: .45 }, 1.2 + n * .7 + i * .12);
+    });
+    const tv = 1.2 + n * .7 + n * .12 + .4;
+    K.card(tl, vb, tv, { fill: C('--accent-fill') || C('--marker') });
+    const v = K.el('verdict', K.V.center || '', { left: vb.x + 'px', top: vb.y + 'px', width: vw + 'px', height: vh + 'px', fontSize: vh * .34 + 'px' });
+    tl.fromTo(v, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)' }, tv + .2);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

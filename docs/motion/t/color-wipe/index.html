@@ -1,0 +1,85 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "text",
+  "type": "string",
+  "label": "大字",
+  "default": "Codex + Remotion"
+ },
+ {
+  "id": "sub",
+  "type": "string",
+  "label": "下方小字（可空）",
+  "default": ""
+ },
+ {
+  "id": "color",
+  "type": "string",
+  "label": "色块颜色（可空，默认风格包强调色）",
+  "default": ""
+ },
+ {
+  "id": "hold",
+  "type": "string",
+  "label": "停留秒数",
+  "default": "1.0"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .cw-blk { position: absolute; inset: 0; }
+  .cw-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; white-space: nowrap; line-height: 1.05; color: var(--on-accent, #fff); }
+  .cw-s { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 700; white-space: nowrap; color: var(--on-accent, #fff); opacity: .85; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="1.9">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/color-wipe/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 1.9);
+
+    const col = K.V.color || C('--accent-fill') || C('--pen-red'), hold = Math.max(.4, parseFloat(K.V.hold) || 1.0);
+    const blk = K.el('cw-blk', null, { background: col });
+    const raw = K.V.text || '', parts = raw.split(/\s*\+\s*/);
+    const nch = [...raw].length, tf = Math.min((portrait ? 150 : 170) * S, W * .86 / Math.max(3, nch * .62));
+    const t = K.el('cw-t', null, { top: H / 2 - tf * .6 + 'px', fontSize: tf + 'px' });
+    const inner = document.createElement('span'); inner.style.display = 'inline-block'; t.appendChild(inner);
+    parts.forEach((p, k) => { if (k) { const pl = document.createElement('span'); pl.textContent = ' ⊕ '; pl.style.fontSize = '.7em'; pl.style.verticalAlign = '.1em'; inner.appendChild(pl); }
+      const sp = document.createElement('span'); sp.textContent = p; inner.appendChild(sp); });
+    let f = tf; while (inner.offsetWidth > W * .88 && f > 50 * S) { f -= 4 * S; t.style.fontSize = f + 'px'; t.style.top = H / 2 - f * .6 + 'px'; }
+    const s = K.V.sub ? K.el('cw-s', K.V.sub, { top: H / 2 + f * .65 + 'px', fontSize: (portrait ? 44 : 40) * S + 'px' }) : null;
+    const line = K.drawable(K.path(`M ${-20 * S} ${H * .78} C ${W * .3} ${H * .6}, ${W * .6} ${H * .95}, ${W + 20 * S} ${H * .7}`, 'rgba(255,255,255,.55)', 2.5 * S));
+    // 进：从左扫入；出：向右扫走
+    tl.fromTo(blk, { clipPath: 'polygon(0 0, 0 0, -12% 100%, -12% 100%)' }, { clipPath: 'polygon(0 0, 112% 0, 100% 100%, -12% 100%)', duration: .4, ease: 'power3.inOut' }, 0);
+    tl.fromTo(t, { opacity: 0, scale: 1.35 }, { opacity: 1, scale: 1, duration: .35, ease: 'power3.out' }, .25);
+    tl.to(line, { strokeDashoffset: 0, duration: .6, ease: 'power1.inOut' }, .3);
+    if (s) tl.fromTo(s, { opacity: 0 }, { opacity: .85, duration: .3 }, .45);
+    const out = .4 + hold;
+    tl.to([t, s, line].filter(Boolean), { opacity: 0, x: 60 * S, duration: .2 }, out);
+    tl.to(blk, { clipPath: 'polygon(112% 0, 112% 0, 100% 100%, 100% 100%)', duration: .4, ease: 'power3.inOut' }, out + .05);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

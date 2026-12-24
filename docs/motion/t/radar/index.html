@@ -1,0 +1,105 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "Claude vs GPT：写作能力对比"
+ },
+ {
+  "id": "axes",
+  "type": "string",
+  "label": "维度 JSON：[{label, a: 0–10, b?: 0–10}]，3–8 个",
+  "default": "[{\"label\": \"长文逻辑\", \"a\": 9, \"b\": 7}, {\"label\": \"中文语感\", \"a\": 8, \"b\": 7}, {\"label\": \"听指令\", \"a\": 9, \"b\": 8}, {\"label\": \"联网搜索\", \"a\": 6, \"b\": 9}, {\"label\": \"出图\", \"a\": 3, \"b\": 9}, {\"label\": \"上下文\", \"a\": 9, \"b\": 7}]"
+ },
+ {
+  "id": "names",
+  "type": "string",
+  "label": "两组名字 JSON：{a, b}（只有一组就只填 a）",
+  "default": "{\"a\": \"Claude\", \"b\": \"GPT\"}"
+ },
+ {
+  "id": "note",
+  "type": "string",
+  "label": "底部一句（可空）",
+  "default": ""
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .dg-lab { position: absolute; font-weight: 900; color: var(--ink); text-align: center; line-height: 1.2; display: flex; align-items: center; justify-content: center; }
+  .dg-sub { position: absolute; font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.3; }
+  .dg-chip { position: absolute; font-weight: 900; color: var(--on-accent, var(--ink)); background: var(--accent-fill, var(--marker)); border-radius: .5em; padding: .12em .6em; white-space: nowrap; }
+  .dg-note { position: absolute; text-align: center; font-weight: 800; color: var(--ink-soft); }
+  .rd-l { position: absolute; font-weight: 800; color: var(--ink); white-space: nowrap; }
+  .rd-k { position: absolute; font-weight: 900; white-space: nowrap; display: flex; align-items: center; gap: .4em; }
+  .rd-k i { display: inline-block; width: .8em; height: .8em; border-radius: .2em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="5.4">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/radar/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 5.4);
+
+    const ax = (K.parse(K.V.axes) || []).slice(0, 8), n = Math.max(3, ax.length), nm = K.parse(K.V.names) || {};
+    const hasB = ax.some((a) => a.b != null);
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, .2);
+    const top = T.bottom + (portrait ? 110 : 50) * S, bot = H * (K.V.note ? .85 : .93);
+    const cx = portrait ? W / 2 : W * .44, cy = (top + bot) / 2, R = Math.min((bot - top) / 2 - 50 * S, W * (portrait ? .32 : .24));
+    const P = (i, r) => [cx + Math.cos(-Math.PI / 2 + i * 2 * Math.PI / n) * r, cy + Math.sin(-Math.PI / 2 + i * 2 * Math.PI / n) * r];
+    const soft = C('--ink-soft'), ca = C('--accent-fill') || C('--pen-red'), cb = C('--pen-blue');
+    [.25, .5, .75, 1].forEach((f, k) => {
+      const d = [...Array(n).keys()].map((i) => P(i, R * f)).map(([x, y], i) => (i ? 'L' : 'M') + ` ${x} ${y}`).join(' ') + ' Z';
+      const g = K.path(d, soft, K.SW * (k === 3 ? .6 : .35)); g.setAttribute('opacity', k === 3 ? .8 : .45);
+      tl.fromTo(g, { opacity: 0 }, { opacity: k === 3 ? .8 : .45, duration: .3 }, .7 + k * .05);
+    });
+    const fs = (portrait ? 34 : 30) * S;
+    for (let i = 0; i < n; i++) {
+      const [x, y] = P(i, R), sp = K.path(`M ${cx} ${cy} L ${x} ${y}`, soft, K.SW * .35); sp.setAttribute('opacity', .45);
+      const [lx, ly] = P(i, R + 26 * S), e = K.el('rd-l', ax[i] ? ax[i].label : '', { fontSize: fs + 'px' });
+      const c = Math.cos(-Math.PI / 2 + i * 2 * Math.PI / n);
+      e.style.left = (Math.abs(c) < .2 ? lx - e.offsetWidth / 2 : c > 0 ? lx : lx - e.offsetWidth) + 'px'; e.style.top = ly - e.offsetHeight / 2 + 'px';
+      tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .3 }, .9 + i * .05);
+    }
+    const poly = (key, col, t) => {
+      const o = { k: 0 }, p = K.path('', col, K.SW * .9, col); p.setAttribute('fill-opacity', .22);
+      const draw = () => p.setAttribute('d', ax.map((a, i) => P(i, R * Math.max(0, Math.min(10, +a[key] || 0)) / 10 * o.k)).map(([x, y], i) => (i ? 'L' : 'M') + ` ${x} ${y}`).join(' ') + ' Z');
+      draw(); tl.to(o, { k: 1, duration: .8, ease: 'back.out(1.3)', onUpdate: draw }, t);
+    };
+    poly('a', ca, 1.4); if (hasB) poly('b', cb, 2.1);
+    const keys = [[nm.a || 'A', ca]].concat(hasB ? [[nm.b || 'B', cb]] : []);
+    keys.forEach(([name, col], k) => {
+      const e = K.el('rd-k', null, { fontSize: fs * 1.15 + 'px', color: col }); e.innerHTML = `<i style="background:${col}"></i>`; e.appendChild(document.createTextNode(name));
+      if (portrait) { e.style.left = W / 2 + (k ? 20 * S : -e.offsetWidth - 20 * S) * (hasB ? 1 : 0) - (hasB ? 0 : e.offsetWidth / 2) + 'px'; e.style.top = T.bottom + 30 * S + 'px'; }
+      else { e.style.left = W * .78 + 'px'; e.style.top = cy - 40 * S + k * fs * 1.8 + 'px'; }
+      tl.fromTo(e, { opacity: 0, x: 15 * S }, { opacity: 1, x: 0, duration: .3 }, 1.4 + k * .7);
+    });
+    const END = hasB ? 3.0 : 2.3;
+    if (K.V.note) { const nt = K.el('dg-note', K.V.note, { left: 0, width: W + 'px', top: H * (portrait ? .9 : .9) + 'px', fontSize: (portrait ? 44 : 38) * S + 'px' }); tl.fromTo(nt, { opacity: 0, y: 20 * S }, { opacity: 1, y: 0, duration: .4 }, END); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

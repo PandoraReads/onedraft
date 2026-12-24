@@ -1,0 +1,1 @@
+window.__OC_VARS = {"items": "[{\"icon\": \"✳\", \"value\": \"2400\", \"suffix\": \"次\", \"label\": \"工具调用\"}, {\"icon\": \"▶\", \"value\": \"500\", \"suffix\": \"+次\", \"label\": \"脚本运行\"}]", "side": "right", "hold": "2.5", "bg": "green"};

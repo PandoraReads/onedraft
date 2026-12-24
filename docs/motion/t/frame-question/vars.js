@@ -1,0 +1,1 @@
+window.__OC_VARS = {"lines": "[\"Claude：门槛最高\", \"风险也最高\"]", "question": "为什么学长还要用它？", "side": "right", "hold": "2.5", "bg": "green"};

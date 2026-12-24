@@ -1,0 +1,22 @@
+/* OneDraft 版式公共样式（原创）。颜色、字体都取风格包变量。 */
+html, body { margin: 0; padding: 0; }
+#root { position: relative; overflow: hidden; font-family: var(--font-hand); color: var(--ink); }
+#root.bg-paper { background-color: var(--paper);
+  background-image: var(--paper-pattern, radial-gradient(var(--paper-dot) 2.2px, transparent 2.6px));
+  background-size: var(--paper-size, 40px 40px); background-position: var(--paper-pos, 20px 20px); }   /* 12-09：风格包可用 --paper-pattern 换成方格纸（BotOffice 系列） */
+#root.bg-green { background: #00FF00; }
+#root.bg-white { background: #FFFFFF; }
+#ink { position: absolute; inset: 0; overflow: visible; }
+#layer { position: absolute; inset: 0; }
+#layer > * { position: absolute; }
+.title { font-weight: var(--title-weight, 700); white-space: nowrap; }
+.qmark { display: flex; align-items: center; justify-content: center; color: var(--ink-soft); opacity: .45; font-weight: 700; }
+.title .hl { position: absolute; left: -12px; right: -12px; bottom: 6%; height: 42%;
+  background: var(--marker); opacity: var(--marker-alpha); transform-origin: left center;
+  border-radius: var(--hl-radius, 6px 14px 8px 12px); z-index: 0; }
+.title .txt { position: relative; z-index: 1; color: var(--title-ink, var(--ink)); -webkit-text-stroke: calc(var(--title-stroke, 0) * 1px) var(--ink); paint-order: stroke fill; }
+.badge { display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--card); }
+.kw { background-image: linear-gradient(var(--kw, var(--marker)), var(--kw, var(--marker))); background-repeat: no-repeat;
+  background-position: 0 88%; background-size: 0% 42%; }
+.bold { font-weight: 700; }
+.soft { color: var(--ink-soft); }

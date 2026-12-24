@@ -1,0 +1,23 @@
+/* 风格包：装饰艺术 (art-deco)。墨绿底、香槟金双线边框、角落扇形、底部放射光、宋体宽字距标题。适合高级感、榜单、颁奖式盘点。参考：Lemo-Opuscar L35（MIT，LemoLab）。 */
+:root {
+  --paper: #0D2621; --paper-dot: #12302A;
+  --ink: #F1E3B5; --ink-soft: #B9A777; --title-ink: #F7EBC4;
+  --marker: #C9A227; --marker-alpha: 0.35; --hl-radius: 0; --kw: rgba(201, 162, 39, .35);
+  --pen-red: #D4AF37; --pen-blue: #8FB8B0;
+  --card: #123029; --card-stroke: #D4AF37;
+  --accent-fill: #C9A227; --on-accent: #0D2621;
+  --font-hand: 'Songti SC', 'Noto Serif CJK SC', serif; --title-weight: 900;
+  --stroke: 3px; --roughness: 0; --radius: 1; --title-stroke: 0;
+  --shadow-offset: 0; --shadow-alpha: 0;
+}
+html #root.bg-paper { background-color: #0D2621;
+  background-image: radial-gradient(circle at 0 0, transparent 0 34px, #D4AF37 34px 37px, transparent 37px 56px, #D4AF37 56px 58px, transparent 58px 78px, rgba(212,175,55,.6) 78px 80px, transparent 80px 100px, rgba(212,175,55,.35) 100px 101px, transparent 101px),
+    radial-gradient(circle at 100% 0, transparent 0 34px, #D4AF37 34px 37px, transparent 37px 56px, #D4AF37 56px 58px, transparent 58px 78px, rgba(212,175,55,.6) 78px 80px, transparent 80px 100px, rgba(212,175,55,.35) 100px 101px, transparent 101px),
+    radial-gradient(circle at 0 100%, transparent 0 34px, #D4AF37 34px 37px, transparent 37px 56px, #D4AF37 56px 58px, transparent 58px 78px, rgba(212,175,55,.6) 78px 80px, transparent 80px 100px, rgba(212,175,55,.35) 100px 101px, transparent 101px),
+    radial-gradient(circle at 100% 100%, transparent 0 34px, #D4AF37 34px 37px, transparent 37px 56px, #D4AF37 56px 58px, transparent 58px 78px, rgba(212,175,55,.6) 78px 80px, transparent 80px 100px, rgba(212,175,55,.35) 100px 101px, transparent 101px),
+    repeating-conic-gradient(from -90deg at 50% 118%, rgba(212,175,55,.06) 0 2.5deg, transparent 2.5deg 7deg),
+    radial-gradient(ellipse at 50% 105%, rgba(212,175,55,.28), transparent 58%);
+  background-size: 200px 200px, 200px 200px, 200px 200px, 200px 200px, 100% 100%, 100% 100%;
+  background-position: 0 0, 100% 0, 0 100%, 100% 100%, 0 0, 0 0; background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 16px #0D2621, inset 0 0 0 19px #D4AF37, inset 0 0 0 26px #0D2621, inset 0 0 0 27px #D4AF37; }
+html .title .txt { letter-spacing: .14em; }

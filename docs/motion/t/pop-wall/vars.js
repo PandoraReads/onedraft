@@ -1,0 +1,1 @@
+window.__OC_VARS = {"item": "🍌", "odd": "⭐", "caption": "做得一样，就会被划走", "bg": "paper"};

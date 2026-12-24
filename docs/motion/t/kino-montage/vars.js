@@ -1,0 +1,1 @@
+window.__OC_VARS = {"lines": "[\"帝国大厦\", \"是谁盖的？\"]", "number": "2,500", "unit": "人 / 每天", "bg": "paper"};

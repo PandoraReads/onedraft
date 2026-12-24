@@ -1,0 +1,1 @@
+window.__OC_VARS = {"quote": "工具会过时，但搭建系统的能力不会。", "marks": "[\"搭建系统的能力\"]", "author": "—— 作者", "label": "划重点", "bg": "paper"};

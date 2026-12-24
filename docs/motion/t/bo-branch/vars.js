@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "一个仓库，两个工作区", "root": "{\"title\": \"main\", \"desc\": \"同一个仓库\", \"color\": \"yellow\"}", "branches": "[{\"title\": \"notes-ui\", \"desc\": \"界面任务 · 独立目录\", \"color\": \"mint\"}, {\"title\": \"notes-docs\", \"desc\": \"文档任务 · 独立目录\", \"color\": \"pink\"}]", "hold": "1.5"};

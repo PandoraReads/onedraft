@@ -1,0 +1,72 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "左上角读数标题（可空）",
+  "default": "我的状态 · CH1"
+ },
+ {
+  "id": "states",
+  "type": "string",
+  "label": "波形 JSON：[{label, type: flat|noise|sine|spike|square}] 2–4 段",
+  "default": "[{\"label\": \"刚开始：一片平\", \"type\": \"flat\"}, {\"label\": \"乱试一通\", \"type\": \"noise\"}, {\"label\": \"找到节奏\", \"type\": \"sine\"}, {\"label\": \"爆款来了\", \"type\": \"spike\"}]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .sw-l { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #7CFF9E; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; text-shadow: 0 0 8px #2EE06A; }
+  .sw-h { position: absolute; font-weight: 700; color: #4FD16E; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="9.2">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/scope-wave/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 9.2);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);const BGP = (c) => K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, c);
+    const st = (K.parse(K.V.states) || []).slice(0, 4);
+    BGP('#0B1510');
+    const sx = W * .06, sy = H * (portrait ? .18 : .12), sw = W * .88, sh = H * (portrait ? .5 : .62), my = sy + sh / 2;
+    K.path(K.shape(sx, sy, sw, sh, 12 * S), '#1E3A28', 6 * S, '#0F1F16');
+    for (let k = 1; k < 10; k++) { const x = sx + sw * k / 10; K.path(`M ${x} ${sy} L ${x} ${sy + sh}`, '#1F4A2E', 1.5 * S); }
+    for (let k = 1; k < 8; k++) { const y = sy + sh * k / 8; K.path(`M ${sx} ${y} L ${sx + sw} ${y}`, '#1F4A2E', 1.5 * S); }
+    const f = { flat: () => 0, noise: (x, p) => (Math.sin(x * 57 + p * 9) * .5 + Math.sin(x * 131 + p * 13) * .3 + Math.sin(x * 23 + p * 5) * .2) * .7, sine: (x, p) => Math.sin(x * Math.PI * 6 + p) * .7,
+      spike: (x, p) => { const u = ((x * 3 + p * .15) % 1); return u > .45 && u < .55 ? (1 - Math.abs(u - .5) * 20) * .95 : Math.sin(x * 40 + p) * .05; }, square: (x, p) => Math.sign(Math.sin(x * Math.PI * 6 + p)) * .55 };
+    const wave = K.path('', '#7CFF9E', 4 * S); wave.setAttribute('fill', 'none'); wave.style.filter = `drop-shadow(0 0 ${6 * S}px #2EE06A)`;
+    const o = { a: 0, b: 0, mix: 0, p: 0 };
+    const draw = () => { const fa = f[(st[o.a] || {}).type] || f.flat, fb = f[(st[o.b] || {}).type] || f.flat; let d = ''; for (let i = 0; i <= 200; i++) { const x = i / 200, y = fa(x, o.p) * (1 - o.mix) + fb(x, o.p) * o.mix; d += (i ? ' L ' : 'M ') + (sx + sw * x) + ' ' + (my - y * sh * .42); } wave.setAttribute('d', d); };
+    draw(); tl.to(o, { p: 40, duration: 2 + st.length * 2, ease: 'none', onUpdate: draw }, 0);
+    const lab = K.el('sw-l', '', { top: sy + sh + 40 * S + 'px', fontSize: (portrait ? 50 : 46) * S + 'px' });
+    if (K.V.title) K.el('sw-h', K.V.title, { left: sx + 20 * S + 'px', top: sy + 16 * S + 'px', fontSize: 26 * S + 'px' });
+    st.forEach((s, i) => { const t = .4 + i * 2;
+      if (i) { tl.call(() => { o.a = i - 1; o.b = i; o.mix = 0; }, null, t - .01); tl.to(o, { mix: 1, duration: .6, ease: 'power2.inOut', onUpdate: draw }, t); } else tl.call(() => { o.a = 0; o.b = 0; o.mix = 0; }, null, t);
+      tl.call(() => { lab.textContent = s.label || ''; }, null, t + .2); tl.fromTo(lab, { opacity: 0 }, { opacity: 1, duration: .2 }, t + .2); });
+    tl.call(() => { lab.textContent = ''; }, null, .01);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

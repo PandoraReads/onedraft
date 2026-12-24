@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "我的 AI 学习路线", "stations": "[{\"name\": \"会提问\", \"sub\": \"第 1 周\"}, {\"name\": \"会写提示词\", \"sub\": \"第 2 周\"}, {\"name\": \"用 AI 写作\", \"sub\": \"第 1 月\"}, {\"name\": \"搭工作流\", \"sub\": \"第 2 月\"}, {\"name\": \"做自己的 Agent\", \"sub\": \"第 3 月\"}]", "highlight": "1", "bg": "paper"};

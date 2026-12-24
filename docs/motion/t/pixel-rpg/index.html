@@ -1,0 +1,89 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "speaker",
+  "type": "string",
+  "label": "说话的角色",
+  "default": "村长"
+ },
+ {
+  "id": "lines",
+  "type": "string",
+  "label": "对话 JSON：[\"…\"] 1–3 句",
+  "default": "[\"勇者啊，你终于学会了写提示词。\", \"现在，去打败拖延魔王吧！\"]"
+ },
+ {
+  "id": "stats",
+  "type": "string",
+  "label": "属性条 JSON：[{label, from: 0–1, to: 0–1}] 1–4 条",
+  "default": "[{\"label\": \"效率\", \"from\": 0.3, \"to\": 0.9}, {\"label\": \"产量\", \"from\": 0.2, \"to\": 0.8}, {\"label\": \"熬夜\", \"from\": 0.9, \"to\": 0.2}]"
+ },
+ {
+  "id": "levelup",
+  "type": "string",
+  "label": "升级字",
+  "default": "LEVEL UP!"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .pr-box { position: absolute; background: #101030; border: 6px solid #fff; box-shadow: 0 0 0 6px #101030; color: #fff; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; font-weight: 700; line-height: 1.5; padding: .5em .8em; }
+  .pr-nm { position: absolute; background: #E5372B; color: #fff; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; font-weight: 900; padding: .1em .6em; border: 4px solid #fff; }
+  .pr-l { position: absolute; color: #fff; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; font-weight: 900; white-space: nowrap; }
+  .pr-up { position: absolute; left: 0; width: 100%; text-align: center; color: #FFE14D; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; font-weight: 900; text-shadow: 6px 6px 0 #E5372B; letter-spacing: .1em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="6.6">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/pixel-rpg/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 6.6);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const write = (el, text, t, cps) => { const ch = [...text], o = { n: 0 }; el.textContent = ''; tl.to(o, { n: ch.length, duration: Math.max(.2, ch.length / (cps || 14)), ease: 'none', onUpdate: () => el.textContent = ch.slice(0, Math.round(o.n)).join('') }, t); return t + Math.max(.2, ch.length / (cps || 14)); };const BGP = (c) => K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, c);
+    const ls = (K.parse(K.V.lines) || []).slice(0, 3), st = (K.parse(K.V.stats) || []).slice(0, 4), px = 10 * S;
+    BGP('#2A2A6A');
+    for (let k = 0; k < 40; k++) K.path(K.shape(W * K.rnd(), H * .5 * K.rnd(), px * .6, px * .6, 0), null, 0, '#fff').setAttribute('opacity', .5);
+    // 地面像素块
+    for (let x = 0; x < W; x += px * 4) K.path(K.shape(x, H * .5, px * 4, px * 4, 0), '#1A1A40', 2 * S, (x / (px * 4)) % 2 ? '#3E8E3E' : '#4FA84F');
+    // 属性条
+    const fs = (portrait ? 34 : 30) * S, sx = W * .08, sy = H * (portrait ? .1 : .1), bw = W * (portrait ? .55 : .35), bh = fs * .9;
+    st.forEach((s, i) => { const y = sy + i * fs * 1.8; const l = K.el('pr-l', s.label || '', { left: sx + 'px', top: y + 'px', fontSize: fs + 'px' });
+      K.path(K.shape(sx + fs * 3.5, y, bw, bh, 0), '#fff', 4 * S, '#101030');
+      const fill = K.path(K.shape(sx + fs * 3.5 + 4 * S, y + 4 * S, (bw - 8 * S), bh - 8 * S, 0), null, 0, (s.to || 0) < (s.from || 0) ? '#E5372B' : '#4FE04F');
+      tl.fromTo(fill, { scaleX: +s.from || 0, svgOrigin: `${sx + fs * 3.5} ${y}` }, { scaleX: +s.to || 0, duration: 1.0, ease: 'steps(10)' }, 3.0 + i * .2); });
+    // 对话框
+    const dw = W * .9, dh = H * (portrait ? .2 : .26), dx = W * .05, dy = H * (portrait ? .74 : .68), tfs = (portrait ? 40 : 36) * S;
+    const box = K.el('pr-box', '', { left: dx + 'px', top: dy + 'px', width: dw + 'px', height: dh + 'px', fontSize: tfs + 'px' });
+    const nm = K.el('pr-nm', K.V.speaker || '', { fontSize: tfs * .9 + 'px' }); nm.style.left = dx + 20 * S + 'px'; nm.style.top = dy - nm.offsetHeight + 6 * S + 'px';
+    tl.fromTo([box, nm], { opacity: 0, y: 30 * S }, { opacity: 1, y: 0, duration: .25, ease: 'steps(4)' }, .3);
+    let t = .6; ls.forEach((l, i) => { t = write(box, l, t, 16) + .7; });
+    const up = K.el('pr-up', K.V.levelup || 'LEVEL UP!', { top: H * .32 + 'px', fontSize: (portrait ? 110 : 120) * S + 'px' });
+    tl.set(up, { opacity: 0 }, 0); tl.set(up, { opacity: 1 }, 3.0 + st.length * .2 + 1.0); tl.fromTo(up, { y: 40 * S }, { y: 0, duration: .4, ease: 'steps(5)' }, 3.0 + st.length * .2 + 1.0);
+    tl.to(up, { opacity: 0, duration: .08, repeat: 5, yoyo: true }, 3.0 + st.length * .2 + 1.5);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

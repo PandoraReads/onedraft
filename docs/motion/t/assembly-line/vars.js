@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "一段口播是怎么变成视频的", "input": "🎙 一段口播", "stations": "[{\"name\": \"转写\", \"output\": \"📝 逐字稿\"}, {\"name\": \"粗剪\", \"output\": \"✂️ 去掉口误\"}, {\"name\": \"加版式\", \"output\": \"🎞 有画面\"}, {\"name\": \"推到剪映\", \"output\": \"✅ 草稿\"}]", "bg": "paper"};

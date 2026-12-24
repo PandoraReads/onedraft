@@ -1,0 +1,18 @@
+/* 风格包：手绘标注 (handdrawn-notes)。纸面点阵、手写楷体、荧光笔、抖动线条。常用默认风格。
+ * 版式只引用这里的变量，不写死颜色和字体。
+ * 绿幕叠加时禁止使用接近 #00FF00 的颜色。 */
+:root {
+  --paper: #FBF7EE;          /* 纸面底色 */
+  --paper-dot: #D9D1C1;      /* 点阵 */
+  --ink: #2B2622;            /* 主墨色：线条、正文 */
+  --ink-soft: #7A7068;       /* 次要文字 */
+  --marker: #FFD84D;         /* 荧光笔 */
+  --marker-alpha: 0.75;
+  --pen-red: #E0574F;        /* 红笔：强调、圈注 */
+  --pen-blue: #3F6FC4;       /* 蓝笔：箭头、连接 */
+  --card: #FFFDF8;           /* 卡片底 */
+  --font-hand: 'LXGW WenKai', sans-serif;
+  --stroke: 5px;             /* 手绘线宽（1080 基准） */
+  --roughness: 1;            /* 手绘抖动强度 0~2 */
+  --title-stroke: 4;         /* 标题描边加粗（px，1080 基准）；文楷 Bold 本身偏细，4 ≈ 马克笔粗细 */
+}

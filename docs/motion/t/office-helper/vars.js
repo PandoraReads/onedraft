@@ -1,0 +1,1 @@
+window.__OC_VARS = {"window": "文案.docx", "ask": "看起来你在写口播稿，需要帮忙吗？", "options": "[\"帮我写开头\", \"帮我改短\", \"不用了\"]", "pick": "1", "bg": "paper"};

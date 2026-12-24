@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "我的 AI 同事们", "sub": "一人公司 · 第 12 期", "hat": "red", "hold": "1.5"};

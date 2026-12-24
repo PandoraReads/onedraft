@@ -1,0 +1,1 @@
+window.__OC_VARS = {"scenes": "[{\"kind\": \"title\", \"text\": \"AI 剪辑\"}, {\"kind\": \"wave\", \"text\": \"这段需要动效\"}, {\"kind\": \"cards\", \"text\": \"可以怎么动？\", \"items\": [\"文字弹入\", \"镜头推近\", \"图形生长\"]}, {\"kind\": \"steps\", \"text\": \"交给 AI 设计\", \"items\": [\"文案\", \"分镜\", \"动画\"]}]", "hold": "1.8", "thread": "on", "bg": "paper"};

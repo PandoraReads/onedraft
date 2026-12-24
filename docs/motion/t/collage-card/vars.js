@@ -1,0 +1,1 @@
+window.__OC_VARS = {"kicker": "AI · EDITORIAL CUT", "headline": "全由【AI】完成", "sub": "", "sticker": "✨", "pos": "top", "bg": "green"};

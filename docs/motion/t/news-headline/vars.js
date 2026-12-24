@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "AI 快讯", "date": "2026.12.03", "headline": "Anthropic 发布新模型，编程能力再创新高", "marks": "[\"编程能力\"]", "points": "[\"长任务可连续工作数小时\", \"价格不变\", \"今天起全量开放\"]", "credit": "来源：官方博客", "bg": "paper"};

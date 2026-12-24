@@ -1,0 +1,93 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "items",
+  "type": "string",
+  "label": "环节 JSON：[\"环节 1\", \"环节 2\", …]（建议 2–4 个，每个 ≤8 字）",
+  "default": "[\"剪辑插件安装\", \"导演 SKILL\", \"复用 SKILL\"]"
+ },
+ {
+  "id": "per",
+  "type": "string",
+  "label": "每个环节停几秒",
+  "default": "1.2"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper（自带动感暗底）/ green（只有大字，叠在素材上）/ white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .af-scene { position: absolute; inset: 0; overflow: hidden; background: #111; opacity: 0; }
+  .af-strip { position: absolute; border-radius: 6px; }
+  .af-beam { position: absolute; height: 6px; border-radius: 3px; filter: blur(2px); }
+  .af-big { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Source Han Sans SC', sans-serif; color: #fff; white-space: nowrap; line-height: 1;
+    text-shadow: 0 6px 0 rgba(0,0,0,.35), 0 0 40px rgba(0,0,0,.45); letter-spacing: .02em; }
+  .af-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  .af-idx { position: absolute; font-weight: 900; color: rgba(255,255,255,.55); white-space: nowrap; letter-spacing: .2em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.1">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/agenda-flash/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.1);
+
+    const items = (K.parse(K.V.items) || []).map(String), per = Math.max(.6, parseFloat(K.V.per) || 1.2), green = K.V.bg === 'green';
+    const pal = [C('--marker'), C('--pen-red'), C('--accent-fill'), C('--pen-blue'), '#7CE0B5', '#8E7CFF'].filter(Boolean);
+    const maxLen = Math.max(2, ...items.map(s => [...s].length));
+    const bf = Math.min((portrait ? 190 : 230) * S, W * .9 / (maxLen * .92));
+    items.forEach((txt, i) => {
+      const t0 = .1 + i * per;
+      const sc = K.el('af-scene', null, green ? { background: 'transparent' } : null);
+      if (!green) {
+        const kind = i % 3;
+        if (kind === 0) {          // 时间线色块，横向疾驰
+          const row = K.el('', null, { position: 'absolute', left: '-20%', top: '8%', width: '160%', height: '84%', transform: 'perspective(900px) rotateX(18deg) rotateZ(-4deg)' }, sc);
+          for (let r = 0; r < 7; r++) for (let c = 0; c < 9; c++) { const w = (120 + K.rnd() * 260) * S;
+            K.el('af-strip', null, { left: c * 230 * S + K.rnd() * 60 * S + 'px', top: r * 14 + '%', width: w + 'px', height: '10%', background: pal[(r + c) % pal.length], opacity: .55 + K.rnd() * .4 }, row); }
+          tl.fromTo(row, { x: 0, filter: 'blur(6px)' }, { x: -W * .35, filter: 'blur(3px)', duration: per, ease: 'power1.out' }, t0);
+        } else if (kind === 1) {   // 光束斜扫
+          for (let b = 0; b < 14; b++) { const y = K.rnd() * H, w = (300 + K.rnd() * 700) * S;
+            const bm = K.el('af-beam', null, { left: '0px', top: y + 'px', width: w + 'px', background: pal[b % pal.length], transform: 'rotate(-12deg)', opacity: .8 }, sc);
+            tl.fromTo(bm, { x: -w - K.rnd() * W * .5 }, { x: W + K.rnd() * W * .3, duration: per * (.6 + K.rnd() * .5), ease: 'none' }, t0); }
+        } else {                   // 数字雨
+          const cols = Math.round(W / (38 * S));
+          for (let c = 0; c < cols; c++) { const col = K.el('', null, { position: 'absolute', left: c * 38 * S + 'px', top: 0, fontSize: 24 * S + 'px', lineHeight: 1.1, color: '#5BE39B', opacity: .25 + K.rnd() * .45, fontFamily: 'monospace', whiteSpace: 'pre' }, sc);
+            col.textContent = Array.from({ length: 34 }, () => (K.rnd() > .5 ? '1' : '0')).join('\n');
+            tl.fromTo(col, { y: -H * (.3 + K.rnd() * .5) }, { y: H * .1, duration: per, ease: 'none' }, t0); }
+        }
+      }
+      const big = K.el('af-big', txt, { top: H / 2 - bf * .55 + 'px', fontSize: bf + 'px' }, sc);
+      if (items.length > 1) { const ix = K.el('af-idx', `0${i + 1} / 0${items.length}`, { left: W * .06 + 'px', top: H * .08 + 'px', fontSize: 30 * S + 'px' }, sc); }
+      tl.set(sc, { opacity: 1 }, t0);
+      tl.fromTo(big, { scale: 1.9, opacity: 0, filter: 'blur(10px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: .22, ease: 'power4.out' }, t0);
+      tl.to(big, { x: 8 * S, duration: .04, yoyo: true, repeat: 3 }, t0 + .22);
+      tl.to(big, { scale: 1.06, duration: per - .3, ease: 'none' }, t0 + .3);
+      if (i < items.length - 1) tl.set(sc, { opacity: 0 }, t0 + per);
+      const fl = K.el('af-flash', null, null);
+      if (!green && i > 0) tl.fromTo(fl, { opacity: .55 }, { opacity: 0, duration: .18, immediateRender: false }, t0);
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

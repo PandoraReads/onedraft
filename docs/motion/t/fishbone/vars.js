@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "AI 写的稿子为什么不像人话", "problem": "不像人话", "causes": "[{\"label\": \"提示词\", \"items\": [\"没给例子\"]}, {\"label\": \"素材\", \"items\": [\"只给了主题\"]}, {\"label\": \"语气\", \"items\": [\"没说给谁看\"]}, {\"label\": \"流程\", \"items\": [\"一次生成不改\"]}]", "note": "", "bg": "paper"};

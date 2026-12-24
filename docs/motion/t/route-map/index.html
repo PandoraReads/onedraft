@@ -1,0 +1,103 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "我的 AI 学习路线"
+ },
+ {
+  "id": "stations",
+  "type": "string",
+  "label": "站点 JSON：[{name, sub?}]，3–7 站",
+  "default": "[{\"name\": \"会提问\", \"sub\": \"第 1 周\"}, {\"name\": \"会写提示词\", \"sub\": \"第 2 周\"}, {\"name\": \"用 AI 写作\", \"sub\": \"第 1 月\"}, {\"name\": \"搭工作流\", \"sub\": \"第 2 月\"}, {\"name\": \"做自己的 Agent\", \"sub\": \"第 3 月\"}]"
+ },
+ {
+  "id": "highlight",
+  "type": "string",
+  "label": "终点后加大号站牌（1 = 加）",
+  "default": "1"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .st-n { font-weight: 800; white-space: nowrap; text-align: center; }
+  .st-s { color: var(--ink-soft); white-space: nowrap; text-align: center; }
+  .terminus { display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--on-accent, var(--card)); background: var(--accent-fill, var(--pen-blue)); border-radius: 10px; padding: 0 .8em; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="7.7">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/route-map/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 7.7);
+
+    const st = K.parse(K.V.stations), n = st.length;
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
+    const pts = [];
+    if (!portrait) {   // 横版：一条横线，中间起伏一次（45° 折线）
+      const y1 = H * .52, y2 = H * .68, xL = W * .1, xR = W * .9;
+      for (let i = 0; i < n; i++) { const x = xL + (xR - xL) * i / (n - 1); pts.push([x, i % 2 ? y2 : y1]); }
+    } else {           // 竖版：蛇形向下
+      const yT = T.bottom + 120 * S, yB = H * .88;
+      for (let i = 0; i < n; i++) { const y = yT + (yB - yT) * i / (n - 1); pts.push([W * .2, y]); }
+    }
+    let d = `M ${pts[0][0]} ${pts[0][1]}`;
+    for (let i = 1; i < n; i++) {
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+      if (!portrait) { const mx = (ax + bx) / 2; d += ` L ${mx - Math.abs(by - ay) / 2} ${ay} L ${mx + Math.abs(by - ay) / 2} ${by} L ${bx} ${by}`; }
+      else { d += ` L ${bx} ${by}`; }
+    }
+    const lineW = 22 * S;
+    const shadow = K.path(d, C('--ink'), lineW + 8 * S); shadow.setAttribute('stroke-linejoin', 'round'); shadow.setAttribute('stroke-linecap', 'round'); shadow.setAttribute('opacity', .15);
+    const line = K.path(d, C('--accent-fill') || C('--pen-blue'), lineW); line.setAttribute('stroke-linejoin', 'round'); line.setAttribute('stroke-linecap', 'round');
+    [shadow, line].forEach(K.drawable);
+    const T0 = 1.2, step = 0.8;
+    tl.to([shadow, line], { strokeDashoffset: 0, duration: step * (n - 1) + .3, ease: 'none' }, T0);
+    const train = K.path(K.roughEllipse(0, 0, 16 * S, 16 * S, 0), C('--card'), K.SW * .8, C('--pen-red'));
+    const L0 = line.getTotalLength(), o = { p: 0 };
+    tl.fromTo(train, { opacity: 0 }, { opacity: 1, duration: .2 }, T0);
+    tl.to(o, { p: 1, duration: step * (n - 1) + .3, ease: 'none', onUpdate: () => { const q = line.getPointAtLength(L0 * o.p); train.setAttribute('transform', `translate(${q.x},${q.y})`); } }, T0);
+    const fs = (portrait ? 46 : 40) * S;
+    pts.forEach(([x, y], i) => {
+      const t = T0 + i * step * (n - 1) / Math.max(1, n - 1) + .05;
+      const ring = K.path(K.roughEllipse(x, y, 24 * S, 24 * S, 0), C('--ink'), 7 * S, C('--card'));
+      tl.fromTo(ring, { scale: 0, transformOrigin: `${x}px ${y}px` }, { scale: 1, duration: .3, ease: 'back.out(2.5)' }, t);
+      const above = portrait ? false : !(i % 2);
+      const lx = portrait ? x + 60 * S : x, w = (portrait ? W * .68 : W * .8 / n);
+      const nm = K.el('st-n', st[i].name || '', { fontSize: fs + 'px', width: w + 'px', left: (portrait ? lx : lx - w / 2) + 'px',
+        top: (portrait ? y - fs * (st[i].sub ? 1.05 : .7) : (above ? y - 70 * S - fs * (st[i].sub ? 1.9 : 1) : y + 52 * S)) + 'px', textAlign: portrait ? 'left' : 'center' });
+      const sb = st[i].sub ? K.el('st-s', st[i].sub, { fontSize: fs * .66 + 'px', width: w + 'px', left: nm.style.left, top: nm.offsetTop + fs * 1.25 + 'px', textAlign: nm.style.textAlign }) : null;
+      tl.fromTo([nm, sb].filter(Boolean), { opacity: 0, y: (above ? -1 : 1) * 12 * S }, { opacity: 1, y: 0, duration: .3, stagger: .08 }, t + .1);
+    });
+    if (K.V.highlight === '1' || K.V.highlight === 1) {
+      const [x, y] = pts[n - 1], tt = T0 + step * (n - 1) + .6;
+      const big = K.path(K.roughEllipse(x, y, 40 * S, 40 * S, 0), C('--pen-red'), 9 * S);
+      tl.fromTo(big, { scale: 0, transformOrigin: `${x}px ${y}px` }, { scale: 1, duration: .4, ease: 'back.out(2)' }, tt);
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

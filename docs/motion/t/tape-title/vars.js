@@ -1,0 +1,1 @@
+window.__OC_VARS = {"kicker": "这期只讲一件事", "text": "AI 剪辑", "sub": "动效包装怎么做", "tilt": "-5", "bg": "paper"};

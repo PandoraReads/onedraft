@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "一条视频的时间都花在哪", "parts": "[{\"label\": \"写稿\", \"value\": 0.35}, {\"label\": \"录制\", \"value\": 0.15}, {\"label\": \"剪辑\", \"value\": 0.4}, {\"label\": \"发布\", \"value\": 0.1}]", "bg": "paper"};

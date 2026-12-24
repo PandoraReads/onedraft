@@ -1,0 +1,88 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "kicker",
+  "type": "string",
+  "label": "片头小字",
+  "default": "知识小课堂"
+ },
+ {
+  "id": "title",
+  "type": "string",
+  "label": "这节讲什么",
+  "default": "为什么 AI 会一本正经地胡说"
+ },
+ {
+  "id": "points",
+  "type": "string",
+  "label": "要点 JSON：[\"…\"] 2–4 条",
+  "default": "[\"它在猜下一个字\", \"猜得像，不等于对\", \"给它资料，它就少猜\"]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .rl-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #F6E7C8; overflow: hidden; }
+  .rl-k { position: absolute; font-weight: 900; color: #FFF6E0; background: #D9572B; padding: .1em .7em; border-radius: 2em; letter-spacing: .15em; white-space: nowrap; }
+  .rl-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #2E3A3A; }
+  .rl-p { position: absolute; display: flex; align-items: center; gap: .5em; font-weight: 800; color: #2E3A3A; background: #FFF6E0; border: 4px solid #2E3A3A; border-radius: .6em; padding: .3em .7em; white-space: nowrap; box-shadow: .18em .18em 0 #2E3A3A; }
+  .rl-p b { display: inline-flex; align-items: center; justify-content: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: #5FB7A3; color: #fff; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="5.9">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/retro-lesson/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 5.9);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const pts = (K.parse(K.V.points) || []).slice(0, 4);
+    const bg = K.el('rl-bg'); tl.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: .2 }, 0);
+    // 星芒：24 条放射色块，慢慢转
+    const R = Math.hypot(W, H), cx = W / 2, cy = H * .38, ray = SV('g');
+    for (let k = 0; k < 24; k++) { const a0 = k / 24 * Math.PI * 2, a1 = a0 + Math.PI / 24; const p = K.path(`M ${cx} ${cy} L ${cx + Math.cos(a0) * R} ${cy + Math.sin(a0) * R} L ${cx + Math.cos(a1) * R} ${cy + Math.sin(a1) * R} Z`, null, 0, k % 2 ? '#F1D9A8' : '#F6E7C8', ray); }
+    document.getElementById('ink').appendChild(ray);
+    const bgr = K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#F6E7C8'); document.getElementById('ink').insertBefore(bgr, ray);
+    bg.remove();
+    tl.fromTo(ray, { rotation: 0, svgOrigin: `${cx} ${cy}` }, { rotation: 40, duration: 8, ease: 'none' }, 0);
+    // 中间圆牌 + 片头字
+    const r = Math.min(W, H) * (portrait ? .26 : .2), badge = K.path(K.roughEllipse(cx, cy, r, r, 0), '#2E3A3A', 6 * S, '#5FB7A3');
+    tl.fromTo(badge, { scale: 0, svgOrigin: `${cx} ${cy}` }, { scale: 1, duration: .5, ease: 'back.out(2)' }, .2);
+    const k = K.el('rl-k', K.V.kicker || '', { fontSize: (portrait ? 40 : 34) * S + 'px' }); k.style.left = cx - k.offsetWidth / 2 + 'px'; k.style.top = cy - k.offsetHeight / 2 + 'px';
+    tl.fromTo(k, { scale: 0 }, { scale: 1, duration: .35, ease: 'back.out(3)' }, .5);
+    const t0 = 1.2, tt = K.el('rl-t', K.V.title || '', { top: cy + r + 30 * S + 'px', fontSize: Math.min(W * .9 / Math.max(6, [...(K.V.title || '')].length), (portrait ? 64 : 58) * S) + 'px' });
+    tl.fromTo(tt, { opacity: 0, y: 20 * S }, { opacity: 1, y: 0, duration: .4 }, t0);
+    // 要点卡 + 弹跳箭头
+    const fs = (portrait ? 40 : 36) * S, py0 = cy + r + 30 * S + fs * 2.2;
+    pts.forEach((p, i) => {
+      const e = K.el('rl-p', null, { fontSize: fs + 'px' }); e.innerHTML = `<b>${i + 1}</b>`; e.appendChild(document.createTextNode(p));
+      const y = py0 + i * fs * 2.1; e.style.left = cx - e.offsetWidth / 2 + 'px'; e.style.top = y + 'px';
+      const t = t0 + .6 + i * .7; tl.fromTo(e, { opacity: 0, scale: .6, rotation: -4 }, { opacity: 1, scale: 1, rotation: 0, duration: .4, ease: 'back.out(2.5)' }, t);
+      const ar = K.el(null, '👉', { position: 'absolute', left: cx - e.offsetWidth / 2 - fs * 1.8 + 'px', top: y + 'px', fontSize: fs * 1.2 + 'px' });
+      tl.set(ar, { opacity: 0 }, 0); tl.set(ar, { opacity: 1 }, t + .2); tl.to(ar, { x: 14 * S, duration: .18, yoyo: true, repeat: 3 }, t + .2); if (i < pts.length - 1) tl.set(ar, { opacity: 0 }, t + .7);
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

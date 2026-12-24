@@ -1,0 +1,1 @@
+window.__OC_VARS = {"text": "STYLE", "sub": "OOTD", "notes": "[\"定格动效\"]", "bg": "paper"};

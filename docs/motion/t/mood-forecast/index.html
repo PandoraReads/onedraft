@@ -1,0 +1,77 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "学 AI 的心情天气预报"
+ },
+ {
+  "id": "days",
+  "type": "string",
+  "label": "JSON：[{label, icon, temp, note?}]，3–5 天",
+  "default": "[{\"label\": \"第 1 周\", \"icon\": \"☀️\", \"temp\": \"28°\", \"note\": \"什么都新鲜\"}, {\"label\": \"第 2 周\", \"icon\": \"⛅\", \"temp\": \"21°\", \"note\": \"提示词不灵\"}, {\"label\": \"第 3 周\", \"icon\": \"🌧\", \"temp\": \"12°\", \"note\": \"想放弃\"}, {\"label\": \"第 4 周\", \"icon\": \"🌈\", \"temp\": \"30°\", \"note\": \"跑通第一个工作流\"}]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .mf-l { position: absolute; text-align: center; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+  .mf-i { position: absolute; display: flex; align-items: center; justify-content: center; }
+  .mf-t { position: absolute; text-align: center; font-weight: 900; white-space: nowrap; }
+  .mf-n { position: absolute; text-align: center; line-height: 1.25; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="6.3">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/mood-forecast/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 6.3);
+
+    const ds = K.parse(K.V.days), n = ds.length;
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
+    const top = T.bottom + 60 * S, bottom = H * .9, gap = 28 * S;
+    ds.forEach((d, i) => {
+      const b = portrait ? { x: W * .06, y: top + i * ((bottom - top + gap) / n), w: W * .88, h: (bottom - top + gap) / n - gap }
+                         : { x: W * .06 + i * ((W * .88 + gap) / n), y: top, w: (W * .88 + gap) / n - gap, h: bottom - top };
+      const t = 1.1 + i * .55; K.card(tl, b, t);
+      const s = portrait ? b.h : b.w;
+      const u = Math.min(b.h, b.w * .25);
+      const els = portrait ? [
+        K.el('mf-l', d.label || '', { left: b.x + b.w * .02 + 'px', width: b.w * .2 + 'px', top: b.y + b.h / 2 - u * .14 + 'px', fontSize: u * .19 + 'px' }),
+        K.el('mf-i', d.icon || '', { left: b.x + b.w * .22 + 'px', top: b.y + 'px', width: b.w * .2 + 'px', height: b.h + 'px', fontSize: u * .5 + 'px' }),
+        K.el('mf-t', d.temp || '', { left: b.x + b.w * .42 + 'px', width: b.w * .22 + 'px', top: b.y + b.h / 2 - u * .24 + 'px', fontSize: u * .34 + 'px' }),
+        K.el('mf-n', d.note || '', { left: b.x + b.w * .66 + 'px', width: b.w * .32 + 'px', top: b.y + b.h / 2 - u * .14 + 'px', fontSize: u * .15 + 'px', textAlign: 'left' })]
+      : [
+        K.el('mf-l', d.label || '', { left: b.x + 'px', width: b.w + 'px', top: b.y + b.h * .07 + 'px', fontSize: s * .12 + 'px' }),
+        K.el('mf-i', d.icon || '', { left: b.x + 'px', top: b.y + b.h * .18 + 'px', width: b.w + 'px', height: b.w * .6 + 'px', fontSize: b.w * .38 + 'px' }),
+        K.el('mf-t', d.temp || '', { left: b.x + 'px', width: b.w + 'px', top: b.y + b.h * .52 + 'px', fontSize: s * .24 + 'px' }),
+        K.el('mf-n', d.note || '', { left: b.x + b.w * .08 + 'px', width: b.w * .84 + 'px', top: b.y + b.h * .76 + 'px', fontSize: s * .1 + 'px' })];
+      tl.fromTo(els, { opacity: 0, y: 14 * S }, { opacity: 1, y: 0, duration: .3, stagger: .06 }, t + .2);
+      tl.fromTo(els[1], { rotation: -15 }, { rotation: 0, duration: .5, ease: 'elastic.out(1, .5)' }, t + .25);
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

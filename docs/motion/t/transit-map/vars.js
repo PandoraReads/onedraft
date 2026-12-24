@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "我的知识网络，三年长成这样", "lines": "[{\"name\": \"AI 工具\", \"stations\": [\"ChatGPT\", \"Claude\", \"Cursor\", \"Agent\"]}, {\"name\": \"剪辑\", \"stations\": [\"剪映\", \"字幕\", \"版式\", \"自动化\"]}, {\"name\": \"写作\", \"stations\": [\"笔记\", \"选题\", \"文案\", \"Skill\"]}]", "years": "[2023, 2026]", "total": "12 站", "bg": "paper"};

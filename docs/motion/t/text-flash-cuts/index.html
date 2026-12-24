@@ -1,0 +1,108 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "words",
+  "type": "string",
+  "label": "依次闪出的词 JSON：[\"…\"] 3–8 个",
+  "default": "[\"一个提示词\", \"一个 Skill\", \"一个定时任务\", \"一整晚\"]"
+ },
+ {
+  "id": "final",
+  "type": "string",
+  "label": "最后停住的一句",
+  "default": "它替你干完了"
+ },
+ {
+  "id": "hold",
+  "type": "string",
+  "label": "每个词停几秒",
+  "default": "0.55"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .fc-w { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; line-height: 1; }
+  .fc-inv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--ink); }
+  .fc-f { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }
+  /* dbs12-modes:start */
+  .d12-w { position: absolute; font-weight: 900; white-space: nowrap; line-height: 1; paint-order: stroke fill; }
+  .d12-brush { position: absolute; font-family: 'LXGW WenKai', var(--font-hand); font-weight: 700; white-space: nowrap; line-height: 1; paint-order: stroke fill; }
+  .d12-note { position: absolute; border-radius: 10%; }
+  .d12-box { position: absolute; }
+  .d12-seg { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 700; line-height: 1.05; white-space: nowrap; overflow: hidden; }
+  /* dbs12-modes:end */
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.91">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/text-flash-cuts/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.91);
+    // dbs12-modes:start
+    if ((K.V.mode || '') === 'relay') {
+      // 大字飞入接力：偶数个词从右上旋转飞入、落定、再甩出；奇数个词在原地由小放大。最后一个词停住。
+      const ws = (K.parse(K.V.words) || []).map(String).slice(0, 6), hold = Math.max(.45, parseFloat(K.V.hold) || .55);
+      const onG = (K.V.bg || 'paper') === 'green', fill = onG ? '#FFB21E' : (C('--title-ink') || C('--ink'));
+      const spots = portrait ? [[.62, .17], [.5, .4], [.38, .2], [.5, .58]] : [[.66, .22], [.5, .46], [.34, .24], [.5, .64]];
+      let t = .15;
+      ws.forEach((w, i) => {
+        const [sx, sy] = spots[i % spots.length], last = i === ws.length - 1;
+        const fs = Math.min(W * .8 / Math.max(2, [...w].length), (portrait ? 200 : 210) * S);
+        const e = K.el('d12-w', w, { fontSize: fs + 'px', color: fill });
+        if (onG) e.style.webkitTextStroke = fs * .08 + 'px #151515';
+        e.style.left = W * sx - e.offsetWidth / 2 + 'px'; e.style.top = H * sy - e.offsetHeight / 2 + 'px';
+        tl.set(e, { visibility: 'hidden' }, 0); tl.set(e, { visibility: 'visible' }, t);
+        if (i % 2 === 0) tl.fromTo(e, { x: W * .5, y: -H * .2, rotation: 30, scale: 1.5 }, { x: 0, y: 0, rotation: -4, scale: 1, duration: .32, ease: 'back.out(1.6)' }, t);
+        else tl.fromTo(e, { scale: .2 }, { scale: 1, duration: .35, ease: 'back.out(1.8)' }, t);
+        tl.to(e, { scale: i % 2 === 0 ? 1.03 : 1.06, duration: hold, ease: 'none' }, t + .35);
+        if (!last) { tl.to(e, { x: W * .55, y: -H * .25, rotation: 26, duration: .2, ease: 'power2.in' }, t + .35 + hold); tl.set(e, { visibility: 'hidden' }, t + .57 + hold); }
+        t += .47 + hold;
+      });
+      window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl; return;
+    }
+    // dbs12-modes:end
+
+    const ws = K.parse(K.V.words) || [], hold = Math.max(.3, parseFloat(K.V.hold) || .55);
+    const spots = portrait ? [[.5, .42], [.08, .26], [.92, .62], [.5, .55], [.08, .7], [.92, .3]] : [[.5, .45], [.06, .3], [.94, .66], [.5, .58], [.06, .7], [.94, .28]];
+    let t = .15;
+    ws.forEach((w, i) => {
+      const inv = i % 2 === 1, bg = inv ? K.el('fc-inv') : null;
+      const [sx, sy] = spots[i % spots.length], fs = Math.min(W * (sx === .5 ? .82 : .6) / Math.max(2, [...w].length), (portrait ? 170 : 190) * S);
+      const e = K.el('fc-w', w, { fontSize: fs + 'px', color: inv ? C('--paper') || '#fff' : C('--ink') });
+      const x = sx === .5 ? (W - e.offsetWidth) / 2 : sx < .5 ? W * sx : W * sx - e.offsetWidth;
+      e.style.left = x + 'px'; e.style.top = H * sy - e.offsetHeight / 2 + 'px';
+      const els = bg ? [bg, e] : [e];
+      tl.set(els, { opacity: 0 }, 0); tl.set(els, { opacity: 1 }, t); tl.fromTo(e, { scale: 1.12 }, { scale: 1, duration: hold, ease: 'power2.out' }, t); tl.set(els, { opacity: 0 }, t + hold);
+      t += hold + .04;
+    });
+    const fs = Math.min(W * .86 / Math.max(3, [...(K.V.final || '')].length), (portrait ? 120 : 130) * S);
+    const f = K.el('fc-f', K.V.final || '', { top: H * .45 - fs * .6 + 'px', fontSize: fs + 'px' });
+    tl.fromTo(f, { opacity: 0, scale: 1.25, transformOrigin: '50% 50%' }, { opacity: 1, scale: 1, duration: .35, ease: 'power3.out' }, t + .1);
+    const uw = Math.min(W * .8, fs * [...(K.V.final || '')].length * .95); const ul = K.drawable(K.path(K.roughLine((W - uw) / 2, H * .45 + fs * .75, (W + uw) / 2, H * .45 + fs * .75, 3 * S), C('--pen-red'), K.SW * 1.2));
+    tl.to(ul, { strokeDashoffset: 0, duration: .4 }, t + .45);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

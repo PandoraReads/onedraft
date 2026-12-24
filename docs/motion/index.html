@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneDraft 动效库 · 180 套视频版式，实时预览，免费下载</title>
+<meta name="description" content="OneDraft 应用里全部 180 套 Motion 版式：在浏览器里直接预览真实动画，换 18 种风格包试效果，下载模板包导入工作台。动效库持续上新，下载导入即可更新你的素材库。">
+<meta property="og:title" content="OneDraft 动效库 · 180 套视频版式">
+<meta property="og:description" content="实时预览 · 18 种风格包 · 免费下载，一键导入 OneDraft 工作台。">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/logo-256.png">
+<link rel="stylesheet" href="../assets/site.css?v=20261226">
+<link rel="stylesheet" href="motion.css?v=20261226">
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="container">
+    <a class="brand" href="/"><img src="../assets/logo.svg" alt="" width="26" height="26"><b>OneDraft</b></a>
+    <nav class="links" id="navLinks">
+      <a href="/#workflow">工作流</a>
+      <a href="/tutorial/">教程</a>
+      <a href="/motion/" class="on">动效库</a>
+      <a href="/#faq">Q&amp;A</a>
+    </nav>
+    <button class="menu" id="menuBtn" aria-label="菜单" aria-controls="navLinks" aria-expanded="false"><svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg></button>
+    <a class="pill" data-gh="repo" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>在 GitHub 开源</a>
+    <a class="btn-dark" data-gh="releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg> <span class="long">下载 macOS App</span><span class="short">下载</span></a>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- 首屏 -->
+<section class="mhero">
+  <div class="container">
+    <span class="tag">持续上新 · 免费下载导入</span>
+    <h1>OneDraft 动效库</h1>
+    <p class="sub">应用里全部版式，浏览器里直接预览真实动画；下载模板包，在工作台一键导入。</p>
+    <p class="stats"><b id="statLayouts">180</b> 套版式<i>|</i><b id="statStyles">18</b> 个风格包<i>|</i><b id="statIntents">24</b> 类用途</p>
+  </div>
+</section>
+
+<!-- 筛选栏 -->
+<div class="toolbar" id="toolbar">
+  <div class="container">
+    <div class="bar">
+      <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></svg><input id="q" type="search" placeholder="搜索版式：名字 / 用途 / 例句" autocomplete="off"></label>
+      <div class="slots" id="slotChips"></div>
+      <div class="selects">
+        <select id="fIntent" aria-label="按用途筛选"><option value="">全部用途</option></select>
+        <select id="fTone" aria-label="按风格筛选"><option value="">全部画风</option></select>
+        <select id="fStyle" aria-label="预览风格包"></select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 版式网格 -->
+<section class="grid-wrap">
+  <div class="container">
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="empty" hidden>
+      <b>没有匹配的版式</b><span>换个关键词，或清掉筛选条件试试。</span>
+      <button class="btn-hero ghost sm" id="clearAll">清空筛选</button>
+    </div>
+  </div>
+</section>
+
+<!-- 导入方法 -->
+<section class="sec" id="howto">
+  <div class="container">
+    <div class="sec-head">
+      <p class="eyebrow">导入方法</p>
+      <h2>下载模板包，三步进素材库</h2>
+      <p>模板包是标准格式（template.html + meta.json + 示例数据），OneDraft 工作台原生支持导入。</p>
+    </div>
+    <div class="steps">
+      <div class="card"><i>1</i><div><h3>挑版式，试风格</h3><p>点卡片看大图预览，右上角换风格包，同一个版式在不同画风下效果完全不同。</p></div></div>
+      <div class="card"><i>2</i><div><h3>下载模板包</h3><p>点「模板包」拿到 .zip。里面是版式本体、名称用途说明和示例数据，不需要解压。</p></div></div>
+      <div class="card"><i>3</i><div><h3>导入工作台</h3><p>打开 OneDraft → 素材库 → Motion 版式 → 「自定义上传」，选这个 .zip，导入后写稿时 Agent 就能选它。</p></div></div>
+    </div>
+    <p class="note">· 你的 OneDraft 如果已经内置了同名版式，导入会提示「不能覆盖」——直接用内置的即可，这份包只在版本还没带它（或想二改）时才需要。<br>· 导入的版式存在你自己的配置目录，应用升级不会丢；「素材库 → Motion 版式」里随时可以删除。</p>
+  </div>
+</section>
+
+<!-- 上新 / 关注 -->
+<section class="sec cta" id="follow">
+  <div class="container">
+    <h2>动效库持续上新</h2>
+    <p>新版式先发布在这里，再随应用版本更新。关注仓库上新，或联系我们定制你的专属动效。</p>
+    <div class="actions" style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap">
+      <a class="btn-hero brand" data-gh="releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg> 下载 macOS App</a>
+      <a class="btn-hero ghost" data-gh="watch" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.8"/></svg> 关注上新动态</a>
+      <button class="btn-hero ghost" type="button" id="wxBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3.5V16H6a2 2 0 0 1-2-2z"/></svg> 定制与合作（微信）</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="legal">
+      <span>© 2026 Rae Pam（潘多拉） · <a href="/" style="text-decoration:none">OneDraft 官网</a> · MIT 许可</span>
+    </div>
+  </div>
+</footer>
+
+<!-- 详情弹窗 -->
+<div class="modal" id="detail" role="dialog" aria-label="版式详情">
+  <div class="box">
+    <button class="x" aria-label="关闭">✕</button>
+    <div class="dgrid">
+      <div class="dpv" id="dPv"><div class="pv"></div></div>
+      <div class="dinfo">
+        <p class="dkicker">Motion 版式</p>
+        <h3 id="dTitle">–</h3>
+        <p class="dname mono" id="dName">–</p>
+        <p class="dwhen" id="dWhen"></p>
+        <p class="dex" id="dEx"></p>
+        <div class="tags" id="dTags"></div>
+        <div class="drow"><label>风格包</label><select id="dStyle"></select></div>
+        <div class="dvars" id="dVars"></div>
+        <div class="dops">
+          <a class="btn-hero primary" id="dDl" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg> 下载模板包</a>
+          <span class="dnote">zip · 在工作台「素材库 → Motion 版式 → 自定义上传」导入</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="motion.js?v=20261226"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "长文写作 · 第 3 回合", "left": "{\"name\": \"Claude\", \"score\": 3}", "right": "{\"name\": \"ChatGPT\", \"score\": 2}", "comment": "Claude 在逻辑连贯上再拿一分！", "bg": "paper"};

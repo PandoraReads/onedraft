@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "用 AI 之后，周报时间", "left": "{\"label\": \"之前\", \"value\": 180, \"unit\": \"分钟\", \"sub\": \"翻聊天记录、凑字数\"}", "right": "{\"label\": \"之后\", \"value\": 15, \"unit\": \"分钟\", \"sub\": \"一句话交给 Claude\"}", "bg": "paper"};

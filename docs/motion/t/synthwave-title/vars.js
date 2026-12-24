@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "AI 剪辑 2026", "sub": "NEW SEASON", "bg": "paper"};

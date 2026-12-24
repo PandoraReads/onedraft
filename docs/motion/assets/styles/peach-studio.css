@@ -1,0 +1,27 @@
+/* 风格包：杏桃工作室 (peach-studio)。杏桃渐变底 + 点阵、磨砂浅杏卡片、四角裁切线、黑色超粗黑体压在倾斜橙胶带上、红色细线点缀，适合 AI 工具教程、动效包装、剪辑类内容。来源：对标拆解（只取风格特征，重新实现）。
+ * 与 handdrawn-notes 用同一套变量，版式无需改动即可切换。 */
+:root {
+  --paper: #F6D7C0; --paper-dot: #E5B596;
+  --ink: #2A1A14; --ink-soft: #9A6F5C; --title-ink: #2A1A14;
+  --marker: #EC8A5E; --marker-alpha: .92; --hl-radius: 2px; --kw: rgba(236, 138, 94, .55);
+  --pen-red: #C8392B; --pen-blue: #2A1A14;
+  --card: #FCEBDD; --card-stroke: #E9B99C; --shadow-color: #B07A5C;
+  --accent-fill: #C8392B; --on-accent: #FFF4EC;
+  --font-hand: 'Noto Sans CJK SC', 'PingFang SC', 'Source Han Sans SC', sans-serif; --title-weight: 900;
+  --stroke: 1.6px; --roughness: 0; --radius: 14; --title-stroke: 0;
+  --shadow-offset: 10; --shadow-alpha: 0.16;
+}
+/* 杏桃渐变 + 点阵 */
+html #root.bg-paper { background-color: #F6D7C0;
+  background-image: radial-gradient(rgba(150, 90, 60, .16) 1.6px, transparent 2.1px), linear-gradient(135deg, #FCE8D7 0%, #F6D2B8 55%, #F1C3A6 100%);
+  background-size: 36px 36px, 100% 100%; background-position: 18px 18px, 0 0; }
+/* 四角裁切线（取景框感） */
+html #root.bg-paper::after { content: ''; position: absolute; inset: 3.2%; pointer-events: none; opacity: .55;
+  --c: #2A1A14; --l: 44px; --t: 2px;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) left top / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) right top / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) right top / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) left bottom / var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) var(--t) no-repeat, linear-gradient(var(--c), var(--c)) right bottom / var(--t) var(--l) no-repeat; }
+/* 标题荧光笔变成一条倾斜的橙胶带 */
+html .title .hl { height: 58%; bottom: 14%; left: -.35em; right: -.35em; border-radius: 2px; rotate: -4deg; }

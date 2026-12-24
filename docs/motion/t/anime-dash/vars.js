@@ -1,0 +1,1 @@
+window.__OC_VARS = {"kicker": "EPISODE 03", "lines": "[\"赶在发布前\", \"把视频剪完！\"]", "sub": "—— 工作台，出发", "bg": "paper"};

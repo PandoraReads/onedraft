@@ -1,0 +1,113 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "不用翻教程，搜这一句就够"
+ },
+ {
+  "id": "url",
+  "type": "string",
+  "label": "地址栏",
+  "default": "x.com/search"
+ },
+ {
+  "id": "query",
+  "type": "string",
+  "label": "搜索框里打的字",
+  "default": "Grok Bot 自动化"
+ },
+ {
+  "id": "results",
+  "type": "string",
+  "label": "结果 JSON：[{title, desc}]，2–4 条",
+  "default": "[{\"title\": \"用 Grok Bot 搭群聊助手\", \"desc\": \"3 步接入，自动整理群消息\"}, {\"title\": \"定时任务模板合集\", \"desc\": \"日报 · 周报 · 资讯摘要\"}, {\"title\": \"常见报错怎么解决\", \"desc\": \"权限、频率限制、超时\"}]"
+ },
+ {
+  "id": "pick",
+  "type": "string",
+  "label": "最后点第几条（从 1 开始）",
+  "default": "1"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .bw-bar { position: absolute; display: flex; align-items: center; gap: .5em; padding: 0 .8em; color: var(--ink-soft); font-weight: 700; box-sizing: border-box; }
+  .bw-bar i { width: .6em; height: .6em; border-radius: 50%; display: block; flex: none; }
+  .bw-url { flex: 1; margin-left: .8em; padding: .25em .8em; border-radius: 999px; background: var(--paper); white-space: nowrap; overflow: hidden; }
+  .bw-q { position: absolute; display: flex; align-items: center; gap: .4em; padding: 0 .8em; border: 2px solid var(--card-stroke, var(--ink)); border-radius: 999px; background: var(--card); box-sizing: border-box; font-weight: 600; white-space: nowrap; overflow: hidden; }
+  .bw-q .caret { width: 2px; height: 1.1em; background: var(--pen-red); display: inline-block; }
+  .bw-r { position: absolute; padding: .5em .8em; border-radius: .5em; box-sizing: border-box; border: 2px solid transparent; }
+  .bw-r b { display: block; color: var(--pen-blue); font-weight: 800; } .bw-r span { display: block; color: var(--ink-soft); font-size: .72em; margin-top: .2em; }
+  .bw-r.hit { border-color: var(--pen-red); background: color-mix(in srgb, var(--marker) 18%, transparent); }
+  .bw-cur { position: absolute; z-index: 50; }
+  .bw-ripple { position: absolute; border-radius: 50%; border: 3px solid var(--pen-red); z-index: 49; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="7.43">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/browser-demo/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 7.43);
+
+    const rs = K.parse(K.V.results), pick = Math.min(rs.length, Math.max(1, parseInt(K.V.pick || '1', 10))) - 1;
+    let top = portrait ? H * .12 : H * .08;
+    if (K.V.title) { const T = K.title(K.V.title, { size: portrait ? 76 : 66 }); K.animTitle(tl, T, 0.2); top = T.bottom + 40 * S; }
+    const w = portrait ? W * .9 : W * .64, x = (W - w) / 2, h = Math.min(H * .95 - top, portrait ? H * .62 : H * .75), t0 = K.V.title ? .9 : .2;
+    K.card(tl, { x, y: top, w, h }, t0);
+    const fs = (portrait ? 38 : 30) * S, bh = fs * 2.2;
+    const bar = K.el('bw-bar', null, { left: x + 'px', top: top + 'px', width: w + 'px', height: bh + 'px', fontSize: fs * .8 + 'px', borderBottom: `2px solid ${C('--card-stroke') || C('--ink')}` });
+    ['--pen-red', '--marker', '--pen-blue'].forEach(k => { const i = document.createElement('i'); i.style.background = C(k); bar.appendChild(i); });
+    const u = document.createElement('div'); u.className = 'bw-url mono'; u.textContent = K.V.url || ''; bar.appendChild(u);
+    tl.fromTo(bar, { opacity: 0 }, { opacity: 1, duration: .3 }, t0 + .3);
+    const qw = w * .8, qh = fs * 2, qx = x + (w - qw) / 2, qy = top + bh + fs * 1.4;
+    const q = K.el('bw-q', null, { left: qx + 'px', top: qy + 'px', width: qw + 'px', height: qh + 'px', fontSize: fs + 'px' });
+    q.innerHTML = '<span>🔍</span><span class="tx"></span><span class="caret"></span>';
+    tl.fromTo(q, { opacity: 0, y: 10 * S }, { opacity: 1, y: 0, duration: .3 }, t0 + .5);
+    // 光标（SVG 箭头）
+    const cs = 46 * S, cur = K.el('bw-cur', null, { left: 0, top: 0, width: cs + 'px', height: cs * 1.3 + 'px' });
+    cur.innerHTML = `<svg viewBox="0 0 20 26" width="100%" height="100%"><path d="M2 2 L2 21 L7 16.5 L10.5 24 L13.5 22.6 L10 15.3 L17 15.3 Z" fill="${C('--card') || '#fff'}" stroke="${C('--ink')}" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+    const click = (t, cx, cy) => { const r = K.el('bw-ripple', null, { left: cx - 20 * S + 'px', top: cy - 20 * S + 'px', width: 40 * S + 'px', height: 40 * S + 'px', opacity: 0 });
+      tl.fromTo(r, { scale: .3, opacity: 1 }, { scale: 1.8, opacity: 0, duration: .45 }, t); tl.to(cur, { scale: .85, duration: .08, yoyo: true, repeat: 1 }, t); };
+    let t = t0 + .8;
+    tl.fromTo(cur, { x: x + w * .9, y: top + h * .9, opacity: 0 }, { opacity: 1, duration: .2 }, t);
+    tl.to(cur, { x: qx + qw * .3, y: qy + qh * .45, duration: .6, ease: 'power2.inOut' }, t + .1); t += .75; click(t, qx + qw * .3, qy + qh * .45);
+    const tx = q.querySelector('.tx'), full = [...(K.V.query || '')], o = { k: 0 };
+    tl.to(o, { k: full.length, duration: Math.min(1.4, full.length * .09), ease: 'none', onUpdate: () => tx.textContent = full.slice(0, Math.round(o.k)).join('') }, t + .15);
+    t += .3 + Math.min(1.4, full.length * .09);
+    const ry0 = qy + qh + fs * 1.0, rh = Math.min(fs * 2.9, (top + h - ry0 - fs) / rs.length);
+    const items = rs.map((r, i) => { const e = K.el('bw-r', null, { left: qx + 'px', width: qw + 'px', top: ry0 + i * rh + 'px', height: rh - 8 * S + 'px', fontSize: fs + 'px' });
+      e.innerHTML = '<b></b><span></span>'; e.firstChild.textContent = r.title || ''; e.lastChild.textContent = r.desc || '';
+      tl.fromTo(e, { opacity: 0, y: 12 * S }, { opacity: 1, y: 0, duration: .3 }, t + .2 + i * .15); return e; });
+    t += .4 + rs.length * .15 + .3;
+    const hx = qx + qw * .25, hy = ry0 + pick * rh + fs * .6;
+    tl.to(cur, { x: hx, y: hy, duration: .6, ease: 'power2.inOut' }, t); t += .65;
+    tl.to(items[pick], { borderColor: C('--pen-red'), backgroundColor: 'rgba(127,127,127,.12)', duration: .15 }, t - .15); click(t, hx, hy);
+    tl.to(items[pick], { scale: 1.03, duration: .15, yoyo: true, repeat: 1 }, t);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

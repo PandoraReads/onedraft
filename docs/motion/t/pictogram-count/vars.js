@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "每 100 个看完视频的人里", "icon": "🧍", "count": "100", "hl": "3", "caption": "只有 3 个会点关注", "bg": "paper"};

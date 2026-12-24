@@ -1,0 +1,1 @@
+window.__OC_VARS = {"place": "我的待办清单", "before": "{\"label\": \"2025 年 1 月\", \"size\": 0.85}", "after": "{\"label\": \"2026 年 1 月\", \"size\": 0.25}", "stat": "-70%", "bg": "paper"};

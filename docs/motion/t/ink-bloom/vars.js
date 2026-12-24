@@ -1,0 +1,1 @@
+window.__OC_VARS = {"text": "慢慢来，比较快", "sub": "作者 · 冬", "seal": "随笔", "bg": "paper"};

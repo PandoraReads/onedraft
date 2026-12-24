@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "加强版到底强多少？", "from": "42", "to": "66", "max": "100", "unit": "分", "from_label": "上一版", "to_label": "这一版", "sub": "四组对比，一条都没手动改", "bg": "paper"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"chapters": "[\"开场 · 3 个问题\", \"剪藏插件\", \"Anywhere\", \"推荐 Bot\", \"记忆管家\", \"收尾\"]", "current": "2", "bg": "green"};

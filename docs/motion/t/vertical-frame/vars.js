@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "Apex 数据库：\n5 种视图 + 自动分组", "subtitle": "Obsidian 插件教程", "brand": "@你的账号名", "frame": "tape", "title_mode": "html", "palette": "cream", "caption": "", "window": "{\"x\":40,\"y\":470,\"w\":1000,\"h\":750}"};

@@ -1,0 +1,99 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "两种做法，谁先赢"
+ },
+ {
+  "id": "labels",
+  "type": "string",
+  "label": "横轴 JSON：[\"…\"] 3–8 个",
+  "default": "[\"1月\", \"2月\", \"3月\", \"4月\", \"5月\", \"6月\"]"
+ },
+ {
+  "id": "a",
+  "type": "string",
+  "label": "第一组 JSON：{name, values: [...]}",
+  "default": "{\"name\": \"手动剪\", \"values\": [4, 4, 5, 5, 5, 6]}"
+ },
+ {
+  "id": "b",
+  "type": "string",
+  "label": "第二组 JSON：{name, values: [...]}",
+  "default": "{\"name\": \"用工作台\", \"values\": [1, 2, 4, 6, 9, 12]}"
+ },
+ {
+  "id": "cross",
+  "type": "string",
+  "label": "反超那一格的标注（可空）",
+  "default": "4 月反超"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .c-lab { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; }
+  .c-sub { position: absolute; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .c-big { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 1; }
+  .c-note { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 800; color: var(--ink-soft); }
+  .db-k { position: absolute; font-weight: 900; white-space: nowrap; display: flex; align-items: center; gap: .4em; }
+  .db-k i { width: .8em; height: .8em; display: inline-block; border: 2px solid var(--ink); }
+  .db-x { position: absolute; font-weight: 900; color: #fff; background: var(--pen-red); padding: .1em .5em; border-radius: .3em; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="5.9">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/data-blocks/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 5.9);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const lb = K.parse(K.V.labels) || [], A = K.parse(K.V.a) || {}, B = K.parse(K.V.b) || {}, n = lb.length;
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, .1);
+    const top = T.bottom + 110 * S, bot = H * .86, x0 = W * .08, x1 = W * .94, cw = (x1 - x0) / n;
+    const av = A.values || [], bv = B.values || [], mx = Math.max(...av, ...bv, 1);
+    const unit = Math.min((bot - top) / mx, cw * .38), bw = Math.min(cw * .36, unit * 1.6), ca = C('--pen-blue'), cb = C('--pen-red'), dk = C('--ink');
+    const cube = (x, y, w, h, col) => { const d = w * .25; const g = SV('g'); document.getElementById('ink').appendChild(g);
+      K.path(`M ${x} ${y} L ${x + d} ${y - d} L ${x + w + d} ${y - d} L ${x + w} ${y} Z`, dk, 1.5 * S, col, g).setAttribute('fill-opacity', .65);
+      K.path(`M ${x + w} ${y} L ${x + w + d} ${y - d} L ${x + w + d} ${y + h - d} L ${x + w} ${y + h} Z`, dk, 1.5 * S, col, g).setAttribute('fill-opacity', .45);
+      K.path(K.shape(x, y, w, h, 0), dk, 1.5 * S, col, g); return g; };
+    let crossI = -1; av.forEach((v, i) => { if (crossI < 0 && i && bv[i] > v && bv[i - 1] <= av[i - 1]) crossI = i; });
+    lb.forEach((l, i) => {
+      const t = .6 + i * .45, cx = x0 + cw * (i + .5);
+      [[av[i] || 0, ca, -1], [bv[i] || 0, cb, 1]].forEach(([v, col, s]) => {
+        for (let k = 0; k < v; k++) { const g = cube(cx + s * bw * .55 - bw / 2, bot - (k + 1) * unit, bw, unit, col); tl.fromTo(g, { opacity: 0, y: -40 * S }, { opacity: 1, y: 0, duration: .18, ease: 'bounce.out' }, t + k * .03); }
+      });
+      const e = K.el('c-sub', l, { fontSize: (portrait ? 28 : 26) * S + 'px' }); e.style.left = cx - e.offsetWidth / 2 + 'px'; e.style.top = bot + 10 * S + 'px'; tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .2 }, t);
+    });
+    const fs = (portrait ? 36 : 32) * S;
+    [[A.name, ca], [B.name, cb]].forEach(([nm, col], k) => { const e = K.el('db-k', null, { fontSize: fs + 'px', color: col }); e.innerHTML = `<i style="background:${col}"></i>`; e.appendChild(document.createTextNode(nm || ''));
+      e.style.left = x0 + k * W * .3 + 'px'; e.style.top = T.bottom + 30 * S + 'px'; tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .3 }, .4); });
+    if (crossI >= 0 && K.V.cross) { const cx = x0 + cw * (crossI + .5), e = K.el('db-x', K.V.cross, { fontSize: fs + 'px' }); e.style.left = cx - e.offsetWidth / 2 + 'px'; e.style.top = bot - (bv[crossI] + 1.5) * unit - e.offsetHeight + 'px';
+      tl.fromTo(e, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2.5)' }, .6 + n * .45 + .4); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

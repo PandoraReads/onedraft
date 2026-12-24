@@ -1,0 +1,103 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "新手村任务：学会用 AI"
+ },
+ {
+  "id": "level",
+  "type": "string",
+  "label": "等级徽章文字",
+  "default": "Lv.1"
+ },
+ {
+  "id": "quests",
+  "type": "string",
+  "label": "任务 JSON：[{text, xp?}]，3–6 条",
+  "default": "[{\"text\": \"注册一个 AI 账号\", \"xp\": 50}, {\"text\": \"问出第一个好问题\", \"xp\": 100}, {\"text\": \"让 AI 帮你写一封邮件\", \"xp\": 150}, {\"text\": \"搭一个自动化工作流\", \"xp\": 300}]"
+ },
+ {
+  "id": "done",
+  "type": "string",
+  "label": "完成了几条（从上往下打勾）",
+  "default": "3"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .q-t { font-weight: 700; white-space: nowrap; }
+  .q-xp { font-weight: 900; color: var(--pen-red); white-space: nowrap; }
+  .q-lv { display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--on-accent, var(--ink)); background: var(--accent-fill, var(--marker)); border-radius: 12px; }
+  .xpbar { position: absolute; border: 4px solid var(--ink); border-radius: 999px; overflow: hidden; }
+  .xpbar i { display: block; height: 100%; width: 0; background: var(--accent-fill, var(--marker)); }
+  .xp-lbl { font-weight: 800; white-space: nowrap; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="7.3">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/quest-list/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 7.3);
+
+    const qs = K.parse(K.V.quests), n = qs.length, done = Math.min(n, parseInt(K.V.done || '0', 10));
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
+    const rh0 = (portrait ? 150 : 110) * S, avail = H * (portrait ? .8 : .78) - T.bottom - 60 * S;
+    const rhF = Math.min(rh0, (avail - 60 * S) / n), ph = rhF * n + 70 * S;
+    const top = T.bottom + 60 * S + (portrait ? (avail - ph) * .5 : 0), bottom = top + ph;
+    const pw = W * (portrait ? .88 : .66), x = (W - pw) / 2, pb = { x, y: top, w: pw, h: bottom - top };
+    K.card(tl, pb, 1.0);
+    const lv = K.el('q-lv', K.V.level || 'Lv.1', { left: x + pw - 170 * S + 'px', top: top - 34 * S + 'px', width: 150 * S + 'px', height: 68 * S + 'px', fontSize: 38 * S + 'px' });
+    tl.fromTo(lv, { opacity: 0, scale: .4 }, { opacity: 1, scale: 1, duration: .3, ease: 'back.out(2.5)' }, 1.2);
+    const rh = rhF, fs = Math.min(rh * .36, (portrait ? 46 : 42) * S), y0 = top + (pb.h - rh * n) / 2;
+    let total = qs.reduce((a, q) => a + (q.xp || 0), 0) || 1, got = 0;
+    const bar = K.el('xpbar', null, { left: x + 'px', top: bottom + 50 * S + 'px', width: pw + 'px', height: 34 * S + 'px' }); const fill = document.createElement('i'); bar.appendChild(fill);
+    const xl = K.el('xp-lbl', 'EXP 0 / ' + total, { left: x + 'px', top: bottom + 96 * S + 'px', fontSize: 30 * S + 'px' });
+    tl.fromTo([bar, xl], { opacity: 0 }, { opacity: 1, duration: .3 }, 1.3);
+    const xps = [];
+    qs.forEach((q, i) => {
+      const y = y0 + i * rh, t = 1.4 + i * .5, cs = fs * 1.15, bx = x + 50 * S;
+      const box = K.drawable(K.path(K.shape(bx, y + rh / 2 - cs / 2, cs, cs, 3 * S), C('--ink'), K.SW * .6));
+      const tx = K.el('q-t', q.text || '', { left: bx + cs + 30 * S + 'px', top: y + rh / 2 - fs * .7 + 'px', fontSize: fs + 'px' });
+      const xp = q.xp ? K.el('q-xp', '+' + q.xp + ' XP', { left: x + pw - 230 * S + 'px', width: 190 * S + 'px', textAlign: 'right', top: y + rh / 2 - fs * .6 + 'px', fontSize: fs * .8 + 'px' }) : null;
+      xps.push(xp); tl.to(box, { strokeDashoffset: 0, duration: .25 }, t);
+      tl.fromTo([tx, xp].filter(Boolean), { opacity: 0, x: -14 * S }, { opacity: k => k === 1 ? .35 : 1, x: 0, duration: .3 }, t + .1);
+    });
+    let t = 1.4 + n * .5 + .2;
+    for (let i = 0; i < done; i++) {
+      const q = qs[i], y = y0 + i * rh, cs = fs * 1.15, bx = x + 50 * S;
+      const ck = K.drawable(K.path(K.check(bx + cs / 2, y + rh / 2, cs * .55), C('--pen-red'), K.SW * 1.1));
+      tl.to(ck, { strokeDashoffset: 0, duration: .25 }, t);
+      if (xps[i]) { tl.to(xps[i], { opacity: 1, duration: .1 }, t + .05); tl.fromTo(xps[i], { scale: 1 }, { scale: 1.25, duration: .15, yoyo: true, repeat: 1, transformOrigin: '100% 50%' }, t + .05); }
+      got += q.xp || 0; const g = got;
+      tl.to(fill, { width: (g / total * 100) + '%', duration: .35, ease: 'power2.out' }, t + .1);
+      tl.call(() => { xl.textContent = `EXP ${g} / ${total}`; }, null, t + .1);
+      t += .5;
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

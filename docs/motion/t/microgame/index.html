@@ -1,0 +1,83 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "levels",
+  "type": "string",
+  "label": "关卡指令 JSON：[\"…\"] 3–6 关",
+  "default": "[\"找到选题！\", \"写出钩子！\", \"剪掉废话！\", \"配上字幕！\"]"
+ },
+ {
+  "id": "boss",
+  "type": "string",
+  "label": "Boss 关",
+  "default": "按时发布！"
+ },
+ {
+  "id": "win",
+  "type": "string",
+  "label": "通关字",
+  "default": "CLEAR!"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .mg-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .mg-lv { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; letter-spacing: .15em; color: #fff; }
+  .mg-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #fff; -webkit-text-stroke: .05em #111; paint-order: stroke fill; }
+  .mg-bar { position: absolute; height: 1.1em; background: #fff; border-radius: .55em; }
+  .mg-w { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #FFD60A; -webkit-text-stroke: .05em #111; paint-order: stroke fill; letter-spacing: .05em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="8.56">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/microgame/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 8.56);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const lv = (K.parse(K.V.levels) || []).slice(0, 6), n = lv.length;
+    const bgs = ['#FF5A5F', '#3D8BFF', '#22C55E', '#A855F7', '#F59E0B', '#14B8A6'];
+    let t = .2, d = 1.4;
+    const all = lv.map((s, i) => ({ s, tag: `LEVEL ${i + 1}`, col: bgs[i % bgs.length] })).concat(K.V.boss ? [{ s: K.V.boss, tag: 'BOSS', col: '#111111', boss: true }] : []);
+    all.forEach((L_, i) => {
+      const bg = K.el('mg-bg', null, { background: L_.col }), tag = K.el('mg-lv', L_.tag, { top: H * .26 + 'px', fontSize: (portrait ? 54 : 48) * S + 'px', color: L_.boss ? '#FF5A5F' : '#fff' });
+      const fs = Math.min(W * .86 / Math.max(3, [...L_.s].length), (portrait ? 150 : 150) * S), tx = K.el('mg-t', L_.s, { top: H * .42 + 'px', fontSize: fs + 'px' });
+      const bar = K.el('mg-bar', null, { left: W * .2 + 'px', top: H * .72 + 'px', width: W * .6 + 'px', fontSize: 30 * S + 'px' });
+      const els = [bg, tag, tx, bar];
+      tl.set(els, { opacity: 0 }, 0); tl.set(els, { opacity: 1 }, t);
+      tl.fromTo(tx, { scale: 1.8 }, { scale: 1, duration: .25, ease: 'back.out(2)' }, t);
+      tl.fromTo(bar, { scaleX: 1, transformOrigin: '0 50%' }, { scaleX: 0, duration: d * .85, ease: 'none' }, t + .1);
+      if (L_.boss) tl.fromTo(tx, { x: -10 * S }, { x: 10 * S, duration: .05, repeat: Math.round(d / .1), yoyo: true }, t + .3);
+      tl.set(els, { opacity: 0 }, t + d);
+      t += d + .02; d = Math.max(.6, d * (L_.boss ? 1 : .82)); if (all[i + 1] && all[i + 1].boss) d = 2.0;
+    });
+    const wb = K.el('mg-bg', null, { background: '#111' }), w = K.el('mg-w', K.V.win || 'CLEAR!', { top: H * .4 + 'px', fontSize: (portrait ? 150 : 170) * S + 'px' });
+    tl.set([wb, w], { opacity: 0 }, 0); tl.set([wb, w], { opacity: 1 }, t); tl.fromTo(w, { scale: 0, rotation: -15 }, { scale: 1, rotation: 0, duration: .45, ease: 'back.out(2.5)' }, t);
+    for (let k = 0; k < 24; k++) { const c = K.el(null, null, { position: 'absolute', left: W / 2 + 'px', top: H * .48 + 'px', width: 16 * S + 'px', height: 26 * S + 'px', background: bgs[k % 6] });
+      tl.set(c, { opacity: 0 }, 0); tl.fromTo(c, { opacity: 1, x: 0, y: 0, rotation: 0 }, { x: (K.rnd() - .5) * W, y: (K.rnd() - .3) * H * .8, rotation: K.rnd() * 720, opacity: 0, duration: 1.4, ease: 'power2.out' }, t + .1); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "label",
+  "type": "string",
+  "label": "角标",
+  "default": "突发"
+ },
+ {
+  "id": "headline",
+  "type": "string",
+  "label": "标题",
+  "default": "Claude 发布新模型，编程能力再创新高"
+ },
+ {
+  "id": "points",
+  "type": "string",
+  "label": "滚动条要点 JSON：[..]",
+  "default": "[\"长任务可连续工作数小时\", \"价格不变\", \"今天起全量开放\"]"
+ },
+ {
+  "id": "source",
+  "type": "string",
+  "label": "来源",
+  "default": "官方博客"
+ },
+ {
+  "id": "time",
+  "type": "string",
+  "label": "时间",
+  "default": "12月4日 10:00"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .bn-tag { position: absolute; display: flex; align-items: center; gap: .4em; font-weight: 900; color: #fff; background: var(--pen-red); padding: 0 .6em; white-space: nowrap; }
+  .bn-dot { width: .5em; height: .5em; border-radius: 50%; background: #fff; display: inline-block; }
+  .bn-h { position: absolute; font-weight: 900; line-height: 1.25; color: var(--title-ink, var(--ink)); }
+  .bn-meta { position: absolute; color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
+  .bn-tick { position: absolute; overflow: hidden; background: var(--ink); color: var(--paper); font-weight: 700; white-space: nowrap; display: flex; align-items: center; }
+  .bn-tick span { padding-right: 3em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="8.8">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/breaking-news/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 8.8);
+
+    const pts = K.parse(K.V.points || '[]');
+    const fs = (portrait ? 50 : 44) * S, x = W * .07, top = portrait ? H * .3 : H * .22;
+    const tag = K.el('bn-tag', null, { left: x + 'px', top: top + 'px', height: fs * 1.6 + 'px', fontSize: fs + 'px' });
+    const dot = document.createElement('i'); dot.className = 'bn-dot'; tag.appendChild(dot); tag.appendChild(document.createTextNode(K.V.label || '突发'));
+    tl.fromTo(tag, { x: -W * .5 }, { x: 0, duration: .4, ease: 'power3.out' }, .2);
+    tl.to(dot, { opacity: 0, duration: .25, repeat: 9, yoyo: true }, .6);
+    const meta = K.el('bn-meta', [K.V.time, K.V.source].filter(Boolean).join('  ·  '), { left: x + tag.offsetWidth + 30 * S + 'px', top: top + fs * .35 + 'px', fontSize: fs * .7 + 'px' });
+    tl.fromTo(meta, { opacity: 0 }, { opacity: 1, duration: .3 }, .6);
+    const hs = (portrait ? 96 : 118) * S;
+    const h = K.el('bn-h', K.V.headline || '', { left: x + 'px', top: top + fs * 2.3 + 'px', width: W * .86 + 'px', fontSize: hs + 'px' });
+    const bar = K.path(`M ${x} ${top + fs * 2.1} L ${x + W * .86} ${top + fs * 2.1}`, C('--pen-red'), 8 * S); K.drawable(bar);
+    tl.to(bar, { strokeDashoffset: 0, duration: .4 }, .7);
+    tl.fromTo(h, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: .8, ease: 'power2.out' }, .9);
+    if (pts.length) {
+      const th = fs * 1.7, ty = portrait ? H * .82 : H * .84;
+      const tk = K.el('bn-tick', null, { left: 0, top: ty + 'px', width: W + 'px', height: th + 'px', fontSize: fs * .8 + 'px' });
+      const inner = document.createElement('div'); inner.style.display = 'flex'; tk.appendChild(inner);
+      pts.concat(pts).forEach(p => { const s = document.createElement('span'); s.textContent = '▸ ' + p; inner.appendChild(s); });
+      tl.fromTo(tk, { y: th * 2 }, { y: 0, duration: .35 }, 1.7);
+      tl.fromTo(inner, { x: W * .3 }, { x: -inner.scrollWidth / 2, duration: Math.max(4, pts.length * 2.2), ease: 'none' }, 1.9);
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

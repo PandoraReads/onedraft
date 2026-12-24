@@ -1,0 +1,117 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "AI 写的稿子为什么不像人话"
+ },
+ {
+  "id": "problem",
+  "type": "string",
+  "label": "鱼头：问题",
+  "default": "不像人话"
+ },
+ {
+  "id": "causes",
+  "type": "string",
+  "label": "鱼刺 JSON：[{label, items?: [\"…\"]}]，2–6 根",
+  "default": "[{\"label\": \"提示词\", \"items\": [\"没给例子\"]}, {\"label\": \"素材\", \"items\": [\"只给了主题\"]}, {\"label\": \"语气\", \"items\": [\"没说给谁看\"]}, {\"label\": \"流程\", \"items\": [\"一次生成不改\"]}]"
+ },
+ {
+  "id": "note",
+  "type": "string",
+  "label": "底部一句（可空）",
+  "default": ""
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .dg-lab { position: absolute; font-weight: 900; color: var(--ink); text-align: center; line-height: 1.2; display: flex; align-items: center; justify-content: center; }
+  .dg-sub { position: absolute; font-weight: 700; color: var(--ink-soft); text-align: center; line-height: 1.3; }
+  .dg-chip { position: absolute; font-weight: 900; color: var(--on-accent, var(--ink)); background: var(--accent-fill, var(--marker)); border-radius: .5em; padding: .12em .6em; white-space: nowrap; }
+  .dg-note { position: absolute; text-align: center; font-weight: 800; color: var(--ink-soft); }
+  .fb-h { position: absolute; font-weight: 900; color: var(--on-accent, var(--ink)); display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
+  .fb-c { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; }
+  .fb-i { position: absolute; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="6.3">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/fishbone/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 6.3);
+
+    const PAL = ['--pen-red', '--pen-blue', '--marker', '--ink', '--ink-soft'].map(C);
+    const cs = (K.parse(K.V.causes) || []).slice(0, 6), n = cs.length;
+    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .2);
+    const top = (K.V.title ? T.bottom : H * .06) + 40 * S, bot = H * (K.V.note ? .85 : .94);
+    const ink = C('--ink'), acc = C('--accent-fill') || C('--pen-red');
+    let t = .9;
+    if (!portrait) {
+      const sy = (top + bot) / 2, sx0 = W * .06, hw = W * .2, hh = Math.min(140 * S, (bot - top) * .3), sx1 = W * .94 - hw;
+      const sp = K.drawable(K.path(`M ${sx0} ${sy} L ${sx1} ${sy}`, ink, K.SW * 1.3)); tl.to(sp, { strokeDashoffset: 0, duration: .5 }, t);
+      const head = K.path(`M ${sx1} ${sy - hh / 2} L ${sx1 + hw * .78} ${sy - hh / 2} Q ${sx1 + hw} ${sy} ${sx1 + hw * .78} ${sy + hh / 2} L ${sx1} ${sy + hh / 2} Z`, ink, K.SW * .6, acc);
+      const hl = K.el('fb-h', K.V.problem || '', { left: sx1 + 'px', top: sy - hh / 2 + 'px', width: hw * .85 + 'px', height: hh + 'px', fontSize: Math.min(hh * .32, hw * .85 / Math.max(3, [...(K.V.problem || '')].length + 1)) + 'px' });
+      tl.fromTo([head, hl], { opacity: 0, x: 30 * S }, { opacity: 1, x: 0, duration: .4, ease: 'back.out(1.6)' }, t + .3); t += .7;
+      const cols = Math.ceil(n / 2), gap = (sx1 - sx0) / (cols + .3), bl = (bot - top) / 2 - 40 * S, fs = (cols > 2 ? 34 : 38) * S;
+      cs.forEach((c, i) => {
+        const up = i % 2 === 0, k = Math.floor(i / 2), jx = sx0 + gap * (k + 1), ex = jx - bl * .45, ey = up ? sy - bl : sy + bl, col = PAL[i % PAL.length];
+        const b = K.drawable(K.path(`M ${ex} ${ey} L ${jx} ${sy}`, col, K.SW * .9)); tl.to(b, { strokeDashoffset: 0, duration: .35 }, t);
+        const lab = K.el('fb-c', c.label || '', { fontSize: fs + 'px', color: col }); lab.style.left = ex - lab.offsetWidth / 2 + 'px'; lab.style.top = (up ? ey - lab.offsetHeight - 6 * S : ey + 6 * S) + 'px';
+        tl.fromTo(lab, { opacity: 0, y: up ? 10 * S : -10 * S }, { opacity: 1, y: 0, duration: .3 }, t + .2);
+        (c.items || []).slice(0, 3).forEach((it, j) => {
+          const f = (j + 1) / ((c.items.length || 1) + 1), px = ex + (jx - ex) * f, py = ey + (sy - ey) * f;
+          const tk = K.path(`M ${px} ${py} L ${px - 40 * S} ${py}`, col, K.SW * .5); const e = K.el('fb-i', it, { fontSize: fs * .7 + 'px' });
+          e.style.left = px - 48 * S - e.offsetWidth + 'px'; e.style.top = py - e.offsetHeight / 2 + 'px';
+          tl.fromTo([tk, e], { opacity: 0 }, { opacity: 1, duration: .25 }, t + .4 + j * .12);
+        });
+        t += .55;
+      });
+    } else {
+      const sx = W / 2, sy0 = top, hh = Math.min(150 * S, (bot - top) * .14), hw = W * .56, sy1 = bot - hh;
+      const sp = K.drawable(K.path(`M ${sx} ${sy0} L ${sx} ${sy1}`, ink, K.SW * 1.3)); tl.to(sp, { strokeDashoffset: 0, duration: .5 }, t);
+      const head = K.path(`M ${sx - hw / 2} ${sy1} L ${sx + hw / 2} ${sy1} L ${sx + hw / 2} ${sy1 + hh * .7} Q ${sx} ${sy1 + hh * 1.15} ${sx - hw / 2} ${sy1 + hh * .7} Z`, ink, K.SW * .6, acc);
+      const hl = K.el('fb-h', K.V.problem || '', { left: sx - hw / 2 + 'px', top: sy1 + 'px', width: hw + 'px', height: hh * .85 + 'px', fontSize: Math.min(hh * .36, 56 * S) + 'px' });
+      tl.fromTo([head, hl], { opacity: 0, y: 30 * S }, { opacity: 1, y: 0, duration: .4, ease: 'back.out(1.6)' }, t + .3); t += .7;
+      const rows = Math.ceil(n / 2), gap = (sy1 - sy0) / (rows + .2), bl = W * .36, fs = 40 * S;
+      cs.forEach((c, i) => {
+        const lf = i % 2 === 0, k = Math.floor(i / 2), jy = sy0 + gap * (k + 1), ex = lf ? sx - bl : sx + bl, ey = jy - gap * .45, col = PAL[i % PAL.length];
+        const b = K.drawable(K.path(`M ${ex} ${ey} L ${sx} ${jy}`, col, K.SW * .9)); tl.to(b, { strokeDashoffset: 0, duration: .35 }, t);
+        const lab = K.el('fb-c', c.label || '', { fontSize: fs + 'px', color: col }); lab.style.left = (lf ? ex : ex - lab.offsetWidth) + 'px'; lab.style.top = ey - lab.offsetHeight - 8 * S + 'px';
+        tl.fromTo(lab, { opacity: 0 }, { opacity: 1, duration: .3 }, t + .2);
+        (c.items || []).slice(0, 2).forEach((it, j) => {
+          const e = K.el('fb-i', '· ' + it, { fontSize: fs * .72 + 'px' }); e.style.left = (lf ? ex : ex - e.offsetWidth) + 'px'; e.style.top = ey + 10 * S + j * fs * .95 + 'px';
+          tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .25 }, t + .4 + j * .12);
+        });
+        t += .55;
+      });
+    }
+    const END = t + .2;
+    if (K.V.note) { const nt = K.el('dg-note', K.V.note, { left: 0, width: W + 'px', top: H * (portrait ? .9 : .9) + 'px', fontSize: (portrait ? 44 : 38) * S + 'px' }); tl.fromTo(nt, { opacity: 0, y: 20 * S }, { opacity: 1, y: 0, duration: .4 }, END); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

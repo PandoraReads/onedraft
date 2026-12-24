@@ -1,0 +1,91 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "同一个功能，被叫过多少名字"
+ },
+ {
+  "id": "place",
+  "type": "string",
+  "label": "那块东西 / 地方",
+  "default": "自动回复"
+ },
+ {
+  "id": "owners",
+  "type": "string",
+  "label": "依次贴上的标签 JSON：[{year, name}] 2–5 个",
+  "default": "[{\"year\": \"2015\", \"name\": \"关键词回复\"}, {\"year\": \"2020\", \"name\": \"智能客服\"}, {\"year\": \"2023\", \"name\": \"AI 助手\"}, {\"year\": \"2026\", \"name\": \"Agent\"}]"
+ },
+ {
+  "id": "note",
+  "type": "string",
+  "label": "最后一句（可空）",
+  "default": "名字一直在换，它干的活没变"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .ss-t { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--ink); border: 4px solid var(--ink); border-radius: 14px; box-shadow: .2em .25em 0 rgba(0,0,0,.18); text-align: center; }
+  .ss-y { position: absolute; font-weight: 900; color: var(--pen-red); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ss-p { position: absolute; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+  .ss-n { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="8.8">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/sticker-swap/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 8.8);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const ow = (K.parse(K.V.owners) || []).slice(0, 5), n = ow.length, cols = ['#FFB5C8', '#B5E3FF', '#FFE6A3', '#C9F2C7', '#E2C9FF', '#FFD3B0'];
+    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
+    const cx = W / 2, cy = H * (portrait ? .48 : .52), w = W * (portrait ? .72 : .4), h = w * .62;
+    // 底下那块地：一个小人站在中间
+    const land = K.path(K.roughEllipse(cx, cy + h * .62, w * .62, h * .18, 4 * S), C('--ink'), 3 * S, C('--card')); tl.fromTo(land, { opacity: 0 }, { opacity: 1, duration: .3 }, .3);
+    const pl = K.el('ss-p', K.V.place || '', { fontSize: (portrait ? 38 : 34) * S + 'px' }); pl.style.left = cx - pl.offsetWidth / 2 + 'px'; pl.style.top = cy + h * .85 + 'px'; tl.fromTo(pl, { opacity: 0 }, { opacity: 1, duration: .3 }, .4);
+    const guy = K.svg ? null : null, gy = cy + h * .5, hd = K.path(K.roughEllipse(cx + w * .64, gy - 70 * S, 18 * S, 18 * S, 0), C('--ink'), 4 * S, C('--paper') || '#fff');
+    const bd = K.path(`M ${cx + w * .64} ${gy - 52 * S} L ${cx + w * .64} ${gy - 10 * S} M ${cx + w * .64} ${gy - 10 * S} L ${cx + w * .64 - 14 * S} ${gy + 14 * S} M ${cx + w * .64} ${gy - 10 * S} L ${cx + w * .64 + 14 * S} ${gy + 14 * S} M ${cx + w * .64 - 18 * S} ${gy - 36 * S} L ${cx + w * .64 + 18 * S} ${gy - 36 * S}`, C('--ink'), 4 * S);
+    tl.fromTo([hd, bd], { opacity: 0 }, { opacity: 1, duration: .3 }, .5);
+    tl.to([hd, bd], { y: -10 * S, duration: .25, yoyo: true, repeat: 1 + n * 4, ease: 'sine.inOut' }, .8);
+    let t = .8; const prev = [];
+    ow.forEach((o, i) => {
+      const e = K.el('ss-t', o.name || '', { left: cx - w / 2 + 'px', top: cy - h / 2 + 'px', width: w + 'px', height: h + 'px', fontSize: Math.min(h * .3, w / Math.max(3, [...(o.name || '')].length) * .9) + 'px', background: cols[i % cols.length], transform: `rotate(${(i % 2 ? 1 : -1) * 3}deg)` });
+      const y = K.el('ss-y', o.year || '', { fontSize: (portrait ? 64 : 56) * S + 'px' }); y.style.left = cx - w / 2 + 'px'; y.style.top = cy - h / 2 - y.offsetHeight - 10 * S + 'px';
+      tl.fromTo(e, { opacity: 0, scale: 1.4, rotation: (i % 2 ? 1 : -1) * 18 }, { opacity: 1, scale: 1, rotation: (i % 2 ? 1 : -1) * 3, duration: .3, ease: 'back.out(2.5)' }, t);
+      tl.fromTo(y, { opacity: 0 }, { opacity: 1, duration: .1 }, t);
+      if (i < n - 1) {   // 撕掉：一角掀起，甩出画面
+        tl.to(e, { rotation: (i % 2 ? -1 : 1) * 40, x: (i % 2 ? -1 : 1) * W * .7, y: -H * .3, opacity: 0, transformOrigin: i % 2 ? '100% 100%' : '0% 100%', duration: .45, ease: 'power2.in' }, t + 1.2);
+        tl.to(y, { opacity: 0, duration: .1 }, t + 1.2);
+      }
+      t += 1.5;
+    });
+    if (K.V.note) { const nt = K.el('ss-n', K.V.note, { top: H * .9 + 'px', fontSize: (portrait ? 42 : 36) * S + 'px' }); tl.fromTo(nt, { opacity: 0 }, { opacity: 1, duration: .4 }, t); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

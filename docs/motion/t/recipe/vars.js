@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "一条好提示词的配方", "vessel": "提示词", "items": "[{\"name\": \"角色\", \"amount\": \"1 句\"}, {\"name\": \"背景信息\", \"amount\": \"3–5 句\"}, {\"name\": \"具体任务\", \"amount\": \"1 段\"}, {\"name\": \"输出格式\", \"amount\": \"1 份示例\"}, {\"name\": \"限制条件\", \"amount\": \"少许\"}]", "result": "照着配，Claude 一次就懂", "bg": "paper"};

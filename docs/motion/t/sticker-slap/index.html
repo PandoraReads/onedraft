@@ -1,0 +1,111 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "一个好开头的 3 个零件"
+ },
+ {
+  "id": "stickers",
+  "type": "string",
+  "label": "贴纸 JSON：[{icon, text}] 2–6 张",
+  "default": "[{\"icon\": \"❓\", \"text\": \"抛问题\"}, {\"icon\": \"🔥\", \"text\": \"给反差\"}, {\"icon\": \"🎁\", \"text\": \"许好处\"}]"
+ },
+ {
+  "id": "center",
+  "type": "string",
+  "label": "中间大字（可空）",
+  "default": "前 3 秒"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .sl-s { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1em; font-weight: 900; color: var(--ink); background: #fff; border: .12em solid #fff; border-radius: .7em; box-shadow: 0 0 0 .07em var(--ink), .1em .18em .25em rgba(0,0,0,.25); }
+  .sl-s i { font-style: normal; font-size: 1.7em; line-height: 1; }
+  .sl-c { position: absolute; font-weight: 900; color: var(--pen-red); white-space: nowrap; }
+  /* dbs12-modes:start */
+  .d12-w { position: absolute; font-weight: 900; white-space: nowrap; line-height: 1; paint-order: stroke fill; }
+  .d12-brush { position: absolute; font-family: 'LXGW WenKai', var(--font-hand); font-weight: 700; white-space: nowrap; line-height: 1; paint-order: stroke fill; }
+  .d12-note { position: absolute; border-radius: 10%; }
+  .d12-box { position: absolute; }
+  .d12-seg { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; font-weight: 700; line-height: 1.05; white-space: nowrap; overflow: hidden; }
+  /* dbs12-modes:end */
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.25">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/sticker-slap/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.25);
+    // dbs12-modes:start
+    if ((K.V.mode || '') === 'brush') {
+      // 笔刷大字砸入：center 里的词从 2.6 倍砸到头顶位置，压扁回弹 + 抖两下；砸下瞬间放射线一闪，旁边留几个墨点。
+      const w = String(K.V.center || ''), n = Math.max(2, [...w].length), hold = Math.max(.5, parseFloat(K.V.hold) || 1.6);
+      const col = K.V.tone === 'yellow' ? '#FFB21E' : (C('--pen-red') || '#E5484D');
+      const fs = Math.min(W * .84 / n, (portrait ? 280 : 250) * S);
+      const e = K.el('d12-brush', w, { fontSize: fs + 'px', color: col, transformOrigin: '50% 60%' });
+      e.style.webkitTextStroke = fs * .07 + 'px #151515';
+      const ex = (W - e.offsetWidth) / 2, ey = H * (portrait ? .1 : .07); e.style.left = ex + 'px'; e.style.top = ey + 'px';
+      const cx = ex + e.offsetWidth / 2, cy = ey + e.offsetHeight / 2, t0 = .2, hit = t0 + .16;
+      tl.set(e, { visibility: 'hidden' }, 0); tl.set(e, { visibility: 'visible' }, t0);
+      tl.fromTo(e, { scale: 2.6, rotation: -18 }, { scale: 1, rotation: -6, duration: .16, ease: 'power4.in' }, t0);
+      tl.to(e, { scaleX: 1.1, scaleY: .88, duration: .05, yoyo: true, repeat: 1 }, hit);
+      tl.to(e, { x: 9 * S, duration: .035, yoyo: true, repeat: 3 }, hit + .1);
+      if ((K.V.burst || '1') !== '0') {
+        const rx = e.offsetWidth * .56, ry = e.offsetHeight * .62;
+        for (let k = 0; k < 10; k++) {
+          const a = k / 10 * Math.PI * 2 + .2, c = Math.cos(a), s = Math.sin(a);
+          const p = K.drawable(K.path(`M ${cx + c * rx} ${cy + s * ry} L ${cx + c * (rx + 70 * S)} ${cy + s * (ry + 70 * S)}`, col, 9 * S));
+          tl.set(p, { visibility: 'hidden' }, 0); tl.set(p, { visibility: 'visible' }, hit);
+          tl.to(p, { strokeDashoffset: 0, duration: .12, ease: 'power2.out' }, hit); tl.set(p, { visibility: 'hidden' }, hit + .3);
+        }
+      }
+      for (let k = 0; k < 5; k++) {
+        const a = K.rnd() * Math.PI * 2, r = (10 + K.rnd() * 16) * S, dx = Math.cos(a) * e.offsetWidth * (.5 + K.rnd() * .12), dy = Math.sin(a) * e.offsetHeight * (.55 + K.rnd() * .15);
+        const dot = K.path(K.roughEllipse(cx + dx, cy + dy, r, r * .8, 2 * S), null, 0, col);
+        tl.set(dot, { visibility: 'hidden' }, 0); tl.set(dot, { visibility: 'visible' }, hit + .02);
+      }
+      window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl; return;
+    }
+    // dbs12-modes:end
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const st = (K.parse(K.V.stickers) || []).slice(0, 6), n = st.length;
+    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
+    const top = (K.V.title ? T.bottom : H * .05) + 30 * S, bot = H * .94, cy = (top + bot) / 2, cx = W / 2;
+    if (K.V.center) { const c = K.el('sl-c', K.V.center, { fontSize: (portrait ? 110 : 120) * S + 'px' }); c.style.left = cx - c.offsetWidth / 2 + 'px'; c.style.top = cy - c.offsetHeight / 2 + 'px'; tl.fromTo(c, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(2)' }, .4); }
+    const R = Math.min(W * .36, (bot - top) * .36), sz = Math.min(R * .95, (portrait ? 300 : 280) * S);
+    st.forEach((s, i) => {
+      const a = -Math.PI / 2 + i / n * Math.PI * 2, x = cx + Math.cos(a) * R * (portrait ? 1.05 : 1.6), y = cy + Math.sin(a) * R, rot = (K.rnd() - .5) * 18, t = .7 + i * .45;
+      const e = K.el('sl-s', null, { left: x - sz / 2 + 'px', top: y - sz * .4 + 'px', width: sz + 'px', height: sz * .8 + 'px', fontSize: Math.min(sz * .15, sz * .8 / Math.max(3, [...(s.text || '')].length) * 1.2) + 'px' });
+      e.innerHTML = `<i>${s.icon || '★'}</i><span></span>`; e.querySelector('span').textContent = s.text || '';
+      tl.fromTo(e, { scale: 1.8, opacity: 0, rotation: rot - 25 }, { scale: 1, opacity: 1, rotation: rot, duration: .22, ease: 'power4.in' }, t);
+      tl.to(e, { scale: .94, duration: .06, yoyo: true, repeat: 1 }, t + .22);
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

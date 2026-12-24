@@ -1,0 +1,71 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "今天要用到的 5 个工具"
+ },
+ {
+  "id": "items",
+  "type": "string",
+  "label": "图标 JSON：[{icon, label}] 2–6 个",
+  "default": "[{\"icon\": \"🧠\", \"label\": \"写稿\"}, {\"icon\": \"🎙\", \"label\": \"录音\"}, {\"icon\": \"✂️\", \"label\": \"粗剪\"}, {\"icon\": \"🎞\", \"label\": \"版式\"}, {\"icon\": \"🚀\", \"label\": \"发布\"}]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .si-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: linear-gradient(160deg, #F3F0FF, #FFEFF6); }
+  .si-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #2D2650; }
+  .si-b { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 30%; line-height: 1; box-shadow: inset -.08em -.1em .2em rgba(0,0,0,.15), inset .08em .1em .2em rgba(255,255,255,.8), 0 .35em .6em rgba(60,40,120,.22); }
+  .si-l { position: absolute; font-weight: 800; color: #2D2650; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="5.5">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/soft-icons/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 5.5);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const it = (K.parse(K.V.items) || []).slice(0, 6), n = it.length, cols = ['#C9B8FF', '#FFC2DA', '#B8E6FF', '#FFE2A8', '#BFF0D2', '#FFD0B8'];
+    const bg = K.el('si-bg'); tl.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: .3 }, 0);
+    if (K.V.title) { const t = K.el('si-t', K.V.title, { top: H * .1 + 'px', fontSize: (portrait ? 70 : 62) * S + 'px' }); tl.fromTo(t, { opacity: 0, y: -20 * S }, { opacity: 1, y: 0, duration: .4 }, .1); }
+    const cols_ = portrait ? Math.min(3, n) : n, rows = Math.ceil(n / cols_), sz = Math.min(W * .8 / cols_ * .62, H * .5 / rows * .6), gx = W / (cols_ + 0), top = H * (portrait ? .3 : .38);
+    it.forEach((x, i) => {
+      const c = i % cols_, r = Math.floor(i / cols_), px = gx * (c + .5), py = top + r * sz * 2;
+      const b = K.el('si-b', x.icon || '●', { left: px - sz / 2 + 'px', top: py - sz / 2 + 'px', width: sz + 'px', height: sz + 'px', fontSize: sz * .5 + 'px', background: cols[i % cols.length] });
+      const l = K.el('si-l', x.label || '', { fontSize: sz * .22 + 'px' }); l.style.left = px - l.offsetWidth / 2 + 'px'; l.style.top = py + sz * .62 + 'px';
+      const t = .4 + i * .2;
+      tl.fromTo(b, { scale: 0, rotationY: 90, transformPerspective: 600 }, { scale: 1, rotationY: 0, duration: .6, ease: 'back.out(2)' }, t);
+      tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: .3 }, t + .3);
+      tl.to(b, { y: -14 * S, rotation: (i % 2 ? 4 : -4), duration: 1.2, yoyo: true, repeat: 3, ease: 'sine.inOut' }, t + .6);
+    });
+    // 依次点亮（放大一下 + 光圈）
+    it.forEach((x, i) => { const els = document.querySelectorAll('.si-b')[i]; tl.to(els, { scale: 1.18, duration: .2, yoyo: true, repeat: 1 }, .6 + n * .2 + .4 + i * .3); });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

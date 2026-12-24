@@ -1,0 +1,92 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "subject",
+  "type": "string",
+  "label": "档案对象",
+  "default": "拖延症"
+ },
+ {
+  "id": "photo",
+  "type": "string",
+  "label": "照片位置放的 emoji / 字",
+  "default": "🛋"
+ },
+ {
+  "id": "fields",
+  "type": "string",
+  "label": "字段 JSON：[{k, v}] 2–5 条",
+  "default": "[{\"k\": \"作案时间\", \"v\": \"每天晚上 9 点后\"}, {\"k\": \"作案手法\", \"v\": \"「先刷一会儿手机」\"}, {\"k\": \"受害者\", \"v\": \"三个没剪完的视频\"}]"
+ },
+ {
+  "id": "verdict",
+  "type": "string",
+  "label": "结案章",
+  "default": "已结案"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .cf-p { position: absolute; display: flex; align-items: center; justify-content: center; background: #ECE6D6; border: 10px solid #fff; box-shadow: .1em .15em .3em rgba(0,0,0,.3); line-height: 1; }
+  .cf-k { position: absolute; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; font-weight: 700; color: #6B5A3A; white-space: nowrap; }
+  .cf-v { position: absolute; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; font-weight: 700; color: #1E1A14; white-space: nowrap; }
+  .cf-t { position: absolute; font-family: 'Songti SC', 'Noto Serif CJK SC', serif; font-weight: 900; color: #1E1A14; white-space: nowrap; letter-spacing: .1em; }
+  .cf-s { position: absolute; font-family: 'Songti SC', 'Noto Serif CJK SC', serif; font-weight: 900; color: #B3261E; border: .12em solid #B3261E; padding: .05em .4em; white-space: nowrap; letter-spacing: .2em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="6.97">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/case-file/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 6.97);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const write = (el, text, t, cps) => { const ch = [...text], o = { n: 0 }; el.textContent = ''; tl.to(o, { n: ch.length, duration: Math.max(.2, ch.length / (cps || 14)), ease: 'none', onUpdate: () => el.textContent = ch.slice(0, Math.round(o.n)).join('') }, t); return t + Math.max(.2, ch.length / (cps || 14)); };const BGP = (c) => K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, c);
+    const fd = (K.parse(K.V.fields) || []).slice(0, 5);
+    BGP('#3A2E22');
+    const fw = W * (portrait ? .9 : .7), fh = H * (portrait ? .7 : .82), fx = (W - fw) / 2, fy = (H - fh) / 2;
+    const back = K.path(K.shape(fx, fy, fw, fh, 8 * S), '#8A6A3A', 3 * S, '#C9A66B');
+    const tab = K.path(K.shape(fx + fw * .06, fy - 40 * S, fw * .3, 50 * S, 8 * S), '#8A6A3A', 3 * S, '#C9A66B');
+    const sheet = K.path(K.shape(fx + 24 * S, fy + 24 * S, fw - 48 * S, fh - 48 * S, 0), '#B8A88A', 2 * S, '#F4EEDD');
+    tl.fromTo([back, tab], { opacity: 0, y: 40 * S }, { opacity: 1, y: 0, duration: .4 }, .1); tl.fromTo(sheet, { y: fh }, { y: 0, duration: .6, ease: 'power3.out' }, .4);
+    const conf = K.el('cf-s', 'CONFIDENTIAL', { fontSize: 34 * S + 'px', transform: 'rotate(-8deg)' }); conf.style.left = fx + fw - conf.offsetWidth - 50 * S + 'px'; conf.style.top = fy + 50 * S + 'px';
+    tl.fromTo(conf, { opacity: 0, scale: 2 }, { opacity: .85, scale: 1, duration: .2, ease: 'power4.in' }, 1.0);
+    const fs = (portrait ? 38 : 34) * S, t0 = K.el('cf-t', '档案：' + (K.V.subject || ''), { left: fx + 60 * S + 'px', top: fy + 60 * S + 'px', fontSize: fs * 1.5 + 'px' });
+    let t = write(t0, '档案：' + (K.V.subject || ''), 1.1, 10);
+    const pw = Math.min(fw * .3, fh * .32), px = portrait ? fx + fw - pw - 60 * S : fx + fw - pw - 70 * S, py = fy + 150 * S;
+    const ph = K.el('cf-p', K.V.photo || '?', { left: px + 'px', top: py + 'px', width: pw + 'px', height: pw * 1.15 + 'px', fontSize: pw * .55 + 'px', transform: 'rotate(4deg)' });
+    tl.fromTo(ph, { opacity: 0, y: -40 * S, rotation: 15 }, { opacity: 1, y: 0, rotation: 4, duration: .35, ease: 'back.out(2)' }, t);
+    const clip = K.path(`M ${px + pw * .2} ${py - 30 * S} L ${px + pw * .2} ${py + 50 * S} Q ${px + pw * .2} ${py + 70 * S} ${px + pw * .28} ${py + 70 * S} Q ${px + pw * .36} ${py + 70 * S} ${px + pw * .36} ${py + 50 * S} L ${px + pw * .36} ${py - 10 * S}`, '#8A8F96', 5 * S); clip.setAttribute('fill', 'none'); tl.fromTo(clip, { opacity: 0 }, { opacity: 1, duration: .1 }, t + .3);
+    t += .5;
+    const lx = fx + 60 * S, ly = fy + 170 * S + (portrait ? pw * 1.2 : 0), vw = portrait ? fw - 120 * S : fw - pw - 190 * S;
+    fd.forEach((f, i) => { const y = ly + i * fs * 2.4; const k = K.el('cf-k', (f.k || '') + '：', { left: lx + 'px', top: y + 'px', fontSize: fs * .8 + 'px' }); tl.fromTo(k, { opacity: 0 }, { opacity: 1, duration: .1 }, t);
+      K.path(`M ${lx} ${y + fs * 2} L ${lx + vw} ${y + fs * 2}`, '#B8A88A', 1.5 * S);
+      const v = K.el('cf-v', '', { left: lx + 'px', top: y + fs * .9 + 'px', fontSize: fs + 'px' }); t = write(v, f.v || '', t + .1, 16) + .15; });
+    const vd = K.el('cf-s', K.V.verdict || '已结案', { fontSize: (portrait ? 80 : 76) * S + 'px', transform: 'rotate(-12deg)' }); vd.style.left = fx + fw / 2 - vd.offsetWidth / 2 + 'px'; vd.style.top = fy + fh * .7 - vd.offsetHeight / 2 + 'px';
+    tl.fromTo(vd, { opacity: 0, scale: 2.5 }, { opacity: .9, scale: 1, duration: .22, ease: 'power4.in' }, t + .3);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

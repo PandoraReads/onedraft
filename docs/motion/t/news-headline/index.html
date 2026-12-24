@@ -1,0 +1,64 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "source", "type": "string", "label": "栏目 / 来源标签", "default": "AI 快讯"}, {"id": "date", "type": "string", "label": "日期", "default": "2026.12.03"}, {"id": "headline", "type": "string", "label": "新闻标题", "default": "Anthropic 发布新模型，编程能力再创新高"}, {"id": "marks", "type": "string", "label": "重点词", "default": "[\"编程能力\"]"}, {"id": "points", "type": "string", "label": "要点 JSON，0–3 条", "default": "[\"长任务可连续工作数小时\", \"价格不变\", \"今天起全量开放\"]"}, {"id": "credit", "type": "string", "label": "信息来源（可空）", "default": "来源：官方博客"}, {"id": "bg", "type": "string", "label": "背景：paper / green / white", "default": "paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .src { font-weight: 700; color: var(--card); display: flex; align-items: center; justify-content: center; white-space: nowrap; }
+  .dt { color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
+  .hd { font-weight: 700; line-height: 1.35; }
+  .pt { line-height: 1.3; }
+  .cr { color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="6.85">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/news-headline/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 6.85);
+    // 新闻标题卡：红色栏目章 + 日期 → 大标题逐行出现 + 荧光笔 → 要点逐条 → 来源
+    const b = portrait ? { x: W * .06, y: H * .2, w: W * .88, h: H * .6 } : { x: W * .08, y: H * .1, w: W * .84, h: H * .8 };
+    K.card(tl, b, .2);
+    const pad = 70 * S, sfs = (portrait ? 46 : 42) * S;
+    const sw = ((K.V.source || '').length * sfs + 60 * S), sh = sfs * 1.7;
+    const sp = K.path(K.roughRect(b.x + pad, b.y + pad, sw, sh, 3 * S), null, 0, C('--pen-red'));
+    const se = K.el('src', K.V.source || '', { left: b.x + pad + 'px', top: b.y + pad + 'px', width: sw + 'px', height: sh + 'px', fontSize: sfs + 'px' });
+    tl.fromTo([sp, se], { scale: 0, opacity: 0, transformOrigin: '0% 50%' }, { scale: 1, opacity: 1, duration: .35, ease: 'back.out(2)' }, .5);
+    const dt = K.el('dt', K.V.date || '', { fontSize: sfs * .9 + 'px' }); dt.style.left = b.x + b.w - pad - dt.offsetWidth + 'px'; dt.style.top = b.y + pad + (sh - dt.offsetHeight) / 2 + 'px';
+    tl.fromTo(dt, { opacity: 0 }, { opacity: 1, duration: .3 }, .7);
+    let y = b.y + pad + sh + 50 * S;
+    const hd = K.el('hd', null, { left: b.x + pad + 'px', top: y + 'px', width: b.w - 2 * pad + 'px', fontSize: (portrait ? 92 : 76) * S + 'px' });
+    const ks = K.markWords(hd, K.V.headline || '', K.parse(K.V.marks) || []);
+    tl.fromTo(hd, { opacity: 0, y: 20 * S }, { opacity: 1, y: 0, duration: .5 }, 1.0); K.animMarks(tl, ks, 1.6);
+    y += hd.offsetHeight + 40 * S;
+    const pts = K.parse(K.V.points) || [];
+    if (pts.length) {
+      const ln = K.drawable(K.path(K.roughLine(b.x + pad, y, b.x + b.w - pad, y, 4 * S), C('--ink'), K.SW * .5)); tl.to(ln, { strokeDashoffset: 0, duration: .3 }, 2.0); y += 40 * S;
+    }
+    const pfs = (portrait ? 60 : 46) * S;
+    pts.forEach((p, i) => {
+      const t = 2.3 + i * .45; K.badge(tl, b.x + pad + 26 * S, y + pfs * .62, 26 * S, i + 1, t);
+      const e = K.el('pt', p, { left: b.x + pad + 76 * S + 'px', top: y + 'px', width: b.w - 2 * pad - 76 * S + 'px', fontSize: pfs + 'px' });
+      tl.fromTo(e, { opacity: 0, x: 16 * S }, { opacity: 1, x: 0, duration: .3 }, t + .05); y += Math.max(e.offsetHeight, pfs * 1.3) + 22 * S;
+    });
+    if ((K.V.credit || '').trim()) {
+      const cr = K.el('cr', K.V.credit, { fontSize: 34 * S + 'px' }); cr.style.left = b.x + b.w - pad - cr.offsetWidth + 'px'; cr.style.top = b.y + b.h - pad * .8 - cr.offsetHeight + 'px';
+      tl.fromTo(cr, { opacity: 0 }, { opacity: 1, duration: .3 }, 2.5 + pts.length * .45);
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "Claude vs ChatGPT：写长文选谁？", "mode": "vs", "left": "{\"name\":\"Claude\",\"points\":[\"长文逻辑更稳\",\"文风自然\",\"上下文更长\"]}", "right": "{\"name\":\"ChatGPT\",\"points\":[\"联网搜索方便\",\"插件生态多\",\"出图一体\"]}", "winner": "left", "verdict": "写长文：Claude 胜", "bg": "paper"};

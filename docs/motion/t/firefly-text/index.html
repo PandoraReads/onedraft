@@ -1,0 +1,70 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "text",
+  "type": "string",
+  "label": "聚成的字（短，1–6 个字）",
+  "default": "10 万+"
+ },
+ {
+  "id": "caption",
+  "type": "string",
+  "label": "下面一句（可空）",
+  "default": "一个个小动作，聚成一次爆发"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .ft-c { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 800; color: #FFE9A8; text-shadow: 0 0 10px rgba(255,200,80,.6); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="5.6">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/firefly-text/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 5.6);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#0B0F14');
+    // 把字画到离屏 canvas 上，取像素点作为目标位置
+    const txt = K.V.text || '★', cv = document.createElement('canvas'), cw = Math.round(W / 6), ch = Math.round(H / 6); cv.width = cw; cv.height = ch;
+    const cx = cv.getContext('2d'), fz = Math.min(cw * .9 / Math.max(1, [...txt].length) * 1.25, ch * .45);
+    cx.fillStyle = '#fff'; cx.font = `900 ${fz}px "PingFang SC","Noto Sans CJK SC",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(txt, cw / 2, ch * .45);
+    const data = cx.getImageData(0, 0, cw, ch).data, tg = [];
+    for (let y = 0; y < ch; y += 2) for (let x = 0; x < cw; x += 2) if (data[(y * cw + x) * 4 + 3] > 128) tg.push([x * 6, y * 6]);
+    const N = Math.min(tg.length, 700), step = tg.length / N, dots = [];
+    for (let i = 0; i < N; i++) { const [tx, ty] = tg[Math.floor(i * step)], sx = W * K.rnd(), sy = H * K.rnd(), r = (2.5 + 2.5 * K.rnd()) * S;
+      const d = K.path(K.roughEllipse(0, 0, r, r, 0), null, 0, K.rnd() > .3 ? '#FFD86B' : '#FFF4C2'); d.style.filter = `drop-shadow(0 0 ${4 * S}px #FFB84D)`;
+      d.setAttribute('transform', `translate(${sx},${sy})`); dots.push({ d, sx, sy, tx, ty, wx: (K.rnd() - .5) * 120 * S, wy: (K.rnd() - .5) * 120 * S }); }
+    const o = { f: 0, w: 0 };
+    const upd = () => dots.forEach((p) => { const e = o.f * o.f * (3 - 2 * o.f), x = p.sx + p.wx * Math.sin(o.w + p.sx) * (1 - e) + (p.tx - p.sx) * e, y = p.sy + p.wy * Math.cos(o.w + p.sy) * (1 - e) + (p.ty - p.sy) * e; p.d.setAttribute('transform', `translate(${x},${y})`); });
+    tl.to(o, { w: 6, duration: 5, ease: 'none', onUpdate: upd }, 0);
+    tl.to(o, { f: 1, duration: 2.2, ease: 'none', onUpdate: upd }, 1.2);
+    tl.fromTo(dots.map((p) => p.d), { opacity: 0 }, { opacity: 1, duration: .6, stagger: { amount: .6 } }, 0);
+    if (K.V.caption) { const c = K.el('ft-c', K.V.caption, { top: H * .78 + 'px', fontSize: (portrait ? 44 : 38) * S + 'px' }); tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: .6 }, 3.5); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

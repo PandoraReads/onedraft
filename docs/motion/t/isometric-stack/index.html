@@ -1,0 +1,83 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "AI 应用的 4 层结构"
+ },
+ {
+  "id": "layers",
+  "type": "string",
+  "label": "层 JSON：[{name, sub?}]，从下往上，3–5 层",
+  "default": "[{\"name\": \"算力\", \"sub\": \"GPU / 云\"}, {\"name\": \"大模型\", \"sub\": \"Claude、GPT\"}, {\"name\": \"工具与记忆\", \"sub\": \"MCP、知识库\"}, {\"name\": \"你的工作流\", \"sub\": \"Agent 帮你干活\"}]"
+ },
+ {
+  "id": "highlight",
+  "type": "string",
+  "label": "高亮哪一层（从下往上数，0 = 不高亮）",
+  "default": "4"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .is-n { position: absolute; font-weight: 900; white-space: nowrap; }
+  .is-s { position: absolute; color: var(--ink-soft); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="6.6">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/isometric-stack/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 6.6);
+
+    const ly = K.parse(K.V.layers), n = ly.length, hi = parseInt(K.V.highlight || '0', 10);
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
+    const cx = portrait ? W * .33 : W * .34, bw = (portrait ? 270 : 280) * S, dz = bw * .5, th = (portrait ? 70 : 56) * S;
+    const avail = H * .93 - T.bottom - 60 * S, gap = Math.min((avail - dz * 2 - th) / Math.max(1, n - 1), th * (portrait ? 3.4 : 2.4));
+    const used = dz * 2 + th + gap * (n - 1), off = Math.max(0, (avail - used) / 2);
+    const baseY = T.bottom + 60 * S + off + dz + th + gap * (n - 1);
+    const shade = (hex, k) => { const m = hex.match(/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i); if (!m) return hex; return '#' + [1, 2, 3].map(j => Math.max(0, Math.min(255, Math.round(parseInt(m[j], 16) * k))).toString(16).padStart(2, '0')).join(''); };
+    ly.forEach((l, i) => {
+      const y = baseY - i * gap, t = 1.1 + i * .7, top = (i + 1 === hi) ? (C('--accent-fill') || C('--marker')) : C('--card');
+      const base = top.startsWith('#') ? top : (C('--paper-dot').startsWith('#') ? C('--paper-dot') : '#888888');
+      const P = (pts) => 'M ' + pts.map(p => p.join(' ')).join(' L ') + ' Z';
+      const T0 = [[cx, y - dz - th], [cx + bw, y - th], [cx, y + dz - th], [cx - bw, y - th]];
+      const Lf = [[cx - bw, y - th], [cx, y + dz - th], [cx, y + dz], [cx - bw, y]];
+      const Rf = [[cx + bw, y - th], [cx, y + dz - th], [cx, y + dz], [cx + bw, y]];
+      const sk = C('--card-stroke') || C('--ink');
+      const g = [K.path(P(Lf), sk, K.SW * .5, shade(base, .82)), K.path(P(Rf), sk, K.SW * .5, shade(base, .68)), K.path(P(T0), sk, K.SW * .5, top)];
+      tl.fromTo(g, { opacity: 0, y: -120 * S }, { opacity: 1, y: 0, duration: .45, ease: 'bounce.out' }, t);
+      const lx = cx + bw + 60 * S, fs = (portrait ? 46 : 42) * S;
+      const ln = K.drawable(K.path(`M ${cx + bw * .6} ${y - th - dz * .1} L ${lx - 10 * S} ${y - th - dz * .1}`, C('--ink-soft'), K.SW * .4));
+      tl.to(ln, { strokeDashoffset: 0, duration: .25 }, t + .35);
+      const nm = K.el('is-n', l.name || '', { left: lx + 'px', top: y - th - dz * .1 - fs * .9 + 'px', fontSize: fs + 'px' });
+      const sb = l.sub ? K.el('is-s', l.sub, { left: lx + 'px', top: y - th - dz * .1 + fs * .25 + 'px', fontSize: fs * .62 + 'px' }) : null;
+      tl.fromTo([nm, sb].filter(Boolean), { opacity: 0, x: -14 * S }, { opacity: 1, x: 0, duration: .3 }, t + .45);
+    });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

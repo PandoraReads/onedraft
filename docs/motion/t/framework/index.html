@@ -1,0 +1,96 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "title", "type": "string", "label": "标题", "default": "PARA：四个文件夹管好所有笔记"}, {"id": "mode", "type": "string", "label": "pyramid 金字塔 / quadrant 四象限 / cycle 循环", "default": "quadrant"}, {"id": "items", "type": "string", "label": "条目 JSON：[{text, sub?}]；金字塔从上到下 3–5 层；四象限按 右上、左上、左下、右下；循环 3–6 个", "default": "[{\"text\": \"Projects\", \"sub\": \"有截止日期的项目\"}, {\"text\": \"Areas\", \"sub\": \"长期负责的领域\"}, {\"text\": \"Resources\", \"sub\": \"感兴趣的资料\"}, {\"text\": \"Archives\", \"sub\": \"已完成 / 不再活跃\"}]"}, {"id": "axes", "type": "string", "label": "四象限坐标轴 JSON：{x:[左,右], y:[下,上]}（可空）", "default": "{}"}, {"id": "highlight", "type": "string", "label": "红笔圈出第几个（0 = 不圈）", "default": "1"}, {"id": "bg", "type": "string", "label": "背景：paper / green / white", "default": "paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .it { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .it .t { font-weight: 700; line-height: 1.15; }
+  .it .s { color: var(--ink-soft); margin-top: .25em; line-height: 1.2; }
+  .ax { color: var(--ink-soft); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="8.1">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/framework/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 8.1);
+    // 框架图：标题 → 按模式画结构（金字塔逐层 / 四象限坐标 + 四格 / 循环节点 + 弧形箭头）→ 红笔圈重点
+    const items = K.parse(K.V.items) || [], n = items.length, mode = K.V.mode || 'pyramid', hi = parseInt(K.V.highlight || '0', 10);
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, .2);
+    const top = T.bottom + (portrait ? 100 : 60) * S, bot = H * (portrait ? .9 : .93), cx = W / 2;
+    const cells = []; const T0 = 1.3, ST = .8;
+    function label(i, x, y, w, h, fsT) {
+      const e = K.el('it', null, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+      K.el('t', items[i].text || '', { position: 'static', fontSize: fsT + 'px' }, e);
+      if (items[i].sub) K.el('s', items[i].sub, { position: 'static', fontSize: fsT * .6 + 'px' }, e);
+      return e;
+    }
+    if (mode === 'pyramid') {
+      const h = bot - top, bw = portrait ? W * .9 : Math.min(W * .62, h * 1.45), lh = h / n;
+      items.forEach((it, i) => {
+        const w0 = bw * (.22 + .78 * i / n), w1 = bw * (.22 + .78 * (i + 1) / n), y0 = top + i * lh, y1 = y0 + lh - 10 * S;
+        const d = `M ${cx - w0 / 2} ${y0} L ${cx + w0 / 2} ${y0} L ${cx + w1 / 2} ${y1} L ${cx - w1 / 2} ${y1} Z`;
+        const fill = K.path(d, null, 0, i === 0 ? (C('--accent-fill') || C('--marker')) : C('--card'));
+        const p = K.drawable(K.path(d, C('--ink'), K.SW)); const t = T0 + i * ST;
+        tl.fromTo(fill, { opacity: 0 }, { opacity: 1, duration: .3 }, t); tl.to(p, { strokeDashoffset: 0, duration: .5 }, t);
+        const lw = (w0 + w1) / 2 * .8, fs = Math.min(lh * .32, (portrait ? 62 : 50) * S);
+        const e = label(i, cx - lw / 2, y0, lw, lh - 10 * S, fs);
+        if (i === 0) e.style.color = C('--on-accent') || C('--ink');
+        tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .3 }, t + .25);
+        cells.push({ x: cx - (w0 + w1) / 4, y: y0, w: (w0 + w1) / 2, h: lh });
+      });
+    } else if (mode === 'quadrant') {
+      const ax = K.parse(K.V.axes) || {}, sz = Math.min(W * (portrait ? .86 : .5), bot - top - 60 * S), x0 = cx - sz / 2, y0 = top + 10 * S;
+      [[x0, y0 + sz / 2, x0 + sz, y0 + sz / 2], [cx, y0 + sz, cx, y0]].forEach((l, k) => {
+        const p = K.drawable(K.path(K.roughLine(...l, 4 * S), C('--ink'), K.SW)); tl.to(p, { strokeDashoffset: 0, duration: .5 }, 1.1 + k * .2);
+        const a = Math.atan2(l[3] - l[1], l[2] - l[0]), L = 24 * S, hd = `M ${l[2]} ${l[3]} L ${l[2] - L * Math.cos(a - .5)} ${l[3] - L * Math.sin(a - .5)} M ${l[2]} ${l[3]} L ${l[2] - L * Math.cos(a + .5)} ${l[3] - L * Math.sin(a + .5)}`;
+        const h2 = K.drawable(K.path(hd, C('--ink'), K.SW)); tl.to(h2, { strokeDashoffset: 0, duration: .15 }, 1.55 + k * .2);
+      });
+      const afs = 34 * S;
+      if (ax.x) { [ax.x[0], ax.x[1]].forEach((t, k) => { const e = K.el('ax', t, { fontSize: afs + 'px' }); e.style.left = (k ? x0 + sz - e.offsetWidth : x0) + 'px'; e.style.top = y0 + sz / 2 + 10 * S + 'px'; tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .3 }, 1.7); }); }
+      if (ax.y) { [ax.y[0], ax.y[1]].forEach((t, k) => { const e = K.el('ax', t, { fontSize: afs + 'px' }); e.style.left = cx + 14 * S + 'px'; e.style.top = (k ? y0 - 4 * S : y0 + sz - afs * 1.3) + 'px'; tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .3 }, 1.7); }); }
+      const q = sz / 2, pos = [[cx, y0], [x0, y0], [x0, y0 + q], [cx, y0 + q]];
+      items.slice(0, 4).forEach((it, i) => {
+        const [x, y] = pos[i], b = { x: x + 26 * S, y: y + 40 * S, w: q - 52 * S, h: q - 80 * S }, t = 1.9 + i * ST;
+        K.card(tl, b, t); const e = label(i, b.x, b.y, b.w, b.h, (portrait ? 58 : 48) * S);
+        tl.fromTo(e, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .3 }, t + .25); cells.push(b);
+      });
+    } else {   // cycle
+      const R = Math.min(W * (portrait ? .3 : .2), (bot - top) * .36), cy = top + (bot - top) / 2, nw = (portrait ? 330 : 280) * S, nh = (portrait ? 170 : 130) * S;
+      items.forEach((it, i) => {
+        const a = -Math.PI / 2 + i / n * Math.PI * 2, x = cx + Math.cos(a) * R * (portrait ? 1 : 1.5), y = cy + Math.sin(a) * R;
+        const b = { x: x - nw / 2, y: y - nh / 2, w: nw, h: nh }, t = T0 + i * ST;
+        K.card(tl, b, t); const e = label(i, b.x, b.y, b.w, b.h, (portrait ? 60 : 46) * S);
+        tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .3 }, t + .25); cells.push(b);
+        K.badge(tl, b.x + 4 * S, b.y + 4 * S, 30 * S, i + 1, t + .15);
+        const a1 = a + .5 / n * Math.PI * 2 * .55, a2 = a + 1 / n * Math.PI * 2 - .5 / n * Math.PI * 2 * .55, ex = portrait ? 1 : 1.5;
+        let d = ''; for (let k = 0; k <= 16; k++) { const aa = a1 + (a2 - a1) * k / 16; d += (k ? ' L ' : 'M ') + (cx + Math.cos(aa) * R * 1.02 * ex) + ' ' + (cy + Math.sin(aa) * R * 1.02); }
+        const arc = K.drawable(K.path(d, C('--pen-blue'), K.SW)); tl.to(arc, { strokeDashoffset: 0, duration: .35 }, t + .5);
+        const ax2 = cx + Math.cos(a2) * R * 1.02 * ex, ay2 = cy + Math.sin(a2) * R * 1.02, ta = Math.atan2(Math.cos(a2) * R, -Math.sin(a2) * R * ex), L = 22 * S;
+        const hd = K.drawable(K.path(`M ${ax2} ${ay2} L ${ax2 - L * Math.cos(ta - .5)} ${ay2 - L * Math.sin(ta - .5)} M ${ax2} ${ay2} L ${ax2 - L * Math.cos(ta + .5)} ${ay2 - L * Math.sin(ta + .5)}`, C('--pen-blue'), K.SW));
+        tl.to(hd, { strokeDashoffset: 0, duration: .12 }, t + .82);
+      });
+    }
+    if (hi >= 1 && hi <= cells.length) {
+      const b = cells[hi - 1], t = (mode === 'quadrant' ? 1.9 : T0) + n * ST + .2;
+      const p = K.drawable(K.path(K.roughEllipse(b.x + b.w / 2, b.y + b.h / 2, b.w * .58, b.h * .66, 10 * S), C('--pen-red'), K.SW * 1.1));
+      tl.to(p, { strokeDashoffset: 0, duration: .6, ease: 'power2.inOut' }, t);
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

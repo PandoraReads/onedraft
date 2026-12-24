@@ -1,0 +1,49 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "brand", "type": "string", "label": "品牌名", "default": "你的账号名"}, {"id": "tag", "type": "string", "label": "黄色胶囊副标题", "default": "AI 工作流 · 第二大脑"}, {"id": "slogan", "type": "string", "label": "一句话", "default": "带你把 AI 用进每天的工作和学习"}, {"id": "bg", "type": "string", "label": "背景：dark / paper", "default": "dark"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  #root.bg-dark { background: #111111; }
+  .bn { font-weight: 900; white-space: nowrap; color: #FFFFFF; }
+  .tg { font-weight: 900; white-space: nowrap; display: flex; align-items: center; justify-content: center; color: #111111; }
+  .sl { white-space: nowrap; color: #D8D8D8; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="3.0">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/brand-outro/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 3.0);
+    // 品牌片尾卡：品牌名淡入上浮 → 黄色胶囊弹出 → 一句话淡入
+    const dark = (K.V.bg || 'dark') === 'dark';
+    const bfs = (portrait ? 104 : 96) * S;
+    const bn = K.el('bn', K.V.brand || '', { fontSize: bfs + 'px', color: dark ? '#FFFFFF' : C('--ink') });
+    while (bn.offsetWidth > W * .9 && bfs > 40 * S) bn.style.fontSize = parseFloat(bn.style.fontSize) - 4 * S + 'px';
+    bn.style.left = (W - bn.offsetWidth) / 2 + 'px'; bn.style.top = H / 2 - bn.offsetHeight - 30 * S + 'px';
+    tl.fromTo(bn, { opacity: 0, y: 24 * S }, { opacity: 1, y: 0, duration: .5, ease: 'power2.out' }, .1);
+    const tfs = (portrait ? 44 : 40) * S, tg = K.el('tg', K.V.tag || '', { fontSize: tfs + 'px', padding: `${10 * S}px ${34 * S}px` });
+    const tw = tg.offsetWidth, th = tg.offsetHeight, tx = (W - tw) / 2, ty = H / 2;
+    tg.style.left = tx + 'px'; tg.style.top = ty + 'px';
+    const pill = K.path(K.roundRect(tx, ty, tw, th, th / 2), null, 0, '#FFD60A');
+    tl.fromTo([pill, tg], { scale: 0, opacity: 0, transformOrigin: `${W / 2}px ${ty + th / 2}px` }, { scale: 1, opacity: 1, duration: .4, ease: 'back.out(2.5)' }, .55);
+    const sl = K.el('sl', K.V.slogan || '', { fontSize: (portrait ? 40 : 34) * S + 'px', color: dark ? '#D8D8D8' : C('--ink-soft') });
+    sl.style.left = (W - sl.offsetWidth) / 2 + 'px'; sl.style.top = ty + th + 50 * S + 'px';
+    tl.fromTo(sl, { opacity: 0 }, { opacity: 1, duration: .4 }, .95);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

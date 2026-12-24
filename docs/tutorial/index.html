@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OneDraft 教程 · 从零到第一条成片</title>
+<meta name="description" content="OneDraft 新手视频教程：安装、写第一份导演稿、配画面、一键剪辑、推送剪映。每集几分钟，跟着做就能跑通。">
+<meta property="og:title" content="OneDraft 教程 · 从零到第一条成片">
+<meta property="og:type" content="website">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/logo-256.png">
+<link rel="stylesheet" href="../assets/site.css?v=20261226">
+<style>
+/* 教程页 —— 复用 site.css 的 token / 顶栏 / 按钮，页面自身的播放器和章节列表在这里定义 */
+.tut { padding: 120px 0 0; text-align: center; background: radial-gradient(70% 60% at 50% 0%, #FFFFFF 0%, var(--bg) 72%); }
+.tut .tag { height: 36px; font-size: 15px; }
+.tut h1 { font-size: 48px; line-height: 60px; margin: 24px 0 18px; letter-spacing: -.6px; font-weight: 900; }
+.tut .sub { max-width: 640px; margin: 0 auto; color: var(--muted); font-size: 18px; line-height: 30px; }
+.tut .stats { margin: 24px auto 0; display: inline-flex; color: var(--muted); font-size: 15px; }
+.tut .stats i { font-style: normal; margin: 0 18px; color: #C3C6D6; }
+
+.tut-body { padding: 48px 0 72px; }
+.tgrid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 28px; align-items: start; }
+
+.player { position: relative; border-radius: 18px; overflow: hidden; background: var(--ink); box-shadow: var(--shadow-float); }
+.player video { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; background: var(--ink); }
+.player .cap { position: absolute; left: 16px; bottom: 14px; color: #fff; font-size: 15px; font-weight: 600; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
+.player .len { position: absolute; right: 12px; bottom: 12px; font-size: 12px; color: #fff; background: rgba(0,0,0,.5); padding: 3px 10px; border-radius: 999px; }
+
+.chapters { border-radius: 18px; background: #fff; padding: 8px; box-shadow: var(--shadow-card); }
+.chapters h3 { font-size: 14px; color: var(--muted); font-weight: 600; padding: 12px 14px 8px; }
+.chapters .item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; }
+.chapters .item:hover { background: var(--bg-eco); }
+.chapters .item i { font-style: normal; font-family: var(--mono); font-size: 12px; color: #BF57FF; flex: none; }
+.chapters .item b { font-size: 14.5px; font-weight: 600; color: var(--ink); flex: 1; line-height: 22px; }
+.chapters .item span { flex: none; font-size: 12px; color: var(--soft); background: var(--bg-eco); padding: 3px 10px; border-radius: 999px; }
+
+.tut .cta { padding: 0 0 72px; text-align: center; }
+.tut .cta h2 { font-size: 28px; margin-bottom: 12px; }
+.tut .cta p { color: var(--muted); margin-bottom: 24px; }
+
+@media (max-width: 860px) {
+  .tut { padding-top: 96px; }
+  .tut h1 { font-size: 34px; line-height: 44px; }
+  .tut .sub { font-size: 16px; line-height: 28px; }
+  .tgrid { grid-template-columns: 1fr; gap: 20px; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav" id="nav">
+  <div class="container">
+    <a class="brand" href="/"><img src="../assets/logo.svg" alt="" width="26" height="26"><b>OneDraft</b></a>
+    <nav class="links" id="navLinks">
+      <a href="/#workflow">工作流</a>
+      <a href="/tutorial/" class="on">教程</a>
+      <a href="/motion/">动效库</a>
+      <a href="/#faq">Q&amp;A</a>
+    </nav>
+    <button class="menu" id="menuBtn" aria-label="菜单" aria-controls="navLinks" aria-expanded="false"><svg class="bars" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"/></svg><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg></button>
+    <a class="pill" data-gh="repo" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>在 GitHub 开源</a>
+    <a class="btn-dark" data-gh="releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg> <span class="long">下载 macOS App</span><span class="short">下载</span></a>
+  </div>
+</header>
+
+<main>
+
+<!-- 首屏 -->
+<section class="tut">
+  <div class="container">
+    <span class="tag">新手教程 · 视频陆续录制中</span>
+    <h1>从零到第一条成片</h1>
+    <p class="sub">每集几分钟，跟着做就能跑通：安装 → 导演稿 → 配画面 → 一键剪辑 → 推送剪映。</p>
+    <p class="stats">6 集<i>|</i>每集 3–5 分钟<i>|</i>做完一条完整的口播视频</p>
+  </div>
+</section>
+
+<!-- 播放器 + 章节 -->
+<section class="tut-body">
+  <div class="container">
+    <div class="tgrid">
+      <div class="player">
+        <video src="../assets/video/demo.mp4" controls playsinline preload="metadata"></video>
+        <span class="cap">演示：从导演稿到成片的完整流程</span>
+        <span class="len">1:20</span>
+      </div>
+      <div class="chapters">
+        <h3>课程目录</h3>
+        <div class="item"><i>01</i><b>安装与首次启动</b><span>制作中</span></div>
+        <div class="item"><i>02</i><b>认识导演稿：一句话一个画面</b><span>制作中</span></div>
+        <div class="item"><i>03</i><b>配画面：录屏、空镜与动效库</b><span>制作中</span></div>
+        <div class="item"><i>04</i><b>一键剪辑：流水线各阶段在做什么</b><span>制作中</span></div>
+        <div class="item"><i>05</i><b>推送剪映：草稿结构怎么改</b><span>制作中</span></div>
+        <div class="item"><i>06</i><b>动效库：下载与自定义版式</b><span>制作中</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 下载 -->
+<section class="cta">
+  <div class="container">
+    <h2>装上，用示例项目跑一遍</h2>
+    <p>第一次打开会自动载入示例：一份导演稿、一条成片、一张拆解报告。</p>
+    <div class="actions" style="display:flex;justify-content:center;gap:16px;flex-wrap:wrap">
+      <a class="btn-hero brand" data-gh="releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg> 下载 macOS App</a>
+      <a class="btn-hero ghost" href="/motion/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg> 去动效库挑版式</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    <div class="legal">
+      <span>© 2026 Rae Pam（潘多拉） · <a href="/" style="text-decoration:none">OneDraft 官网</a> · MIT 许可</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// 仓库相关链接 + 顶栏滚动阴影 + 移动端菜单（与 site.js / motion.js 同款逻辑，本地独立一份）
+(function () {
+  const base = 'https://github.com/PandoraReads/onedraft';
+  const links = { repo: base, releases: base + '/releases' };
+  document.querySelectorAll('[data-gh]').forEach((a) => { a.href = links[a.dataset.gh] || base; });
+
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('on', scrollY > 8), { passive: true });
+
+  const menu = document.getElementById('menuBtn'), navLinks = document.getElementById('navLinks');
+  const close = () => { navLinks.classList.remove('open'); menu.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); };
+  menu.onclick = () => {
+    const open = navLinks.classList.toggle('open');
+    menu.classList.toggle('open', open); menu.setAttribute('aria-expanded', String(open));
+  };
+  navLinks.addEventListener('click', (e) => { if (e.target.tagName === 'A') close(); });
+  addEventListener('resize', close);
+
+  // 演示视频的真实时长替换占位角标
+  const v = document.querySelector('.player video'), len = document.querySelector('.player .len');
+  v.addEventListener('loadedmetadata', () => {
+    const n = Math.round(v.duration);
+    len.textContent = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+  });
+})();
+</script>
+</body>
+</html>

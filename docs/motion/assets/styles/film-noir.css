@@ -1,0 +1,17 @@
+/* 风格包：黑白胶片 (film-noir)。暗灰底、胶片颗粒和暗角、纯白字、一道血红强调。适合悬念开场、反转、"真相是……"类内容。参考：awesome-opus5-5-videos 合集里的「胶片颗粒 / 惊悚片头」题材（只取方向，原创实现）。 */
+:root {
+  --paper: #161616; --paper-dot: #161616;
+  --ink: #EDEDED; --ink-soft: #9A9A9A; --title-ink: #FFFFFF;
+  --marker: #C21E1E; --marker-alpha: 0.9; --hl-radius: 0; --kw: rgba(194, 30, 30, .7);
+  --pen-red: #D62A2A; --pen-blue: #EDEDED;
+  --card: #222222; --card-stroke: #EDEDED; --shadow-color: #000;
+  --accent-fill: #D62A2A; --on-accent: #FFFFFF;
+  --font-hand: 'Songti SC', 'Noto Serif CJK SC', Georgia, serif; --title-weight: 900;
+  --stroke: 2px; --roughness: 0; --radius: 0; --title-stroke: 0;
+  --shadow-offset: 0; --shadow-alpha: 0;
+}
+html #root.bg-paper { background-color: #161616;
+  background-image: radial-gradient(ellipse at 50% 50%, transparent 45%, rgba(0,0,0,.75) 100%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 100% 100%, 160px 160px; background-repeat: no-repeat, repeat; }
+html .title .txt { letter-spacing: .08em; }

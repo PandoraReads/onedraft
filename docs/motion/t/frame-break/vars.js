@@ -1,0 +1,1 @@
+window.__OC_VARS = {"kicker": "第 3 期", "title": "别再手动整理了", "hero": "🤖", "sub": "让 Bot 替你干", "bg": "paper"};

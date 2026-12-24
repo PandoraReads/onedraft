@@ -1,0 +1,69 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "lines",
+  "type": "string",
+  "label": "字幕 JSON：[\"…\"] 2–4 行",
+  "default": "[\"凌晨 2:13\", \"他还在剪那条视频\", \"这已经是第 7 版了\"]"
+ },
+ {
+  "id": "stamp",
+  "type": "string",
+  "label": "右下角时间码",
+  "default": "DEC 04 2026"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .vh-r { position: absolute; font-weight: 900; color: #fff; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; white-space: nowrap; text-shadow: 2px 0 #ff0040, -2px 0 #00e0ff; }
+  .vh-l { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #fff; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; text-shadow: 3px 0 #ff0040, -3px 0 #00e0ff; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="6.6">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/vhs-tape/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 6.6);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);const BGP = (c) => K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, c);
+    const ls = (K.parse(K.V.lines) || []).slice(0, 4);
+    BGP('#C9B458');
+    // 无尽黄色走廊：几层透视墙
+    for (let k = 0; k < 5; k++) { const f = k / 5, m = W * .5 * f * .9, mh = H * .5 * f * .9; K.path(K.shape(m, mh, W - 2 * m, H - 2 * mh, 0), '#8A7A30', 3 * S, k % 2 ? '#D9C66A' : '#C4B052').setAttribute('opacity', .9); }
+    for (let k = 0; k < 6; k++) K.path(K.shape(W * (.1 + k * .15), H * .13, W * .08, H * .02, 0), null, 0, '#FFFBE0').setAttribute('opacity', .8);
+    // 跟踪噪线 + 整体抖动
+    const bands = [0, 1, 2].map(() => { const b = K.path(K.shape(0, 0, W, H * .03, 0), null, 0, '#fff'); b.setAttribute('opacity', .25); return b; });
+    bands.forEach((b, i) => tl.fromTo(b, { y: -H * .1 }, { y: H * 1.05, duration: 1.6 + i * .5, ease: 'none', repeat: 5 }, i * .4));
+    tl.to(['#ink', '#layer'], { x: 4 * S, duration: .05, yoyo: true, repeat: 3 }, 1.2); tl.to(['#ink', '#layer'], { x: -6 * S, skewX: 2, duration: .05, yoyo: true, repeat: 3 }, 3.5); tl.set(['#ink', '#layer'], { x: 0, skewX: 0 }, 3.8);
+    const fs = (portrait ? 40 : 36) * S, rec = K.el('vh-r', '● REC', { left: W * .05 + 'px', top: H * .05 + 'px', fontSize: fs + 'px', color: '#ff2b2b' });
+    tl.to(rec, { opacity: 0, duration: .01, repeat: 9, yoyo: true, repeatDelay: .5 }, .5);
+    K.el('vh-r', 'PLAY ▶', { right: W * .05 + 'px', top: H * .05 + 'px', fontSize: fs + 'px' });
+    const tc = K.el('vh-r', '', { fontSize: fs + 'px' }); tc.style.right = W * .05 + 'px'; tc.style.top = H * .9 + 'px'; const o = { s: 0 };
+    tl.to(o, { s: 7, duration: 7, ease: 'none', onUpdate: () => tc.textContent = `${K.V.stamp || ''}  02:13:${String(Math.floor(o.s)).padStart(2, '0')}` }, 0);
+    ls.forEach((l, i) => { const e = K.el('vh-l', l, { top: H * (.62 + i * .08) + 'px', fontSize: (portrait ? 52 : 48) * S + 'px' }); tl.set(e, { opacity: 0 }, 0); tl.set(e, { opacity: 1 }, .8 + i * 1.2); });
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"tag": "CHAPTER 01", "title": "一个群，\\n三家 Agent", "desc": "方案、写码、复查，交给同一个群接力完成", "hat": "yellow", "hold": "1.5"};

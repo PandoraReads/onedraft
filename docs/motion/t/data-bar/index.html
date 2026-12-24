@@ -1,0 +1,80 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "title", "type": "string", "label": "标题", "default": "Apex Dashboard 下载量"}, {"id": "mode", "type": "string", "label": "bars 条形图 / big 关键数字", "default": "bars"}, {"id": "bars", "type": "string", "label": "条形 JSON：[{label, value}]，2–6 条", "default": "[{\"label\": \"3 月\", \"value\": 8}, {\"label\": \"6 月\", \"value\": 21}, {\"label\": \"9 月\", \"value\": 45}, {\"label\": \"11 月\", \"value\": 68}]"}, {"id": "unit", "type": "string", "label": "单位", "default": "K"}, {"id": "highlight", "type": "string", "label": "高亮第几条（0 = 最大值）", "default": "0"}, {"id": "big", "type": "string", "label": "关键数字（big 模式）", "default": "68K+"}, {"id": "caption", "type": "string", "label": "数字下的说明（big 模式）", "default": "累计下载，仍在增长"}, {"id": "bg", "type": "string", "label": "背景：paper / green / white", "default": "paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .lb { font-weight: 700; white-space: nowrap; }
+  .vl { font-weight: 700; white-space: nowrap; }
+  .big { font-weight: 700; color: var(--pen-red); white-space: nowrap; line-height: 1; }
+  .cap { font-weight: 700; text-align: center; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="6.3">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/data-bar/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 6.3);
+    // 数据条：标题 → 条形依次从 0 长到目标值（数字跟着滚动）→ 最高 / 指定条刷红并圈注
+    //       big 模式：大数字从 0 滚到目标值 → 荧光笔划说明 → 红笔圈数字
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, .2);
+    const top = T.bottom + (portrait ? 110 : 80) * S, bot = H * .9;
+    if ((K.V.mode || 'bars') === 'big') {
+      const raw = K.V.big || '', m = raw.match(/[\d.]+/), num = m ? parseFloat(m[0]) : 0, pre = m ? raw.slice(0, m.index) : raw, suf = m ? raw.slice(m.index + m[0].length) : '';
+      const dec = m && m[0].includes('.') ? m[0].split('.')[1].length : 0, fs = (portrait ? 290 : 240) * S;
+      const bg = K.el('big', raw, { fontSize: fs + 'px' }); bg.style.left = (W - bg.offsetWidth) / 2 + 'px'; bg.style.top = top + (bot - top) * (portrait ? .38 : .32) - fs / 2 + 'px';
+      const o = { v: 0 }; tl.fromTo(bg, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .4 }, 1.0);
+      tl.fromTo(o, { v: 0 }, { v: num, duration: 1.2, ease: 'power2.out', onUpdate: () => { bg.textContent = pre + o.v.toFixed(dec) + suf; } }, 1.0);
+      const cap = K.el('cap', null, { fontSize: (portrait ? 72 : 56) * S + 'px', width: W * .8 + 'px', left: W * .1 + 'px' });
+      const sp = document.createElement('span'); sp.className = 'kw'; sp.textContent = K.V.caption || ''; cap.appendChild(sp);
+      cap.style.top = bg.offsetTop + fs * 1.5 + 'px'; tl.fromTo(cap, { opacity: 0 }, { opacity: 1, duration: .3 }, 2.3); K.animMarks(tl, [sp], 2.5);
+      const p = K.drawable(K.path(K.roughEllipse(W / 2, bg.offsetTop + bg.offsetHeight / 2, bg.offsetWidth * (portrait ? .58 : .65), fs * .7, 12 * S), C('--pen-red'), K.SW * 1.1));
+      tl.to(p, { strokeDashoffset: 0, duration: .6 }, 3.0);
+    } else {
+      const bars = K.parse(K.V.bars) || [], n = bars.length, max = Math.max(...bars.map(b => +b.value), 1);
+      let hi = parseInt(K.V.highlight || '0', 10); if (!hi) hi = bars.findIndex(b => +b.value === max) + 1;
+      const unit = K.V.unit || '', fs = (portrait ? 58 : 42) * S;
+      if (!portrait) {   // 竖条
+        const x0 = W * .14, x1 = W * .86, base = bot - 60 * S, maxH = base - top - 70 * S, slot = (x1 - x0) / n, bw = Math.min(slot * .55, 200 * S);
+        const ax = K.drawable(K.path(K.roughLine(x0 - 20 * S, base, x1 + 20 * S, base, 3 * S), C('--ink'), K.SW)); tl.to(ax, { strokeDashoffset: 0, duration: .5 }, .9);
+        bars.forEach((b, i) => {
+          const h = maxH * b.value / max, x = x0 + slot * i + (slot - bw) / 2, t = 1.3 + i * .55, red = i + 1 === hi;
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); K.svg.appendChild(g);
+          K.path(K.roughRect(x, base - h, bw, h, 4 * S), C('--ink'), K.SW * .8, red ? C('--pen-red') : C('--marker'), g);
+          tl.fromTo(g, { scaleY: 0, transformOrigin: `50% ${base}px` }, { scaleY: 1, duration: .6, ease: 'power2.out' }, t);
+          const lb = K.el('lb', b.label, { fontSize: fs + 'px' }); lb.style.left = x + bw / 2 - lb.offsetWidth / 2 + 'px'; lb.style.top = base + 14 * S + 'px';
+          const vl = K.el('vl', b.value + unit, { fontSize: fs + 'px', color: red ? C('--pen-red') : C('--ink') }); vl.style.left = x + bw / 2 - vl.offsetWidth / 2 + 'px'; vl.style.top = base - h - fs * 1.4 + 'px';
+          const o = { v: 0 }; tl.fromTo([lb, vl], { opacity: 0 }, { opacity: 1, duration: .2 }, t);
+          tl.fromTo(o, { v: 0 }, { v: +b.value, duration: .6, ease: 'power2.out', onUpdate: () => { vl.textContent = (Number.isInteger(+b.value) ? Math.round(o.v) : o.v.toFixed(1)) + unit; } }, t);
+        });
+      } else {           // 横条
+        const lw = 200 * S, x0 = W * .08 + lw, x1 = W * .82, slot = (bot - top) / n, bh = Math.min(slot * .6, 170 * S);
+        bars.forEach((b, i) => {
+          const w = (x1 - x0) * b.value / max, y = top + slot * i + (slot - bh) / 2, t = 1.3 + i * .55, red = i + 1 === hi;
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); K.svg.appendChild(g);
+          K.path(K.roughRect(x0, y, w, bh, 4 * S), C('--ink'), K.SW * .8, red ? C('--pen-red') : C('--marker'), g);
+          tl.fromTo(g, { scaleX: 0, transformOrigin: `${x0}px 50%` }, { scaleX: 1, duration: .6, ease: 'power2.out' }, t);
+          const lb = K.el('lb', b.label, { fontSize: fs + 'px' }); lb.style.left = x0 - 24 * S - lb.offsetWidth + 'px'; lb.style.top = y + bh / 2 - lb.offsetHeight / 2 + 'px';
+          const vl = K.el('vl', b.value + unit, { fontSize: fs + 'px', color: red ? C('--pen-red') : C('--ink') }); vl.style.left = x0 + w + 20 * S + 'px'; vl.style.top = y + bh / 2 - vl.offsetHeight / 2 + 'px';
+          const o = { v: 0 }; tl.fromTo([lb, vl], { opacity: 0 }, { opacity: 1, duration: .2 }, t);
+          tl.fromTo(o, { v: 0 }, { v: +b.value, duration: .6, ease: 'power2.out', onUpdate: () => { vl.textContent = (Number.isInteger(+b.value) ? Math.round(o.v) : o.v.toFixed(1)) + unit; } }, t);
+        });
+      }
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

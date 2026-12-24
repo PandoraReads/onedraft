@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "PARA：四个文件夹管好所有笔记", "mode": "quadrant", "items": "[{\"text\": \"Projects\", \"sub\": \"有截止日期的项目\"}, {\"text\": \"Areas\", \"sub\": \"长期负责的领域\"}, {\"text\": \"Resources\", \"sub\": \"感兴趣的资料\"}, {\"text\": \"Archives\", \"sub\": \"已完成 / 不再活跃\"}]", "axes": "{}", "highlight": "1", "bg": "paper"};

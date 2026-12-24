@@ -1,0 +1,109 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "你看到的 vs 它实际在做的"
+ },
+ {
+  "id": "surface",
+  "type": "string",
+  "label": "表面这一层（一句话）",
+  "default": "「帮我写周报」"
+ },
+ {
+  "id": "surface_label",
+  "type": "string",
+  "label": "表面标签",
+  "default": "你看到的"
+ },
+ {
+  "id": "inside",
+  "type": "string",
+  "label": "里面那一层 JSON：[..]，3–6 条",
+  "default": "[\"读取 12 份会议记录\", \"识别 3 个项目\", \"抽出进展和风险\", \"按模板排版\", \"存到飞书文档\"]"
+ },
+ {
+  "id": "inside_label",
+  "type": "string",
+  "label": "里层标签",
+  "default": "它实际在做的"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .xr-l { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; border-radius: 16px; }
+  .xr-top { background: var(--card); border: calc(var(--stroke) * 1.2) solid var(--card-stroke, var(--ink));
+    -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), transparent var(--mr), #000 calc(var(--mr) + 2px)); mask-image: radial-gradient(circle at var(--mx) var(--my), transparent var(--mr), #000 calc(var(--mr) + 2px)); }
+  .xr-in { background: var(--ink); color: var(--paper); gap: .5em; }
+  .xr-in div { font-weight: 700; white-space: nowrap; font-family: 'SF Mono', Menlo, 'Noto Sans Mono CJK SC', monospace; }
+  .xr-in div::before { content: '› '; color: var(--marker); }
+  .xr-s { font-weight: 900; white-space: nowrap; color: var(--ink); }
+  .xr-tag { position: absolute; font-weight: 800; padding: .15em .6em; border-radius: .4em; white-space: nowrap; }
+  .xr-ring { position: absolute; border-radius: 50%; border: 4px solid var(--pen-red); box-sizing: border-box; pointer-events: none; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="7.3">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/xray-reveal/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 7.3);
+
+    const ins = K.parse(K.V.inside);
+    let top = portrait ? H * .14 : H * .1;
+    if (K.V.title) { const T = K.title(K.V.title); K.animTitle(tl, T, 0.2); top = T.bottom + 70 * S; }
+    const w = portrait ? W * .86 : W * .62, h = Math.min(H * .92 - top, portrait ? H * .5 : H * .62), x = (W - w) / 2;
+    const box = K.el('', null, { left: x + 'px', top: top + 'px', width: w + 'px', height: h + 'px' });
+    const fsI = Math.min((portrait ? 42 : 36) * S, h / (ins.length + 2) * .55);
+    const inn = K.el('xr-l xr-in', null, { fontSize: fsI + 'px' }, box); inn.style.position = 'absolute';
+    ins.forEach((s) => { const d = document.createElement('div'); d.textContent = s; inn.appendChild(d); });
+    const topL = K.el('xr-l xr-top', null, { '--mx': '-20%', '--my': '50%', '--mr': '0px' }, box); topL.style.position = 'absolute';
+    const sfs = Math.min((portrait ? 84 : 80) * S, w / Math.max(4, [...(K.V.surface || '')].length) * .9);
+    const s = K.el('xr-s', K.V.surface || '', { fontSize: sfs + 'px' }, topL); s.style.position = 'relative';
+    const t0 = K.V.title ? 1.0 : .3;
+    tl.fromTo(box, { opacity: 0, y: 30 * S }, { opacity: 1, y: 0, duration: .45, ease: 'power2.out' }, t0);
+    const tg1 = K.el('xr-tag', K.V.surface_label || '', { left: x + 'px', top: top - 56 * S + 'px', fontSize: 30 * S + 'px', background: C('--accent-fill') || C('--marker'), color: C('--on-accent') || C('--ink') });
+    tl.fromTo(tg1, { opacity: 0 }, { opacity: 1, duration: .3 }, t0 + .3);
+    const R = Math.min(w, h) * .28;
+    const ring = K.el('xr-ring', null, { width: 2 * R + 'px', height: 2 * R + 'px', left: 0, top: 0, opacity: 0 });
+    const pos = { px: -0.2, py: .5, r: 0 };
+    const upd = () => { topL.style.setProperty('--mx', pos.px * 100 + '%'); topL.style.setProperty('--my', pos.py * 100 + '%'); topL.style.setProperty('--mr', pos.r + 'px');
+      ring.style.left = x + pos.px * w - pos.r + 'px'; ring.style.top = top + pos.py * h - pos.r + 'px'; ring.style.width = ring.style.height = 2 * pos.r + 'px'; };
+    upd();
+    const ts = t0 + 1.0;
+    tl.set(ring, { opacity: 1 }, ts);
+    tl.to(pos, { r: R, px: .15, duration: .5, ease: 'power2.out', onUpdate: upd }, ts);
+    tl.to(pos, { px: .5, py: .38, duration: .9, ease: 'sine.inOut', onUpdate: upd }, ts + .5);
+    tl.to(pos, { px: .82, py: .62, duration: .9, ease: 'sine.inOut', onUpdate: upd }, ts + 1.4);
+    tl.to(pos, { px: .5, py: .5, r: Math.hypot(w, h), duration: .8, ease: 'power2.in', onUpdate: upd }, ts + 2.4);
+    tl.to(ring, { opacity: 0, duration: .3 }, ts + 2.7);
+    const tg2 = K.el('xr-tag', K.V.inside_label || '', { left: x + w - 10 * S + 'px', top: top - 56 * S + 'px', fontSize: 30 * S + 'px', background: C('--pen-red'), color: '#fff', transform: 'translateX(-100%)' });
+    tl.fromTo(tg2, { opacity: 0 }, { opacity: 1, duration: .3 }, ts + 2.9);
+    tl.fromTo(inn.children, { x: -14 * S }, { x: 0, duration: .25, stagger: .08 }, ts + 2.9);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

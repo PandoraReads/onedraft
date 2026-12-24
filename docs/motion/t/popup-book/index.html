@@ -1,0 +1,78 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "做一条视频，像搭一本立体书"
+ },
+ {
+  "id": "layers",
+  "type": "string",
+  "label": "立起来的纸片 JSON：从后往前 [\"…\"] 2–5 层",
+  "default": "[\"背景：选题\", \"中景：文案\", \"前景：画面\"]"
+ },
+ {
+  "id": "final",
+  "type": "string",
+  "label": "最前面的小牌子（可空）",
+  "default": "翻开就是一条视频"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .f-lab { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; }
+  .f-sub { position: absolute; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+  .f-note { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }
+  .pb-l { position: absolute; display: flex; align-items: flex-start; justify-content: center; padding-top: .4em; font-weight: 900; color: var(--ink); border: 3px solid var(--ink); border-bottom: none; border-radius: .6em .6em 0 0; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.65">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/popup-book/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.65);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const ls = (K.parse(K.V.layers) || []).slice(0, 5), n = ls.length, cols = ['#B9D7F0', '#F7D9A6', '#C9E6C2', '#F2C2C9', '#E0D2F2'];
+    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
+    const cx = W / 2, by = H * (portrait ? .72 : .76), bw = W * (portrait ? .9 : .62), bh = H * (portrait ? .08 : .1);
+    // 书：两页从合拢翻开成平
+    const left = K.path(`M ${cx} ${by} L ${cx - bw / 2} ${by + bh * .3} L ${cx - bw / 2} ${by + bh} L ${cx} ${by + bh * .7} Z`, C('--ink'), 3 * S, C('--card'));
+    const right = K.path(`M ${cx} ${by} L ${cx + bw / 2} ${by + bh * .3} L ${cx + bw / 2} ${by + bh} L ${cx} ${by + bh * .7} Z`, C('--ink'), 3 * S, C('--card'));
+    tl.fromTo(left, { scaleX: 0, svgOrigin: `${cx} ${by}` }, { scaleX: 1, duration: .6, ease: 'power2.out' }, .3);
+    tl.fromTo(right, { scaleX: 0, svgOrigin: `${cx} ${by}` }, { scaleX: 1, duration: .6, ease: 'power2.out' }, .3);
+    const maxH = by - (K.V.title ? T.bottom + 30 * S : H * .08), fs = (portrait ? 40 : 36) * S;
+    ls.forEach((l, i) => {
+      const f = 1 - i * .16, w = bw * .8 * f, h = maxH * (1 - i * .18), x = cx - w / 2, y = by + bh * .35 - h + i * bh * .12;
+      const e = K.el('pb-l', l, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', background: cols[i % cols.length], fontSize: fs + 'px', transformOrigin: '50% 100%' });
+      tl.fromTo(e, { rotationX: -90, transformPerspective: 900 }, { rotationX: 0, duration: .55, ease: 'back.out(1.6)' }, .9 + i * .45);
+    });
+    if (K.V.final) { const fl = K.el('f-lab', K.V.final, { fontSize: fs * 1.2 + 'px', background: '#fff', border: '3px solid ' + C('--ink'), borderRadius: '.4em', padding: '.15em .6em' }); fl.style.left = cx - fl.offsetWidth / 2 + 'px'; fl.style.top = by + bh * .35 - fl.offsetHeight + 'px';
+      fl.style.transformOrigin = '50% 100%'; tl.fromTo(fl, { rotationX: -90, transformPerspective: 600 }, { rotationX: 0, duration: .45, ease: 'back.out(2)' }, .9 + n * .45 + .2); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

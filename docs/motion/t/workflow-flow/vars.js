@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "我的 AI 写作工作流", "nodes": "[{\"label\":\"收集灵感\",\"sub\":\"Readwise\"},{\"label\":\"整理大纲\",\"sub\":\"Obsidian\"},{\"label\":\"AI 初稿\",\"sub\":\"Claude\"},{\"label\":\"发布\",\"sub\":\"小红书\"}]", "highlight": "3", "bg": "paper"};

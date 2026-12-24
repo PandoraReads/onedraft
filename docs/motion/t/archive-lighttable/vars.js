@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "网上都说，其实原文是", "docs": "[{\"label\": \"转载文章\", \"text\": \"Claude 一次能读 10 本书\"}, {\"label\": \"二手笔记\", \"text\": \"上下文无限长\"}, {\"label\": \"官方文档\", \"text\": \"上下文约 100 万 tokens\"}]", "target": "3", "claim": "无限长", "truth": "100 万 tokens", "bg": "paper"};

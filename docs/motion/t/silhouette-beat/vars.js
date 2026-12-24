@@ -1,0 +1,1 @@
+window.__OC_VARS = {"crowd": "日更的博主们", "odd": "你", "caption": "找到自己的节奏，就跟上了", "bg": "paper"};

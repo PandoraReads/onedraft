@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "你的提示词，过一遍安检", "items": "[{\"label\": \"角色设定\"}, {\"label\": \"任务目标\"}, {\"label\": \"\\\"写得好一点\\\"\", \"flag\": true, \"reason\": \"太模糊\"}, {\"label\": \"输出格式\"}]", "bg": "paper"};

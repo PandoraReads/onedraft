@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "新同事\\n报到", "desc": "每个 Bot 一张工牌：部门、职责、工时，一眼看清", "dept": "CR", "name": "选题编辑", "duty": "每天早上交 3 个选题", "id": "CR-07", "hours": "9:00–18:00", "level": "Lv.3", "avatar": ">_", "button": "招聘 · 1 金币", "hold": "1.5"};

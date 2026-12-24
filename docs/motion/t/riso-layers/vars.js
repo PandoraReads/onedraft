@@ -1,0 +1,1 @@
+window.__OC_VARS = {"layers": "[\"想法\", \"文案\", \"画面\"]", "result": "一条好视频", "bg": "paper"};

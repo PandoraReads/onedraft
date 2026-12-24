@@ -1,0 +1,74 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "从灵感到发布"
+ },
+ {
+  "id": "steps",
+  "type": "string",
+  "label": "步骤 JSON：[\"…\"] 2–5 步",
+  "default": "[\"记下灵感\", \"写成文案\", \"录口播\", \"一键出草稿\"]"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .wf-s { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 700; color: #1A1A1A; font-family: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', sans-serif; line-height: 1.2; }
+  .wf-t { position: absolute; font-weight: 900; color: #1A1A1A; font-family: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', sans-serif; white-space: nowrap; }
+  .wf-h { position: absolute; transform-origin: 20% 90%; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="11.23">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/whiteboard-flow/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 11.23);
+
+    const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
+    const write = (el, text, t, cps) => { const ch = [...text], o = { n: 0 }; el.textContent = ''; tl.to(o, { n: ch.length, duration: Math.max(.2, ch.length / (cps || 14)), ease: 'none', onUpdate: () => el.textContent = ch.slice(0, Math.round(o.n)).join('') }, t); return t + Math.max(.2, ch.length / (cps || 14)); };
+    const st = (K.parse(K.V.steps) || []).slice(0, 5), n = st.length, cols = ['#E5372B', '#2F6FE0', '#2BA84A', '#8E44AD', '#F28C28'];
+    K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#F7F8F9');
+    K.path(K.shape(W * .03, H * .04, W * .94, H * .92, 6 * S), '#B8BEC6', 8 * S, '#FFFFFF');
+    const hand = K.el('wf-h', '✍️', { fontSize: 120 * S + 'px', left: 0, top: 0 }); tl.set(hand, { opacity: 0 }, 0);
+    const go = (x, y, t) => tl.to(hand, { x: x - 30 * S, y: y - 110 * S, opacity: 1, duration: .3, ease: 'power1.inOut' }, t);
+    let t = .4; const fs = (portrait ? 46 : 42) * S;
+    if (K.V.title) { const tt = K.el('wf-t', '', { left: W * .08 + 'px', top: H * .08 + 'px', fontSize: fs * 1.3 + 'px' }); go(W * .1, H * .08 + fs * 1.3, t); t = write(tt, K.V.title, t + .3, 10); }
+    const top = H * (K.V.title ? .26 : .12), bot = H * .9, cw = portrait ? W * .62 : W * .84 / n * .74, chh = portrait ? Math.min((bot - top) / n * .62, 160 * S) : Math.min((bot - top) * .4, 200 * S);
+    const pos = st.map((_, i) => portrait ? [W / 2 - cw / 2, top + i * (bot - top) / n] : [W * .08 + i * W * .84 / n + (W * .84 / n - cw) / 2, (top + bot) / 2 - chh / 2]);
+    st.forEach((s, i) => {
+      const [x, y] = pos[i], col = cols[i % cols.length];
+      const c = K.drawable(K.path(K.roughEllipse(x + cw / 2, y + chh / 2, cw * .52, chh * .55, 6 * S), col, 5 * S)); c.setAttribute('fill', 'none');
+      go(x + cw, y + chh / 2, t); tl.to(c, { strokeDashoffset: 0, duration: .5 }, t + .3);
+      const e = K.el('wf-s', '', { left: x + 'px', top: y + 'px', width: cw + 'px', height: chh + 'px', fontSize: Math.min(chh * .3, cw / Math.max(3, [...s].length) * 1.05) + 'px' }); go(x + cw * .2, y + chh * .6, t + .8); t = write(e, s, t + 1.0, 12);
+      if (i < n - 1) { const [x2, y2] = pos[i + 1], a = portrait ? `M ${x + cw / 2} ${y + chh + 10 * S} L ${x2 + cw / 2} ${y2 - 10 * S} L ${x2 + cw / 2 - 16 * S} ${y2 - 28 * S} M ${x2 + cw / 2} ${y2 - 10 * S} L ${x2 + cw / 2 + 16 * S} ${y2 - 28 * S}` : `M ${x + cw + 10 * S} ${y + chh / 2} L ${x2 - 10 * S} ${y2 + chh / 2} L ${x2 - 28 * S} ${y2 + chh / 2 - 16 * S} M ${x2 - 10 * S} ${y2 + chh / 2} L ${x2 - 28 * S} ${y2 + chh / 2 + 16 * S}`;
+        const ar = K.drawable(K.path(a, '#1A1A1A', 5 * S)); ar.setAttribute('fill', 'none'); go(portrait ? x + cw / 2 : x + cw, portrait ? y + chh : y + chh / 2, t); tl.to(ar, { strokeDashoffset: 0, duration: .35 }, t + .3); t += .7; }
+    });
+    tl.to(hand, { opacity: 0, x: '+=80', duration: .4 }, t + .2);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

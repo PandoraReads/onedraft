@@ -1,0 +1,1 @@
+window.__OC_VARS = {"series": "我看谁不学", "title": "Obsidian", "issue": "第 4 期", "tools_label": "这期用到", "tools": "[\"双链\", \"Dataview\", \"Apex 看板\"]", "bg": "paper"};

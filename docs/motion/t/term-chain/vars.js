@@ -1,0 +1,1 @@
+window.__OC_VARS = {"cards": "[{\"icon\": \"🪙\", \"name\": \"TOKEN\", \"sub\": \"使用额度\"}, {\"icon\": \"📞\", \"name\": \"话费\", \"sub\": \"用多少扣多少\"}]", "tags": "[]", "pos": "top", "hold": "1.2", "bg": "green"};

@@ -1,0 +1,93 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "AI 写作工具怎么选？"
+ },
+ {
+  "id": "options",
+  "type": "string",
+  "label": "方案 JSON：[{name, tag?, points:[..]}]，2–4 个",
+  "default": "[{\"name\": \"Claude\", \"tag\": \"长文\", \"points\": [\"逻辑稳\", \"文风自然\", \"上下文长\"]}, {\"name\": \"ChatGPT\", \"tag\": \"全能\", \"points\": [\"插件多\", \"联网快\", \"出图方便\"]}, {\"name\": \"Kimi\", \"tag\": \"中文\", \"points\": [\"读长文档\", \"免费额度多\", \"中文语感好\"]}]"
+ },
+ {
+  "id": "winner",
+  "type": "string",
+  "label": "推荐的方案序号（0 = 不推荐）",
+  "default": "1"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .ow-n { font-weight: 900; text-align: center; white-space: nowrap; }
+  .ow-tag { position: absolute; font-weight: 800; color: var(--on-accent, var(--ink)); background: var(--accent-fill, var(--marker)); border-radius: 8px; padding: .1em .5em; white-space: nowrap; }
+  .ow-p { display: flex; align-items: center; gap: .4em; font-weight: 600; white-space: nowrap; }
+  .ow-stamp { position: absolute; font-weight: 900; color: var(--pen-red); border: 5px solid var(--pen-red); border-radius: 12px; padding: .05em .4em; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="9.6">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/option-wall/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 9.6);
+
+    const ops = K.parse(K.V.options), n = ops.length, win = parseInt(K.V.winner || '0', 10);
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
+    const top = T.bottom + 70 * S, bottom = H * .92, gap = 36 * S;
+    const boxes = [];
+    if (!portrait) { const bw = (W * .9 - gap * (n - 1)) / n; ops.forEach((_, i) => boxes.push({ x: W * .05 + i * (bw + gap), y: top, w: bw, h: bottom - top })); }
+    else { const bh = (bottom - top - gap * (n - 1)) / n; ops.forEach((_, i) => boxes.push({ x: W * .06, y: top + i * (bh + gap), w: W * .88, h: bh })); }
+    let t = 1.3;
+    ops.forEach((o, i) => {
+      const b = boxes[i]; K.card(tl, b, t);
+      const nfs = Math.min((portrait ? 58 : 54) * S, b.w * .16);
+      const nm = K.el('ow-n', o.name || '', { left: portrait ? b.x + 30 * S + 'px' : b.x + 'px', width: portrait ? b.w * .34 + 'px' : b.w + 'px',
+        top: portrait ? b.y + b.h / 2 - nfs * .7 + 'px' : b.y + 40 * S + 'px', fontSize: nfs + 'px', textAlign: portrait ? 'left' : 'center' });
+      tl.fromTo(nm, { opacity: 0, y: -10 * S }, { opacity: 1, y: 0, duration: .3 }, t + .2);
+      if (o.tag) { const tg = K.el('ow-tag', o.tag, { fontSize: nfs * .5 + 'px', left: portrait ? b.x + 30 * S + 'px' : b.x + b.w / 2 + 'px', top: portrait ? b.y + b.h / 2 + nfs * .6 + 'px' : b.y + 40 * S + nfs * 1.45 + 'px', transform: portrait ? 'none' : 'translateX(-50%)' });
+        tl.fromTo(tg, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .25, ease: 'back.out(2)' }, t + .35); }
+      const pfs = Math.min((portrait ? 40 : 38) * S, b.w * .1), pts = o.points || [];
+      pts.forEach((p, k) => {
+        const px = portrait ? b.x + b.w * .4 : b.x + b.w * .14, py = portrait ? b.y + b.h / 2 + (k - (pts.length - 1) / 2) * pfs * 1.5 - pfs * .6 : b.y + 40 * S + nfs * 3.1 + k * pfs * 1.8;
+        const ck = K.drawable(K.path(K.check(px + pfs * .4, py + pfs * .6, pfs * .4), C('--pen-blue'), K.SW * .7));
+        const e = K.el('ow-p', p, { left: px + pfs * 1.1 + 'px', top: py + 'px', fontSize: pfs + 'px' });
+        tl.to(ck, { strokeDashoffset: 0, duration: .25 }, t + .5 + k * .3);
+        tl.fromTo(e, { opacity: 0, x: 10 * S }, { opacity: 1, x: 0, duration: .25 }, t + .55 + k * .3);
+      });
+      t += .6 + pts.length * .3 + .2;
+    });
+    if (win >= 1 && win <= n) {
+      const b = boxes[win - 1];
+      const el = K.drawable(K.path(K.roughEllipse(b.x + b.w / 2, b.y + b.h / 2, b.w * .56, b.h * .56, 10 * S), C('--pen-red'), K.SW * 1.1));
+      tl.to(el, { strokeDashoffset: 0, duration: .6 }, t + .1);
+      const sp = K.el('ow-stamp', '推荐', { fontSize: (portrait ? 50 : 46) * S + 'px', left: b.x + b.w - (portrait ? 190 : 150) * S + 'px', top: b.y - 30 * S + 'px', transform: 'rotate(-12deg)' });
+      tl.fromTo(sp, { opacity: 0, scale: 2.2 }, { opacity: 1, scale: 1, duration: .3, ease: 'power3.in' }, t + .6);
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

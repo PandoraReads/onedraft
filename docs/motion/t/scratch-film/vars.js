@@ -1,0 +1,1 @@
+window.__OC_VARS = {"text": "在黑暗里，也要自己发光", "shape": "fish", "bg": "paper"};

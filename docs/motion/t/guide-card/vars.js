@@ -1,0 +1,1 @@
+window.__OC_VARS = {"label": "往期 · 第 3 期", "title": "100 个 Bot 小镇", "corner": "tl", "hold": "3", "bg": "green"};

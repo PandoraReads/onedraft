@@ -1,0 +1,145 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "加强版到底强多少？"
+ },
+ {
+  "id": "from",
+  "type": "string",
+  "label": "起始分",
+  "default": "42"
+ },
+ {
+  "id": "to",
+  "type": "string",
+  "label": "最终分",
+  "default": "66"
+ },
+ {
+  "id": "max",
+  "type": "string",
+  "label": "满分",
+  "default": "100"
+ },
+ {
+  "id": "unit",
+  "type": "string",
+  "label": "单位",
+  "default": "分"
+ },
+ {
+  "id": "from_label",
+  "type": "string",
+  "label": "起始分的说明",
+  "default": "上一版"
+ },
+ {
+  "id": "to_label",
+  "type": "string",
+  "label": "最终分的说明",
+  "default": "这一版"
+ },
+ {
+  "id": "sub",
+  "type": "string",
+  "label": "底部一句（可空）",
+  "default": "四组对比，一条都没手动改"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .sg-num { position: absolute; text-align: center; font-weight: 900; line-height: 1; white-space: nowrap; color: var(--title-ink, var(--ink)); font-variant-numeric: tabular-nums; }
+  .sg-num small { font-size: .32em; margin-left: .12em; }
+  .sg-lab { position: absolute; text-align: center; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+  .sg-tick { position: absolute; text-align: center; color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
+  .sg-ghost { position: absolute; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+  .sg-chip { position: absolute; font-weight: 900; padding: .2em .65em; border-radius: 999px; white-space: nowrap; color: var(--on-accent, #fff); background: var(--accent-fill, var(--pen-red)); }
+  .sg-sub { position: absolute; text-align: center; font-weight: 800; color: var(--ink); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="6.4">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/score-gauge/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 6.4);
+
+    const mx = parseFloat(K.V.max) || 100, cl = v => Math.max(0, Math.min(mx, parseFloat(v) || 0));
+    const a = cl(K.V.from), b = cl(K.V.to), unit = K.V.unit || '';
+    const acc = C('--accent-fill') || C('--pen-red'), soft = C('--ink-soft'), ink = C('--ink');
+    let top = portrait ? H * .1 : H * .07;
+    if (K.V.title) { const T = K.title(K.V.title, { size: portrait ? 80 : 68 }); K.animTitle(tl, T, .2); top = T.bottom; }
+    const R = portrait ? W * .38 : H * .28, cx = W / 2, cy = portrait ? H * .5 : top + R + 120 * S;
+    const th = v => Math.PI * (1 - v / mx), P = (v, r) => [cx + r * Math.cos(th(v)), cy - r * Math.sin(th(v))];
+    const sw = 26 * S, arcD = `M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`;
+    const track = K.path(arcD, C('--card-stroke') || soft, sw); track.setAttribute('opacity', .55);
+    const tLen = track.getTotalLength(); track.style.strokeDasharray = `${tLen} ${tLen + 40}`; track.style.strokeDashoffset = tLen;
+    tl.to(track, { strokeDashoffset: 0, duration: .6, ease: 'power1.inOut' }, .4);
+    const val = K.path(arcD, soft, sw); const Lv = val.getTotalLength(); val.style.strokeDasharray = `${Lv} ${Lv + 40}`; val.style.strokeDashoffset = Lv;
+    // 刻度
+    for (let i = 0; i <= 10; i++) {
+      const v = mx * i / 10, [x1, y1] = P(v, R - sw * .5 - 8 * S), [x2, y2] = P(v, R - sw * .5 - (i % 5 ? 20 : 32) * S);
+      const tk = K.path(`M ${x1} ${y1} L ${x2} ${y2}`, soft, (i % 5 ? 2 : 3.5) * S); tl.fromTo(tk, { opacity: 0 }, { opacity: .8, duration: .2 }, .8 + i * .025);
+      if (i % 5 === 0) { const [lx, ly] = P(v, R - sw * .5 - 62 * S); const lb = K.el('sg-tick', String(Math.round(v)), { left: lx - 60 * S + 'px', width: 120 * S + 'px', top: ly - 16 * S + 'px', fontSize: 28 * S + 'px' }); tl.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .2 }, .9); }
+    }
+    // 指针（向右画，再按分数旋转）
+    const nl = R - sw * .5 - 46 * S;
+    const needle = K.path(`M ${cx - 18 * S} ${cy} L ${cx + nl} ${cy}`, ink, 9 * S);
+    const hub = K.path(K.roughEllipse(cx, cy, 20 * S, 20 * S, 0), null, 0, ink);
+    const deg = v => -(180 * (1 - v / mx));
+    gsap.set(needle, { svgOrigin: `${cx} ${cy}`, rotation: deg(0) });
+    tl.fromTo([needle, hub], { opacity: 0 }, { opacity: 1, duration: .25 }, .95);
+    // 中间大数字 + 说明
+    const nfs = R * (portrait ? .42 : .4);
+    const num = K.el('sg-num', '', { left: 0, width: W + 'px', top: cy + 34 * S + 'px', fontSize: nfs + 'px' });
+    const lab = K.el('sg-lab', K.V.from_label || '', { left: 0, width: W + 'px', top: cy + 34 * S + nfs * 1.1 + 'px', fontSize: (portrait ? 38 : 34) * S + 'px' });
+    const o = { v: 0 }, show = () => { num.innerHTML = Math.round(o.v) + `<small>${unit}</small>`; gsap.set(needle, { rotation: deg(o.v) }); val.style.strokeDashoffset = Lv * (1 - o.v / mx); };
+    show(); tl.fromTo([num, lab], { opacity: 0 }, { opacity: 1, duration: .3 }, 1.0);
+    tl.to(o, { v: a, duration: .7, ease: 'power2.out', onUpdate: show }, 1.05);
+    // 起始分留一个淡色记号
+    const [gx, gy] = P(a, R + sw * .5 + 16 * S), [gx2, gy2] = P(a, R - sw * .5 - 4 * S);
+    const gm = K.path(`M ${gx2} ${gy2} L ${gx} ${gy}`, soft, 4 * S);
+    const gt = K.el('sg-ghost', `${K.V.from_label || ''} ${Math.round(a)}`, { fontSize: 32 * S + 'px' });
+    gt.style.left = (th(a) > Math.PI / 2 ? gx - gt.offsetWidth - 8 * S : gx + 8 * S) + 'px'; gt.style.top = gy - gt.offsetHeight - 2 * S + 'px';
+    tl.fromTo([gm, gt], { opacity: 0 }, { opacity: 1, duration: .3 }, 1.8);
+    // 摆到最终分
+    const t2 = 2.3;
+    tl.call(() => { lab.textContent = K.V.from_label || ''; }, null, t2 - .01);
+    tl.call(() => { lab.textContent = K.V.to_label || ''; }, null, t2);
+    tl.to(val, { stroke: acc, duration: .6 }, t2);
+    tl.to(o, { v: b, duration: 1.2, ease: 'back.out(1.25)', onUpdate: show }, t2);
+    tl.fromTo(lab, { opacity: .3 }, { opacity: 1, duration: .3, immediateRender: false }, t2);
+    const dv = Math.round(b - a);
+    const chip = K.el('sg-chip', (dv >= 0 ? '+' : '') + dv, { fontSize: nfs * .32 + 'px', background: dv >= 0 ? acc : soft });
+    const nw = num.querySelector('small') ? 0 : 0; chip.style.left = cx + nfs * .9 + 'px'; chip.style.top = cy + 34 * S + nfs * .05 + 'px';
+    tl.fromTo(chip, { scale: 0, rotation: -25 }, { scale: 1, rotation: -6, duration: .35, ease: 'back.out(2.5)' }, t2 + 1.2);
+    if (K.V.sub) { const sb = K.el('sg-sub', K.V.sub, { left: 0, width: W + 'px', top: Math.min(H * .93, cy + 34 * S + nfs * 1.1 + 70 * S) + 'px', fontSize: (portrait ? 42 : 38) * S + 'px' });
+      tl.fromTo(sb, { opacity: 0, y: 14 * S }, { opacity: 1, y: 0, duration: .4 }, t2 + 1.5); }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

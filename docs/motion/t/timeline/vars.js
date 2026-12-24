@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "AI 编程工具这一年", "events": "[{\"time\": \"2025.02\", \"text\": \"Vibe Coding 一词走红\"}, {\"time\": \"2025.05\", \"text\": \"Claude Code 正式发布\"}, {\"time\": \"2025.09\", \"text\": \"Agent 能连续工作数小时\"}, {\"time\": \"2026.03\", \"text\": \"人人都能做小工具\"}]", "highlight": "4", "bg": "paper"};

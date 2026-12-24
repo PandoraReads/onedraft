@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "不用翻教程，搜这一句就够", "url": "x.com/search", "query": "Grok Bot 自动化", "results": "[{\"title\": \"用 Grok Bot 搭群聊助手\", \"desc\": \"3 步接入，自动整理群消息\"}, {\"title\": \"定时任务模板合集\", \"desc\": \"日报 · 周报 · 资讯摘要\"}, {\"title\": \"常见报错怎么解决\", \"desc\": \"权限、频率限制、超时\"}]", "pick": "1", "bg": "paper"};

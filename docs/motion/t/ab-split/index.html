@@ -1,0 +1,146 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题（可空）",
+  "default": "同一句话，用 / 不用 Skill"
+ },
+ {
+  "id": "prompt",
+  "type": "string",
+  "label": "顶部提示词条（可空）",
+  "default": "做一段 30 秒的动画：为什么我们会拖延"
+ },
+ {
+  "id": "left",
+  "type": "string",
+  "label": "左屏 JSON：{label, tone: good|bad, caption?, src?（图片绝对路径；不填=绿幕，剪映里抠绿后垫视频）}",
+  "default": "{\"label\": \"✓ 用了新 Skill\", \"tone\": \"good\", \"caption\": \"有故事、有转场、字不挤\"}"
+ },
+ {
+  "id": "right",
+  "type": "string",
+  "label": "右屏 JSON：{label, tone: good|bad, caption?, src?}",
+  "default": "{\"label\": \"✗ 没用 Skill\", \"tone\": \"bad\", \"caption\": \"字堆满屏，画面不动\"}"
+ },
+ {
+  "id": "hold",
+  "type": "string",
+  "label": "两屏同时播放几秒",
+  "default": "6"
+ },
+ {
+  "id": "winner",
+  "type": "string",
+  "label": "最后标出赢家：left / right / 空",
+  "default": "left"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .ab-prompt { position: absolute; display: flex; align-items: center; gap: .6em; padding: .45em 1.1em; border-radius: 999px; background: var(--card); color: var(--ink); font-weight: 800; white-space: nowrap; border: 2px solid var(--card-stroke, var(--ink)); }
+  .ab-prompt b { color: var(--accent-fill, var(--pen-red)); }
+  .ab-scr { position: absolute; overflow: hidden; background: #00FF00; }
+  .ab-scr img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ab-bar { position: absolute; display: flex; gap: .45em; align-items: center; }
+  .ab-bar i { width: .62em; height: .62em; border-radius: 50%; display: block; background: var(--card-stroke, var(--ink-soft)); }
+  .ab-tag { position: absolute; padding: .3em .8em; border-radius: .45em; font-weight: 900; white-space: nowrap; color: #fff; }
+  .ab-cap { position: absolute; text-align: center; color: var(--ink-soft); font-weight: 700; white-space: nowrap; }
+  .ab-vs { position: absolute; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: 900; background: var(--accent-fill, var(--pen-red)); color: var(--on-accent, #fff); letter-spacing: .02em; }
+  .ab-dim { position: absolute; background: var(--paper); opacity: 0; }
+  .ab-stamp { position: absolute; padding: .2em .7em; border-radius: .4em; font-weight: 900; white-space: nowrap; color: var(--on-accent, #fff); background: var(--accent-fill, var(--pen-red)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="9.4">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/ab-split/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 9.4);
+
+    const A = K.parse(K.V.left) || {}, B = K.parse(K.V.right) || {}, hold = Math.max(1, parseFloat(K.V.hold) || 6);
+    const acc = C('--accent-fill') || C('--pen-red');
+    let top = portrait ? H * .08 : H * .07;
+    if (K.V.title) { const T = K.title(K.V.title, { size: portrait ? 76 : 64 }); K.animTitle(tl, T, .2); top = T.bottom + 26 * S; }
+    if (K.V.prompt) {
+      const pr = K.el('ab-prompt', null, { top: top + 'px', fontSize: (portrait ? 34 : 30) * S + 'px' });
+      const lb = document.createElement('b'); lb.textContent = '同一句话'; const tx = document.createElement('span'); tx.textContent = K.V.prompt; pr.append(lb, tx);
+      while (pr.offsetWidth > W * .9 && parseFloat(pr.style.fontSize) > 18 * S) pr.style.fontSize = parseFloat(pr.style.fontSize) - 2 * S + 'px';
+      pr.style.left = (W - pr.offsetWidth) / 2 + 'px'; tl.fromTo(pr, { opacity: 0, y: -12 * S }, { opacity: 1, y: 0, duration: .35 }, .5);
+      top += pr.offsetHeight + 30 * S;
+    }
+    const capFs = (portrait ? 34 : 30) * S, hb = 30 * S, bottom = H * (portrait ? .9 : .88), gap = (portrait ? 90 : 110) * S;
+    const room = bottom - top - capFs * 1.6 - 50 * S;
+    let pw, ph, rects;
+    const vr = (portrait ? 54 : 58) * S;
+    if (portrait) { const mid = capFs * 1.8 + 2 * vr + 24 * S; pw = W * .86; ph = pw * 9 / 16;
+      if (2 * (ph + hb) + mid > room) { ph = (room - mid) / 2 - hb; pw = ph * 16 / 9; }
+      const x = (W - pw) / 2; rects = [{ x, y: top }, { x, y: top + ph + hb + mid }]; }
+    else { pw = (W * .9 - gap) / 2; ph = pw * 9 / 16; if (ph + hb > room) { ph = room - hb; pw = ph * 16 / 9; }
+      const x0 = (W - 2 * pw - gap) / 2, dy = Math.max(0, room - ph - hb) * .45; rects = [{ x: x0, y: top + dy }, { x: x0 + pw + gap, y: top + dy }]; }
+    const good = '#2E9E5B', bad = C('--ink-soft') || '#888';
+    const panes = [A, B].map((D, k) => {
+      const r = rects[k], t = .7 + k * .15, b = { x: r.x, y: r.y, w: pw, h: ph + hb };
+      K.card(tl, b, t);
+      const bar = K.el('ab-bar', null, { left: r.x + 14 * S + 'px', top: r.y + 9 * S + 'px', fontSize: hb * .5 + 'px' }); for (let i = 0; i < 3; i++) bar.appendChild(document.createElement('i'));
+      const scr = K.el('ab-scr', null, { left: r.x + 6 * S + 'px', top: r.y + hb + 'px', width: pw - 12 * S + 'px', height: ph - 6 * S + 'px', borderRadius: '0 0 10px 10px' });
+      if (D.src) { const im = document.createElement('img'); im.src = D.src; scr.appendChild(im); }
+      tl.fromTo([bar, scr], { opacity: 0 }, { opacity: 1, duration: .3 }, t + .1);
+      const tone = (D.tone || (k ? 'bad' : 'good')) === 'good';
+      const tag = K.el('ab-tag', D.label || (k ? '✗ 没用' : '✓ 用了'), { left: r.x + 18 * S + 'px', fontSize: (portrait ? 34 : 30) * S + 'px', background: tone ? good : bad });
+      tag.style.top = r.y + hb + ph - tag.offsetHeight - 18 * S + 'px';
+      tl.fromTo(tag, { scale: 0, transformOrigin: '0% 100%' }, { scale: 1, duration: .3, ease: 'back.out(2.2)' }, 1.25 + k * .15);
+      let cap = null;
+      if (D.caption) { cap = K.el('ab-cap', D.caption, { left: r.x + 'px', width: pw + 'px', top: r.y + hb + ph + 16 * S + 'px', fontSize: capFs + 'px' }); tl.fromTo(cap, { opacity: 0 }, { opacity: 1, duration: .3 }, 1.4 + k * .15); }
+      return { r, scr, b };
+    });
+    // VS
+    const vx = portrait ? W / 2 : (rects[0].x + pw + rects[1].x) / 2, vy = portrait ? rects[1].y - vr - 12 * S : rects[0].y + (ph + hb) / 2;
+    const vs = K.el('ab-vs', 'VS', { left: vx - vr + 'px', top: vy - vr + 'px', width: 2 * vr + 'px', height: 2 * vr + 'px', fontSize: vr * .8 + 'px' });
+    tl.fromTo(vs, { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: .35, ease: 'back.out(2.5)' }, 1.1);
+    // 共用播放进度条
+    const by = portrait ? H * .94 : Math.min(H * .95, rects[0].y + hb + ph + capFs * 1.6 + 46 * S), bx0 = portrait ? rects[0].x : rects[0].x, bx1 = portrait ? rects[0].x + pw : rects[1].x + pw;
+    const track = K.path(`M ${bx0} ${by} L ${bx1} ${by}`, C('--card-stroke') || C('--ink-soft'), 8 * S);
+    const fill = K.path(`M ${bx0} ${by} L ${bx1} ${by}`, acc, 8 * S), Lf = fill.getTotalLength();
+    fill.style.strokeDasharray = `${Lf} ${Lf + 40}`; fill.style.strokeDashoffset = Lf;
+    tl.fromTo(track, { opacity: 0 }, { opacity: .6, duration: .3 }, 1.3);
+    tl.to(fill, { strokeDashoffset: 0, duration: hold, ease: 'none' }, 1.6);
+    // 赢家
+    const wi = K.V.winner === 'left' ? 0 : K.V.winner === 'right' ? 1 : -1, t1 = 1.6 + hold;
+    if (wi >= 0) {
+      const w = panes[wi], l = panes[1 - wi];
+      if ([A, B][1 - wi].src) {   // 绿幕屏不能盖半透明层（会破坏抠绿），只有放了图片才压暗
+        const dim = K.el('ab-dim', null, { left: l.b.x + 'px', top: l.b.y + 'px', width: l.b.w + 'px', height: l.b.h + 'px', borderRadius: '10px' });
+        tl.to(dim, { opacity: .55, duration: .4 }, t1); }
+      const ring = K.drawable(K.path(K.roundRect(w.b.x - 10 * S, w.b.y - 10 * S, w.b.w + 20 * S, w.b.h + 20 * S, 16 * S), acc, K.SW * 1.6));
+      tl.to(ring, { strokeDashoffset: 0, duration: .5, ease: 'power1.inOut' }, t1);
+      const sp = K.el('ab-stamp', '✓ 胜出', { fontSize: (portrait ? 40 : 36) * S + 'px' });
+      sp.style.left = w.b.x + w.b.w - sp.offsetWidth + 6 * S + 'px'; sp.style.top = w.b.y - sp.offsetHeight * .6 + 'px';
+      tl.fromTo(sp, { scale: 0, rotation: -20 }, { scale: 1, rotation: 6, duration: .35, ease: 'back.out(2.5)' }, t1 + .45);
+    }
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

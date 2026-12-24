@@ -1,0 +1,1 @@
+window.__OC_VARS = {"text": "LUNA 9 · 月面", "caption": "1966 年，第一张月面近照就是这么传回来的", "header": "FAX · 收到 1 页", "bg": "paper"};

@@ -1,0 +1,82 @@
+<!doctype html>
+<html data-composition-variables='[
+ {
+  "id": "title",
+  "type": "string",
+  "label": "标题",
+  "default": "用 AI 之后，周报时间"
+ },
+ {
+  "id": "left",
+  "type": "string",
+  "label": "之前 JSON：{label, value, unit, sub?}",
+  "default": "{\"label\": \"之前\", \"value\": 180, \"unit\": \"分钟\", \"sub\": \"翻聊天记录、凑字数\"}"
+ },
+ {
+  "id": "right",
+  "type": "string",
+  "label": "之后 JSON：{label, value, unit, sub?}",
+  "default": "{\"label\": \"之后\", \"value\": 15, \"unit\": \"分钟\", \"sub\": \"一句话交给 Claude\"}"
+ },
+ {
+  "id": "bg",
+  "type": "string",
+  "label": "背景：paper / green / white",
+  "default": "paper"
+ }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .mono { font-family: 'SF Mono', Menlo, 'JetBrains Mono', 'Noto Sans Mono CJK SC', 'PingFang SC', monospace; }
+  .ba-l { position: absolute; text-align: center; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+  .ba-v { position: absolute; text-align: center; font-weight: 900; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .ba-v small { font-size: .32em; margin-left: .15em; }
+  .ba-s { position: absolute; text-align: center; color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="6.3">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/before-after/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 6.3);
+
+    const A = K.parse(K.V.left), B = K.parse(K.V.right);
+    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
+    const top = T.bottom + 50 * S, bottom = H * .92;
+    const half = portrait ? [{ x: W * .06, y: top, w: W * .88, h: (bottom - top) / 2 - 20 * S }, { x: W * .06, y: top + (bottom - top) / 2 + 20 * S, w: W * .88, h: (bottom - top) / 2 - 20 * S }]
+                          : [{ x: W * .06, y: top, w: W * .42, h: bottom - top }, { x: W * .52, y: top, w: W * .42, h: bottom - top }];
+    [A, B].forEach((D, k) => {
+      const b = half[k], t = 1.0 + k * 1.5;
+      K.card(tl, b, t, k ? { fill: C('--accent-fill') || C('--marker') } : {});
+      const col = k ? 'var(--on-accent, var(--ink))' : 'var(--ink)';
+      const vs = Math.min(b.h * .42, b.w * .3);
+      const lb = K.el('ba-l', D.label || '', { left: b.x + 'px', width: b.w + 'px', top: b.y + b.h * .1 + 'px', fontSize: vs * .28 + 'px', color: col, opacity: .85 });
+      const v = K.el('ba-v', '', { left: b.x + 'px', width: b.w + 'px', top: b.y + b.h * .5 - vs * .65 + 'px', fontSize: vs + 'px', color: col });
+      const sb = D.sub ? K.el('ba-s', D.sub, { left: b.x + 'px', width: b.w + 'px', top: b.y + b.h * .78 + 'px', fontSize: vs * .2 + 'px', color: col }) : null;
+      const target = parseFloat(D.value) || 0, o = { n: k ? (parseFloat(A.value) || 0) : 0 };
+      const show = () => { v.innerHTML = Math.round(o.n).toLocaleString() + `<small>${D.unit || ''}</small>`; }; show();
+      tl.fromTo([lb, v, sb].filter(Boolean), { opacity: 0 }, { opacity: 1, duration: .3 }, t + .2);
+      tl.to(o, { n: target, duration: 1.0, ease: 'power2.out', onUpdate: show }, t + .3);
+    });
+    const ax = portrait ? W * .5 : W * .5, ay = portrait ? (half[0].y + half[0].h + half[1].y) / 2 : top + (bottom - top) / 2;
+    const ar = K.drawable(K.path(portrait ? `M ${ax - 30 * S} ${ay - 14 * S} L ${ax} ${ay + 14 * S} L ${ax + 30 * S} ${ay - 14 * S}` : `M ${ax - 14 * S} ${ay - 30 * S} L ${ax + 14 * S} ${ay} L ${ax - 14 * S} ${ay + 30 * S}`, C('--pen-red'), K.SW * 1.2));
+    tl.to(ar, { strokeDashoffset: 0, duration: .3 }, 2.3);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

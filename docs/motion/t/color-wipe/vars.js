@@ -1,0 +1,1 @@
+window.__OC_VARS = {"text": "Codex + Remotion", "sub": "", "color": "", "hold": "1.0", "bg": "paper"};

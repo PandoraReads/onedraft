@@ -1,0 +1,16 @@
+/* 风格包：发布会 (keynote)。纯黑舞台、大号白字、一圈柔和的彩色光晕、细描边卡片。适合产品发布、重大更新、金句收尾。参考：awesome-opus5-5-videos 合集里的「发布会风」题材（只取方向，原创实现）。 */
+:root {
+  --paper: #000000; --paper-dot: #000000;
+  --ink: #F5F5F7; --ink-soft: #8E8E93; --title-ink: #FFFFFF;
+  --marker: #7D5CFF; --marker-alpha: 0; --hl-radius: 0; --kw: rgba(125, 92, 255, .45);
+  --pen-red: #FF5E7A; --pen-blue: #4DA3FF;
+  --card: #111113; --card-stroke: #2C2C30; --shadow-color: #000;
+  --accent-fill: #F5F5F7; --on-accent: #000000;
+  --font-hand: 'PingFang SC', 'SF Pro Display', 'Noto Sans CJK SC', sans-serif; --title-weight: 700;
+  --stroke: 1.6px; --roughness: 0; --radius: 26; --title-stroke: 0;
+  --shadow-offset: 0; --shadow-alpha: 0;
+}
+html #root.bg-paper { background-color: #000;
+  background-image: radial-gradient(ellipse 60% 45% at 50% 105%, rgba(125,92,255,.45), transparent 70%), radial-gradient(ellipse 40% 30% at 20% 100%, rgba(77,163,255,.30), transparent 70%), radial-gradient(ellipse 40% 30% at 80% 100%, rgba(255,94,122,.28), transparent 70%);
+  background-size: 100% 100%; background-repeat: no-repeat; }
+html .title .txt { background: linear-gradient(180deg, #FFFFFF 30%, #B9B9C3); -webkit-background-clip: text; background-clip: text; color: transparent; letter-spacing: -.01em; }

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "慢一点，做深一点", "sub": "2026 的内容计划", "bg": "paper"};
