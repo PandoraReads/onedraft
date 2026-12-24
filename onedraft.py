@@ -171,9 +171,9 @@ def main():
         return
 
     if a.cmd == "serve":
-        import server
-        if a.port: os.environ["OC_PORT"] = str(a.port)
+        if a.port: os.environ["OC_PORT"] = str(a.port)   # 要在 import server 之前：server 模块导入时就把端口读成了常量
         if a.no_browser: os.environ["OC_NO_BROWSER"] = "1"
+        import server
         server.main(); return
     if a.cmd == "doctor":
         sys.exit(doctor())
