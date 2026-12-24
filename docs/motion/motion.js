@@ -4,7 +4,11 @@
 // 纯原生 JS，无依赖。仓库相关链接集中在这里，改仓库名只改这一处。
 const GITHUB = { owner: 'PandoraReads', repo: 'onedraft' };
 const GH = `https://github.com/${GITHUB.owner}/${GITHUB.repo}`;
-const LINKS = { repo: GH, releases: `${GH}/releases`, watch: `${GH}` };
+const LINKS = {
+  repo: GH, releases: `${GH}/releases`, issues: `${GH}/issues`, license: `${GH}/blob/main/LICENSE`,
+  readme: `${GH}#readme`, agents: `${GH}/blob/main/AGENTS.md`, third: `${GH}/blob/main/THIRD_PARTY.md`,
+  schema: `${GH}/blob/main/examples/breakdown/SCHEMA.md`, watch: `${GH}`,
+};
 
 const $ = (s, el) => (el || document).querySelector(s);
 const state = { q: '', slot: '', intent: '', tone: '', style: '' };
@@ -225,6 +229,17 @@ function bind() {
   ro && ro.observe($('#dPv .pv'));
 
   document.querySelectorAll('[data-gh]').forEach(a => { a.href = LINKS[a.dataset.gh] || GH; });
+
+  // 页脚微信号：点一下复制
+  document.querySelectorAll('.copywx').forEach((b) => b.onclick = async () => {
+    const t = b.textContent; let ok = false;
+    try { await navigator.clipboard.writeText(b.dataset.copy); ok = true; } catch {}
+    b.textContent = ok ? '已复制：' + b.dataset.copy : '微信号：' + b.dataset.copy; b.classList.add('done');
+    setTimeout(() => { b.textContent = t; b.classList.remove('done'); }, 1800);
+  });
+  // 版式数量与目录保持一致
+  const mc = document.querySelectorAll('[data-motion-count]');
+  if (mc.length && CAT) mc.forEach(e => { e.textContent = CAT.count; });
 
   // 微信号：点一下复制
   const wx = $('#wxBtn');

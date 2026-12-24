@@ -116,8 +116,37 @@
 
 <footer>
   <div class="container">
+    <div class="grid">
+      <div>
+        <a class="brand" href="/"><img src="../assets/logo.svg" alt="" width="26" height="26"><b>OneDraft</b></a>
+        <p>本地优先的视频创作工作台。<br>从选题、对标拆解、导演稿，到剪辑成片、一键推送剪映。</p>
+      </div>
+      <div><h4>产品</h4><ul>
+        <li><a data-gh="releases" target="_blank" rel="noopener">下载 macOS App</a></li>
+        <li><a data-gh="releases" target="_blank" rel="noopener">更新记录</a></li>
+        <li><a href="/#workflow">工作流</a></li>
+        <li><a href="/tutorial/">教程</a></li>
+        <li><a href="/motion/">动效库（<span data-motion-count>180</span> 套版式）</a></li>
+      </ul></div>
+      <div><h4>文档</h4><ul>
+        <li><a data-gh="readme" target="_blank" rel="noopener">README</a></li>
+        <li><a data-gh="agents" target="_blank" rel="noopener">AGENTS.md（给 Agent）</a></li>
+        <li><a data-gh="schema" target="_blank" rel="noopener">导演稿与拆解的数据格式</a></li>
+      </ul></div>
+      <div><h4>项目</h4><ul>
+        <li><a data-gh="repo" target="_blank" rel="noopener">GitHub 仓库</a></li>
+        <li><a data-gh="issues" target="_blank" rel="noopener">提 Issue</a></li>
+        <li><a data-gh="third" target="_blank" rel="noopener">第三方来源与署名</a></li>
+        <li><a data-gh="license" target="_blank" rel="noopener">MIT 许可</a></li>
+      </ul></div>
+      <div><h4>作者</h4><ul>
+        <li><a href="https://space.bilibili.com/386246701" target="_blank" rel="noopener">B 站 · 潘多拉的数字花园</a></li>
+        <li><a href="https://x.com/Rae_Pam1984" target="_blank" rel="noopener">X · @Rae_Pam1984</a></li>
+        <li><button type="button" class="copywx" data-copy="PandoraReads" title="点击复制微信号">微信 · PandoraReads</button></li>
+      </ul></div>
+    </div>
     <div class="legal">
-      <span>© 2026 Rae Pam（潘多拉） · <a href="/" style="text-decoration:none">OneDraft 官网</a> · MIT 许可</span>
+      <span>© 2026 Rae Pam（潘多拉） · OneDraft 以 MIT 许可开源</span>
     </div>
   </div>
 </footer>
@@ -126,11 +155,25 @@
 // 仓库相关链接 + 顶栏滚动阴影 + 移动端菜单（与 site.js / motion.js 同款逻辑，本地独立一份）
 (function () {
   const base = 'https://github.com/PandoraReads/onedraft';
-  const links = { repo: base, releases: base + '/releases' };
+  const links = {
+    repo: base, releases: base + '/releases', issues: base + '/issues', license: base + '/blob/main/LICENSE',
+    readme: base + '#readme', agents: base + '/blob/main/AGENTS.md', third: base + '/blob/main/THIRD_PARTY.md',
+    schema: base + '/blob/main/examples/breakdown/SCHEMA.md',
+  };
   document.querySelectorAll('[data-gh]').forEach((a) => { a.href = links[a.dataset.gh] || base; });
+  fetch('/motion/catalog.json').then(r => r.ok ? r.json() : null).then((c) => {
+    if (c && c.count) document.querySelectorAll('[data-motion-count]').forEach((e) => { e.textContent = c.count; });
+  }).catch(() => {});
 
   const nav = document.getElementById('nav');
   addEventListener('scroll', () => nav.classList.toggle('on', scrollY > 8), { passive: true });
+
+  document.querySelectorAll('.copywx').forEach((b) => b.onclick = async () => {
+    const t = b.textContent; let ok = false;
+    try { await navigator.clipboard.writeText(b.dataset.copy); ok = true; } catch {}
+    b.textContent = ok ? '已复制：' + b.dataset.copy : '微信号：' + b.dataset.copy; b.classList.add('done');
+    setTimeout(() => { b.textContent = t; b.classList.remove('done'); }, 1800);
+  });
 
   const menu = document.getElementById('menuBtn'), navLinks = document.getElementById('navLinks');
   const close = () => { navLinks.classList.remove('open'); menu.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); };

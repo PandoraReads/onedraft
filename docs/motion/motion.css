@@ -71,7 +71,6 @@
 .cta p { color: var(--muted); margin-bottom: 8px; }
 
 /* ---------- 页脚 ---------- */
-footer { padding: 32px 0; background: #fff; }
 footer .legal { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
 
 /* ---------- 详情弹窗 ---------- */
