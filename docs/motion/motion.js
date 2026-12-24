@@ -88,14 +88,21 @@ function render() {
 function card(l) {
   const el = document.createElement('article');
   el.className = 'mcard'; el.dataset.name = l.name;
-  const tags = [l.tone, l.slot, ...(l.intent_names || []).slice(0, 3)]
+  // 标签最多 2 个：画风 + 第一个用途取首段（完整名在详情弹窗里；位置词不再单独占位）
+  const firstIntent = (l.intent_names || [])[0] || '';
+  const tags = [l.tone, firstIntent.split(' / ')[0]]
     .filter(Boolean).map(t => `<span${t === l.tone ? ' class="tone"' : ''}>${t}</span>`).join('');
   el.innerHTML = `
-    <div class="pv" data-name="${l.name}"><span class="dur">${l.duration}s</span><span class="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 6.2l10 5.8-10 5.8z"/></svg>移上来播放</span></div>
-    <div class="meta"><b>${l.label}</b><span class="mono">${l.name}</span></div>
-    <div class="tags">${tags}</div>
-    <div class="ops"><span class="look">看详情 →</span><a class="dl" href="packs/${l.name}.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>模板包</a></div>`;
-  el.onclick = (e) => { if (!e.target.closest('a')) openDetail(l); };
+    <div class="pv" data-name="${l.name}"><span class="dur">${l.duration}s</span><button class="play" type="button" aria-label="播放"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 6.2l10 5.8-10 5.8z"/></svg></button></div>
+    <div class="meta"><b>${l.label}</b><span class="mono">${l.name}</span><a class="dl" href="packs/${l.name}.zip" download><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg>模板包</a></div>
+    <div class="tags">${tags}<a class="look">看详情 →</a></div>`;
+  const pv = el.querySelector('.pv');
+  el.querySelector('.play').onclick = (e) => {
+    e.stopPropagation();
+    if (pv._tl) pv._tl.play(0);           // 卡片可见时已挂载，直接原地重播；万一还没挂载先挂
+    else { attach(pv); }
+  };
+  el.querySelector('.look').onclick = () => openDetail(l);
   return el;
 }
 
