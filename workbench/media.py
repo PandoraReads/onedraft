@@ -53,6 +53,11 @@ def config():
         blk.setdefault("voices", [])
     im = c.setdefault("image", {})
     im.setdefault("model", "gpt-image-1"); im.setdefault("base_url", "https://api.openai.com/v1")
+    av = c.setdefault("ai_video", {})
+    av.setdefault("protocol", "openai")
+    av.setdefault("base_url", "https://api.openai.com/v1")
+    av.setdefault("model", "sora-2")
+    av.setdefault("duration", 5)
     return c
 
 
@@ -89,6 +94,19 @@ def save_config(b):
         for k in ("model", "base_url"):
             if bi.get(k): im[k] = str(bi[k]).strip()
     CONF_DIR.mkdir(parents=True, exist_ok=True)
+    if isinstance(b.get("ai_video"), dict):
+        av = c.setdefault("ai_video", {}); ba = b["ai_video"]
+        v = (ba.get("key") or "").strip()
+        if v == "-": av.pop("key", None)
+        elif v: av["key"] = v
+        for k in ("protocol", "base_url", "model"):
+            if k in ba:
+                val = str(ba.get(k) or "").strip()
+                if val == "-": av.pop(k, None)
+                elif val: av[k] = val
+        if "duration" in ba and ba["duration"] not in (None, ""):
+            try: av["duration"] = max(2, min(15, int(ba["duration"])))
+            except Exception: pass
     CONF.write_text(json.dumps(c, ensure_ascii=False, indent=1), encoding="utf-8")
     try: CONF.chmod(0o600)
     except Exception: pass
@@ -99,11 +117,21 @@ def _mask(k): return (k[:4] + "…" + k[-4:]) if k and len(k) > 10 else ("已填
 
 
 def public_config():
-    c = config(); im = c["image"]
+    import ai_video as AV
+    c = config(); im = c["image"]; av = c.get("ai_video") or {}
     out = {"pexels": _mask(c.get("pexels_key")), "pixabay": _mask(c.get("pixabay_key")), "ai_pick": c["ai_pick"], "density": c["density"],
            "densities": list(DENSITY), "tts_provider": c["tts_provider"],
            "image": {"key": _mask(im.get("key")), "model": im["model"], "base_url": im["base_url"]},
-           "ready": bool(c.get("pexels_key") or c.get("pixabay_key"))}
+           "ready": bool(c.get("pexels_key") or c.get("pixabay_key")),
+           "ai_video_ready": bool(av.get("key") and av.get("base_url")),
+           "ai_video_providers": AV.PROVIDER_META,
+           "ai_video": {
+               "key": _mask(av.get("key")),
+               "protocol": av.get("protocol", "openai"),
+               "base_url": av.get("base_url", ""),
+               "model": av.get("model", ""),
+               "duration": int(av.get("duration") or 5),
+           }}
     for pid in TTS_DEFAULTS:
         blk = c.get(pid) or {}
         out[pid] = {
@@ -223,7 +251,12 @@ def search(q, aspect="9x16", min_dur=0, sites=None):
 
 
 def test_key(site):
-    c = config(); key = c.get("pexels_key" if site == "Pexels" else "pixabay_key")
+    c = config()
+    if site in ("AI 视频", "ai_video"):
+        import ai_video as AV
+        try: return AV.test_connection(c.get("ai_video") or {})
+        except AV.AIVideoError as e: raise MediaError(str(e))
+    key = c.get("pexels_key" if site == "Pexels" else "pixabay_key")
     if not key: raise MediaError(f"还没填 {site} 的 Key")
     items = (_pexels if site == "Pexels" else _pixabay)("city night", "9x16", key, 5)
     return {"ok": True, "n": len(items)}

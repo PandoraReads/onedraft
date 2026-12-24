@@ -400,9 +400,50 @@ function wrDirector() {
     catch (e) { wrNote('err', esc(e.message)); }
   });
   $$('.wd-kwc', pane).forEach((c) => {
+    c.title = '点击配置花字/文字动画，也可从右侧直接拖入';
     c.ondragover = (e) => { if (!WRS.drag || !['huazi', 'textanim'].includes(WRS.drag.kind)) return; e.preventDefault(); e.stopPropagation(); c.classList.add('wd-over'); };
     c.ondragleave = () => c.classList.remove('wd-over');
     c.ondrop = (e) => { if (!WRS.drag || !['huazi', 'textanim'].includes(WRS.drag.kind)) return; e.preventDefault(); e.stopPropagation(); c.classList.remove('wd-over'); const it = WRS.drag; WRS.drag = null; wdApply([c.dataset.lid], { ...it, word: c.dataset.word }); };
+    c.onclick = async (e) => {
+      if (e.target.closest('[data-kwclear]')) return;
+      const lid = c.dataset.lid, word = c.dataset.word;
+      const l = Dd.lines.find((x) => x.id === lid); if (!l) return;
+      if (!window.LIB || !window.LIB.kw_opts) { try { window.LIB = await api('/api/library'); } catch {} }
+      const ko = (window.LIB || {}).kw_opts || {};
+      const val = (l.kw_fx || {})[word] || {};
+      const mkSel = (id, label, curVal, list) => {
+        const items = Array.isArray(list) ? list : [];
+        const has = curVal && items.some((x) => (x.name || x) === curVal);
+        const opts = `<option value="">无</option>`
+          + (curVal && !has ? `<option value="${esc(curVal)}" selected>${esc(curVal)}（当前）</option>` : '')
+          + items.map((x) => { const nm = x.name || x; return `<option value="${esc(nm)}" ${nm === curVal ? 'selected' : ''}>${esc(nm)}${x.vip ? '（VIP）' : ''}</option>`; }).join('');
+        return `<label class="f">${label}<select id="${id}">${opts}</select></label>`;
+      };
+      const b = modal(`<h2>关键词动画 · ${esc(lid)}「${esc(word)}」</h2>
+        <p class="k" style="margin:0 0 10px">说到这个词时弹出大字/花字或文字动画，保存后会同步到关联项目。</p>
+        <div class="row" style="gap:10px;flex-wrap:wrap">
+          ${mkSel('wdkHz', '花字', val.huazi || '', ko.huazi)}
+          ${mkSel('wdkIn', '入场动画', val.anim_in || '', ko.anim_in)}
+          ${mkSel('wdkLoop', '循环动画', val.anim_loop || '', ko.anim_loop)}
+          ${mkSel('wdkOut', '出场动画', val.anim_out || '', ko.anim_out)}
+        </div>
+        <div class="row" style="margin-top:14px;justify-content:flex-end;gap:8px">
+          <button class="btn" onclick="closeModal()">取消</button>
+          <button class="btn primary" id="wdkSave">保存动画</button>
+        </div>`);
+      $('#wdkSave', b).onclick = async () => {
+        const nv = {};
+        const hz = $('#wdkHz', b).value.trim(), ai = $('#wdkIn', b).value.trim(), al = $('#wdkLoop', b).value.trim(), ao = $('#wdkOut', b).value.trim();
+        if (hz) nv.huazi = hz; if (ai) nv.anim_in = ai; if (al) nv.anim_loop = al; if (ao) nv.anim_out = ao;
+        const fx = { ...(l.kw_fx || {}) };
+        if (Object.keys(nv).length) fx[word] = nv; else delete fx[word];
+        try {
+          const r = await api(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai/line-visual`, { id: lid, kw_fx: Object.keys(fx).length ? fx : null });
+          closeModal(); await wrLoad();
+          wrNote('ok', `已更新 ${esc(lid)}「${esc(word)}」的关键词动画${r.synced ? '并同步到项目' : ''}`);
+        } catch (err) { toast(err.message, true); }
+      };
+    };
   });
   $$('[data-kwclear]', pane).forEach((b) => b.onclick = async () => {
     const l = Dd.lines.find((x) => x.id === b.dataset.kwclear) || {}; const fx = { ...(l.kw_fx || {}) }; delete fx[b.dataset.word];

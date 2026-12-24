@@ -37,7 +37,7 @@ OneDraft 的做法是把这件事前置成一份契约——**导演稿**：逐�
 - **180 个动态版式、18 套风格包**：数据卡、对比卡、编号清单、四象限、终端打字、聊天对话、章节条、品牌片尾……手绘笔记、瑞士排版、霓虹灯牌、BotOffice 纸感等风格一键切换。全部是 HTML + GSAP 写的，可以自己加。
 - **剪辑设计**：全片选一句重点句，工作台在它前面留半拍静音、前后句保持素；成片自检（节奏、转场密度、字幕长度、音效密度）。
 - **对标拆解库**：贴链接入库 → Agent 拆解 → 结构模板 / 标题公式 / 封面模板 / 开头模式入库，写新稿时直接套用。只拆结构、重做画面。
-- **素材库内置**：音乐音效目录、剪映文字模板 / 花字 / 转场 / 贴纸，以及 Pexels / Pixabay 空镜自动匹配（可选，自带 Key）。
+- **素材库内置**：音乐音效目录、剪映文字模板 / 花字 / 转场 / 贴纸，以及 Pexels / Pixabay 空镜自动匹配、AI 封面生图、AI 视频生成当空镜（都可选，自带 Key；AI 生图和视频按你的接口计费）。
 - **Agent 原生**：完整的 CLI 和本地 HTTP API，外部 agent（Codex、Claude 等）可以读项目、改导演稿、跑流水线；仓库里的 `AGENTS.md` 就是给 agent 看的接入说明。
 - **本地优先**：素材、转写、版式渲染全在本机；API Key 只存在你用户目录的配置文件里，不进项目文件夹、不上传。
 
@@ -172,7 +172,7 @@ python.org 下载慢可以换镜像：`PYTHON_MIRROR=https://mirrors.huaweicloud
 
 ## 常见问题
 
-**费用？** 软件本身开源免费（MIT）。AI 写稿和 AI 拆解调用你自己的大模型 Key（按量计费，一般一条视频几分到几毛钱）；转写、版式渲染、剪辑全在本机，不产生费用。配音和空镜（Pexels / Pixabay）是可选功能，不填 Key 不影响主流程。配音支持 MiniMax、OpenAI 兼容接口（OpenAI、硅基流动等）、Fish Audio、火山引擎、ElevenLabs，以及免费的 Edge TTS（微软语音，不用 Key；要多装一个第三方包 `edge-tts`：源码运行时在环境里 `pip install edge-tts`，它不随 OneDraft 分发），在「常用设置 → 素材与配音」里选平台、试听音色。
+**费用？** 软件本身开源免费（MIT）。AI 写稿和 AI 拆解调用你自己的大模型 Key（按量计费，一般一条视频几分到几毛钱）；转写、版式渲染、剪辑全在本机，不产生费用。配音和空镜（Pexels / Pixabay）是可选功能，不填 Key 不影响主流程。配音支持 MiniMax、OpenAI 兼容接口（OpenAI、硅基流动等）、Fish Audio、火山引擎、ElevenLabs，以及免费的 Edge TTS（微软语音，不用 Key；要多装一个第三方包 `edge-tts`：源码运行时在环境里 `pip install edge-tts`，它不随 OneDraft 分发），在「常用设置 → 素材与配音」里选平台、试听音色。AI 封面生图和 AI 视频生成同样是可选的付费接口：视频生成支持 OpenAI 兼容接口（如 Sora）、火山方舟 Seedance、MiniMax 海螺和自定义接口，按你选的平台计费；在「常用设置 → 素材与配音 → AI 视频生成」里填 Key、选协议和时长，之后在项目页素材句的详情栏里点「✦ 生成 AI 视频」才会调用，生成的视频存进项目素材池。
 
 **没有剪映能用吗？** 能。粗剪、字幕、版式、预览成片都不依赖剪映；只有最后一步「推送剪映」需要剪映专业版。
 
@@ -180,7 +180,7 @@ python.org 下载慢可以换镜像：`PYTHON_MIRROR=https://mirrors.huaweicloud
 
 **支持 Windows 吗？** 支持。应用安装包目前只打包了 macOS（Apple Silicon）；Windows / Linux 用源码运行，功能和 macOS 一样（浏览器打开工作台）：PowerShell 里跑 `workbench/setup.ps1`（Python / ffmpeg 缺什么它引导装什么），然后 `.venv\Scripts\python onedraft.py serve`。「推送剪映」需要装 Windows 版剪映专业版，工作台会自动找它的默认草稿目录。
 
-**我的素材会上传吗？** 不会。转写用本机 SenseVoice 模型，版式在本机无头浏览器里渲染，成片在本机用 ffmpeg 合成。只有你在工作台里主动点「AI 写稿 / AI 拆解」时，稿子的文字才会发给你配置的大模型接口。
+**我的素材会上传吗？** 不会。转写用本机 SenseVoice 模型，版式在本机无头浏览器里渲染，成片在本机用 ffmpeg 合成。只有你在工作台里主动点「AI 写稿 / AI 拆解」时，稿子的文字才会发给你配置的大模型接口；配音、AI 封面、AI 视频也一样，只在你点了对应按钮时，把要读的文字或你填的提示词发给你配置的接口。
 
 **没写完 / 想参与？** 见 [CONTRIBUTING](#贡献) 和 [SECURITY.md](SECURITY.md)。
 

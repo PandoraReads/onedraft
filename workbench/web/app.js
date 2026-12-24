@@ -19,9 +19,16 @@ function modal(html, small) { const m = $('#modal'), b = $('#mbox'); b.className
 $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 function closeModal() { $('#modal').hidden = true; $('#mbox').innerHTML = ''; }
 
-let LIB = null; var PNAV_LOCK = 0; var PNAV_CLICKED = '';
+var LIB = null; let LIB_VER = 0; let LAST_LIB_VER = -1; var PNAV_LOCK = 0; var PNAV_CLICKED = '';
 const state = { tab: 'home', sub: 'layouts', pid: null, style: 'neo-brutal', aspect: '16x9', poll: null, view: 'active', bdGroup: false, bdSmall: true, bdSort: 'added', bdQ: '', dashFilter: '' };
 let PLIST = [];
+async function refreshLib(syncProject) {
+  LIB = await api('/api/library');
+  window.LIB = LIB;
+  LIB_VER++;
+  if (syncProject && state.pid) { LAST = ''; if (state.tab === 'projects') renderProject(); }
+  return LIB;
+}
 
 // ---------------- 导航 ----------------
 $$('.top nav button').forEach((b) => b.onclick = () => showTab(b.dataset.tab));
@@ -31,6 +38,7 @@ function showTab(t) {
   try { pickBar(); } catch {}   // 12-10 离开素材库时收起「添加至草稿」条
   $$('.top nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
   $$('.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + t));
+  if (t === 'projects' && state.pid && LAST_LIB_VER !== LIB_VER) { LAST = ''; renderProject(); }
   if (t === 'library') renderLib();
   if (t === 'presets') renderPresets();
   if (t === 'breakdowns') renderBreakdowns();
@@ -175,10 +183,10 @@ window.tlDragClear = function () { document.querySelectorAll('.tl-chip.ins-befor
 
 async function renderProject(isPoll) {
   const pid = state.pid; if (!pid) return;
-  if (!LIB) LIB = await api('/api/library');
+  if (!LIB) await refreshLib(false);
   const D = await api('/api/projects/' + encodeURIComponent(pid));
-  const sig = JSON.stringify([D.status, D.files, D.project, D.artifacts, D.src, D.script, D.layouts]);   // D.src：原片时间轴；D.script/D.layouts：异步补位或草稿同步后及时刷新
-  if (isPoll && sig === LAST) return; LAST = sig;
+  const sig = JSON.stringify([D.status, D.files, D.project, D.artifacts, D.src, D.script, D.layouts, LIB_VER]);   // D.src：原片时间轴；LIB_VER：自定义包装/版式增删后立即同步
+  if (isPoll && sig === LAST) return; LAST = sig; LAST_LIB_VER = LIB_VER;
   const p = D.project, st = D.status, portrait = p.aspect === '9x16', SCM = p.mode === 'screencast', TTSM = p.mode === 'tts', RWM = p.mode === 'rework';
   const samePid = window.__TL_PID === pid;
   if (!samePid) { window.__TL_PID = pid; state.selBlock = null; }   // 换了项目：上一个项目里选中的块不带过来（详情栏按块的类型和 id 渲染）
@@ -289,11 +297,11 @@ async function renderProject(isPoll) {
   const pvSrc = D.artifacts.preview ? `${D.artifacts.preview}?v=${encodeURIComponent(st.stages.preview?.ended || '')}` : (p.aroll && !gone(p.aroll) ? `/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(p.aroll)}` : (pvFirstScr ? `/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(pvFirstScr)}` : ''));
   const pvTag = D.artifacts.preview ? '预览成片' : (p.aroll && !gone(p.aroll) ? (SCM ? '讲解录屏' : RWM ? '原片' : '口播原片') : (pvFirstScr ? '录屏原片' : ''));
   const PFXITEMS = TL.lines.filter((l) => l.aroll_fx).map((l) => ({ id: l.id, name: String(l.aroll_fx), a: TL.al[l.id] })).filter((x) => x.a);
-  const KWITEMS = []; TL.lines.forEach((l) => { const a = TL.al[l.id], fx = l.kw_fx || {}; if (!a || !fx || typeof fx !== 'object') return; Object.entries(fx).forEach(([word, val]) => { KWITEMS.push({ id: l.id, word, val, a }); }); });
+  const KWITEMS = []; TL.lines.forEach((l) => { const a = TL.al[l.id]; if (!a) return; const fx = (l.kw_fx && typeof l.kw_fx === 'object') ? l.kw_fx : {}; const marks = Array.isArray(l.marks) ? l.marks : []; const kws = Array.isArray(l.keywords) ? l.keywords : []; const words = [...new Set([...marks, ...kws, ...Object.keys(fx)].map((w) => String(w || '').trim()).filter(Boolean))]; words.forEach((word, idx) => { const val = fx[word] || {}; const hasFx = !!(val.huazi || val.anim_in || val.anim_loop || val.anim_out); KWITEMS.push({ id: l.id, word, val, hasFx, isMark: marks.includes(word), idx, count: words.length, a }); }); });
   const SFXITEMS = []; TL.lines.forEach((l) => { const a = TL.al[l.id]; if (!a || !Array.isArray(l.sfx)) return; l.sfx.forEach((name, idx) => { SFXITEMS.push({ id: l.id, name: String(name), idx, a }); }); });
   const CAPITEMS = Array.isArray(D.captions) ? D.captions.filter((c) => c && typeof c.start === 'number' && typeof c.end === 'number') : [];
   const PFXROW = D.script ? `<div class="tl-row tl-layer-row ${tlLayerOn('pfx') ? '' : 'tl-layer-off'}">${tlLabSw('pfx', '人物特效', '导演稿中的人物特效（aroll_fx）')}<div class="tl-lane">${PFXITEMS.map((x) => `<div class="tl-block tl-pfx ${selOf('pfx', (s) => s.id === x.id)}" style="left:${TL.pct(x.a.start).toFixed(2)}%;width:${Math.max(4, TL.pct(x.a.span_end) - TL.pct(x.a.start)).toFixed(2)}%" data-pfx="${esc(x.id)}" data-t0="${x.a.start}" title="${esc(x.id)} 人物特效：${esc(x.name)}"><b>${esc(x.name)}｜${esc(x.id)}</b></div>`).join('') || '<div class="tl-empty">导演稿暂无人物特效</div>'}</div></div>` : '';
-  const KWROW = D.script ? `<div class="tl-row tl-layer-row ${tlLayerOn('kw') ? '' : 'tl-layer-off'}">${tlLabSw('kw', '关键词', '导演稿中的关键词花字/动画（kw_fx）')}<div class="tl-lane">${KWITEMS.map((x) => `<div class="tl-block tl-kw ${selOf('kw', (s) => s.id === x.id && s.word === x.word)}" style="left:${TL.pct(x.a.start).toFixed(2)}%;width:${Math.max(4, TL.pct(x.a.span_end) - TL.pct(x.a.start)).toFixed(2)}%" data-kw-id="${esc(x.id)}" data-kw-word="${esc(x.word)}" data-t0="${x.a.start}" title="${esc(x.id)} 关键词：${esc(x.word)}"><b>${esc(x.word)}｜${esc(x.id)}</b></div>`).join('') || '<div class="tl-empty">导演稿暂无关键词动效</div>'}</div></div>` : '';
+  const KWROW = D.script ? `<div class="tl-row tl-layer-row ${tlLayerOn('kw') ? '' : 'tl-layer-off'}">${tlLabSw('kw', '关键词', '口播划重点（marks）与自动重点词（keywords），点击可配置花字与动画')}<div class="tl-lane">${KWITEMS.map((x) => { const span = Math.max(0.2, x.a.span_end - x.a.start); const seg = span / Math.max(1, x.count); const t0 = x.a.start + seg * x.idx; const wPct = Math.max(3.5, TL.pct(t0 + seg) - TL.pct(t0)); const fxDesc = x.hasFx ? [x.val.huazi && '花字:' + x.val.huazi, x.val.anim_in && '入场:' + x.val.anim_in, x.val.anim_loop && '循环:' + x.val.anim_loop, x.val.anim_out && '出场:' + x.val.anim_out].filter(Boolean).join(' · ') : '未配动画（点击下方设置花字/动画）'; return `<div class="tl-block tl-kw ${x.hasFx ? '' : 'tl-kw-plain'} ${selOf('kw', (s) => s.id === x.id && s.word === x.word)}" style="left:${TL.pct(t0).toFixed(2)}%;width:${wPct.toFixed(2)}%" data-kw-id="${esc(x.id)}" data-kw-word="${esc(x.word)}" data-t0="${t0}" title="${esc(x.id)} 关键词「${esc(x.word)}」${x.isMark ? '（你划的重点）' : '（自动重点词）'} · ${esc(fxDesc)}"><b>${x.hasFx ? '✦ ' : ''}${esc(x.word)}｜${esc(x.id)}</b></div>`; }).join('') || '<div class="tl-empty">口播稿与导演稿暂无重点词</div>'}</div></div>` : '';
   const SFXROW = D.script ? `<div class="tl-row tl-layer-row ${tlLayerOn('sfx') ? '' : 'tl-layer-off'}">${tlLabSw('sfx', '音效', '导演稿中的音效（sfx）')}<div class="tl-lane">${SFXITEMS.map((x) => `<div class="tl-block tl-sfx ${selOf('sfx', (s) => s.id === x.id && s.name === x.name)}" style="left:${TL.pct(x.a.start + x.idx * 0.4).toFixed(2)}%;width:${Math.max(3.5, Math.min(8, TL.pct(x.a.span_end) - TL.pct(x.a.start))).toFixed(2)}%" data-sfx-id="${esc(x.id)}" data-sfx-name="${esc(x.name)}" data-t0="${x.a.start}" title="${esc(x.id)} 音效：${esc(x.name)}"><b>${esc(x.name)}｜${esc(x.id)}</b></div>`).join('') || '<div class="tl-empty">导演稿暂无音效</div>'}</div></div>` : '';
   const CAPROW = (CAPITEMS.length || D.script) ? `<div class="tl-row tl-layer-row ${tlLayerOn('cap') ? '' : 'tl-layer-off'}">${tlLabSw('cap', '字幕', '已生成的字幕（captions.json）')}<div class="tl-lane">${CAPITEMS.slice(0, 120).map((c, ci) => `<div class="tl-block tl-cap ${selOf('cap', (s) => s.i === ci)}" style="left:${TL.pct(c.start).toFixed(2)}%;width:${Math.max(1.2, TL.pct(c.end) - TL.pct(c.start)).toFixed(2)}%" data-cap="${ci}" data-t0="${c.start}" title="${tlFmt(c.start)} ${esc(c.text || '')}"><b>${esc(c.text || '')}</b></div>`).join('') || '<div class="tl-empty">还没生成字幕（跑完字幕步骤后显示）</div>'}</div></div>` : '';
   // 逐句行：有导演稿（成片时间 / 估算）画导演稿；没有导演稿但选了主素材，画转写出来的每一句（原片时间）
@@ -354,9 +362,23 @@ async function renderProject(isPoll) {
     <button class="btn" id="derive" ${done('preview') || done('timeline') ? '' : 'disabled title="先跑完一次再二创"'}>✨ 二创</button>
     <button class="btn" id="archive">${p.archived ? '↩ 恢复' : '🗂 归档'}</button>
   </div><div class="ph" style="margin-top:-6px">
-    <span class="chip">${portrait ? '竖版 9:16' : '横版 16:9'}</span>
-    <span class="chip ${SCM ? 'mode-chip' : ''}">${SCM ? '录屏即口播' : RWM ? '成片重剪' : TTSM ? '配音 + 素材' : '口播 + 录屏'}</span>
-    <span class="chip">风格：${esc(styleLabel(p.style_custom ? p.style : (PK.style_pack || p.style)))}</span>
+    <select class="chip chip-sel" id="phAspect" title="切换屏幕比例" ${running ? 'disabled' : ''}>
+      <option value="9x16" ${portrait ? 'selected' : ''}>竖版 9:16</option>
+      <option value="16x9" ${!portrait ? 'selected' : ''}>横版 16:9</option>
+    </select>
+    <select class="chip chip-sel ${SCM || TTSM ? 'mode-chip' : ''}" id="phMode" title="切换视频类型" ${running ? 'disabled' : ''}>
+      <option value="talking" ${!SCM && !RWM && !TTSM ? 'selected' : ''}>口播 + 录屏</option>
+      <option value="tts" ${TTSM ? 'selected' : ''}>配音 + 素材</option>
+      <option value="screencast" ${SCM ? 'selected' : ''}>录屏即口播</option>
+      <option value="rework" ${RWM ? 'selected' : ''}>成片重剪</option>
+    </select>
+    <label class="chip chip-sel-wrap" title="切换版式风格">
+      <span>风格：</span>
+      <select class="chip-sel-in" id="phStyle" ${running ? 'disabled' : ''}>
+        <option value="" ${!p.style_custom ? 'selected' : ''}>跟随包装（${esc(styleLabel(PK.style_pack || p.style))}）</option>
+        ${styleOptions(p.style_custom ? p.style : '')}
+      </select>
+    </label>
     ${D.script ? `<span class="chip">文案：${esc(D.script.topic)}（${D.script.lines.length} 句）</span>` : `<span class="chip">${SCM ? '没有文案' : '纯口播'}</span>`}
   </div>
   ${(() => {
@@ -524,6 +546,32 @@ async function renderProject(isPoll) {
   $('#styleSel') && ($('#styleSel').onchange = async (e) => {
     const v = e.target.value;
     await api(`/api/projects/${encodeURIComponent(pid)}/update`, v ? { style: v, style_custom: true } : { style_custom: false }); LAST = ''; renderProject();
+  });
+  $('#phAspect') && ($('#phAspect').onchange = async (e) => {
+    const v = e.target.value;
+    await api(`/api/projects/${encodeURIComponent(pid)}/update`, { aspect: v });
+    toast(`已切换为${v === '9x16' ? '竖版 9:16' : '横版 16:9'}，重跑「渲染版式」后生效`);
+    LAST = ''; renderProject();
+  });
+  $('#phMode') && ($('#phMode').onchange = async (e) => {
+    const v = e.target.value;
+    const patch = { mode: v };
+    if (v === 'tts') Object.assign(patch, { look: '', pip_on_broll: false, aroll_fx_off: true });
+    else if (v === 'rework') Object.assign(patch, { look: '', pip_on_broll: false });
+    else patch.aroll_fx_off = false;
+    await api(`/api/projects/${encodeURIComponent(pid)}/update`, patch);
+    const msg = v === 'tts' ? '已切换为「配音 + 素材」，可在下方选音色或直接点一键剪辑'
+      : v === 'screencast' ? '已切换为「录屏即口播」'
+      : v === 'rework' ? '已切换为「成片重剪」'
+      : '已切换为「口播 + 录屏」';
+    toast(msg);
+    LAST = ''; renderProject();
+  });
+  $('#phStyle') && ($('#phStyle').onchange = async (e) => {
+    const v = e.target.value;
+    await api(`/api/projects/${encodeURIComponent(pid)}/update`, v ? { style: v, style_custom: true } : { style_custom: false });
+    toast('已切换风格，重跑「渲染版式」后生效');
+    LAST = ''; renderProject();
   });
   // 12-18 录屏位一位多条：screensDump 把项目里的值（字符串 / 对象 / 数组）统一成列表，改完写回
   // （一条时仍写单值对象 {file,start,why}，多条写数组；未选择的空行只存在 TEMP_SLOTS 内存里，选了文件才写进项目）
@@ -779,17 +827,86 @@ async function renderProject(isPoll) {
       try { localStorage.setItem('onedraft_tl_layers', JSON.stringify(m)); } catch (_) {}
       inp.closest('.tl-layer-row')?.classList.toggle('tl-layer-off', !inp.checked);
     });
+    const bindFxDrag = (el, kind, id, extra) => {
+      el.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || e.target.closest('button,input,select,a')) return;
+        const lane = el.closest('.tl-lane');
+        if (!lane || !TL.lines.length || !(TL.total > 0)) return;
+        const startX = e.clientX, origLeft = el.style.left;
+        const laneRect = lane.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        const grabOff = e.clientX - elRect.left;
+        let moved = false, targetLine = null;
+        const findLine = (clientX) => {
+          const pct = Math.max(0, Math.min(1, (clientX - laneRect.left) / Math.max(1, laneRect.width)));
+          const t = pct * TL.total;
+          let best = null, bestDist = Infinity;
+          for (const l of TL.lines) {
+            const a = TL.al[l.id]; if (!a) continue;
+            if (t >= a.start && t <= a.span_end) return l;
+            const mid = (a.start + a.span_end) / 2;
+            const d = Math.abs(t - mid);
+            if (d < bestDist) { bestDist = d; best = l; }
+          }
+          return best;
+        };
+        const tip = document.createElement('div');
+        tip.className = 'tl-drag-tip';
+        const onMove = (ev) => {
+          if (!moved && Math.abs(ev.clientX - startX) < 5) return;
+          if (!moved) {
+            moved = true;
+            el.classList.add('is-dragging');
+            document.body.appendChild(tip);
+            try { el.setPointerCapture(e.pointerId); } catch {}
+          }
+          const px = Math.max(0, Math.min(laneRect.width - elRect.width, ev.clientX - laneRect.left - grabOff));
+          el.style.left = (px / Math.max(1, laneRect.width) * 100).toFixed(2) + '%';
+          targetLine = findLine(ev.clientX);
+          if (targetLine) {
+            tip.textContent = targetLine.id === id ? `当前位置：${targetLine.id}` : `松开挪到 ${targetLine.id}`;
+            tip.style.left = (ev.clientX + 12) + 'px';
+            tip.style.top = (ev.clientY - 28) + 'px';
+          }
+        };
+        const onUp = async () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          el.removeEventListener('pointercancel', onUp);
+          if (tip.parentNode) tip.remove();
+          el.classList.remove('is-dragging');
+          if (!moved) return;
+          window.__tlSkipClick = Date.now() + 200;
+          if (!targetLine || targetLine.id === id) { el.style.left = origLeft; return; }
+          try {
+            const body = { id, kind, act: 'move', name: extra.name || '', word: extra.word || '', to_id: targetLine.id };
+            const r = await api(`/api/projects/${encodeURIComponent(pid)}/line-fx`, body);
+            const selKind = kind === 'aroll_fx' ? 'pfx' : kind === 'kw_fx' ? 'kw' : 'sfx';
+            state.selBlock = { kind: selKind, ...extra, id: targetLine.id };
+            toast('已挪动到 ' + targetLine.id + (r.synced ? ' 并同步到导演稿' : ''));
+            LAST = ''; renderProject();
+          } catch (ex) {
+            el.style.left = origLeft;
+            toast(ex.message, true);
+          }
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        el.addEventListener('pointercancel', onUp);
+      });
+    };
     const bindJump = (el, kind, extra) => {
       el.addEventListener('click', (e) => {
+        if (window.__tlSkipClick && Date.now() < window.__tlSkipClick) return;
         if (e.target.closest('button,input,select,a')) return;
         const t0 = Number(el.dataset.t0);
         if (!isNaN(t0)) tlSeekTo(t0, true);
         state.selBlock = { kind, ...extra }; state.selScroll = 1; LAST = ''; renderProject();
       });
     };
-    $$('.tl-pfx[data-pfx]').forEach((el) => bindJump(el, 'pfx', { id: el.dataset.pfx }));
-    $$('.tl-sfx[data-sfx-id]').forEach((el) => bindJump(el, 'sfx', { id: el.dataset.sfxId, name: el.dataset.sfxName }));
-    $$('.tl-kw[data-kw-id]').forEach((el) => bindJump(el, 'kw', { id: el.dataset.kwId, word: el.dataset.kwWord }));
+    $$('.tl-pfx[data-pfx]').forEach((el) => { bindJump(el, 'pfx', { id: el.dataset.pfx }); bindFxDrag(el, 'aroll_fx', el.dataset.pfx, {}); });
+    $$('.tl-sfx[data-sfx-id]').forEach((el) => { bindJump(el, 'sfx', { id: el.dataset.sfxId, name: el.dataset.sfxName }); bindFxDrag(el, 'sfx', el.dataset.sfxId, { name: el.dataset.sfxName }); });
+    $$('.tl-kw[data-kw-id]').forEach((el) => { bindJump(el, 'kw', { id: el.dataset.kwId, word: el.dataset.kwWord }); bindFxDrag(el, 'kw_fx', el.dataset.kwId, { word: el.dataset.kwWord }); });
     $$('.tl-cap[data-cap]').forEach((el) => bindJump(el, 'cap', { i: Number(el.dataset.cap) }));
     $$('.rw-keep[data-rw]').forEach((el) => { if (el.scrollWidth > el.clientWidth) el.classList.add('rw-narrow'); });   // 原片里很短的一段放不下「L# + 作用名」：只显示 L#，作用名在悬停提示里
     $$('.rw-keep[data-rw]').forEach((el) => el.addEventListener('click', async () => {   // 点取舍条上的保留段 = 选中时间线里对应的那句，并把时间线滚到眼前
@@ -817,20 +934,43 @@ async function renderProject(isPoll) {
             return;
           }
           if (act2 === 'play-sfx') {
-            const nm = lfx.dataset.name || '';
-            // 素材库读页面自己加载的那份（LIB）：window.LIB 只有写作面板的脚本会赋值，直接读它的话刚打开工作台时永远是空的，「试听」就找不到文件
-            const a = ((LIB || {}).audio || []).find((x) => x.sub === 'sound_effect' && x.name === nm && x.cache_file);
-            if (!a) return toast('这个音效本机没有试听文件，剪映里能用', true);
-            window.SFX_AUD ||= new Audio(); window.SFX_AUD.src = '/music/' + encodeURIComponent(a.cache_file);
-            window.SFX_AUD.play().catch((err) => toast('试听失败：' + err.message, true)); return;
+            const inp = $('#lfxVal', insp);
+            const nm = (inp ? inp.value.trim() : '') || lfx.dataset.name || '';
+            const libAudio = ((LIB || window.LIB || {}).audio || []);
+            const a = libAudio.find((x) => x.sub === 'sound_effect' && x.name === nm && x.cache_file);
+            if (!a) return toast(`「${nm || '未选音效'}」本机没有缓存试听文件，剪映里可用`, true);
+            const url = '/music/' + encodeURIComponent(a.cache_file);
+            const au = (window.SFX_AUD ||= new Audio());
+            if (!au.paused && au.dataset.sfx === nm) { au.pause(); au.currentTime = 0; lfx.textContent = '▶ 试听'; return; }
+            au.pause();
+            au.dataset.sfx = nm;
+            au.src = url;
+            au.onplay = () => { lfx.textContent = '■ 停止'; };
+            au.onpause = () => { lfx.textContent = '▶ 试听'; };
+            au.onended = () => { lfx.textContent = '▶ 试听'; };
+            au.play().catch((err) => { lfx.textContent = '▶ 试听'; toast('试听失败：' + err.message, true); });
+            return;
           }
           try {
             const body = { id: lid, kind, act: act2, name: lfx.dataset.name || '', old: lfx.dataset.old || '', word: lfx.dataset.word || '', to_id: lfx.dataset.to || '' };
             if (act2 === 'save') {
-              const inp = $('#lfxVal', insp);
               body.act = 'set';
-              body.name = inp ? inp.value.trim() : '';
-              if (!body.name) return toast('请先选择或输入名称', true);
+              if (kind === 'kw_fx') {
+                const val = {};
+                const hz = ($('#kwHuazi', insp) || {}).value?.trim() || '';
+                const ai = ($('#kwIn', insp) || {}).value?.trim() || '';
+                const al = ($('#kwLoop', insp) || {}).value?.trim() || '';
+                const ao = ($('#kwOut', insp) || {}).value?.trim() || '';
+                if (hz) val.huazi = hz;
+                if (ai) val.anim_in = ai;
+                if (al) val.anim_loop = al;
+                if (ao) val.anim_out = ao;
+                body.value = val;
+              } else {
+                const inp = $('#lfxVal', insp);
+                body.name = inp ? inp.value.trim() : '';
+                if (!body.name) return toast('请先选择或输入名称', true);
+              }
             }
             const r = await api(`/api/projects/${encodeURIComponent(pid)}/line-fx`, body);
             if (act2 === 'delete') state.selBlock = null;
@@ -947,7 +1087,7 @@ function alignTable(D) {
 
 // ---------------- 素材库 ----------------
 async function renderLib() {
-  if (!LIB) LIB = await api('/api/library');
+  await refreshLib(false);
   const body = $('#libBody');
   const sub = state.sub;
   if (sub === 'layouts') return renderLayouts(body);
@@ -1651,7 +1791,7 @@ function openMotionUploadModal(libBody) {
         overwrite: $('#muOver', box).checked,
       });
       closeModal();
-      LIB = await api('/api/library');
+      await refreshLib(true);
       renderLayouts(libBody || $('#libBody'));
       toast(`已上传自定义版式「${res.label}」（${res.id}）`);
       openLayout(res.id);
@@ -1700,7 +1840,7 @@ async function openLayout(name) {
     if (!confirm(`删除自定义版式「${l.label}」（${name}）？原文件会移入 _work/custom_trash/。`)) return;
     try {
       await api('/api/motion/delete', { id: name });
-      closeModal(); LIB = await api('/api/library'); renderLayouts($('#libBody'));
+      closeModal(); await refreshLib(true); renderLayouts($('#libBody'));
       toast(`已删除自定义版式「${l.label}」`);
     } catch (er) { toast(er.message, true); }
   });
@@ -1761,7 +1901,7 @@ function pkCard(k) {
 }
 
 async function renderPresets() {
-  LIB = await api('/api/library');
+  await refreshLib(false);
   const P = JSON.parse(JSON.stringify(LIB.presets)), looks = P.looks || {}, rules = P.sfx_rules || {}, vocab = P.vocab || {};
   rules.keywords ||= {}; vocab.terms ||= []; vocab.fixes ||= {};
   const sfxNames = LIB.audio.filter((a) => a.sub === 'sound_effect').map((a) => a.name);
@@ -1872,7 +2012,7 @@ async function renderPresets() {
     $$('[data-del-pk]', body).forEach((b) => b.onclick = async () => {
       const pid = b.dataset.delPk, item = (LIB.packaging || []).find((x) => x.id === pid);
       if (!confirm(`删除自定义包装预设「${item ? item.name : pid}」？原文件会移入 _work/custom_trash/。`)) return;
-      try { await api('/api/packaging/delete', { id: pid }); toast('已删除自定义包装预设'); renderPresets(); }
+      try { await api('/api/packaging/delete', { id: pid }); toast('已删除自定义包装预设'); await refreshLib(true); renderPresets(); }
       catch (er) { toast(er.message, true); }
     });
     // 风格包
@@ -1967,6 +2107,7 @@ function openPackagingUploadModal() {
       });
       closeModal();
       toast(`已上传自定义包装「${res.name}」（${res.id}）`);
+      await refreshLib(true);
       renderPresets();
     } catch (er) {
       setErr(er.message); btn.disabled = false; btn.textContent = '校验并保存';
@@ -2117,34 +2258,53 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
     const idx = lines.findIndex((x) => x.id === sel.id);
     const l = idx >= 0 ? lines[idx] : null;
     if (!l) return empty('找不到对应的导演稿句子。');
-    const prevId = idx > 0 ? lines[idx - 1].id : '';
-    const nextId = idx >= 0 && idx < lines.length - 1 ? lines[idx + 1].id : '';
-    const lib = LIB || {};   // 同上：用页面自己加载的素材库，候选列表才填得出来
+    const lib = LIB || window.LIB || {};
     if (sel.kind === 'pfx') {
       const cur = l.aroll_fx || '';
-      const opts = (lib.effects || lib.video_effects || []).map((x) => x.name || x).filter(Boolean).slice(0, 80);
+      const seen = new Set();
+      const fxList = (lib.effects || lib.video_effects || []).map((x) => typeof x === 'string' ? { name: x, vip: false, fav: false } : x)
+        .filter((x) => x && x.name && !seen.has(x.name) && seen.add(x.name));
+      const hasCur = cur && seen.has(cur);
+      const favFx = fxList.filter((x) => x.fav), otherFx = fxList.filter((x) => !x.fav);
+      const optOf = (x) => `<option value="${escq(x.name)}" ${x.name === cur ? 'selected' : ''}>${escq(x.name)}${x.vip ? '（VIP）' : ''}</option>`;
+      const optHtml = (cur && !hasCur ? `<option value="${escq(cur)}" selected>${escq(cur)}（当前）</option>` : '')
+        + (favFx.length ? `<optgroup label="★ 常用人物特效">${favFx.map(optOf).join('')}</optgroup>` : '')
+        + (otherFx.length ? `<optgroup label="全部人物特效（${otherFx.length}）">${otherFx.map(optOf).join('')}</optgroup>` : '');
       H.push(head(`人物特效 · ${l.id}`));
       H.push(req('口播：' + (l.text || '')));
-      H.push(`<div class="tl-insp-sel"><span>特效名称</span><input id="lfxVal" list="lfxList" value="${escq(cur)}" placeholder="输入或选择人物特效"><datalist id="lfxList">${opts.map((n) => `<option value="${escq(n)}">`).join('')}</datalist><button class="btn sm primary" data-lfx="save" data-kind="aroll_fx" data-id="${escq(l.id)}">保存重选</button></div>`);
-      H.push(`<div class="insp-btns">${prevId ? `<button class="btn sm" data-lfx="move" data-kind="aroll_fx" data-id="${escq(l.id)}" data-to="${escq(prevId)}">← 挪到 ${escq(prevId)}</button>` : ''}${nextId ? `<button class="btn sm" data-lfx="move" data-kind="aroll_fx" data-id="${escq(l.id)}" data-to="${escq(nextId)}">挪到 ${escq(nextId)} →</button>` : ''}<button class="btn sm danger" data-lfx="delete" data-kind="aroll_fx" data-id="${escq(l.id)}">🗑 删除</button>${D.draft_id ? '<button class="btn sm ghost" data-lfx="jump-dir">✎ 打开导演稿</button>' : ''}</div>`);
+      H.push(`<div class="tl-insp-sel"><span>特效名称</span><select id="lfxVal">${optHtml || `<option value="${escq(cur)}">${escq(cur || '暂无人物特效')}</option>`}</select><button class="btn sm primary" data-lfx="save" data-kind="aroll_fx" data-id="${escq(l.id)}">保存重选</button><button class="btn sm danger" data-lfx="delete" data-kind="aroll_fx" data-id="${escq(l.id)}">🗑 删除</button>${D.draft_id ? '<button class="btn sm ghost" data-lfx="jump-dir">✎ 打开导演稿</button>' : ''}</div>`);
       return H.join('');
     }
     if (sel.kind === 'sfx') {
       const cur = sel.name || '';
-      const opts = (lib.audio || []).filter((a) => a.sub === 'sound_effect').map((a) => a.name).filter(Boolean).slice(0, 80);
+      const seen = new Set();
+      const sfxList = (lib.audio || []).filter((a) => a.sub === 'sound_effect' && a.name).slice()
+        .sort((a, b) => (b.cache_file ? 1 : 0) - (a.cache_file ? 1 : 0) || (b.drafts?.length || 0) - (a.drafts?.length || 0))
+        .filter((a) => !seen.has(a.name) && seen.add(a.name));
+      const hasCur = cur && seen.has(cur);
+      const optHtml = (cur && !hasCur ? `<option value="${escq(cur)}" selected>${escq(cur)}（当前）</option>` : '')
+        + sfxList.map((a) => `<option value="${escq(a.name)}" ${a.name === cur ? 'selected' : ''}>${escq(a.name)}${a.cache_file ? '' : '（未缓存）'}</option>`).join('');
       H.push(head(`音效 · ${l.id}`));
       H.push(req('口播：' + (l.text || '')));
-      H.push(`<div class="tl-insp-sel"><span>音效名称</span><input id="lfxVal" list="lfxList" value="${escq(cur)}" placeholder="输入或选择音效"><datalist id="lfxList">${opts.map((n) => `<option value="${escq(n)}">`).join('')}</datalist><button class="btn sm" data-lfx="play-sfx" data-name="${escq(cur)}">▶ 试听</button><button class="btn sm primary" data-lfx="save" data-kind="sfx" data-id="${escq(l.id)}" data-old="${escq(cur)}">保存重选</button></div>`);
-      H.push(`<div class="insp-btns">${prevId ? `<button class="btn sm" data-lfx="move" data-kind="sfx" data-id="${escq(l.id)}" data-name="${escq(cur)}" data-to="${escq(prevId)}">← 挪到 ${escq(prevId)}</button>` : ''}${nextId ? `<button class="btn sm" data-lfx="move" data-kind="sfx" data-id="${escq(l.id)}" data-name="${escq(cur)}" data-to="${escq(nextId)}">挪到 ${escq(nextId)} →</button>` : ''}<button class="btn sm danger" data-lfx="delete" data-kind="sfx" data-id="${escq(l.id)}" data-name="${escq(cur)}">🗑 删除</button>${D.draft_id ? '<button class="btn sm ghost" data-lfx="jump-dir">✎ 打开导演稿</button>' : ''}</div>`);
+      H.push(`<div class="tl-insp-sel"><span>音效名称</span><select id="lfxVal">${optHtml || `<option value="${escq(cur)}">${escq(cur || '素材库暂无音效')}</option>`}</select><button class="btn sm" data-lfx="play-sfx" data-name="${escq(cur)}">▶ 试听</button><button class="btn sm primary" data-lfx="save" data-kind="sfx" data-id="${escq(l.id)}" data-old="${escq(cur)}">保存重选</button><button class="btn sm danger" data-lfx="delete" data-kind="sfx" data-id="${escq(l.id)}" data-name="${escq(cur)}">🗑 删除</button>${D.draft_id ? '<button class="btn sm ghost" data-lfx="jump-dir">✎ 打开导演稿</button>' : ''}</div>`);
       return H.join('');
     }
     if (sel.kind === 'kw') {
       const word = sel.word || '';
       const val = (l.kw_fx || {})[word] || {};
-      const desc = Object.entries(val).map(([k, v]) => `${k}: ${v}`).join(' · ') || '关键词动效';
-      H.push(head(`关键词动效 · ${l.id}「${word}」`));
-      H.push(req('当前配置：' + desc));
-      H.push(`<div class="insp-btns">${prevId ? `<button class="btn sm" data-lfx="move" data-kind="kw_fx" data-id="${escq(l.id)}" data-word="${escq(word)}" data-to="${escq(prevId)}">← 挪到 ${escq(prevId)}</button>` : ''}${nextId ? `<button class="btn sm" data-lfx="move" data-kind="kw_fx" data-id="${escq(l.id)}" data-word="${escq(word)}" data-to="${escq(nextId)}">挪到 ${escq(nextId)} →</button>` : ''}<button class="btn sm danger" data-lfx="delete" data-kind="kw_fx" data-id="${escq(l.id)}" data-word="${escq(word)}">🗑 删除</button>${D.draft_id ? '<button class="btn sm ghost" data-lfx="jump-dir">✎ 去导演稿改花字/动画</button>' : ''}</div>`);
+      const isMark = Array.isArray(l.marks) && l.marks.includes(word);
+      const ko = lib.kw_opts || {};
+      const kwSel = (id, label, curVal, list) => {
+        const items = Array.isArray(list) ? list : [];
+        const has = curVal && items.some((x) => (x.name || x) === curVal);
+        const opts = `<option value="">无</option>`
+          + (curVal && !has ? `<option value="${escq(curVal)}" selected>${escq(curVal)}（当前）</option>` : '')
+          + items.map((x) => { const nm = x.name || x; return `<option value="${escq(nm)}" ${nm === curVal ? 'selected' : ''}>${escq(nm)}${x.vip ? '（VIP）' : ''}</option>`; }).join('');
+        return `<label class="tl-kw-field"><span>${label}</span><select id="${id}">${opts}</select></label>`;
+      };
+      H.push(head(`关键词 · ${l.id}「${word}」${isMark ? '（你划的重点）' : '（自动重点词）'}`));
+      H.push(req('口播：' + (l.text || '')));
+      H.push(`<div class="tl-insp-sel tl-kw-bar">${kwSel('kwHuazi', '花字', val.huazi || '', ko.huazi)}${kwSel('kwIn', '入场动画', val.anim_in || '', ko.anim_in)}${kwSel('kwLoop', '循环动画', val.anim_loop || '', ko.anim_loop)}${kwSel('kwOut', '出场动画', val.anim_out || '', ko.anim_out)}<button class="btn sm primary" data-lfx="save" data-kind="kw_fx" data-id="${escq(l.id)}" data-word="${escq(word)}">保存动画</button><button class="btn sm danger" data-lfx="delete" data-kind="kw_fx" data-id="${escq(l.id)}" data-word="${escq(word)}">🗑 删除</button>${D.draft_id ? '<button class="btn sm ghost" data-lfx="jump-dir">✎ 打开导演稿</button>' : ''}</div>`);
       return H.join('');
     }
   }
@@ -2277,8 +2437,8 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
       else M.push('<div class="tl-insp-note">' + (isM ? '没有现成的候选：这句现在用的是 AI 动效。想换成网络素材，改搜索词点「搜一批」，点缩略图挑选。' : '没有现成的候选：改搜索词点「搜一批」（网络素材），或点「用 AI 动效」让 AI 把这句内容做成动态画面。') + '</div>');
       M.push('<div class="br-acts">' +
         (isM
-          ? '<button class="btn sm primary" data-fx="craft" data-id="' + rid + '" title="改提示词或指定版式，渲染预览，满意再采纳">↻ 重新生成动效</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">换回素材</button>'
-          : '<button class="btn sm ghost" data-fx="motion" data-id="' + rid + '" title="AI 选一个版式，把这句的内容做成动态图文画面">用 AI 动效</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">重新挑</button>') +
+          ? '<button class="btn sm primary" data-fx="craft" data-id="' + rid + '" title="改提示词或指定版式，渲染预览，满意再采纳">↻ 重新生成动效</button><button class="btn sm btn-aivid" data-fx="ai_video" data-id="' + rid + '" title="调用已配置的 AI 视频生成 API（按量付费），根据提示词生成视频并保存进素材池">✦ 生成 AI 视频</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">换回素材</button>'
+          : '<button class="btn sm ghost" data-fx="motion" data-id="' + rid + '" title="AI 选一个版式，把这句的内容做成动态图文画面">用 AI 动效</button><button class="btn sm btn-aivid" data-fx="ai_video" data-id="' + rid + '" title="调用已配置的 AI 视频生成 API（按量付费），根据提示词生成视频并保存进素材池">✦ 生成 AI 视频</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">重新挑</button>') +
         '<details class="br-more"><summary title="更多操作">⋯ 更多</summary><div class="br-menu">' +
         '<button class="btn sm ghost" data-fx="off" data-id="' + rid + '">这句不要素材</button>' +
         '<label class="br-morefile">用本地文件<select data-fxsel="local" data-id="' + rid + '"><option value="">选文件…</option>' + (window.PRAW || []).map((fn) => '<option' + (fn === r.local ? ' selected' : '') + '>' + escq(fn) + '</option>').join('') + '</select></label>' +
@@ -2469,14 +2629,26 @@ async function tlFxClick(btn, ctx) {
   if (a === 'craft') { const row = (B.rows || []).find((x) => x.id === id); if (row && window.openCraft) window.openCraft(pid, row, ctx.running); return; }
   const q = ((document.getElementById('inspQ') || {}).value || '').trim();
   if (a === 'search' && !q) { toast('先写搜索词', true); const inp = document.getElementById('inspQ'); if (inp) inp.focus(); return; }
+  let aiPrompt = '';
+  if (a === 'ai_video') {
+    const br = window.BRSX || {};
+    if (!br.ai_video_ready) { toast('还没填 AI 视频 API Key：请先到「常用设置 → 素材与配音 → AI 视频生成」里配置', true); return; }
+    const curRow = (br.rows || []).find((x) => x.id === id) || {};
+    const defPrompt = q || curRow.query || curRow.text || '';
+    const ptxt = prompt('输入 AI 视频生成提示词（⚠️ 此操作将调用付费视频生成 API，完成后自动存入素材池）：', defPrompt);
+    if (ptxt === null) return;
+    aiPrompt = ptxt.trim();
+    if (!aiPrompt) { toast('提示词不能为空', true); return; }
+  }
   const body = a === 'search' ? { id, act: 'search', query: q }
     : a === 'add' ? { id, act: 'add', query: q }
     : a === 'pick' ? { id, act: 'pick', cand: btn.dataset.cand }
     : a === 'ai' ? { act: 'ai_pick' }
+    : a === 'ai_video' ? { id, act: 'ai_video', prompt: aiPrompt }
     : { id, act: a };
   const cand = btn.classList.contains('br-cand'), was = btn.textContent;
   btn.disabled = true;
-  if (!cand) btn.textContent = a === 'search' ? '搜索中…' : a === 'ai' ? 'AI 在读导演稿…' : '处理中…';
+  if (!cand) btn.textContent = a === 'search' ? '搜索中…' : a === 'ai' ? 'AI 在读导演稿…' : a === 'ai_video' ? 'AI 生成视频中…（约 30–120 秒）' : '处理中…';
   try {
     const r = await api('/api/projects/' + encodeURIComponent(pid) + '/broll', body);
     window.BRSX = r;
@@ -2493,6 +2665,7 @@ async function tlFxClick(btn, ctx) {
     const row = (r.rows || []).find((x) => x.id === id) || {};
     toast(a === 'pick' ? id + ' 选好了，点「按现在的选择重新剪」生效'
       : a === 'motion' ? id + ' 改成 AI 动效了，点「按现在的选择重新剪」生效'
+      : a === 'ai_video' ? id + ' 的 AI 视频已生成并存入素材池（' + (row.local || '') + '），点「按现在的选择重新剪」生效'
       : a === 'repick' ? '清掉了选择，重新剪时按默认规则重挑'
       : a === 'off' ? id + ' 不用素材了，显示口播画面'
       : a === 'on' ? id + ' 恢复用素材' + (row.clip && !row.stale ? '' : '，点「按现在的选择重新剪」生效')
@@ -2518,7 +2691,7 @@ async function tlFxChange(sel, ctx) {
 
 // 项目页直接编辑单句的 Motion 版式（切换版式 / 编辑字段 / 单句风格 / AI 自动填充 / 实时预览 / 保存并重渲）
 async function openLineLayout(pid, p, D, lid, running) {
-  if (!LIB) LIB = await api('/api/library');
+  await refreshLib(false);
   const line = ((D.script || {}).lines || []).find((x) => x.id === lid);
   if (!line) return toast('找不到这一句：' + lid, true);
   const v = line.visual || {};

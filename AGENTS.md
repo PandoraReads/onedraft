@@ -31,7 +31,7 @@ projects/<pid>/
     transcript.json / transcript_cut.json   本机转写（原素材时间轴 / 剪辑后时间轴，segments[].tokens[] 逐字带时间；每句第一个字的时间是实际出声，识别给的原时间留在 asr_start）
     roughcut.json  剪切方案 {cuts:[{src_start,src_end,speed?}], transcript(重映射), report}；重点句留拍成功时 report.key_pause = {src, at, kept, natural?}（natural=1：重点句紧跟上一句、没有剪点，留的是它前面的自然停顿）
     captions.json  字幕条；align.json  每句在成片里的时间 {id,start,end,span_end}
-    broll.json     每句的素材状态 {query,cands,pick,local,motion,m_why,err}
+    broll.json     每句的素材状态 {query,cands,pick,local,motion,m_why,err,stale}（stale 为真：改过选择、还没重新剪）；用 AI 视频生成的句子另记 ai_prompt（提示词）/ ai_model（当时的模型名），文件是 raw/ai_<句id>_<时间戳>.mp4
     broll/<句id>.mp4   配好的素材片段（素材站/本地/动效都落在这里）
     layouts/<句id>.mp4 版式动画；timeline.json  最终时间线；preview.mp4  预览成片
     edit_report.json  剪辑自检的结果（只查数据；要点同时写进 status 的「剪辑自检：」各条）
@@ -58,7 +58,9 @@ motion/catalog/layout_guide.md   什么内容配什么版式的指南
 ### 导演稿 script.json 的行（agent 改画面就改这里的 visual）
 ```json
 {"id": "L3", "role": "hook", "text": "逐字口播不许改",
- "keywords": ["字幕高亮词"], "chapter": 2,
+ "keywords": ["字幕高亮词"], "marks": ["你划的重点词"], "chapter": 2,
+ "kw_fx": {"重点词": {"huazi": "花字名", "anim_in": "入场动画", "anim_loop": "循环动画", "anim_out": "出场动画"}},   // 可选：说到这个词时弹出的花字 / 文字动画
+ "aroll_fx": "人物特效名", "sfx": ["音效名"], "sticker": "贴纸名", "transition": "转场名",               // 可选：这一句的逐句特效
  "visual": {"type": "aroll"}                                    // 出镜
  "visual": {"type": "screen", "need": "录屏 A：演示什么"}        // 录屏（need 冒号前缀=录屏位名）
  "visual": {"type": "layout", "layout": "版式名", "data": {按该版式 vars 填}}   // 动态图文
@@ -78,6 +80,12 @@ motion/catalog/layout_guide.md   什么内容配什么版式的指南
 - 片尾卡：最后一句 `text` 写「—」、`visual` 配一个版式，就是片尾卡——口播结束后放它（时长按版式自己的规则算），放完整条视频就结束；这一句上不叠章节条、不放口播小窗。
 - 另外两条一致性规则：`materials_needed` 里的录屏和句子的 `need` 一一对应（不多列）；口播和录屏分开录时，单独录的录屏 ≤90 秒最多 6 段、更长的最多 8 段。通用剪辑规则见 `workbench/prompts/editing.md`。
 
+### 逐句特效与关键词动画（就是上面每句的那些字段）
+- 时间线画布上人物特效、音效、关键词、贴纸、转场这几条轨道的块，读写的就是 `aroll_fx` / `sfx` / `kw_fx` / `sticker` / `transition`。关键词轨列出的是这句的 `marks`（你在写作面板里划的重点）+ `keywords`（AI 找的字幕高亮词）+ 配了动画的词；`kw_fx` 只记动画，四项（花字 / 入场 / 循环 / 出场）都是可选。
+- 名字得是这台机器的剪映里有的。候选从 `GET /api/library` 拿：`effects` 是人物特效（常用项带 `fav`），`kw_opts` 是关键词动画（`huazi` / `anim_in` / `anim_loop` / `anim_out`，带 `vip`），都来自这台机器扫出来的剪映素材目录——没扫过时人物特效只剩内置的常用项，关键词动画候选是空的。
+- 页面上的删 / 改选 / 拖到别的句子，对应 `POST /api/projects/<pid>/line-fx`：`{"id": "L7", "kind": "aroll_fx|sfx|kw_fx|sticker|transition", "act": "delete|set|move", "name", "old", "word", "to_id", "value"}`。`set` 是改选或添加（音效按 `old` 换成 `name`；关键词动画写在 `value`），`move` 挪到 `to_id` 那句，`delete` 删掉（删关键词动画时这个词也从 `marks` / `keywords` 里去掉）。项目的导演稿来自草稿箱（`project.json` 的 `script_src`）时，改动同步回草稿；否则只改项目里的 `script.json`。
+- 改完 `run <pid> timeline preview` 才进成片。留素句（`edit_design.plain_lines`）上导演稿自己写的元素照用，被去掉的只是包装自动加的那些。
+
 写完或改完导演稿先跑检查，按提醒改到没有错误（只读稿子，不改任何东西）：
 ```
 python3 motion/tools/check_script.py projects/<pid>/script.json     # 用装了依赖的 Python（源码运行是仓库里的 .venv）
@@ -85,7 +93,7 @@ python3 motion/tools/check_script.py projects/<pid>/script.json     # 用装了�
 
 ## 安全规则
 
-1. `raw/` 只读。上传/替换素材请让用户操作，或放新文件进去（不覆盖同名）。
+1. `raw/` 只读。上传/替换素材请让用户操作，或放新文件进去（不覆盖同名）。工作台自己也会往这里放生成的文件（上传的素材、配音 `配音.mp3` / `配音口播.mp4`、AI 视频 `ai_` 开头），agent 同样不要动。
 2. 不手改 `work/` 下任何产物——先改契约（script.json / 时间线画布里的逐句素材），再跑对应阶段重新生成。
 3. 同一项目不要并发 `run`（引擎会拒绝第二个，但别依赖这个）。
 4. `script-set` 前引擎会自动备份旧稿；不要删除这些备份。
@@ -117,9 +125,11 @@ $OD status <pid> / transcript <pid> / align <pid> / timeline <pid> / preview <pi
 
 ## HTTP API（备用，工作台运行时 127.0.0.1:8766）
 
-CLI 能做的 HTTP 都能做，路径同构：`GET /api/projects/<pid>`（全貌）、`POST /api/projects/<pid>/update`（改字段）、`/run`、`/rework`、`/screen-plan`、`/motion-fill`、`/broll`（逐句素材动作 search/pick/local/motion/off；项目页时间线画布的素材块用的就是它）、`/push`、`/upload?name=`。
+CLI 能做的 HTTP 都能做，路径同构：`GET /api/projects/<pid>`（全貌）、`POST /api/projects/<pid>/update`（改字段）、`/run`、`/rework`、`/screen-plan`、`/motion-fill`、`/broll`（逐句素材动作 search / pick / local / motion / repick / off / on / add / remove / ai_pick / ai_video；项目页时间线画布的素材块用的就是它）、`/line-fx`（逐句特效与关键词动画：删 / 改选 / 挪句）、`/push`、`/upload?name=`。
 
 项目页第一模块是「素材池 + 包装 + 时间线」，12-21 起四种模式（口播 + 录屏 / 录屏即口播 / 配音 + 素材 / 成片重剪）都画时间线：有导演稿并对齐过的按成片时间排；有导演稿还没对齐的按字数估算位置（虚线框，只是看个大概）；没有导演稿的按主素材自己的时间画（`GET /api/projects/<pid>` 里的 `src`：主素材时长、转写的每一句、粗剪的保留 / 加速 / 剪掉区间）。主素材、录屏位、摄像头、配音都在时间线的块上指派：素材卡拖到块上，或点块在下方详情栏里选。旧的「素材」下拉和「文案 · 录屏要什么」卡已经撤掉。
+
+时间线顶上有三个下拉：屏幕比例（`aspect`，9x16 / 16x9）、项目模式（`mode`）、版式风格（`style`）。版式风格默认「跟随包装」——用包装预设自带的风格；在时间线上手动选过才记 `style_custom: true`，版式渲染按它出。所以换了比例或风格要重跑「渲染版式」（`run <pid> layouts timeline preview`），页面上切的时候也有提示。
 
 ## 三个现成 Runbook
 
@@ -146,6 +156,9 @@ $OD run <pid> timeline preview
 $OD motion-fill <pid>            # 空录屏位：AI 选版式把句子内容做成动态图文（改 script.json）
 $OD run <pid> layouts timeline preview
 # B-roll 句没素材可用：POST /api/projects/<pid>/broll {"id":"L5","act":"motion"}，再 run broll timeline preview
+# 想用 AI 生成的视频当空镜（⚠️ 按量计费的付费接口：先让用户在「常用设置 → 素材与配音 → AI 视频生成」里填好 Key，调用前问过用户）：
+#   POST /api/projects/<pid>/broll {"id":"L5","act":"ai_video","prompt":"夜晚的城市车流","duration":5}
+#   → 同步等生成完（约 30–120 秒），文件落成 raw/ai_L5_<时间戳>.mp4，再 run broll timeline preview
 ```
 
 ### 4. 成片重剪（用户给了一条完整视频）

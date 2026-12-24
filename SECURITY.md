@@ -4,8 +4,8 @@ OneDraft 是**本地优先（Local-first）**的单机工作台，不搭建中�
 
 ## API 密钥存储
 
-- 大模型（DeepSeek / GLM / Kimi / Qwen 等）、配音平台（MiniMax / OpenAI 兼容 / Fish Audio / 火山引擎 / ElevenLabs）、Pexels / Pixabay 的 API Key 仅保存在你本机的用户配置目录：
-  - 源码运行（macOS/Linux）：`~/.onedraft/ai_config.json`、`~/.onedraft/media_config.json`（权限 `0600`）。
+- 大模型（DeepSeek / GLM / Kimi / Qwen 等）、配音平台（MiniMax / OpenAI 兼容 / Fish Audio / 火山引擎 / ElevenLabs）、Pexels / Pixabay、AI 封面生图、AI 视频生成（OpenAI 兼容 / 火山方舟 / MiniMax / 自定义接口）的 API Key 仅保存在你本机的用户配置目录：
+  - 源码运行（macOS/Linux）：`~/.onedraft/ai_config.json`（大模型）、`~/.onedraft/media_config.json`（配音、素材站、生图、视频生成），权限 `0600`。
   - macOS 应用版：`~/Library/Application Support/OneDraft/`。
 - 也可以通过环境变量传入（如 `DEEPSEEK_API_KEY`、`ZHIPU_API_KEY`）。
 - 请勿将 `*.local.json`、`.env` 或包含真实 Key 的配置文件提交到 Git 仓库（仓库 `.gitignore` 已默认拦截）。
@@ -13,7 +13,7 @@ OneDraft 是**本地优先（Local-first）**的单机工作台，不搭建中�
 ## 网络访问范围
 
 只有在以下操作时才会发起外部请求：
-1. 调用你自行配置的大模型 / TTS / 素材站 API。
+1. 调用你自行配置的大模型 / 配音 / 素材站 / 生图 / 视频生成 API。AI 封面和 AI 视频按你所用平台的用量计费，只在你主动点「生成封面」「✦ 生成 AI 视频」（或外部 agent 调用对应 API）时发起。
 2. 下载 B-roll 素材、封面或对标视频（按你的点击触发）。
 3. 创作者账号监控（可选）：使用本机浏览器登录态读取你自己账号的后台数据，Cookie 仅保存在本机。
 

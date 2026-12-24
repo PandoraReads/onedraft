@@ -50,7 +50,31 @@ async function renderMediaSettings(sec, activeTab) {
           <label class="f">素材密度（写导演稿时配几句）<select id="mdDensity">${(C.densities || ['少', '中', '多']).map((d) => `<option ${d === C.density ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
           <label class="f">挑片方式<select id="mdPick"><option value="1" ${C.ai_pick ? 'selected' : ''}>AI 看预览帧挑最贴合的</option><option value="0" ${C.ai_pick ? '' : 'selected'}>用素材站排第一的</option></select></label>
         </div>
-        <p class="k">免费额度：Pexels 每小时 200 次、每月 2 万次；Pixabay 每分钟 100 次，搜索结果缓存 24 小时。一条视频大约搜 10 次。</p></div>
+        <p class="k">免费额度：Pexels 每小时 200 次、每月 2 万次；Pixabay 每分钟 100 次，搜索结果缓存 24 小时。一条视频大约搜 10 次。</p>
+        ${(() => {
+          const AVP = C.ai_video_providers || [
+            { id: 'openai', name: 'OpenAI 兼容', default_url: 'https://api.openai.com/v1', default_model: 'sora-2', key_url: 'https://platform.openai.com/api-keys' },
+            { id: 'volc', name: '火山方舟 Seedance', default_url: 'https://ark.cn-beijing.volces.com/api/v3', default_model: 'doubao-seedance-1-0-pro-250528', key_url: 'https://console.volcengine.com/ark' },
+            { id: 'minimax', name: 'MiniMax 海螺', default_url: 'https://api.minimaxi.com/v1', default_model: 'MiniMax-Hailuo-02', key_url: 'https://platform.minimaxi.com/user-center/basic-information/interface-key' },
+            { id: 'custom', name: '自定义接口', default_url: '', default_model: '', key_url: '' },
+          ];
+          const AV = C.ai_video || {};
+          const ap = AV.protocol || 'openai';
+          const ameta = AVP.find((x) => x.id === ap) || AVP[0];
+          return `<div class="aiv-box">
+            <div class="mdkey-h" style="margin-bottom:8px"><b>AI 视频生成（付费）</b><span class="aikey ${AV.key ? 'ok' : 'no'}">${AV.key ? `✓ 有 Key（${esc(AV.key)}）` : '✗ 还没有 Key'}</span>${ameta.key_url ? `<a id="avKeyUrl" href="${ameta.key_url}" target="_blank">去申请 Key</a>` : '<a id="avKeyUrl" target="_blank" style="display:none">去申请 Key</a>'}<span style="flex:1"></span><button class="btn sm" data-mdtest="AI 视频">测试连接</button></div>
+            <div class="row" style="gap:10px;margin-bottom:8px">
+              <label class="f" style="min-width:150px">接口协议<select id="avProto">${AVP.map((x) => `<option value="${esc(x.id)}" data-url="${esc(x.default_url || '')}" data-model="${esc(x.default_model || '')}" data-kurl="${esc(x.key_url || '')}" ${x.id === ap ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+              <label class="f" style="width:96px">默认时长<select id="avDur">${[4, 5, 6, 8, 10].map((d) => `<option value="${d}" ${Number(AV.duration || 5) === d ? 'selected' : ''}>${d} 秒</option>`).join('')}</select></label>
+            </div>
+            <div class="mdkey" style="margin-bottom:8px"><input type="password" id="avKey" placeholder="${AV.key ? '已有，留空不改；填 - 清掉' : '粘贴 AI 视频 API Key'}"></div>
+            <div class="row" style="gap:10px">
+              <label class="f" style="flex:1.2">Base URL<input type="text" id="avUrl" value="${esc(AV.base_url || ameta.default_url || '')}" placeholder="https://api.openai.com/v1"></label>
+              <label class="f" style="flex:1">模型（Model）<input type="text" id="avModel" value="${esc(AV.model || ameta.default_model || '')}" placeholder="如 sora-2"></label>
+            </div>
+            <div class="mdres" id="mdt-AI 视频"></div>
+          </div>`;
+        })()}</div>
       <div class="mdcard">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
           <h3 style="margin:0">配音服务（多平台）</h3>
@@ -102,29 +126,73 @@ async function renderMediaSettings(sec, activeTab) {
       tts_provider: nextDef || curDef,
       [tab]: provCfg,
       image: { key: $('#imKey', sec).value.trim(), model: $('#imModel', sec).value.trim(), base_url: $('#imUrl', sec).value.trim() },
+      ai_video: {
+        protocol: ($('#avProto', sec) || {}).value || 'openai',
+        key: ($('#avKey', sec) || {}).value?.trim() || '',
+        base_url: ($('#avUrl', sec) || {}).value?.trim() || '',
+        model: ($('#avModel', sec) || {}).value?.trim() || '',
+        duration: Number(($('#avDur', sec) || {}).value || 5),
+      },
     };
   };
   const save = async (msg, nextDef) => { await api('/api/media/config', collect(nextDef)); if (msg) toast(msg); };
   $$('[data-ttstab]', sec).forEach((b) => b.onclick = () => renderMediaSettings(sec, b.dataset.ttstab));
   $('#ttsSetDef', sec).onclick = async () => { try { await save(`已将「${meta.name}」设为默认配音平台`, tab); renderMediaSettings(sec, tab); } catch (e) { toast(e.message, true); } };
   $('#mdSave', sec).onclick = async () => { try { await save('素材与配音设置已保存'); renderMediaSettings(sec, tab); } catch (e) { toast(e.message, true); } };
+  $('#avProto', sec) && ($('#avProto', sec).onchange = (e) => {
+    const opt = e.target.selectedOptions[0]; if (!opt) return;
+    if (opt.dataset.url) $('#avUrl', sec).value = opt.dataset.url;
+    if (opt.dataset.model) $('#avModel', sec).value = opt.dataset.model;
+    const a = $('#avKeyUrl', sec);
+    if (a) { if (opt.dataset.kurl) { a.href = opt.dataset.kurl; a.style.display = ''; } else { a.style.display = 'none'; } }
+  });
   $$('[data-mdtest]', sec).forEach((b) => b.onclick = async () => {
-    const box = $('#mdt-' + b.dataset.mdtest, sec); b.disabled = true; b.textContent = '测试中…';
-    try { await save(); const r = await api('/api/media/test', { site: b.dataset.mdtest }); box.innerHTML = `<div class="banner ok big">连通了，试搜「city night」找到 ${r.n} 段能用的竖版素材</div>`; }
-    catch (e) { box.innerHTML = `<div class="banner err big">${esc(e.message)}</div>`; }
+    const site = b.dataset.mdtest, box = document.getElementById('mdt-' + site); b.disabled = true; b.textContent = '测试中…';
+    try {
+      await save();
+      const r = await api('/api/media/test', { site });
+      const okMsg = site === 'AI 视频' ? (r.msg || '连通正常') : `连通了，试搜「city night」找到 ${r.n} 段能用的竖版素材`;
+      if (box) box.innerHTML = `<div class="banner ok big">${esc(okMsg)}</div>`;
+    } catch (e) { if (box) box.innerHTML = `<div class="banner err big">${esc(e.message)}</div>`; }
     b.disabled = false; b.textContent = '测试连接';
   });
   $$('[name="mdDef"]', sec).forEach((r) => r.onchange = async () => { $$('.mdv', sec).forEach((x) => x.classList.toggle('on', x.dataset.v === r.value)); try { await save(); $('#mdVoiceMsg', sec).innerHTML = `<div class="banner ok big">默认音色改成了「${esc((all.find((v) => v.id === r.value) || {}).name || r.value)}」</div>`; } catch (e) { toast(e.message, true); } });
-  $$('[data-sample]', sec).forEach((b) => b.onclick = async () => {
-    const row = b.closest('.mdv'), au = $('audio', row);
-    if (au && b.textContent.includes('播放')) { $$('audio', sec).forEach((x) => x !== au && x.pause()); au.currentTime = 0; au.play(); return; }
-    b.disabled = true; b.textContent = '生成中…';
-    try {
-      await save(); const r = await api('/api/media/voice-sample', { voice: b.dataset.sample, provider: tab });
-      let a = $('audio', row); if (!a) { a = document.createElement('audio'); a.preload = 'none'; row.insertBefore(a, b); }
-      a.src = r.url; b.textContent = '▶ 播放'; $$('audio', sec).forEach((x) => x !== a && x.pause()); a.play().catch(() => {});
-    } catch (e) { $('#mdVoiceMsg', sec).innerHTML = `<div class="banner err big">${esc(e.message)}</div>`; b.textContent = '生成试听'; }
-    b.disabled = false;
+  const bindVoiceAudio = (a, b) => {
+    if (!a || a.dataset.bound) return;
+    a.dataset.bound = '1';
+    const row = b.closest('.mdv');
+    const setPlaying = (on) => {
+      b.classList.toggle('playing', on);
+      if (row) row.classList.toggle('is-playing', on);
+      b.textContent = on ? '■ 停止' : '▶ 播放';
+    };
+    a.addEventListener('play', () => setPlaying(true));
+    a.addEventListener('pause', () => setPlaying(false));
+    a.addEventListener('ended', () => { a.currentTime = 0; setPlaying(false); });
+  };
+  $$('[data-sample]', sec).forEach((b) => {
+    const row = b.closest('.mdv'), au0 = $('audio', row);
+    if (au0) bindVoiceAudio(au0, b);
+    b.onclick = async () => {
+      const au = $('audio', row);
+      if (au && !au.paused) { au.pause(); au.currentTime = 0; return; }
+      if (au && au.getAttribute('src') && b.dataset.hasSample !== '0' && (b.textContent.includes('播放') || b.classList.contains('playing'))) {
+        $$('audio', sec).forEach((x) => { if (x !== au) { x.pause(); x.currentTime = 0; } });
+        au.currentTime = 0;
+        au.play().catch((e) => toast(e.message || '播放失败', true));
+        return;
+      }
+      b.disabled = true; b.textContent = '生成中…';
+      try {
+        await save(); const r = await api('/api/media/voice-sample', { voice: b.dataset.sample, provider: tab });
+        let a = $('audio', row); if (!a) { a = document.createElement('audio'); a.preload = 'none'; row.insertBefore(a, b); }
+        bindVoiceAudio(a, b);
+        a.src = r.url; b.textContent = '▶ 播放';
+        $$('audio', sec).forEach((x) => { if (x !== a) { x.pause(); x.currentTime = 0; } });
+        a.play().catch(() => {});
+      } catch (e) { $('#mdVoiceMsg', sec).innerHTML = `<div class="banner err big">${esc(e.message)}</div>`; b.textContent = '生成试听'; }
+      b.disabled = false;
+    };
   });
   $('#mdAddV', sec).onclick = async () => {
     const id = $('#mdNewId', sec).value.trim(), name = $('#mdNewName', sec).value.trim();

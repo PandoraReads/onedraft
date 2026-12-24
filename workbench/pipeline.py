@@ -1872,7 +1872,10 @@ def broll_view(pid):
                      "err": e.get("err", ""), "need": e.get("need") or (round(al[l["id"]]["span_end"] - al[l["id"]]["start"], 1) if l["id"] in al else None),
                      "clip": f"/files/projects/{pid}/work/broll/{l['id']}.mp4?v={int(f.stat().st_mtime)}" if f.exists() and is_b else ""})
     credits = sorted({(r["pick"]["site"], r["pick"].get("author", ""), r["pick"].get("page", "")) for r in rows if r["broll"] and r.get("pick") and not r["off"] and not r["local"]})
-    return {"rows": rows, "ready": MD.public_config()["ready"], "ai_pick": MD.config().get("ai_pick", True), "tts": TTS(p),
+    mc = MD.public_config()
+    return {"rows": rows, "ready": mc["ready"], "ai_video_ready": mc["ai_video_ready"],
+            "ai_video_model": (mc.get("ai_video") or {}).get("model", ""),
+            "ai_pick": MD.config().get("ai_pick", True), "tts": TTS(p),
             "credits": [{"site": a, "author": b, "page": c} for a, b, c in credits]}
 
 
@@ -1994,6 +1997,21 @@ def broll_act(pid, b):
         fn = b.get("file") or ""
         if not (pdir(pid) / "raw" / fn).exists(): raise ValueError("先把文件放进项目素材文件夹")
         e.update(local=fn, off=False, err=""); e.pop("motion", None); e["stale"] = True
+    elif act == "ai_video":
+        import ai_video as AV
+        sc = _script(pid, p)
+        ln = next((x for x in (sc or {}).get("lines", []) if x["id"] == lid), None)
+        prompt = (b.get("prompt") or e.get("query") or (ln or {}).get("text") or "").strip()
+        if not prompt: raise ValueError("先填写 AI 视频提示词")
+        cfg = (MD.config().get("ai_video") or {})
+        dur = int(b.get("duration") or cfg.get("duration") or 5)
+        safe_lid = re.sub(r"[^\w-]+", "_", str(lid or "clip"))
+        fn = f"ai_{safe_lid}_{int(time.time())}.mp4"
+        out_path = pdir(pid) / "raw" / fn
+        try: AV.generate_video(prompt, aspect=p.get("aspect", "9x16"), duration=dur, out_path=out_path, cfg=cfg)
+        except AV.AIVideoError as ex: raise ValueError(str(ex))   # 没填 Key / 接口报错 / 超时：按 400 返回给页面
+        e.update(local=fn, off=False, err="", ai_prompt=prompt, ai_model=cfg.get("model", ""), why="AI 生成视频")
+        e.pop("motion", None); e.pop("pick", None); e.pop("m_built", None); e["stale"] = True
     else:
         raise ValueError(f"不认识的操作：{act}")
     S.pop(None, None); jsave(W(pid) / "broll.json", S)
@@ -2409,7 +2427,7 @@ def _sync_fx_to_draft(src_lines, dst_file, ids):
     for l in d.get("lines", []):
         s_ = by.get(l["id"])
         if l["id"] in ids and s_ and s_.get("text") == l.get("text"):
-            for k in ("aroll_fx", "sfx", "sfx_reason", "kw_fx", "sticker", "transition"):
+            for k in ("aroll_fx", "sfx", "sfx_reason", "kw_fx", "marks", "keywords", "sticker", "transition"):
                 if s_.get(k): l[k] = s_[k]
                 else: l.pop(k, None)
             n += 1
@@ -2449,6 +2467,11 @@ def line_fx_act(pid, b):
             fx.pop(word, None)
             if fx: l["kw_fx"] = fx
             else: l.pop("kw_fx", None)
+            for lk in ("marks", "keywords"):
+                if isinstance(l.get(lk), list) and word in l[lk]:
+                    nl = [x for x in l[lk] if x != word]
+                    if nl: l[lk] = nl
+                    else: l.pop(lk, None)
         else:
             l.pop(kind, None)
     elif act == "set":
@@ -2496,6 +2519,14 @@ def line_fx_act(pid, b):
                 fx_dst = dict(dst.get("kw_fx") or {})
                 fx_dst[word] = val
                 dst["kw_fx"] = fx_dst
+            for lk in ("marks", "keywords"):
+                if isinstance(l.get(lk), list) and word in l[lk]:
+                    nl = [x for x in l[lk] if x != word]
+                    if nl: l[lk] = nl
+                    else: l.pop(lk, None)
+                    dl = list(dst.get(lk) or [])
+                    if word not in dl: dl.append(word)
+                    dst[lk] = dl
         else:
             val = l.pop(kind, None)
             if val: dst[kind] = val

@@ -879,7 +879,8 @@ button.mini:disabled { opacity: .4; }
 @media (max-width: 1180px) { .tl-duo { grid-template-columns: 1fr; } }
 
 /* 12-20 布局 v2：素材池+包装同排（7 : 3），时间线全宽；从「剪辑设置」起每个模块各占一排（.ps-row 不再是 grid2） */
-.tl-top { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); }
+.tl-top { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); margin-bottom: 18px; }
+.tl-top > .card { margin-bottom: 0; }
 @media (max-width: 1180px) { .tl-top { grid-template-columns: 1fr; } }
 .tl-top .tl-card { grid-column: 1 / -1; }   /* 时间线独占一整排 */
 /* 包装卡只有三成宽：预设改成紧凑的两列 */

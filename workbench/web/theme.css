@@ -1384,6 +1384,22 @@ body.wd-dragging .wrtab tr[data-lid] td.wd-drop { outline: 1px dashed color-mix(
 .mdvoices .mdv { max-height: none; overflow: visible; white-space: normal; line-height: 1.4; font-size: 14px; font-family: inherit; min-height: 58px; padding: 10px 12px; }
 .mdvoices .mdv-t b { line-height: 1.35; margin-bottom: 2px; }
 .mdvoices .mdv .btn { flex: none; white-space: nowrap; }
+.mdvoices .mdv .btn.playing {
+  background: var(--accent, #2F6B4F);
+  border-color: var(--accent, #2F6B4F);
+  color: #fff;
+}
+.mdvoices .mdv.is-playing {
+  border-color: var(--accent, #2F6B4F);
+}
+[data-theme="studio"] .mdvoices .mdv .btn.playing {
+  background: rgba(125, 198, 164, .2);
+  border-color: #7DC6A4;
+  color: #B7E8D0;
+}
+[data-theme="studio"] .mdvoices .mdv.is-playing {
+  border-color: #7DC6A4;
+}
 
 /* 12-11 导演稿：素材空镜 */
 .wd-lib .wd-bq { width: 100%; min-height: 38px; padding: 0 14px; border-radius: 12px; font-size: 13.5px; }
@@ -1896,4 +1912,147 @@ body.wd-dragging .wd-kwc { box-shadow: 0 0 0 2px color-mix(in srgb, #7A5CF5 25%,
 [data-theme="studio"] .ps-rerun-dot {
   background: #FF8A4C;
   box-shadow: 0 0 0 3px rgba(242, 115, 58, .28);
+}
+
+/* 项目页顶部可编辑标签下拉（屏幕比例 / 视频类型 / 风格） */
+.ph select.chip-sel,
+.ph .chip-sel-wrap {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.ph select.chip-sel {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 24px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236B726E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+}
+.ph .chip-sel-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 10px;
+}
+.ph .chip-sel-in {
+  appearance: none;
+  -webkit-appearance: none;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  font: inherit;
+  padding: 0 16px 0 0 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  cursor: pointer;
+  outline: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236B726E' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0 center;
+}
+.ph .chip-sel-in:focus,
+.ph .chip-sel-in:hover {
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+.ph select.chip-sel:hover:not(:disabled),
+.ph .chip-sel-wrap:hover {
+  border-color: var(--accent, #2F6B4F);
+  box-shadow: 0 0 0 2px rgba(47, 107, 79, .1);
+}
+.ph select.chip-sel:disabled,
+.ph .chip-sel-in:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+[data-theme="studio"] .ph select.chip-sel,
+[data-theme="studio"] .ph .chip-sel-in {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23A8B3AF' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+[data-theme="studio"] .ph select.chip-sel:hover:not(:disabled),
+[data-theme="studio"] .ph .chip-sel-wrap:hover {
+  border-color: var(--accent, #7DC6A4);
+  box-shadow: 0 0 0 2px rgba(125, 198, 164, .14);
+}
+
+/* AI 视频生成配置卡片（常用设置 → 素材站） */
+.aiv-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--line);
+}
+/* 付费「生成 AI 视频」按钮（区别于免费「搜一批」/ ghost 按钮） */
+.btn.btn-aivid {
+  background: rgba(242, 153, 74, .14);
+  border: 1px solid rgba(217, 119, 6, .48);
+  color: #B45309;
+  font-weight: 700;
+}
+.btn.btn-aivid:hover:not(:disabled) {
+  background: rgba(242, 153, 74, .24);
+  border-color: rgba(217, 119, 6, .75);
+}
+[data-theme="studio"] .btn.btn-aivid {
+  background: rgba(245, 158, 11, .16);
+  border-color: rgba(251, 191, 36, .48);
+  color: #FCD34D;
+}
+[data-theme="studio"] .btn.btn-aivid:hover:not(:disabled) {
+  background: rgba(245, 158, 11, .28);
+  border-color: rgba(251, 191, 36, .78);
+}
+
+/* 时间线特效/音效/关键词卡片拖动移动 */
+.tl-pfx, .tl-sfx, .tl-kw { cursor: grab; user-select: none; touch-action: none; }
+.tl-pfx.is-dragging, .tl-sfx.is-dragging, .tl-kw.is-dragging {
+  cursor: grabbing;
+  z-index: 30;
+  opacity: .92;
+  box-shadow: 0 6px 18px rgba(0,0,0,.22);
+  transform: scale(1.03);
+}
+.tl-drag-tip {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: rgba(20, 24, 22, .9);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0,0,0,.2);
+  white-space: nowrap;
+}
+
+/* 时间线关键词：未配动画的重点词用轻量虚线区分；底部关键词动画配置栏 */
+.tl-kw.tl-kw-plain {
+  opacity: .78;
+  border-style: dashed !important;
+}
+.tl-kw-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.tl-kw-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+}
+.tl-kw-field select {
+  max-width: 150px;
+}
+.wd-kwc {
+  cursor: pointer;
 }

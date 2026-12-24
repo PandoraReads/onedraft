@@ -199,8 +199,54 @@ def library():
     scripts = []
     for f in sorted(OP.SCRIPTS.glob("*/script.json")) if OP.SCRIPTS.exists() else []:
         s = jl(f, {}); scripts.append({"path": str(f.relative_to(OP.DATA_ROOT)), "topic": s.get("topic"), "mode": s.get("mode"), "aspect": s.get("aspect"), "lines": len(s.get("lines", []))})
-    return {"brand": CFG_BRAND(), "layouts": layouts, "intents": u_intents, "styles": styles, "audio": audio, "library": lib, "packaging": _pk_list(),
+    return {"brand": CFG_BRAND(), "layouts": layouts, "intents": u_intents, "styles": styles, "audio": audio, "effects": _aroll_fx_options(), "kw_opts": _kw_fx_options(), "library": lib, "packaging": _pk_list(),
              "caption_opts": _caption_custom_options(), "breakdowns": bds, "presets": presets, "scripts": scripts, "wbsync": WBS.available()}
+
+
+def _aroll_fx_options():
+    """剪映可用的人物特效列表：常用项排最前，后面接非 VIP 与全部剪映人物特效。"""
+    rules = jl(ROOT / "engine/presets/aroll_fx_rules.json", {}) or {}
+    favs = list((rules.get("per_name") or {}).keys())
+    fav_set = set(favs)
+    cat = (jl(OP.catalog_path("jianying_assets.json"), {}) or {}).get("人物特效") or []
+    by_name = {}
+    for x in cat:
+        nm = str((x or {}).get("title") or "").strip()
+        if not nm: continue
+        vip = bool((x or {}).get("vip"))
+        if nm not in by_name or (by_name[nm]["vip"] and not vip):
+            by_name[nm] = {"name": nm, "vip": vip, "fav": nm in fav_set}
+    out, seen = [], set()
+    for nm in favs:
+        if nm and nm not in seen:
+            seen.add(nm)
+            out.append(by_name.get(nm, {"name": nm, "vip": False, "fav": True}))
+    rest = [v for k, v in by_name.items() if k not in seen]
+    rest.sort(key=lambda v: (1 if v["vip"] else 0, v["name"]))
+    out.extend(rest)
+    return out
+
+
+def _kw_fx_options():
+    """剪映可用的关键词动效选项（花字 / 入场动画 / 循环动画 / 出场动画）：免费优先。"""
+    cat = jl(OP.catalog_path("jianying_assets.json"), {}) or {}
+    def _norm(items, limit=200):
+        by = {}
+        for x in items:
+            nm = str((x or {}).get("title") or "").strip()
+            if not nm: continue
+            vip = bool((x or {}).get("vip"))
+            if nm not in by or (by[nm]["vip"] and not vip):
+                by[nm] = {"name": nm, "vip": vip}
+        arr = sorted(by.values(), key=lambda v: (1 if v["vip"] else 0, v["name"]))
+        return arr[:limit]
+    anims = cat.get("文字动画") or []
+    return {
+        "huazi": _norm(cat.get("花字") or [], 240),
+        "anim_in": _norm([x for x in anims if (x or {}).get("dir") in ("in", "caption")], 160),
+        "anim_loop": _norm([x for x in anims if (x or {}).get("dir") == "loop"], 120),
+        "anim_out": _norm([x for x in anims if (x or {}).get("dir") == "out"], 120),
+    }
 
 
 def _caption_custom_options():
