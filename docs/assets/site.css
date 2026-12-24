@@ -96,11 +96,11 @@ button { font-family: inherit; }
 .sec-head.left { text-align: left; margin-left: 0; }
 
 /* ---------- 工作流：胶囊 tabs + 大面板 ---------- */
-.tabs { display: flex; justify-content: center; gap: 4px; width: max-content; max-width: 100%; margin: 0 auto; padding: 12px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .72); box-shadow: inset 0 0 0 1px rgba(4, 6, 47, .04); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.tabs { display: flex; justify-content: center; gap: 4px; width: max-content; max-width: 100%; margin: 0 auto; padding: 10px; border-radius: var(--r-pill); background: rgba(255, 255, 255, .72); box-shadow: inset 0 0 0 1px rgba(4, 6, 47, .04); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs.over { -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
 /* 窄屏下放不下时横向滑动：两端渐隐，不出现滚动条 */
-.tabs button { display: inline-flex; align-items: center; gap: 10px; height: 49px; padding: 0 36px; border: 0; border-radius: 54px; background: transparent; color: var(--ink); font-size: 18px; line-height: 1; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.tabs button { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 26px; border: 0; border-radius: 54px; background: transparent; color: var(--ink); font-size: 18px; line-height: 1; font-weight: 600; cursor: pointer; white-space: nowrap; }
 .tabs button.on { background: linear-gradient(135deg, #FFB27E, #F38A6A); color: #fff; box-shadow: 0 6px 16px rgba(243, 138, 106, .32); }
 .tabs button svg { width: 20px; height: 20px; }
 .panel { display: none; margin-top: 40px; border-radius: var(--r-md); padding: 56px; background: var(--grad-card-blue); box-shadow: var(--shadow-card); grid-template-columns: 1fr 1.35fr; gap: 56px; align-items: center; min-height: 480px; }
@@ -149,7 +149,7 @@ button { font-family: inherit; }
 
 /* ---------- 功能 tabs（图标圆） ---------- */
 .mode { display: none; border-radius: var(--r-md); padding: 56px; background: linear-gradient(135deg, #E6EAFB, #E9EEF6 60%, #DDEBF1); box-shadow: var(--shadow-card); grid-template-columns: 1.1fr 1fr; gap: 56px; align-items: center; }
-.mode.on { display: grid; }
+.mode.on { display: grid; margin-top: 40px; }
 .mode h3 { font-size: 28px; line-height: 36px; margin-bottom: 16px; }
 .mode p { color: var(--muted); font-size: 17px; line-height: 30px; }
 .mode .points { display: grid; gap: 10px; margin-top: 24px; }
@@ -233,10 +233,10 @@ button { font-family: inherit; }
 /* ---------- 常见问题 ---------- */
 .faq { max-width: 1040px; margin: 0 auto; display: grid; gap: 16px; }
 .faq details { background: #fff; border-radius: var(--r-sm); box-shadow: var(--shadow-card); }
-.faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 32px; font-size: 20px; line-height: 28px; color: var(--ink); font-weight: 600; }
+.faq summary { list-style: none; cursor: pointer; position: relative; padding: 24px 64px 24px 32px; font-size: 20px; line-height: 28px; color: var(--ink); font-weight: 600; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: ""; flex: none; width: 14px; height: 14px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(45deg); transition: transform .2s; margin-top: -4px; }
-.faq details[open] summary::after { transform: rotate(-135deg); margin-top: 4px; }
+.faq summary::after { content: ""; position: absolute; right: 32px; top: 50%; width: 14px; height: 14px; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: translateY(-50%) rotate(45deg); transition: transform .2s; margin-top: -4px; }
+.faq details[open] summary::after { transform: translateY(-50%) rotate(-135deg); margin-top: 4px; }
 .faq .a { padding: 0 32px 26px; color: var(--muted); font-size: 17px; line-height: 30px; }
 .faq .a a { color: var(--accent); }
 .faq .a pre { background: #F6F7FB; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin: 14px 0; font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); }
@@ -354,3 +354,6 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .eco .card, .facts .card, .faq details { background-image: linear-gradient(180deg, rgba(255, 255, 255, .74), rgba(255, 255, 255, .48)); }
 .tabs { background: rgba(255, 255, 255, .6); }
 .modal .box { background: rgba(255, 255, 255, .78); backdrop-filter: blur(24px) saturate(1.4); -webkit-backdrop-filter: blur(24px) saturate(1.4); border: 1px solid rgba(255, 255, 255, .7); }
+
+/* FAQ 关键词荧光笔高亮 */
+.faq summary mark { background: linear-gradient(transparent 58%, rgba(255, 214, 10, .55) 58%); color: inherit; padding: 0 3px; border-radius: 3px; }
