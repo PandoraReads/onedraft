@@ -17,6 +17,9 @@
 .hm-toggle.on i { background: var(--accent); } .hm-toggle.on i:after { left: 14px; }
 .hm-go { margin-left: auto; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 12px; padding: 11px 26px; font-size: 16px; font-weight: 700; }
 .hm-go:disabled { opacity: .35; cursor: not-allowed; }
+/* 没配 API Key 时的「开始」：没被 disabled（点得动，点了提示去配置），但样子和不能用时一样——灰色的规则在 theme.css 里跟 :disabled 写在一起；图标也按禁用时的样子变灰 */
+.hm-go.nokey { cursor: pointer; }
+.hm-go.nokey > .ict { filter: grayscale(1); opacity: .6; }
 .hm-detect { display: flex; align-items: center; gap: 10px; margin: 16px 2px 10px; font-weight: 700; font-size: 16px; flex-wrap: wrap; }
 .hm-detect .tag { background: var(--accent-soft); color: var(--accent); border-radius: 8px; padding: 2px 10px; font-size: 14px; }
 .hm-acts { display: flex; gap: 10px; flex-wrap: wrap; }

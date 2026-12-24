@@ -85,6 +85,8 @@ main { height: calc(100% - 60px); }
   clip-path: polygon(0 0, 100% 0, 50% 100%); z-index: 2;
 }
 .top nav button { padding: 0 16px 9px; display: flex; align-items: center; }
+.top nav a.toplink { padding: 0 16px 9px; display: flex; align-items: center; color: var(--top-soft); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; }   /* 顶栏外链（教程）：和导航按钮一个样子，不参与切页 */
+.top nav a.toplink:hover { color: #F2F3F5; }
 .dash { gap: 4px; padding-bottom: 6px; }
 .dk { background: transparent !important; border: 1px solid var(--top-line) !important; color: var(--top-soft) !important; border-radius: 7px; padding: 3px 10px; }
 .dk:hover { border-color: #4A505B !important; }
@@ -111,8 +113,9 @@ main { height: calc(100% - 60px); }
 #runAll, .hm-go, #bdiGo, #bdLinkGo { background: var(--tally) !important; border-color: var(--tally) !important; color: #fff !important; position: relative; }
 #runAll:hover:not(:disabled), .hm-go:hover:not(:disabled) { filter: brightness(1.06); }
 .hm-go::before, #runAll::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #fff; margin-right: 8px; vertical-align: 1px; box-shadow: 0 0 0 3px rgba(255,255,255,.28); }
-.hm-go:disabled, #runAll:disabled { box-shadow: none !important; background: var(--sunk) !important; border-color: var(--line-strong) !important; color: var(--faint) !important; opacity: 1; }
-.hm-go:disabled::before, #runAll:disabled::before { background: var(--faint); box-shadow: none; }
+/* .nokey：首页没配 API Key 时的「开始」——样子和不能用时一样，但没被 disabled，点得动（点了提示去配置） */
+.hm-go:disabled, .hm-go.nokey, #runAll:disabled { box-shadow: none !important; background: var(--sunk) !important; border-color: var(--line-strong) !important; color: var(--faint) !important; opacity: 1; }
+.hm-go:disabled::before, .hm-go.nokey::before, #runAll:disabled::before { background: var(--faint); box-shadow: none; }
 
 /* ---------- 面板 ---------- */
 .card, .pat, .rv-card, .hm-flow, .hm-board, .rtwrap, .rcg, .cpanel, .dlwrap, .bdingest { border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); }
@@ -342,7 +345,7 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--c
 [data-theme="studio"] .btn.primary:hover:not(:disabled) { filter: none; background: #FFFFFF; }
 [data-theme="studio"] .btn.ghost { background: transparent; border-color: transparent; box-shadow: none; }
 [data-theme="studio"] #runAll, [data-theme="studio"] .hm-go, [data-theme="studio"] #bdiGo { box-shadow: 0 0 0 1px rgba(255,120,130,.35), 0 10px 30px -8px rgba(255,69,82,.65); }
-[data-theme="studio"] .hm-go:disabled, [data-theme="studio"] #runAll:disabled { background: rgba(255,255,255,.04) !important; border-color: rgba(255,255,255,.08) !important; color: var(--faint) !important; }
+[data-theme="studio"] .hm-go:disabled, [data-theme="studio"] .hm-go.nokey, [data-theme="studio"] #runAll:disabled { background: rgba(255,255,255,.04) !important; border-color: rgba(255,255,255,.08) !important; color: var(--faint) !important; }
 
 /* 输入、切换、胶囊 */
 [data-theme="studio"] select, [data-theme="studio"] input[type=text], [data-theme="studio"] input[type=number], [data-theme="studio"] input[type=password], [data-theme="studio"] textarea {
@@ -458,6 +461,8 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--c
 :root:not([data-theme="studio"]) .brand b { color: var(--soft); }
 :root:not([data-theme="studio"]) .top nav button { color: var(--top-soft); }
 :root:not([data-theme="studio"]) .top nav button:hover, :root:not([data-theme="studio"]) .top nav button.on { color: var(--ink); }
+:root:not([data-theme="studio"]) .top nav a.toplink { color: var(--top-soft); }
+:root:not([data-theme="studio"]) .top nav a.toplink:hover { color: var(--ink); }
 :root:not([data-theme="studio"]) #dash .dk { background: rgba(255,255,255,.6) !important; border: 1px solid var(--top-line) !important; border-radius: 999px; --c: var(--ink); }
 :root:not([data-theme="studio"]) #dash .dk.todo { --c: var(--hot); } :root:not([data-theme="studio"]) #dash .dk.run { --c: var(--run); } :root:not([data-theme="studio"]) #dash .dk.push { --c: var(--warn); }
 :root:not([data-theme="studio"]) #dash .dk:not(.has) { --c: #B4B4BC; }
@@ -474,8 +479,10 @@ select:focus, input:focus, textarea:focus { outline: none; border-color: var(--c
 :root:not([data-theme="studio"]) #runAll, :root:not([data-theme="studio"]) .hm-go, :root:not([data-theme="studio"]) #bdiGo { background: var(--ink) !important; border: 1px solid var(--ink) !important; color: #fff !important; border-radius: 999px; box-shadow: 0 10px 24px -10px rgba(17,17,20,.7) !important; }
 :root:not([data-theme="studio"]) #runAll:hover:not(:disabled), :root:not([data-theme="studio"]) .hm-go:hover:not(:disabled) { background: #2A2A30 !important; filter: none; }
 :root:not([data-theme="studio"]) .hm-go::before, :root:not([data-theme="studio"]) #runAll::before { background: var(--hot); box-shadow: 0 0 0 3px rgba(242,115,58,.25); }
-:root:not([data-theme="studio"]) .hm-go:disabled, :root:not([data-theme="studio"]) #runAll:disabled { background: #E7E7EC !important; border-color: #E7E7EC !important; color: #A6A6AE !important; box-shadow: none !important; }
-:root:not([data-theme="studio"]) .hm-go:disabled::before, :root:not([data-theme="studio"]) #runAll:disabled::before { background: #C2C2C9; box-shadow: none; }
+:root:not([data-theme="studio"]) .hm-go:disabled, :root:not([data-theme="studio"]) .hm-go.nokey, :root:not([data-theme="studio"]) #runAll:disabled { background: #E7E7EC !important; border-color: #E7E7EC !important; color: #A6A6AE !important; box-shadow: none !important; }
+:root:not([data-theme="studio"]) .hm-go:disabled::before, :root:not([data-theme="studio"]) .hm-go.nokey::before, :root:not([data-theme="studio"]) #runAll:disabled::before { background: #C2C2C9; box-shadow: none; }
+/* 浅色下悬停 .nokey 不能套用上面「可用的深色」：只稍微提亮一点，表示点得动 */
+:root:not([data-theme="studio"]) .hm-go.nokey:hover:not(:disabled) { background: #DCDCE2 !important; border-color: #D6D6DC !important; color: #8A8A93 !important; }
 
 /* 面板：白卡、大圆角、柔投影 */
 :root:not([data-theme="studio"]) .card, :root:not([data-theme="studio"]) .rv-card, :root:not([data-theme="studio"]) .hm-flow, :root:not([data-theme="studio"]) .hm-board, :root:not([data-theme="studio"]) .rtwrap, :root:not([data-theme="studio"]) .bdingest, :root:not([data-theme="studio"]) .pat, :root:not([data-theme="studio"]) .rcg, :root:not([data-theme="studio"]) .cpanel, :root:not([data-theme="studio"]) .dlwrap { border: 1px solid rgba(17,17,20,.05) !important; box-shadow: var(--shadow); border-radius: 22px; }
@@ -1281,6 +1288,20 @@ body.wd-dragging .wrtab tr[data-lid] td.wd-drop { outline: 1px dashed color-mix(
 :root:not([data-theme="studio"]) .aitaskcard { background: rgba(255,255,255,.66); border-color: rgba(255,255,255,.92); backdrop-filter: blur(16px); box-shadow: 0 12px 30px -24px rgba(70,60,120,.45); }
 #aiSaveMsg .banner { margin-top: 10px; }
 .aitaskcard .aitasks td:first-child { width: 150px; } .aitaskcard .aitasks td:nth-child(2) { width: 230px; }
+/* 任务表分两栏排（前一半在左、后一半在右；窗口窄了回到一栏）。半宽的一栏里「任务 · 下拉 · 用量」排不成一行：
+   有用量时会折成两三行，左右两栏的行高还对不齐。所以每一行改成上下两层——任务名在上、用量在下，下拉在右边占两层高。
+   行高和原来一样；用量只占一行，放不下就省略（ai.js 给了 title，悬停看全文） */
+.aitaskcard .aitasks2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+.aitaskcard .aitasks2 .aitasks, .aitaskcard .aitasks2 .aitasks tbody { display: block; }
+.aitaskcard .aitasks2 .aitasks tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 9px 0; }
+.aitaskcard .aitasks2 .aitasks tr + tr { border-top: 1px solid var(--line); }   /* 行间的线原来画在三个格子上，现在整行是一块，画在行上才连得起来 */
+.aitaskcard .aitasks2 .aitasks tr + tr td { border-top: 0; }
+.aitaskcard .aitasks2 .aitasks td { min-width: 0; padding: 0; }
+.aitaskcard .aitasks2 .aitasks td:first-child { grid-area: 1 / 1; width: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.aitaskcard .aitasks2 .aitasks td:nth-child(2) { grid-area: 1 / 2 / span 2; width: auto; }
+.aitaskcard .aitasks2 .aitasks select { max-width: 100%; }
+.aitaskcard .aitasks2 .aitasks td:last-child { grid-area: 2 / 1; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) { .aitaskcard .aitasks2 { grid-template-columns: 1fr; gap: 0; } }
 
 /* 12-11 设置页 AI 模型：核心排版也写在这里（ai.css 没加载上时也不会挤成一团）+ 添加模型 */
 .aiprov { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; margin: 12px 0; background: var(--panel); }

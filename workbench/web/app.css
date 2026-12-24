@@ -56,6 +56,8 @@ h1, h2, .brand { font-family: var(--font-display); font-weight: var(--display-we
 .top nav button { background: transparent; color: var(--top-soft); border: 0; padding: 8px 16px; border-radius: 999px; font-weight: 600; }
 .top nav button:hover { color: var(--top-ink); background: var(--top-chip); }
 .top nav button.on { background: var(--accent); color: var(--accent-ink); }
+.top nav a.toplink { color: var(--top-soft); padding: 8px 16px; border-radius: 999px; font-weight: 600; text-decoration: none; }
+.top nav a.toplink:hover { color: var(--top-ink); background: var(--top-chip); }
 .spacer { flex: 1; } .hint { color: var(--top-soft); font-size: 13px; }
 main { height: calc(100% - 58px); }
 .tab { display: none; height: 100%; } .tab.on { display: flex; }

@@ -1,11 +1,34 @@
-// 常用设置 → 创作者与目录（称呼、账号定位、剪映草稿目录、数据在哪）、关于（作者与联系方式）；首页第一次用的引导
+// 常用设置 → 创作者与目录（称呼、账号定位、剪映草稿目录、数据在哪）、交流群（进群文档）、关于（作者与联系方式）；首页第一次用的引导
 // 这些值写进用户配置目录的 config.json，覆盖包内 workbench/config.json 的默认值。
 
 function odGoCreator(which) {   // which：'creator'（默认，创作者与目录）| 'ai'（AI 模型，填 Key 的地方）
   showTab('presets');
+  const host = document.getElementById('presetBody'); if (!host) return;
   const id = which === 'ai' ? 'ps-ai' : 'ps-creator';
-  const go = () => { const s = document.getElementById(id); if (!s) return false; s.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; };
-  if (!go()) setTimeout(go, 400);
+  // 切到常用设置后，这一页不是一次画完的：先等素材库读回来才整页重画（并把滚动位置恢复成上一次离开时的），
+  // 重画出来的各节（AI 模型、创作者与目录…）又是各自读完数据才填进来。所以滚早了都不行：
+  //   · 重画前滚：滚的是上一回留下的旧节点，重画时节点被换掉，滚动也被打回原处，人就停在上次看的地方；
+  //   · 重画后马上滚：落点是按各节还空着时的高度算的，内容一填进来目标就被挤到下面去了。
+  // 这里的顺序：等重画完 → 先回到顶部 → 等这一页的高度不再变（各节都填完了）→ 再平滑滚到目标 → 之后高度又变了就补对一次。
+  const old = host.firstElementChild, t0 = Date.now();
+  let h = -1, same = 0, reset = false, posed = 0, done = 0;   // h / same：这一页的高度和它连续几次没变；posed：上一次对位置时的高度；done：滚到位的时刻
+  const tick = () => {
+    if (Date.now() - t0 > 6000 || (done && Date.now() - done > 1500)) return;   // 滚到位以后再盯 1.5 秒，没别的事就收工
+    const s = document.getElementById(id), drawn = host.firstElementChild !== old;
+    if (!s || !(drawn || Date.now() - t0 > 1500)) { setTimeout(tick, 60); return; }   // 等了 1.5 秒还没重画（比如素材库读出错）：有目标节就直接滚
+    const hh = host.scrollHeight; same = hh === h ? same + 1 : 0; h = hh;
+    if (!posed) {
+      if (drawn && !reset) { reset = true; if (host.scrollTop) host.scrollTop = 0; }   // 重画完先回到顶部，别停在上一次看到的地方
+      if (same < 3 && Date.now() - t0 < 2500) { setTimeout(tick, 60); return; }   // 高度还在变：等各节都填完
+      s.scrollIntoView({ behavior: 'smooth', block: 'start' }); posed = hh; done = Date.now();
+    } else if (hh !== posed) {   // 滚到位以后这一页的高度又变了（某一节这时才画完）：目标被挤走了就再对一次，直接到位
+      const gap = parseFloat(getComputedStyle(s).scrollMarginTop) || 0;   // 每一节自带 10px 的 scroll-margin-top：滚到位时节顶边比这一页的顶边低这么多，不算偏
+      if (Math.abs(s.getBoundingClientRect().top - host.getBoundingClientRect().top - gap) > 2) s.scrollIntoView({ block: 'start' });
+      posed = hh;
+    }
+    setTimeout(tick, 60);
+  };
+  tick();
 }
 
 (function () {
@@ -18,6 +41,11 @@ function odGoCreator(which) {   // which：'creator'（默认，创作者与目�
     const first = host.querySelector('.psec');
     if (first) first.parentNode.insertBefore(sec, first); else if (bar) bar.parentNode.insertBefore(sec, bar); else nav.nextElementSibling.appendChild(sec);
     renderCreator(sec);
+    // 「交流群」排在「关于」前面：进群文档的入口
+    nav.insertAdjacentHTML('beforeend', '<a href="#ps-community">交流群</a>');
+    const cm = document.createElement('section'); cm.className = 'psec'; cm.id = 'ps-community';
+    const cur = host.querySelectorAll('.psec'); cur[cur.length - 1].after(cm);
+    renderCommunity(cm);
     // 「关于」排在最后一节：作者、联系方式、版本、许可（内容来自包内 workbench/config.json 的 about）
     nav.insertAdjacentHTML('beforeend', '<a href="#ps-about">关于</a>');
     const about = document.createElement('section'); about.className = 'psec'; about.id = 'ps-about';
@@ -30,7 +58,6 @@ async function renderCreator(sec) {
   let C;
   try { C = await api('/api/config'); window.APP_CFG = Object.assign({}, window.APP_CFG || {}, C); }
   catch (e) { sec.innerHTML = `<header><h2>创作者与目录</h2></header><div class="banner err big">读不到配置：${esc(e.message)}</div>`; return; }
-  const ex = C.examples_installed || {}, exN = (ex.projects || []).length;
   const row = (k, label, hint) => `<div class="od-dir"><div><b>${label}</b><span class="k">${esc(odTilde(C[k] || ''))}${hint ? `<br>${hint}` : ''}</span></div>
     <button class="btn sm" data-odopen="${k === 'data_root' ? 'data' : k === 'conf_dir' ? 'conf' : ''}" ${k === 'models_dir' ? 'disabled' : ''}>在访达里打开</button></div>`;
   sec.innerHTML = `<header><h2>创作者与目录</h2><p>称呼和账号定位会写进所有写稿提示词；下面能找到你的文件都存在哪。</p></header>
@@ -38,8 +65,8 @@ async function renderCreator(sec) {
       <label>称呼<input id="odName" value="${esc(C.user_name || '')}" placeholder="留空时提示词里叫「作者」"></label>
       <label>装饰框署名<input id="odHandle" value="${esc(C.brand_handle || '')}" placeholder="@你的账号名（竖版装饰框底部，可空）"></label>
     </div>
-    <label class="f" style="margin-top:10px">账号定位与口味（写进提示词：内容方向、受众、喜欢 / 不喜欢的写法）
-      <textarea id="odPersona" rows="6" placeholder="例如：一位讲 AI 工具和效率的创作者，受众是想把 AI 用进日常工作的职场人。喜欢：具体痛点、真实场景、能直接照做的步骤；不喜欢：空话、硬广、像教科书的讲法。">${esc(C.persona || '')}</textarea></label>
+    <label class="f" style="margin-top:10px">账号定位与口味
+      <textarea id="odPersona" rows="3" placeholder="例如：一位讲 AI 工具和效率的创作者，受众是想把 AI 用进日常工作的职场人。喜欢：具体痛点、真实场景、能直接照做的步骤；不喜欢：空话、硬广、像教科书的讲法。">${esc(C.persona || '')}</textarea></label>
     <label class="f" style="margin-top:10px">剪映专业版草稿目录（「推送剪映」把草稿写到这里）
       <input id="odDrafts" value="${esc(C.drafts_dir || '')}" placeholder="留空 = 自动探测">
       <span class="k">自动探测会先找标准位置（~/Movies/JianyingPro/…/com.lveditor.draft），再找常用的自定义位置，选真正装着草稿的那个。${C.jianying_installed ? '' : '⚠️ 这台电脑上没找到剪映专业版（/Applications/JianyingPro.app）：剪辑和预览不受影响，「推送剪映」要等装好剪映再用。'}</span></label>
@@ -49,11 +76,7 @@ async function renderCreator(sec) {
     ${row('data_root', '数据目录', 'projects/（项目素材与成片）· scripts/（草稿）· breakdown/（对标库）· _work/（缓存）')}
     ${row('conf_dir', '配置目录', 'API Key、登录态、你改过的预设都在这里，不跟项目走')}
     ${row('models_dir', '转写模型', 'SenseVoice 本机离线模型（约 300 MB）')}
-
-    <h3 style="margin:22px 0 8px">示例</h3>
-    <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn" id="odExamples">载入示例</button>
-      <span class="k">${exN ? `已载入 ${exN} 个示例项目${(ex.scripts || []).length ? `、${ex.scripts.length} 张草稿` : ''}${(ex.breakdown || []).length ? `、${ex.breakdown.length} 条对标` : ''}；再点只会补缺的，不覆盖你改过的。` : '示范用的项目、草稿和对标条目，打开就能看到完整流程的样子。'}</span></div>
-    ${C.legacy_config_available ? `<div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="odLegacy">从旧版 OneDraft 导入 API 配置</button><span class="k">旧版把 Key 存在 ~/.opencut/，这里把 ai_config.json 和 media_config.json 复制过来（已有的不覆盖）。</span></div>` : ''}`;
+    ${C.legacy_config_available ? `<div class="row" style="margin-top:14px;gap:10px;flex-wrap:wrap"><button class="btn" id="odLegacy">从旧版 OneDraft 导入 API 配置</button><span class="k">旧版把 Key 存在 ~/.opencut/，这里把 ai_config.json 和 media_config.json 复制过来（已有的不覆盖）。</span></div>` : ''}`;
   $('#odSave', sec).onclick = async (e) => {
     e.target.disabled = true;
     try {
@@ -63,14 +86,19 @@ async function renderCreator(sec) {
     e.target.disabled = false;
   };
   $$('[data-odopen]', sec).forEach((b) => b.onclick = async () => { try { await api('/api/open-folder', { which: b.dataset.odopen }); } catch (er) { toast(er.message, true); } });
-  $('#odExamples', sec).onclick = async (e) => {
-    e.target.disabled = true;
-    try { const r = await api('/api/examples/import', {}); const n = (r.projects || []).length, s = (r.scripts || []).length, b = (r.breakdown || []).length;
-      toast(n + s + b ? `已载入：${n} 个项目、${s} 张草稿、${b} 条对标` : '示例都已经在了'); await loadProjects(); renderCreator(sec); }
-    catch (er) { toast(er.message, true); }
-    e.target.disabled = false;
-  };
   const lg = $('#odLegacy', sec); if (lg) lg.onclick = async () => { try { const r = await api('/api/config/import-legacy', {}); toast(r.copied.length ? `已导入：${r.copied.join('、')}` : '没有需要导入的'); } catch (er) { toast(er.message, true); } };
+}
+
+// 交流群：进群方式写在一份飞书文档里，这里只放入口
+const OD_COMMUNITY_URL = 'https://ecn9ttbxaoyk.feishu.cn/docx/BL9OdRY81oGqSpxCSt8cQHFwnvd';
+function renderCommunity(sec) {
+  sec.innerHTML = `<header><h2>交流群</h2><p>一个人剪片子容易卡住，进来一起聊。</p></header>
+    <div class="cmCard"><div>
+      <h3>OneDraft AI 剪辑交流群</h3>
+      <p>欢迎加入 OneDraft AI 剪辑交流群。用的时候卡在哪、觉得哪里不顺手、想要什么功能，都可以在群里直接说；剪出了满意的片子、摸出了好用的 AI 剪辑玩法，也欢迎拿来一起交流。新版本和新教程会第一时间在群里发。</p>
+      <div class="cmTags"><span>提交使用反馈</span><span>交流 AI 剪辑玩法</span><span>晒片 · 找灵感</span></div></div>
+      <a class="btn primary" href="${OD_COMMUNITY_URL}" target="_blank" rel="noopener">打开进群文档 ↗</a></div>
+    <p class="k" style="margin:8px 2px 0">进群方式写在文档里，点开就能看。</p>`;
 }
 
 async function renderAbout(sec) {

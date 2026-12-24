@@ -51,6 +51,8 @@ async function renderAISettings(sec) {
   try { C = await api('/api/ai/config'); } catch (e) { sec.innerHTML = `<header><h2>AI 模型</h2></header><div class="banner err big">读不到 AI 设置：${esc(e.message)}。工作台后台可能还是旧版本，关掉终端窗口重新双击「启动 OneDraft」。</div>`; return; }
   const P = C.providers, T = C.tasks, names = C.task_names, U = C.usage || {};
   const pids = Object.keys(P);
+  const tk = Object.keys(T), half = Math.ceil(tk.length / 2), taskCols = [tk.slice(0, half), tk.slice(half)];   // 任务分两栏排：前一半在左、后一半在右
+  const use = (t) => (U[t] ? `已调用 ${U[t].calls} 次 · 输入 ${U[t].in} / 输出 ${U[t].out} tokens` : '还没用过');   // 用量在每一行的第二层，只占一行；太长被省略时靠 title 看全文
   sec.innerHTML = `<header><h2>AI 模型</h2></header>
     <p class="k">写口播稿、导演稿、发布文案，AI 拆解、对标检测、深度拆解都在工作台里直接调模型。Key 只存在这台电脑的配置目录（<span id="aiConfDir">${esc(odTilde(((window.APP_CFG || {}).conf_dir || '') + '/ai_config.json'))}</span>），不进项目文件夹。</p>
     ${pids.map((k) => { const p = P[k]; return `<div class="aiprov" data-p="${k}">
@@ -66,8 +68,8 @@ async function renderAISettings(sec) {
     <div class="aiaddbox"><button class="btn" id="aiAddBtn">＋ 添加模型</button>
       <div class="aiadd" id="aiAdd" hidden>${(C.presets || []).map((x) => `<button class="aiadd-it" data-add="${esc(x.id)}"><b>${esc(x.name)}</b><span>${esc(x.note || '')}</span>${P[x.id] ? '<em>已添加</em>' : ''}</button>`).join('')}</div></div>
     <div class="aitaskcard"><h3>每个任务用哪个模型</h3>
-    <table class="aitasks"><tbody>${Object.keys(T).map((t) => `<tr><td>${esc(names[t] || t)}</td><td><select data-task="${t}">${pids.map((k) => `<option value="${k}" ${T[t] === k ? 'selected' : ''}>${esc(P[k].name || k)}</option>`).join('')}</select></td>
-      <td class="k">${U[t] ? `已调用 ${U[t].calls} 次 · 输入 ${U[t].in} / 输出 ${U[t].out} tokens` : '还没用过'}</td></tr>`).join('')}</tbody></table></div>
+    <div class="aitasks2">${taskCols.map((tasks) => `<table class="aitasks"><tbody>${tasks.map((t) => `<tr><td>${esc(names[t] || t)}</td><td><select data-task="${t}">${pids.map((k) => `<option value="${k}" ${T[t] === k ? 'selected' : ''}>${esc(P[k].name || k)}</option>`).join('')}</select></td>
+      <td class="k" title="${use(t)}">${use(t)}</td></tr>`).join('')}</tbody></table>`).join('')}</div></div>
     <div class="row" style="margin-top:12px;align-items:center;gap:12px"><button class="btn primary" id="aiSave">保存 AI 设置</button></div>
     <div id="aiSaveMsg"></div>`;
   $('#aiSave', sec).onclick = async () => {

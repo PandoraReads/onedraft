@@ -1,5 +1,6 @@
 // OneDraft 首页（12-10）：一句话开工 + 视频进度 + AI 任务。后端在 workbench/flows.py
-const HOME = { parse: null, sel: '', deep: false, timer: null, ptimer: null, rendered: false, boardAll: false };
+// nokey：null 还没读到 | true 一个大模型的 API Key 都没配 | false 配了（首页「开始」靠它决定点了是开工还是提示去配置）
+const HOME = { parse: null, sel: '', deep: false, timer: null, ptimer: null, rendered: false, boardAll: false, nokey: null };
 const HOME_SAY = {
   morning: ['开工了', '早，先做最难的那条', '今天也写一条好片子'],
   day: ['执行大于选择', '先完成，再完美', '做出来，比想清楚更重要', '一次只做一件事'],
@@ -31,8 +32,7 @@ function renderHome() {
         <div id="hmConv"></div>
         <textarea id="hmInp" placeholder="例如：
 https://www.xiaohongshu.com/explore/…  复刻这条，但换成讲 Claude Code
-或：用 AI 做一人公司，第一年最该避开的 5 个坑，60 秒竖版
-（txt / md / html / docx 文稿可以直接拖进来）"></textarea>
+或：用 AI 做一人公司，第一年最该避开的 5 个坑，60 秒竖版"></textarea>
         <div class="hm-foot">
           <span class="hm-opt">画幅 <select id="hmAspect"><option value="9x16">竖版 9:16</option><option value="16x9">横版 16:9</option></select></span>
           <span class="hm-opt">时长 <select id="hmDur"><option value="60–90">60–90 秒</option><option value="30–60">30–60 秒</option><option value="120–180">2–3 分钟</option></select></span>
@@ -78,7 +78,7 @@ https://www.xiaohongshu.com/explore/…  复刻这条，但换成讲 Claude Code
     $('#hmDeep').onclick = () => { HOME.deep = !HOME.deep; $('#hmDeep').classList.toggle('on', HOME.deep); homeDrawActs(); };
     $('#hmGo').onclick = () => (HOME.u ? homeStart() : homeGo());
   }
-  homeRefresh();
+  homeRefresh(); homeCheckKey();   // 每次回到首页都重读一次 Key 的状态：去设置里填完回来，「开始」就能直接开工
   clearInterval(HOME.ptimer);
   HOME.ptimer = setInterval(() => { if (state.tab === 'home' && !document.hidden) homeRefresh(); }, 3000);
 }
@@ -93,12 +93,32 @@ async function homeParse() {
 
 // 做法由 AI 读懂后自己选，不再显示「识别到」和做法卡片；想换做法点对话里的做法标签
 function homeDrawActs() {
-  const P = HOME.parse;
+  const P = HOME.parse, g = $('#hmGo'), ready = !!(P && P.kind);
   $('#hmDetect').innerHTML = ''; $('#hmActs').innerHTML = ''; $('#hmPlan').innerHTML = '';
-  $('#hmGo').disabled = !(P && P.kind);
+  // 没配 API Key、还没写内容：按钮不锁死——样子还是灰的，但点得动，点了提示去配置（homeNeedKey）
+  const nokey = HOME.nokey === true && !ready && !HOME.u;
+  g.disabled = !ready && !nokey;
+  g.classList.toggle('nokey', nokey);
+  g.title = nokey ? '还没配置大模型的 API Key：点一下告诉你去哪填' : '';
+}
+
+// 没配大模型的 API Key：「开始」照样能点，点了弹提示、带去配置的入口。读不到状态（比如后台是旧版本）就按原来的来，不拦
+async function homeCheckKey() {
+  try { const A = await api('/api/ai/config'); HOME.nokey = !Object.values(A.providers || {}).some((p) => p.has_key); }
+  catch (e) { HOME.nokey = null; }
+  if ($('#hmGo')) homeDrawActs();
+}
+
+function homeNeedKey() {
+  const box = modal(`<h2>开始之前，先配一个大模型的 API Key</h2>
+    <p style="margin:8px 0 4px;line-height:1.7">写口播稿、导演稿和 AI 拆解要用到大模型。到「常用设置 → AI 模型」里填一个 API Key（DeepSeek 或智谱 GLM 都可以），保存后回到这里就能开始。</p>
+    <p style="margin:0;color:var(--soft);font-size:13px">转写、版式和剪辑都在本机跑，不需要 Key。</p>
+    <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">稍后再说</button><button class="btn primary" id="hmKeyGo">去配置</button></div>`, true);
+  $('#hmKeyGo', box).onclick = () => { closeModal(); odGoCreator('ai'); };
 }
 
 async function homeGo() {
+  if (HOME.nokey) return homeNeedKey();   // 没配 Key：不发请求（发了也只会报错），直接提示去配置
   if (!HOME.parse || !HOME.sel || $('#hmGo').disabled) return;
   const b = $('#hmGo'); b.disabled = true; b.textContent = '理解中…';
   homeMsg('run', 'AI 正在读你写的内容……通常几秒到十几秒');
@@ -132,6 +152,7 @@ async function homeReply(say) {
 }
 async function homeStart() {
   const g = $('#hmGo'); if (!HOME.u || g.disabled) return;
+  if (HOME.nokey) return homeNeedKey();   // 对话到一半 Key 被删了：同样提示，不去建任务
   const left = $('#hmInp').value.trim(); if (left) { await homeReply(); if (!HOME.u) return; }   // 输入框里还有没发出的话，先发
   g.disabled = true; g.textContent = '启动中…';
   const own = HOME.sel === 'own', asp = HOME.u.aspect || $('#hmAspect').value, rec = HOME.u.record_mode || $('#hmRec').value;
