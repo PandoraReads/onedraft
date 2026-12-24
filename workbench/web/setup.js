@@ -46,7 +46,7 @@ function odGoCreator(which) {   // which：'creator'（默认，创作者与目�
     const cm = document.createElement('section'); cm.className = 'psec'; cm.id = 'ps-community';
     const cur = host.querySelectorAll('.psec'); cur[cur.length - 1].after(cm);
     renderCommunity(cm);
-    // 「关于」排在最后一节：作者、联系方式、版本、许可（内容来自包内 workbench/config.json 的 about）
+    // 「关于」排在最后一节：标语、作者、联系方式（内容来自包内 workbench/config.json 的 about）
     nav.insertAdjacentHTML('beforeend', '<a href="#ps-about">关于</a>');
     const about = document.createElement('section'); about.className = 'psec'; about.id = 'ps-about';
     const secs = host.querySelectorAll('.psec'); secs[secs.length - 1].after(about);
@@ -97,8 +97,7 @@ function renderCommunity(sec) {
       <h3>OneDraft AI 剪辑交流群</h3>
       <p>欢迎加入 OneDraft AI 剪辑交流群。用的时候卡在哪、觉得哪里不顺手、想要什么功能，都可以在群里直接说；剪出了满意的片子、摸出了好用的 AI 剪辑玩法，也欢迎拿来一起交流。新版本和新教程会第一时间在群里发。</p>
       <div class="cmTags"><span>提交使用反馈</span><span>交流 AI 剪辑玩法</span><span>晒片 · 找灵感</span></div></div>
-      <a class="btn primary" href="${OD_COMMUNITY_URL}" target="_blank" rel="noopener">打开进群文档 ↗</a></div>
-    <p class="k" style="margin:8px 2px 0">进群方式写在文档里，点开就能看。</p>`;
+      <a class="btn primary" href="${OD_COMMUNITY_URL}" target="_blank" rel="noopener">加群 ↗</a></div>`;
 }
 
 async function renderAbout(sec) {
@@ -113,12 +112,12 @@ async function renderAbout(sec) {
     'X（推特）': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4.5 4.5 19.5 19.5M19.5 4.5l-15 15" stroke-linecap="round"/></svg>',
     'GitHub': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3.5a8.5 8.5 0 0 0-2.7 16.6c.4.1.6-.2.6-.4v-1.6c-2.4.5-3-1-3-1-.4-1-1-1.3-1-1.3-.8-.5 0-.5 0-.5.9 0 1.4.9 1.4.9.8 1.4 2.2 1 2.7.8 0-.6.3-1 .6-1.3-2-.2-4-1-4-4.4 0-1 .3-1.8.9-2.4-.1-.3-.4-1.2.1-2.4 0 0 .7-.2 2.4.9a8.3 8.3 0 0 1 4.4 0c1.7-1.1 2.4-.9 2.4-.9.5 1.2.2 2.1.1 2.4.6.6.9 1.4.9 2.4 0 3.4-2 4.2-4 4.4.4.4.7 1 .7 2v2.6c0 .2.2.5.6.4A8.5 8.5 0 0 0 12 3.5z" stroke-linejoin="round"/></svg>' };
   const icon = (c) => ICONS[c.label] || '';
-  sec.innerHTML = `<header><h2>关于 OneDraft</h2><p>${esc(A.tagline || '')}</p></header>
+  sec.innerHTML = `<header><h2>关于 OneDraft</h2></header>
     <div class="abA">
       <div class="abA-banner"></div>
       <div class="abA-logo"><span class="dot"></span></div>
       <h3>${esc(C.brand_en || 'OneDraft')}</h3>
-      <p class="abA-meta">版本 ${esc(C.version || '—')} · ${C.is_desktop ? '应用版' : '源码运行'} · ${esc(A.license || 'MIT')} 许可</p>
+      <p class="abA-meta">${esc(A.tagline || '')}</p>
       ${A.author ? `<div class="abA-author"><i>${esc(A.author[0] || '')}</i><div><b>${esc(A.author)}</b><span>独立开发 · ${esc(A.author)}的数字花园</span></div></div>` : ''}
       <div class="abA-cs">${contacts.map((c) => c.url
         ? `<a class="abA-c" href="${esc(c.url)}" target="_blank" rel="noopener">${icon(c)}<span><b>${esc(c.label)}</b>${esc(c.value)}</span></a>`
