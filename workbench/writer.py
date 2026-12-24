@@ -71,14 +71,14 @@ def lib_brief(name, keys, n=40):
 
 def packagings():
     out = []
-    for f in sorted((ROOT / "engine/presets/packaging").glob("*.json")):
+    for f, _ in OP.packaging_preset_files():   # 内置的 + 用户在素材库上传的
         p = jl(f, {}) or {}
         out.append(f"{p.get('id', f.stem)}（{p.get('name', '')}：{(p.get('desc') or '')[:40]}；风格 {p.get('style_pack', '')}）")
     return "；".join(out)
 
 
 def packaging(pid):
-    return jl(ROOT / "engine/presets/packaging" / f"{pid}.json", {}) or {}
+    return jl(OP.packaging_preset_path(pid), {}) or {}
 
 
 def ref_text(cid, meta):
@@ -123,8 +123,8 @@ def guide_text():
 
 def layouts_text():
     if "layouts" in _CACHE: return _CACHE["layouts"]
-    L = (jl(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])
-    U = (jl(ROOT / "motion/catalog/layout_usage.json", {}) or {}).get("layouts", {})
+    L = (OP.layout_catalog() or {}).get("layouts", [])   # 程序里的 + 用户上传的自定义版式
+    U = (OP.layout_usage() or {}).get("layouts", {})
     out = []
     for l in L:
         u = U.get(l["name"], {})
@@ -340,8 +340,8 @@ def lid_in(vl, marks): return vl["id"] in marks
 def director_library():
     """导演稿页右边的素材库：拖到句子上就写进导演稿。"""
     sfx = [x.strip() for x in re.split(r"[、\n]", sfx_text()) if x.strip()]
-    L = (jl(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])
-    U = (jl(ROOT / "motion/catalog/layout_usage.json", {}) or {}).get("layouts", {})
+    L = (OP.layout_catalog() or {}).get("layouts", [])   # 程序里的 + 用户上传的自定义版式
+    U = (OP.layout_usage() or {}).get("layouts", {})
     A = jl(OP.catalog_path("jianying_assets.json"), {}) or {}
     R = jl(ROOT / "engine/presets/sticker_rules.json", {}) or {}   # 贴纸：自动贴纸规则里用到的（都是常用、已验证能用的）
     stk = [{"title": n} for c in R.get("categories", []) for n in (c.get("pick") or {}).values()]

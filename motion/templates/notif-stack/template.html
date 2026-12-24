@@ -78,7 +78,8 @@
       const t = .7 + i * .55;
       const nd = K.el('ns-n', null, { left: x + 'px', width: w + 'px', top: top + 'px', height: nh + 'px', fontSize: fs + 'px', zIndex: 10 + i });
       nd.innerHTML = `<div class="ns-ic"></div><div class="ns-tx"><b></b><span></span></div>`;
-      nd.querySelector('.ns-ic').textContent = m.icon || '🔔'; nd.querySelector('b').textContent = (m.app || '') + ' · 现在'; nd.querySelector('span').textContent = m.text || '';
+      const item = (m && typeof m === 'object') ? m : { app: '通知', icon: '🔔', text: String(m || '') };   // 条目写成纯文字也能用
+      nd.querySelector('.ns-ic').textContent = item.icon || '🔔'; nd.querySelector('b').textContent = (item.app || '通知') + ' · 现在'; nd.querySelector('span').textContent = item.text || '';
       tl.fromTo(nd, { opacity: 0, y: -nh * .8, scale: .9 }, { opacity: 1, y: 0, scale: 1, duration: .35, ease: 'back.out(1.6)' }, t);
       // 旧的往下推
       for (let k = 0; k < i; k++) {

@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 import drafts as D
+import od_paths as OP
 
 METRICS = ["播放", "点赞", "收藏", "评论", "分享", "投币", "弹幕", "涨粉", "完播率", "平均观看时长"]
 COUNT = ["播放", "点赞", "收藏", "评论", "分享", "投币", "弹幕", "涨粉"]
@@ -110,7 +111,7 @@ def engage(s):
 
 def _pk_name(pid):
     if not pid: return None
-    return (D.jl(D.ROOT / "engine/presets/packaging" / f"{pid}.json", {}) or {}).get("name") or pid
+    return (D.jl(OP.packaging_preset_path(pid), {}) or {}).get("name") or pid
 
 
 def review():

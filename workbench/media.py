@@ -2,7 +2,8 @@
 
 - 配置：<配置目录>/media_config.json（Key 不进项目文件夹；配置目录见 od_paths.py）
   {"pexels_key", "pixabay_key", "ai_pick": true, "density": "中",
-   "minimax": {"key", "model", "base_url", "voices": [{"id", "name", "note"}], "default_voice"}}
+   "tts_provider": "minimax", "minimax": {"key", "model", "base_url", "voices": [{"id", "name", "note"}], "default_voice"},
+   "openai" / "fish" / "volc" / "elevenlabs" / "edge": 同样一块，每个配音平台一块（见 TTS_DEFAULTS；平台介绍见 engine/tts.py）}
 - 搜索：Pexels / Pixabay 视频搜索，按画幅过滤方向、清晰度、时长；结果缓存 24 小时（Pixabay 要求）。
 - 下载：<配置目录>/stock_cache/media/<站点>_<id>.mp4，多个项目共用，不重复下载；来源（作者、原页面）记在 index.json。
 - AI 挑片：每个候选取 3 张预览帧拼成一行，几行拼成一张图，交给看图模型挑最贴合这句话的一个。
@@ -20,6 +21,15 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML,
 SEARCH_TTL = 24 * 3600
 MAX_BYTES = 300 * 1024 * 1024
 DENSITY = {"少": "全片 2–3 句配素材", "中": "全片 4–6 句配素材", "多": "全片 6–9 句配素材，痛点、概念、情绪句尽量都配"}
+# 每个配音平台的默认项（空串 = 这个平台没有这一项）；平台清单、取 Key 的地址见 engine/tts.py 的 PROVIDER_META
+TTS_DEFAULTS = {
+    "minimax":    {"model": "speech-2.8-hd", "base_url": "https://api.minimaxi.com/v1/t2a_v2"},
+    "openai":     {"model": "gpt-4o-mini-tts", "base_url": "https://api.openai.com/v1/audio/speech"},
+    "fish":       {"model": "s1", "base_url": "https://api.fish.audio/v1/tts"},
+    "volc":       {"model": "", "base_url": "https://openspeech.bytedance.com/api/v1/tts", "cluster": "volcano_tts"},
+    "elevenlabs": {"model": "eleven_multilingual_v2", "base_url": "https://api.elevenlabs.io/v1/text-to-speech"},
+    "edge":       {"model": "", "base_url": ""},
+}
 
 
 class MediaError(RuntimeError):
@@ -34,8 +44,13 @@ def _read(p, d):
 def config():
     c = _read(CONF, {}) or {}
     c.setdefault("ai_pick", True); c.setdefault("density", "中")
-    mm = c.setdefault("minimax", {})
-    mm.setdefault("model", "speech-2.8-hd"); mm.setdefault("base_url", "https://api.minimaxi.com/v1/t2a_v2"); mm.setdefault("voices", [])
+    tp = str(c.get("tts_provider") or "minimax").strip().lower()
+    c["tts_provider"] = tp if tp in TTS_DEFAULTS else "minimax"
+    for pid, d in TTS_DEFAULTS.items():
+        blk = c.setdefault(pid, {})
+        for k, v in d.items():
+            if v: blk.setdefault(k, v)
+        blk.setdefault("voices", [])
     im = c.setdefault("image", {})
     im.setdefault("model", "gpt-image-1"); im.setdefault("base_url", "https://api.openai.com/v1")
     return c
@@ -50,14 +65,22 @@ def save_config(b):
         elif v: c[k] = v
     for k in ("ai_pick", "density"):
         if k in b and b[k] not in (None, ""): c[k] = b[k]
-    if isinstance(b.get("minimax"), dict):
-        mm = c.setdefault("minimax", {}); bm = b["minimax"]
-        v = (bm.get("key") or "").strip()
-        if v == "-": mm.pop("key", None)
-        elif v: mm["key"] = v
-        for k in ("model", "base_url", "default_voice"):
-            if bm.get(k): mm[k] = bm[k]
-        if isinstance(bm.get("voices"), list): mm["voices"] = [x for x in bm["voices"] if x.get("id")]
+    tp = (b.get("tts_provider") or "").strip().lower()   # 设置页「设为默认」传来的配音平台
+    if tp in TTS_DEFAULTS:
+        c["tts_provider"] = tp
+    for pid in TTS_DEFAULTS:
+        if isinstance(b.get(pid), dict):
+            blk = c.setdefault(pid, {}); bp = b[pid]
+            v = (bp.get("key") or "").strip()
+            if v == "-": blk.pop("key", None)
+            elif v: blk["key"] = v
+            for k in ("model", "base_url", "default_voice", "app_id", "cluster"):
+                if k in bp:
+                    val = str(bp.get(k) or "").strip()
+                    if val == "-": blk.pop(k, None)
+                    elif val or k == "default_voice": blk[k] = val
+            if isinstance(bp.get("voices"), list):
+                blk["voices"] = [x for x in bp["voices"] if x.get("id")]
     if isinstance(b.get("image"), dict):   # AI 封面的生图接口（OpenAI 兼容 /images/generations）
         im = c.setdefault("image", {}); bi = b["image"]
         v = (bi.get("key") or "").strip()
@@ -76,12 +99,23 @@ def _mask(k): return (k[:4] + "…" + k[-4:]) if k and len(k) > 10 else ("已填
 
 
 def public_config():
-    c = config(); mm = c["minimax"]; im = c["image"]
-    return {"pexels": _mask(c.get("pexels_key")), "pixabay": _mask(c.get("pixabay_key")), "ai_pick": c["ai_pick"], "density": c["density"],
-            "densities": list(DENSITY), "minimax": {"key": _mask(mm.get("key")), "model": mm["model"], "base_url": mm["base_url"],
-                                                    "voices": mm["voices"], "default_voice": mm.get("default_voice", "")},
-            "image": {"key": _mask(im.get("key")), "model": im["model"], "base_url": im["base_url"]},
-            "ready": bool(c.get("pexels_key") or c.get("pixabay_key"))}
+    c = config(); im = c["image"]
+    out = {"pexels": _mask(c.get("pexels_key")), "pixabay": _mask(c.get("pixabay_key")), "ai_pick": c["ai_pick"], "density": c["density"],
+           "densities": list(DENSITY), "tts_provider": c["tts_provider"],
+           "image": {"key": _mask(im.get("key")), "model": im["model"], "base_url": im["base_url"]},
+           "ready": bool(c.get("pexels_key") or c.get("pixabay_key"))}
+    for pid in TTS_DEFAULTS:
+        blk = c.get(pid) or {}
+        out[pid] = {
+            "key": _mask(blk.get("key")),
+            "model": blk.get("model", ""),
+            "base_url": blk.get("base_url", ""),
+            "app_id": blk.get("app_id", ""),
+            "cluster": blk.get("cluster", ""),
+            "voices": blk.get("voices", []),
+            "default_voice": blk.get("default_voice", ""),
+        }
+    return out
 
 
 # ---------------- 网络 ----------------

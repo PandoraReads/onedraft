@@ -85,7 +85,7 @@ def home_file_text(name, data):
 
 
 def layout_vars(name):
-    html = (ROOT / "motion/templates" / name / "template.html").read_text(encoding="utf-8")
+    html = (OP.template_dir(name) / "template.html").read_text(encoding="utf-8")
     m = re.search(r"data-composition-variables='(.*?)'>", html, re.S)
     try: return json.loads(m.group(1).replace("&#39;", "'")) if m else []
     except Exception: return []
@@ -135,18 +135,27 @@ BATCH.update({n: 20 for n in ("scale-zoom", "shape-morph", "silhouette-beat", "h
 BATCH.update({n: 21 for n in ("collage-card", "ransom-title")})
 BATCH.update({n: 31 for n in ('bo-title', 'bo-chapter', 'bo-window', 'bo-evidence', 'bo-branch', 'bo-sticky', 'bo-badge', 'bo-flow', 'bo-compare', 'bo-checklist', 'bo-fan', 'bo-phone', 'bo-timeline', 'bo-cycle', 'bo-quote', 'bo-outro')})
 SEMANTIC.update({"bo-title": "BO·片头", "bo-chapter": "BO·章节页", "bo-window": "BO·窗口卡群聊", "bo-evidence": "BO·证据墙", "bo-branch": "BO·分支图", "bo-sticky": "BO·便签批注", "bo-badge": "BO·员工工牌", "bo-flow": "BO·流水线", "bo-compare": "BO·前后对比", "bo-checklist": "BO·清单打勾", "bo-fan": "BO·工具卡扇形", "bo-phone": "BO·手机通知", "bo-timeline": "BO·时间线", "bo-cycle": "BO·循环图", "bo-quote": "BO·金句卡", "bo-outro": "BO·片尾"})
-BATCH_NAME = {31: "新增 · BotOffice 风格", 21: "新增 · 拼贴包装", 20: "新增 · 平面屏幕胶片", 19: "新增 · 像素仪器印刷", 18: "新增 · 速写板书", 17: "新增 · 工艺与绘画", 16: "新增 · 立体与发光", 15: "新增 · 卡通动画", 30: "新增 · 对标拆解", 14: "新增 · 调查简报", 13: "新增 · 数据地图", 12: "新增 · 演示讲解", 11: "新增 · 片头包装", 10: "新增 · 讲解图表", 9: "更早新增", 8: "更早新增", 7: "更早新增", 6: "更早新增", 5: "更早新增", 4: "更早新增"}
+BATCH_NAME = {99: "自定义上传", 31: "新增 · BotOffice 风格", 21: "新增 · 拼贴包装", 20: "新增 · 平面屏幕胶片", 19: "新增 · 像素仪器印刷", 18: "新增 · 速写板书", 17: "新增 · 工艺与绘画", 16: "新增 · 立体与发光", 15: "新增 · 卡通动画", 30: "新增 · 对标拆解", 14: "新增 · 调查简报", 13: "新增 · 数据地图", 12: "新增 · 演示讲解", 11: "新增 · 片头包装", 10: "新增 · 讲解图表", 9: "更早新增", 8: "更早新增", 7: "更早新增", 6: "更早新增", 5: "更早新增", 4: "更早新增"}
 PREVIEWABLE = lambda n: n not in ("screen-annotate", "vertical-frame")
 
 
 def library():
-    T = ROOT / "motion/templates"
+    usage = OP.layout_usage() or {}   # 程序里的用途表 + 用户上传的自定义版式（用途写在各自的 meta.json）
+    u_lays = usage.get("layouts") or {}
+    u_intents = usage.get("intents") or []
+    iname = {i["id"]: i["name"] for i in u_intents if isinstance(i, dict) and i.get("id")}
     layouts = []
-    for d in sorted(T.iterdir()):
-        if d.name.startswith("_") or not (d / "template.html").exists(): continue
+    for d, is_custom in OP.template_dirs():   # 内置的 + 用户上传的（同名的只用上传的）
         ex = sorted(f.stem for f in (d / "examples").glob("*.json")) if (d / "examples").exists() else []
-        layouts.append({"name": d.name, "label": SEMANTIC.get(d.name, d.name), "examples": ex, "vars": layout_vars(d.name), "previewable": PREVIEWABLE(d.name),
-                        "batch": BATCH.get(d.name, 1), "batch_name": BATCH_NAME.get(BATCH.get(d.name, 1), "")})
+        meta = jl(d / "meta.json", {}) or {} if (d / "meta.json").exists() else {}
+        u = u_lays.get(d.name) or {}
+        its = list(u.get("i") or meta.get("intents") or [])
+        bt = 99 if is_custom else BATCH.get(d.name, 1)
+        layouts.append({"name": d.name, "label": meta.get("label") or SEMANTIC.get(d.name, d.name), "examples": ex, "vars": layout_vars(d.name), "previewable": PREVIEWABLE(d.name),
+                        "custom": is_custom, "batch": bt, "batch_name": BATCH_NAME.get(bt, ""),
+                        "intents": its, "intent_names": [iname.get(i, i) for i in its],
+                        "tone": u.get("t") or meta.get("tone", ""), "slot": u.get("s") or meta.get("slot", ""),
+                        "when": u.get("w") or meta.get("when", ""), "example": u.get("x") or meta.get("example", "")})
     layouts.sort(key=lambda l: (-l["batch"], l["name"]))   # 新加的排前面
     def _lab(f):
         m_ = re.search(r"风格包：(.+?)\s*\(([\w-]+)\)。?(.*?)(?:\*/|\n)", f.read_text(encoding="utf-8"))
@@ -190,8 +199,38 @@ def library():
     scripts = []
     for f in sorted(OP.SCRIPTS.glob("*/script.json")) if OP.SCRIPTS.exists() else []:
         s = jl(f, {}); scripts.append({"path": str(f.relative_to(OP.DATA_ROOT)), "topic": s.get("topic"), "mode": s.get("mode"), "aspect": s.get("aspect"), "lines": len(s.get("lines", []))})
-    return {"brand": CFG_BRAND(), "layouts": layouts, "styles": styles, "audio": audio, "library": lib, "packaging": _pk_list(),
-            "breakdowns": bds, "presets": presets, "scripts": scripts, "wbsync": WBS.available()}
+    return {"brand": CFG_BRAND(), "layouts": layouts, "intents": u_intents, "styles": styles, "audio": audio, "library": lib, "packaging": _pk_list(),
+             "caption_opts": _caption_custom_options(), "breakdowns": bds, "presets": presets, "scripts": scripts, "wbsync": WBS.available()}
+
+
+def _caption_custom_options():
+    """剪映可用的字幕自定义选项（字体 / 入场动画 / 出场动画）：常用项排最前，后面接 pyJianYingDraft 枚举与剪映本机目录。"""
+    def _merge(primary, extra):
+        out, seen = [], set()
+        for x in list(primary) + list(extra):
+            s = str(x or "").strip()
+            if s and s not in seen: seen.add(s); out.append(s)
+        return out
+
+    base_fonts = ["系统", "新青年体", "抖音美好体", "得意黑", "字语叙黑体_粗体", "优设标题黑", "仓耳舒圆体W02", "思源中宋", "思源粗宋", "LXGWWenKai_Bold"]
+    base_in = ["卡拉OK", "弹入", "渐显", "向上滑动", "向下滑动", "向左滑动", "向右滑动", "打字机", "光标打字", "放大", "缩小", "弹出", "上弹", "波浪弹入", "弹簧"]
+    base_out = ["渐隐", "向上滑动", "向下滑动", "向左滑动", "向右滑动", "缩小", "弹出", "向下消失", "向右淡出"]
+    jy_fonts, jy_in, jy_out = [], [], []
+    try:
+        import pyJianYingDraft as _d
+        jy_fonts = [m.name for m in _d.FontType]
+        jy_in = [m.name for m in _d.TextIntro]
+        jy_out = [m.name for m in _d.TextOutro]
+    except Exception:
+        pass
+    cat = (jl(OP.catalog_path("jianying_assets.json"), {}) or {}).get("文字动画") or []
+    cat_in = [x.get("title") for x in cat if isinstance(x, dict) and x.get("dir") == "in" and x.get("title")]
+    cat_out = [x.get("title") for x in cat if isinstance(x, dict) and x.get("dir") == "out" and x.get("title")]
+    return {
+        "fonts": _merge(base_fonts, jy_fonts),
+        "anim_in": _merge(base_in, jy_in + cat_in),
+        "anim_out": _merge(base_out, jy_out + cat_out),
+    }
 
 
 def _bd_media(b, m, col, vid):
@@ -231,7 +270,7 @@ def preview_page(name, style, aspect, data):
     sig = hashlib.md5(json.dumps([name, style, aspect, data], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
     work = PREVIEW / f"{name}_{sig}"
     css = ROOT / "motion/styles" / f"{style}.css"
-    idx, dur, (Wd, Ht) = build_page(ROOT / "motion/templates" / name, str(css), aspect, data, work)
+    idx, dur, (Wd, Ht) = build_page(OP.template_dir(name), str(css), aspect, data, work)
     html = idx.read_text(encoding="utf-8")
     inject = """
 <style>html,body{margin:0;overflow:hidden;background:#e9e6df}#root{transform-origin:0 0}</style>
@@ -330,7 +369,8 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/style-options": return self.send_json(style_options())
             if path == "/api/media/config":
                 import tts as TT
-                return self.send_json({**MD.public_config(), "presets": TT.PRESETS, "sample_text": TT.SAMPLE_TEXT,
+                return self.send_json({**MD.public_config(), "presets": TT.PRESETS, "provider_presets": TT.PROVIDER_PRESETS,
+                                       "tts_providers": TT.PROVIDER_META, "sample_text": TT.SAMPLE_TEXT,
                                        "samples": {f.stem: f"/files/_work/voice_samples/{f.name}?v={int(f.stat().st_mtime)}" for f in (OP.WORK / "voice_samples").glob("*.mp3")} if (OP.WORK / "voice_samples").exists() else {}})
             mbr = re.match(r"^/api/projects/([^/]+)/broll$", path)
             if mbr: return self.send_json(P.broll_view(mbr.group(1)))
@@ -349,6 +389,22 @@ class H(BaseHTTPRequestHandler):
                 try: return self.send_file(CL.image(q.get("u", "")))
                 except Exception: return self.send_error(404)
             if path == "/api/library": return self.send_json(library())
+            if path == "/api/motion/template-sample":
+                data = build_motion_sample_zip()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/zip")
+                self.send_header("Content-Disposition", 'attachment; filename="onedraft-motion-template.zip"')
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers(); self.wfile.write(data); return
+            if path == "/api/packaging/template-sample":
+                data = build_packaging_sample_json()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json; charset=utf-8")
+                self.send_header("Content-Disposition", 'attachment; filename="onedraft-packaging-template.json"')
+                self.send_header("Content-Length", str(len(data)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers(); self.wfile.write(data); return
             if path == "/api/jy-assets":
                 if q.get("type"): return self.send_json({"items": jy_assets(int(q["type"]))})
                 th = jy_thumbs(); cnt = {}
@@ -372,7 +428,13 @@ class H(BaseHTTPRequestHandler):
                          "listen": "rework_listen.m4a"}.items() if (W / v).exists()}
                 lays = sorted(f.name for f in (W / "layouts").glob("*.mp4")) if (W / "layouts").exists() else []
                 rc = jl(W / "roughcut.json")
-                return self.send_json({"project": p, "status": st, "script": sc, "files": files, "artifacts": arts, "layouts": lays,
+                draft_id = None
+                try:
+                    _df = P.draft_script(pid, p)
+                    if _df: draft_id = _df.parent.name
+                except Exception:
+                    pass
+                return self.send_json({"project": p, "status": st, "script": sc, "draft_id": draft_id, "files": files, "artifacts": arts, "layouts": lays,
                                        "align": jl(W / "align.json", []), "roughcut": {"removed": rc.get("removed", []), "takes": rc.get("takes", []), "report": rc.get("report")} if rc else None,
                                        "captions": (jl(W / "captions.json", {}) or {}).get("captions", []), "needs": P.screen_needs(sc) if sc and p.get("mode") != "screencast" else [],
                                        "src": P.src_view(pid, p),   # 12-21 原片时间轴（主素材时长 / 转写分段 / 粗剪的保留·加速·剪掉区间）：时间线画布给没有逐句时间的项目用
@@ -388,10 +450,24 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/preview-layout":
                 b = self.body(); name = b["name"]; data = b.get("data")
                 if data is None:
-                    ex = b.get("example") or (sorted((ROOT / "motion/templates" / name / "examples").glob("*.json"))[0].stem)
-                    data = jl(ROOT / "motion/templates" / name / "examples" / f"{ex}.json", {})
+                    ex_dir = OP.template_dir(name) / "examples"
+                    ex_files = sorted(ex_dir.glob("*.json")) if ex_dir.exists() else []
+                    ex = b.get("example") or (ex_files[0].stem if ex_files else "")
+                    data = jl(ex_dir / f"{ex}.json", {}) if ex else {}
                 url, dur = preview_page(name, b.get("style", "neo-brutal"), b.get("aspect", "16x9"), data)
                 return self.send_json({"url": url, "duration": dur, "data": data})
+            if path == "/api/motion/upload":
+                try: return self.send_json(upload_motion_template(self.body()))
+                except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+            if path == "/api/motion/delete":
+                try: return self.send_json(delete_motion_template(self.body()))
+                except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+            if path == "/api/packaging/upload":
+                try: return self.send_json(upload_packaging_preset(self.body()))
+                except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+            if path == "/api/packaging/delete":
+                try: return self.send_json(delete_packaging_preset(self.body()))
+                except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
             if path == "/api/projects":
                 b = self.body(); pid = P.create(b["title"], b.get("aspect", "9x16"), b.get("style") or "", b.get("script") or None, b.get("mode", "talking"))
                 return self.send_json({"id": pid})
@@ -417,6 +493,18 @@ class H(BaseHTTPRequestHandler):
                 if act == "motion-craft":   # 12-18 动效工坊：单句精修（draft 渲染预览 / apply 采纳落位）
                     try: return self.send_json(P.motion_craft(pid, self.body()))
                     except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+                if act == "line-layout":    # 项目页单句 Motion 版式修改（save / remove / ai_fill）
+                    try: return self.send_json(P.line_layout_act(pid, self.body()))
+                    except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+                if act == "line-fx":        # 时间线直接编辑导演稿元素（人物特效 / 音效 / 关键词 / 贴纸 / 转场）
+                    try: return self.send_json(P.line_fx_act(pid, self.body()))
+                    except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+                if act == "captions-polish":  # AI 精修字幕（以导演稿为参考，只修错字不改时间戳）
+                    try: return self.send_json(P.captions_polish(pid))
+                    except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+                if act == "motion-analyze":  # AI 分析口播内容：生成动效提示词 + 按决策库判定意图并推荐匹配版式
+                    try: return self.send_json(P.motion_analyze(pid, self.body()))
+                    except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
                 if act == "rework":   # 12-15 成片重剪：存要求，重跑 方案→预览 全链
                     b = self.body() or {}; p = P.load(pid)
                     if b.get("note") is not None: p["rework_note"] = str(b["note"])[:2000]; P.save(pid, p)
@@ -432,7 +520,7 @@ class H(BaseHTTPRequestHandler):
                     return self.send_json({"ok": ok, "msg": "" if ok else "这个项目正在运行"})
                 if act == "derive":
                     b = self.body(); nid = P.derive(pid, b.get("title"), b.get("aspect"), b.get("style"))
-                    if b.get("run", True): P.run(nid, ["layouts", "timeline", "preview"])
+                    if b.get("run", True): P.run(nid, ["layouts", "broll", "timeline", "preview"])
                     return self.send_json({"id": nid})
                 if act == "push":
                     ok = P.run(pid, ["push"]); return self.send_json({"ok": ok})
@@ -507,9 +595,11 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/media/voice-sample":
                 import tts as TT
                 b = self.body(); vid = re.sub(r"[^\w.\-()]+", "_", b.get("voice") or "")
+                prov = (b.get("provider") or TT.active_provider() or "minimax").strip().lower()
                 if not vid: return self.send_json({"error": "先选一个音色"}, 400)
-                out = OP.WORK / "voice_samples" / f"{vid}.mp3"
-                try: TT.synthesize(b.get("text") or TT.SAMPLE_TEXT, b.get("voice"), str(out))
+                fname = f"{vid}.mp3" if prov == "minimax" else f"{prov}_{vid}.mp3"
+                out = OP.WORK / "voice_samples" / fname
+                try: TT.synthesize(b.get("text") or TT.SAMPLE_TEXT, b.get("voice"), str(out), provider=prov)
                 except Exception as e: return self.send_json({"error": str(e)}, 400)
                 return self.send_json({"url": f"/files/_work/voice_samples/{out.name}?v={int(out.stat().st_mtime)}"})
             if path == "/api/ai/test": return self.send_json(AI.test(self.body().get("provider") or "deepseek"))
@@ -865,6 +955,412 @@ def set_cover(bid, b):
         sys.path.insert(0, str(ROOT / "motion" / "tools")); import breakdown_readme; breakdown_readme.build_all()
     except Exception as e: print("README 刷新失败：", e)
     return {"ok": True, "cover": m["cover"]}
+
+
+CUSTOM_ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,48}$")
+CUSTOM_MOTION_MAX = 20 << 20             # 上传的模板包（压缩后）
+CUSTOM_MOTION_EXTRACT_MAX = 80 << 20     # 解压后所有文件加起来
+CUSTOM_MOTION_FILES = 400                # 解压后的文件数
+
+
+def _zip_read(zf, info, cap):
+    """按块读压缩包里的一个文件，累计超过 cap 字节就停下（压缩包里声明的解压大小可以乱写，不能只信它）。"""
+    out = bytearray()
+    with zf.open(info) as f:
+        while True:
+            chunk = f.read(1 << 20)
+            if not chunk: break
+            out += chunk
+            if len(out) > cap: raise ValueError(f"压缩包解压后超过 {CUSTOM_MOTION_EXTRACT_MAX >> 20}MB（模板包用不着这么大，是不是带了视频或字体文件？）")
+    return bytes(out)
+
+
+def build_motion_sample_zip():
+    """生成可下载的 Motion 自定义版式示例模板包（zip）。"""
+    meta = {
+        "id": "my-highlight-card",
+        "label": "我的重点卡片",
+        "duration": 4.5,
+        "tone": "通用",
+        "intents": ["quote", "concept"],
+        "slot": "主体",
+        "when": "强调一个核心观点、金句或关键结论",
+        "example": "先把最小版本跑通，再逐步打磨细节。",
+    }
+    demo = {
+        "kicker": "核心结论",
+        "headline": "先把最小版本跑通，再逐步打磨细节",
+        "sub": "OneDraft 自定义 Motion 模板示例 · 可直接修改字段和动画",
+        "duration": 4.5,
+    }
+    tpl_html = """<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<link rel="stylesheet" href="style.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; }
+#root {
+  width: __W__px; height: __H__px; position: relative; overflow: hidden;
+  background: var(--paper, #F5F2EB);
+  font-family: var(--font-sans, "PingFang SC", "Noto Sans SC", sans-serif);
+  display: flex; align-items: center; justify-content: center; padding: 7%;
+}
+.card {
+  width: 100%; max-width: 88%;
+  background: var(--card, #FFFFFF);
+  color: var(--ink, #1C1B18);
+  border: 3px solid var(--ink, #1C1B18);
+  border-radius: 22px;
+  padding: 56px 64px;
+  box-shadow: 12px 12px 0 var(--shadow-color, rgba(28, 27, 24, 0.18));
+  position: relative;
+}
+.kicker {
+  display: inline-block;
+  background: var(--marker, #FFD60A);
+  color: var(--ink, #1C1B18);
+  font-size: 30px; font-weight: 800;
+  padding: 8px 22px; border-radius: 999px;
+  margin-bottom: 28px;
+}
+.headline {
+  font-size: 62px; font-weight: 900; line-height: 1.28;
+  letter-spacing: -0.02em; margin-bottom: 24px;
+}
+.bar {
+  width: 120px; height: 8px; border-radius: 999px;
+  background: var(--pen-red, #E5484D); margin-bottom: 24px;
+  transform-origin: left center;
+}
+.sub {
+  font-size: 30px; line-height: 1.5; opacity: 0.72;
+}
+</style>
+</head><body>
+<div id="root" data-composition-id="my-highlight-card" data-width="__W__" data-height="__H__" data-duration="__DUR__" data-composition-variables='[{"id":"kicker","label":"顶部小标签","type":"string","default":"核心结论"},{"id":"headline","label":"主标题 / 核心观点","type":"string","default":"先把最小版本跑通，再逐步打磨细节"},{"id":"sub","label":"补充说明","type":"string","default":"OneDraft 自定义 Motion 模板示例"}]'>
+  <div class="card" id="card">
+    <div class="kicker" id="kicker"></div>
+    <div class="headline" id="headline"></div>
+    <div class="bar" id="bar"></div>
+    <div class="sub" id="sub"></div>
+  </div>
+</div>
+<script src="gsap.min.js"></script>
+<script src="vars.js"></script>
+<script>
+(function () {
+  const V = window.__OC_VARS || window.__VARS__ || {};   // 工作台把数据写进 vars.js 的 window.__OC_VARS
+  document.getElementById('kicker').textContent = V.kicker || '核心结论';
+  document.getElementById('headline').textContent = V.headline || '先把最小版本跑通，再逐步打磨细节';
+  document.getElementById('sub').textContent = V.sub || '';
+  const dur = Math.max(2.0, Number(V.duration) || 4.5);
+  const tl = gsap.timeline({ paused: true });
+  tl.from('#card', { y: 42, opacity: 0, scale: 0.96, duration: 0.55, ease: 'power3.out' }, 0)
+    .from('#kicker', { y: 18, opacity: 0, duration: 0.4, ease: 'power2.out' }, 0.18)
+    .from('#headline', { y: 24, opacity: 0, duration: 0.5, ease: 'power2.out' }, 0.32)
+    .from('#bar', { scaleX: 0, duration: 0.45, ease: 'power2.out' }, 0.52)
+    .from('#sub', { y: 14, opacity: 0, duration: 0.4, ease: 'power2.out' }, 0.65)
+    .to({}, { duration: Math.max(0.5, dur - 1.05) });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['root'] = tl;
+})();
+</script>
+</body></html>
+"""
+    readme = """OneDraft 自定义 Motion 版式模板说明
+====================================
+
+压缩包结构：
+1. template.html（必需）：
+   - 画布根节点必须包含 id="root"，并写上 data-width="__W__" data-height="__H__" data-duration="__DUR__"
+     （工作台会替换成实际画布大小和时长；样式里的宽高用 __W__px / __H__px）
+   - 可在 #root 上用 data-composition-variables='[...]' 声明可编辑字段
+   - 页面里引入 vars.js，通过 window.__OC_VARS 读取文案数据
+   - 使用 GSAP 构建时间线，并挂载到 window.__timelines['root'] = tl
+   - 推荐使用 style.css 提供的 CSS 变量（--paper / --card / --ink / --marker / --pen-red），即可自动适配所有风格包
+2. meta.json（推荐）：
+   - id：英文小写 + 数字 + 连字符（例如 my-highlight-card）
+   - label：中文显示名
+   - duration：默认时长（秒）
+   - tone / intents / when：供素材库筛选与 AI 选版式参考
+3. examples/demo.json（可选）：
+   - 预览用的示例数据；如果不提供，上传时会自动按字段默认值生成
+
+修改完成后，把文件重新打包为 .zip（或直接上传单个 template.html）即可在「素材库 → Motion 版式/动效 → 自定义上传」导入。
+"""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("my-highlight-card/meta.json", json.dumps(meta, ensure_ascii=False, indent=2))
+        zf.writestr("my-highlight-card/template.html", tpl_html)
+        zf.writestr("my-highlight-card/examples/demo.json", json.dumps(demo, ensure_ascii=False, indent=2))
+        zf.writestr("my-highlight-card/README.txt", readme)
+    return buf.getvalue()
+
+
+def build_packaging_sample_json():
+    """生成可下载的包装预设 JSON 模板（含字段说明，可直接修改后上传）。"""
+    base = jl(ROOT / "engine/presets/packaging/default.json", {}) or {}
+    sample = {
+        "_说明": "修改下面的 id（英文小写/数字/连字符）与 name（中文名）后，可在「常用设置 → 包装预设 → 自定义上传」直接导入。上传时会自动忽略 _说明 字段。",
+        "id": "custom-clean",
+        "name": "我的自定义包装",
+        "desc": "简洁清晰的个人口播包装预设，按需修改字幕、标题、人像小窗和音效密度。",
+        "order": 50,
+        "style_pack": base.get("style_pack", "neo-brutal"),
+        "caption_variants": base.get("caption_variants") or [{
+            "id": "main",
+            "name": "黑字黄底",
+            "captions": {
+                "font": "新青年体", "size": 8.5, "y": -0.78, "color": "#1C1B18",
+                "bg": {"color": "#FFE44D", "alpha": 0.92, "round_radius": 0.25},
+                "keywords": {"color": "#D9381E"}, "anim_in": "弹入", "anim_out": "渐隐",
+            },
+        }],
+        "titles": base.get("titles") or {"preset": "荧光高亮", "anim_in": "弹入", "sfx": "叮", "y": 0.72},
+        "layouts": base.get("layouts") or {"anim_in": "向上滑动", "anim_out": "向下滑动", "sfx": "呼啸"},
+        "screens": base.get("screens") or {"layout": "full", "anim_in": "渐显"},
+        "chapter": base.get("chapter") or {"style": "top_bar", "transition": "叠化"},
+        "pip": base.get("pip") or {"on_broll": True, "shape": "circle", "corner": "br", "scale": 0.28},
+        "sfx": base.get("sfx") or {"density": "mid"},
+        "bgm": base.get("bgm") or {"volume": 0.22},
+        "stickers": base.get("stickers") or {"density": "off", "flavor": "手绘"},
+        "aroll_fx": base.get("aroll_fx") or {},
+        "layout_tones": base.get("layout_tones") or ["清爽", "通用"],
+    }
+    return json.dumps(sample, ensure_ascii=False, indent=2).encode("utf-8")
+
+
+def upload_motion_template(body):
+    """上传自定义 Motion 版式模板（支持 .zip 包或单个 .html 文件）。"""
+    import base64
+    b = body or {}
+    filename = Path(str(b.get("filename") or "template.html")).name
+    raw_b64 = str(b.get("data") or "").strip()
+    if not raw_b64:
+        raise ValueError("没有收到模板文件，请先选择 .zip 或 .html 文件")
+    try:
+        raw = base64.b64decode(raw_b64.split(",", 1)[-1])
+    except Exception:
+        raise ValueError("文件内容解码失败，请重新选择文件")
+    if len(raw) > CUSTOM_MOTION_MAX:
+        raise ValueError("模板文件超过 20MB 上限")
+
+    ext = Path(filename).suffix.lower()
+    files = {}   # rel_posix -> bytes
+    if ext == ".zip":
+        try:
+            zf = zipfile.ZipFile(io.BytesIO(raw))
+        except Exception as e:
+            raise ValueError(f"ZIP 文件打不开：{e}")
+        with zf:
+            raw_entries, total = [], 0
+            for info in zf.infolist():
+                if info.is_dir(): continue
+                if len(raw_entries) >= CUSTOM_MOTION_FILES:
+                    raise ValueError(f"压缩包里的文件超过 {CUSTOM_MOTION_FILES} 个")
+                p = Path(info.filename)
+                if p.is_absolute() or ".." in p.parts or any(":" in x or "\\" in x for x in p.parts):
+                    raise ValueError(f"压缩包内包含不安全路径：{info.filename}")
+                if any(part == "__MACOSX" or part.startswith(".") for part in p.parts):
+                    continue
+                if info.file_size > CUSTOM_MOTION_EXTRACT_MAX - total:
+                    raise ValueError(f"压缩包解压后超过 {CUSTOM_MOTION_EXTRACT_MAX >> 20}MB")
+                content = _zip_read(zf, info, CUSTOM_MOTION_EXTRACT_MAX - total)
+                total += len(content)
+                raw_entries.append((p.parts, content))
+        if not raw_entries:
+            raise ValueError("压缩包里没有有效文件")
+        # 如果全部文件都在同一个顶层目录里，自动剥离这层目录
+        top_dirs = {parts[0] for parts, _ in raw_entries if len(parts) > 1}
+        strip_top = len(top_dirs) == 1 and all(len(parts) > 1 and parts[0] == next(iter(top_dirs)) for parts, _ in raw_entries)
+        for parts, content in raw_entries:
+            rel = Path(*(parts[1:] if strip_top else parts)).as_posix()
+            files[rel] = content
+    elif ext in (".html", ".htm"):
+        files["template.html"] = raw
+    else:
+        raise ValueError("只支持 .zip 模板包或单个 .html 模板文件")
+
+    if "template.html" not in files:
+        raise ValueError("模板里缺少 template.html（请确认根目录或单层文件夹下有 template.html）")
+    tpl_text = files["template.html"].decode("utf-8", "replace")
+    if 'id="root"' not in tpl_text and "id='root'" not in tpl_text:
+        raise ValueError("template.html 缺少 id=\"root\" 画布根节点，请参考下载的模板示例")
+    if "__timelines" not in tpl_text:
+        raise ValueError("template.html 缺少 window.__timelines['root'] 时间线注册，工作台无法控制动画播放")
+    if "data-duration" not in tpl_text:
+        raise ValueError('template.html 的画布根节点缺少 data-duration="__DUR__"（连同 data-width="__W__" / data-height="__H__"），工作台取不到画布和时长，请参考下载的模板示例')
+
+    meta_in = {}
+    if "meta.json" in files:
+        try: meta_in = json.loads(files["meta.json"].decode("utf-8-sig"))
+        except Exception as e: raise ValueError(f"meta.json 不是合法的 JSON：{e}")
+        if not isinstance(meta_in, dict): raise ValueError("meta.json 必须是 JSON 对象")
+
+    m_cid = re.search(r'data-composition-id=["\']([a-z0-9-]+)["\']', tpl_text)
+    tid = str(b.get("id") or meta_in.get("id") or (m_cid.group(1) if m_cid else "") or Path(filename).stem).strip().lower()
+    tid = re.sub(r"[^a-z0-9-]+", "-", tid).strip("-")
+    if not CUSTOM_ID_RE.match(tid):
+        raise ValueError("版式 ID 必须为 2–49 位小写英文、数字或连字符（如 my-highlight-card）")
+
+    if (OP.CODE_ROOT / "motion/templates" / tid / "template.html").is_file():
+        raise ValueError(f"「{tid}」是系统内置版式，不能覆盖，请换一个自定义 ID")
+    tpl_root = OP.custom_templates_dir()   # 自定义版式放配置目录（应用版的程序目录只读，升级也不会丢）
+    dst = (tpl_root / tid).resolve()
+    if dst.parent != tpl_root.resolve():
+        raise ValueError("非法版式 ID")
+
+    existed = dst.exists()
+    if existed and not b.get("overwrite"):
+        raise ValueError(f"自定义版式「{tid}」已存在，如需覆盖请勾选「覆盖同名自定义版式」")
+
+    label = str(b.get("label") or meta_in.get("label") or tid).strip()
+    try:
+        dur = float(b.get("duration") if b.get("duration") not in (None, "") else (meta_in.get("duration") or 5.0))
+        dur = max(1.0, min(60.0, dur))
+    except Exception:
+        dur = 5.0
+    intents_raw = b.get("intents") if b.get("intents") is not None else meta_in.get("intents") or []
+    if isinstance(intents_raw, str):
+        intents = [x.strip() for x in re.split(r"[,，\s]+", intents_raw) if x.strip()]
+    elif isinstance(intents_raw, list):
+        intents = [str(x).strip() for x in intents_raw if str(x).strip()]
+    else:
+        intents = []
+    tone = str(b.get("tone") if b.get("tone") is not None else meta_in.get("tone", "")).strip()
+    slot = str(b.get("slot") if b.get("slot") is not None else meta_in.get("slot", "主体")).strip()
+    when = str(b.get("when") if b.get("when") is not None else meta_in.get("when", "")).strip()
+    example_line = str(b.get("example") if b.get("example") is not None else meta_in.get("example", "")).strip()
+
+    bak_dir = None
+    if existed:
+        bak_dir = OP.CUSTOM_TRASH / f"_tmp_{tid}_{int(time.time())}"
+        bak_dir.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(dst, bak_dir)
+        shutil.rmtree(dst)
+    try:
+        dst.mkdir(parents=True, exist_ok=True)
+        for rel, content in files.items():
+            out_f = (dst / rel).resolve()
+            if dst not in out_f.parents:
+                raise ValueError(f"非法文件路径：{rel}")
+            out_f.parent.mkdir(parents=True, exist_ok=True)
+            out_f.write_bytes(content)
+
+        # 若没有示例 JSON，根据 data-composition-variables 的默认值自动生成 examples/demo.json
+        ex_dir = dst / "examples"
+        ex_files = sorted(ex_dir.glob("*.json")) if ex_dir.exists() else []
+        if not ex_files:
+            ex_dir.mkdir(parents=True, exist_ok=True)
+            demo_data = {v["id"]: v.get("default", "") for v in layout_vars(tid) if isinstance(v, dict) and v.get("id")}
+            demo_data.setdefault("duration", dur)
+            (ex_dir / "demo.json").write_text(json.dumps(demo_data, ensure_ascii=False, indent=2), encoding="utf-8")
+            ex_files = [ex_dir / "demo.json"]
+        demo_data = jl(ex_files[0], {}) or {}
+
+        meta_out = {
+            **meta_in,
+            "id": tid, "label": label, "duration": dur,
+            "intents": intents, "tone": tone, "slot": slot, "when": when, "example": example_line,
+            "custom": True, "uploaded_at": time.strftime("%Y-%m-%d %H:%M"),
+        }
+        (dst / "meta.json").write_text(json.dumps(meta_out, ensure_ascii=False, indent=2), encoding="utf-8")
+
+        # 冒烟测试：确认能正常构建预览页
+        url, real_dur = preview_page(tid, "neo-brutal", "16x9", demo_data)
+    except Exception as ex:
+        shutil.rmtree(dst, ignore_errors=True)
+        if bak_dir and bak_dir.exists():
+            shutil.move(str(bak_dir), str(dst))
+        raise ValueError(f"模板校验或预览构建失败：{ex}")
+    finally:
+        if bak_dir and bak_dir.exists():
+            shutil.rmtree(bak_dir, ignore_errors=True)
+
+    return {"ok": True, "id": tid, "label": label, "preview_url": url, "duration": real_dur}
+
+
+def delete_motion_template(body):
+    tid = str((body or {}).get("id") or "").strip()
+    if not CUSTOM_ID_RE.match(tid):
+        raise ValueError("无效的版式 ID")
+    tpl_root = OP.custom_templates_dir()
+    dst = (tpl_root / tid).resolve()
+    if dst.parent != tpl_root.resolve() or not dst.is_dir():
+        if (OP.CODE_ROOT / "motion/templates" / tid / "template.html").is_file():
+            raise ValueError("只能删除自定义上传的版式，系统内置版式不可删除")
+        raise ValueError("找不到这个版式")
+    tr = OP.CUSTOM_TRASH   # 删掉的先进回收站，误删了还能找回来
+    tr.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(dst), str(tr / f"motion_{tid}_{time.strftime('%Y%m%d-%H%M%S')}"))
+    return {"ok": True, "id": tid}
+
+
+def upload_packaging_preset(body):
+    """上传自定义包装预设 JSON，校验结构后写进配置目录的 presets/packaging/<id>.json（内置的不动）。"""
+    b = body or {}
+    preset = b.get("preset")
+    if preset is None and b.get("raw_json") is not None:
+        try: preset = json.loads(str(b.get("raw_json") or ""))
+        except Exception as e: raise ValueError(f"JSON 格式有误：{e}")
+    if not isinstance(preset, dict):
+        raise ValueError("包装预设必须是 JSON 对象")
+    preset = dict(preset)
+    preset.pop("_说明", None)
+
+    pid = str(b.get("id") or preset.get("id") or "").strip().lower()
+    pid = re.sub(r"[^a-z0-9-]+", "-", pid).strip("-")
+    if not CUSTOM_ID_RE.match(pid):
+        raise ValueError("包装预设 ID 必须为 2–49 位小写英文、数字或连字符（如 custom-clean）")
+    name = str(b.get("name") or preset.get("name") or "").strip()
+    if not name:
+        raise ValueError("请填写包装预设名称（name 字段）")
+
+    for k in ("titles", "layouts", "screens", "chapter", "pip", "sfx", "bgm", "stickers", "aroll_fx"):
+        if k in preset and not isinstance(preset[k], dict):
+            raise ValueError(f"字段 {k} 必须是 JSON 对象")
+    if "caption_variants" in preset:
+        if not isinstance(preset["caption_variants"], list) or not all(isinstance(x, dict) for x in preset["caption_variants"]):
+            raise ValueError("字段 caption_variants 必须是对象数组")
+    if "layout_tones" in preset and not isinstance(preset["layout_tones"], list):
+        raise ValueError("字段 layout_tones 必须是数组")
+
+    if (OP.CODE_ROOT / "engine/presets/packaging" / f"{pid}.json").is_file() or pid in ("p01-series", "p02-steps"):   # 后两个是内置预设的旧名字
+        raise ValueError(f"「{pid}」是系统内置包装预设，不能覆盖，请换一个自定义 ID")
+    pk_dir = OP.custom_packaging_dir()   # 自定义预设放配置目录（应用版的程序目录只读，升级也不会丢）
+    pk_dir.mkdir(parents=True, exist_ok=True)
+    dst = (pk_dir / f"{pid}.json").resolve()
+    if dst.parent != pk_dir.resolve():
+        raise ValueError("非法包装预设 ID")
+    if dst.exists():
+        if not b.get("overwrite"):
+            raise ValueError(f"自定义包装预设「{pid}」已存在，如需覆盖请勾选「覆盖同名自定义包装」")
+        OP.CUSTOM_TRASH.mkdir(parents=True, exist_ok=True)   # 被覆盖的旧版留一份在回收站
+        shutil.copy2(dst, OP.CUSTOM_TRASH / f"packaging_{pid}_{time.strftime('%Y%m%d-%H%M%S')}.json")
+
+    preset["id"] = pid
+    preset["name"] = name
+    preset.setdefault("order", 50)
+    preset["custom"] = True
+    preset["uploaded_at"] = time.strftime("%Y-%m-%d %H:%M")
+    dst.write_text(json.dumps(preset, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "id": pid, "name": name}
+
+
+def delete_packaging_preset(body):
+    pid = str((body or {}).get("id") or "").strip()
+    if not CUSTOM_ID_RE.match(pid):
+        raise ValueError("无效的包装预设 ID")
+    pk_dir = OP.custom_packaging_dir()
+    dst = (pk_dir / f"{pid}.json").resolve()
+    if dst.parent != pk_dir.resolve() or not dst.exists():
+        if (OP.CODE_ROOT / "engine/presets/packaging" / f"{pid}.json").is_file():
+            raise ValueError("只能删除自定义上传的包装预设，系统内置预设不可删除")
+        raise ValueError("找不到这个包装预设")
+    tr = OP.CUSTOM_TRASH   # 删掉的先进回收站，误删了还能找回来
+    tr.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(dst), str(tr / f"packaging_{pid}_{time.strftime('%Y%m%d-%H%M%S')}.json"))
+    return {"ok": True, "id": pid}
 
 
 def _pk_list():

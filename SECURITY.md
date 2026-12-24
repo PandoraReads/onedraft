@@ -4,7 +4,7 @@ OneDraft 是**本地优先（Local-first）**的单机工作台，不搭建中�
 
 ## API 密钥存储
 
-- 大模型（DeepSeek / GLM / Kimi / Qwen 等）、MiniMax TTS、Pexels / Pixabay 的 API Key 仅保存在你本机的用户配置目录：
+- 大模型（DeepSeek / GLM / Kimi / Qwen 等）、配音平台（MiniMax / OpenAI 兼容 / Fish Audio / 火山引擎 / ElevenLabs）、Pexels / Pixabay 的 API Key 仅保存在你本机的用户配置目录：
   - 源码运行（macOS/Linux）：`~/.onedraft/ai_config.json`、`~/.onedraft/media_config.json`（权限 `0600`）。
   - macOS 应用版：`~/Library/Application Support/OneDraft/`。
 - 也可以通过环境变量传入（如 `DEEPSEEK_API_KEY`、`ZHIPU_API_KEY`）。

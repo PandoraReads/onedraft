@@ -172,7 +172,7 @@ python.org 下载慢可以换镜像：`PYTHON_MIRROR=https://mirrors.huaweicloud
 
 ## 常见问题
 
-**费用？** 软件本身开源免费（MIT）。AI 写稿和 AI 拆解调用你自己的大模型 Key（按量计费，一般一条视频几分到几毛钱）；转写、版式渲染、剪辑全在本机，不产生费用。配音（MiniMax）和空镜（Pexels / Pixabay）是可选功能，不填 Key 不影响主流程。
+**费用？** 软件本身开源免费（MIT）。AI 写稿和 AI 拆解调用你自己的大模型 Key（按量计费，一般一条视频几分到几毛钱）；转写、版式渲染、剪辑全在本机，不产生费用。配音和空镜（Pexels / Pixabay）是可选功能，不填 Key 不影响主流程。配音支持 MiniMax、OpenAI 兼容接口（OpenAI、硅基流动等）、Fish Audio、火山引擎、ElevenLabs，以及免费的 Edge TTS（微软语音，不用 Key；要多装一个第三方包 `edge-tts`：源码运行时在环境里 `pip install edge-tts`，它不随 OneDraft 分发），在「常用设置 → 素材与配音」里选平台、试听音色。
 
 **没有剪映能用吗？** 能。粗剪、字幕、版式、预览成片都不依赖剪映；只有最后一步「推送剪映」需要剪映专业版。
 

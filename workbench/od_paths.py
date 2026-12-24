@@ -12,6 +12,7 @@
 import json
 import locale
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -262,6 +263,104 @@ def catalog_path(name):
 def catalog_write_path(name):
     """要重新生成的目录文件写到哪（读的时候用 catalog_path）。"""
     return CONF_DIR / "catalog" / name if IS_FROZEN else CODE_ROOT / "motion" / "catalog" / name
+
+
+# ---------------- 用户上传的自定义版式 / 包装预设 ----------------
+# 应用版的程序目录带着签名、运行时不能改：在素材库里上传的自定义版式放 CONF_DIR/motion/templates/<id>/，
+# 自定义包装预设放 CONF_DIR/presets/packaging/<id>.json，删除的先进数据目录的回收站。读的时候和内置的叠在一起
+# （下面的函数），程序里的 motion/templates、layouts.json、layout_usage.json、engine/presets/packaging/ 不改写——
+# 不然应用升级后，之前生成的那份还留在配置目录里，会把新内置的版式挡住。
+CUSTOM_TRASH = WORK / "custom_trash"
+
+
+def custom_templates_dir():
+    """用户上传的自定义版式：每个版式一个目录（template.html、meta.json、examples/）。"""
+    return CONF_DIR / "motion" / "templates"
+
+
+def custom_packaging_dir():
+    """用户上传的自定义包装预设：每个预设一个 <id>.json。"""
+    return CONF_DIR / "presets" / "packaging"
+
+
+def template_dir(name):
+    """某个版式的目录：用户上传的优先，没有就用程序里的；都没有时给出程序里的位置（调用方自己判断存不存在）。
+    版式名只认字母、数字、下划线和连字符（它来自导演稿），别的写法不去配置目录里找。"""
+    own = CODE_ROOT / "motion" / "templates" / str(name)
+    if isinstance(name, str) and re.fullmatch(r"[\w-]+", name):
+        u = custom_templates_dir() / name
+        if (u / "template.html").is_file(): return u
+    return own
+
+
+def template_dirs():
+    """全部版式目录 [(路径, 是否用户上传的)]：内置的在前，用户上传的在后，各按名字排；同名的只用上传的那个。"""
+    def ls(d):
+        return sorted(d.iterdir()) if d.is_dir() else []
+    up = [(x, True) for x in ls(custom_templates_dir()) if not x.name.startswith("_") and (x / "template.html").is_file()]
+    taken = {x.name for x, _ in up}
+    own = [(x, False) for x in ls(CODE_ROOT / "motion" / "templates")
+           if not x.name.startswith("_") and x.name not in taken and (x / "template.html").is_file()]
+    return own + up
+
+
+# 渲染版式页面时工作台自己生成的文件：模板目录里同名的不会被带进页面，其余的（自定义版式自带的图片、脚本）原样拷过去
+PAGE_FILES = {"template.html", "meta.yaml", "meta.json", "examples", "index.html", "gsap.min.js", "style.css",
+              "base.css", "ink.js", "vars.js", "vars.json", "fonts", "README.txt", "README.md"}
+
+
+def template_extra_files(tdir):
+    """版式目录里要跟着模板一起带进页面的文件（按相对路径排）。不跟符号链接，不带点开头的和 __MACOSX 里的东西。"""
+    out = []
+    for f in sorted(Path(tdir).rglob("*")):
+        rel = f.relative_to(tdir)
+        if f.is_symlink() or not f.is_file() or rel.parts[0] in PAGE_FILES: continue
+        if any(p.startswith(".") or p == "__MACOSX" for p in rel.parts): continue
+        out.append(f)
+    return out
+
+
+def layout_usage():
+    """版式用途表（motion/catalog/layout_usage.json）：程序里的那份 + 用户上传的版式（用途写在各自的 meta.json 里）。"""
+    u = _load(CODE_ROOT / "motion" / "catalog" / "layout_usage.json") or {}
+    u["layouts"] = dict(u["layouts"]) if isinstance(u.get("layouts"), dict) else {}
+    for d, cus in template_dirs():
+        if not cus: continue
+        m = _load(d / "meta.json") or {}
+        u["layouts"][d.name] = {"i": list(m.get("intents") or []), "t": m.get("tone", ""), "s": m.get("slot", ""),
+                                "w": m.get("when", ""), "x": m.get("example", ""), "custom": True}
+    return u
+
+
+def layout_catalog():
+    """版式目录（motion/catalog/layouts.json）：程序里的那份 + 用户上传的版式（条目由 motion/tools/layout_catalog.py 按 meta.json 现算）。"""
+    cat = _load(CODE_ROOT / "motion" / "catalog" / "layouts.json") or {}
+    cat["layouts"] = list(cat.get("layouts") or [])
+    try:
+        tools = CODE_ROOT / "motion" / "tools"
+        if str(tools) not in sys.path: sys.path.insert(0, str(tools))
+        import layout_catalog
+        cat["layouts"] += layout_catalog.custom_entries()
+    except Exception as e:
+        print("自定义版式的目录条目读取失败：", e)
+    return cat
+
+
+def packaging_preset_files():
+    """全部包装预设文件 [(路径, 是否用户上传的)]：内置的在前，用户上传的在后，各按文件名排；同名的只用上传的。"""
+    def ls(d):
+        return sorted(d.glob("*.json")) if d.is_dir() else []
+    up = [(f, True) for f in ls(custom_packaging_dir())]
+    taken = {f.stem for f, _ in up}
+    return [(f, False) for f in ls(CODE_ROOT / "engine" / "presets" / "packaging") if f.stem not in taken] + up
+
+
+def packaging_preset_path(pid):
+    """某个包装预设的文件：用户上传的优先，没有就用程序里的；都没有时给出程序里的位置。
+    ID 只认字母、数字、下划线和连字符（它来自 project.json，别的写法给一个不存在的文件，不去碰目录外面的东西）。"""
+    if not isinstance(pid, str) or not re.fullmatch(r"[\w-]+", pid): pid = "_不存在_"
+    f = custom_packaging_dir() / f"{pid}.json"
+    return f if f.is_file() else CODE_ROOT / "engine" / "presets" / "packaging" / f"{pid}.json"
 
 
 def jianying_drafts_dir():

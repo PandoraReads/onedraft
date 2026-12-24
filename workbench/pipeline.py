@@ -69,7 +69,7 @@ def _log(pid, st, msg):
     jsave(pdir(pid) / "status.json", st)
 
 
-def create(title, aspect="9x16", style="neo-brutal", script_src=None, mode="talking"):
+def create(title, aspect="9x16", style="", script_src=None, mode="talking"):
     PROJECTS.mkdir(exist_ok=True)
     pid = time.strftime("%m%d-") + re.sub(r"[^\w一-鿿-]+", "", title)[:24]
     base, k = pid, 2
@@ -85,9 +85,12 @@ def create(title, aspect="9x16", style="neo-brutal", script_src=None, mode="talk
         shutil.copy(OP.resolve(script_src), pdir(pid) / "script.json"); p["script"] = "script.json"; p["script_src"] = str(script_src)   # 12-11 记住来自哪份草稿：B-roll 改动要同步回去
         sc = jload(pdir(pid) / "script.json", {})
         p["aspect"] = sc.get("aspect", aspect)
-        style_hint = (sc.get("style_pack") or "").split("（")[0].strip()
-        if style_hint and (ROOT / "motion/styles" / f"{style_hint}.css").exists(): p["style"] = style_hint; p["style_custom"] = True
         if sc.get("packaging_preset"): p["packaging"] = sc["packaging_preset"]
+        style_hint = (sc.get("style_pack") or "").split("（")[0].strip()
+        if style_hint and (ROOT / "motion/styles" / f"{style_hint}.css").exists():
+            p["style"] = style_hint
+            pkg_sp = (packaging_of(p, sc) or {}).get("style_pack")
+            p["style_custom"] = bool(pkg_sp and style_hint != pkg_sp)
         p["screens"] = {} if mode == "screencast" else {k: "" for k in screen_needs(sc)}
     save(pid, p)
     return pid
@@ -99,17 +102,28 @@ def derive(src_pid, title=None, aspect=None, style=None, mode=None):
     sp = load(src_pid)
     pid = create(title or f"{sp['title']}·二创", aspect or sp["aspect"], style or sp.get("style", "neo-brutal"), None, mode or sp.get("mode", "talking"))
     p = load(pid)
-    for k in ("aroll", "camera", "camera_offset", "screens", "bgm", "bgm_volume", "look", "pip_on_broll", "gap_keep", "frame"):
+    for k in ("aroll", "camera", "camera_offset", "screens", "bgm", "bgm_volume", "bgm_volume_custom",
+              "look", "pip_on_broll", "pip_on_broll_forced", "gap_keep", "frame",
+              "packaging", "pkg_over", "caption_style", "caption_variant",
+              "voice", "voice_speed", "voice_audio", "motion_check", "aroll_fx_off", "stickers_off", "style_custom"):
         if k in sp: p[k] = sp[k]
-    p.update(aspect=aspect or sp["aspect"], style=style or sp.get("style"), derived_from=src_pid)
+    p.update(aspect=aspect or sp["aspect"], style=(style if style else sp.get("style")), derived_from=src_pid)
+    if style is not None:
+        p["style_custom"] = bool(style)
     if sp.get("script"):
         shutil.copy(pdir(src_pid) / sp["script"], pdir(pid) / "script.json"); p["script"] = "script.json"
     for f in (pdir(src_pid) / "raw").iterdir():
         try: os.link(f, pdir(pid) / "raw" / f.name)
         except OSError: shutil.copy(f, pdir(pid) / "raw" / f.name)
-    keep = ["transcript.json", "roughcut.json", "transcript_cut.json", "captions.json", "align.json", "aroll16k.wav"]
+    keep = ["transcript.json", "roughcut.json", "transcript_cut.json", "captions.json", "align.json", "aroll16k.wav", "broll.json"]
     for f in keep:
         if (W(src_pid) / f).exists(): shutil.copy(W(src_pid) / f, W(pid) / f)
+    if (W(src_pid) / "broll").exists():
+        bd = W(pid) / "broll"; bd.mkdir(exist_ok=True)
+        for f in (W(src_pid) / "broll").iterdir():
+            if f.is_file():
+                try: os.link(f, bd / f.name)
+                except OSError: shutil.copy(f, bd / f.name)
     save(pid, p)
     sst = status(src_pid); st = {"stages": {}, "log": [f"{time.strftime('%H:%M:%S')}  从「{sp['title']}」二创：沿用转写、粗剪、字幕、对齐"]}
     for s, _ in STAGES:
@@ -250,29 +264,33 @@ def _tts_wrap(pid, p, audio, out):
 
 
 def tts_aroll(pid, p):
-    """配音 + 素材模式：口播稿用 MiniMax 配音（项目里指派了 voice_audio 音频时用自己的配音，跳过 AI），
+    """配音 + 素材模式：口播稿用设置里选的配音平台配音（默认 MiniMax；项目里指派了 voice_audio 音频时用自己的配音，跳过 AI），
     配音 + 背景图做成一条「口播视频」（aroll 指向它），后面转写、粗剪、字幕、对齐全部照常走。"""
     import tts as TT
     out = pdir(pid) / "raw" / "配音口播.mp4"
+    sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
+    bg_sig = json.dumps([p["aspect"], ((packaging_of(p, sc or {}) or {}).get("screens") or {}).get("bg")], ensure_ascii=False)
     cur = p.get("voice_audio") or ""
     if cur:
         src = pdir(pid) / "raw" / cur   # 12-18 用自己的配音音频：包装成口播视频，不调 MiniMax
         if not src.exists(): raise RuntimeError(f"配音音频「{cur}」不在 raw/ 里（到项目页时间线的「音频」块里重新选一下）")
-        h = hashlib.md5(f"own|{src.stat().st_size}|{int(src.stat().st_mtime)}".encode()).hexdigest()[:12]
+        h = hashlib.md5(f"own|{src.stat().st_size}|{int(src.stat().st_mtime)}|{bg_sig}".encode()).hexdigest()[:12]
         if p.get("tts_hash") == h and out.exists(): return "配音没变，沿用"
         _tts_wrap(pid, p, src, out)
         p = load(pid); p["aroll"] = out.name; p["tts_hash"] = h; save(pid, p)
         return f"用自己的配音「{cur}」"
-    sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
     if not sc: raise RuntimeError("配音 + 素材模式要先有文案（从草稿建项目）")
-    text = TT.script_text(sc["lines"]); voice = p.get("voice") or TT.cfg().get("default_voice") or ""
-    h = hashlib.md5(f"{text}|{voice}|{p.get('voice_speed', 1)}".encode()).hexdigest()[:12]
+    prov = TT.active_provider()
+    text = TT.script_text(sc["lines"], provider=prov); voice = p.get("voice") or TT.cfg(prov).get("default_voice") or ""
+    audio_h = hashlib.md5(f"{prov}|{text}|{voice}|{p.get('voice_speed', 1)}".encode()).hexdigest()[:12]
+    h = hashlib.md5(f"{audio_h}|{bg_sig}".encode()).hexdigest()[:12]
     if p.get("tts_hash") == h and out.exists(): return "配音没变，沿用"
     mp3 = pdir(pid) / "raw" / "配音.mp3"
-    r = TT.synthesize(text, voice, str(mp3), speed=float(p.get("voice_speed", 1)))
+    reused_audio = p.get("tts_audio_hash") == audio_h and mp3.exists()
+    r = None if reused_audio else TT.synthesize(text, voice, str(mp3), provider=prov, speed=float(p.get("voice_speed", 1)))
     _tts_wrap(pid, p, mp3, out)
-    p = load(pid); p["aroll"] = out.name; p["tts_hash"] = h; save(pid, p)
-    return f"配音 {r['chars']} 字"
+    p = load(pid); p["aroll"] = out.name; p["tts_hash"] = h; p["tts_audio_hash"] = audio_h; save(pid, p)
+    return "画幅或背景变了，已重新封装配音视频" if reused_audio else f"配音 {r['chars']} 字"
 
 
 def stage_transcribe(pid, st):
@@ -342,18 +360,20 @@ def stage_plan(pid, st):
     if not keep: raise ai.AIError("AI 没给出可用的保留区间：在「重剪要求」里写得更具体（保留哪些、目标多长），再点「AI 重新剪」")
     kept = sum(k["end"] - k["start"] for k in keep)
     cuts = [{"src_start": k["start"], "src_end": k["end"]} for k in keep]   # 无变速，时间线平移
-    new_segs, seg = [], None
+    new_segs, seg, acc = [], None, 0.0
     for k in keep:
-        base = k["start"]
+        base = acc
+        seg_dur = k["end"] - k["start"]
         for s in tr.get("segments") or []:
             toks = [t for t in (s.get("tokens") or []) if k["start"] - 0.01 <= float(t.get("start", -1)) < k["end"]]
             if not toks: continue
             shifted = [{"t": t["t"], "start": round(base + float(t["start"]) - k["start"], 3)} for t in toks]
             if seg and shifted[0]["start"] - seg["tokens"][-1]["start"] < 0.8:
-                seg["tokens"] += shifted; seg["end"] = round(base + k["end"] - k["start"], 2)
+                seg["tokens"] += shifted; seg["end"] = round(base + seg_dur, 2)
             else:
-                seg = {"start": round(base, 2), "end": round(base + k["end"] - k["start"], 2), "text": "", "tokens": shifted}
+                seg = {"start": round(shifted[0]["start"], 2), "end": round(base + seg_dur, 2), "text": "", "tokens": shifted}
                 new_segs.append(seg)
+        acc += seg_dur
     for s in new_segs: s["text"] = "".join(t["t"] for t in s["tokens"])
     rc = {"cuts": cuts, "transcript": {"segments": new_segs}, "removed": [], "takes": [],
           "report": {"mode": "rework", "kept": round(kept, 1), "cut_secs": round(dur - kept, 1), "ranges": keep}}
@@ -681,9 +701,12 @@ def _style_css(p): return str(ROOT / "motion/styles" / f"{style_name(p)}.css")
 
 def render_layout(name, style_css, aspect, data, out):
     """渲染（带缓存：数据、风格、画幅、模板代码不变就不重渲染）。"""
-    tpl = ROOT / "motion/templates" / name
-    sig = json.dumps([name, Path(style_css).read_text(), aspect, data, (tpl / "template.html").read_text(),
-                      (ROOT / "motion/templates/_shared/ink.js").read_text()], ensure_ascii=False, sort_keys=True)
+    tpl = OP.template_dir(name)   # 用户上传了同名的自定义版式就用它
+    parts = [name, Path(style_css).read_text(), aspect, data, (tpl / "template.html").read_text(),
+             (ROOT / "motion/templates/_shared/ink.js").read_text()]
+    extra = OP.template_extra_files(tpl)   # 自定义版式自带的图片 / 脚本（内置版式没有，签名和以前一样）
+    if extra: parts.append([[str(p.relative_to(tpl)), hashlib.md5(p.read_bytes()).hexdigest()[:10]] for p in extra])
+    sig = json.dumps(parts, ensure_ascii=False, sort_keys=True)
     h = hashlib.md5(sig.encode()).hexdigest()[:12]
     cache = OP.WORK / "render_cache" / f"{name}_{aspect}_{h}.mp4"
     if not cache.exists():
@@ -696,7 +719,7 @@ def render_layout(name, style_css, aspect, data, out):
 
 
 def snapshot_layout(name, style_css, aspect, data, out_png, t=30):
-    tpl = ROOT / "motion/templates" / name
+    tpl = OP.template_dir(name)
     tmp = Path(out_png).with_suffix(""); df = tmp.with_suffix(".data.json"); jsave(df, data)
     sh([PY, str(TOOLS / "render_motion.py"), str(tpl), style_css, aspect, str(df), str(tmp), "--snapshot", str(t)])
     f = sorted(tmp.glob("*.png"))[0]; shutil.move(str(f), out_png); shutil.rmtree(tmp, ignore_errors=True); df.unlink()
@@ -732,10 +755,14 @@ def stage_layouts(pid, st):
         render_layout(v["layout"], css_for(i, l), asp, data, out / f"{l['id']}.mp4"); n += 1
     chs = sc.get("chapters") or []
     if chs:
+        ch_sig = hashlib.md5(json.dumps([Path(css).read_text(), asp, chs], ensure_ascii=False).encode()).hexdigest()[:12]
+        sig_f = out / "chapter.sig"
+        sig_ok = sig_f.exists() and sig_f.read_text(encoding="utf-8").strip() == ch_sig
         for k in range(len(chs)):
             f = out / f"chapter_{k + 1}.png"
-            if not f.exists():
+            if not sig_ok or not f.exists():
                 snapshot_layout("chapter-bar", css, asp, {"chapters": chs, "current": k + 1, "bg": "green"}, str(f))
+        sig_f.write_text(ch_sig, encoding="utf-8")
     return f"{n} 个版式" + (f"，{len(chs)} 个章节条" if chs else "")
 
 
@@ -763,10 +790,11 @@ def stack_bg(P, asp):
 
 def frame_png(pid, p):
     """竖版装饰框（录屏放在窗口里）。按项目生成，不带旧示例里的栏目名；款式 / 配色可在 project.json 的 frame 里改。"""
+    css, st_nm = _style_css(p), style_name(p)
     fr = {"frame": "tape", "palette": "cream", "title": "", "subtitle": "", "brand": OP.cfg().get("brand_handle") or "@你的账号名", **(p.get("frame") or {})}
-    f = W(pid) / f"frame_{hashlib.md5(json.dumps(fr, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]}.png"
+    f = W(pid) / f"frame_{hashlib.md5(json.dumps([st_nm, fr], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]}.png"
     if not f.exists():
-        snapshot_layout("vertical-frame", str(ROOT / "motion/styles/handdrawn-notes.css"), "9x16", fr, str(f), t=60)
+        snapshot_layout("vertical-frame", css, "9x16", fr, str(f), t=60)
     return OP.rel(f)
 
 
@@ -860,11 +888,13 @@ def _motion_clip(pid, p, l, e, need, out, prev_layout=""):
     · 视觉模型没配或调用失败只跳过视觉检查，不阻塞流水线。检查结果记在 broll.json 的 m_check。"""
     import ai
     import writer as WR
-    lid = l["id"]; key = f"{lid}|{l.get('text', '')}|{round(need, 1)}"
+    lid = l["id"]; content_key = f"{lid}|{l.get('text', '')}|{round(need, 1)}"
+    title_fx = ((packaging_of(p) or {}).get("layouts") or {}).get("title_fx") or ""
+    build_key = f"{content_key}|{style_name(p)}|{p['aspect']}|{title_fx}"
     dst = out / f"{lid}.mp4"
-    if e.get("m_built") == key and dst.exists(): return
+    if e.get("m_built") == build_key and dst.exists(): return
     cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", []))
-           for x in (jload(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])}
+           for x in (OP.layout_catalog() or {}).get("layouts", [])}
 
     def pick(avoid=(), issues=()):
         extra = ""
@@ -878,13 +908,15 @@ def _motion_clip(pid, p, l, e, need, out, prev_layout=""):
                          extra + "\n只输出 JSON：{\"layout\": \"版式名\", \"data\": {按变量填}}")
         name = (r.get("layout") or "").strip()
         if name not in cat: raise RuntimeError(f"AI 选的版式「{name or '（空）'}」不在版式库里")
-        return name, {k: v for k, v in (r.get("data") or {}).items() if k in cat[name]}
+        return name, _clean_layout_data(r.get("data"), cat[name])
 
     def render():
-        render_layout(e["m_layout"], _style_css(p), p["aspect"], e["m_data"], tmp)
+        data = dict(e["m_data"] or {})
+        if title_fx: data.setdefault("title_fx", title_fx)
+        render_layout(e["m_layout"], _style_css(p), p["aspect"], data, tmp)
 
-    if not e.get("m_data") or e.get("m_key") != key:
-        e["m_layout"], e["m_data"], e["m_key"] = *pick(), key
+    if not e.get("m_data") or e.get("m_key") != content_key:
+        e["m_layout"], e["m_data"], e["m_key"] = *pick(), content_key
     tmp = out / f"{lid}_motion.mp4"
     render()
     used, chk = [e["m_layout"]], {}
@@ -914,7 +946,36 @@ def _motion_clip(pid, p, l, e, need, out, prev_layout=""):
         sh(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-t", f"{need:.2f}", "-vf", "fps=30,format=yuv420p",
             "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(dst)])
     tmp.unlink(missing_ok=True)
-    e["m_built"] = key
+    e["m_built"] = build_key
+
+
+def _layout_vars_prompt(meta):
+    """给 AI 填版式变量时的清晰说明：排除 bg（由风格包控制），附带每个变量的 label 与示例格式。"""
+    parts = []
+    for v in (meta or {}).get("vars") or []:
+        vid = v.get("id")
+        if not vid or vid == "bg": continue
+        lbl = str(v.get("label") or "").strip()[:60]
+        dflt = v.get("default")
+        ex = ""
+        if dflt not in (None, ""):
+            s = dflt if isinstance(dflt, str) else json.dumps(dflt, ensure_ascii=False)
+            ex = f"（示例：{s[:120]}）"
+        parts.append(f"- {vid}：{lbl}{ex}")
+    return "\n".join(parts) if parts else "（无变量）"
+
+
+def _clean_layout_data(data, allowed):
+    """过滤版式变量，并清洗非法的 bg（只允许 paper / green / white，避免 AI 填 CSS 渐变导致 DOM classList 报错）。"""
+    out = {}
+    for k, v in (data or {}).items():
+        if k not in allowed: continue
+        if k == "bg":
+            sv = str(v or "").strip()
+            if sv in ("paper", "green", "white"): out["bg"] = sv
+            continue
+        out[k] = v
+    return out
 
 
 def motion_craft(pid, b):
@@ -933,18 +994,21 @@ def motion_craft(pid, b):
     e = S.setdefault(lid, {})
     a = {x["id"]: x for x in (jload(W(pid) / "align.json", []) or [])}.get(lid)
     need = round(max(1.0, (a["span_end"] - a["start"]) if a else 3.0) + 0.3, 2)
-    lays = (jload(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])
+    lays = (OP.layout_catalog() or {}).get("layouts", [])
+    by_lay = {x["name"]: x for x in lays}
     cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", [])) for x in lays}
     out = W(pid) / "broll"; out.mkdir(exist_ok=True)
     draft = out / f"{lid}_draft.mp4"
+    title_fx = ((packaging_of(p, sc) or {}).get("layouts") or {}).get("title_fx") or ""
     if b.get("apply"):
         d = e.get("m_draft")
         if not d: raise ValueError("先渲染一版预览再采纳")
         if not draft.exists(): raise ValueError("预览文件不见了，重新渲染一版再采纳")
         shutil.move(str(draft), str(out / f"{lid}.mp4"))
-        key = f"{lid}|{l.get('text', '')}|{round(need, 1)}"
+        content_key = f"{lid}|{l.get('text', '')}|{round(need, 1)}"
+        build_key = f"{content_key}|{style_name(p)}|{p['aspect']}|{title_fx}"
         e.update(m_layout=d["layout"], m_data=d["data"], m_prompt=d.get("prompt", ""),
-                 m_built=key, m_key=key, motion=True, off=False, m_why="工坊精修", err="", stale=True)   # 采纳后成片还没重剪
+                 m_built=build_key, m_key=content_key, motion=True, off=False, m_why="工坊精修", err="", stale=True)   # 采纳后成片还没重剪
         e.pop("pick", None)
         jsave(W(pid) / "broll.json", S)
         return {"ok": True, "msg": "已采纳这版动效", "layout": d["layout"]}
@@ -952,21 +1016,47 @@ def motion_craft(pid, b):
     layout = (b.get("layout") or "").strip()
     if layout and layout not in cat: raise ValueError(f"版式「{layout}」不在版式库里")
     if layout:
+        meta = by_lay.get(layout) or {}
         r = ai.chat_json("motion", "你给短视频填动态图文内容，只输出 JSON。",
                          f"这句口播：「{l.get('text', '')}」" + (f"\n想要的画面 / 要求：{prompt}" if prompt else "") +
-                         f"\n用版式「{layout}」，它的变量有：{json.dumps(sorted(cat[layout]), ensure_ascii=False)}。"
-                         "\n按变量填这句的真实内容，只输出 JSON：{\"data\": {按变量填}}")
-        data = {k: v for k, v in (r.get("data") or {}).items() if k in cat[layout]}
+                         f"\n使用版式「{layout}」（{meta.get('label', '')}），变量说明与格式示例：\n{_layout_vars_prompt(meta)}"
+                         "\n严格按照示例的字段名和数据结构（数组/对象）填这句的真实内容，不要填 bg 字段。只输出 JSON：{\"data\": {按变量填}}")
+        data = _clean_layout_data(r.get("data"), cat[layout])
     else:
+        cand_txt = ""
+        try:
+            an = motion_analyze(pid, {"id": lid, "prompt": prompt})
+            recs = an.get("recommendations") or []
+            if recs:
+                rows_txt = []
+                for rc in recs:
+                    meta = by_lay.get(rc["name"]) or {}
+                    vs = "；".join(f"{v['id']}={v.get('label', '')[:50]}" for v in meta.get("vars", []) if v.get("id") != "bg")
+                    rows_txt.append(f"- {rc['name']}（{rc['label']} · {rc.get('tone', '')}）：{rc.get('when', '')}｜变量：{vs or '无'}")
+                cand_txt = f"决策库判定意图：「{an.get('intent_name', '')}」（{an.get('reason', '')}），推荐动效提示词：{an.get('prompt', '')}\n候选版式（优先从中选一个）：\n" + "\n".join(rows_txt)
+                if not prompt and an.get("prompt"): prompt = an["prompt"]
+        except Exception:
+            cand_txt = ""
         r = ai.chat_json("motion", "你给短视频配动态图文画面，只输出 JSON。",
                          f"这句口播：「{l.get('text', '')}」" + (f"\n想要的画面 / 要求：{prompt}" if prompt else "") +
                          f"\n这句在成片里约 {need:.1f} 秒。从下面的版式里选一个最适合把这句内容放上屏幕的，按它的变量填这句的真实内容"
-                         "（数字、对比、步骤、清单、金句优先做成版式；纯情绪句用大字标题类）。\n可用版式（名字 + 变量）：\n" + WR.layouts_text()[:12000] +
+                         "（数字、对比、步骤、清单、金句优先做成版式；纯情绪句用大字标题类；不要填 bg 字段）。\n" + (cand_txt or ("可用版式（名字 + 变量）：\n" + WR.layouts_text()[:12000])) +
                          "\n只输出 JSON：{\"layout\": \"版式名\", \"data\": {按变量填}}")
         layout = (r.get("layout") or "").strip()
         if layout not in cat: raise ValueError(f"AI 选的版式「{layout or '（空）'}」不在版式库里")
-        data = {k: v for k, v in (r.get("data") or {}).items() if k in cat[layout]}
-    render_layout(layout, _style_css(p), p["aspect"], data, draft)
+        data = _clean_layout_data(r.get("data"), cat[layout])
+    render_data = dict(data)
+    if title_fx: render_data.setdefault("title_fx", title_fx)
+    tmp = out / f"{lid}_draft_raw.mp4"
+    render_layout(layout, _style_css(p), p["aspect"], render_data, tmp)
+    md = media_dur(tmp)
+    if md < need - 0.05:
+        sh(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-vf", f"tpad=stop_mode=clone:stop_duration={need - md + 0.2:.2f},fps=30,format=yuv420p",
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(draft)])
+    else:
+        sh(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-t", f"{need:.2f}", "-vf", "fps=30,format=yuv420p",
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(draft)])
+    tmp.unlink(missing_ok=True)
     e["m_draft"] = {"layout": layout, "data": data, "prompt": prompt}
     jsave(W(pid) / "broll.json", S)
     return {"ok": True, "layout": layout, "data": data, "need": need,
@@ -1264,12 +1354,39 @@ def apply_packaging(tl, p, sc, chapters, sc_mode):
     import pack_presets as PK_
     pk_id = p.get("packaging") or ""
     C = PK_.captions_of(P, p.get("caption_variant") or PK_.ALIAS.get(pk_id, (None, None))[1]); cap = tl["captions"]
-    cs = p.get("caption_style") or {}   # 12-11 字幕样式单独选：别的包装里的字幕样式 + 花字 + 气泡底框
+    cs = p.get("caption_style") or {}   # 12-11 字幕样式单独选：别的包装里的字幕样式 + 花字 + 气泡底框 + 自定义字体/大小/动画
     if cs.get("pkg"): C = PK_.captions_of(PK_.load(cs["pkg"]) or P, cs.get("variant"))
     C = dict(C)
     if "huazi" in cs: C["huazi"] = cs["huazi"] or None
     if "bubble" in cs: C["bubble"] = cs["bubble"] or None
-    for k in ("font", "size", "color", "stroke", "bg", "keywords", "anim_in", "anim_dur", "karaoke", "huazi", "bubble", "landscape", "y_ui", "scale"):
+    if cs.get("font"):
+        C["font"] = str(cs["font"]).strip()
+        C["font_custom"] = True
+        if isinstance(C.get("landscape"), dict):
+            C["landscape"] = {k: v for k, v in C["landscape"].items() if k != "font"}
+    if cs.get("size") not in (None, ""):
+        try:
+            sz = float(cs["size"])
+            if sz > 0:
+                C["size"] = sz
+                C["size_custom"] = True
+                if isinstance(C.get("landscape"), dict):
+                    C["landscape"] = {k: v for k, v in C["landscape"].items() if k != "size"}
+        except (TypeError, ValueError):
+            pass
+    if cs.get("anim_in"):
+        ai_ = str(cs["anim_in"]).strip()
+        if ai_ == "none":
+            C["anim_in"] = None; C["karaoke"] = False
+        elif ai_ == "卡拉OK":
+            C["karaoke"] = True; C["anim_in"] = None
+        else:
+            C["anim_in"] = ai_; C["karaoke"] = False
+    if cs.get("anim_out"):
+        ao_ = str(cs["anim_out"]).strip()
+        C["anim_out"] = None if ao_ == "none" else ao_
+    for k in ("font", "font_custom", "size", "size_custom", "color", "stroke", "bg", "keywords",
+              "anim_in", "anim_dur", "anim_out", "anim_out_dur", "karaoke", "huazi", "bubble", "landscape", "y_ui", "scale"):
         if k in C: cap[k] = C[k]
     if sc: cap["keyword_list"] = sorted({k for l in sc.get("lines", []) for k in (l.get("keywords") or [])})
     T = P.get("titles") or {}
@@ -1291,7 +1408,11 @@ def apply_packaging(tl, p, sc, chapters, sc_mode):
     if ch.get("style") == "none": tl["overlays"] = [o for o in tl["overlays"] if o.get("track") != "章节条"]
     ltrs = tl.pop("_ltrs", [])
     if (ch.get("transition") and chapters or ltrs) and not sc_mode:
-        trs = (ch["transition"] if isinstance(ch["transition"], list) else [ch["transition"]]) if ch.get("transition") else []   # 可以给一组，章节之间轮流用
+        raw_tr = ch.get("transition")
+        if isinstance(raw_tr, list): trs = [str(x).strip() for x in raw_tr if str(x).strip()]
+        elif isinstance(raw_tr, str) and " / " in raw_tr: trs = [x.strip() for x in raw_tr.split(" / ") if x.strip()]
+        elif raw_tr: trs = [str(raw_tr).strip()]
+        else: trs = []   # 可以给一组，章节之间轮流用
         tl["transitions"] = [{"at": round(t0, 2), "name": trs[i % len(trs)], "dur": ch.get("transition_dur")} for i, t0 in enumerate([t for _, t in chapters if t > 0.5])] if trs else []
         # 导演稿写了的转场优先：同一时刻（0.5 秒内）包装的那个让位
         tl["transitions"] = [t for t in tl["transitions"] if not any(abs(t["at"] - x["at"]) < 0.5 for x in ltrs)] + [dict(x, dur=x.get("dur") or ch.get("transition_dur")) for x in ltrs]
@@ -1309,7 +1430,8 @@ def apply_packaging(tl, p, sc, chapters, sc_mode):
     g, sg = PK.DENSITY.get((P.get("sfx") or {}).get("density", "mid"), PK.DENSITY["mid"])
     tl["sfx_auto"].update(min_gap=g, same_sound_gap=sg)
     bv = (P.get("bgm") or {}).get("volume")
-    if tl.get("bgm") and bv and not p.get("bgm_volume"): tl["bgm"].update(volume=bv, gap_volume=round(bv * 2, 2))
+    if tl.get("bgm") and bv and not p.get("bgm_volume_custom") and p.get("bgm_volume") in (None, 0.22):
+        tl["bgm"].update(volume=bv, gap_volume=round(bv * 2, 2))
     # 贴纸：按口播关键词自动贴（版式全屏时不贴），引导关注 / 避坑句按角色贴
     SK = P.get("stickers") or {}
     roles = tl.pop("_roles", [])
@@ -1338,6 +1460,7 @@ def auto_aroll_fx(tl, P, p):
     cand = tl.pop("_fxcand", [])
     C = P.get("aroll_fx")
     if not C or C == "off" or p.get("aroll_fx_off") or not cand or any(c["has"] for c in cand): return
+    if not isinstance(C, dict): C = {}
     try:
         R = json.loads((ROOT / "engine/presets/aroll_fx_rules.json").read_text(encoding="utf-8"))
     except Exception:
@@ -1509,22 +1632,83 @@ def stage_preview(pid, st):
         fc.append(f"[{last}][o{k}]overlay={pos}:enable='between(t,{ov['start']:.2f},{ov['end']:.2f})':eof_action=pass[l{k}]")
         last = f"l{k}"; k += 1
     if spans:
-        en = "+".join(f"between(t,{z[0]:.2f},{z[1]:.2f})" for z in spans)
-        pwid = int(pw * (0.36 if Ht > Wd else 0.24)) // 2 * 2
-        fc.append(f"[pipsrc]scale={pwid}:-2[pip]")
-        fc.append(f"[{last}][pip]overlay=x=W-w-12:y=H-h-12:enable='{en}'[lp]"); last = "lp"
-    # 字幕（ASS）
-    caps = jload(OP.resolve(tl["captions"]["src"]), {}).get("captions", [])
-    ass = W(pid) / "preview.ass"; font = {"darwin": "PingFang SC", "win32": "Microsoft YaHei"}.get(sys.platform, "Noto Sans CJK SC")
+        base_pip = A.get("pip") or {}
+        groups = {}
+        for z in spans:
+            ovp = z[2] if len(z) >= 3 and isinstance(z[2], dict) else {}
+            cfg = {**base_pip, **ovp}
+            key = (
+                cfg.get("corner") or "br",
+                int(cfg["size_px"]) if cfg.get("size_px") else 0,
+                round(float(cfg["ratio"]), 4) if cfg.get("ratio") else 0.0,
+                int(cfg["margin_px"]) if cfg.get("margin_px") else 0,
+                cfg.get("shape") or "roundrect",
+            )
+            groups.setdefault(key, []).append((z[0], z[1]))
+        glist = list(groups.items())
+        if len(glist) > 1:
+            fc.append(f"[pipsrc]split={len(glist)}" + "".join(f"[pipin{gi}]" for gi in range(len(glist))))
+        for gi, ((corner, size_px, ratio, margin_px, shape), gspans) in enumerate(glist):
+            in_lbl = f"pipin{gi}" if len(glist) > 1 else "pipsrc"
+            en = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in gspans)
+            pwid = max(32, (size_px // sc // 2 * 2) if size_px else (int(pw * (0.36 if Ht > Wd else 0.24)) // 2 * 2))
+            m = max(4, margin_px // sc) if margin_px else 12
+            ppos = {"bl": f"x={m}:y=H-h-{m}", "tr": f"x=W-w-{m}:y={m}", "tl": f"x={m}:y={m}", "bc": f"x=(W-w)/2:y=H-h-{m}"}.get(corner, f"x=W-w-{m}:y=H-h-{m}")
+            if shape == "circle":
+                chain = f"crop=min(iw\\,ih):min(iw\\,ih),scale={pwid}:{pwid},format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(pow(X-W/2,2)+pow(Y-H/2,2),pow(min(W,H)/2,2)),255,0)'"
+            elif ratio:
+                chain = f"scale={pwid}:-2,crop=iw:min(ih\\,trunc(iw*{ratio:.4f}/2)*2)"
+            else:
+                chain = f"scale={pwid}:-2"
+            fc.append(f"[{in_lbl}]{chain}[pip{gi}]")
+            fc.append(f"[{last}][pip{gi}]overlay={ppos}:enable='{en}'[lp{gi}]"); last = f"lp{gi}"
+    # 字幕（ASS：按 timeline.captions 套用包装里的颜色、描边、底框、字号、关键词高亮）
+    cap_cfg = tl.get("captions") or {}
+    caps = jload(OP.resolve(cap_cfg["src"]), {}).get("captions", [])
+    ass = W(pid) / "preview.ass"; dflt_font = {"darwin": "PingFang SC", "win32": "Microsoft YaHei"}.get(sys.platform, "Noto Sans CJK SC")
+    font = cap_cfg.get("font") if cap_cfg.get("font") and cap_cfg.get("font") != "系统" else dflt_font
+    def _ass_col(hx, alpha=1.0):
+        m = re.match(r"^#?([0-9a-fA-F]{6})$", str(hx or "").strip())
+        if not m: return "&H00FFFFFF"
+        h = m.group(1)
+        a = max(0, min(255, int(round((1.0 - float(alpha)) * 255))))
+        return f"&H{a:02X}{h[4:6]}{h[2:4]}{h[0:2]}".upper()
+    pri_col = _ass_col(cap_cfg.get("color") or "#FFFFFF")
+    bg_cfg = cap_cfg.get("bg") if isinstance(cap_cfg.get("bg"), dict) else None
+    st_cfg = cap_cfg.get("stroke") if isinstance(cap_cfg.get("stroke"), dict) else None
+    if bg_cfg and bg_cfg.get("color"):
+        border_style = 3
+        out_col = _ass_col(bg_cfg["color"], bg_cfg.get("alpha", 0.75))
+        back_col = out_col
+        out_w = 4
+    elif st_cfg and st_cfg.get("color"):
+        border_style = 1
+        out_col = _ass_col(st_cfg["color"])
+        back_col = "&H80000000"
+        out_w = max(1, min(5, round(float(st_cfg.get("width") or 35) / 18)))
+    else:
+        border_style = 1; out_col = "&H00000000"; back_col = "&H80000000"; out_w = 2
+    fsize = max(14, int(round(max(14, pw // 20) * (float(cap_cfg.get("size") or 9) / 9.0))))
+    kw_cfg = cap_cfg.get("keywords") if isinstance(cap_cfg.get("keywords"), dict) else {}
+    kw_col = _ass_col(kw_cfg.get("color")) if kw_cfg.get("color") else None
+    kw_list = sorted([w for w in (cap_cfg.get("keyword_list") or []) if w], key=len, reverse=True)
+    def _fmt_cap(txt):
+        if not kw_col or not kw_list: return txt
+        for w in kw_list:
+            if w in txt: txt = txt.replace(w, f"{{\\c{kw_col}&}}{w}{{\\c{pri_col}&}}")
+        return txt
     ts = lambda t: f"{int(t // 3600)}:{int(t % 3600 // 60):02d}:{t % 60:05.2f}"
-    yy = int(ph * (0.69 if Ht > Wd else 0.9))
-    body = [f"Dialogue: 0,{ts(c['start'])},{ts(max(c['end'], c['start'] + 0.4))},S,,0,0,0,,{{\\pos({pw // 2},{yy})}}{c['text']}" for c in caps]
+    if cap_cfg.get("y_ui") is not None:
+        yy = int(ph * max(0.12, min(0.94, 0.5 - float(cap_cfg["y_ui"]) / 2.0)))
+    else:
+        yy = int(ph * (0.69 if Ht > Wd else 0.9))
+    body = [f"Dialogue: 0,{ts(c['start'])},{ts(max(c['end'], c['start'] + 0.4))},S,,0,0,0,,{{\\pos({pw // 2},{yy})}}{_fmt_cap(c['text'])}" for c in caps]
     ass.write_text(f"""[Script Info]
 PlayResX: {pw}
 PlayResY: {ph}
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, OutlineColour, BackColour, Bold, BorderStyle, Outline, Shadow, Alignment
-Style: S,{font},{max(14, pw // 20)},&H00FFFFFF,&H00000000,&H80000000,1,1,2,0,5
+Style: S,{font},{fsize},{pri_col},{out_col},{back_col},1,{border_style},{out_w},0,5
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """ + "\n".join(body), encoding="utf-8")
@@ -1918,7 +2102,7 @@ def motion_fill(pid, keys=None):
     if not lines: raise ValueError("这些位上没有录屏句")
     import writer as WR
     cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", []))
-           for x in (jload(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])}
+           for x in (OP.layout_catalog() or {}).get("layouts", [])}
     asks = "\n".join(f"- 位「{screen_key(l)}」｜句子 {l['id']}：「{l.get('text', '')}」（画面要求：{(l.get('visual') or {}).get('need', '')}）" for l in lines)
     r = ai.chat_json("motion", "你是短视频导演，只输出 JSON。",
                      "下面这些句子原本要配录屏，但录屏素材没有。请给每句选一个版式，把句子的真实内容填进版式变量，做成动态图文画面"
@@ -1943,8 +2127,425 @@ def motion_fill(pid, keys=None):
         if not x: errs.append(f"{l['id']} 没有返回，跳过"); continue
         name = (x.get("layout") or "").strip()
         if name not in cat: errs.append(f"{l['id']} 版式「{name or '（空）'}」不在版式库里，跳过"); continue
-        data = {k: v for k, v in (x.get("data") or {}).items() if k in cat[name]}
+        data = _clean_layout_data(x.get("data"), cat[name])
         l["visual"] = {"type": "layout", "layout": name, "data": data}
         done.append(l["id"])
     jsave(f, sc)
     return {"filled": done, "errors": errs, "keys": todo}
+
+
+def _motion_decision_lib():
+    """加载动效匹配决策库（layout_usage.json + layouts.json）：意图分类表 + 版式意图/调性/位置/适用场景映射。"""
+    usage = OP.layout_usage() or {}
+    cat = OP.layout_catalog() or {}
+    intents = [x for x in (usage.get("intents") or []) if isinstance(x, dict) and x.get("id")]
+    by_intent = {x["id"]: x for x in intents}
+    iname = {x["id"]: x.get("name", x["id"]) for x in intents}
+    u_lays = usage.get("layouts") or {}
+    by_layout = {}
+    for x in (cat.get("layouts") or []):
+        nm = x.get("name")
+        if not nm: continue
+        u = u_lays.get(nm) or {}
+        its = list(u.get("i") or x.get("intents") or [])
+        by_layout[nm] = {
+            "name": nm,
+            "label": x.get("label") or nm,
+            "vars": x.get("vars") or [],
+            "hidden_vars": x.get("hidden_vars") or [],
+            "intents": its,
+            "intent_names": [iname.get(i, i) for i in its],
+            "tone": u.get("t") or x.get("tone") or "",
+            "slot": u.get("s") or x.get("slot") or "",
+            "when": u.get("w") or x.get("when") or "",
+            "example": u.get("x") or x.get("example") or "",
+            "previewable": nm not in ("screen-annotate", "vertical-frame"),
+        }
+    return {"intents": intents, "by_intent": by_intent, "iname": iname, "by_layout": by_layout}
+
+
+def _rank_motion_candidates(lib, intent_id, secondary_id="", tones=(), avoid=(), ai_picks=(), limit=5):
+    """按决策库意图、包装偏好调性、AI 点评与相邻避重，对可用版式排序并返回前 limit 个推荐。"""
+    by_layout = lib["by_layout"]
+    by_intent = lib["by_intent"]
+    tone_set = set(tones or ())
+    avoid_set = set(avoid or ())
+    ai_map = {}
+    for idx, x in enumerate(ai_picks or ()):
+        if isinstance(x, dict):
+            nm = (x.get("layout") or x.get("name") or "").strip()
+            if nm and nm not in ai_map: ai_map[nm] = (idx, str(x.get("why") or "").strip()[:80])
+        elif isinstance(x, str) and x.strip() and x.strip() not in ai_map:
+            ai_map[x.strip()] = (idx, "")
+
+    prim_it = by_intent.get(intent_id) or {}
+    sec_it = by_intent.get(secondary_id) or {}
+    prim_picks = list(prim_it.get("picks") or [])
+    sec_picks = list(sec_it.get("picks") or [])
+
+    pool = []
+    seen = set()
+    def add_name(nm):
+        if nm in seen or nm not in by_layout: return
+        if not by_layout[nm].get("previewable", True): return
+        seen.add(nm); pool.append(nm)
+
+    for nm in ai_map: add_name(nm)
+    for nm in prim_picks: add_name(nm)
+    for nm, info in by_layout.items():
+        if intent_id and intent_id in info["intents"]: add_name(nm)
+    if secondary_id:
+        for nm in sec_picks: add_name(nm)
+        for nm, info in by_layout.items():
+            if secondary_id in info["intents"]: add_name(nm)
+    if not pool:
+        for it in lib["intents"][:3]:
+            for nm in (it.get("picks") or []): add_name(nm)
+
+    def score(nm):
+        info = by_layout[nm]
+        sc = 0.0
+        if nm in ai_map: sc += 40 - ai_map[nm][0] * 4
+        if nm in prim_picks: sc += 32 - min(10, prim_picks.index(nm)) * 2.5
+        if intent_id and intent_id in info["intents"]: sc += 16
+        if secondary_id and nm in sec_picks: sc += 12 - min(6, sec_picks.index(nm)) * 1.5
+        if secondary_id and secondary_id in info["intents"]: sc += 8
+        if tone_set and info.get("tone") in tone_set: sc += 9
+        if nm in avoid_set: sc -= 22
+        return sc
+
+    pool.sort(key=lambda nm: (-score(nm), nm))
+    out = []
+    for nm in pool[:limit]:
+        info = by_layout[nm]
+        why = (ai_map.get(nm) or (0, ""))[1] or info.get("when") or ""
+        out.append({
+            "name": nm,
+            "label": info["label"],
+            "tone": info["tone"],
+            "slot": info["slot"],
+            "when": info["when"],
+            "intents": info["intents"],
+            "intent_names": info["intent_names"],
+            "why": why,
+        })
+    return out
+
+
+def motion_analyze(pid, b):
+    """AI 分析口播稿内容：生成动效提示词 + 按 24 类意图决策库判定意图并推荐 3–5 个匹配版式。"""
+    import ai
+    p = load(pid)
+    sc = _script(pid, p)
+    if not sc: raise ValueError("这个项目没有文案")
+    lid = (b.get("id") or "").strip()
+    lines = sc.get("lines") or []
+    idx = next((i for i, x in enumerate(lines) if x.get("id") == lid), -1)
+    if idx < 0: raise ValueError(f"找不到句子 {lid}")
+    l = lines[idx]
+    v = l.get("visual") or {}
+    user_note = (b.get("prompt") or "").strip()
+    lib = _motion_decision_lib()
+    if not lib["intents"]: raise ValueError("决策库 layout_usage.json 为空或不存在")
+
+    # 相邻句子已用版式（用于避重）
+    avoid = []
+    for j in (idx - 1, idx + 1):
+        if 0 <= j < len(lines):
+            lv = lines[j].get("visual") or {}
+            if lv.get("layout"): avoid.append(lv["layout"])
+    pkg = packaging_of(p, sc) or {}
+    tones = list(pkg.get("layout_tones") or [])
+    chs = sc.get("chapters") or []
+    ch_num = l.get("chapter")
+    ch_title = chs[ch_num - 1] if isinstance(ch_num, int) and 0 < ch_num <= len(chs) else ""
+    prev_txt = lines[idx - 1].get("text", "")[:60] if idx > 0 else ""
+    next_txt = lines[idx + 1].get("text", "")[:60] if idx + 1 < len(lines) else ""
+
+    intents_brief = "\n".join(
+        f"- {it['id']}（{it['name']}）：{it.get('signal', '')}｜代表版式：{'、'.join(f'{n}({lib["by_layout"].get(n, {}).get("label", n)})' for n in (it.get('picks') or [])[:6])}"
+        for it in lib["intents"]
+    )
+    sys_msg = "你是短视频动效导演，负责根据口播稿内容判定表达意图、生成可直接用于生成动效画面的提示词，并从决策库挑选最匹配的版式。只输出 JSON。"
+    user_msg = (
+        f"【当前口播】{lid}（角色：{l.get('role') or '未标'}）：「{l.get('text', '')}」"
+        + (f"\n【所属章节】{ch_title}" if ch_title else "")
+        + (f"\n【上一句】{prev_txt}" if prev_txt else "")
+        + (f"\n【下一句】{next_txt}" if next_txt else "")
+        + (f"\n【导演稿原画面要求】{v.get('need')}" if v.get("need") else "")
+        + (f"\n【用户补充要求】{user_note}" if user_note else "")
+        + (f"\n【当前包装偏好调性】{'、'.join(tones)}" if tones else "")
+        + (f"\n【相邻已用版式（尽量避开）】{'、'.join(avoid)}" if avoid else "")
+        + f"\n【画幅】{p.get('aspect', '9x16')}｜【风格】{style_name(p)}"
+        + "\n\n【动效匹配决策库（24 类意图）】\n" + intents_brief
+        + "\n\n请完成三件事：\n"
+        + "1. intent：从上面 24 个意图 id 中选 1 个最贴合这句口播的主意图（必填，必须精确匹配上面的 id）；如有次要意图填 secondary_intent，否则为空字符串。\n"
+        + "2. prompt：写一段 25–60 字的中文「动效提示词」，说明画面应该呈现什么结构、突出哪些原句核心词/数字/对比关系、视觉层次怎么排（具体可直接给 AI 填版式，不要空话）。\n"
+        + "3. picks：从主意图（及次要意图）的代表版式里挑 3 个最贴合这句口播的版式英文名，每条附一句 15 字以内的推荐理由 why。\n"
+        + '只输出 JSON：{"intent": "意图id", "secondary_intent": "", "reason": "一句话说明为什么判到这类意图", "prompt": "动效提示词", "picks": [{"layout": "版式英文名", "why": "推荐理由"}]}'
+    )
+    r = ai.chat_json("motion", sys_msg, user_msg)
+    intent_id = (r.get("intent") or "").strip()
+    if intent_id not in lib["by_intent"]:
+        # 容错：若模型返回了中文意图名，反查 id
+        rev = {it["name"]: it["id"] for it in lib["intents"]}
+        intent_id = rev.get(intent_id) or lib["intents"][0]["id"]
+    sec_id = (r.get("secondary_intent") or "").strip()
+    if sec_id not in lib["by_intent"] or sec_id == intent_id:
+        rev = {it["name"]: it["id"] for it in lib["intents"]}
+        sec_id = rev.get(sec_id, "")
+        if sec_id == intent_id: sec_id = ""
+    recs = _rank_motion_candidates(lib, intent_id, sec_id, tones=tones, avoid=avoid, ai_picks=r.get("picks") or [], limit=5)
+    it_obj = lib["by_intent"][intent_id]
+    return {
+        "ok": True,
+        "intent": intent_id,
+        "intent_name": it_obj.get("name", intent_id),
+        "intent_signal": it_obj.get("signal", ""),
+        "secondary_intent": sec_id,
+        "secondary_intent_name": (lib["by_intent"].get(sec_id) or {}).get("name", "") if sec_id else "",
+        "reason": str(r.get("reason") or "").strip()[:120],
+        "prompt": str(r.get("prompt") or "").strip()[:300],
+        "recommendations": recs,
+    }
+
+
+def line_layout_act(pid, b):
+    """项目页逐句修改 Motion 版式（script.json 中 visual.type == 'layout'）。
+    支持：
+      save    保存版式名、数据、可选单句风格到项目 script.json，并同步回关联草稿；
+      remove  改回口播画面（aroll），同时清理已渲染的 work/layouts/<id>.mp4；
+      ai_fill 按这句口播（和可选提示词）让 AI 生成该版式的 data，或按决策库重选版式 + 填 data（不直接写盘，确认保存后生效）。
+    """
+    p = load(pid)
+    if not p.get("script"): raise ValueError("这个项目没有文案")
+    f = pdir(pid) / p["script"]; sc = jload(f)
+    if not sc: raise ValueError("读不到项目的导演稿")
+    lid = (b.get("id") or "").strip(); act = (b.get("act") or "").strip()
+    l = next((x for x in sc.get("lines", []) if x.get("id") == lid), None)
+    if not l: raise ValueError(f"找不到句子 {lid}")
+
+    if act == "ai_fill":
+        import ai, writer as WR
+        lays = (OP.layout_catalog() or {}).get("layouts", [])
+        by = {x["name"]: x for x in lays}
+        cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", [])) for x in lays}
+        layout = (b.get("layout") or "").strip()
+        prompt = (b.get("prompt") or "").strip()
+        if layout:
+            if layout not in cat: raise ValueError(f"版式「{layout}」不在版式库里")
+            meta = by[layout]
+            r = ai.chat_json("motion", "你给短视频填动态图文内容，只输出 JSON。",
+                             f"这句口播：「{l.get('text', '')}」" + (f"\n想要的效果 / 要求：{prompt}" if prompt else "") +
+                             f"\n使用版式「{layout}」（{meta.get('label', '')}），变量说明与格式示例：\n{_layout_vars_prompt(meta)}"
+                             "\n严格按照示例的字段名和数据结构（数组/对象）填这句的真实内容，不要填 bg 字段。只输出 JSON：{\"data\": {按变量填}}")
+            data = _clean_layout_data(r.get("data"), cat[layout])
+            return {"ok": True, "layout": layout, "data": data}
+        cand_txt = ""
+        analysis = None
+        try:
+            analysis = motion_analyze(pid, {"id": lid, "prompt": prompt})
+            recs = analysis.get("recommendations") or []
+            if recs:
+                rows_txt = []
+                for rc in recs:
+                    meta = by.get(rc["name"]) or {}
+                    vs = "；".join(f"{v['id']}={v.get('label', '')[:50]}" for v in meta.get("vars", []) if v.get("id") != "bg")
+                    rows_txt.append(f"- {rc['name']}（{rc['label']} · {rc.get('tone', '')}）：{rc.get('when', '')}｜变量：{vs or '无'}")
+                cand_txt = f"决策库判定意图：「{analysis.get('intent_name', '')}」（{analysis.get('reason', '')}），推荐动效提示词：{analysis.get('prompt', '')}\n候选版式（优先从中选 1 个）：\n" + "\n".join(rows_txt)
+                if not prompt and analysis.get("prompt"): prompt = analysis["prompt"]
+        except Exception:
+            cand_txt = ""
+        r = ai.chat_json("motion", "你给短视频配动态图文画面，只输出 JSON。",
+                         f"这句口播：「{l.get('text', '')}」" + (f"\n想要的效果 / 要求：{prompt}" if prompt else "") +
+                         "\n从下面的版式里选一个最适合把这句内容放上屏幕的，按它的变量填这句的真实内容"
+                         "（数字、对比、步骤、清单、金句优先做成版式；纯情绪句用大字标题类；不要填 bg 字段）。\n" + (cand_txt or ("可用版式（名字 + 变量）：\n" + WR.layouts_text()[:14000])) +
+                         "\n只输出 JSON：{\"layout\": \"版式名\", \"data\": {按变量填}}")
+        layout = (r.get("layout") or "").strip()
+        if layout not in cat: raise ValueError(f"AI 选的版式「{layout or '（空）'}」不在版式库里")
+        data = _clean_layout_data(r.get("data"), cat[layout])
+        out = {"ok": True, "layout": layout, "data": data}
+        if analysis: out["analysis"] = analysis
+        return out
+
+    old = l.get("visual") or {}
+    keep = {k: v for k, v in old.items() if k == "title"}
+    if act == "save":
+        layout = (b.get("layout") or "").strip()
+        if not layout or not (OP.template_dir(layout) / "template.html").is_file():
+            raise ValueError(f"版式「{layout or '（空）'}」不存在")
+        data = b.get("data")
+        if data is None: data = {}
+        if not isinstance(data, dict): raise ValueError("版式数据必须是 JSON 对象")
+        if "bg" in data and str(data.get("bg") or "").strip() not in ("paper", "green", "white"):
+            data = {k: v for k, v in data.items() if k != "bg"}
+        style = (b.get("style") or "").strip()
+        if style and not (ROOT / "motion/styles" / f"{style}.css").exists():
+            raise ValueError(f"风格「{style}」不存在")
+        vis = {"type": "layout", "layout": layout, "data": data, **keep}
+        if style: vis["style"] = style
+        l["visual"] = vis
+    elif act == "remove":
+        l["visual"] = {"type": "aroll", **keep}
+        (W(pid) / "layouts" / f"{lid}.mp4").unlink(missing_ok=True)
+    else:
+        raise ValueError(f"不认识的操作：{act}")
+
+    jsave(f, sc)
+    synced = 0
+    try:
+        df = draft_script(pid, p)
+        if df: synced = sync_visuals(sc["lines"], df, {lid})
+    except Exception:
+        pass
+    return {"ok": True, "visual": l["visual"], "synced": synced}
+
+
+def _sync_fx_to_draft(src_lines, dst_file, ids):
+    """把指定句子的特效字段（aroll_fx / sfx / sfx_reason / kw_fx / sticker / transition）同步回关联草稿。"""
+    d = jload(dst_file, None)
+    if not d: return 0
+    by = {l["id"]: l for l in src_lines}; n = 0
+    for l in d.get("lines", []):
+        s_ = by.get(l["id"])
+        if l["id"] in ids and s_ and s_.get("text") == l.get("text"):
+            for k in ("aroll_fx", "sfx", "sfx_reason", "kw_fx", "sticker", "transition"):
+                if s_.get(k): l[k] = s_[k]
+                else: l.pop(k, None)
+            n += 1
+    if n: jsave(dst_file, d)
+    return n
+
+
+def line_fx_act(pid, b):
+    """时间线直接编辑导演稿元素（人物特效 / 音效 / 关键词 / 贴纸 / 转场）：删除、改选、挪到相邻句。"""
+    p = load(pid)
+    if not p.get("script"): raise ValueError("这个项目没有文案")
+    f = pdir(pid) / p["script"]; sc = jload(f)
+    if not sc: raise ValueError("读不到项目的导演稿")
+    lines = sc.get("lines", [])
+    lid = (b.get("id") or "").strip()
+    kind = (b.get("kind") or "").strip()
+    act = (b.get("act") or "").strip()
+    if kind not in ("aroll_fx", "sfx", "kw_fx", "sticker", "transition"):
+        raise ValueError(f"不支持的元素类型：{kind}")
+    l = next((x for x in lines if x.get("id") == lid), None)
+    if not l: raise ValueError(f"找不到句子 {lid}")
+
+    touched = {lid}
+    name = (b.get("name") or "").strip()
+    old = (b.get("old") or "").strip()
+    word = (b.get("word") or "").strip()
+
+    if act == "delete":
+        if kind == "sfx":
+            cur = [x for x in (l.get("sfx") or []) if x != name]
+            if cur: l["sfx"] = cur
+            else:
+                l.pop("sfx", None)
+                l.pop("sfx_reason", None)
+        elif kind == "kw_fx":
+            fx = dict(l.get("kw_fx") or {})
+            fx.pop(word, None)
+            if fx: l["kw_fx"] = fx
+            else: l.pop("kw_fx", None)
+        else:
+            l.pop(kind, None)
+    elif act == "set":
+        if kind == "sfx":
+            if not name: raise ValueError("请选择或输入音效名称")
+            cur = list(l.get("sfx") or [])
+            if old and old in cur:
+                cur[cur.index(old)] = name
+            elif name not in cur:
+                cur.append(name)
+            l["sfx"] = cur
+        elif kind == "kw_fx":
+            if not word: raise ValueError("缺少关键词")
+            val = b.get("value") or {}
+            fx = dict(l.get("kw_fx") or {})
+            if val: fx[word] = val
+            else: fx.pop(word, None)
+            if fx: l["kw_fx"] = fx
+            else: l.pop("kw_fx", None)
+        else:
+            if name: l[kind] = name
+            else: l.pop(kind, None)
+    elif act == "move":
+        to_id = (b.get("to_id") or "").strip()
+        dst = next((x for x in lines if x.get("id") == to_id), None)
+        if not dst: raise ValueError(f"找不到目标句子 {to_id}")
+        if dst is l: return {"ok": True, "synced": 0}
+        touched.add(to_id)
+        if kind == "sfx":
+            val = name or old
+            cur_src = [x for x in (l.get("sfx") or []) if x != val]
+            if cur_src: l["sfx"] = cur_src
+            else:
+                l.pop("sfx", None)
+                l.pop("sfx_reason", None)
+            cur_dst = list(dst.get("sfx") or [])
+            if val and val not in cur_dst: cur_dst.append(val)
+            if cur_dst: dst["sfx"] = cur_dst
+        elif kind == "kw_fx":
+            fx_src = dict(l.get("kw_fx") or {})
+            val = fx_src.pop(word, None)
+            if fx_src: l["kw_fx"] = fx_src
+            else: l.pop("kw_fx", None)
+            if val is not None:
+                fx_dst = dict(dst.get("kw_fx") or {})
+                fx_dst[word] = val
+                dst["kw_fx"] = fx_dst
+        else:
+            val = l.pop(kind, None)
+            if val: dst[kind] = val
+    else:
+        raise ValueError(f"不认识的操作：{act}")
+
+    jsave(f, sc)
+    synced = 0
+    try:
+        df = draft_script(pid, p)
+        if df: synced = _sync_fx_to_draft(lines, df, touched)
+    except Exception:
+        pass
+    return {"ok": True, "synced": synced, "touched": sorted(touched)}
+
+
+
+
+def captions_polish(pid):
+    """用导演稿作为参考词典，让 AI 精修 captions.json 里的错别字、同音字、中英文大小写与标点，不改时间戳。"""
+    p = load(pid)
+    cf = W(pid) / "captions.json"
+    data = jload(cf, None)
+    if not data or not isinstance(data.get("captions"), list) or not data["captions"]:
+        raise ValueError("还没有生成字幕，先点「↻ 对齐精确时间轴」或跑一次字幕步骤")
+    caps = data["captions"]
+    sc = _script(pid, p)
+    ref_lines = [str(l.get("text") or "").strip() for l in (sc or {}).get("lines", []) if str(l.get("text") or "").strip()]
+    ref_text = "\n".join(ref_lines)[:6000]
+    import ai
+    system = (
+        "你是短视频字幕校对编辑。任务：根据可选的口播原稿参考，修正字幕中的同音错别字、专有名词、英文大小写和明显识别错误。"
+        "严格要求：1) 返回 JSON 格式 {\"items\": [{\"i\": 序号, \"text\": \"修正后文字\"}]}；"
+        "2) 只返回有修改的条目，没问题的不返回；3) 不要合并、拆分或增删句子，不要改动原本的口语表达，只修错字和术语；"
+        "4) 保留原稿里的产品名、英文词和品牌名拼写。"
+    )
+    changed = 0
+    chunk_size = 60
+    for start in range(0, len(caps), chunk_size):
+        batch = caps[start:start + chunk_size]
+        lines = [f"{start + idx}: {c.get('text', '')}" for idx, c in enumerate(batch)]
+        user_msg = (f"口播原稿参考：\n{ref_text}\n\n" if ref_text else "") + "待校对字幕：\n" + "\n".join(lines)
+        res = ai.chat_json("captions_polish", system, user_msg, temperature=0.1)
+        items = (res or {}).get("items") if isinstance(res, dict) else []
+        for it in (items or []):
+            if not isinstance(it, dict): continue
+            idx = it.get("i"); txt = str(it.get("text") or "").strip()
+            if isinstance(idx, int) and start <= idx < start + len(batch) and txt and txt != caps[idx].get("text"):
+                caps[idx]["text"] = txt
+                changed += 1
+    if changed:
+        jsave(cf, data)
+    return {"ok": True, "changed": changed, "total": len(caps)}

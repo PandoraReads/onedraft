@@ -47,12 +47,17 @@
 
   <!-- 项目 -->
   <section id="tab-projects" class="tab">
-    <aside class="plist">
-      <button class="btn primary block" id="newProject">＋ 新建项目</button>
-      <div id="projectList"></div>
-      <button class="histbtn" id="histBtn">🗂 历史项目 <span id="histN"></span></button>
-    </aside>
+    <div class="plist-dock" id="plistDock">
+      <div class="plist-edge" aria-hidden="true"></div>
+      <button type="button" class="plist-handle" id="plistHandle" title="展开项目列表" aria-label="展开项目列表"><span>›</span></button>
+      <aside class="plist">
+        <div class="plist-hd"><h3>项目列表</h3></div>
+        <div id="projectList"></div>
+        <button class="histbtn" id="histBtn">🗂 历史项目 <span id="histN"></span></button>
+      </aside>
+    </div>
     <div class="pdetail" id="projectDetail">
+        <button class="btn primary" id="newProject" data-new-project>＋ 新建项目</button>
       <div class="empty">
         <h2>选一个项目，或新建一个</h2>
       </div>

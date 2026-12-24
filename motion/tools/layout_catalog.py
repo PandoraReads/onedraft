@@ -14,13 +14,18 @@ def labels():
     try:
         src = (ROOT / "workbench/server.py").read_text(encoding="utf-8")
         m = re.search(r"SEMANTIC = (\{.*?\})\n", src, re.S)
-        return eval(m.group(1)) if m else {}
+        d = eval(m.group(1)) if m else {}
+        for m2 in re.finditer(r"SEMANTIC\.update\((\{.*?\})\)", src, re.S):
+            try: d.update(eval(m2.group(1)))
+            except Exception: pass
+        return d
     except Exception:
         return {}
 
 
-def vars_of(name):
-    html = (T / name / "template.html").read_text(encoding="utf-8")
+def vars_of(d):
+    """某个版式目录声明的变量（template.html 里 #root 的 data-composition-variables）。"""
+    html = (d / "template.html").read_text(encoding="utf-8")
     m = re.search(r"data-composition-variables='(.*?)'>", html, re.S)
     try:
         return json.loads(m.group(1).replace("&#39;", "'")) if m else []
@@ -124,6 +129,37 @@ def write_guide(lays):
         print("△ 这些版式还没写用途（layout_usage.json）：", "、".join(miss))
 
 
+def entry(d, lab=None, u=None):
+    """一个版式目录在 layouts.json 里的条目。lab：内置版式的中文名表（先它，其次 meta.json 的 label；用户上传的版式不传）。
+    u：layout_usage.json 里这个版式的用途；没传就读目录里 meta.json 的（用户上传的版式把用途写在 meta.json 里）。"""
+    ex = sorted(str(p.relative_to(ROOT)) if ROOT in p.parents else str(p) for p in (d / "examples").glob("*.json")) if (d / "examples").exists() else []
+    vs = vars_of(d); declared = {v["id"] for v in vs}
+    html = (d / "template.html").read_text(encoding="utf-8")
+    hidden = sorted({m for m in re.findall(r"\bV\.(\w+)", html) if m not in declared and m not in ("lines",)} - {"bg"})
+    meta = {}
+    if (d / "meta.json").exists():
+        try:
+            meta = json.loads((d / "meta.json").read_text(encoding="utf-8")) or {}
+        except Exception:
+            meta = {}
+    if u is None:
+        u = {"i": meta.get("intents") or [], "t": meta.get("tone", ""), "s": meta.get("slot", ""), "w": meta.get("when", ""), "x": meta.get("example", "")}
+    its = list(u.get("i") or meta.get("intents") or [])
+    return {"name": d.name, "label": (lab.get(d.name) if lab else None) or meta.get("label") or d.name,
+            "vars": [{"id": v["id"], "label": v.get("label", ""), "default": v.get("default")} for v in vs],
+            "hidden_vars": hidden, "examples": ex,
+            "intents": its, "intent_names": [INAME.get(i, i) for i in its],
+            "tone": u.get("t", ""), "slot": u.get("s", ""), "when": u.get("w", ""), "example": u.get("x", "")}
+
+
+def custom_entries():
+    """用户上传的自定义版式（配置目录里，见 workbench/od_paths.py 的 template_dirs）在版式目录里的条目：用途读各自的 meta.json。
+    工作台读版式目录时把这里的条目接在程序里的 layouts.json 后面（od_paths.layout_catalog），那份文件本身不改写。"""
+    import od_paths as OP
+    if not INAME: load_usage()
+    return [dict(entry(d), custom=True) for d, cus in OP.template_dirs() if cus]
+
+
 def main():
     load_usage()
     lab = labels()
@@ -131,12 +167,7 @@ def main():
     for d in sorted(T.iterdir()):
         if d.name.startswith("_") or not (d / "template.html").exists():
             continue
-        ex = sorted(str(p.relative_to(ROOT)) for p in (d / "examples").glob("*.json")) if (d / "examples").exists() else []
-        vs = vars_of(d.name); declared = {v["id"] for v in vs}
-        html = (d / "template.html").read_text(encoding="utf-8")
-        hidden = sorted({m for m in re.findall(r"\bV\.(\w+)", html) if m not in declared and m not in ("lines",)} - {"bg"})
-        lays.append({"name": d.name, "label": lab.get(d.name, d.name), "vars": [{"id": v["id"], "label": v.get("label", ""), "default": v.get("default")} for v in vs],
-                     "hidden_vars": hidden, "examples": ex})
+        lays.append(entry(d, lab, USAGE.get(d.name) or {}))
     sts = sorted(styles(), key=lambda s: s["name"])
     sfx = [a["name"] for a in json.load(open(ROOT / "motion/catalog/jianying_audio_used.json", encoding="utf-8")) if a.get("sub") == "sound_effect"]
     try:
@@ -144,7 +175,7 @@ def main():
         tps = list(titles.PRESETS.keys()); fav = list(getattr(titles, "FAVORITE_TITLES", []))
     except Exception:
         tps, fav = ["撞色描边"], ["撞色描边"]
-    cat = {"layouts": lays, "styles": sts, "sfx": sfx, "title_presets": tps, "title_favorites": fav,
+    cat = {"layouts": lays, "intents": INTENTS, "styles": sts, "sfx": sfx, "title_presets": tps, "title_favorites": fav,
            "annotate_presets": ["redpen", "marker", "sticky", "tape", "badge", "scribble", "bracket", "spotlight"]}
     (ROOT / "motion/catalog").mkdir(parents=True, exist_ok=True)
     (ROOT / "motion/catalog/layouts.json").write_text(json.dumps(cat, ensure_ascii=False, indent=1), encoding="utf-8")

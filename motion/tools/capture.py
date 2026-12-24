@@ -20,10 +20,17 @@ def find_chrome():
 def open_page(pw, html):
     browser = OP.launch_chromium(pw)
     page = browser.new_page()
+    errs = []   # 页面脚本的报错：版式初始化失败时带在提示里
+    page.on("pageerror", lambda e: errs.append(str(e)))
     page.goto(Path(html).resolve().as_uri(), wait_until="load")
     meta = page.evaluate("() => { const r = document.getElementById('root'); return {w: +r.dataset.width, h: +r.dataset.height, d: +r.dataset.duration}; }")
     page.set_viewport_size({"width": meta["w"], "height": meta["h"]})
     page.evaluate("() => document.fonts.ready")
+    has_tl = page.evaluate("() => !!(window.__timelines && window.__timelines.root)")
+    if not has_tl:
+        browser.close()
+        detail = "；".join(errs[:3]) if errs else "页面脚本未注册 window.__timelines.root（可能是版式参数格式不合法）"
+        sys.exit(f"版式页面初始化失败：{detail}")
     return browser, page, meta
 
 

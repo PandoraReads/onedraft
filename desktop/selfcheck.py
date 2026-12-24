@@ -7,7 +7,8 @@
 
 检查的：OneDraft 自己的代码 import 的标准库和第三方模块能逐个 import；engine/ workbench/ 的每个模块都能 import、
 而且拿到的是程序目录里自己的那份（别被包里同名的第三方库抢了）；标准库兜底目录在；包内的 ffmpeg 带
-subtitles / drawtext 滤镜；包内的 Chromium 起得来、能截图；转写模型能加载；根证书指向包里那份；数据目录跟着临时 HOME 走。
+subtitles / drawtext 滤镜；包内的 Chromium 起得来、能截图；转写模型能加载；根证书指向包里那份；数据目录跟着临时 HOME 走，
+刷新出来的目录、自定义版式 / 包装预设、回收站都不写进只读的程序目录。
 """
 import importlib
 import json
@@ -86,10 +87,15 @@ def main():
 
     ff, fp = shutil.which("ffmpeg"), shutil.which("ffprobe")
     check(bool(ff and fp and ff.startswith(res)), f"包内 ffmpeg：{ff}")
+    home = os.path.realpath(os.path.expanduser("~"))   # 路径模块里的目录都 resolve 过，HOME 在 /tmp、/var 这类软链下面时两边才对得上
     try:   # 服务启动第一步就会调它（把自己带的 ffmpeg 排到 PATH 最前）：应用版这一支只能在冻结环境里跑到，自检里走一遍
         OP.setup_path()
         check(shutil.which("ffmpeg") == ff, f"OP.setup_path() 能跑，ffmpeg 仍解析到包里的（{shutil.which('ffmpeg')}）")
         check(OP.catalog_write_path("jianying_assets.json") == OP.CONF_DIR / "catalog" / "jianying_assets.json", f"刷新出来的剪映素材目录写到配置目录：{OP.catalog_write_path('jianying_assets.json')}")
+        # 程序目录在应用包里是只读的：用户上传的自定义版式 / 包装预设和它们的回收站都得落在程序目录外面，不然上传一点就失败
+        outside = [OP.custom_templates_dir(), OP.custom_packaging_dir(), OP.CUSTOM_TRASH, OP.WORK]
+        check(all(str(p).startswith(home) and not str(p).startswith(res + os.sep) for p in outside),
+              f"自定义版式 / 包装预设 / 回收站不写进程序目录：{OP.custom_templates_dir()}、{OP.custom_packaging_dir()}、{OP.CUSTOM_TRASH}")
     except Exception as e:
         bad.append(f"OP.setup_path() / catalog_write_path 出错：{type(e).__name__}: {e}")
     if ff:
@@ -137,7 +143,6 @@ def main():
     n_ca = ssl.create_default_context().cert_store_stats().get("x509_ca", 0)
     check(n_ca > 0 and ca.startswith(res), f"根证书：{ca}（{n_ca} 张）")
 
-    home = os.path.expanduser("~")
     check(str(OP.DATA_ROOT).startswith(home) and str(OP.CONF_DIR).startswith(home), f"数据目录跟着 HOME 走：{OP.DATA_ROOT}")
 
     # 没有 LANG 的进程里（双击启动的图形应用就是这样）libmediainfo 打不开带中文的文件名：示例口播就叫「口播.mp4」

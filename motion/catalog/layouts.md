@@ -75,7 +75,7 @@
 - 用途：同一件事改之前 / 改之后，强调变化　例句：「以前剪一条要 3 小时，现在 20 分钟。」（意图：二选一对比 / 前后变化）
 - 示例：`motion/templates/before-after/examples/weekly-report.json`
 
-### bo-badge（bo-badge）
+### bo-badge（BO·员工工牌）
 - `title`：左侧标题（可用 \n 换行）　默认：`新同事\n报到`
 - `desc`：左侧说明（可空）　默认：`每个 Bot 一张工牌：部门、职责、工时，一眼看清`
 - `dept`：部门代号（2 字母）　默认：`CR`
@@ -90,7 +90,7 @@
 - 用途：介绍一个 Bot / 员工 / 角色：BotOffice 工牌落下来（部门、职责、工号、工时、等级）　例句：「这位是我的选题编辑，每天早上交 3 个选题。」（意图：定义 / 讲一个概念）
 - 示例：`motion/templates/bo-badge/examples/default.json`
 
-### bo-branch（bo-branch）
+### bo-branch（BO·分支图）
 - `title`：标题　默认：`一个仓库，两个工作区`
 - `root`：根卡 JSON：{title, desc, color?}　默认：`{"title": "main", "desc": "同一个仓库", "color": "yellow"}`
 - `branches`：分支 JSON：[{title, desc, color?}]（2–3 个）　默认：`[{"title": "notes-ui", "desc": "界面任务 · 独立目录", "color": "mint"}, {"title": "notes-docs", "desc": "文档任务 · 独立目录", "color": "pink"}]`
@@ -98,7 +98,7 @@
 - 用途：一个东西分出几条（仓库 → 工作区、需求 → 分工）：根卡 + 黑线 + 分支卡　例句：「同一个仓库，开两个工作区，互不打架。」（意图：定义 / 讲一个概念）
 - 示例：`motion/templates/bo-branch/examples/default.json`, `motion/templates/bo-branch/examples/three.json`
 
-### bo-chapter（bo-chapter）
+### bo-chapter（BO·章节页）
 - `tag`：章节标签　默认：`CHAPTER 01`
 - `title`：大标题（可用 \n 换行）　默认：`一个群，\n三家 Agent`
 - `desc`：说明一行（可空）　默认：`方案、写码、复查，交给同一个群接力完成`
@@ -107,7 +107,7 @@
 - 用途：进入新章节：整屏章节色 + CHAPTER 标签 + 大标题；配合风格包按章节换底色　例句：「第一部分，一个群里怎么让三家 Agent 接力。」（意图：转场 / 章节切换）
 - 示例：`motion/templates/bo-chapter/examples/default.json`, `motion/templates/bo-chapter/examples/single.json`
 
-### bo-checklist（bo-checklist）
+### bo-checklist（BO·清单打勾）
 - `title`：标题　默认：`上线前 5 件事`
 - `items`：清单 JSON：字符串数组（3–6 条）　默认：`["封面大字不超过 12 个", "开头 3 秒说结果", "字幕全部校对", "置顶评论写好", "发布时间定在晚 8 点"]`
 - `stamp`：最后的圆章（可空，可用 \n 换行）　默认：`全部\n搞定`
@@ -115,7 +115,7 @@
 - 用途：清单 / 检查项逐条打勾，最后盖一个「全部搞定」圆章（3–6 条）　例句：「上线前检查这 5 件事。」（意图：列清单 / 盘点几个、流程 / 步骤 / 工作流）
 - 示例：`motion/templates/bo-checklist/examples/default.json`
 
-### bo-compare（bo-compare）
+### bo-compare（BO·前后对比）
 - `title`：标题　默认：`用之前 vs 用之后`
 - `left`：左卡标签　默认：`之前`
 - `right`：右卡标签　默认：`之后`
@@ -124,7 +124,7 @@
 - 用途：用之前 / 用之后、旧方法 / 新方法的数字对比：两张卡 + VS + 进度条　例句：「以前写一条文案要 6 小时，现在 1 小时。」（意图：二选一对比 / 前后变化、一个关键数字）
 - 示例：`motion/templates/bo-compare/examples/default.json`
 
-### bo-cycle（bo-cycle）
+### bo-cycle（BO·循环图）
 - `title`：标题　默认：`越用越顺手`
 - `desc`：说明（可空，可用 \n 换行）　默认：`每次复盘都写进它的记忆，\n下次少说一遍`
 - `center`：圆心文字（≤3 字）　默认：`记忆`
@@ -133,21 +133,21 @@
 - 用途：一个会循环 / 越转越好的过程：虚线环转动 + 圆心 + 3–4 个节点　例句：「做完复盘，写进记忆，下次就更快。」（意图：定义 / 讲一个概念）
 - 示例：`motion/templates/bo-cycle/examples/default.json`
 
-### bo-evidence（bo-evidence）
+### bo-evidence（BO·证据墙）
 - `title`：标题　默认：`大家怎么用`
 - `cards`：卡片 JSON：[{name, handle?, quote, tag, color?}]（2–3 张）　默认：`[{"name": "示例用户 A", "handle": "@sample_1", "quote": "“排队的任务回家前就跑完了。”", "tag": "出门后用手机看进度", "color": "pink"}, {"name": "示例用户 B", "handle": "@sample_2", "quote…`
 - `hold`：停几秒　默认：`1.5`
 - 用途：摆证据：几条用户反馈 / 推文 / 评论截图斜贴在墙上，胶带 + 一句结论标签（名字用真实来源或标明示例）　例句：「看看大家都怎么用它。」（意图：证据 / 辟谣 / 核对 / 揭秘）
 - 示例：`motion/templates/bo-evidence/examples/default.json`
 
-### bo-fan（bo-fan）
+### bo-fan（BO·工具卡扇形）
 - `title`：标题　默认：`我常用的 4 个工具`
 - `tools`：工具 JSON：[{name, desc, letter?, color?}]（3–5 个；最后一个会跳出来）　默认：`[{"name": "Claude", "desc": "写稿 · 拆解", "color": "pink"}, {"name": "剪映", "desc": "剪辑 · 字幕", "color": "yellow"}, {"name": "Obsidian", "desc": "笔记 · 素材", "color…`
 - `hold`：停几秒　默认：`1.5`
 - 用途：盘点几个工具 / 产品：卡片叠成一摞再扇形展开，最后一张（主推的）跳出来　例句：「我每天用的就这 4 个工具。」（意图：列清单 / 盘点几个）
 - 示例：`motion/templates/bo-fan/examples/default.json`
 
-### bo-flow（bo-flow）
+### bo-flow（BO·流水线）
 - `title`：标题　默认：`一条视频的流水线`
 - `steps`：步骤 JSON：[{title, desc?, color?}]（3–5 步）　默认：`[{"title": "选题", "desc": "对标库挑一条"}, {"title": "文案", "desc": "导演稿 + 口播"}, {"title": "剪辑", "desc": "自动出剪映草稿"}, {"title": "发布", "desc": "标题 / 封面 / 话题"}]`
 - `summary`：底部总结（可空）　默认：`选题 → 文案 → 剪辑 → 发布，一个群接力`
@@ -155,7 +155,7 @@
 - 用途：一条流程 / 流水线的几步：步骤卡 + 虚线 + 小球跑过每一步（3–5 步）　例句：「从选题到发布，一共四步。」（意图：流程 / 步骤 / 工作流）
 - 示例：`motion/templates/bo-flow/examples/default.json`
 
-### bo-outro（bo-outro）
+### bo-outro（BO·片尾）
 - `line`：标语前半句　默认：`人下班了，`
 - `line2`：标语后半句（换色，可空）　默认：`办公室还亮着`
 - `sub`：胶囊（可空）　默认：`下期见 · 你的账号名`
@@ -163,7 +163,7 @@
 - 用途：收尾 / 下期见：方块机器人 + 一句标语 + 账号胶囊；配 botoffice-night 是夜景版　例句：「人下班了，办公室还亮着，我们下期见。」（意图：引导关注 / 导流 / 下期）
 - 示例：`motion/templates/bo-outro/examples/default.json`, `motion/templates/bo-outro/examples/paper.json`
 
-### bo-phone（bo-phone）
+### bo-phone（BO·手机通知）
 - `title`：标题　默认：`你不在的时候`
 - `desc`：说明（可空，可用 \n 换行）　默认：`同事们一直在干活，\n回来看一眼就知道进度`
 - `items`：通知 JSON：[{name, text, time?, color?}]（2–5 条）　默认：`[{"name": "Codex", "text": "接口跑通，等你看一眼", "time": "02:14", "color": "mint"}, {"name": "Claude", "text": "选题写好 3 个", "time": "07:30", "color": "pink"}, {"name"…`
@@ -171,7 +171,7 @@
 - 用途：人不在时后台进度 / 手机上收到通知：手机升起，通知一条条落下　例句：「早上醒来，手机上已经是同事们的进度。」（意图：演示操作（没有录屏时））
 - 示例：`motion/templates/bo-phone/examples/default.json`
 
-### bo-quote（bo-quote）
+### bo-quote（BO·金句卡）
 - `quote`：金句（≤16 字）　默认：`你不是一个人在创业`
 - `mark`：要划荧光笔的词（必须是金句里的一段）　默认：`创业`
 - `by`：署名 / 补一句（可空）　默认：`—— 有一盏灯，一直为你亮着`
@@ -180,7 +180,7 @@
 - 用途：金句 / 观点收束：白色引语卡落下，关键词划荧光笔；配 纸色底　例句：「说到底，你不是一个人在创业。」（意图：金句 / 观点 / 结论）
 - 示例：`motion/templates/bo-quote/examples/default.json`
 
-### bo-sticky（bo-sticky）
+### bo-sticky（BO·便签批注）
 - `title`：标题　默认：`把意见写在代码旁边`
 - `window`：窗口标题　默认：`diff · style.css`
 - `code`：代码行 JSON：字符串数组；以 - 开头标红、+ 开头标绿　默认：`[".toolbar {", "  display: flex;", "  gap: 4px;", "  padding: 8px 12px;", "}", "- .btn { margin: 0 2px; }", "+ .btn { margin: 0 12px; }"]`
@@ -190,14 +190,14 @@
 - 用途：代码 / 文档上的一处重点：窗口里放代码（-/+ 标红绿），黄便签拍上去写意见　例句：「我直接在这一行写意见，它就改。」（意图：演示操作（没有录屏时）、金句 / 观点 / 结论）
 - 示例：`motion/templates/bo-sticky/examples/default.json`
 
-### bo-timeline（bo-timeline）
+### bo-timeline（BO·时间线）
 - `title`：标题　默认：`跟着老板过一天`
 - `events`：节点 JSON：[{time, text, color?}]（3–5 个）　默认：`[{"time": "09:00", "text": "大家坐好了", "color": "white"}, {"time": "11:00", "text": "招一位新同事", "color": "pink"}, {"time": "14:00", "text": "群里接力干活", "color": "sk…`
 - `hold`：停几秒　默认：`1.5`
 - 用途：一天 / 一段时间里的几个节点：时间轴画出来，卡片上下交错（3–5 个）　例句：「跟着我过一天：早上九点，大家已经坐好了。」（意图：时间线 / 历程）
 - 示例：`motion/templates/bo-timeline/examples/default.json`
 
-### bo-title（bo-title）
+### bo-title（BO·片头）
 - `title`：标题（≤10 字）　默认：`我的 AI 同事们`
 - `sub`：副标题胶囊（可空）　默认：`一人公司 · 第 12 期`
 - `hat`：机器人帽子颜色：red / yellow / pink / mint / sky / lilac　默认：`red`
@@ -205,7 +205,7 @@
 - 用途：片头亮片名：方块头机器人掉下来 + 樱桃红标题块；BotOffice 风格片的默认片头　例句：「这期聊聊我的 AI 同事们。」（意图：开场钩子 / 片名）
 - 示例：`motion/templates/bo-title/examples/default.json`, `motion/templates/bo-title/examples/launch.json`
 
-### bo-window（bo-window）
+### bo-window（BO·窗口卡群聊）
 - `tag`：左上章节标签（可空）　默认：`设置 → 群聊`
 - `window`：窗口标题　默认：`BotOffice · 群聊`
 - `members`：成员 JSON：[{name, role, color?}]（2–5 个）　默认：`[{"name": "Claude", "role": "策划", "color": "pink"}, {"name": "Codex", "role": "写码", "color": "mint"}, {"name": "Grok", "role": "复查", "color": "sky"}, {"name"…`
@@ -1411,7 +1411,7 @@
 
 常用：botoffice、botoffice-night、handdrawn-notes、swiss、neo-brutal、warm-cinema、watercolor、glass-gradient、peach-studio
 
-全部：荧光便签、综艺描边、手帐描边、撞色描边、常用·新青年体+云朵、常用·抖音美好体+爱心、瑞士红条、暖纸宋体、玻璃白卡、杏桃圆体、水彩文楷、黄底黑字、黄色手写大字、黄字粗衬线、重点词、重点词·无动画
+全部：撞色描边
 
 ## 录屏圈注（`visual.annotate`）
 

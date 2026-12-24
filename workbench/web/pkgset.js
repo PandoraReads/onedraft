@@ -25,12 +25,24 @@ function psState(p, PK) {
   const basePk = cs.pkg ? pkgs.find((k) => k.id === cs.pkg) || PK : PK;
   const bvs = basePk.caption_variants || [{ id: '', name: basePk.name, captions: basePk.captions || {} }];
   const baseV = bvs.find((v) => v.id === (cs.pkg ? cs.variant : capV)) || bvs[0] || { captions: {} };
+  const baseCap = baseV.captions || {};
+  const isLand = p.aspect === '16x9';
+  const lo = isLand && baseCap.landscape ? baseCap.landscape : null;
+  const defFont = (lo && lo.font) || baseCap.font || '系统';
+  const rawSize = (lo && lo.size != null) ? Number(lo.size) : (baseCap.size != null ? Number(baseCap.size) : 9);
+  const defSize = isLand && !lo ? Math.round(rawSize * (baseCap.landscape_scale ?? 0.68) * 10) / 10 : rawSize;
+  const defAnimIn = baseCap.karaoke ? '卡拉OK' : (baseCap.anim_in || '');
+  const defAnimOut = baseCap.anim_out || '';
   const T = { ...(PK.titles || {}), ...(over.titles || {}) };
   const get = (k, sub, dflt) => (over[k] && typeof over[k] === 'object' && sub in over[k]) ? over[k][sub] : ((PK[k] || {})[sub] ?? dflt);
   const trs = get('chapter', 'transition', '');
   return {
-    over, cs, baseV, basePk,
+    over, cs, baseV, basePk, baseCap,
+    defFont, defSize, defAnimIn, defAnimOut,
     capMod: !!(cs.pkg || 'huazi' in cs || 'bubble' in cs),
+    capFontMod: !!cs.font,
+    capSizeMod: cs.size != null && cs.size !== '',
+    capAnimMod: !!(cs.anim_in || cs.anim_out),
     T, titleMod: !!over.titles,
     stickers: get('stickers', 'density', 'off'), stickersMod: !!over.stickers,
     sfx: get('sfx', 'density', 'mid'), sfxMod: !!over.sfx,
@@ -43,7 +55,8 @@ function psState(p, PK) {
 
 function pkgSettingsHTML(p, PK, o) {
   const S = psState(p, PK), SCM = p.mode === 'screencast', TTSM = p.mode === 'tts';
-  const mods = [S.capMod && '字幕样式', S.titleMod && '标题样式', S.styleMod && '版式风格', S.stickersMod && '贴纸', S.sfxMod && '音效', S.chMod && '章节', S.fxMod && '口播特效'].filter(Boolean);
+  const mods = [S.capMod && '字幕样式', S.capFontMod && '字幕字体', S.capSizeMod && '字幕大小', S.capAnimMod && '字幕动画',
+    S.titleMod && '标题样式', S.styleMod && '版式风格', S.stickersMod && '贴纸', S.sfxMod && '音效', S.chMod && '章节', S.fxMod && '口播特效'].filter(Boolean);
   const pkgs = (LIB.packaging || []).slice().sort((a, b) => (a.id === 'none' ? -1 : b.id === 'none' ? 1 : 0));
   const chip = (k) => { const c = ((k.caption_variants || [])[0] || {}).captions || k.captions || {};
     return `<button type="button" class="pspk ${k.id === PK.id ? 'on' : ''} ${k.id === 'none' ? 'none' : ''}" data-pk="${esc(k.id)}" title="${esc(k.desc || '')}">
@@ -52,10 +65,27 @@ function pkgSettingsHTML(p, PK, o) {
   const row = (label, key, mod, body) => `<div class="psrow ${mod ? 'mod' : ''}"><span class="psk">${label}</span><div class="psv">${body}</div><div class="psst">${badge(mod, key)}</div></div>`;
   const sel = (key, sub, cur, opts) => `<select data-over="${key}" ${sub ? `data-sub="${sub}"` : ''}>${opts.map(([v, n]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`;
   const cs = S.cs, T = S.T;
-  const capBody = `<span class="psdemo ${psLight(S.baseV.captions) ? 'psdk' : ''}">${psCapDemo(S.baseV.captions)}</span>
+  const demoCap = { ...S.baseCap, ...(cs.font ? { font: cs.font } : {}) };
+  const capBody = `<span class="psdemo ${psLight(demoCap) ? 'psdk' : ''}">${psCapDemo(demoCap)}</span>
     <span class="psname">${esc(S.baseV.name || '')}${cs.pkg && cs.pkg !== PK.id ? `<small>（来自「${esc(S.basePk.name)}」）</small>` : ''}</span>
     ${cs.huazi ? `<span class="pstag hz">花字：${esc(cs.huazi)}</span>` : ''}${cs.bubble ? `<span class="pstag bb">气泡：${esc(cs.bubble)}</span>` : ''}
     <button type="button" class="btn sm" data-pick="caption">换一个</button>`;
+  const copts = (LIB && LIB.caption_opts) || {};
+  const fontList = [...(copts.fonts || ['系统', '新青年体', '抖音美好体', '得意黑', '字语叙黑体_粗体', '优设标题黑', '仓耳舒圆体W02', '思源中宋', '思源粗宋', 'LXGWWenKai_Bold'])];
+  if (cs.font && !fontList.includes(cs.font)) fontList.unshift(cs.font);
+  const fontBody = `<select data-cap="font"><option value="" ${cs.font ? '' : 'selected'}>跟随包装（${esc(S.defFont)}）</option>${fontList.map((f) => `<option value="${esc(f)}" ${cs.font === f ? 'selected' : ''}>${esc(f === '系统' ? '系统（剪映默认）' : f)}</option>`).join('')}</select>`;
+  const sizePresets = [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 20, 22];
+  const curSize = S.capSizeMod ? Number(cs.size) : '';
+  const sizeSelVal = S.capSizeMod && sizePresets.includes(curSize) ? String(curSize) : '';
+  const sizeBody = `<select data-cap-size-sel><option value="" ${S.capSizeMod ? '' : 'selected'}>${S.capSizeMod && !sizeSelVal ? `自定义（${curSize}）` : `跟随包装（${S.defSize}）`}</option>${sizePresets.map((n) => `<option value="${n}" ${String(n) === sizeSelVal ? 'selected' : ''}>${n} 号${n === 12 ? '（推荐）' : ''}</option>`).join('')}</select>
+    <input type="number" class="pssz" data-cap="size" min="3" max="40" step="0.5" placeholder="${esc(String(S.defSize))}" value="${S.capSizeMod ? esc(String(curSize)) : ''}" title="剪映字幕字号（留空则跟随包装）">
+    <span class="pshint">剪映字号（可手填）</span>`;
+  const inList = [...(copts.anim_in || ['卡拉OK', '弹入', '渐显', '向上滑动', '向下滑动', '打字机', '光标打字', '放大', '弹出'])];
+  if (cs.anim_in && cs.anim_in !== 'none' && !inList.includes(cs.anim_in)) inList.unshift(cs.anim_in);
+  const outList = [...(copts.anim_out || ['渐隐', '向上滑动', '向下滑动', '向左滑动', '向右滑动', '缩小', '弹出'])];
+  if (cs.anim_out && cs.anim_out !== 'none' && !outList.includes(cs.anim_out)) outList.unshift(cs.anim_out);
+  const animBody = `<span class="psan-lbl">入场</span><select data-cap="anim_in"><option value="" ${cs.anim_in ? '' : 'selected'}>跟随包装（${esc(S.defAnimIn || '无')}）</option><option value="none" ${cs.anim_in === 'none' ? 'selected' : ''}>无动画</option>${inList.map((a) => `<option value="${esc(a)}" ${cs.anim_in === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+    <span class="psan-lbl">出场</span><select data-cap="anim_out"><option value="" ${cs.anim_out ? '' : 'selected'}>跟随包装（${esc(S.defAnimOut || '无')}）</option><option value="none" ${cs.anim_out === 'none' ? 'selected' : ''}>无动画</option>${outList.map((a) => `<option value="${esc(a)}" ${cs.anim_out === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>`;
   const ttlBody = `<span class="psname">${esc(T.preset || '—')}</span>
     ${T.huazi ? `<span class="pstag hz">花字：${esc(T.huazi)}</span>` : ''}${T.bubble ? `<span class="pstag bb">气泡：${esc(T.bubble)}</span>` : ''}
     <button type="button" class="btn sm" data-pick="title">换一个</button>`;
@@ -68,15 +98,20 @@ function pkgSettingsHTML(p, PK, o) {
     <div class="psbody"><div class="pslist">
       <div class="pscap-h pslist-h"><span>${PK.id === 'none' ? '不用预设包装，下面每一项自己选' : `「${esc(PK.name)}」包含这些，点哪项改哪项`}</span>${mods.length ? `<button type="button" class="psreset all" data-reset="all">全部恢复包装默认（${mods.length} 项）</button>` : ''}</div>
       ${row('字幕样式', 'caption', S.capMod, capBody)}
+      ${row('字幕字体', 'cap_font', S.capFontMod, fontBody)}
+      ${row('字幕大小', 'cap_size', S.capSizeMod, sizeBody)}
+      ${row('字幕动画', 'cap_anim', S.capAnimMod, animBody)}
       ${row('标题样式', 'titles', S.titleMod, ttlBody)}
       ${row('版式风格', 'style', S.styleMod, `<select id="styleSel"><option value="" ${p.style_custom ? '' : 'selected'}>跟随包装（${esc(styleLabel(PK.style_pack))}）</option>${styleOptions(p.style_custom ? p.style : '')}</select>`)}
-      ${row('贴纸', 'stickers', S.stickersMod, sel('stickers', 'density', S.stickers, Object.entries(PS_DENS)))}
-      ${row('音效', 'sfx', S.sfxMod, sel('sfx', 'density', S.sfx, Object.entries(PS_DENS).filter(([k]) => k !== 'off')))}
-      ${SCM ? '' : row('章节', 'chapter', S.chMod, `${sel('chapter', 'style', S.chBar, [['top-bar', '顶部章节条'], ['none', '不显示章节条']])}${sel('chapter', 'transition', S.chTr, trOpts)}`)}
-      ${SCM || TTSM ? '' : row('口播特效', 'aroll_fx', S.fxMod, sel('aroll_fx', '', S.fx && S.fx !== 'off' ? 'on' : 'off', [['on', '自动加 2–4 个（人物描边等）'], ['off', '不加']]))}
     </div>
     <div class="psother">
-      <div class="pscap-h">其他（不属于包装）</div>
+      <div class="pslist pslist-right">
+        ${row('贴纸', 'stickers', S.stickersMod, sel('stickers', 'density', S.stickers, Object.entries(PS_DENS)))}
+        ${row('音效', 'sfx', S.sfxMod, sel('sfx', 'density', S.sfx, Object.entries(PS_DENS).filter(([k]) => k !== 'off')))}
+        ${SCM ? '' : row('章节', 'chapter', S.chMod, `${sel('chapter', 'style', S.chBar, [['top-bar', '顶部章节条'], ['none', '不显示章节条']])}${sel('chapter', 'transition', S.chTr, trOpts)}`)}
+        ${SCM || TTSM ? '' : row('口播特效', 'aroll_fx', S.fxMod, sel('aroll_fx', '', S.fx && S.fx !== 'off' ? 'on' : 'off', [['on', '自动加 2–4 个（人物描边等）'], ['off', '不加']]))}
+      </div>
+      <div class="pscap-h" style="margin-top:12px">其他（不属于包装）</div>
       <div class="row">${o.other}</div>
     </div></div>`;
 }
@@ -84,10 +119,11 @@ function pkgSettingsHTML(p, PK, o) {
 function pkgSettingsBind(pid, p, PK, rerender) {
   const up = async (patch) => { await api(`/api/projects/${encodeURIComponent(pid)}/update`, patch); rerender(); };
   const over = () => JSON.parse(JSON.stringify(p.pkg_over || {}));
+  const capStyle = () => ({ ...(p.caption_style || {}) });
   $$('.pspk').forEach((b) => b.onclick = async () => {
     const id = b.dataset.pk; if (id === PK.id) return;
     const S = psState(p, PK);
-    const n = [S.capMod, S.titleMod, S.styleMod, S.stickersMod, S.sfxMod, S.chMod, S.fxMod].filter(Boolean).length;
+    const n = [S.capMod, S.capFontMod, S.capSizeMod, S.capAnimMod, S.titleMod, S.styleMod, S.stickersMod, S.sfxMod, S.chMod, S.fxMod].filter(Boolean).length;
     if (!n) return up({ packaging: id, caption_variant: '' });
     const nm = (LIB.packaging.find((k) => k.id === id) || {}).name || id;
     const m = modal(`<h2>换成「${esc(id === 'none' ? '无' : nm)}」</h2>
@@ -99,14 +135,42 @@ function pkgSettingsBind(pid, p, PK, rerender) {
   });
   $$('select[data-over]').forEach((s) => s.onchange = () => {
     const k = s.dataset.over, sub = s.dataset.sub, O = over();
-    if (k === 'aroll_fx') O.aroll_fx = s.value === 'off' ? 'off' : (PK.aroll_fx && PK.aroll_fx !== 'off' ? PK.aroll_fx : ['opening', 'max']);
-    else O[k] = { ...(O[k] || {}), [sub]: s.value };
+    if (k === 'aroll_fx') O.aroll_fx = s.value === 'off' ? 'off' : (PK.aroll_fx && PK.aroll_fx !== 'off' && typeof PK.aroll_fx === 'object' && !Array.isArray(PK.aroll_fx) ? PK.aroll_fx : { max: 3 });
+    else {
+      let val = s.value;
+      if (k === 'chapter' && sub === 'transition' && val.includes(' / ')) val = val.split(' / ').map((x) => x.trim()).filter(Boolean);
+      O[k] = { ...(O[k] || {}), [sub]: val };
+    }
     up({ pkg_over: O });
+  });
+  $$('select[data-cap]').forEach((s) => s.onchange = () => {
+    const k = s.dataset.cap, cs = capStyle();
+    if (s.value) cs[k] = s.value; else delete cs[k];
+    up({ caption_style: cs });
+  });
+  $$('select[data-cap-size-sel]').forEach((s) => s.onchange = () => {
+    const cs = capStyle();
+    if (s.value) cs.size = Number(s.value); else delete cs.size;
+    up({ caption_style: cs });
+  });
+  $$('input[data-cap="size"]').forEach((inp) => inp.onchange = () => {
+    const cs = capStyle(), raw = inp.value.trim();
+    if (!raw) { delete cs.size; return up({ caption_style: cs }); }
+    const v = Number(raw);
+    if (!Number.isFinite(v) || v < 3 || v > 40) { toast('字幕字号请填 3–40 之间的数字', true); inp.value = cs.size ?? ''; return; }
+    cs.size = Math.round(v * 10) / 10;
+    up({ caption_style: cs });
   });
   $$('[data-reset]').forEach((b) => b.onclick = () => {
     const k = b.dataset.reset;
     if (k === 'all') return up({ pkg_over: {}, caption_style: {}, style_custom: false });
-    if (k === 'caption') return up({ caption_style: {} });
+    if (k === 'caption') {
+      const cs = capStyle(); delete cs.pkg; delete cs.variant; delete cs.huazi; delete cs.bubble;
+      return up({ caption_style: cs });
+    }
+    if (k === 'cap_font') { const cs = capStyle(); delete cs.font; return up({ caption_style: cs }); }
+    if (k === 'cap_size') { const cs = capStyle(); delete cs.size; return up({ caption_style: cs }); }
+    if (k === 'cap_anim') { const cs = capStyle(); delete cs.anim_in; delete cs.anim_out; return up({ caption_style: cs }); }
     if (k === 'style') return up({ style_custom: false });
     const O = over(); delete O[k]; up({ pkg_over: O });
   });

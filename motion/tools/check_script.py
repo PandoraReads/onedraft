@@ -29,12 +29,56 @@ CPS = 4.6   # 口播语速估计：每秒字数（含标点折算）
 REC_CAP = (90, 6, 8)   # 12-17 单独录的录屏段数上限：估算口播不超过 90 秒最多 6 段，更长的最多 8 段（可改）
 
 
+def _op():
+    """workbench/od_paths.py：能 import 就用它（用户在素材库上传的自定义版式 / 包装预设放在配置目录，要和程序里的叠在一起看）。"""
+    try:
+        import od_paths
+        return od_paths
+    except Exception:
+        return None
+
+
 def catalog():
+    """版式目录：程序里的 + 用户上传的自定义版式。"""
     f = ROOT / "motion/catalog/layouts.json"
     if not f.exists() and not getattr(sys, "frozen", False):   # 应用版的程序目录只读（带签名），版式目录是打包时生成好的
         import subprocess
         subprocess.run([sys.executable, str(ROOT / "motion/tools/layout_catalog.py")], check=True, capture_output=True)
+    op = _op()
+    if op:
+        try:
+            c = op.layout_catalog()
+            if isinstance(c, dict) and "layouts" in c: return c
+        except Exception as e:
+            print("自定义版式的目录条目读取失败：", e)
     return json.loads(f.read_text(encoding="utf-8"))
+
+
+def usage():
+    """版式用途表（意图 → 候选、每个版式什么时候用）：连用户上传的自定义版式的 meta.json 一起。"""
+    op = _op()
+    if op:
+        try: return op.layout_usage()
+        except Exception: pass
+    return json.loads(USAGE_F.read_text(encoding="utf-8"))
+
+
+def pk_file(pid):
+    """包装预设文件：用户上传的在配置目录，内置的在程序里。"""
+    op = _op()
+    if op:
+        try: return op.packaging_preset_path(pid)
+        except Exception: pass
+    return ROOT / "engine/presets/packaging" / f"{pid}.json"
+
+
+def tpl_dir(name):
+    """版式目录：用户上传了同名的就用上传的。"""
+    op = _op()
+    if op:
+        try: return op.template_dir(name)
+        except Exception: pass
+    return ROOT / "motion/templates" / name
 
 
 def spoken_len(t):
@@ -102,7 +146,7 @@ def preview(sc, script_path, out):
     asp = sc.get("aspect") or "9x16"; st = (sc.get("style_pack") or "").split("（")[0].split("(")[0].strip()
     pk = sc.get("packaging_preset")
     if pk:
-        f = ROOT / "engine/presets/packaging" / f"{pk}.json"
+        f = pk_file(pk)
         if f.exists() and not st: st = json.loads(f.read_text(encoding="utf-8")).get("style_pack") or st   # 导演稿写了 style_pack 就以它为准（和工作台新建项目一致）
     css = ROOT / "motion/styles" / f"{st or 'handdrawn-notes'}.css"
     if not css.exists(): css = ROOT / "motion/styles/handdrawn-notes.css"
@@ -114,7 +158,7 @@ def preview(sc, script_path, out):
         try: t = max(.5, float(RM.duration_for(name, data)) - .3)
         except Exception: t = 4
         df = tmp / f"{lid}.json"; df.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8"); o = tmp / lid
-        r = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / "render_motion.py"), str(ROOT / "motion/templates" / name), str(css), asp, str(df), str(o), "--snapshot", str(round(t, 2))], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / "render_motion.py"), str(tpl_dir(name)), str(css), asp, str(df), str(o), "--snapshot", str(round(t, 2))], capture_output=True, text=True)
         pngs = sorted(o.glob("*.png")) if o.exists() else []
         return lid, name, (pngs[0] if pngs else None), (r.stderr[-200:] if r.returncode else "")
     with ThreadPoolExecutor(2) as ex: res = list(ex.map(go, jobs))
@@ -136,7 +180,7 @@ def preview(sc, script_path, out):
 def variety(sc, est, W):
     """B-roll 丰富度：版式重复、种类、纯口播占比、该配画面没配的句子。"""
     try:
-        U = json.loads(USAGE_F.read_text(encoding="utf-8"))
+        U = usage()
     except Exception:
         return
     picks = {i["id"]: i["picks"] for i in U.get("intents", [])}; names = {i["id"]: i["name"] for i in U.get("intents", [])}
@@ -294,7 +338,7 @@ def main():
     elif rm == "talking" and sc.get("aspect") == "9x16" and not any((l.get("visual") or {}).get("type") == "screen" for l in sc.get("lines") or []):
         pass
     pk = sc.get("packaging_preset")
-    if pk and not (pathlib.Path(__file__).resolve().parents[2] / "engine/presets/packaging" / f"{pk}.json").exists() and pk not in ("p01-series", "p02-steps"):
+    if pk and not pk_file(pk).exists() and pk not in ("p01-series", "p02-steps"):
         E.append(f"packaging_preset `{pk}` 不存在（看 layout_guide.md 的「包装套装」表）")
 
     ids, prev_layout, streak, total = set(), None, 0, 0

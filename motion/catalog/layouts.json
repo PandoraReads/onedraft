@@ -43,7 +43,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/ab-split/examples/skill-vs.json"
-   ]
+   ],
+   "intents": [
+    "compare",
+    "over"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "叠在录屏 / 实拍上"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "同一件事用 / 不用两段效果并排对比，左右两段视频（或截图）同时播放",
+   "example": "同一句话，左边是没用 Skill 写的，右边是用了的，你自己看。"
   },
   {
    "name": "agenda-flash",
@@ -69,7 +81,17 @@
    "examples": [
     "motion/templates/agenda-flash/examples/overlay.json",
     "motion/templates/agenda-flash/examples/workbuddy.json"
-   ]
+   ],
+   "intents": [
+    "agenda"
+   ],
+   "intent_names": [
+    "预告本期内容"
+   ],
+   "tone": "高级",
+   "slot": "open",
+   "when": "开头 5 秒用超大字砸出本期 2–4 个环节",
+   "example": "这期就三件事：装插件、写导演 Skill、让它复用。"
   },
   {
    "name": "agent-sim",
@@ -114,7 +136,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/agent-sim/examples/daily.json"
-   ]
+   ],
+   "intents": [
+    "trend",
+    "growth"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "讲一群人随时间的此消彼长（留存、淘汰、传播）",
+   "example": "100 个说要日更的人，一年后还在更的，只剩 15 个。"
   },
   {
    "name": "anime-dash",
@@ -144,7 +178,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/anime-dash/examples/rush.json"
-   ]
+   ],
+   "intents": [
+    "hook",
+    "fun"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "节奏点 / 调侃 / 情绪起伏"
+   ],
+   "tone": "趣味",
+   "slot": "open",
+   "when": "热血、赶 deadline、冲刺感的一句话",
+   "example": "离发布只剩一小时，我要把这条视频剪完！"
   },
   {
    "name": "archive-lighttable",
@@ -184,7 +230,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/archive-lighttable/examples/ctx.json"
-   ]
+   ],
+   "intents": [
+    "evidence"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "核对原文 / 原始资料，发现流传的说法不对",
+   "example": "网上都说这句话是乔布斯说的，我翻了原始采访，根本不是。"
   },
   {
    "name": "assembly-line",
@@ -214,7 +270,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/assembly-line/examples/video.json"
-   ]
+   ],
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "一个东西经过几道工序被加工成成品（原稿→成片）",
+   "example": "一段口播进去，切口误、配字幕、加画面，出来就是成片。"
   },
   {
    "name": "assembly-steps",
@@ -239,7 +305,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/assembly-steps/examples/obsidian-plugin.json"
-   ]
+   ],
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "像组装说明书一样分步骤，适合搭建类教程",
+   "example": "搭这套系统只要四步，跟着装就行。"
   },
   {
    "name": "aurora-quote",
@@ -264,7 +340,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/aurora-quote/examples/judge.json"
-   ]
+   ],
+   "intents": [
+    "quote"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "抒情、温柔的金句，适合段落收尾或片尾前",
+   "example": "慢一点没关系，方向对就行。"
   },
   {
    "name": "before-after",
@@ -294,11 +380,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/before-after/examples/weekly-report.json"
-   ]
+   ],
+   "intents": [
+    "compare"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "同一件事改之前 / 改之后，强调变化",
+   "example": "以前剪一条要 3 小时，现在 20 分钟。"
   },
   {
    "name": "bo-badge",
-   "label": "bo-badge",
+   "label": "BO·员工工牌",
    "vars": [
     {
      "id": "title",
@@ -359,11 +455,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/bo-badge/examples/default.json"
-   ]
+   ],
+   "intents": [
+    "concept"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "介绍一个 Bot / 员工 / 角色：BotOffice 工牌落下来（部门、职责、工号、工时、等级）",
+   "example": "这位是我的选题编辑，每天早上交 3 个选题。"
   },
   {
    "name": "bo-branch",
-   "label": "bo-branch",
+   "label": "BO·分支图",
    "vars": [
     {
      "id": "title",
@@ -390,11 +496,21 @@
    "examples": [
     "motion/templates/bo-branch/examples/default.json",
     "motion/templates/bo-branch/examples/three.json"
-   ]
+   ],
+   "intents": [
+    "concept"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念"
+   ],
+   "tone": "清爽",
+   "slot": "body",
+   "when": "一个东西分出几条（仓库 → 工作区、需求 → 分工）：根卡 + 黑线 + 分支卡",
+   "example": "同一个仓库，开两个工作区，互不打架。"
   },
   {
    "name": "bo-chapter",
-   "label": "bo-chapter",
+   "label": "BO·章节页",
    "vars": [
     {
      "id": "tag",
@@ -426,11 +542,21 @@
    "examples": [
     "motion/templates/bo-chapter/examples/default.json",
     "motion/templates/bo-chapter/examples/single.json"
-   ]
+   ],
+   "intents": [
+    "turn"
+   ],
+   "intent_names": [
+    "转场 / 章节切换"
+   ],
+   "tone": "趣味",
+   "slot": "turn",
+   "when": "进入新章节：整屏章节色 + CHAPTER 标签 + 大标题；配合风格包按章节换底色",
+   "example": "第一部分，一个群里怎么让三家 Agent 接力。"
   },
   {
    "name": "bo-checklist",
-   "label": "bo-checklist",
+   "label": "BO·清单打勾",
    "vars": [
     {
      "id": "title",
@@ -456,11 +582,23 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/bo-checklist/examples/default.json"
-   ]
+   ],
+   "intents": [
+    "list",
+    "process"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "清爽",
+   "slot": "body",
+   "when": "清单 / 检查项逐条打勾，最后盖一个「全部搞定」圆章（3–6 条）",
+   "example": "上线前检查这 5 件事。"
   },
   {
    "name": "bo-compare",
-   "label": "bo-compare",
+   "label": "BO·前后对比",
    "vars": [
     {
      "id": "title",
@@ -491,11 +629,23 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/bo-compare/examples/default.json"
-   ]
+   ],
+   "intents": [
+    "compare",
+    "number"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "一个关键数字"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "用之前 / 用之后、旧方法 / 新方法的数字对比：两张卡 + VS + 进度条",
+   "example": "以前写一条文案要 6 小时，现在 1 小时。"
   },
   {
    "name": "bo-cycle",
-   "label": "bo-cycle",
+   "label": "BO·循环图",
    "vars": [
     {
      "id": "title",
@@ -526,11 +676,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/bo-cycle/examples/default.json"
-   ]
+   ],
+   "intents": [
+    "concept"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念"
+   ],
+   "tone": "清爽",
+   "slot": "body",
+   "when": "一个会循环 / 越转越好的过程：虚线环转动 + 圆心 + 3–4 个节点",
+   "example": "做完复盘，写进记忆，下次就更快。"
   },
   {
    "name": "bo-evidence",
-   "label": "bo-evidence",
+   "label": "BO·证据墙",
    "vars": [
     {
      "id": "title",
@@ -551,11 +711,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/bo-evidence/examples/default.json"
-   ]
+   ],
+   "intents": [
+    "evidence"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "摆证据：几条用户反馈 / 推文 / 评论截图斜贴在墙上，胶带 + 一句结论标签（名字用真实来源或标明示例）",
+   "example": "看看大家都怎么用它。"
   },
   {
    "name": "bo-fan",
-   "label": "bo-fan",
+   "label": "BO·工具卡扇形",
    "vars": [
     {
      "id": "title",
@@ -576,11 +746,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/bo-fan/examples/default.json"
-   ]
+   ],
+   "intents": [
+    "list"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "盘点几个工具 / 产品：卡片叠成一摞再扇形展开，最后一张（主推的）跳出来",
+   "example": "我每天用的就这 4 个工具。"
   },
   {
    "name": "bo-flow",
-   "label": "bo-flow",
+   "label": "BO·流水线",
    "vars": [
     {
      "id": "title",
@@ -606,11 +786,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/bo-flow/examples/default.json"
-   ]
+   ],
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "清爽",
+   "slot": "body",
+   "when": "一条流程 / 流水线的几步：步骤卡 + 虚线 + 小球跑过每一步（3–5 步）",
+   "example": "从选题到发布，一共四步。"
   },
   {
    "name": "bo-outro",
-   "label": "bo-outro",
+   "label": "BO·片尾",
    "vars": [
     {
      "id": "line",
@@ -637,11 +827,21 @@
    "examples": [
     "motion/templates/bo-outro/examples/default.json",
     "motion/templates/bo-outro/examples/paper.json"
-   ]
+   ],
+   "intents": [
+    "cta"
+   ],
+   "intent_names": [
+    "引导关注 / 导流 / 下期"
+   ],
+   "tone": "趣味",
+   "slot": "end",
+   "when": "收尾 / 下期见：方块机器人 + 一句标语 + 账号胶囊；配 botoffice-night 是夜景版",
+   "example": "人下班了，办公室还亮着，我们下期见。"
   },
   {
    "name": "bo-phone",
-   "label": "bo-phone",
+   "label": "BO·手机通知",
    "vars": [
     {
      "id": "title",
@@ -667,11 +867,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/bo-phone/examples/default.json"
-   ]
+   ],
+   "intents": [
+    "demo"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "人不在时后台进度 / 手机上收到通知：手机升起，通知一条条落下",
+   "example": "早上醒来，手机上已经是同事们的进度。"
   },
   {
    "name": "bo-quote",
-   "label": "bo-quote",
+   "label": "BO·金句卡",
    "vars": [
     {
      "id": "quote",
@@ -702,11 +912,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/bo-quote/examples/default.json"
-   ]
+   ],
+   "intents": [
+    "quote"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "金句 / 观点收束：白色引语卡落下，关键词划荧光笔；配 纸色底",
+   "example": "说到底，你不是一个人在创业。"
   },
   {
    "name": "bo-sticky",
-   "label": "bo-sticky",
+   "label": "BO·便签批注",
    "vars": [
     {
      "id": "title",
@@ -742,11 +962,23 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/bo-sticky/examples/default.json"
-   ]
+   ],
+   "intents": [
+    "demo",
+    "quote"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）",
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "清爽",
+   "slot": "body",
+   "when": "代码 / 文档上的一处重点：窗口里放代码（-/+ 标红绿），黄便签拍上去写意见",
+   "example": "我直接在这一行写意见，它就改。"
   },
   {
    "name": "bo-timeline",
-   "label": "bo-timeline",
+   "label": "BO·时间线",
    "vars": [
     {
      "id": "title",
@@ -767,11 +999,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/bo-timeline/examples/default.json"
-   ]
+   ],
+   "intents": [
+    "time"
+   ],
+   "intent_names": [
+    "时间线 / 历程"
+   ],
+   "tone": "清爽",
+   "slot": "body",
+   "when": "一天 / 一段时间里的几个节点：时间轴画出来，卡片上下交错（3–5 个）",
+   "example": "跟着我过一天：早上九点，大家已经坐好了。"
   },
   {
    "name": "bo-title",
-   "label": "bo-title",
+   "label": "BO·片头",
    "vars": [
     {
      "id": "title",
@@ -798,11 +1040,21 @@
    "examples": [
     "motion/templates/bo-title/examples/default.json",
     "motion/templates/bo-title/examples/launch.json"
-   ]
+   ],
+   "intents": [
+    "hook"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名"
+   ],
+   "tone": "趣味",
+   "slot": "open",
+   "when": "片头亮片名：方块头机器人掉下来 + 樱桃红标题块；BotOffice 风格片的默认片头",
+   "example": "这期聊聊我的 AI 同事们。"
   },
   {
    "name": "bo-window",
-   "label": "bo-window",
+   "label": "BO·窗口卡群聊",
    "vars": [
     {
      "id": "tag",
@@ -838,7 +1090,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/bo-window/examples/default.json"
-   ]
+   ],
+   "intents": [
+    "demo",
+    "concept"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）",
+    "定义 / 讲一个概念"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "讲多个 Agent / 同事在一个群里接力：窗口卡里左边成员、右边消息逐条出现，最后按下发送",
+   "example": "我把需求丢进群里，三家 Agent 自己分工。"
   },
   {
    "name": "boil-list",
@@ -868,7 +1132,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/boil-list/examples/time.json"
-   ]
+   ],
+   "intents": [
+    "list"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "轻松口吻的清单，线条一直轻轻抖，像手绘动画",
+   "example": "我每天必开的三个工具：Obsidian、剪映、Claude。"
   },
   {
    "name": "brand-outro",
@@ -898,7 +1172,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/brand-outro/examples/brand.json"
-   ]
+   ],
+   "intents": [
+    "cta"
+   ],
+   "intent_names": [
+    "引导关注 / 导流 / 下期"
+   ],
+   "tone": "高级",
+   "slot": "end",
+   "when": "片尾最后一句（固定用）",
+   "example": "—"
   },
   {
    "name": "breaking-news",
@@ -938,7 +1222,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/breaking-news/examples/model-release.json"
-   ]
+   ],
+   "intents": [
+    "news",
+    "hook"
+   ],
+   "intent_names": [
+    "新闻 / 资讯 / 发布",
+    "开场钩子 / 片名"
+   ],
+   "tone": "新闻",
+   "slot": "open",
+   "when": "爆炸性消息开场，红色突发条",
+   "example": "刚刚，OpenAI 又发了一个新模型。"
   },
   {
    "name": "brick-stack",
@@ -968,7 +1264,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/brick-stack/examples/account.json"
-   ]
+   ],
+   "intents": [
+    "list",
+    "growth"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "一点点积累、搭起来的过程（习惯、系统、作品集）",
+   "example": "每天一块小积木，30 天后就是一座塔。"
   },
   {
    "name": "briefing-board",
@@ -1008,7 +1316,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/briefing-board/examples/edit.json"
-   ]
+   ],
+   "intents": [
+    "options"
+   ],
+   "intent_names": [
+    "多方案比较 / 选型 / 优先级"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "几个方案逐项打勾打叉，最后拍板选一个",
+   "example": "三个剪辑方案我逐项比了一遍，最后选了剪映草稿。"
   },
   {
    "name": "browser-demo",
@@ -1048,7 +1366,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/browser-demo/examples/search.json"
-   ]
+   ],
+   "intents": [
+    "demo"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "没录屏时模拟浏览器里搜索、点击、出结果",
+   "example": "打开网页，搜「OneDraft」，第一条就是。"
   },
   {
    "name": "camera-journey",
@@ -1078,7 +1406,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/camera-journey/examples/ai-edit.json"
-   ]
+   ],
+   "intents": [
+    "turn",
+    "process"
+   ],
+   "intent_names": [
+    "转场 / 章节切换",
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "几张画面卡摆在大画布上，镜头沿红线一路推过去，一镜到底串起一整段",
+   "example": "从选题、写稿、录制到剪辑，这一路我都交给了 AI。"
   },
   {
    "name": "caption-news",
@@ -1108,7 +1448,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/caption-news/examples/bees.json"
-   ]
+   ],
+   "intents": [
+    "news"
+   ],
+   "intent_names": [
+    "新闻 / 资讯 / 发布"
+   ],
+   "tone": "新闻",
+   "slot": "body",
+   "when": "静音也能看懂的大字新闻，适合信息密集的资讯句",
+   "example": "Claude 新版本：长文更稳，价格不变。"
   },
   {
    "name": "case-file",
@@ -1143,7 +1493,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/case-file/examples/procras.json"
-   ]
+   ],
+   "intents": [
+    "evidence",
+    "recap"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘",
+    "回顾总结"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "把一个人 / 工具 / 案例当成案卷建档，最后盖章定性",
+   "example": "这个爆款我拆了一遍：标题、开头、结构，全在这儿。"
   },
   {
    "name": "chalk-board",
@@ -1178,7 +1540,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/chalk-board/examples/prompt.json"
-   ]
+   ],
+   "intents": [
+    "concept",
+    "recap"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "回顾总结"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "像老师上课在黑板上写要点、圈重点",
+   "example": "记住一个公式：好选题 = 具体的人 + 具体的痛。"
   },
   {
    "name": "chapter-bar",
@@ -1208,7 +1582,17 @@
     "motion/templates/chapter-bar/examples/chapters-paper.json",
     "motion/templates/chapter-bar/examples/progress-short.json",
     "motion/templates/chapter-bar/examples/progress.json"
-   ]
+   ],
+   "intents": [
+    "turn"
+   ],
+   "intent_names": [
+    "转场 / 章节切换"
+   ],
+   "tone": "纸感",
+   "slot": "turn",
+   "when": "章节切换条（工作台按 chapter 自动加，一般不用手写）",
+   "example": "第二部分：怎么写导演稿。"
   },
   {
    "name": "chat-thread",
@@ -1238,7 +1622,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/chat-thread/examples/bot-group.json"
-   ]
+   ],
+   "intents": [
+    "demo",
+    "story"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）",
+    "讲故事 / 场景 / 人物"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "群聊 / 私聊 / 和 AI 对话的过程，一条条气泡出现",
+   "example": "我在群里 @ 了一下 Bot，它两秒就回了。"
   },
   {
    "name": "city-symphony",
@@ -1278,7 +1674,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/city-symphony/examples/day.json"
-   ]
+   ],
+   "intents": [
+    "time",
+    "fun"
+   ],
+   "intent_names": [
+    "时间线 / 历程",
+    "节奏点 / 调侃 / 情绪起伏"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "很多小事踩着节拍堆起来（一天的节奏、一年的打卡）",
+   "example": "365 天，每一格都是一条视频。"
   },
   {
    "name": "collage-card",
@@ -1319,7 +1727,21 @@
    "examples": [
     "motion/templates/collage-card/examples/ai.json",
     "motion/templates/collage-card/examples/two.json"
-   ]
+   ],
+   "intents": [
+    "over",
+    "hook",
+    "quote"
+   ],
+   "intent_names": [
+    "叠在录屏 / 实拍上",
+    "开场钩子 / 片名",
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "趣味",
+   "slot": "over",
+   "when": "叠在口播 / 录屏上的米白纸片字幕卡（bg 用 green）：钩子、关键结论、本段要点，重点词用【】标红",
+   "example": "现在看到的口播和动效包装，全部都是 AI 做的。"
   },
   {
    "name": "collage-title",
@@ -1350,7 +1772,19 @@
    "examples": [
     "motion/templates/collage-title/examples/chinese.json",
     "motion/templates/collage-title/examples/style.json"
-   ]
+   ],
+   "intents": [
+    "hook",
+    "quote"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "每个字一块不同颜色、不同字体的剪报纸片，歪着贴上（纯大字版；要圈注和便签用 ransom-title）",
+   "example": "STYLE。"
   },
   {
    "name": "color-wipe",
@@ -1386,7 +1820,19 @@
    "examples": [
     "motion/templates/color-wipe/examples/codex-remotion.json",
     "motion/templates/color-wipe/examples/new-section.json"
-   ]
+   ],
+   "intents": [
+    "turn",
+    "over"
+   ],
+   "intent_names": [
+    "转场 / 章节切换",
+    "叠在录屏 / 实拍上"
+   ],
+   "tone": "高级",
+   "slot": "turn",
+   "when": "整屏色块扫过 + 一句大字，强转场或强调",
+   "example": "但是，问题来了。"
   },
   {
    "name": "comic-panels",
@@ -1411,7 +1857,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/comic-panels/examples/weekly-report.json"
-   ]
+   ],
+   "intents": [
+    "story",
+    "pain"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物",
+    "痛点 / 焦虑场景"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "一个小场景拆成几格漫画讲",
+   "example": "老板说要做视频，我打开剪映，然后盯着屏幕发呆了一小时。"
   },
   {
    "name": "compare-card",
@@ -1459,7 +1917,17 @@
    "examples": [
     "motion/templates/compare-card/examples/claude-vs-gpt.json",
     "motion/templates/compare-card/examples/prompt-wrong-right.json"
-   ]
+   ],
+   "intents": [
+    "compare"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "两个东西左右各列几条优缺点",
+   "example": "写长文选 Claude 还是 ChatGPT？我各列三条。"
   },
   {
    "name": "countdown",
@@ -1489,7 +1957,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/countdown/examples/launch.json"
-   ]
+   ],
+   "intents": [
+    "pain",
+    "hook"
+   ],
+   "intent_names": [
+    "痛点 / 焦虑场景",
+    "开场钩子 / 片名"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "时间紧迫、倒计时、限时",
+   "example": "你只有 3 秒抓住观众。"
   },
   {
    "name": "crayon-page",
@@ -1509,7 +1989,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/crayon-page/examples/helper.json"
-   ]
+   ],
+   "intents": [
+    "story"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "温暖的小故事、童年回忆、简单的愿景",
+   "example": "我想要的生活很简单：一间小房子，每天写点东西。"
   },
   {
    "name": "cutaway",
@@ -1544,7 +2034,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/cutaway/examples/prompt.json"
-   ]
+   ],
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "把一个东西剖开，看里面有哪些零件",
+   "example": "一条好视频剖开来看，其实就四个零件。"
   },
   {
    "name": "cycle",
@@ -1588,7 +2088,17 @@
     "motion/templates/cycle/examples/flywheel.json",
     "motion/templates/cycle/examples/orbit-paper.json",
     "motion/templates/cycle/examples/orbit.json"
-   ]
+   ],
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "闭环 / 飞轮 / 循环往复的几个环节",
+   "example": "写、发、看数据、改，这个循环转起来就停不下来。"
   },
   {
    "name": "data-bar",
@@ -1639,7 +2149,17 @@
    "examples": [
     "motion/templates/data-bar/examples/apex-big.json",
     "motion/templates/data-bar/examples/apex-downloads.json"
-   ]
+   ],
+   "intents": [
+    "trend"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "几项数据横向比大小",
+   "example": "三个平台的完播率：小红书 42%，抖音 31%，B 站 58%。"
   },
   {
    "name": "data-blocks",
@@ -1679,7 +2199,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/data-blocks/examples/vs.json"
-   ]
+   ],
+   "intents": [
+    "trend",
+    "growth"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "两组数据一年年堆高，看谁反超",
+   "example": "第三年，视频收入第一次超过了图文。"
   },
   {
    "name": "data-story",
@@ -1714,7 +2246,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/data-story/examples/apex-growth.json"
-   ]
+   ],
+   "intents": [
+    "trend"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "一条折线讲涨跌，标出拐点",
+   "example": "粉丝在第三个月突然涨起来，就是因为这条视频。"
   },
   {
    "name": "data-stripes",
@@ -1749,7 +2291,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/data-stripes/examples/weekly.json"
-   ]
+   ],
+   "intents": [
+    "trend"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "一长串数据（每天 / 每月）用色条深浅讲故事",
+   "example": "这是我一整年的更新记录，颜色越深更得越多。"
   },
   {
    "name": "definition-card",
@@ -1794,7 +2346,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/definition-card/examples/agent.json"
-   ]
+   ],
+   "intents": [
+    "concept"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "给一个词下定义，最标准的概念卡",
+   "example": "Agent，说白了就是能自己动手干活的 AI。"
   },
   {
    "name": "desktop-flythrough",
@@ -1824,7 +2386,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/desktop-flythrough/examples/note.json"
-   ]
+   ],
+   "intents": [
+    "demo",
+    "process"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）",
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "一份东西在几个 App 之间流转（Obsidian→剪映→发布）",
+   "example": "笔记写完，自动进剪映，剪好直接发出去。"
   },
   {
    "name": "detective-board",
@@ -1854,7 +2428,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/detective-board/examples/bot-off-track.json"
-   ]
+   ],
+   "intents": [
+    "cause",
+    "evidence"
+   ],
+   "intent_names": [
+    "原因分析 / 推导 / 拆问题",
+    "证据 / 辟谣 / 核对 / 揭秘"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "几条线索用红线连起来，推出一个结论",
+   "example": "播放量低、完播率低、点赞也低，线索都指向一个地方：开头。"
   },
   {
    "name": "dither-print",
@@ -1884,7 +2470,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/dither-print/examples/moon.json"
-   ]
+   ],
+   "intents": [
+    "story"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "讲历史、老照片、第一次传回来的画面",
+   "example": "1966 年，第一张月球近照就是这样一行行传回地球的。"
   },
   {
    "name": "double-exposure",
@@ -1909,7 +2505,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/double-exposure/examples/seen.json"
-   ]
+   ],
+   "intents": [
+    "quote",
+    "story"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论",
+    "讲故事 / 场景 / 人物"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "讲人和经历、灵感来源，偏抒情",
+   "example": "你看过的每一部作品，最后都会变成你做出来的样子。"
   },
   {
    "name": "dual-stat",
@@ -1940,7 +2548,19 @@
    "examples": [
     "motion/templates/dual-stat/examples/claude-calls.json",
     "motion/templates/dual-stat/examples/paper3.json"
-   ]
+   ],
+   "intents": [
+    "number",
+    "compare"
+   ],
+   "intent_names": [
+    "一个关键数字",
+    "二选一对比 / 前后变化"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "两三个图标 + 大数字滚动 + 黄色标签，并排讲几个关键数字（可 bg green 叠在口播上）",
+   "example": "以前自己剪要 10 小时，现在 3 小时，额外花费 0 元。"
   },
   {
    "name": "evidence-timeline",
@@ -1975,7 +2595,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/evidence-timeline/examples/viral.json"
-   ]
+   ],
+   "intents": [
+    "evidence",
+    "time"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘",
+    "时间线 / 历程"
+   ],
+   "tone": "新闻",
+   "slot": "body",
+   "when": "多个来源按时间排开，指向同一个结论",
+   "example": "官方公告、用户截图、媒体报道，时间线全对上了。"
   },
   {
    "name": "exploded",
@@ -2005,7 +2637,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/exploded/examples/agent-parts.json"
-   ]
+   ],
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "把一个整体炸开成几块，标出每块名字",
+   "example": "一个好提示词拆开是五块：角色、任务、背景、格式、例子。"
   },
   {
    "name": "firefly-text",
@@ -2030,7 +2672,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/firefly-text/examples/burst.json"
-   ]
+   ],
+   "intents": [
+    "quote",
+    "number"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论",
+    "一个关键数字"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "光点聚成一个词或数字，适合安静的强调",
+   "example": "最后留下来的，只有两个字：坚持。"
   },
   {
    "name": "fishbone",
@@ -2065,7 +2719,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/fishbone/examples/ai-tone.json"
-   ]
+   ],
+   "intents": [
+    "cause"
+   ],
+   "intent_names": [
+    "原因分析 / 推导 / 拆问题"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "一个问题有好几类原因",
+   "example": "视频没流量，原因无非这四类。"
   },
   {
    "name": "flow-field",
@@ -2100,7 +2764,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/flow-field/examples/traffic.json"
-   ]
+   ],
+   "intents": [
+    "cause",
+    "trend"
+   ],
+   "intent_names": [
+    "原因分析 / 推导 / 拆问题",
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "很多分散的东西最后汇成一股（注意力、流量、资金）",
+   "example": "所有的流量，最后都流向了同一个地方。"
   },
   {
    "name": "frame-break",
@@ -2135,7 +2811,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/frame-break/examples/bot.json"
-   ]
+   ],
+   "intents": [
+    "hook"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名"
+   ],
+   "tone": "趣味",
+   "slot": "open",
+   "when": "海报里的东西冲出画框，强钩子开场",
+   "example": "这个工具，真的不讲武德。"
   },
   {
    "name": "frame-question",
@@ -2171,7 +2857,19 @@
    "examples": [
     "motion/templates/frame-question/examples/paper.json",
     "motion/templates/frame-question/examples/why-claude.json"
-   ]
+   ],
+   "intents": [
+    "hook",
+    "pain"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "痛点 / 焦虑场景"
+   ],
+   "tone": "高级",
+   "slot": "open",
+   "when": "四角括号框住两行铺垫 + 一行黄色问题，抛问题式开场",
+   "example": "你有没有想过，剪一条视频到底要多久？"
   },
   {
    "name": "framework",
@@ -2213,7 +2911,17 @@
     "motion/templates/framework/examples/content-cycle.json",
     "motion/templates/framework/examples/learning-pyramid.json",
     "motion/templates/framework/examples/para-quadrant.json"
-   ]
+   ],
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "讲一个方法论框架的几个部分（PARA、5W1H）",
+   "example": "PARA 就四个格子：项目、领域、资源、归档。"
   },
   {
    "name": "funnel",
@@ -2243,7 +2951,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/funnel/examples/leads.json"
-   ]
+   ],
+   "intents": [
+    "trend",
+    "process"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "层层筛选、转化率",
+   "example": "1000 个人看到，100 个点进来，最后 3 个下单。"
   },
   {
    "name": "game-show",
@@ -2283,7 +3003,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/game-show/examples/ai.json"
-   ]
+   ],
+   "intents": [
+    "fun",
+    "agenda"
+   ],
+   "intent_names": [
+    "节奏点 / 调侃 / 情绪起伏",
+    "预告本期内容"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "综艺感的出场 + 成绩单，适合盘点比赛结果",
+   "example": "五个 AI 同台比剪辑，成绩出来了。"
   },
   {
    "name": "gilded-initial",
@@ -2313,7 +3045,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/gilded-initial/examples/focus.json"
-   ]
+   ],
+   "intents": [
+    "concept",
+    "quote"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "很正式、有仪式感的一段话或原则",
+   "example": "我给自己定的第一条原则：只写自己真用过的。"
   },
   {
    "name": "glass-hero",
@@ -2343,7 +3087,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/glass-hero/examples/od.json"
-   ]
+   ],
+   "intents": [
+    "concept",
+    "list"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "列清单 / 盘点几个"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "隆重介绍一个产品 / 功能和它的几个卖点",
+   "example": "OneDraft 1.0：一键成片、横竖都能出、草稿能改。"
   },
   {
    "name": "guide-card",
@@ -2378,7 +3134,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/guide-card/examples/bot-town.json"
-   ]
+   ],
+   "intents": [
+    "cta"
+   ],
+   "intent_names": [
+    "引导关注 / 导流 / 下期"
+   ],
+   "tone": "纸感",
+   "slot": "end",
+   "when": "引导关注、评论、领取资料的小卡",
+   "example": "模板我放在评论区了，自己去领。"
   },
   {
    "name": "hero-stat",
@@ -2418,7 +3184,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/hero-stat/examples/saved.json"
-   ]
+   ],
+   "intents": [
+    "number"
+   ],
+   "intent_names": [
+    "一个关键数字"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "一个大数字翻滚计数 + 单位 + 换算",
+   "example": "用了一个月，我省下了 1280 分钟。"
   },
   {
    "name": "hud-lock",
@@ -2443,7 +3219,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/hud-lock/examples/title.json"
-   ]
+   ],
+   "intents": [
+    "evidence",
+    "number"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘",
+    "一个关键数字"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "锁定一个目标做分析，读数一条条打出来",
+   "example": "我把这个爆款标题放进去分析了一下。"
   },
   {
    "name": "impasto-strokes",
@@ -2468,7 +3256,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/impasto-strokes/examples/plan.json"
-   ]
+   ],
+   "intents": [
+    "hook",
+    "quote"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "高级",
+   "slot": "open",
+   "when": "大气的标题、有分量的一句话",
+   "example": "做内容，就是一场长跑。"
   },
   {
    "name": "ink-bloom",
@@ -2498,7 +3298,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/ink-bloom/examples/slow.json"
-   ]
+   ],
+   "intents": [
+    "quote",
+    "concept"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论",
+    "定义 / 讲一个概念"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "中式、古意、哲理感的一句话",
+   "example": "慢慢来，比较快。"
   },
   {
    "name": "instruction-manual",
@@ -2528,7 +3340,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/instruction-manual/examples/bot.json"
-   ]
+   ],
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "像说明书一样的编号步骤，最后一步说明书里没有（反转）",
+   "example": "按教程一步步做都没问题，最后一步，教程里没写。"
   },
   {
    "name": "iso-crowd",
@@ -2558,7 +3380,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/iso-crowd/examples/opc.json"
-   ]
+   ],
+   "intents": [
+    "story",
+    "trend"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物",
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "讲一群人、一个团队、不同角色站位",
+   "example": "一个人的公司，其实有五个 AI 同事。"
   },
   {
    "name": "iso-journey",
@@ -2588,7 +3422,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/iso-journey/examples/topic.json"
-   ]
+   ],
+   "intents": [
+    "process",
+    "growth"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "一段旅程的几站，小东西一路走过去",
+   "example": "一个选题从想法到发布，要经过这五站。"
   },
   {
    "name": "isometric-stack",
@@ -2618,7 +3464,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/isometric-stack/examples/ai-stack.json"
-   ]
+   ],
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "从底层到上层一层层叠起来",
+   "example": "最底层是笔记，中间是 Skill，最上面才是成片。"
   },
   {
    "name": "kinetic-quote",
@@ -2648,7 +3504,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/kinetic-quote/examples/coworker.json"
-   ]
+   ],
+   "intents": [
+    "quote"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "一句话像砖块一样砌起来，适合有力量的观点",
+   "example": "工具会过时，但搭系统的能力不会。"
   },
   {
    "name": "kino-montage",
@@ -2678,7 +3544,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/kino-montage/examples/empire.json"
-   ]
+   ],
+   "intents": [
+    "hook",
+    "number"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "一个关键数字"
+   ],
+   "tone": "高级",
+   "slot": "open",
+   "when": "斜切色块 + 大数字砸下，宣言式开场",
+   "example": "一年，365 条，一条没断。"
   },
   {
    "name": "lidar-survey",
@@ -2708,7 +3586,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/lidar-survey/examples/notes.json"
-   ]
+   ],
+   "intents": [
+    "evidence",
+    "structure"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘",
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "从一堆杂乱信息里扫出隐藏的结构",
+   "example": "看似杂乱的 100 条爆款，扫一遍就看出规律了。"
   },
   {
    "name": "liquid-morph",
@@ -2733,7 +3623,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/liquid-morph/examples/flow.json"
-   ]
+   ],
+   "intents": [
+    "turn",
+    "concept"
+   ],
+   "intent_names": [
+    "转场 / 章节切换",
+    "定义 / 讲一个概念"
+   ],
+   "tone": "高级",
+   "slot": "turn",
+   "when": "几个关键词之间流动变形，讲「从 A 变成 B」",
+   "example": "想法变成文字，文字变成视频。"
   },
   {
    "name": "living-screencast",
@@ -2758,7 +3660,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/living-screencast/examples/plan.json"
-   ]
+   ],
+   "intents": [
+    "demo"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "小人在界面里走来走去点按钮，代替枯燥录屏",
+   "example": "你只要点这里，再点这里，就好了。"
   },
   {
    "name": "logic-tree",
@@ -2798,7 +3710,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/logic-tree/examples/traffic.json"
-   ]
+   ],
+   "intents": [
+    "cause",
+    "structure"
+   ],
+   "intent_names": [
+    "原因分析 / 推导 / 拆问题",
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "一个问题往下拆成几个分支",
+   "example": "涨粉慢，可以拆成三个问题来看。"
   },
   {
    "name": "long-pan",
@@ -2838,7 +3762,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/long-pan/examples/fans.json"
-   ]
+   ],
+   "intents": [
+    "time",
+    "trend"
+   ],
+   "intent_names": [
+    "时间线 / 历程",
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "一个长画卷横移过去，数字从少到多",
+   "example": "从第一个用户到第一万个，走了两年。"
   },
   {
    "name": "manga-moment",
@@ -2863,7 +3799,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/manga-moment/examples/night.json"
-   ]
+   ],
+   "intents": [
+    "story",
+    "pain"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物",
+    "痛点 / 焦虑场景"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "戏剧性的瞬间，拆成几格黑白漫画",
+   "example": "那一刻我才发现：文件根本没保存。"
   },
   {
    "name": "map-explainer",
@@ -2888,7 +3836,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/map-explainer/examples/zoom.json"
-   ]
+   ],
+   "intents": [
+    "number",
+    "structure"
+   ],
+   "intent_names": [
+    "一个关键数字",
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "从全局一层层放大到一个点，最后给数字",
+   "example": "全国 1000 万博主，知识区 50 万，做 AI 的只有 2 万。"
   },
   {
    "name": "marker-words",
@@ -2918,7 +3878,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/marker-words/examples/value.json"
-   ]
+   ],
+   "intents": [
+    "concept",
+    "quote"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "几个关键词用马克笔写在白纸上，箭头串起来",
+   "example": "选题、结构、钩子，三个词记住就够了。"
   },
   {
    "name": "math-derive",
@@ -2953,7 +3925,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/math-derive/examples/fans.json"
-   ]
+   ],
+   "intents": [
+    "cause"
+   ],
+   "intent_names": [
+    "原因分析 / 推导 / 拆问题"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "像推公式一样算一笔账",
+   "example": "一条视频省 2 小时，一个月 30 条，就是 60 小时。"
   },
   {
    "name": "microgame",
@@ -2983,7 +3965,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/microgame/examples/video.json"
-   ]
+   ],
+   "intents": [
+    "fun",
+    "list"
+   ],
+   "intent_names": [
+    "节奏点 / 调侃 / 情绪起伏",
+    "列清单 / 盘点几个"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "一关一个指令、越来越快，适合快节奏连续小任务",
+   "example": "选题、写稿、录音、剪辑、发布，五关一口气通关。"
   },
   {
    "name": "microscope-zoom",
@@ -3008,7 +4002,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/microscope-zoom/examples/hook.json"
-   ]
+   ],
+   "intents": [
+    "number",
+    "evidence"
+   ],
+   "intent_names": [
+    "一个关键数字",
+    "证据 / 辟谣 / 核对 / 揭秘"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "放大看细节，一级级放大找到关键",
+   "example": "放大到每一帧看，问题出在第三秒。"
   },
   {
    "name": "mood-forecast",
@@ -3033,7 +4039,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/mood-forecast/examples/learning-mood.json"
-   ]
+   ],
+   "intents": [
+    "pain",
+    "growth"
+   ],
+   "intent_names": [
+    "痛点 / 焦虑场景",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "用天气预报讲一周的状态 / 心情变化",
+   "example": "周一阴，周三有暴雨，周五终于放晴。"
   },
   {
    "name": "multi-cursor",
@@ -3075,7 +4093,19 @@
     "motion/templates/multi-cursor/examples/botoffice.json",
     "motion/templates/multi-cursor/examples/green.json",
     "motion/templates/multi-cursor/examples/sfx-skill.json"
-   ]
+   ],
+   "intents": [
+    "process",
+    "hook"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流",
+    "开场钩子 / 片名"
+   ],
+   "tone": "科技",
+   "slot": "full",
+   "when": "几个带名字和状态的彩色光标，主光标逐句打字、旧句变灰上推、关键词选中高亮；讲多个 Agent 协作 / AI 正在写，也可当无口播片头",
+   "example": "需求只说一次，Claude 写代码、Codex 跑测试。"
   },
   {
    "name": "museum-exhibit",
@@ -3100,7 +4130,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/museum-exhibit/examples/note-tools.json"
-   ]
+   ],
+   "intents": [
+    "list"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "把几个作品 / 工具当展品陈列，有收藏感",
+   "example": "这三个工具，是我用了三年留下来的镇馆之宝。"
   },
   {
    "name": "news-headline",
@@ -3145,7 +4185,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/news-headline/examples/model-release.json"
-   ]
+   ],
+   "intents": [
+    "news"
+   ],
+   "intent_names": [
+    "新闻 / 资讯 / 发布"
+   ],
+   "tone": "新闻",
+   "slot": "body",
+   "when": "一条新闻标题卡",
+   "example": "昨天，剪映上线了 AI 自动剪辑。"
   },
   {
    "name": "news-package",
@@ -3190,7 +4240,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/news-package/examples/daily.json"
-   ]
+   ],
+   "intents": [
+    "news",
+    "agenda"
+   ],
+   "intent_names": [
+    "新闻 / 资讯 / 发布",
+    "预告本期内容"
+   ],
+   "tone": "新闻",
+   "slot": "open",
+   "when": "电视新闻开场：串联单 + 标题条，适合资讯合集开头",
+   "example": "本周 AI 圈三件大事。"
   },
   {
    "name": "newsreel",
@@ -3215,7 +4277,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/newsreel/examples/charleston.json"
-   ]
+   ],
+   "intents": [
+    "story",
+    "news"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物",
+    "新闻 / 资讯 / 发布"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "老电影字幕卡，讲过去的事或复古调侃",
+   "example": "很久很久以前，剪一条视频要一整天。"
   },
   {
    "name": "notif-stack",
@@ -3255,7 +4329,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/notif-stack/examples/monday.json"
-   ]
+   ],
+   "intents": [
+    "pain",
+    "hook"
+   ],
+   "intent_names": [
+    "痛点 / 焦虑场景",
+    "开场钩子 / 片名"
+   ],
+   "tone": "科技",
+   "slot": "open",
+   "when": "通知一条条压下来，信息过载、被打扰",
+   "example": "早上一睁眼，99+ 条消息。"
   },
   {
    "name": "numbered-list",
@@ -3287,7 +4373,17 @@
    ],
    "examples": [
     "motion/templates/numbered-list/examples/ai-tools.json"
-   ]
+   ],
+   "intents": [
+    "list"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "最标准的编号清单",
+   "example": "让我效率翻倍的 5 个 AI 工具。"
   },
   {
    "name": "office-helper",
@@ -3322,7 +4418,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/office-helper/examples/write.json"
-   ]
+   ],
+   "intents": [
+    "fun",
+    "demo",
+    "pain"
+   ],
+   "intent_names": [
+    "节奏点 / 调侃 / 情绪起伏",
+    "演示操作（没有录屏时）",
+    "痛点 / 焦虑场景"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "调侃「AI 助手主动来帮忙」的场景",
+   "example": "你刚打开文档，AI 就跳出来问：要我帮你写吗？"
   },
   {
    "name": "one-line",
@@ -3352,7 +4462,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/one-line/examples/path.json"
-   ]
+   ],
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "一根线串起所有节点，强调一气呵成",
+   "example": "从选题到发布，一条线走到底。"
   },
   {
    "name": "option-wall",
@@ -3382,7 +4502,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/option-wall/examples/writing-tools.json"
-   ]
+   ],
+   "intents": [
+    "options"
+   ],
+   "intent_names": [
+    "多方案比较 / 选型 / 优先级"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "几个方案摆一墙，标价格 / 优缺点",
+   "example": "市面上五个剪辑工具，我都试过了。"
   },
   {
    "name": "origami-fold",
@@ -3407,7 +4537,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/origami-fold/examples/plan.json"
-   ]
+   ],
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "一步步折出来，最后展开成结论",
+   "example": "一张白纸折三下，就是一个完整的视频结构。"
   },
   {
    "name": "pain-solution",
@@ -3437,7 +4577,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/pain-solution/examples/memory-keeper.json"
-   ]
+   ],
+   "intents": [
+    "pain"
+   ],
+   "intent_names": [
+    "痛点 / 焦虑场景"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "痛点在上、方案在下的标准卡",
+   "example": "剪辑太慢？一键出草稿。"
   },
   {
    "name": "pastel-picks",
@@ -3462,7 +4612,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/pastel-picks/examples/tools.json"
-   ]
+   ],
+   "intents": [
+    "list"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "种草清单，粉彩卡片弹出来，小红书感",
+   "example": "这三个小众 App，用过就回不去了。"
   },
   {
    "name": "pen-plotter",
@@ -3502,7 +4662,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/pen-plotter/examples/fans.json"
-   ]
+   ],
+   "intents": [
+    "trend"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "笔头一笔笔画出数据曲线",
+   "example": "这是我过去 12 个月的播放量曲线。"
   },
   {
    "name": "pen-wash",
@@ -3527,7 +4697,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/pen-wash/examples/studio.json"
-   ]
+   ],
+   "intents": [
+    "story"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "城市、街景、场景感的回忆",
+   "example": "那年我在杭州，每天下班后去咖啡馆写东西。"
   },
   {
    "name": "pencil-hatch",
@@ -3552,7 +4732,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/pencil-hatch/examples/time.json"
-   ]
+   ],
+   "intents": [
+    "concept",
+    "structure"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "科普插画感，先勾轮廓再涂色标注",
+   "example": "大脑处理信息，大概分三个区域。"
   },
   {
    "name": "pictogram-beats",
@@ -3577,7 +4769,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/pictogram-beats/examples/ai-day.json"
-   ]
+   ],
+   "intents": [
+    "trend",
+    "fun"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "节奏点 / 调侃 / 情绪起伏"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "图标踩点出现，讲比例或节奏",
+   "example": "每 10 个人里，有 7 个刷到就划走。"
   },
   {
    "name": "pictogram-count",
@@ -3617,7 +4821,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/pictogram-count/examples/follow.json"
-   ]
+   ],
+   "intents": [
+    "trend",
+    "number"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "一个关键数字"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "同一个符号铺满一片，最后点亮其中几个",
+   "example": "100 个人里，只有 1 个会真的去做。"
   },
   {
    "name": "pixel-quest",
@@ -3647,7 +4863,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/pixel-quest/examples/newbie.json"
-   ]
+   ],
+   "intents": [
+    "growth",
+    "process"
+   ],
+   "intent_names": [
+    "成长 / 升级 / 进度 / 坚持",
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "像素小人一关关跳到终点，阶段性成长",
+   "example": "新手村、第一千粉、第一个商单、全职，一关关打过来。"
   },
   {
    "name": "pixel-rpg",
@@ -3682,7 +4910,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/pixel-rpg/examples/hero.json"
-   ]
+   ],
+   "intents": [
+    "growth",
+    "options"
+   ],
+   "intent_names": [
+    "成长 / 升级 / 进度 / 坚持",
+    "多方案比较 / 选型 / 优先级"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "属性条上涨、LEVEL UP，学会一个技能 / 工具后的提升",
+   "example": "学会这个 Skill，剪辑效率直接 +80。"
   },
   {
    "name": "pop-wall",
@@ -3712,7 +4952,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/pop-wall/examples/same.json"
-   ]
+   ],
+   "intents": [
+    "list",
+    "options"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "多方案比较 / 选型 / 优先级"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "同一个东西印一面墙，最后有一格不一样（讲与众不同）",
+   "example": "满屏都是一样的模板视频，你要做那个不一样的。"
   },
   {
    "name": "popup-book",
@@ -3742,7 +4994,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/popup-book/examples/video.json"
-   ]
+   ],
+   "intents": [
+    "structure",
+    "story"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理",
+    "讲故事 / 场景 / 人物"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "一层层立起来，最后一层是结论",
+   "example": "一层是选题，一层是结构，最上面一层是你的观点。"
   },
   {
    "name": "portal-worlds",
@@ -3772,7 +5036,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/portal-worlds/examples/noai.json"
-   ]
+   ],
+   "intents": [
+    "fun",
+    "story"
+   ],
+   "intent_names": [
+    "节奏点 / 调侃 / 情绪起伏",
+    "讲故事 / 场景 / 人物"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "穿越几个平行世界（如果换一种选择会怎样）",
+   "example": "如果当初我没开始做视频，现在会在哪个世界？"
   },
   {
    "name": "precise-mechanism",
@@ -3802,7 +5078,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/precise-mechanism/examples/auto.json"
-   ]
+   ],
+   "intents": [
+    "structure",
+    "cause"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理",
+    "原因分析 / 推导 / 拆问题"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "几个环节像齿轮联动，一个带动一个",
+   "example": "选题带动写稿，写稿带动剪辑，一环扣一环。"
   },
   {
    "name": "prompt-form",
@@ -3839,7 +5127,17 @@
     "motion/templates/prompt-form/examples/green.json",
     "motion/templates/prompt-form/examples/lme-reading.json",
     "motion/templates/prompt-form/examples/year-report.json"
-   ]
+   ],
+   "intents": [
+    "concept"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念"
+   ],
+   "tone": "清爽",
+   "slot": "full",
+   "when": "一张表单（背景 / 要求 / 限制…）逐行高亮打字、弹出小标签，最后盖章「一次就能用」；讲提示词框架、模板怎么填",
+   "example": "按这三段式来写：背景、要求、限制。"
   },
   {
    "name": "proof-steps",
@@ -3869,7 +5167,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/proof-steps/examples/run-first.json"
-   ]
+   ],
+   "intents": [
+    "cause"
+   ],
+   "intent_names": [
+    "原因分析 / 推导 / 拆问题"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "一步步逻辑推导出结论",
+   "example": "如果时间有限，又必须日更，那唯一的办法就是自动化。"
   },
   {
    "name": "quadrant",
@@ -3914,7 +5222,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/quadrant/examples/tools.json"
-   ]
+   ],
+   "intents": [
+    "options"
+   ],
+   "intent_names": [
+    "多方案比较 / 选型 / 优先级"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "两条轴分四类，讲优先级 / 分类",
+   "example": "重要又紧急的先做，不重要不紧急的直接删。"
   },
   {
    "name": "quest-list",
@@ -3949,7 +5267,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/quest-list/examples/ai-newbie.json"
-   ]
+   ],
+   "intents": [
+    "list",
+    "growth"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "任务清单逐个打勾，有闯关感",
+   "example": "今天的任务：写稿、录音、剪辑，全部完成。"
   },
   {
    "name": "quote-card",
@@ -3984,7 +5314,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/quote-card/examples/system.json"
-   ]
+   ],
+   "intents": [
+    "quote"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "最标准的金句卡",
+   "example": "工具会过时，但搭建系统的能力不会。"
   },
   {
    "name": "radar",
@@ -4019,7 +5359,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/radar/examples/writing.json"
-   ]
+   ],
+   "intents": [
+    "options"
+   ],
+   "intent_names": [
+    "多方案比较 / 选型 / 优先级"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "多维能力对比（3–8 项）",
+   "example": "从速度、质量、价格、易用、生态五个维度比一比。"
   },
   {
    "name": "radar-scan",
@@ -4049,7 +5399,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/radar-scan/examples/week.json"
-   ]
+   ],
+   "intents": [
+    "evidence",
+    "news"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘",
+    "新闻 / 资讯 / 发布"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "扫描一圈，目标一个个被发现",
+   "example": "我扫了一遍最近的热门选题，发现这几个机会。"
   },
   {
    "name": "ransom-title",
@@ -4079,7 +5441,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/ransom-title/examples/style.json"
-   ]
+   ],
+   "intents": [
+    "hook",
+    "quote",
+    "recap"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "金句 / 观点 / 结论",
+    "回顾总结"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "杂志剪下的字母一个个拍上来拼成大字，旁边贴圈注和便利贴；适合风格展示、结尾点题、关键词定格",
+   "example": "更多的动效风格，我整理成了一份文档。"
   },
   {
    "name": "recap",
@@ -4109,7 +5485,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/recap/examples/episode.json"
-   ]
+   ],
+   "intents": [
+    "recap"
+   ],
+   "intent_names": [
+    "回顾总结"
+   ],
+   "tone": "纸感",
+   "slot": "end",
+   "when": "最标准的回顾总结",
+   "example": "总结一下今天的三个要点。"
   },
   {
    "name": "receipt",
@@ -4144,7 +5530,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/receipt/examples/ai-bill.json"
-   ]
+   ],
+   "intents": [
+    "list",
+    "recap"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "回顾总结"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "像小票一样列出花了什么 / 得到什么，最后有合计",
+   "example": "做一条视频的成本清单：时间 2 小时，工具 0 元。"
   },
   {
    "name": "recipe",
@@ -4179,7 +5577,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/recipe/examples/prompt.json"
-   ]
+   ],
+   "intents": [
+    "process",
+    "structure"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流",
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "像调配方一样把几种配料按比例倒进去",
+   "example": "好提示词的配方：角色 1 份，任务 2 份，例子 3 份。"
   },
   {
    "name": "retro-lesson",
@@ -4209,7 +5619,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/retro-lesson/examples/hallu.json"
-   ]
+   ],
+   "intents": [
+    "concept"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "老科普片口吻讲一个知识点，轻松有梗",
+   "example": "小朋友们，今天我们来认识一下什么叫 API。"
   },
   {
    "name": "riso-layers",
@@ -4234,7 +5654,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/riso-layers/examples/video.json"
-   ]
+   ],
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "几层叠加才得到完整画面（几个要素缺一不可）",
+   "example": "内容、包装、发布时机，三层叠在一起才有爆款。"
   },
   {
    "name": "route-map",
@@ -4264,7 +5694,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/route-map/examples/ai-learning.json"
-   ]
+   ],
+   "intents": [
+    "process",
+    "growth"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "学习 / 成长路线图，几个站点",
+   "example": "零基础学 AI 剪辑，按这条路线走。"
   },
   {
    "name": "rubber-sign",
@@ -4294,7 +5736,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/rubber-sign/examples/stop.json"
-   ]
+   ],
+   "intents": [
+    "fun",
+    "cta"
+   ],
+   "intent_names": [
+    "节奏点 / 调侃 / 情绪起伏",
+    "引导关注 / 导流 / 下期"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "小人蹦出来举牌说一句话，俏皮提醒",
+   "example": "注意！这一步千万别跳过。"
   },
   {
    "name": "satellite-briefing",
@@ -4329,7 +5783,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/satellite-briefing/examples/todo.json"
-   ]
+   ],
+   "intents": [
+    "compare"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "同一个地方前后两张俯视图滑块对比",
+   "example": "一年前和现在的工作台，你看变化有多大。"
   },
   {
    "name": "scale-zoom",
@@ -4349,7 +5813,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/scale-zoom/examples/funnel.json"
-   ]
+   ],
+   "intents": [
+    "trend",
+    "number"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "一个关键数字"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "从大到小一层层缩，讲规模 / 筛选",
+   "example": "全网 1 亿条视频，推给你 300 条，你只看完 1 条。"
   },
   {
    "name": "scope-wave",
@@ -4374,7 +5850,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/scope-wave/examples/state.json"
-   ]
+   ],
+   "intents": [
+    "compare",
+    "trend"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "波形从乱变稳（或反过来），讲状态变化",
+   "example": "用了这套系统，我的更新节奏终于稳定了。"
   },
   {
    "name": "score-gauge",
@@ -4429,7 +5917,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/score-gauge/examples/upgrade.json"
-   ]
+   ],
+   "intents": [
+    "compare",
+    "number",
+    "growth"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "一个关键数字",
+    "成长 / 升级 / 进度 / 坚持"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "分数从旧分摆到新分，讲提升",
+   "example": "上一版 42 分，这一版 66 分。"
   },
   {
    "name": "scoreboard",
@@ -4464,7 +5966,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/scoreboard/examples/writing-match.json"
-   ]
+   ],
+   "intents": [
+    "compare"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化"
+   ],
+   "tone": "新闻",
+   "slot": "body",
+   "when": "两方比分对决",
+   "example": "Claude 对 GPT，三局两胜。"
   },
   {
    "name": "scratch-film",
@@ -4489,7 +6001,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/scratch-film/examples/light.json"
-   ]
+   ],
+   "intents": [
+    "quote"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "黑底发光刻线，孤独但坚持的一句话",
+   "example": "在黑暗里，也要自己发光。"
   },
   {
    "name": "screen-annotate",
@@ -4515,7 +6037,17 @@
    "examples": [
     "motion/templates/screen-annotate/examples/apex-db-rec5.json",
     "motion/templates/screen-annotate/examples/apex-db-rec5.say.json"
-   ]
+   ],
+   "intents": [
+    "over"
+   ],
+   "intent_names": [
+    "叠在录屏 / 实拍上"
+   ],
+   "tone": "纸感",
+   "slot": "over",
+   "when": "录屏上画圈、箭头标注（写在 screen 句的 annotate 里）",
+   "example": "注意看左上角这个按钮。"
   },
   {
    "name": "security-xray",
@@ -4540,7 +6072,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/security-xray/examples/prompt.json"
-   ]
+   ],
+   "intents": [
+    "evidence"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "一件件过安检，揪出有问题的那个",
+   "example": "这五条文案里，只有一条有问题，你看出来了吗？"
   },
   {
    "name": "series-open",
@@ -4580,7 +6122,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/series-open/examples/obsidian-s4.json"
-   ]
+   ],
+   "intents": [
+    "hook"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名"
+   ],
+   "tone": "纸感",
+   "slot": "open",
+   "when": "系列节目的固定开场",
+   "example": "欢迎来到 AI 工作流第 3 期。"
   },
   {
    "name": "shadow-play",
@@ -4605,7 +6157,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/shadow-play/examples/story.json"
-   ]
+   ],
+   "intents": [
+    "story"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "像皮影戏一样讲一段寓言 / 小故事",
+   "example": "从前有个博主，每天都在等灵感。"
   },
   {
    "name": "shape-morph",
@@ -4630,7 +6192,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/shape-morph/examples/idea.json"
-   ]
+   ],
+   "intents": [
+    "concept",
+    "turn"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "转场 / 章节切换"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "同一个东西换几种形态，每种对应一个词",
+   "example": "同一个想法，可以是笔记、是视频、也可以是课程。"
   },
   {
    "name": "side-tags",
@@ -4671,7 +6245,17 @@
    "examples": [
     "motion/templates/side-tags/examples/chatcut-skill.json",
     "motion/templates/side-tags/examples/paper.json"
-   ]
+   ],
+   "intents": [
+    "over"
+   ],
+   "intent_names": [
+    "叠在录屏 / 实拍上"
+   ],
+   "tone": "科技",
+   "slot": "over",
+   "when": "录屏旁一列关键词胶囊随口播弹出",
+   "example": "装插件、配密钥、跑起来，三步。"
   },
   {
    "name": "silhouette-beat",
@@ -4701,7 +6285,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/silhouette-beat/examples/rhythm.json"
-   ]
+   ],
+   "intents": [
+    "pain",
+    "fun"
+   ],
+   "intent_names": [
+    "痛点 / 焦虑场景",
+    "节奏点 / 调侃 / 情绪起伏"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "大家都在一个节奏，只有你慢半拍（焦虑 / 同辈压力）",
+   "example": "身边的人都在日更，只有你还卡在第一条。"
   },
   {
    "name": "sketch-to-real",
@@ -4741,7 +6337,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/sketch-to-real/examples/tool.json"
-   ]
+   ],
+   "intents": [
+    "compare",
+    "process"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "草图→蓝图→成品，想法落地",
+   "example": "这是我画在纸上的草图，这是最后做出来的样子。"
   },
   {
    "name": "sketchnote-map",
@@ -4766,7 +6374,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/sketchnote-map/examples/opc.json"
-   ]
+   ],
+   "intents": [
+    "recap",
+    "structure",
+    "agenda"
+   ],
+   "intent_names": [
+    "回顾总结",
+    "框架 / 层级 / 组成 / 原理",
+    "预告本期内容"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "中间一个主题，四周长出要点，像视觉笔记",
+   "example": "围绕「个人品牌」，我总结了六个关键词。"
   },
   {
    "name": "soft-icons",
@@ -4791,7 +6413,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/soft-icons/examples/tools.json"
-   ]
+   ],
+   "intents": [
+    "list",
+    "agenda"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "预告本期内容"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "几个 3D 图标逐个亮起，讲功能 / 工具组合",
+   "example": "笔记、日历、剪辑、发布，四个工具串成一条线。"
   },
   {
    "name": "split-flap",
@@ -4821,7 +6455,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/split-flap/examples/apex-downloads.json"
-   ]
+   ],
+   "intents": [
+    "number",
+    "hook"
+   ],
+   "intent_names": [
+    "一个关键数字",
+    "开场钩子 / 片名"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "翻牌一格格翻出答案，揭晓感",
+   "example": "答案是：AI 剪辑。"
   },
   {
    "name": "spreadsheet",
@@ -4866,7 +6512,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/spreadsheet/examples/simpson.json"
-   ]
+   ],
+   "intents": [
+    "options",
+    "trend"
+   ],
+   "intent_names": [
+    "多方案比较 / 选型 / 优先级",
+    "数据趋势 / 占比 / 排名 / 规模"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "表格逐行填，最后翻出藏起来的一列让结论反转",
+   "example": "看价格它最便宜，但算上时间成本，它最贵。"
   },
   {
    "name": "spy-titles",
@@ -4896,7 +6554,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/spy-titles/examples/bot.json"
-   ]
+   ],
+   "intents": [
+    "hook"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名"
+   ],
+   "tone": "复古",
+   "slot": "open",
+   "when": "复古间谍片头，碎片拼出片名，悬疑感开场",
+   "example": "代号 OneDraft，任务：一个人做完整条视频。"
   },
   {
    "name": "stained-window",
@@ -4926,7 +6594,21 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/stained-window/examples/work.json"
-   ]
+   ],
+   "intents": [
+    "list",
+    "recap",
+    "agenda"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "回顾总结",
+    "预告本期内容"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "几块彩色玻璃逐块点亮，每块一个词",
+   "example": "专注、复盘、分享，这三个习惯照亮了我这一年。"
   },
   {
    "name": "station-path",
@@ -4977,7 +6659,21 @@
    "examples": [
     "motion/templates/station-path/examples/first-stop.json",
     "motion/templates/station-path/examples/vibe-coding.json"
-   ]
+   ],
+   "intents": [
+    "turn",
+    "process",
+    "time"
+   ],
+   "intent_names": [
+    "转场 / 章节切换",
+    "流程 / 步骤 / 工作流",
+    "时间线 / 历程"
+   ],
+   "tone": "纸感",
+   "slot": "turn",
+   "when": "长视频章节切换，小人走到下一站",
+   "example": "第二站：写稿。"
   },
   {
    "name": "stick-teacher",
@@ -5002,7 +6698,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/stick-teacher/examples/hook.json"
-   ]
+   ],
+   "intents": [
+    "concept",
+    "list"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "列清单 / 盘点几个"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "火柴人拿教鞭一条条讲要点",
+   "example": "写开头记住三点。"
   },
   {
    "name": "sticker-slap",
@@ -5039,7 +6747,19 @@
     "motion/templates/sticker-slap/examples/brush-yellow.json",
     "motion/templates/sticker-slap/examples/brush.json",
     "motion/templates/sticker-slap/examples/hook.json"
-   ]
+   ],
+   "intents": [
+    "list",
+    "hook"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个",
+    "开场钩子 / 片名"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "贴纸啪啪拍上来，一个个关键词 / 标签",
+   "example": "拖延、焦虑、完美主义，你中了几个？"
   },
   {
    "name": "sticker-swap",
@@ -5074,7 +6794,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/sticker-swap/examples/agent.json"
-   ]
+   ],
+   "intents": [
+    "compare",
+    "fun"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "节奏点 / 调侃 / 情绪起伏"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "同一个东西被一次次换标签，本质没变（调侃）",
+   "example": "它从「效率工具」变成「AI 助手」又变成「Agent」，其实还是那个东西。"
   },
   {
    "name": "synthwave-title",
@@ -5099,7 +6831,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/synthwave-title/examples/season.json"
-   ]
+   ],
+   "intents": [
+    "hook"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名"
+   ],
+   "tone": "科技",
+   "slot": "open",
+   "when": "霓虹复古未来感的片名",
+   "example": "2026，AI 剪辑元年。"
   },
   {
    "name": "tablet-sketch",
@@ -5124,7 +6866,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/tablet-sketch/examples/bot.json"
-   ]
+   ],
+   "intents": [
+    "concept",
+    "demo"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "演示操作（没有录屏时）"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "平板上边画边讲，画框、箭头和字",
+   "example": "我画一下你就懂了：这边是输入，这边是输出。"
   },
   {
    "name": "tape-title",
@@ -5159,7 +6913,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/tape-title/examples/ai-edit.json"
-   ]
+   ],
+   "intents": [
+    "hook",
+    "quote"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "高级",
+   "slot": "open",
+   "when": "超粗大字压在胶带上，定格一个关键词",
+   "example": "重点就一个词：自动化。"
   },
   {
    "name": "teardown",
@@ -5189,7 +6955,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/teardown/examples/skill.json"
-   ]
+   ],
+   "intents": [
+    "structure"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "一层层拆开再合上，讲内部构成",
+   "example": "把这个爆款拆开，一共四层。"
   },
   {
    "name": "telestrator",
@@ -5219,7 +6995,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/telestrator/examples/hook.json"
-   ]
+   ],
+   "intents": [
+    "over",
+    "cause"
+   ],
+   "intent_names": [
+    "叠在录屏 / 实拍上",
+    "原因分析 / 推导 / 拆问题"
+   ],
+   "tone": "新闻",
+   "slot": "over",
+   "when": "画面定格，在上面画圈画箭头分析（像体育解说）",
+   "example": "暂停一下，你看这里，就是这一步做错了。"
   },
   {
    "name": "term-chain",
@@ -5257,7 +7045,19 @@
     "motion/templates/term-chain/examples/paper-chain.json",
     "motion/templates/term-chain/examples/skill-tags.json",
     "motion/templates/term-chain/examples/token-pair.json"
-   ]
+   ],
+   "intents": [
+    "concept",
+    "list"
+   ],
+   "intent_names": [
+    "定义 / 讲一个概念",
+    "列清单 / 盘点几个"
+   ],
+   "tone": "清爽",
+   "slot": "overlay",
+   "when": "画面上方白底小卡：名词 → 比喻、中心卡 + 卫星标签、几张卡串成链条；绿幕叠在口播上，一句一换",
+   "example": "Token 就是话费，API 就是插座。"
   },
   {
    "name": "terminal",
@@ -5287,7 +7087,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/terminal/examples/weekly-report.json"
-   ]
+   ],
+   "intents": [
+    "demo"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "命令行一行行打字运行",
+   "example": "输入这一行命令，回车，就装好了。"
   },
   {
    "name": "text-flash-cuts",
@@ -5321,7 +7131,21 @@
     "motion/templates/text-flash-cuts/examples/night.json",
     "motion/templates/text-flash-cuts/examples/relay-paper.json",
     "motion/templates/text-flash-cuts/examples/relay.json"
-   ]
+   ],
+   "intents": [
+    "hook",
+    "fun",
+    "turn"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "节奏点 / 调侃 / 情绪起伏",
+    "转场 / 章节切换"
+   ],
+   "tone": "高级",
+   "slot": "open",
+   "when": "一句一闪、硬切推进，强节奏",
+   "example": "不是工具不行，是你不会用。"
   },
   {
    "name": "thermal-camera",
@@ -5351,7 +7175,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/thermal-camera/examples/time.json"
-   ]
+   ],
+   "intents": [
+    "evidence",
+    "pain"
+   ],
+   "intent_names": [
+    "证据 / 辟谣 / 核对 / 揭秘",
+    "痛点 / 焦虑场景"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "扫一遍找出「最热」的地方（最耗时、最费钱、最火）",
+   "example": "我扫了一遍一天的时间，最烫的是这里：剪辑。"
   },
   {
    "name": "tilt-shift",
@@ -5376,7 +7212,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/tilt-shift/examples/day.json"
-   ]
+   ],
+   "intents": [
+    "story"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "移轴小世界俯视，讲一个场景里同时发生的几件事",
+   "example": "在这个小镇里，每个人都在做自己的小生意。"
   },
   {
    "name": "timeline",
@@ -5406,7 +7252,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/timeline/examples/ai-coding.json"
-   ]
+   ],
+   "intents": [
+    "time"
+   ],
+   "intent_names": [
+    "时间线 / 历程"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "最标准的时间线",
+   "example": "我做博主这三年，经历了这四个阶段。"
   },
   {
    "name": "tool-card",
@@ -5451,7 +7307,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/tool-card/examples/obsidian.json"
-   ]
+   ],
+   "intents": [
+    "list"
+   ],
+   "intent_names": [
+    "列清单 / 盘点几个"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "介绍一个工具：名字、用途、价格",
+   "example": "第一个工具：Claude，写长文最稳。"
   },
   {
    "name": "trailer",
@@ -5481,7 +7347,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/trailer/examples/next-episode.json"
-   ]
+   ],
+   "intents": [
+    "cta",
+    "hook"
+   ],
+   "intent_names": [
+    "引导关注 / 导流 / 下期",
+    "开场钩子 / 片名"
+   ],
+   "tone": "高级",
+   "slot": "end",
+   "when": "下期预告 / 系列预告，电影预告片感",
+   "example": "下期，我会把整个工作台开源。"
   },
   {
    "name": "transit-map",
@@ -5516,7 +7394,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/transit-map/examples/net.json"
-   ]
+   ],
+   "intents": [
+    "trend",
+    "time"
+   ],
+   "intent_names": [
+    "数据趋势 / 占比 / 排名 / 规模",
+    "时间线 / 历程"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "线路一条条长出来，讲扩张 / 版图变大",
+   "example": "从一个账号开始，现在长成了五条产品线。"
   },
   {
    "name": "travel-poster",
@@ -5546,7 +7436,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/travel-poster/examples/island.json"
-   ]
+   ],
+   "intents": [
+    "hook",
+    "story"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "讲故事 / 场景 / 人物"
+   ],
+   "tone": "复古",
+   "slot": "open",
+   "when": "讲一个地方、一次出发",
+   "example": "这期，我们去大理。"
   },
   {
    "name": "ui-morph",
@@ -5571,7 +7473,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/ui-morph/examples/generate.json"
-   ]
+   ],
+   "intents": [
+    "demo"
+   ],
+   "intent_names": [
+    "演示操作（没有录屏时）"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "一个形状变成按钮→加载→搜索框→卡片，讲点一下背后发生了什么",
+   "example": "你只点了一下，后台已经跑完了五步。"
   },
   {
    "name": "ukiyo-scroll",
@@ -5596,7 +7508,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/ukiyo-scroll/examples/years.json"
-   ]
+   ],
+   "intents": [
+    "story",
+    "time"
+   ],
+   "intent_names": [
+    "讲故事 / 场景 / 人物",
+    "时间线 / 历程"
+   ],
+   "tone": "高级",
+   "slot": "body",
+   "when": "卷轴展开，讲一段历史或古意故事",
+   "example": "活字印刷用了 400 年，才走到今天。"
   },
   {
    "name": "variety-pop",
@@ -5621,7 +7545,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/variety-pop/examples/wow.json"
-   ]
+   ],
+   "intents": [
+    "hook",
+    "fun"
+   ],
+   "intent_names": [
+    "开场钩子 / 片名",
+    "节奏点 / 调侃 / 情绪起伏"
+   ],
+   "tone": "趣味",
+   "slot": "body",
+   "when": "综艺花字砸出来，情绪高点",
+   "example": "我直接震惊！"
   },
   {
    "name": "venn",
@@ -5656,7 +7592,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/venn/examples/workflow.json"
-   ]
+   ],
+   "intents": [
+    "compare",
+    "concept"
+   ],
+   "intent_names": [
+    "二选一对比 / 前后变化",
+    "定义 / 讲一个概念"
+   ],
+   "tone": "数据",
+   "slot": "body",
+   "when": "两三个圈的交集，讲「恰好在中间的那个」",
+   "example": "你擅长的、喜欢的、别人需要的，交集就是你的选题。"
   },
   {
    "name": "vertical-frame",
@@ -5704,7 +7652,17 @@
     }
    ],
    "hidden_vars": [],
-   "examples": []
+   "examples": [],
+   "intents": [
+    "over"
+   ],
+   "intent_names": [
+    "叠在录屏 / 实拍上"
+   ],
+   "tone": "纸感",
+   "slot": "over",
+   "when": "把横版素材装进竖版装饰框（工作台自动用）",
+   "example": "（横版录屏放进竖版时自动加）"
   },
   {
    "name": "vhs-tape",
@@ -5729,7 +7687,19 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/vhs-tape/examples/night.json"
-   ]
+   ],
+   "intents": [
+    "pain",
+    "story"
+   ],
+   "intent_names": [
+    "痛点 / 焦虑场景",
+    "讲故事 / 场景 / 人物"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "深夜、监控视角、被困住的感觉",
+   "example": "凌晨两点，他还在改第七版。"
   },
   {
    "name": "whiteboard-flow",
@@ -5754,7 +7724,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/whiteboard-flow/examples/flow.json"
-   ]
+   ],
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "白板上边讲边画流程",
+   "example": "整个流程我画一下：写稿、录音、剪辑。"
   },
   {
    "name": "woodcut-carve",
@@ -5779,7 +7759,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/woodcut-carve/examples/slow.json"
-   ]
+   ],
+   "intents": [
+    "quote"
+   ],
+   "intent_names": [
+    "金句 / 观点 / 结论"
+   ],
+   "tone": "复古",
+   "slot": "body",
+   "when": "一刀刀刻出来的一句话，坚定、有分量",
+   "example": "能坚持下来的人，最后都赢了。"
   },
   {
    "name": "workflow-flow",
@@ -5809,7 +7799,17 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/workflow-flow/examples/ai-video.json"
-   ]
+   ],
+   "intents": [
+    "process"
+   ],
+   "intent_names": [
+    "流程 / 步骤 / 工作流"
+   ],
+   "tone": "纸感",
+   "slot": "body",
+   "when": "最标准的工作流节点图",
+   "example": "我的自动化工作流：触发、处理、输出。"
   },
   {
    "name": "xray-reveal",
@@ -5849,6 +7849,423 @@
    "hidden_vars": [],
    "examples": [
     "motion/templates/xray-reveal/examples/weekly.json"
+   ],
+   "intents": [
+    "structure",
+    "evidence"
+   ],
+   "intent_names": [
+    "框架 / 层级 / 组成 / 原理",
+    "证据 / 辟谣 / 核对 / 揭秘"
+   ],
+   "tone": "科技",
+   "slot": "body",
+   "when": "聚光圈扫过表面，露出底下真正在做的事",
+   "example": "表面上它只是个按钮，底下其实跑了五个步骤。"
+  }
+ ],
+ "intents": [
+  {
+   "id": "hook",
+   "name": "开场钩子 / 片名",
+   "signal": "第 1–2 句；反常识、结果先行、抛问题、亮片名",
+   "picks": [
+    "frame-break",
+    "tape-title",
+    "collage-title",
+    "frame-question",
+    "variety-pop",
+    "ransom-title",
+    "text-flash-cuts",
+    "spy-titles",
+    "synthwave-title",
+    "anime-dash",
+    "sticker-slap",
+    "kino-montage",
+    "impasto-strokes",
+    "woodcut-carve",
+    "series-open",
+    "travel-poster",
+    "trailer",
+    "multi-cursor"
+   ]
+  },
+  {
+   "id": "agenda",
+   "name": "预告本期内容",
+   "signal": "「今天讲 3 件事」「这期分几步」",
+   "picks": [
+    "agenda-flash",
+    "news-package",
+    "game-show",
+    "sketchnote-map",
+    "stained-window",
+    "soft-icons"
+   ]
+  },
+  {
+   "id": "pain",
+   "name": "痛点 / 焦虑场景",
+   "signal": "「你是不是也…」「每天都…」「越…越…」",
+   "picks": [
+    "notif-stack",
+    "pain-solution",
+    "silhouette-beat",
+    "vhs-tape",
+    "countdown",
+    "thermal-camera",
+    "comic-panels",
+    "manga-moment",
+    "office-helper",
+    "mood-forecast"
+   ]
+  },
+  {
+   "id": "concept",
+   "name": "定义 / 讲一个概念",
+   "signal": "「X 是什么」「所谓 X，就是…」",
+   "picks": [
+    "definition-card",
+    "term-chain",
+    "retro-lesson",
+    "chalk-board",
+    "stick-teacher",
+    "tablet-sketch",
+    "marker-words",
+    "glass-hero",
+    "gilded-initial",
+    "ink-bloom",
+    "shape-morph",
+    "liquid-morph",
+    "prompt-form"
+   ]
+  },
+  {
+   "id": "list",
+   "name": "列清单 / 盘点几个",
+   "signal": "「5 个工具」「三个方法」「第一…第二…」",
+   "picks": [
+    "numbered-list",
+    "term-chain",
+    "boil-list",
+    "pastel-picks",
+    "receipt",
+    "quest-list",
+    "sticker-slap",
+    "brick-stack",
+    "soft-icons",
+    "stained-window",
+    "pop-wall",
+    "museum-exhibit",
+    "tool-card"
+   ]
+  },
+  {
+   "id": "compare",
+   "name": "二选一对比 / 前后变化",
+   "signal": "「A vs B」「用之前 / 用之后」「错误 vs 正确」",
+   "picks": [
+    "compare-card",
+    "before-after",
+    "ab-split",
+    "satellite-briefing",
+    "scoreboard",
+    "score-gauge",
+    "sticker-swap",
+    "venn",
+    "scope-wave",
+    "sketch-to-real"
+   ]
+  },
+  {
+   "id": "options",
+   "name": "多方案比较 / 选型 / 优先级",
+   "signal": "「这几个怎么选」「先做哪个」",
+   "picks": [
+    "option-wall",
+    "briefing-board",
+    "quadrant",
+    "radar",
+    "spreadsheet",
+    "pixel-rpg",
+    "pop-wall"
+   ]
+  },
+  {
+   "id": "number",
+   "name": "一个关键数字",
+   "signal": "句子里有一个最重要的数字 / 金额 / 时长 / 百分比",
+   "picks": [
+    "hero-stat",
+    "dual-stat",
+    "firefly-text",
+    "split-flap",
+    "microscope-zoom",
+    "map-explainer",
+    "kino-montage",
+    "score-gauge",
+    "hud-lock"
+   ]
+  },
+  {
+   "id": "trend",
+   "name": "数据趋势 / 占比 / 排名 / 规模",
+   "signal": "多个数字、「从 X 涨到 Y」「每 10 个人里有 3 个」「谁反超」",
+   "picks": [
+    "data-story",
+    "data-bar",
+    "pen-plotter",
+    "pictogram-count",
+    "pictogram-beats",
+    "data-blocks",
+    "data-stripes",
+    "agent-sim",
+    "long-pan",
+    "funnel",
+    "transit-map",
+    "scale-zoom",
+    "iso-crowd"
+   ]
+  },
+  {
+   "id": "process",
+   "name": "流程 / 步骤 / 工作流",
+   "signal": "「第一步…然后…最后」「整个流程是」",
+   "picks": [
+    "workflow-flow",
+    "whiteboard-flow",
+    "assembly-steps",
+    "assembly-line",
+    "instruction-manual",
+    "route-map",
+    "station-path",
+    "iso-journey",
+    "one-line",
+    "recipe",
+    "origami-fold",
+    "pixel-quest",
+    "desktop-flythrough",
+    "multi-cursor"
+   ]
+  },
+  {
+   "id": "structure",
+   "name": "框架 / 层级 / 组成 / 原理",
+   "signal": "「由几部分组成」「底层是」「背后其实是」",
+   "picks": [
+    "framework",
+    "isometric-stack",
+    "exploded",
+    "teardown",
+    "cutaway",
+    "xray-reveal",
+    "precise-mechanism",
+    "logic-tree",
+    "cycle",
+    "popup-book",
+    "sketchnote-map",
+    "riso-layers",
+    "lidar-survey"
+   ]
+  },
+  {
+   "id": "cause",
+   "name": "原因分析 / 推导 / 拆问题",
+   "signal": "「为什么」「因为…所以…」「问题出在」",
+   "picks": [
+    "proof-steps",
+    "math-derive",
+    "fishbone",
+    "logic-tree",
+    "detective-board",
+    "flow-field",
+    "precise-mechanism",
+    "telestrator"
+   ]
+  },
+  {
+   "id": "evidence",
+   "name": "证据 / 辟谣 / 核对 / 揭秘",
+   "signal": "「网上都说…其实」「我查了原文」「真相是」",
+   "picks": [
+    "archive-lighttable",
+    "evidence-timeline",
+    "case-file",
+    "security-xray",
+    "xray-reveal",
+    "lidar-survey",
+    "radar-scan",
+    "hud-lock",
+    "thermal-camera"
+   ]
+  },
+  {
+   "id": "demo",
+   "name": "演示操作（没有录屏时）",
+   "signal": "讲怎么点、怎么用，但这句没安排录屏",
+   "picks": [
+    "browser-demo",
+    "terminal",
+    "chat-thread",
+    "ui-morph",
+    "living-screencast",
+    "desktop-flythrough",
+    "office-helper",
+    "tablet-sketch"
+   ]
+  },
+  {
+   "id": "story",
+   "name": "讲故事 / 场景 / 人物",
+   "signal": "「有个朋友」「那天晚上」「我第一次…」",
+   "picks": [
+    "comic-panels",
+    "manga-moment",
+    "crayon-page",
+    "shadow-play",
+    "pen-wash",
+    "ukiyo-scroll",
+    "travel-poster",
+    "rubber-sign",
+    "portal-worlds",
+    "tilt-shift",
+    "iso-crowd",
+    "dither-print",
+    "vhs-tape",
+    "newsreel"
+   ]
+  },
+  {
+   "id": "quote",
+   "name": "金句 / 观点 / 结论",
+   "signal": "一句话能单独截图转发；段落收尾的判断",
+   "picks": [
+    "quote-card",
+    "kinetic-quote",
+    "aurora-quote",
+    "firefly-text",
+    "woodcut-carve",
+    "ink-bloom",
+    "scratch-film",
+    "double-exposure",
+    "impasto-strokes",
+    "gilded-initial",
+    "marker-words",
+    "tape-title",
+    "ransom-title"
+   ]
+  },
+  {
+   "id": "news",
+   "name": "新闻 / 资讯 / 发布",
+   "signal": "「刚刚」「昨天 X 发布了」「今天 AI 圈」",
+   "picks": [
+    "breaking-news",
+    "news-headline",
+    "caption-news",
+    "news-package",
+    "newsreel",
+    "radar-scan"
+   ]
+  },
+  {
+   "id": "growth",
+   "name": "成长 / 升级 / 进度 / 坚持",
+   "signal": "「从 0 到 1」「升级了」「一年后」",
+   "picks": [
+    "pixel-rpg",
+    "pixel-quest",
+    "quest-list",
+    "brick-stack",
+    "score-gauge",
+    "agent-sim",
+    "data-blocks",
+    "timeline",
+    "station-path",
+    "mood-forecast"
+   ]
+  },
+  {
+   "id": "time",
+   "name": "时间线 / 历程",
+   "signal": "年份、「后来」「这三年」",
+   "picks": [
+    "timeline",
+    "evidence-timeline",
+    "transit-map",
+    "long-pan",
+    "ukiyo-scroll",
+    "city-symphony",
+    "station-path"
+   ]
+  },
+  {
+   "id": "fun",
+   "name": "节奏点 / 调侃 / 情绪起伏",
+   "signal": "反转、吐槽、玩梗、语气词多的句子",
+   "picks": [
+    "variety-pop",
+    "game-show",
+    "microgame",
+    "rubber-sign",
+    "sticker-swap",
+    "portal-worlds",
+    "office-helper",
+    "silhouette-beat",
+    "text-flash-cuts"
+   ]
+  },
+  {
+   "id": "turn",
+   "name": "转场 / 章节切换",
+   "signal": "每章第一句；「接下来」「说完 A 再说 B」",
+   "picks": [
+    "chapter-bar",
+    "color-wipe",
+    "station-path",
+    "camera-journey",
+    "text-flash-cuts",
+    "shape-morph",
+    "liquid-morph"
+   ]
+  },
+  {
+   "id": "recap",
+   "name": "回顾总结",
+   "signal": "「总结一下」「记住这三点」",
+   "picks": [
+    "recap",
+    "sketchnote-map",
+    "stained-window",
+    "chalk-board",
+    "case-file",
+    "receipt",
+    "ransom-title"
+   ]
+  },
+  {
+   "id": "cta",
+   "name": "引导关注 / 导流 / 下期",
+   "signal": "「关注」「评论区」「下期」「领取」",
+   "picks": [
+    "guide-card",
+    "trailer",
+    "brand-outro"
+   ]
+  },
+  {
+   "id": "over",
+   "name": "叠在录屏 / 实拍上",
+   "signal": "这句是 screen 或 aroll，但想加一层信息",
+   "picks": [
+    "collage-card",
+    "side-tags",
+    "screen-annotate",
+    "telestrator",
+    "vertical-frame",
+    "ab-split",
+    "agenda-flash",
+    "color-wipe"
    ]
   }
  ],
@@ -6013,27 +8430,10 @@
   "想到好点子"
  ],
  "title_presets": [
-  "荧光便签",
-  "综艺描边",
-  "手帐描边",
-  "撞色描边",
-  "常用·新青年体+云朵",
-  "常用·抖音美好体+爱心",
-  "瑞士红条",
-  "暖纸宋体",
-  "玻璃白卡",
-  "杏桃圆体",
-  "水彩文楷",
-  "黄底黑字",
-  "黄色手写大字",
-  "黄字粗衬线",
-  "重点词",
-  "重点词·无动画"
+  "撞色描边"
  ],
  "title_favorites": [
-  "撞色描边",
-  "常用·新青年体+云朵",
-  "常用·抖音美好体+爱心"
+  "撞色描边"
  ],
  "annotate_presets": [
   "redpen",

@@ -12,6 +12,15 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SIZES = {"16x9": (1920, 1080), "9x16": (1080, 1920), "3x4": (1080, 1440)}
 
 
+def _tpl_dir(name):
+    """版式目录：用户上传了同名的自定义版式就用它（在配置目录），没有就用程序里的。"""
+    try:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "workbench")); import od_paths
+        return od_paths.template_dir(name)
+    except Exception:
+        return ROOT / "templates" / name
+
+
 def duration_for(template: str, data: dict) -> float:
     try:   # 对标拆解 dbs12：给已有版式加的新模式（data["mode"]），命中 版式 + 模式 才用这里的时长
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _gen_bd_dbs12
@@ -74,6 +83,23 @@ def duration_for(template: str, data: dict) -> float:
                 return G.L[template]["dur"](D)
     except ImportError:
         pass
+    # 上面没列到的（用户上传的自定义版式）：数据里给了时长就用，再看模板 meta.json 里写的，都没有就按 5 秒
+    if data.get("duration") not in (None, ""):
+        try:
+            return round(max(1.0, min(60.0, float(data["duration"]))), 2)
+        except (TypeError, ValueError):
+            pass
+    tdir = _tpl_dir(template)
+    mf = tdir / "meta.json"
+    if mf.exists():
+        try:
+            meta = json.loads(mf.read_text(encoding="utf-8"))
+            if meta.get("duration") not in (None, ""):
+                return round(max(1.0, min(60.0, float(meta["duration"]))), 2)
+        except Exception:
+            pass
+    if (tdir / "template.html").exists():
+        return 5.0
     raise ValueError(f"unknown template {template}")
 
 
@@ -92,14 +118,13 @@ def main():
     tdir = pathlib.Path(a.template_dir); name = tdir.name
     data = json.loads(pathlib.Path(a.data_json).read_text(encoding="utf-8"))
     W, H = tuple(data["canvas"]) if a.aspect == "data" else SIZES[a.aspect]   # "data"：画布尺寸取自数据（如跟随录屏）
-    data["bg"] = a.bg or data.get("bg") or "paper"
+    _raw_bg = str(a.bg or data.get("bg") or "paper").strip()
+    data["bg"] = _raw_bg if _raw_bg in ("paper", "green", "white") else "paper"   # 底色只有这三种，别的值（导演稿里写错的）当纸白
     if a.preset:
         data["preset"] = a.preset
-    for k in ("annotations", "window", "items", "left", "right", "marks", "events", "bars", "tags", "features", "points", "axes", "tools", "chapters", "pains", "solution"):
-        if isinstance(data.get(k), (list, dict)):
-            data[k] = json.dumps(data[k], ensure_ascii=False)
-    if isinstance(data.get("nodes"), list):
-        data["nodes"] = json.dumps(data["nodes"], ensure_ascii=False)
+    for k, v in list(data.items()):   # 列表 / 对象统一写成 JSON 字符串（版式里按字符串读）；canvas 留给量尺寸用
+        if k != "canvas" and isinstance(v, (list, dict)):
+            data[k] = json.dumps(v, ensure_ascii=False)
     if "highlight" in data:
         data["highlight"] = str(data["highlight"])
     for k in ("highlight", "current", "hold"):
@@ -117,6 +142,7 @@ def main():
         shutil.copy(ROOT / "templates/_shared" / f, work / f)
     vf = work / "vars.json"; vf.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     (work / "vars.js").write_text("window.__OC_VARS = " + json.dumps(data, ensure_ascii=False) + ";", encoding="utf-8")
+    copy_extras(tdir, work)
 
     out = pathlib.Path(a.out).resolve(); out.parent.mkdir(parents=True, exist_ok=True)
     cap = [sys.executable, str(ROOT / "tools/capture.py"), str(work / "index.html"), str(out)]
@@ -132,14 +158,28 @@ def main():
     print(json.dumps({"out": str(out), "duration": dur, "size": [W, H], "work": str(work)}, ensure_ascii=False))
 
 
+def copy_extras(tdir, work):
+    """自定义版式自带的图片、脚本等原样拷进页面目录（内置版式没有这类文件；哪些算「自带」见 od_paths.PAGE_FILES）。"""
+    try:
+        sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "workbench")); import od_paths
+    except Exception:
+        return
+    for f in od_paths.template_extra_files(tdir):
+        dst = pathlib.Path(work) / f.relative_to(tdir)
+        if dst.exists(): continue
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, dst)
+
+
 def build_page(template_dir, style_css, aspect, data, workdir=None):
     """给工作台用：生成可在浏览器里直接打开的版式页面（不渲染视频），返回 (index.html 路径, 时长)。"""
     tdir = pathlib.Path(template_dir); name = tdir.name
     data = dict(data)
     W, H = tuple(data["canvas"]) if aspect == "data" else SIZES[aspect]
-    data["bg"] = data.get("bg") or "paper"
+    _raw_bg = str(data.get("bg") or "paper").strip()
+    data["bg"] = _raw_bg if _raw_bg in ("paper", "green", "white") else "paper"
     for k, v in list(data.items()):
-        if isinstance(v, (list, dict)):
+        if k != "canvas" and isinstance(v, (list, dict)):
             data[k] = json.dumps(v, ensure_ascii=False)
         elif isinstance(v, (int, float)) and k in ("highlight", "current", "hold"):
             data[k] = str(v)
@@ -156,6 +196,7 @@ def build_page(template_dir, style_css, aspect, data, workdir=None):
     for f in ("ink.js", "base.css"):
         shutil.copy(ROOT / "templates/_shared" / f, work / f)
     (work / "vars.js").write_text("window.__OC_VARS = " + json.dumps(data, ensure_ascii=False) + ";", encoding="utf-8")
+    copy_extras(tdir, work)
     return work / "index.html", dur, (W, H)
 
 
