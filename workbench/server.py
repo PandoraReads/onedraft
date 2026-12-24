@@ -368,7 +368,8 @@ class H(BaseHTTPRequestHandler):
                 files = {"raw": P.raw_files(pid)}
                 W = P.W(pid)
                 arts = {k: f"/files/projects/{pid}/work/{v}" for k, v in
-                        {"preview": "preview.mp4", "timeline": "timeline.json", "captions": "captions.json", "align": "align.json", "roughcut": "roughcut.json"}.items() if (W / v).exists()}
+                        {"preview": "preview.mp4", "timeline": "timeline.json", "captions": "captions.json", "align": "align.json", "roughcut": "roughcut.json",
+                         "listen": "rework_listen.m4a"}.items() if (W / v).exists()}
                 lays = sorted(f.name for f in (W / "layouts").glob("*.mp4")) if (W / "layouts").exists() else []
                 rc = jl(W / "roughcut.json")
                 return self.send_json({"project": p, "status": st, "script": sc, "files": files, "artifacts": arts, "layouts": lays,

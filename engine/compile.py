@@ -57,6 +57,49 @@ def camera_keyframes(cfg, W, H):
 def load_json(p):
     return json.load(open(resolve(p), encoding="utf-8"))
 
+def plan_sfx(tl, tokens=None, events=None):
+    """把时间线的音效落成带时刻的列表：显式 sfx（文案写的、转场音、版式进场音）+ sfx_auto 按规则自动补的
+    （口播关键词、标题弹入、圈注）。compile 推剪映和低清预览混音共用这一份，保证预览听到的和成片一致。
+    tokens 是剪辑后时间轴的逐字时间戳（关键词音效定位用）；events 是标题弹入时刻 [(t0, ...)]。"""
+    sfx = [dict(x) for x in (tl.get("sfx") or [])]
+    auto = tl.get("sfx_auto")
+    if not auto:
+        return sfx
+    rules = load_json(auto.get("rules", "engine/presets/sfx_rules.json"))
+    for k_ in ("min_gap", "same_sound_gap", "volume"):   # 包装预设的音效密度覆盖默认规则
+        if auto.get(k_) is not None: rules[k_] = auto[k_]
+    rules["events"] = dict(rules.get("events") or {}, **(auto.get("events") or {}))
+    tokens = tokens or []
+    cix = []   # 第几个字符 → 第几个字时间戳（英文字母、空格一个字时间戳里不止一个字符，直接拿字符位置当序号会错后一两秒）
+    for k_, t_ in enumerate(tokens): cix += [k_] * len(t_.get("t") or "")
+    text = "".join(t["t"] for t in tokens)
+    cands = []
+    for kw, snd in (rules.get("keywords") or {}).items():
+        i = text.find(kw)
+        while i >= 0:
+            if i < len(cix): cands.append((tokens[cix[i]]["start"], 2, snd, f"口播「{kw}」"))
+            i = text.find(kw, i + 1)
+    if auto.get("annotations"):
+        A = load_json(auto["annotations"]).get("annotations", [])
+        if isinstance(A, dict): A = A.get("annotations", [])
+        for a in A:
+            key = "annotation_" + a.get("preset", "") if ("annotation_" + a.get("preset", "")) in rules["events"] else "annotation"
+            cands.append((a["in"], 1, rules["events"][key], f"圈注「{a.get('label','')}」"))
+    if auto.get("titles", True):
+        for t0, _ in (events or []): cands.append((t0 + 0.1, 1, rules["events"]["title"], "标题弹入"))
+    # 优先级高的先占位（口播关键词 > 画面事件），再按防吵规则过滤
+    cands.sort(key=lambda c: (-c[1], c[0])); kept = []
+    skip = [tuple(x) for x in auto.get("skip") or []]   # 12-17 剪辑设计：留素句 / 重点句的区间 [起, 止] 里不自动响
+    for t0, pr, snd, why in cands:
+        if any(a - 0.2 <= t0 <= b for a, b in skip): continue
+        if any(abs(t0 - k[0]) < rules["min_gap"] for k in kept): continue
+        if any(k[2] == snd and abs(t0 - k[0]) < rules["same_sound_gap"] for k in kept): continue
+        kept.append((t0, pr, snd, why))
+    for t0, pr, snd, why in kept:
+        sfx.append({"sound": snd, "at": t0, "volume": rules["volume"], "why": why})
+    return sfx
+
+
 def compile_timeline(tl, name=None):
     W, H = CANVAS[tl.get("canvas", "9x16")]
     name = free_name(name or tl["name"])
@@ -416,38 +459,7 @@ def compile_timeline(tl, name=None):
                    + (f"；重点句前 {quiet[0]}–{quiet[1]} 秒先收到 {qv:.2f}" if quiet else ""))
 
     # ---------- 音效（手动 + 自动） ----------
-    sfx = list(tl.get("sfx", []))
-    auto = tl.get("sfx_auto")
-    if auto:
-        rules = load_json(auto.get("rules", "engine/presets/sfx_rules.json"))
-        for k_ in ("min_gap", "same_sound_gap", "volume"):   # 包装预设的音效密度覆盖默认规则
-            if auto.get(k_) is not None: rules[k_] = auto[k_]
-        rules["events"] = dict(rules["events"], **(auto.get("events") or {}))
-        cands = []
-        text = "".join(t["t"] for t in tokens)
-        for kw, snd in rules["keywords"].items():
-            i = text.find(kw)
-            while i >= 0:
-                if i < len(cix): cands.append((tokens[cix[i]]["start"], 2, snd, f"口播「{kw}」"))
-                i = text.find(kw, i + 1)
-        if auto.get("annotations"):
-            A = load_json(auto["annotations"]).get("annotations", [])
-            if isinstance(A, dict): A = A.get("annotations", [])
-            for a in A:
-                key = "annotation_" + a.get("preset", "") if ("annotation_" + a.get("preset", "")) in rules["events"] else "annotation"
-                cands.append((a["in"], 1, rules["events"][key], f"圈注「{a.get('label','')}」"))
-        if auto.get("titles", True):
-            for t0, _ in events: cands.append((t0 + 0.1, 1, rules["events"]["title"], "标题弹入"))
-        # 优先级高的先占位（口播关键词 > 画面事件），再按防吵规则过滤
-        cands.sort(key=lambda c: (-c[1], c[0])); kept = []
-        skip = [tuple(x) for x in auto.get("skip", [])]   # 12-17 剪辑设计：留素句 / 重点句的区间 [起, 止] 里不自动响
-        for t0, pr, snd, why in cands:
-            if any(a - 0.2 <= t0 <= b for a, b in skip): continue
-            if any(abs(t0 - k[0]) < rules["min_gap"] for k in kept): continue
-            if any(k[2] == snd and abs(t0 - k[0]) < rules["same_sound_gap"] for k in kept): continue
-            kept.append((t0, pr, snd, why))
-        for t0, pr, snd, why in kept:
-            sfx.append({"sound": snd, "at": t0, "volume": rules["volume"], "why": why})
+    sfx = plan_sfx(tl, tokens, events)
     if sfx:
         tk = track("audio", "音效")
         for x in sorted(sfx, key=lambda x: x["at"]):

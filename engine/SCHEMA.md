@@ -18,7 +18,7 @@
 | bgm | 背景音乐 | `music`：剪映音乐库名称或 ID；`volume` 说话时音量；`gap_volume` 停顿 ≥ `gap_min` 秒时抬起；自动循环、淡入淡出 |
 | sfx[] | 手动音效 | `sound`（剪映音效名称或 ID）`at` 秒 `volume`；`why` 是谁加的（文案 / 导演稿 = 导演稿手写，其余是包装自动加的） |
 | sfx_auto | 自动音效 | `annotations` 圈注数据（画面事件）；`rules` 默认 engine/presets/sfx_rules.json；`titles` 标题弹入是否配音效；`skip` `[[起, 止], …]` 这些区间里不自动响（12-17） |
-| edit | 剪辑设计（12-17） | 工作台按导演稿 `edit_design` 生成：`key_line` 重点句 id、`key_at` 它在成片里的秒数、`quiet` `[起, 止]` 它前面留的静音（没有留拍为 null）——背景音乐在这段收到说话音量的 `quiet_volume` 倍（默认 0.35），第一个字落定时回来；`plain` `[[起, 止, 句id], …]` 留素句 + 重点句的区间，自动贴纸、自动音效都避开（也写进了 `sticker_auto.skip` 和 `sfx_auto.skip`） |
+| edit | 剪辑设计（12-17） | 工作台按导演稿 `edit_design` 生成：`key_line` 重点句 id、`key_at` 它在成片里的秒数、`quiet` `[起, 止]` 它前面留的静音（重点句紧跟上一句、中间没有剪点时留的是它前面的自然停顿；没有留拍为 null）——预览和推送时背景音乐在这段收到说话音量的 `quiet_volume` 倍（默认 0.35），第一个字落定时回来；`plain` `[[起, 止, 句id], …]` 留素句 + 重点句的区间，自动贴纸、自动音效都避开（也写进了 `sticker_auto.skip` 和 `sfx_auto.skip`） |
 | sticker_auto | 自动贴纸 | `density` / `flavor`；`skip` `[[起, 止], …]` 这些区间里不自动贴（版式全屏时、留素句上） |
 
 ## 模块

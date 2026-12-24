@@ -288,6 +288,8 @@ def stage_transcribe(pid, st):
     sh([PY, str(TOOLS / "transcribe.py"), str(wav), str(W(pid) / "transcript.json")])
     shift_clock(W(pid) / "transcript.json", audio_late_start(src))   # 12-17：转写的时间改成原素材里的时间（见 shift_clock）
     tr = jload(W(pid) / "transcript.json")
+    if not tr.get("segments"):   # 12-24：以前 0 句也往下走，粗剪「保留 0 段、成片 0.0 秒」还算完成，到预览才炸
+        raise RuntimeError(f"转写出来是空的：「{p['aroll']}」里没听到人声（检查这条素材有没有声音、是不是选错了文件）")
     late = [round(g["tokens"][0]["asr_start"] - g["tokens"][0]["start"], 2) for g in tr["segments"]
             if g.get("tokens") and "asr_start" in g["tokens"][0] and g["tokens"][0]["asr_start"] - g["tokens"][0]["start"] >= 0.1]
     return f"{len(tr['segments'])} 句" + (f"，{len(late)} 句开头识别晚了、已按实际出声校正" if late else "")
@@ -356,6 +358,16 @@ def stage_plan(pid, st):
     rc = {"cuts": cuts, "transcript": {"segments": new_segs}, "removed": [], "takes": [],
           "report": {"mode": "rework", "kept": round(kept, 1), "cut_secs": round(dur - kept, 1), "ranges": keep}}
     jsave(W(pid) / "roughcut.json", rc); jsave(W(pid) / "transcript_cut.json", rc["transcript"])
+    try:   # 12-24 保留段试听：方案定稿前先拼一段音频蒙太奇，耳朵确认保留区间没剪错再跑全链
+        li, lfc = [], []
+        for i, k in enumerate(keep):
+            li += ["-ss", f"{k['start']:.2f}", "-t", f"{k['end'] - k['start']:.2f}", "-i", str(pdir(pid) / "raw" / p["aroll"])]
+            lfc.append(f"[{i}:a]asetpts=PTS-STARTPTS,aformat=sample_rates=48000:channel_layouts=stereo[a{i}]")
+        lfc.append("".join(f"[a{i}]" for i in range(len(keep))) + f"concat=n={len(keep)}:v=0:a=1[out]")
+        sh(["ffmpeg", "-v", "error", "-y", *li, "-filter_complex", ";".join(lfc), "-map", "[out]",
+            "-c:a", "aac", "-b:a", "128k", str(W(pid) / "rework_listen.m4a")])
+    except Exception as ex:
+        _log(pid, st, f"保留段试听没生成（不影响方案）：{str(ex)[:120]}")
     lines = []
     for i, k in enumerate(keep, 1):
         txt = "".join(s["text"] for s in segs if k["start"] - 0.3 <= s["start"] < k["end"]) or k["why"] or f"片段{i}"
@@ -435,28 +447,89 @@ def audio_offset(pid, p):
 
 
 def voice_edges(pid, t_asr):
-    """重点句实际出声、上一句实际收声的秒数（转写用的时间轴，读 work/aroll16k.wav）：转写的字时间戳常比真开口晚零点几秒，
-    留拍要按实际出声算。按 10 毫秒一帧看能量：比这 1.5 秒里的底噪高 12 dB 算有声，连着几帧都有声才算说话；出声点之后到
-    转写字时间要一直有声音（不是上一句的尾巴）。量不出来返回 (t_asr, None)。"""
+    """重点句实际出声、上一句实际收声的秒数（转写用的时间轴，读 work/aroll16k.wav）：转写的字时间戳和真开口差零点几秒
+    （常偏晚；跨停顿时也会偏早，相机口播上实测早 0.2 秒多），留拍要按实际出声算。按 10 毫秒一帧看能量：比这 2.4 秒里的底噪
+    高 12 dB 算有声，连着几帧都有声才算说话；出声点先在字时间之前找（出声点到字时间要一直有声音，不是上一句的尾巴），
+    找不到再往后找第一个起头。量不出来返回 (t_asr, None)。"""
     import math, wave
     from array import array
     sh_ = (jload(W(pid) / "transcript.json") or {}).get("audio_shift") or 0.0   # 转写的时间加过音轨晚开始的差，wav 里还是从 0 算：减回去再量
     try:
         w = wave.open(str(W(pid) / "aroll16k.wav")); sr = w.getframerate(); n = sr // 100
         t0 = max(0.0, t_asr - sh_ - 1.2); w.setpos(int(t0 * sr))
-        x = array("h"); x.frombytes(w.readframes(int(1.5 * sr)))
+        x = array("h"); x.frombytes(w.readframes(int(2.4 * sr)))
         e = [20 * math.log10(math.sqrt(sum(v * v for v in x[i:i + n]) / n) / 32768 + 1e-9) for i in range(0, len(x) - n, n)]
-        if len(e) < 70: return t_asr, None
+        if len(e) < 100: return t_asr, None
         v = [q > max(sorted(e)[len(e) // 5] + 12, -40) for q in e]     # 比底噪（最安静的 20% 的上界）高 12 dB 算有声
         run = lambda k: sum(v[k:k + 6]) >= 4
+        holds = lambda k: sum(v[k:k + 30]) >= 21                       # 起头之后 0.3 秒至少七成有声，才算一句话的开头
         ia = min(len(e) - 1, int((t_asr - sh_ - t0) / 0.01)); hi = min(len(e), ia + 10)
-        k0 = next((k for k in range(max(0, ia - 60), hi) if run(k) and sum(v[k:hi]) >= 0.7 * (hi - k)), None)
+        k0 = next((k for k in range(max(0, ia - 60), min(hi, len(e) - 30)) if run(k) and holds(k) and sum(v[k:hi]) >= 0.7 * (hi - k)), None)
+        if k0 is None:   # 12-24 字时间比真开口早：往后找第一个起头（前面 0.1 秒基本没声）
+            k0 = next((k for k in range(max(10, ia - 2), min(len(e) - 30, ia + 60)) if run(k) and holds(k) and sum(v[k - 10:k]) <= 3), None)
         if k0 is None: return t_asr, None
         on = next((k for k in range(k0, k0 + 6) if v[k]), k0)
         pe = next((j for j in range(on - 5, max(3, on - 125), -1) if v[j] and run(j - 5)), None)   # 上一句的尾巴：往回找，单帧的杂音（咳、咔哒）不算
         return round(t0 + sh_ + on * 0.01, 3), (round(t0 + sh_ + pe * 0.01, 3) if pe is not None else None)
     except Exception:
         return t_asr, None
+
+
+def _gap_motion(src, st, en):
+    """12-24 录屏即口播：空隙里哪一段在干等、哪一段在操作。每 0.25 秒抽一帧灰度小图（48×27），看隔着 0.5 秒的两帧
+    平均绝对差（0–255）：≥ 1 算画面在变，≥ 8 是大动作。在真实录屏上量过：干等（光标停着、小角色动画）0–0.5，
+    对话框打字 / 窗口缩放切换 1–4，切窗口 / 整页滚动 10 以上。
+    返回 [[起, 止, 倍速上限], …]，首尾相接盖住 [st, en]：连着在变的并成一段，小操作 2.5x、带大动作 1.6x，中间没变的 4.0x；
+    切点算在变化前的那一帧上（最多比实际早 0.25 秒，宁可不把操作当干等）。
+    量不出来返回 []（roughcut 按没给检测处理）。"""
+    fps, lag = 4, 2   # lag 帧 = 0.5 秒：比的是半秒里的变化，和采样密度无关
+    try:
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{max(0.0, st):.2f}", "-t", f"{max(0.5, en - st):.2f}",
+                            "-i", str(src), "-vf", f"fps={fps},scale=48:27,format=gray", "-f", "rawvideo", "-"],
+                           capture_output=True, timeout=60)
+        buf = r.stdout; w, h = 48, 27; sz = w * h; nf = len(buf) // sz
+        if nf < lag + 2: return []
+        fr = [buf[i * sz:(i + 1) * sz] for i in range(nf)]
+        step = 1.0 / fps; t0 = max(0.0, st)
+        act = [False] * nf; big = [False] * nf
+        for i in range(nf - lag):
+            d = sum(abs(x - y) for x, y in zip(fr[i], fr[i + lag])) / sz
+            if d >= 1.0:   # 变化落在第 i 到 i+lag 帧之间，算在靠后的两帧上：切点最多比实际早 0.25 秒，不会把操作当成干等
+                act[i + lag - 1] = act[i + lag] = True
+                if d >= 8: big[i + lag - 1] = big[i + lag] = True
+        out = []; j = 0
+        while j < nf:   # 连着在变的帧 = 一段操作，没变的 = 干等
+            k = j
+            while k + 1 < nf and act[k + 1] == act[j]: k += 1
+            out.append([round(t0 + j * step, 3), round(min(en, t0 + (k + 1) * step), 3),
+                        (1.6 if any(big[j:k + 1]) else 2.5) if act[j] else 4.0])
+            j = k + 1
+        out[0][0] = round(t0, 3); out[-1][1] = round(en, 3)
+        # 首尾不到半秒的干等（第一帧没有可比的、末尾凑不满一个间隔）并进旁边的操作段
+        while len(out) > 1 and out[0][2] == 4.0 and out[0][1] - out[0][0] < 0.5:
+            out[1][0] = out[0][0]; out.pop(0)
+        while len(out) > 1 and out[-1][2] == 4.0 and out[-1][1] - out[-1][0] < 0.5:
+            out[-2][1] = out[-1][1]; out.pop()
+        return out
+    except Exception:
+        return []
+
+
+def _motion_plan(g0, g1, runs, min_idle=2.0):
+    """把一个空隙里的运动分段（_gap_motion）压成最多三段「操作 / 干等 / 操作」，给 roughcut 的 --motion-gaps：
+    只把最长的一段干等（≥ min_idle 秒）单独拎出来 4 倍速，它前后的零碎干等并进旁边的操作段（都按其中最保守的档）；
+    没有够长的干等，整个空隙一个速度。返回的段首尾相接盖住 [g0, g1]（检测只量了中间，两头并入首尾段）。"""
+    if not runs: return []
+    idle = [(i, b - a) for i, (a, b, sp) in enumerate(runs) if sp >= 4.0]
+    i0 = max(idle, key=lambda x: x[1])[0] if idle else None
+    if i0 is None or runs[i0][1] - runs[i0][0] < min_idle:
+        return [[round(g0, 2), round(g1, 2), min(sp for _, _, sp in runs)]]   # 全是干等时 min 就是 4.0
+    last = i0 == len(runs) - 1   # 干等是最后一段时一直延到空隙末尾（检测只量到末尾前 0.3 秒）
+    out = []
+    if i0: out.append([round(g0, 2), round(runs[i0][0], 2), min(sp for _, _, sp in runs[:i0])])
+    out.append([round(runs[i0][0] if i0 else g0, 2), round(g1 if last else runs[i0][1], 2), 4.0])
+    if not last: out.append([round(runs[i0][1], 2), round(g1, 2), min(sp for _, _, sp in runs[i0 + 1:])])
+    return out
 
 
 def end_card(p, sc):
@@ -480,8 +553,30 @@ def stage_roughcut(pid, st):
         if (W(pid) / "roughcut.json").exists(): raise Skip("剪辑方案已含粗剪")
     cmd = [PY, str(TOOLS / "roughcut.py"), str(W(pid) / "transcript.json"), str(W(pid) / "roughcut.json")]
     if SC(p):   # 录屏即口播：不说话时多半在操作，空隙加速而不是剪掉
-        cmd += ["--mode", "screencast", "--gap-keep", str(p.get("gap_keep", 1.5)), "--src-dur", f"{media_dur(pdir(pid) / 'raw' / p['aroll']):.3f}"]
-    elif p.get("mode") == "talking":   # 12-17 剪辑设计：重点句前留半拍静音（项目里改 key_pause 可调长短），按实际出声算
+        gap_keep = float(p.get("gap_keep", 1.5))
+        cmd += ["--mode", "screencast", "--gap-keep", str(gap_keep), "--src-dur", f"{media_dur(pdir(pid) / 'raw' / p['aroll']):.3f}"]
+        try:   # 12-24 运动感知加速：每个值得加速的空隙抽帧算运动强度，动的画面保守加速、静止等待狠加速
+            tr0 = jload(W(pid) / "transcript.json") or {}
+            tk0 = [t for g in tr0.get("segments", []) for t in g.get("tokens", [])]
+            sp0 = []
+            for t in tk0:
+                if sp0 and t["start"] - sp0[-1][1] <= 0.6: sp0[-1][1] = t["start"] + 0.3
+                else: sp0.append([t["start"], t["start"] + 0.3])
+            srcv = pdir(pid) / "raw" / p["aroll"]; mgap = []; plans = []
+            for (_, pe), (ns, _) in zip(sp0, sp0[1:]):   # 只测句子之间的空隙：开头、结尾的静音粗剪本来只留 1 秒，不加速
+                if gap_keep + 0.5 <= ns - pe < 120:   # 值得加速的空隙才测；超长等待（人走开了）不测，粗剪按老的统一加速
+                    plan = _motion_plan(pe, ns, _gap_motion(srcv, pe + 0.3, ns - 0.3))
+                    mgap += plan
+                    if plan: plans.append((pe, plan))
+            if mgap:
+                jsave(W(pid) / "gap_motion.json", mgap)
+                cmd += ["--motion-gaps", str(W(pid) / "gap_motion.json")]
+                tier = lambda sp: "快" if sp >= 4 else ("中" if sp >= 2.5 else "慢")
+                _log(pid, st, f"空隙运动检测 {len(plans)} 处：" + "、".join(
+                    f"{int(at)}s " + "/".join(f"{tier(sp)}({sp}x)" for _, _, sp in pl) for at, pl in plans[:10]) + ("…" if len(plans) > 10 else ""))
+        except Exception as ex:
+            _log(pid, st, f"空隙运动检测没跑成，按老办法统一加速：{str(ex)[:100]}")
+    elif not SC(p):   # 12-24 起配音（tts）模式也留拍：配音是连续合成的、句间有自然停顿，粗剪在同一位置往前留 --pause 秒即可
         sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
         k_at = key_line_at(pid, sc)
         if k_at is not None:
@@ -489,18 +584,19 @@ def stage_roughcut(pid, st):
             off = 0.0 if "audio_shift" in (jload(W(pid) / "transcript.json") or {}) else audio_offset(pid, p)   # 老项目的转写没加音轨晚开始的差，才要加
             cmd += ["--keep-pause-at", f"{on + off:.3f}", "--pause", str(p.get("key_pause", 0.45))]
             if pe is not None: cmd += ["--speech-end", f"{pe + off:.3f}"]
+            if k_at - on > 0.05: _log(pid, st, f"剪辑设计：转写里重点句的字时间比实际出声晚 {k_at - on:.2f} 秒，留拍按实际出声算")
         card = end_card(p, sc)
         if card:   # 片尾卡：口播结束后多留一段（版式自己的时长），给它放
             cmd += ["--tail", f"{card[1]:.2f}", "--src-dur", f"{media_dur(pdir(pid) / 'raw' / p['aroll']):.3f}"]
             _log(pid, st, f"最后一句没有口播、配的是版式（片尾卡）：口播结束后给它留 {card[1]:.1f} 秒")
-            if k_at - on > 0.05: _log(pid, st, f"剪辑设计：转写里重点句的字时间比实际出声晚 {k_at - on:.2f} 秒，留拍按实际出声算")
         elif ((sc or {}).get("edit_design") or {}).get("key_line"):
             _log(pid, st, "剪辑设计：重点句没在转写里对上，这次不留拍（这句多半被改过或没说）")
     out = sh(cmd)
     rc = jload(W(pid) / "roughcut.json")
     jsave(W(pid) / "transcript_cut.json", rc["transcript"])
     kp = (rc.get("report") or {}).get("key_pause")
-    if kp: _log(pid, st, f"剪辑设计：重点句前留拍 {kp['kept']:.2f} 秒")
+    if kp: _log(pid, st, f"剪辑设计：重点句前{'自然停顿' if kp.get('natural') else '留拍'} {kp['kept']:.2f} 秒"
+                       + ("（重点句紧跟上一句、中间没有剪点，自然停顿有多少留多少）" if kp.get("natural") else ""))
     return out.strip().splitlines()[0] if out.strip() else ""
 
 
@@ -1301,12 +1397,34 @@ def apply_edit_design(tl, p, sc, al, rc, sc_mode):
     kp = (rc.get("report") or {}).get("key_pause") or {}
     at = kp.get("at", kp.get("src"))   # 重点句实际出声在源素材里的秒数
     ct = cut_time(rc, at) if kp.get("kept") and at is not None else None
-    quiet = [round(max(0.0, ct - kp["kept"]), 2), round(ct, 2)] if ct is not None and abs(ct - al[k]["start"]) <= 0.7 and tl.get("bgm") and not sc_mode else None
-    pause = round(kp["kept"], 2) if ct is not None and abs(ct - al[k]["start"]) <= 0.7 and not sc_mode and kp.get("kept") else 0.0   # 粗剪实际留了多少（没有背景音乐时也记着，自检才不会误报「没留拍」）
-    tl["edit"] = {"key_line": k, "key_at": al[k]["start"], "plain": [[round(s, 2), round(e, 2), i] for s, e, i in spans], "quiet": quiet, **({"pause": pause} if pause else {})}
-    return (f"剪辑设计：重点句 {k} 在 {al[k]['start']:.1f} 秒，" + (f"前留拍 {quiet[1] - quiet[0]:.2f} 秒、推送时音乐先收" if quiet else
-             (f"前留拍 {pause:.2f} 秒（这条没有背景音乐，不用收）" if pause else "前没留拍（从「粗剪」起重跑才有）"))
+    hit = ct is not None and abs(ct - al[k]["start"]) <= 0.7 and not sc_mode   # 粗剪留的拍确实落在现在这句重点句前面（换了重点句没从粗剪重跑的不算）
+    quiet = [round(max(0.0, ct - kp["kept"]), 2), round(ct, 2)] if hit and tl.get("bgm") else None
+    pause = round(kp["kept"], 2) if hit else 0.0   # 粗剪实际留了多少（没有背景音乐也记着，自检才不会误报「没留拍」）
+    tl["edit"] = {"key_line": k, "key_at": al[k]["start"], "plain": [[round(s, 2), round(e, 2), i] for s, e, i in spans], "quiet": quiet,
+                  **({"pause": pause} if pause else {}), **({"natural": 1} if pause and kp.get("natural") else {})}
+    how = "自然停了" if kp.get("natural") else "留拍"
+    if quiet: mid = f"前{how} {quiet[1] - quiet[0]:.2f} 秒、推送时音乐先收"
+    elif pause: mid = f"前{how} {pause:.2f} 秒（这条没有背景音乐，不用收）"
+    elif kp.get("kept") and not sc_mode: mid = "前没留拍（粗剪留的拍不在现在这句前面：换了重点句就从「粗剪」起重跑）"
+    else: mid = "前没留拍（从「粗剪」起重跑才有）"
+    return (f"剪辑设计：重点句 {k} 在 {al[k]['start']:.1f} 秒，" + mid
             + (f"；去掉自动加的 {'、'.join(f'{n_} {c_}' for n_, c_ in gone.items())}" if gone else "") + f"；留素 {'、'.join(i for i in ids if i != k) or '无'}")
+
+
+def _bgm_segments(segs, kv, fade):
+    """预览的背景音乐：按音量分成首尾相接的几段拼成一条，返回滤镜链语句（用 ; 分开；{bi} 是音乐输入的下标）。
+    segs = [(起, 止)]，每段一个音量 kv(段中点)（推剪映那边是关键帧，这里预览按段设）。
+    12-24 多段时每段 atrim 后面必须跟 asetpts=PTS-STARTPTS：atrim 保留原来的时间戳，concat 接上这种段，第二段之后的全丢
+    （实测：重点句留拍之后音乐直接没了；长停顿要抬音乐的项目也一样）。只有一个音量段时不用 split/concat，所以以前没暴露。"""
+    tail = f"aformat=channel_layouts=mono:sample_rates=48000[bgmx]"
+    if len(segs) == 1:
+        a, b = segs[0]
+        return f"[{{bi}}:a]atrim={a:.3f}:{b:.3f},volume={kv((a + b) / 2):.3f},{fade},{tail}"
+    out = [f"[{{bi}}:a]asplit={len(segs)}" + "".join(f"[bgs{i}]" for i in range(len(segs)))]
+    for i, (a, b) in enumerate(segs):
+        out.append(f"[bgs{i}]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,volume={kv((a + b) / 2):.3f}[bg{i}]")
+    out.append("".join(f"[bg{i}]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=0:a=1,{fade},{tail}")
+    return ";".join(out)
 
 
 def edit_report(pid):
@@ -1319,10 +1437,19 @@ def edit_report(pid):
 
 
 def stage_preview(pid, st):
-    """低清预览（不是剪映效果，只看结构和节奏）：口播剪辑 + 录屏 / 版式 / 章节条叠加 + 字幕。"""
+    """低清预览（不是剪映效果，只看结构和节奏）：口播剪辑 + 录屏 / 版式 / 章节条叠加 + 字幕。
+    12-24 起混音和成片对齐：口播按出片同样的预处理（轻降噪 + 响度归一，audio_prep 缓存复用）、
+    BGM 带「说话压低 / 停顿抬高 / 重点句前先收」、音效用 plan_sfx 同一份名单（与推剪映一致），
+    转场 / 人物特效 / 贴纸这类只在剪映里发生的画面效果预览仍然没有。"""
     p = load(pid); tl = jload(W(pid) / "timeline.json"); asp = p["aspect"]; Wd, Ht = CANVAS[asp]
     sc = 3 if Ht > Wd else 3; pw, ph = Wd // sc // 2 * 2, Ht // sc // 2 * 2
     rc = jload(W(pid) / "roughcut.json"); src = str(pdir(pid) / "raw" / p["aroll"])
+    try:   # 与 engine/compile.py 推剪映时同一条音频链：afftdn 轻降噪 + loudnorm -16（_work/prep/ 缓存，源不变不重做）
+        import audio_prep
+        src_audio = audio_prep.prepare(src, {"denoise": "light", "loudnorm": -16})
+    except Exception:
+        src_audio = src
+    toks = [t for g in (jload(W(pid) / "transcript_cut.json", {}) or {}).get("segments", []) for t in g.get("tokens", [])]
     A = tl["aroll"]; win0 = A.get("window"); cam = A.get("pip_src")
     # 每个剪辑段单独作为一路输入（-ss 快速定位），避免同一路输入多次 trim 时内存暴涨
     inputs = []; fc = []; vlabels = []; ni = 0
@@ -1331,7 +1458,10 @@ def stage_preview(pid, st):
     for i, c in enumerate(rc["cuts"]):
         sp = c.get("speed", 1.0); d0 = c["src_end"] - c["src_start"]
         acc += d0 / sp; nf = max(1, int(acc * 30 + 0.5) - done); done += nf
-        inputs += ["-ss", f"{c['src_start']:.3f}", "-t", f"{d0:.3f}", "-i", src]; vi = ni; ni += 1
+        # 视频读原素材、音频读预处理后的（audio_prep 的 m4a 是纯音频，没有视频流，必须分两路输入）
+        inputs += ["-ss", f"{c['src_start']:.3f}", "-t", f"{d0:.3f}", "-i", src,
+                   "-ss", f"{c['src_start']:.3f}", "-t", f"{d0:.3f}", "-i", src_audio]
+        vi = ni; ai_ = ni + 1; ni += 2
         vt = f"setpts=(PTS-STARTPTS)/{sp}"
         at = "asetpts=PTS-STARTPTS" + (f",atempo={min(2.0, sp)}" + (f",atempo={sp / 2.0:.4f}" if sp > 2.0 else "") if sp != 1.0 else "") + f",atrim=end={nf / 30:.5f}"
         if win0:
@@ -1339,7 +1469,7 @@ def stage_preview(pid, st):
             fc.append(f"[{vi}:v]{vt},scale={ww}:{hh}:force_original_aspect_ratio=decrease,setsar=1,fps=30,trim=end_frame={nf}[v{i}]")
         else:
             fc.append(f"[{vi}:v]{vt},scale={pw}:{ph}:force_original_aspect_ratio=decrease,pad={pw}:{ph}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,trim=end_frame={nf}[v{i}]")
-        fc.append(f"[{vi}:a]{at}[a{i}]")
+        fc.append(f"[{ai_}:a]{at}[a{i}]")
         if cam:
             dt = A.get("pip_offset", 0)
             inputs += ["-ss", f"{max(0, c['src_start'] - dt):.3f}", "-t", f"{d0:.3f}", "-i", str(OP.resolve(cam))]; ci = ni; ni += 1
@@ -1398,18 +1528,102 @@ Style: S,{font},{max(14, pw // 20)},&H00FFFFFF,&H00000000,&H80000000,1,1,2,0,5
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """ + "\n".join(body), encoding="utf-8")
-    fc.append(f"[{last}]subtitles='{str(ass).replace(chr(39), chr(92) + chr(39)).replace(':', chr(92) + ':')}'[vout]")
+    # 字幕（ASS）：有的 ffmpeg 编译时没带 libass（没有 subtitles 滤镜，homebrew 默认就没有）。先探测，
+    # 没有就直接跳过字幕链：老办法是等 filtergraph 报错再兜底，但混音链让图变长后，关键错误会被报错截断顶出去、兜底失效。
+    try:
+        _fs = sh(["ffmpeg", "-hide_banner", "-filters"])
+        has_subs = bool(re.search(r"^\s*\S+ +subtitles ", _fs, re.M))
+    except Exception:
+        has_subs = False
+    no_caps = not has_subs
+    sub_i = len(fc)   # 字幕链的下标：万一字幕滤镜报错，回退分支要替换它（它后面还有混音链，不能用 fc[-1]）
+    if has_subs:
+        fc.append(f"[{last}]subtitles='{str(ass).replace(chr(39), chr(92) + chr(39)).replace(':', chr(92) + ':')}'[vout]")
+    else:
+        fc.append(f"[{last}]null[vout]")
+    # ---- 混音：BGM（说话压低 / 口播停顿抬高 / 重点句前先收）+ 音效，规则与 engine/compile.py 推剪映时一致 ----
+    ni = max(ni, k)   # 12-24：overlays 循环的输入下标用的是 k（它没同步 ni），混音段按 ni 追加音频输入前先对齐
+    total_dur = max(done / 30, tl["duration"]); mix_notes = []
+    mix_labels = ["[aout]"]
+    try:
+        import audio_lib
+    except Exception:
+        audio_lib = None
+    bgm_f = tl.get("bgm")
+    if bgm_f and audio_lib:
+        try:
+            _, _, bgm_path = audio_lib.lookup(bgm_f["music"])
+            inputs += ["-stream_loop", "-1", "-i", bgm_path]; bi = ni; ni += 1
+            lo = float(bgm_f.get("volume", 0.3)); hi = float(bgm_f.get("gap_volume", lo * 1.8))
+            gap = float(bgm_f.get("gap_min", 1.5))
+            speech = []   # 口播说话区间（与 compile.py 同一算法：字间隔 ≤0.6 秒算连着说）
+            for t in toks:
+                if speech and t["start"] - speech[-1][1] <= 0.6: speech[-1][1] = t["start"] + 0.3
+                else: speech.append([t["start"], t["start"] + 0.3])
+            gaps = []; prev = 0.0
+            for a, b in speech + [(total_dur, total_dur)]:
+                if a - prev >= gap: gaps.append((prev, a))
+                prev = max(prev, b)
+            quiet = (tl.get("edit") or {}).get("quiet")   # 剪辑设计：重点句前的静音 [起, 止]，音乐先收到 qv
+            qv = lo * (tl.get("edit") or {}).get("quiet_volume", 0.35)
+            kfs = [(0.0, lo if speech else hi)]
+            for a, b in gaps:
+                if quiet and abs(b - quiet[1]) < 0.3: continue   # 和留拍重叠的停顿不抬音乐
+                kfs += [(a + 0.3, lo), (a + 0.8, hi), (b - 0.5, hi), (b - 0.1, lo)]
+            if quiet:
+                kfs += [(max(0.0, quiet[0] - 0.1), lo), (quiet[0], qv), (max(quiet[0], quiet[1] - 0.05), qv), (quiet[1], lo)]
+            kfs.append((total_dur, lo if speech else hi)); kfs.sort()
+            def kv(at):
+                v = kfs[0][1]
+                for tt, vv in kfs:
+                    if tt <= at: v = vv
+                    else: break
+                return v
+            pts = sorted({round(x, 3) for x in (list({k_[0] for k_ in kfs}) + [0.0, round(total_dur, 3)])})
+            segs = [(a, b) for a, b in zip(pts, pts[1:]) if b - a > 0.001]
+            fade = f"afade=t=in:st=0:d=0.5,afade=t=out:st={max(0.0, total_dur - 1.5):.2f}:d=1.5"
+            fc += _bgm_segments(segs, kv, fade).replace("{bi}", str(bi)).split(";")
+            mix_labels.append("[bgmx]")
+            mix_notes.append(f"BGM {bgm_f['music']}（说话 {lo} / 停顿 {hi} / 重点句先收 {qv:.2f}）")
+        except Exception as ex:
+            mix_notes.append(f"BGM 跳过（{str(ex)[:80]}）")
+    sfx_list = []
+    if audio_lib:
+        try:
+            import compile as CP   # engine/ 在 sys.path：plan_sfx 与推剪映同一份名单
+            sfx_list = CP.plan_sfx(tl, toks, [(t.get("start", 0), "title") for t in tl.get("titles", [])])
+        except Exception:
+            sfx_list = [dict(x) for x in (tl.get("sfx") or [])]
+    smix = []
+    for x in sfx_list:
+        try:
+            _, _, spath = audio_lib.lookup(x["sound"])
+        except Exception:
+            mix_notes.append(f"音效跳过 {x['sound']}"); continue
+        at = float(x.get("at", 0))
+        if at >= total_dur: continue
+        inputs += ["-i", spath]; si = ni; ni += 1
+        fc.append(f"[{si}:a]adelay={int(at * 1000)}|{int(at * 1000)},apad,atrim=0:{total_dur:.2f},"
+                  f"volume={float(x.get('volume', 0.8)):.2f},aformat=channel_layouts=mono:sample_rates=48000[sx{si}]")
+        smix.append(f"[sx{si}]")
+    if smix:
+        fc.append("".join(smix) + f"amix=inputs={len(smix)}:normalize=0[sfxmix]")
+        mix_labels.append("[sfxmix]")
+    aout_label = "aout"
+    if len(mix_labels) > 1:
+        fc.append("".join(mix_labels) + f"amix=inputs={len(mix_labels)}:normalize=0[amixed]")
+        aout_label = "amixed"
     out = W(pid) / "preview.mp4"
-    cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]",
+    cmd = ["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", ";".join(fc), "-map", "[vout]", "-map", f"[{aout_label}]",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "28", "-c:a", "aac", "-b:a", "96k", "-t", f"{max(done / 30, tl['duration']):.3f}", str(out)]
     try:
-        sh(cmd); no_caps = False
+        sh(cmd)
     except RuntimeError as e:
-        if "subtitles" in str(e) or "No such filter" in str(e):   # 本机 ffmpeg 没带字幕滤镜：去掉字幕再合成
-            fc[-1] = f"[{last}]null[vout]"; cmd[cmd.index("-filter_complex") + 1] = ";".join(fc); sh(cmd); no_caps = True
+        if "subtitles" in str(e) or "No such filter" in str(e):   # 探测漏了（比如半途换了 ffmpeg）：去掉字幕再合成
+            fc[sub_i] = f"[{last}]null[vout]"; no_caps = True; cmd[cmd.index("-filter_complex") + 1] = ";".join(fc); sh(cmd)
         else:
             raise
-    return f"{media_dur(out):.1f} 秒低清预览" + ("（这份 ffmpeg 没带字幕滤镜，预览里没有字幕；推到剪映的草稿里字幕照常有。换带 libass 的 ffmpeg 就有：onedraft.py doctor 有说明）" if no_caps else "")
+    return f"{media_dur(out):.1f} 秒低清预览" + (f"；混音 {'、'.join(mix_notes)}（转场 / 人物特效等只在剪映成片有）" if mix_notes else "") + ("（这份 ffmpeg 没带字幕滤镜，预览里没有字幕；推到剪映的草稿里字幕照常有。换带 libass 的 ffmpeg 就有：onedraft.py doctor 有说明）" if no_caps else "")
 
 
 def stage_push(pid, st):

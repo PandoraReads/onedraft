@@ -307,7 +307,8 @@ async function renderProject(isPoll) {
     </div>
   </div>
   ${RWM ? `<div class="card"><h3><span class="n">✂</span>AI 重剪这条成片</h3>
-    ${D.plan ? `<div class="banner ok big">方案已出：保留 ${D.plan.kept} 秒 / 删掉 ${D.plan.dropped} 秒（${(D.plan.ranges || []).length} 段）。${esc(D.plan.summary || '')}</div>` : `<div class="banner info big">上传原片后点下面的按钮：本机转写 → AI 挑出值得保留的区间 → 按方案剪出紧凑新片，字幕照常加。</div>`}
+    ${D.plan ? `<div class="banner ok big">方案已出：保留 ${D.plan.kept} 秒 / 删掉 ${D.plan.dropped} 秒（${(D.plan.ranges || []).length} 段）。${esc(D.plan.summary || '')}
+      ${D.artifacts && D.artifacts.listen ? `<div class="rw-listen"><span class="k">先听听保留段（${D.plan.kept} 秒，原声拼的）：确认没把精彩画面连同话一起剪掉，再往下跑。</span><audio controls preload="none" src="${D.artifacts.listen}" style="width:100%;height:34px;margin-top:6px"></audio></div>` : ''}</div>` : `<div class="banner info big">上传原片后点下面的按钮：本机转写 → AI 挑出值得保留的区间 → 按方案剪出紧凑新片，字幕照常加。</div>`}
     ${RWSTRIP ? `<div class="rw-scale"><span>原片取舍</span><div class="rw-strip">${RWSTRIP}</div><span>${RWD.toFixed(0)}s</span></div>` : ''}   <!-- 12-21 原片取舍条：出了方案才有 -->
     <label class="f">重剪要求（可选）<textarea id="rwNote" rows="2" placeholder="例如：只保留讲方法和演示的部分，砍掉开头寒暄；目标 60 秒内">${esc(p.rework_note || '')}</textarea></label>
     <div class="row"><button class="btn primary" id="rwGo" ${running || !p.aroll ? 'disabled' : ''}>${D.plan ? '↻ AI 重新剪' : '✂ AI 生成剪辑方案'}</button>

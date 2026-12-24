@@ -5,11 +5,11 @@
 查的是数据对不对得上：重点句有没有留拍、留素句和重点句上有没有多余的东西、多久没出新画面、转场 / 音效 / 字幕的数。
 成片级的东西（口型、响度、抽帧、听感）这里查不了，导出后另行验。
 """
-import json, sys, time
+import json, subprocess, sys, time
 from pathlib import Path
 
-FIRST_MAX, GAP_MAX = 3.0, 8.0       # 首个画面事件最晚几秒出现；最长多少秒没出新画面要提醒（可改）
-TR_MAX, CAP_MAX, CAP_MIN = 6, 14, 0.6   # 转场最多几个；字幕超过几个字算长、短于几秒算挤
+FIRST_BASE, GAP_BASE = 3.0, 8.0       # 基础阈值；实际用时按时长缩放（短片标准更紧），见下
+CAP_MAX, CAP_MIN = 16, 0.6   # 字幕超过几个字算长（captions.py 允许短条并到 max+2=16）、短于几秒算挤
 
 D = Path(sys.argv[1]); Wd = D / "work"
 j = lambda f: json.load(open(f, encoding="utf-8")) if Path(f).exists() else {}
@@ -17,6 +17,10 @@ p = j(D / "project.json"); sc = j(D / p.get("script", "script.json")) if p.get("
 tl = j(Wd / "timeline.json"); al = {a["id"]: a for a in j(Wd / "align.json")}
 caps = j(Wd / "captions.json").get("captions") or []
 total = float(tl.get("duration") or 0)
+# 12-24 阈值按时长缩放：60 秒和 5 分钟的片子不该用同一把尺（1 分钟片最长 8 秒没画面嫌久，5 分钟片很自然）
+GAP_MAX = min(15.0, max(6.0, round(total * 0.15, 1)))
+FIRST_MAX = min(5.0, max(2.0, round(total * 0.05, 1)))
+TR_MAX = max(6, int(total / 25))   # 转场上限：约每 25 秒一个转场的密度
 out, rows = [], []
 def say(text, warn=False):
     out.append(("△ " if warn else "") + text); rows.append({"level": "warn" if warn else "info", "text": text})
@@ -26,9 +30,17 @@ ed = tl.get("edit") or {}
 if not ed:
     if sc.get("lines"): say("导演稿里没有剪辑设计（edit_design）：没定重点句，粗剪不留拍，留素句也不管", warn=True)
 else:
-    k = ed["key_line"]; q = ed.get("quiet"); ps = ed.get("pause") or 0.0   # quiet：有背景音乐时音乐先收的区间；pause：粗剪实际留的拍
+    k = ed["key_line"]; q = ed.get("quiet"); ps = float(ed.get("pause") or 0.0)   # quiet：有背景音乐时音乐先收的区间；pause：粗剪实际留的拍
     txt = next((l.get("text", "") for l in sc.get("lines", []) if l.get("id") == k), "")
-    say(f"重点句 {k}「{txt[:18]}」落在 {ed['key_at']:.1f} 秒，" + (f"前留拍 {q[1] - q[0]:.2f} 秒" if q else (f"前留拍 {ps:.2f} 秒（这条没有背景音乐，不用收）" if ps else "前没留拍（从「粗剪」起重跑才有）")), warn=not (q or ps))
+    how = "自然停顿" if ed.get("natural") else "留拍"   # 12-24 重点句紧跟上一句时没有剪点，留的是它前面的自然停顿
+    if ps:
+        short = bool(ed.get("natural")) and ps < 0.2   # 停得太短算提醒：想多停半拍只能录的时候在它前面顿一下
+        say(f"重点句 {k}「{txt[:18]}」落在 {ed['key_at']:.1f} 秒，前{how} {ps:.2f} 秒"
+            + ("" if q else ("（这条没有背景音乐，不用收）" if not tl.get("bgm") else "（音乐没收）"))
+            + ("：重点句紧跟上一句、停得很短，想多停半拍就在录的时候它前面顿一下" if short else ""),
+            warn=short or (not q and bool(tl.get("bgm"))))
+    else:
+        say(f"重点句 {k}「{txt[:18]}」落在 {ed['key_at']:.1f} 秒，前没留拍（从「粗剪」起重跑才有）", warn=True)
     ids = [i for i in al if al[i].get("start") is not None]
     def where(t):   # t 落在哪一句里：算到下一句开头为止（不含），正好在开头上的算后一句的
         for n_, i in enumerate(ids):
@@ -65,7 +77,28 @@ if caps:
     durs = [c["end"] - c["start"] for c in caps]; lng = [c for c in caps if len("".join(c["text"].split())) > CAP_MAX]
     say(f"字幕 {len(caps)} 条，最短 {min(durs):.2f} 秒，超 {CAP_MAX} 字 {len(lng)} 条" + (f"（如「{lng[0]['text'][:16]}」）" if lng else ""),
         warn=min(durs) < CAP_MIN or bool(lng))
-say("以上只查了数据；口型、响度、抽帧、听感要在导出的成片上看")
+# ---- 响度（12-24）：loudnorm 实测口播素材，不再只靠「导出后另行验」 ----
+try:
+    import re as _re
+    _tgt = Wd / "aroll16k.wav"
+    if _tgt.exists():
+        _r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(_tgt), "-af",
+                             "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"],
+                            capture_output=True, text=True, timeout=180)
+        _m = None
+        for _mm in _re.finditer(r"\{[^{}]*\}", _r.stderr):   # loudnorm 在 stderr 打 JSON，取最后一个完整对象
+            try: _m = json.loads(_mm.group(0))
+            except Exception: pass
+        if _m and _m.get("input_i") not in (None, "-inf"):
+            _ii, _tp = float(_m["input_i"]), float(_m.get("input_tp", -9) or -9)
+            _warn = _ii < -20 or _ii > -10 or _tp > -1.0
+            say(f"口播响度 {_ii:.1f} LUFS / 峰值 {_tp:.1f} dBTP（出片目标约 -16 LUFS、峰值不超 -1.5；"
+                + ("偏轻，说话离麦远或素材本身轻" if _ii < -20 else "偏响" if _ii > -10 else "正常")
+                + ("；峰值顶格，有削波风险" if _tp > -1.0 else "") + "）", warn=_warn)
+except Exception as _ex:
+    say(f"响度没量成（不影响其他检查）：{str(_ex)[:80]}")
+
+say("以上只查了数据和响度；口型、抽帧、听感要在导出的成片上看")
 
 (Wd / "edit_report.json").write_text(json.dumps(
     {"at": time.strftime("%Y-%m-%d %H:%M"), "duration": total, "rows": rows, "design": ed,

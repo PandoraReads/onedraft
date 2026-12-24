@@ -29,15 +29,15 @@ projects/<pid>/
   raw/             素材原文件：口播、录屏、原片。★ 只读，不要改名/删除/覆盖
   work/            流水线中间产物（agent 不要手改，改完跑阶段会重新生成）
     transcript.json / transcript_cut.json   本机转写（原素材时间轴 / 剪辑后时间轴，segments[].tokens[] 逐字带时间；每句第一个字的时间是实际出声，识别给的原时间留在 asr_start）
-    roughcut.json  剪切方案 {cuts:[{src_start,src_end,speed?}], transcript(重映射), report}；重点句留拍成功时 report.key_pause = {src, at, kept}
+    roughcut.json  剪切方案 {cuts:[{src_start,src_end,speed?}], transcript(重映射), report}；重点句留拍成功时 report.key_pause = {src, at, kept, natural?}（natural=1：重点句紧跟上一句、没有剪点，留的是它前面的自然停顿）
     captions.json  字幕条；align.json  每句在成片里的时间 {id,start,end,span_end}
     broll.json     每句的素材状态 {query,cands,pick,local,motion,m_why,err}
     broll/<句id>.mp4   配好的素材片段（素材站/本地/动效都落在这里）
     layouts/<句id>.mp4 版式动画；timeline.json  最终时间线；preview.mp4  预览成片
     edit_report.json  剪辑自检的结果（只查数据；要点同时写进 status 的「剪辑自检：」各条）
     plan.json      成片重剪的方案（保留/删除区间和理由）
-  captions_fix.json  可选。这一条视频的识别纠错 {"识别成的": "实际说的"}，跑字幕阶段时比词表优先；修正值里的标点会成为断句点
     screen_transcripts/  每条录屏的转写缓存
+  captions_fix.json  可选。这一条视频的识别纠错 {"识别成的": "实际说的"}，跑字幕阶段时比词表优先；修正值里的标点会成为断句点
 scripts/<draft_id>/script.json   草稿箱的导演稿（项目的 script.json 通常从这里复制来，project.json 的 script_src 记着来源）
 motion/catalog/layouts.json      版式目录：name + vars（可填变量）+ hidden_vars
 motion/catalog/layout_guide.md   什么内容配什么版式的指南
@@ -53,7 +53,7 @@ motion/catalog/layout_guide.md   什么内容配什么版式的指南
 | screens | `{录屏位: 值}`。值两种形态：`"file.mp4"`（老格式，起点0）或 `{"file":"file.mp4","start":12.5,"why":"理由"}`。**多个位填同一条文件时自动接续播放；某位设了 start 就从那秒看** |
 | rework_note | 成片重剪的自然语言要求 |
 | script | 一般是 "script.json"（相对 projects/<pid>/） |
-| key_pause | 可选。剪辑设计的重点句前留多少秒静音，默认 0.45（只对口播 + 录屏模式生效） |
+| key_pause | 可选。剪辑设计的重点句前留多少秒静音，默认 0.45（口播 + 录屏、配音 + 素材两种模式生效） |
 
 ### 导演稿 script.json 的行（agent 改画面就改这里的 visual）
 ```json
@@ -72,7 +72,7 @@ motion/catalog/layout_guide.md   什么内容配什么版式的指南
 ```
 - 全片只选**一句**重点句（结论 / 金句 / 最大的数字揭晓处），`key_line` 写它的 id；它拿全片最强的一个画面。
 - `plain_lines`（一般是它紧邻的前后各一句）保持素：只出镜（至多一句大字），不叠版式、贴纸、人物特效、转场、音效；重点句自己不写转场，强调只选一种（人物特效 或 音效）。
-- 工作台照它执行：口播 + 录屏模式下重点句前留半拍静音（按实际出声算，长短改 project.json 的 `key_pause`）、推送时音乐先收；留素句上的自动贴纸 / 人物特效 / 章节转场 / 自动音效会被去掉，导演稿自己写的元素不动。
+- 工作台照它执行：口播 + 录屏、配音 + 素材模式下重点句前留半拍静音（按实际出声算，长短改 project.json 的 `key_pause`），预览和推送时音乐先收；重点句紧跟上一句、中间没有剪点时不另外加静音，它前面的自然停顿有多长留多长（status 里写的是「自然停顿」）。留素句上的自动贴纸 / 人物特效 / 章节转场 / 自动音效会被去掉，导演稿自己写的元素不动。
 - 改了 `edit_design` 或 `key_pause` 要从「粗剪」起重跑才有留拍；拼完时间线看 status 里的「剪辑自检：」各条（带 △ 的要处理，或说明为什么不改）。
 - 字幕的文字取自转写（不是导演稿）：个别字被识别错，往项目里放 `captions_fix.json` 改，不改导演稿。
 - 片尾卡：最后一句 `text` 写「—」、`visual` 配一个版式，就是片尾卡——口播结束后放它（时长按版式自己的规则算），放完整条视频就结束；这一句上不叠章节条、不放口播小窗。
