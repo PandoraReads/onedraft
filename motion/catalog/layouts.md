@@ -1411,7 +1411,7 @@
 
 常用：botoffice、botoffice-night、handdrawn-notes、swiss、neo-brutal、warm-cinema、watercolor、glass-gradient、peach-studio
 
-全部：撞色描边
+全部：荧光便签、综艺描边、手帐描边、撞色描边、常用·新青年体+云朵、常用·抖音美好体+爱心、瑞士红条、暖纸宋体、玻璃白卡、杏桃圆体、水彩文楷、黄底黑字、黄色手写大字、黄字粗衬线、重点词、重点词·无动画
 
 ## 录屏圈注（`visual.annotate`）
 
