@@ -380,6 +380,3 @@ body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-even
 .hero-visual .f3 span:nth-child(6)::before { animation-delay: 2.2s; }
 .hero-visual .f3 span:nth-child(7)::before { animation-delay: 2.75s; }
 .hero-visual .f3 span:nth-child(8)::before { animation-delay: 3.3s; }
-@media (prefers-reduced-motion: reduce) {
-  .hero-visual .f2 .ph-line, .hero-visual .f3 span::before { animation: none; }
-}
