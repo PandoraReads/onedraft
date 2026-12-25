@@ -129,6 +129,8 @@ jobs:
 
       - name: Upload the window screenshot
         if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.skip_installer != true }}
+        # 截图只是留个证据：账号的 artifact 存储配额满了这一步会失败，不能让它把后面「安装包放进草稿 Release」也带掉
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: window-${{ github.run_number }}

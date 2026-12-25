@@ -290,7 +290,7 @@ def _show_running(lock, url):
                                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             try:
                 proc.wait(timeout=10)   # 交给已经在跑的那个实例后它自己就退出；等它交完再走
-            except subprocess.TimeoutError:
+            except subprocess.TimeoutExpired:   # 它留着没退（比如原来那个实例已经不在了，它成了新的浏览器进程）：窗口开着就行
                 pass
             return
     except Exception:
@@ -430,7 +430,7 @@ def open_window_win(srv, port):
             continue
         try:
             rc = proc.wait(timeout=4)   # 刚起就退出 = 这个浏览器在这台机器上用不了（不是用户关窗：关窗至少也得先看见窗口）
-        except subprocess.TimeoutError:
+        except subprocess.TimeoutExpired:   # 4 秒没退 = 窗口开着，这就是要用的那个（subprocess 里超时抛的是 TimeoutExpired，没有 TimeoutError）
             rc = None
         if rc is None:
             if os.environ.get("ONEDRAFT_AUTOCLOSE"):   # 自检用：过这么多秒自己关窗，走的是和用户关窗同一条退出路径
@@ -487,6 +487,12 @@ def main():
             srv.serve_forever()
         except KeyboardInterrupt:
             quit_app(srv)
+    except Exception:   # 开窗口这条路出了没料到的错：留下日志、告诉用户、整个退出。不这么做出错后进程会挂在后台
+        import traceback   # （服务里的线程不是守护线程，主线程带着异常结束后解释器并不退出），没有窗口、占着端口，看不出来它在
+        traceback.print_exc()
+        if not os.environ.get("ONEDRAFT_AUTOCLOSE"):   # 自检的时候没人去点提示框
+            alert(f"{APP} 的窗口出了问题，需要重新打开。\n\n详细原因在日志里：{os.path.join(log_dir(), 'onedraft.log')}")
+        os._exit(1)
     os._exit(0)
 
 
