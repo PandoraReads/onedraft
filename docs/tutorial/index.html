@@ -78,7 +78,7 @@
   <div class="container">
     <span class="tag">新手教程 · 全 4 步</span>
     <h1>从零到第一条成片</h1>
-    <p class="sub">四集视频，跟着做就能跑通：基础配置 → 新建剪辑项目 → 上传动效和预包装 → 使用对标库。</p>
+    <p class="sub">四集视频，跟着做就能跑通：基础配置 → 创建项目 → 采集对标视频 → 上传自定义动效剪辑版。</p>
   </div>
 </section>
 
@@ -184,9 +184,9 @@
   // 教程视频：4 集，点章节切换播放器
   const EPISODES = [
     { src: '../assets/video/tutorial/tutorial-01-basics.mp4', title: '第一步 · 基础配置' },
-    { src: '../assets/video/tutorial/tutorial-02-new-project.mp4', title: '第二步 · 新建剪辑项目' },
-    { src: '../assets/video/tutorial/tutorial-03-motion-pack.mp4', title: '第三步 · 上传动效和预包装' },
-    { src: '../assets/video/tutorial/tutorial-04-breakdown.mp4', title: '第四步 · 使用对标库' },
+    { src: '../assets/video/tutorial/tutorial-02-create-project.mp4', title: '第二步 · 创建项目' },
+    { src: '../assets/video/tutorial/tutorial-03-breakdown.mp4', title: '第三步 · 采集对标视频' },
+    { src: '../assets/video/tutorial/tutorial-04-motion-pack.mp4', title: '第四步 · 上传自定义动效剪辑版' },
   ];
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
   const video = document.getElementById('tutVideo'), cap = document.getElementById('tutCap');
