@@ -418,29 +418,9 @@ $LIC = "$INT\licenses"
 New-Item -ItemType Directory -Force -Path $LIC | Out-Null
 Copy-Item -LiteralPath (Join-Path $ROOT "THIRD_PARTY.md"), (Join-Path $ROOT "LICENSE") -Destination $LIC
 Run $PY @((Join-Path $ROOT "desktop\collect_licenses.py"), $VENV, $LIC)
-# conda-forge 的 ffmpeg 和它依赖的库：许可文本在 micromamba 的包缓存里（每个包的 info\licenses 或 info\LICENSE*）
-$PKGS = "$MAMBA\pkgs"
-$DST = "$LIC\conda-ffmpeg"
-$n = 0
-if (Test-Path -LiteralPath $PKGS -PathType Container) {
-    New-Item -ItemType Directory -Force -Path $DST | Out-Null
-    foreach ($pkg in Get-ChildItem -LiteralPath $PKGS -Directory) {
-        $info = Join-Path $pkg.FullName "info"
-        if (-not (Test-Path -LiteralPath $info -PathType Container)) { continue }
-        $files = @()
-        $licdir = Join-Path $info "licenses"
-        if (Test-Path -LiteralPath $licdir -PathType Container) { $files += @(Get-ChildItem -LiteralPath $licdir -Recurse -File) }
-        $files += @(Get-ChildItem -LiteralPath $info -File | Where-Object { $_.Name.ToUpperInvariant().StartsWith("LICENSE") -or $_.Name.ToUpperInvariant().StartsWith("COPYING") })
-        if ($files.Count -gt 0) {
-            $to = Join-Path $DST $pkg.Name
-            New-Item -ItemType Directory -Force -Path $to | Out-Null
-            foreach ($f in $files) { Copy-Item -LiteralPath $f.FullName -Destination $to }
-            $n += $files.Count
-        }
-    }
-}
-if ($n -eq 0) { throw "✗ 一份 conda 包的许可文本都没找到（找的是 $PKGS\*\info 下的 licenses、LICENSE*、COPYING*）：ffmpeg 是 GPL 许可，发布时必须随包带上" }
-Write-Host "   conda-forge 的许可文本：$n 个文件"
+# conda-forge 的 ffmpeg 和它依赖的库：许可全文在每个包的 info\licenses 里（ffmpeg 是 GPL 许可，发布时必须随包带上）。
+# 从环境的 conda-meta 记录里找每个包解到了哪里——micromamba 包缓存的结构随版本变过，不按目录结构猜；$env:MAMBA_ROOT_PREFIX 告诉它缓存在哪
+Run $PY @((Join-Path $ROOT "desktop\collect_conda_licenses.py"), $FFENV, "$LIC\conda-ffmpeg", "--micromamba", $MM)
 # 版本号（工作台的「关于」从 /api/config 读，见 workbench/server.py 的 app_version）
 [IO.File]::WriteAllText("$INT\version.txt", $Version + "`n", $UTF8)
 # Windows 上路径超过 260 字符会出问题：装到 C:\Users\<名字>\AppData\Local\Programs\OneDraft 下之后也要放得下

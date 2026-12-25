@@ -20,6 +20,7 @@ OneDraft 自己的代码由潘多拉开发（微信 `PandoraReads` · [B 站](ht
 | Python | 应用版打包的是 [python.org](https://www.python.org/) 官方 3.12 发行版的运行时 | PSF-2.0 |
 
 各库的完整许可文本见其发行包（macOS 应用版在 `Resources/licenses/` 里，Windows 应用版在 `_internal\licenses\` 里）。
+其中的 `conda-ffmpeg/` 是 FFmpeg 和它依赖的库自带的许可全文，`conda-ffmpeg/packages.txt` 列着每个包的许可类型。
 
 ## 模型
 
