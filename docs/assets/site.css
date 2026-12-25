@@ -45,7 +45,12 @@ button { font-family: inherit; }
 @media (min-width: 861px) { .nav .container { width: 100%; padding: 0 32px; } }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 800; font-size: 20px; letter-spacing: -.2px; justify-self: start; }
 .brand img { width: 28px; height: 28px; border-radius: 8px; }
-.brand b { background: var(--grad-nav); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@font-face { font-family: "Archivo"; src: url("fonts/archivo-wdth.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+/* 字标：与应用一致——Archivo 窄体，One 粗、Draft 细，黑色 */
+.brand .en { font-family: "Archivo", "PingFang SC", system-ui, sans-serif; font-size: 24px; font-stretch: 74%; letter-spacing: -.005em; line-height: 1; display: inline-flex; align-items: baseline; color: var(--ink); }
+.brand .en b, .brand .en i { background: none; color: inherit; font-style: normal; }
+.brand .en b { font-weight: 800; }
+.brand .en i { font-weight: 300; margin-left: .02em; }
 .nav .links { grid-column: 2; display: flex; align-items: center; gap: 8px; justify-self: center; }
 .nav .links a { font-size: 14.5px; line-height: 1; color: var(--muted); text-decoration: none; padding: 8px 15px; border-radius: 999px; transition: color .15s, background .15s; }
 .nav .links a:hover { color: var(--ink); background: rgba(4, 6, 47, .05); }
