@@ -295,7 +295,7 @@ footer .legal { margin-top: 48px; display: flex; justify-content: space-between;
   body { font-size: 17px; line-height: 30px; }
   .nav .container { display: flex; gap: 12px; padding: 0 16px; }
   .nav .actions { margin-left: auto; }
-  .nav .links { display: none; position: fixed; top: 56px; left: 0; right: 0; background: #fff; flex-direction: column; align-items: stretch; padding: 16px 32px 24px; gap: 4px; box-shadow: 0 12px 24px rgba(4, 6, 47, .08); }
+  .nav .links { display: none; position: fixed; top: 56px; left: 0; right: 0; background: #fff; flex-direction: column; align-items: stretch; justify-self: stretch; padding: 16px 32px 24px; gap: 4px; box-shadow: 0 12px 24px rgba(4, 6, 47, .08); }
   .nav .links.open { display: flex; }
   .nav .links a { padding: 12px 0; font-size: 17px; border-bottom: 1px solid var(--line); border-radius: 0; }
   .nav .links a.on { background: none; color: var(--ink); font-weight: 700; }
