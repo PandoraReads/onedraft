@@ -45,47 +45,61 @@
   "caption_variants": [
     {
       "id": "black",
-      "name": "黑字白底条",
+      "name": "极简白卡 · 瑞士红重点",
       "captions": {
         "font": "字语叙黑体_粗体",
-        "size": 8.5,
+        "size": 10.5,
         "color": "#111111",
         "stroke": null,
+        "shadow": null,
         "bg": {
           "color": "#FFFFFF",
-          "alpha": 0.95,
-          "round": 0.08,
-          "height": 0.16,
-          "width": 0.18
+          "alpha": 0.94,
+          "round": 0.16,
+          "height": 0.18,
+          "width": 0.22
         },
         "keywords": {
           "color": "#E63A2E",
-          "scale": 1.0
+          "scale": 1.1
         },
         "anim_in": null,
-        "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
       }
     },
     {
       "id": "plain",
-      "name": "白字细黑边",
+      "name": "现代白字 · 细边柔影",
       "captions": {
         "font": "字语叙黑体_粗体",
-        "size": 9,
+        "size": 11.5,
         "color": "#FFFFFF",
         "stroke": {
-          "color": "#111111",
-          "width": 30
+          "color": "#141414",
+          "width": 22
+        },
+        "shadow": {
+          "color": "#000000",
+          "alpha": 0.48,
+          "diffuse": 16,
+          "distance": 5,
+          "angle": -45
         },
         "bg": null,
         "keywords": {
-          "color": "#FF5A4E",
-          "scale": 1.0
+          "color": "#FF6B5B",
+          "scale": 1.12
         },
         "anim_in": null,
-        "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 9,
+          "y_ui": -760
+        }
       }
     }
   ],
@@ -93,10 +107,10 @@
     "12-04"
   ],
   "aroll_fx": {
-    "max": 2,
+    "max": 1,
     "only": [
-      "高光时刻",
-      "彩色蜡笔描边"
+      "弥散流光",
+      "星光放射"
     ]
   }
 }

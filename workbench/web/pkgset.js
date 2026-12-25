@@ -7,7 +7,10 @@ const PS_TRS = ['叠化', '翻页', '模糊', '撕纸', '弹跳', '水墨', '冲
 
 function psCapDemo(c, txt) {
   c = c || {};
-  const st = `font-family:${esc(c.font && c.font !== '系统' ? c.font : 'inherit')};color:${c.color || '#2B2622'};${c.bg ? `background:${c.bg.color};padding:1px 8px;border-radius:6px;` : ''}${c.stroke ? `-webkit-text-stroke:${Math.max(1, (c.stroke.width || 30) / 25)}px ${c.stroke.color};paint-order:stroke fill;` : ''}`;
+  const sh = c.shadow ? (typeof c.shadow === 'object' && !Array.isArray(c.shadow)
+    ? `text-shadow:0 2px ${Math.max(3, Math.round((c.shadow.diffuse || 16) / 3))}px ${c.shadow.color || 'rgba(0,0,0,.45)'};`
+    : '') : '';
+  const st = `font-family:${esc(c.font && c.font !== '系统' ? c.font : 'inherit')};color:${c.color || '#2B2622'};${c.bg ? `background:${c.bg.color};padding:2px 9px;border-radius:${Math.round((c.bg.round ?? 0.3) * 16)}px;` : ''}${c.stroke ? `-webkit-text-stroke:${Math.max(0.8, (c.stroke.width || 26) / 26)}px ${c.stroke.color};paint-order:stroke fill;` : ''}${sh}`;
   return `<span class="pscap" style="${st}">${txt || '先跑通，再<b style="color:' + ((c.keywords || {}).color || 'inherit') + '">存成 Skill</b>'}</span>`;
 }
 function psTitleDemo(t, name) {
@@ -29,8 +32,8 @@ function psState(p, PK) {
   const isLand = p.aspect === '16x9';
   const lo = isLand && baseCap.landscape ? baseCap.landscape : null;
   const defFont = (lo && lo.font) || baseCap.font || '系统';
-  const rawSize = (lo && lo.size != null) ? Number(lo.size) : (baseCap.size != null ? Number(baseCap.size) : 9);
-  const defSize = isLand && !lo ? Math.round(rawSize * (baseCap.landscape_scale ?? 0.68) * 10) / 10 : rawSize;
+  const rawSize = (lo && lo.size != null) ? Number(lo.size) : (baseCap.size != null ? Number(baseCap.size) : 11.5);
+  const defSize = isLand && !lo ? Math.round(rawSize * (baseCap.landscape_scale ?? 0.78) * 10) / 10 : rawSize;
   const defAnimIn = baseCap.karaoke ? '卡拉OK' : (baseCap.anim_in || '');
   const defAnimOut = baseCap.anim_out || '';
   const T = { ...(PK.titles || {}), ...(over.titles || {}) };

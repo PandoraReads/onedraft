@@ -221,7 +221,7 @@ async function openLines(cid) {
   const box = modal(`<h2>口播稿 · ${esc((c.titles || [])[0] || c.topic)}</h2>
     <div class="banner info big">直接改每句的口播，保存后导演稿和提词稿一起更新（画面、版式不变）；你的改动会记下来，文案 Skill 下次写稿前会先学。</div>
     ${real.length ? `<div class="banner warn big">这份稿已经建了剪辑项目（${real.map((p) => esc(p.title)).join('、')}）。项目里用的是建项目时那份导演稿；改完要重新录口播的话，记得在项目里换上新稿再剪。</div>` : ''}
-    <div class="lwrap">${rows}</div><div id="lE"></div>
+    <div class="lwrap">${rows || '<div class="banner warn big">这份导演稿里暂时没有可显示的口播句子。</div>'}</div><div id="lE"></div>
     <div class="row lfoot"><span class="k" id="lCnt">还没改</span><span style="flex:1"></span><button class="btn" id="lCopy" title="只复制口播句子，不带编号和章节，每句一行">📋 复制口播</button>${c.prompter ? `<button class="btn" id="lView">看提词稿</button>` : ''}<button class="btn" onclick="closeModal()">关闭</button><button class="btn primary big" id="lSave" disabled>保存修改</button></div>`);
   box.style.width = 'min(860px, 96vw)';
   const orig = {}; (sc.lines || []).forEach((l) => orig[l.id] = l.text || '');

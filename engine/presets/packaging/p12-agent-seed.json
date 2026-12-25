@@ -1,57 +1,76 @@
 {
- "id": "p12-agent-seed",
- "order": 12,
- "name": "P12 · Agent 产品种草·撕纸录屏框",
- "desc": "参考样式：Agent / AI 协作产品种草，1–2 分钟。开头 3–5 秒放 AI 生成的写实画面演痛点（素材要自己生成，工作台不自动做）；口播关键词用立体大字立在人物身边（kinetic-quote / sticker-slap 叠绿幕）；录屏放撕纸边画框 + 左下圆形人像小窗；讲多个 Agent 分工时用 camera-journey 镜头沿节点推移；讲背书 / 背景时人物描边抠像（aroll_fx）+ 照片拼贴。撕纸边画框暂时没有自动化，需要在剪映里加蒙版或贴纸。",
- "from": [
-  "P12",
-  "dbs14"
- ],
- "style_pack": "collage-zine",
- "captions": {
-  "font": "优设标题黑",
-  "size": 9,
-  "color": "#FFFFFF",
-  "stroke": {
-   "color": "#1A1A1A",
-   "width": 45
+  "id": "p12-agent-seed",
+  "order": 12,
+  "name": "P12 · Agent 产品种草·撕纸录屏框",
+  "desc": "对标姚千万说AI / dbs14：Agent / AI 协作产品种草，1–2 分钟。开头 3–5 秒放 AI 生成的写实画面演痛点（素材要自己生成，工作台不自动做）；口播关键词用立体大字立在人物身边（kinetic-quote / sticker-slap 叠绿幕）；录屏放撕纸边画框 + 左下圆形人像小窗；讲多个 Agent 分工时用 camera-journey 镜头沿节点推移；讲背书 / 背景时人物描边抠像（aroll_fx）+ 照片拼贴。撕纸边画框暂时没有自动化，需要在剪映里加蒙版或贴纸。",
+  "from": [
+    "P12",
+    "dbs14"
+  ],
+  "style_pack": "collage-zine",
+  "captions": {
+    "font": "优设标题黑",
+    "size": 11.5,
+    "color": "#FFFFFF",
+    "stroke": {
+      "color": "#1A1A1A",
+      "width": 28
+    },
+    "shadow": {
+      "color": "#000000",
+      "alpha": 0.52,
+      "diffuse": 16,
+      "distance": 5,
+      "angle": -45
+    },
+    "bg": null,
+    "keywords": {
+      "color": "#FF6B6B",
+      "scale": 1.1
+    },
+    "anim_in": null,
+    "anim_dur": 0.25,
+    "karaoke": false,
+    "landscape": {
+      "size": 9,
+      "y_ui": -760
+    }
   },
-  "bg": null,
-  "keywords": {
-   "color": "#E5484D",
-   "scale": 1.06
+  "titles": {
+    "preset": "综艺描边",
+    "anim_out": "渐隐",
+    "sfx": null
   },
-  "anim_in": null,
-  "anim_dur": 0.2,
-  "karaoke": false
- },
- "titles": {
-  "preset": "综艺描边",
-  "anim_out": "渐隐",
-  "sfx": null
- },
- "layouts": {
-  "anim_in": "渐显",
-  "anim_out": "渐隐",
-  "sfx": null
- },
- "screens": {
-  "anim_in": "动感缩小"
- },
- "chapter": {
-  "style": "none",
-  "transition": "叠化",
-  "transition_dur": 0.3
- },
- "pip": {
-  "shape": "circle",
-  "corner": "bl",
-  "on_broll": true
- },
- "sfx": {
-  "density": "mid"
- },
- "bgm": {
-  "volume": 0.2
- }
+  "layouts": {
+    "anim_in": "渐显",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "screens": {
+    "anim_in": "动感缩小"
+  },
+  "chapter": {
+    "style": "none",
+    "transition": "叠化",
+    "transition_dur": 0.3
+  },
+  "pip": {
+    "shape": "circle",
+    "corner": "bl",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "mid"
+  },
+  "bgm": {
+    "volume": 0.2
+  },
+  "aroll_fx": {
+    "max": 2,
+    "only": [
+      "拼贴抽帧",
+      "科技氛围 I",
+      "手绘描边"
+    ]
+  }
 }

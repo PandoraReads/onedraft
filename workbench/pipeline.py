@@ -183,7 +183,10 @@ def list_projects():
 
 def raw_files(pid):
     exts = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".m4a", ".mp3", ".wav", ".png", ".jpg", ".jpeg"}
-    return sorted(f.name for f in (pdir(pid) / "raw").iterdir() if f.suffix.lower() in exts) if (pdir(pid) / "raw").exists() else []
+    if not (pdir(pid) / "raw").exists(): return []
+    p = jload(pdir(pid) / "project.json", {}) or {}
+    hide = {"配音口播.mp4", "配音.mp3"} - ({p.get("voice_audio")} if p.get("voice_audio") else set()) if p.get("mode") == "tts" else set()
+    return sorted(f.name for f in (pdir(pid) / "raw").iterdir() if f.suffix.lower() in exts and f.name not in hide)
 
 
 # ---------------- 运行 ----------------
@@ -191,7 +194,11 @@ def run(pid, stages=None):
     with _lock:
         if pid in _running and _running[pid].is_alive():
             return False
-        stages = stages or AUTO
+        stages = list(stages) if stages else list(AUTO)
+        if any(s in stages for s in ("broll", "timeline", "preview")) and not (W(pid) / "roughcut.json").exists():
+            # 新项目还没跑过前置阶段（转写 / 粗剪 / 字幕 / 对齐）时，直接点局部重剪自动补齐前置阶段
+            need_push = "push" in stages
+            stages = list(AUTO) + (["push"] if need_push else [])
         th = threading.Thread(target=_run, args=(pid, stages), daemon=True)
         _running[pid] = th; th.start()
     return True
@@ -1153,6 +1160,10 @@ def stage_timeline(pid, st):
     p = load(pid); asp = p["aspect"]; Wd, Ht = CANVAS[asp]; portrait = Ht > Wd
     rel = OP.rel   # timeline.json 里的路径：相对数据目录（.app 里数据目录和程序目录是分开的）
     rc = jload(W(pid) / "roughcut.json")
+    if not rc or not rc.get("cuts"):
+        raise RuntimeError("还没有粗剪结果：请先点「一键剪辑」，或先完成「转写口播 → 粗剪」")
+    if not p.get("aroll"):
+        raise RuntimeError("还没有主视频/配音文件：请先完成「转写口播」或点「一键剪辑」")
     total = sum((c["src_end"] - c["src_start"]) / c.get("speed", 1.0) for c in rc["cuts"])
     sc_mode = SC(p)
     tl = {"name": p["title"], "canvas": asp, "duration": round(total, 2),
@@ -2280,10 +2291,11 @@ def motion_analyze(pid, b):
     prev_txt = lines[idx - 1].get("text", "")[:60] if idx > 0 else ""
     next_txt = lines[idx + 1].get("text", "")[:60] if idx + 1 < len(lines) else ""
 
-    intents_brief = "\n".join(
-        f"- {it['id']}（{it['name']}）：{it.get('signal', '')}｜代表版式：{'、'.join(f'{n}({lib["by_layout"].get(n, {}).get("label", n)})' for n in (it.get('picks') or [])[:6])}"
-        for it in lib["intents"]
-    )
+    def _intent_row(it):
+        names = "、".join(f"{n}({lib['by_layout'].get(n, {}).get('label', n)})" for n in (it.get('picks') or [])[:6])
+        return f"- {it['id']}（{it['name']}）：{it.get('signal', '')}｜代表版式：{names}"
+
+    intents_brief = "\n".join(_intent_row(it) for it in lib["intents"])
     sys_msg = "你是短视频动效导演，负责根据口播稿内容判定表达意图、生成可直接用于生成动效画面的提示词，并从决策库挑选最匹配的版式。只输出 JSON。"
     user_msg = (
         f"【当前口播】{lid}（角色：{l.get('role') or '未标'}）：「{l.get('text', '')}」"

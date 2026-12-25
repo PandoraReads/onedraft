@@ -44,44 +44,62 @@
   "caption_variants": [
     {
       "id": "round",
-      "name": "白字杏色边",
+      "name": "奶白圆体 · 焦糖细边 + 暖影",
       "captions": {
         "font": "仓耳舒圆体W02",
-        "size": 9,
+        "size": 11.5,
         "color": "#FFFFFF",
         "stroke": {
-          "color": "#C8643C",
-          "width": 40
+          "color": "#B85A36",
+          "width": 24
+        },
+        "shadow": {
+          "color": "#6E3219",
+          "alpha": 0.42,
+          "diffuse": 18,
+          "distance": 5,
+          "angle": -45
         },
         "bg": null,
         "keywords": {
-          "color": "#FFE08A",
-          "scale": 1.05
+          "color": "#FFE58F",
+          "scale": 1.1
         },
-        "anim_in": "弹入",
+        "anim_in": "渐显",
         "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 9,
+          "y_ui": -760
+        }
       }
     },
     {
       "id": "dark",
-      "name": "深棕字白边",
+      "name": "可可圆体 · 奶油胶囊",
       "captions": {
         "font": "仓耳舒圆体W02",
-        "size": 9,
+        "size": 10.5,
         "color": "#5A2E1A",
-        "stroke": {
-          "color": "#FFFFFF",
-          "width": 40
+        "stroke": null,
+        "shadow": null,
+        "bg": {
+          "color": "#FFF6EE",
+          "alpha": 0.9,
+          "round": 0.45,
+          "height": 0.18,
+          "width": 0.22
         },
-        "bg": null,
         "keywords": {
-          "color": "#E0793E",
-          "scale": 1.0
+          "color": "#E06A3B",
+          "scale": 1.08
         },
         "anim_in": null,
-        "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
       }
     }
   ],
@@ -89,12 +107,11 @@
     "12-04"
   ],
   "aroll_fx": {
-    "opening": "人物出场",
-    "max": 3,
+    "max": 2,
     "only": [
-      "彩色蜡笔描边",
-      "手写描边",
-      "高光时刻"
+      "星光放射",
+      "萤火",
+      "心动信号"
     ]
   }
 }

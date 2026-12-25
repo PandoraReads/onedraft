@@ -128,7 +128,18 @@ async function openNewProjectDialog() {
     <p style="color:var(--soft)">选了文案，画幅和风格就跟文案走。</p>
     <div class="row" style="margin-top:16px;justify-content:flex-end"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" id="np_ok">创建</button></div>`, true);
   let mode = 'talking';
-  $$('#np_mode .mode', b).forEach((el) => el.onclick = () => { mode = el.dataset.mode; $$('#np_mode .mode', b).forEach((x) => x.classList.toggle('on', x === el)); });
+  const setMode = (m) => {
+    mode = m;
+    $$('#np_mode .mode', b).forEach((x) => x.classList.toggle('on', x.dataset.mode === m));
+  };
+  $$('#np_mode .mode', b).forEach((el) => el.onclick = () => setMode(el.dataset.mode));
+  $('#np_script', b).onchange = () => {
+    const sc = (LIB.scripts || []).find((s) => s.path === $('#np_script', b).value);
+    if (!sc) return;
+    if (['tts', 'screencast', 'talking'].includes(sc.record_mode)) setMode(sc.record_mode);
+    if (['9x16', '16x9'].includes(sc.aspect)) $('#np_aspect', b).value = sc.aspect;
+    if (!$('#np_title', b).value.trim() && sc.topic) $('#np_title', b).value = sc.topic;
+  };
   $('#np_ok', b).onclick = async () => {
     const title = $('#np_title').value.trim(); if (!title) return toast('先填项目名', true);
     if (mode === 'tts' && !$('#np_script').value) return toast('配音 + 素材模式要先选一份文案', true);
@@ -146,7 +157,7 @@ async function openNewProjectDialog() {
 }
 
 async function openProject(pid) {
-  state.pid = pid; clearInterval(state.poll);
+  state.pid = pid; LAST = ''; window.PRAW = []; window.BRSX = null; clearInterval(state.poll);
   $$('.pitem').forEach((el) => el.classList.toggle('on', el.dataset.id === pid));
   await renderProject();
   state.poll = setInterval(async () => { if (state.tab === 'projects' && state.pid === pid) await renderProject(true); }, 2500);
@@ -1674,7 +1685,8 @@ async function renderLayouts(body) {
   const curIntent = state.libIntent || '';
   const shownLayouts = curIntent ? LIB.layouts.filter((l) => (l.intents || []).includes(curIntent)) : LIB.layouts;
   const curItObj = intents.find((x) => x.id === curIntent);
-  body.innerHTML = `<div class="stylebar">${LIB.styles.map(chip).join('')}</div>
+  body.innerHTML = `<div class="stylebar"><span class="sbl">★ 常用</span>${LIB.styles.filter((s) => s.fav).map(chip).join('')}</div>
+    ${styleGroups().map(([c, arr]) => `<div class="stylebar more"><span class="sbl">${esc(c)}</span><span class="chips">${arr.map(chip).join('')}</span></div>`).join('')}
     ${intents.length ? `<div class="stylebar more" style="align-items:center"><span class="sbl">🎯 按意图</span><select id="libIntentSel" style="max-width:260px"><option value="">全部意图（${LIB.layouts.length} 个版式）</option>${intents.map((it) => { const cnt = LIB.layouts.filter((l) => (l.intents || []).includes(it.id)).length; return `<option value="${esc(it.id)}" ${it.id === curIntent ? 'selected' : ''}>${esc(it.name)}（${cnt}）</option>`; }).join('')}</select>${curItObj ? `<span style="color:var(--soft);font-size:12.5px;margin-left:8px">${esc(curItObj.signal || '')}</span>` : ''}</div>` : ''}
     <div class="stylenow"><div class="sn-t"><b>${esc(cur.label)}</b><span>${esc(cur.name)}</span></div>
       <button class="btn sm ${state.picks?.has('风格包|' + cur.name) ? 'primary' : ''}" id="spick" title="把这个风格包选中，之后可以「添加至草稿」">${state.picks?.has('风格包|' + cur.name) ? '✓ 已选这个风格' : '＋ 选中这个风格'}</button>
@@ -2119,7 +2131,13 @@ function styleLabel(name) { return (LIB.styles.find((s) => s.name === name) || {
 function layoutLabel(name) { return ((LIB && LIB.layouts || []).find((x) => x.name === name) || {}).label || name || ''; }
 function styleOptions(cur) {
   const o = (s) => `<option value="${s.name}" ${s.name === cur ? 'selected' : ''}>${esc(s.label)}</option>`;
-  return LIB.styles.map(o).join('');
+  const fav = LIB.styles.filter((s) => s.fav), rest = LIB.styles.filter((s) => !s.fav);
+  return `${fav.length ? `<optgroup label="★ 常用">${fav.map(o).join('')}</optgroup>` : ''}${styleGroups().map(([c, arr]) => `<optgroup label="${esc(c)}">${arr.map(o).join('')}</optgroup>`).join('')}`;
+}
+// 常用的排最前一组，其余按名字排成「更多」一组（常用标记来自设置页的收藏）
+function styleGroups() {
+  const arr = LIB.styles.filter((s) => !s.fav).sort((a, b) => a.label.localeCompare(b.label, 'zh'));
+  return arr.length ? [['更多', arr]] : [];
 }
 // Windows 桌面版的窗口是包里 Chromium 的应用窗口，不是系统浏览器：从它里面打开新窗口的链接（拆解报告、官网、GitHub），出来的是一个没有书签、
 // 也没有登录态的光秃秃的浏览器窗口。这些链接交给本地服务用系统默认浏览器打开（macOS 的窗口自己就是这么做的）。

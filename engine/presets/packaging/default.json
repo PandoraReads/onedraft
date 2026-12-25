@@ -2,7 +2,7 @@
   "id": "default",
   "order": 1,
   "name": "手绘知识口播",
-  "desc": "手绘标注风格的日常口播：版式轻轻上滑进场，章节处叠化，标题撞色描边。字幕有三种可选：深色描边、黑底白字（系列课）、白字粗描边带弹入（步骤教程）。",
+  "desc": "手绘标注风格的日常口播：版式轻轻上滑进场，章节翻页过渡，标题撞色描边。字幕加大字号并加柔影层次，提供奶油白字、半透黑胶囊、高对比弹入三种样式；人物特效改为轻量手绘与星光点缀。",
   "from": [
     "P01",
     "P02",
@@ -45,80 +45,100 @@
   "caption_variants": [
     {
       "id": "talk",
-      "name": "深色描边（知识口播）",
+      "name": "奶油白字 · 柔棕边 + 暖影（知识口播）",
       "captions": {
-        "font": "新青年体",
-        "size": 9,
-        "color": "#2B2622",
+        "font": "抖音美好体",
+        "size": 11.5,
+        "color": "#FFFFFF",
         "stroke": {
-          "color": "#FFFFFF",
-          "width": 35
+          "color": "#3A2B20",
+          "width": 26
+        },
+        "shadow": {
+          "color": "#1F140E",
+          "alpha": 0.48,
+          "diffuse": 16,
+          "distance": 5,
+          "angle": -45
         },
         "bg": null,
         "keywords": {
-          "color": "#E0793E",
-          "scale": 1.0
-        },
-        "anim_in": null,
-        "karaoke": false
-      }
-    },
-    {
-      "id": "series",
-      "name": "黑底白字（系列教程）",
-      "captions": {
-        "font": "抖音美好体",
-        "size": 8.5,
-        "color": "#FFFFFF",
-        "stroke": null,
-        "bg": {
-          "color": "#111111",
-          "alpha": 0.85,
-          "round": 0.4,
-          "height": 0.16,
-          "width": 0.18
-        },
-        "keywords": {
-          "color": "#FFD60A",
-          "scale": 1.0
+          "color": "#FFD659",
+          "scale": 1.12
         },
         "anim_in": null,
         "karaoke": false,
         "landscape": {
-          "font": "系统",
-          "size": 5,
-          "scale": 0.8,
+          "size": 9,
+          "y_ui": -760
+        }
+      }
+    },
+    {
+      "id": "series",
+      "name": "半透炭黑胶囊 · 亮黄重点（系列教程）",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 10.5,
+        "color": "#FFFFFF",
+        "stroke": null,
+        "shadow": null,
+        "bg": {
+          "color": "#12141A",
+          "alpha": 0.78,
+          "round": 0.45,
+          "height": 0.18,
+          "width": 0.22
+        },
+        "keywords": {
+          "color": "#FFD60A",
+          "scale": 1.1
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
           "y_ui": -760,
           "bg": {
-            "color": "#000000",
-            "alpha": 1.0,
-            "round": 0.2,
-            "height": 0.04,
-            "width": 0.18
-          },
-          "_note": "12-04 在演示25·横版·P01 里调好的值"
+            "color": "#12141A",
+            "alpha": 0.82,
+            "round": 0.35,
+            "height": 0.14,
+            "width": 0.2
+          }
         }
       }
     },
     {
       "id": "steps",
-      "name": "白字粗描边 + 弹入（N 步教程）",
+      "name": "高对比白字 · 立体影 + 弹入（N 步教程）",
       "captions": {
         "font": "得意黑",
-        "size": 9,
+        "size": 12,
         "color": "#FFFFFF",
         "stroke": {
-          "color": "#1A1A1A",
-          "width": 45
+          "color": "#141414",
+          "width": 32
+        },
+        "shadow": {
+          "color": "#000000",
+          "alpha": 0.55,
+          "diffuse": 14,
+          "distance": 6,
+          "angle": -45
         },
         "bg": null,
         "keywords": {
-          "color": "#FFD60A",
-          "scale": 1.12
+          "color": "#FFE047",
+          "scale": 1.15
         },
         "anim_in": "弹入",
         "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 9.5,
+          "y_ui": -760
+        }
       }
     }
   ],
@@ -131,7 +151,11 @@
     "flavor": "手绘"
   },
   "aroll_fx": {
-    "opening": "人物出场",
-    "max": 3
+    "max": 2,
+    "only": [
+      "手绘描边",
+      "星光放射",
+      "灵机一动"
+    ]
   }
 }

@@ -1,52 +1,67 @@
 {
- "id": "p14-silent-sfx-text",
- "order": 14,
- "name": "P14 · 无口播文字片·黑底音效密",
- "desc": "参考样式：40 秒内的发布 / 开源短片，没有口播。纯黑底，文字全部用多光标协作打字 multi-cursor 逐句打出；结尾用 sticker-slap 给仓库地址 / 行动指令；音效密度 high，每个动作都配音效。评论截图堆叠（M51）、霓虹灯牌（M53）还没有版式，需要的话先手动做。没有口播时字幕轨可以关掉。",
- "from": [
-  "P14",
-  "dbs16"
- ],
- "style_pack": "line-art",
- "captions": {
-  "font": "得意黑",
-  "size": 8,
-  "color": "#FFFFFF",
-  "stroke": null,
-  "bg": null,
-  "keywords": {
-   "color": "#6EA8FF",
-   "scale": 1.0
+  "id": "p14-silent-sfx-text",
+  "order": 14,
+  "name": "P14 · 无口播文字片·黑底音效密",
+  "desc": "对标守拙Shouzhuo / dbs16：40 秒内的发布 / 开源短片，没有口播。纯黑底，文字全部用多光标协作打字 multi-cursor 逐句打出；结尾用 sticker-slap 给仓库地址 / 行动指令；音效密度 high，每个动作都配音效。评论截图堆叠（M51）、霓虹灯牌（M53）还没有版式，需要的话先手动做。没有口播时字幕轨可以关掉。",
+  "from": [
+    "P14",
+    "dbs16"
+  ],
+  "style_pack": "line-art",
+  "captions": {
+    "font": "得意黑",
+    "size": 11.5,
+    "color": "#FFFFFF",
+    "stroke": {
+      "color": "#0A0A0A",
+      "width": 20
+    },
+    "shadow": {
+      "color": "#000000",
+      "alpha": 0.5,
+      "diffuse": 16,
+      "distance": 5,
+      "angle": -45
+    },
+    "bg": null,
+    "keywords": {
+      "color": "#6EA8FF",
+      "scale": 1.1
+    },
+    "anim_in": null,
+    "anim_dur": 0.25,
+    "karaoke": false,
+    "landscape": {
+      "size": 9,
+      "y_ui": -760
+    }
   },
-  "anim_in": null,
-  "anim_dur": 0.2,
-  "karaoke": false
- },
- "titles": {
-  "preset": "综艺描边",
-  "anim_out": "渐隐",
-  "sfx": null
- },
- "layouts": {
-  "anim_in": null,
-  "anim_out": null,
-  "sfx": null
- },
- "screens": {
-  "anim_in": "渐显"
- },
- "chapter": {
-  "style": "none"
- },
- "pip": {
-  "shape": "circle",
-  "corner": "br",
-  "on_broll": false
- },
- "sfx": {
-  "density": "high"
- },
- "bgm": {
-  "volume": 0.18
- }
+  "titles": {
+    "preset": "综艺描边",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {
+    "anim_in": "渐显"
+  },
+  "chapter": {
+    "style": "none"
+  },
+  "pip": {
+    "shape": "circle",
+    "corner": "br",
+    "on_broll": false
+  },
+  "sfx": {
+    "density": "high"
+  },
+  "bgm": {
+    "volume": 0.18
+  },
+  "aroll_fx": "off"
 }

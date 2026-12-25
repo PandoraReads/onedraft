@@ -44,47 +44,63 @@
   "caption_variants": [
     {
       "id": "pop",
-      "name": "白字粗黑边 + 弹入",
+      "name": "饱满综艺白字 · 立体影 + 弹入",
       "captions": {
         "font": "得意黑",
-        "size": 9.5,
+        "size": 12.5,
         "color": "#FFFFFF",
         "stroke": {
-          "color": "#111111",
-          "width": 55
+          "color": "#141414",
+          "width": 36
+        },
+        "shadow": {
+          "color": "#000000",
+          "alpha": 0.58,
+          "diffuse": 14,
+          "distance": 6,
+          "angle": -45
         },
         "bg": null,
         "keywords": {
-          "color": "#FF4F9A",
-          "scale": 1.15
+          "color": "#FF5DA2",
+          "scale": 1.16
         },
         "anim_in": "弹入",
         "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 9.5,
+          "y_ui": -760
+        }
       }
     },
     {
       "id": "yellow",
-      "name": "黑字黄底条",
+      "name": "明黄胶囊 · 朱红重点",
       "captions": {
         "font": "得意黑",
-        "size": 9,
-        "color": "#111111",
+        "size": 11,
+        "color": "#141414",
         "stroke": null,
+        "shadow": null,
         "bg": {
-          "color": "#FFD60A",
-          "alpha": 1.0,
-          "round": 0.3,
-          "height": 0.16,
-          "width": 0.18
+          "color": "#FFD83D",
+          "alpha": 0.98,
+          "round": 0.35,
+          "height": 0.18,
+          "width": 0.22
         },
         "keywords": {
-          "color": "#E5484D",
-          "scale": 1.1
+          "color": "#E53935",
+          "scale": 1.12
         },
         "anim_in": "弹入",
         "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
       }
     }
   ],
@@ -92,7 +108,12 @@
     "12-04"
   ],
   "aroll_fx": {
-    "opening": "人物出场",
-    "max": 4
+    "max": 3,
+    "only": [
+      "灵机一动",
+      "心动信号",
+      "星星拖尾",
+      "彩色蜡笔描边"
+    ]
   }
 }

@@ -60,19 +60,26 @@
   "caption_variants": [
     {
       "id": "white",
-      "name": "白色粗体（屏人中间）",
+      "name": "粗黑体白字 · 立体影（屏人中间）",
       "captions": {
         "font": "字语叙黑体_粗体",
-        "size": 8.5,
+        "size": 11.5,
         "color": "#FFFFFF",
         "stroke": {
-          "color": "#111111",
-          "width": 18
+          "color": "#141414",
+          "width": 24
+        },
+        "shadow": {
+          "color": "#000000",
+          "alpha": 0.52,
+          "diffuse": 16,
+          "distance": 5,
+          "angle": -45
         },
         "bg": null,
         "keywords": {
-          "color": "#F5C542",
-          "scale": 1.0
+          "color": "#FFD43B",
+          "scale": 1.12
         },
         "anim_in": null,
         "anim_dur": 0.25,
@@ -80,28 +87,29 @@
         "y_ui": -230,
         "landscape": {
           "y_ui": -780,
-          "size": 6
+          "size": 9
         }
       }
     },
     {
       "id": "card",
-      "name": "黑字米白条",
+      "name": "暖白纸条 · 朱红重点",
       "captions": {
         "font": "字语叙黑体_粗体",
-        "size": 8,
-        "color": "#161616",
+        "size": 10.5,
+        "color": "#1A1A1A",
         "stroke": null,
+        "shadow": null,
         "bg": {
-          "color": "#F3EEE3",
-          "alpha": 1.0,
-          "round": 0.1,
-          "height": 0.16,
-          "width": 0.18
+          "color": "#FAF6EE",
+          "alpha": 0.96,
+          "round": 0.18,
+          "height": 0.18,
+          "width": 0.22
         },
         "keywords": {
           "color": "#E8432E",
-          "scale": 1.0
+          "scale": 1.1
         },
         "anim_in": null,
         "anim_dur": 0.25,
@@ -109,14 +117,18 @@
         "y_ui": -230,
         "landscape": {
           "y_ui": -780,
-          "size": 6
+          "size": 8.5
         }
       }
     }
   ],
   "notes": "导演稿配合：钩子 / 关键句在口播上叠 collage-card（bg green）；结尾或风格展示用 ransom-title；录屏句照常写 screen，工作台会自动排成上屏下人。横版没有上屏下人，录屏按普通方式铺。",
   "aroll_fx": {
-    "opening": "人物出场",
-    "max": 3
+    "max": 2,
+    "only": [
+      "拼贴抽帧",
+      "手绘描边",
+      "箭头环绕"
+    ]
   }
 }

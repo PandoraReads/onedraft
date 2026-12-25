@@ -1,57 +1,75 @@
 {
- "id": "p07-dark-neon",
- "order": 9,
- "name": "P07 · 暗夜绿光短教程",
- "desc": "参考样式：开头目录快闪，原理段用暗色发光卡，录屏旁边关键词胶囊，重点词荧光绿，章节处快速叠化。适合 2–3 分钟的工具短教程。",
- "from": [
-  "P07",
-  "dbs9"
- ],
- "style_pack": "line-art",
- "captions": {
-  "font": "得意黑",
-  "size": 9,
-  "color": "#FFFFFF",
-  "stroke": {
-   "color": "#0B0F0D",
-   "width": 45
+  "id": "p07-dark-neon",
+  "order": 9,
+  "name": "P07 · 暗夜绿光短教程",
+  "desc": "对标 dbs9：开头目录快闪，原理段用暗色发光卡，录屏旁边关键词胶囊，重点词荧光绿，章节处快速叠化。适合 2–3 分钟的工具短教程。",
+  "from": [
+    "P07",
+    "dbs9"
+  ],
+  "style_pack": "line-art",
+  "captions": {
+    "font": "得意黑",
+    "size": 11.5,
+    "color": "#FFFFFF",
+    "stroke": {
+      "color": "#0B0F0D",
+      "width": 28
+    },
+    "shadow": {
+      "color": "#051A10",
+      "alpha": 0.55,
+      "diffuse": 18,
+      "distance": 5,
+      "angle": -45
+    },
+    "bg": null,
+    "keywords": {
+      "color": "#5BE39B",
+      "scale": 1.12
+    },
+    "anim_in": null,
+    "anim_dur": 0.25,
+    "karaoke": false,
+    "landscape": {
+      "size": 9,
+      "y_ui": -760
+    }
   },
-  "bg": null,
-  "keywords": {
-   "color": "#5BE39B",
-   "scale": 1.08
+  "titles": {
+    "preset": "荧光便签",
+    "anim_out": "渐隐",
+    "sfx": "滴，提示音"
   },
-  "anim_in": null,
-  "anim_dur": 0.25,
-  "karaoke": false
- },
- "titles": {
-  "preset": "荧光便签",
-  "anim_out": "渐隐",
-  "sfx": "滴，提示音"
- },
- "layouts": {
-  "anim_in": "向左滑动",
-  "anim_out": "渐隐",
-  "sfx": "嗖"
- },
- "screens": {
-  "anim_in": "渐显"
- },
- "chapter": {
-  "style": "top-bar",
-  "transition": "叠化",
-  "transition_dur": 0.3
- },
- "pip": {
-  "shape": "circle",
-  "corner": "br",
-  "on_broll": true
- },
- "sfx": {
-  "density": "high"
- },
- "bgm": {
-  "volume": 0.22
- }
+  "layouts": {
+    "anim_in": "向左滑动",
+    "anim_out": "渐隐",
+    "sfx": "嗖"
+  },
+  "screens": {
+    "anim_in": "渐显"
+  },
+  "chapter": {
+    "style": "top-bar",
+    "transition": "叠化",
+    "transition_dur": 0.3
+  },
+  "pip": {
+    "shape": "circle",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "high"
+  },
+  "bgm": {
+    "volume": 0.22
+  },
+  "aroll_fx": {
+    "max": 2,
+    "only": [
+      "科技氛围 I",
+      "流光描边"
+    ]
+  }
 }

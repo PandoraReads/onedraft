@@ -86,7 +86,7 @@ def caption_segment(text, tr, cap, canvas, keywords=()):
         lo_eff = {k: v for k, v in lo.items() if not ((k == "size" and size_custom) or (k == "font" and font_custom))}
         cap = {**cap, **lo_eff}
     y = cap.get("y", H - 160 if W > H else 1330)
-    size = float(cap.get("size", 9)) * (1.0 if (size_custom or not (W > H and not lo)) else cap.get("landscape_scale", 0.68))   # 自定义字号按剪映实际字号直出；未自定义时横版按 landscape_scale 缩小
+    size = float(cap.get("size", 11.5)) * (1.0 if (size_custom or not (W > H and not lo)) else cap.get("landscape_scale", 0.78))   # 自定义字号按剪映实际字号直出；未自定义时横版按 landscape_scale 缩小
     ty = cap["y_ui"] / H if cap.get("y_ui") is not None else (H / 2 - y) / (H / 2)   # y_ui = 剪映「位置 Y」的数值
     sc_ = float(cap.get("scale", 1.0))
     kw = dict(style=d.TextStyle(size=size, color=H2(cap.get("color", "#2B2622")), bold=cap.get("bold", True), align=1),
@@ -94,11 +94,18 @@ def caption_segment(text, tr, cap, canvas, keywords=()):
     if cap.get("font") and cap["font"] != "系统":   # 系统 = 剪映默认字体
         try: kw["font"] = d.FontType[cap["font"]]
         except KeyError: pass
-    st = cap.get("stroke", {"color": cap.get("border", "#FFFFFF"), "width": 30})
-    if st: kw["border"] = d.TextBorder(color=H2(st["color"]), width=st.get("width", 30))
+    st = cap.get("stroke", {"color": cap.get("border", "#FFFFFF"), "width": 26})
+    if st: kw["border"] = d.TextBorder(color=H2(st["color"]), width=st.get("width", 26))
+    sh = cap.get("shadow")
+    if sh:
+        if isinstance(sh, dict):
+            kw["shadow"] = d.TextShadow(color=H2(sh.get("color", "#000000")), alpha=float(sh.get("alpha", 0.45)),
+                                        diffuse=float(sh.get("diffuse", 16)), distance=float(sh.get("distance", 5)), angle=float(sh.get("angle", -45)))
+        elif isinstance(sh, (list, tuple)) and len(sh) >= 4:
+            kw["shadow"] = d.TextShadow(color=H2(sh[0]), alpha=float(sh[1]), diffuse=float(sh[2]), distance=float(sh[3]), angle=float(sh[4]) if len(sh) > 4 else -45)
     bg = cap.get("bg")
     if bg: kw["background"] = d.TextBackground(color=bg["color"], alpha=bg.get("alpha", 1.0), round_radius=bg.get("round", 0.3),
-                                                height=bg.get("height", 0.14), width=bg.get("width", 0.14), style=1)
+                                                height=bg.get("height", 0.16), width=bg.get("width", 0.18), style=1)
     seg = KwText(text, tr, **kw)
     kc = (cap.get("keywords") or {}).get("color")
     if kc and keywords:

@@ -257,9 +257,11 @@ def picks_check(sc, p, W):
     if miss: W.append(f"指定要用的素材还没用上：{'、'.join(miss)}（见同目录 picks.json）")
 
 
-def _plain(l):
-    """这句是不是「素」的：只有出镜（至多大字）。录屏即口播的稿子里不带 need 的 screen 就是主录屏，也算素。"""
+def _plain(l, rm=None):
+    """这句是不是「素」的：出镜模式只有出镜（至多大字）；录屏即口播不带 need 的 screen 算素；配音素材模式（tts）纯 broll 算素。"""
     v = l.get("visual") or {}; t = v.get("type") or "aroll"
+    if rm == "tts":
+        return t == "broll" or (t == "aroll" and not v.get("layout"))
     return (t == "aroll" and not v.get("layout")) or (t == "screen" and not v.get("need"))
 
 
@@ -267,6 +269,7 @@ def edit_check(sc, E, W):
     """12-17 剪辑设计（提炼自 onedraft-cut，规则见 workbench/prompts/editing.md）：全片一句重点句，它拿最强的画面，前后各一句保持素。
     返回一行摘要（给页面上的检查结果看）；没写或写错返回 None。"""
     lines = sc.get("lines") or []
+    rm = sc.get("record_mode")
     ed = sc.get("edit_design")
     if not isinstance(ed, dict) or not ed.get("key_line"):
         W.append("没写剪辑设计 edit_design：先选定全片唯一一句重点句（结论 / 金句 / 最大的数字），key_line 写它的 id，它前后各一句保持素（规则见 workbench/prompts/editing.md）")
@@ -279,8 +282,8 @@ def edit_check(sc, E, W):
     bad = [str(x) for x in (ed.get("plain_lines") or []) if str(x) not in by]
     if bad: W.append(f"edit_design.plain_lines 里有不是句 id 的：{', '.join(bad)}")
     kl = lines[i]; v = kl.get("visual") or {}
-    if _plain(kl) and not v.get("title"):
-        W.append(f"重点句 {k} 只有出镜画面：给它全片最强的一个画面（版式，或 aroll + 大字）")
+    if _plain(kl, rm) and not v.get("title"):
+        W.append(f"重点句 {k} 画面太素：给它全片最强的一个画面（版式，或叠大字）")
     if kl.get("transition"): W.append(f"重点句 {k} 写了转场：重点句自己不写转场")
     acc = [n for n, x in (("人物特效", kl.get("aroll_fx")), ("音效", kl.get("sfx")), ("贴纸", kl.get("sticker"))) if x]
     if len(acc) > 1: W.append(f"重点句 {k} 叠了 {'+'.join(acc)}：强调只选一种（人物特效 或 音效），叠多了等于没重点")
@@ -289,9 +292,9 @@ def edit_check(sc, E, W):
         nb = lines[j]; nv = nb.get("visual") or {}
         lay_ = nv.get("layout") if nv.get("type") == "layout" else None
         if lay_ and lay_ not in FREE:
-            W.append(f"重点句 {k} 的{pos}一句 {nb.get('id')} 配了版式 {lay_}{'（和重点句同一个版式）' if lay_ == v.get('layout') else ''}：重点句前后各一句保持素（只出镜，至多一句大字）")
-        elif not _plain(nb):
-            W.append(f"重点句 {k} 的{pos}一句 {nb.get('id')} 配了 {nv.get('type')} 画面：重点句前后各一句保持素（只出镜，至多一句大字）")
+            W.append(f"重点句 {k} 的{pos}一句 {nb.get('id')} 配了版式 {lay_}{'（和重点句同一个版式）' if lay_ == v.get('layout') else ''}：重点句前后各一句保持素（只出镜或纯空镜，至多一句大字）")
+        elif not _plain(nb, rm):
+            W.append(f"重点句 {k} 的{pos}一句 {nb.get('id')} 配了 {nv.get('type')} 画面：重点句前后各一句保持素（只出镜或纯空镜，至多一句大字）")
         on = [n for n, x in (("贴纸", nb.get("sticker")), ("人物特效", nb.get("aroll_fx")), ("转场", nb.get("transition")), ("音效", nb.get("sfx"))) if x]
         if on: W.append(f"重点句 {k} 的{pos}一句 {nb.get('id')} 带了 {'+'.join(on)}：留素的句子不加这些")
     pl = "、".join(str(x) for x in (ed.get("plain_lines") or [])) or "（没写）"
@@ -331,8 +334,8 @@ def main():
     if sp and sp not in styles: E.append(f"style_pack `{sp}` 不在风格包里")
     chs = sc.get("chapters") or []
     rm = sc.get("record_mode")
-    if rm is None: W.append("没写 record_mode（录制方式）：talking = 口播 + 录屏分开录，screencast = 录屏即口播。工作台按它选模式")
-    elif rm not in ("talking", "screencast"): E.append(f"record_mode 只能是 talking（口播 + 录屏）或 screencast（录屏即口播），现在是 {rm}")
+    if rm is None: W.append("没写 record_mode（录制方式）：talking = 口播 + 录屏分开录，screencast = 录屏即口播，tts = 配音 + 素材。工作台按它选模式")
+    elif rm not in ("talking", "screencast", "tts"): E.append(f"record_mode 只能是 talking（口播 + 录屏）、screencast（录屏即口播）或 tts（配音 + 素材），现在是 {rm}")
     elif rm == "screencast" and any((l.get("visual") or {}).get("type") == "screen" and (l.get("visual") or {}).get("need") for l in sc.get("lines") or []):
         W.append("record_mode 是录屏即口播，但有录屏句写了 need（单独录的录屏）；录屏即口播的稿子录屏句不用写 need")
     elif rm == "talking" and sc.get("aspect") == "9x16" and not any((l.get("visual") or {}).get("type") == "screen" for l in sc.get("lines") or []):
@@ -380,7 +383,8 @@ def main():
         if v.get("title"):
             if not (v["title"].get("text") or "").strip(): E.append(f"{lid}：visual.title 缺 text")
             if v["title"].get("preset") and v["title"]["preset"] not in tps: E.append(f"{lid}：标题样式 `{v['title']['preset']}` 不存在")
-        for s in l.get("sfx") or []:
+        sfx_items = [l["sfx"]] if isinstance(l.get("sfx"), str) else (l.get("sfx") or [])
+        for s in sfx_items:
             if s not in sfx: E.append(f"{lid}：音效 `{s}` 不在库里（查 layouts.md 的音效列表）")
             sfx_count[s] = sfx_count.get(s, 0) + 1
         if l.get("sfx"):

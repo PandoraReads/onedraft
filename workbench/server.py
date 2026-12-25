@@ -198,7 +198,8 @@ def library():
                "vocab": jl(preset_path("vocab"), {})}
     scripts = []
     for f in sorted(OP.SCRIPTS.glob("*/script.json")) if OP.SCRIPTS.exists() else []:
-        s = jl(f, {}); scripts.append({"path": str(f.relative_to(OP.DATA_ROOT)), "topic": s.get("topic"), "mode": s.get("mode"), "aspect": s.get("aspect"), "lines": len(s.get("lines", []))})
+        s = jl(f, {}); dm = jl(f.parent / "draft.json", {}) or {}
+        scripts.append({"path": str(f.relative_to(OP.DATA_ROOT)), "topic": s.get("topic"), "mode": s.get("mode"), "aspect": s.get("aspect"), "record_mode": dm.get("record_mode") or s.get("record_mode") or "talking", "lines": len(s.get("lines", []))})
     return {"brand": CFG_BRAND(), "layouts": layouts, "intents": u_intents, "styles": styles, "audio": audio, "effects": _aroll_fx_options(), "kw_opts": _kw_fx_options(), "library": lib, "packaging": _pk_list(),
              "caption_opts": _caption_custom_options(), "breakdowns": bds, "presets": presets, "scripts": scripts, "wbsync": WBS.available()}
 

@@ -49,44 +49,61 @@
   "caption_variants": [
     {
       "id": "serif",
-      "name": "宋体深棕 + 米白边",
+      "name": "象牙白宋体 · 柔咖投影",
       "captions": {
         "font": "思源中宋",
-        "size": 8.5,
-        "color": "#3A2E25",
+        "size": 11,
+        "color": "#FFFDF7",
         "stroke": {
-          "color": "#FFF8EC",
-          "width": 35
+          "color": "#4A3728",
+          "width": 20
+        },
+        "shadow": {
+          "color": "#2B1D12",
+          "alpha": 0.5,
+          "diffuse": 18,
+          "distance": 5,
+          "angle": -45
         },
         "bg": null,
         "keywords": {
-          "color": "#B5552B",
-          "scale": 1.0
+          "color": "#F6C87A",
+          "scale": 1.1
         },
         "anim_in": null,
-        "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
       }
     },
     {
       "id": "white",
-      "name": "白字宋体 + 淡影",
+      "name": "深棕宋体 · 暖纸半透条",
       "captions": {
         "font": "思源中宋",
-        "size": 8.5,
-        "color": "#FFFFFF",
-        "stroke": {
-          "color": "#3A2E25",
-          "width": 25
+        "size": 10.5,
+        "color": "#3A2B20",
+        "stroke": null,
+        "shadow": null,
+        "bg": {
+          "color": "#FFF7EA",
+          "alpha": 0.88,
+          "round": 0.25,
+          "height": 0.18,
+          "width": 0.22
         },
-        "bg": null,
         "keywords": {
-          "color": "#F2C49C",
-          "scale": 1.0
+          "color": "#C45526",
+          "scale": 1.08
         },
         "anim_in": null,
-        "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
       }
     }
   ],
@@ -96,8 +113,9 @@
   "aroll_fx": {
     "max": 2,
     "only": [
-      "高光时刻",
-      "彩色蜡笔描边"
+      "阳光",
+      "萤火",
+      "弥散流光"
     ]
   }
 }

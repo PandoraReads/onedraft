@@ -35,22 +35,33 @@
   "caption_variants": [
     {
       "id": "plain",
-      "name": "白字黑描边",
+      "name": "清爽白字 · 细黑边 + 柔影",
       "captions": {
         "font": "抖音美好体",
-        "size": 9,
+        "size": 11.5,
         "color": "#FFFFFF",
         "stroke": {
-          "color": "#111111",
-          "width": 40
+          "color": "#141414",
+          "width": 26
+        },
+        "shadow": {
+          "color": "#000000",
+          "alpha": 0.48,
+          "diffuse": 16,
+          "distance": 5,
+          "angle": -45
         },
         "bg": null,
         "keywords": {
           "color": "#FFD84D",
-          "scale": 1.0
+          "scale": 1.1
         },
         "anim_in": null,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 9,
+          "y_ui": -760
+        }
       }
     }
   ],

@@ -44,44 +44,61 @@
   "caption_variants": [
     {
       "id": "kai",
-      "name": "文楷深字白边",
+      "name": "清雅文楷 · 淡墨柔影",
       "captions": {
         "font": "LXGWWenKai_Bold",
-        "size": 9,
-        "color": "#2B2622",
+        "size": 11.5,
+        "color": "#FFFFFF",
         "stroke": {
-          "color": "#FFFFFF",
-          "width": 35
+          "color": "#2B3A4A",
+          "width": 20
+        },
+        "shadow": {
+          "color": "#1A2633",
+          "alpha": 0.45,
+          "diffuse": 18,
+          "distance": 5,
+          "angle": -45
         },
         "bg": null,
         "keywords": {
-          "color": "#3E7CB1",
-          "scale": 1.0
+          "color": "#8FD3FF",
+          "scale": 1.1
         },
         "anim_in": null,
-        "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 9,
+          "y_ui": -760
+        }
       }
     },
     {
       "id": "white",
-      "name": "文楷白字",
+      "name": "墨色文楷 · 宣纸半透条",
       "captions": {
         "font": "LXGWWenKai_Bold",
-        "size": 9,
-        "color": "#FFFFFF",
-        "stroke": {
-          "color": "#2B2622",
-          "width": 25
+        "size": 10.5,
+        "color": "#263038",
+        "stroke": null,
+        "shadow": null,
+        "bg": {
+          "color": "#F7F9FA",
+          "alpha": 0.88,
+          "round": 0.25,
+          "height": 0.18,
+          "width": 0.22
         },
-        "bg": null,
         "keywords": {
-          "color": "#A8D8F0",
-          "scale": 1.0
+          "color": "#2E7BB8",
+          "scale": 1.08
         },
         "anim_in": null,
-        "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
       }
     }
   ],
@@ -89,9 +106,11 @@
     "12-04"
   ],
   "aroll_fx": {
-    "max": 2,
+    "max": 1,
     "only": [
-      "高光时刻"
+      "弥散流光",
+      "梦境",
+      "萤火"
     ]
   }
 }

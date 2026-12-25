@@ -1,55 +1,73 @@
 {
- "id": "p11-quick-glossary",
- "order": 11,
- "name": "P11 · 极短速记·顶部标题条",
- "desc": "参考样式：10–20 秒的概念速记口播，一镜到底。顶部全程挂一行黄色粗衬线标题（导演稿里写一条 titles，从 0 秒到结尾，preset 用「黄字粗衬线」，y≈240）；底部白色粗衬线大字幕，口诀一句一换（括号注释那行暂时写进字幕文本的第二行）；画面上方用概念换算卡 term-chain（绿幕叠在口播上，一句一换）；结尾关注句的字幕在剪映里手动改成黄色大字。不加转场、不加 B-roll。",
- "from": [
-  "P11",
-  "dbs13"
- ],
- "style_pack": "handdrawn-notes",
- "captions": {
-  "font": "思源粗宋",
-  "size": 9,
-  "color": "#FFFFFF",
-  "stroke": {
-   "color": "#2A1E12",
-   "width": 40
+  "id": "p11-quick-glossary",
+  "order": 11,
+  "name": "P11 · 极短速记·顶部标题条",
+  "desc": "对标麦麦学AI / dbs13：10–20 秒的概念速记口播，一镜到底。顶部全程挂一行黄色粗衬线标题（导演稿里写一条 titles，从 0 秒到结尾，preset 用「黄字粗衬线」，y≈240）；底部白色粗衬线大字幕，口诀一句一换（括号注释那行暂时写进字幕文本的第二行）；画面上方用概念换算卡 term-chain（绿幕叠在口播上，一句一换）；结尾关注句的字幕在剪映里手动改成黄色大字。不加转场、不加 B-roll。",
+  "from": [
+    "P11",
+    "dbs13"
+  ],
+  "style_pack": "handdrawn-notes",
+  "captions": {
+    "font": "思源粗宋",
+    "size": 11.5,
+    "color": "#FFFFFF",
+    "stroke": {
+      "color": "#2A1E12",
+      "width": 24
+    },
+    "shadow": {
+      "color": "#1A1008",
+      "alpha": 0.5,
+      "diffuse": 16,
+      "distance": 5,
+      "angle": -45
+    },
+    "bg": null,
+    "keywords": {
+      "color": "#F7D046",
+      "scale": 1.1
+    },
+    "anim_in": null,
+    "anim_dur": 0.25,
+    "karaoke": false,
+    "landscape": {
+      "size": 9,
+      "y_ui": -760
+    }
   },
-  "bg": null,
-  "keywords": {
-   "color": "#F7D046",
-   "scale": 1.05
+  "titles": {
+    "preset": "黄字粗衬线",
+    "anim_out": null,
+    "sfx": null
   },
-  "anim_in": null,
-  "anim_dur": 0.2,
-  "karaoke": false
- },
- "titles": {
-  "preset": "黄字粗衬线",
-  "anim_out": null,
-  "sfx": null
- },
- "layouts": {
-  "anim_in": "渐显",
-  "anim_out": "渐隐",
-  "sfx": null
- },
- "screens": {
-  "anim_in": "渐显"
- },
- "chapter": {
-  "style": "none"
- },
- "pip": {
-  "shape": "circle",
-  "corner": "br",
-  "on_broll": false
- },
- "sfx": {
-  "density": "low"
- },
- "bgm": {
-  "volume": 0.15
- }
+  "layouts": {
+    "anim_in": "渐显",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "screens": {
+    "anim_in": "渐显"
+  },
+  "chapter": {
+    "style": "none"
+  },
+  "pip": {
+    "shape": "circle",
+    "corner": "br",
+    "on_broll": false
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "bgm": {
+    "volume": 0.15
+  },
+  "aroll_fx": {
+    "max": 1,
+    "only": [
+      "弥散流光",
+      "阳光"
+    ]
+  }
 }

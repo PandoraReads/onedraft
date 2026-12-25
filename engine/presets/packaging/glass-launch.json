@@ -45,47 +45,63 @@
   "caption_variants": [
     {
       "id": "white",
-      "name": "白字深蓝边",
+      "name": "通透白字 · 靛蓝柔影",
       "captions": {
         "font": "字语叙黑体_粗体",
-        "size": 9,
+        "size": 11.5,
         "color": "#FFFFFF",
         "stroke": {
-          "color": "#3C4678",
-          "width": 40
+          "color": "#2A335C",
+          "width": 24
+        },
+        "shadow": {
+          "color": "#1A2040",
+          "alpha": 0.5,
+          "diffuse": 18,
+          "distance": 5,
+          "angle": -45
         },
         "bg": null,
         "keywords": {
-          "color": "#FF8FC8",
-          "scale": 1.05
+          "color": "#7CE8FF",
+          "scale": 1.12
         },
         "anim_in": null,
         "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 9,
+          "y_ui": -760
+        }
       }
     },
     {
       "id": "card",
-      "name": "深蓝字白卡",
+      "name": "磨砂白胶囊 · 科技蓝重点",
       "captions": {
         "font": "字语叙黑体_粗体",
-        "size": 8.5,
-        "color": "#1E2240",
+        "size": 10.5,
+        "color": "#1A1F3D",
         "stroke": null,
+        "shadow": null,
         "bg": {
           "color": "#FFFFFF",
-          "alpha": 0.8,
-          "round": 0.5,
-          "height": 0.16,
-          "width": 0.18
+          "alpha": 0.86,
+          "round": 0.45,
+          "height": 0.18,
+          "width": 0.22
         },
         "keywords": {
-          "color": "#5B6CFF",
-          "scale": 1.0
+          "color": "#4F6BFF",
+          "scale": 1.1
         },
         "anim_in": null,
         "anim_dur": 0.25,
-        "karaoke": false
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
       }
     }
   ],
@@ -93,11 +109,11 @@
     "12-04"
   ],
   "aroll_fx": {
-    "opening": "人物出场",
-    "max": 3,
+    "max": 2,
     "only": [
-      "高光时刻",
-      "彩色蜡笔描边"
+      "科技氛围 I",
+      "弥散流光",
+      "流光描边"
     ]
   }
 }
