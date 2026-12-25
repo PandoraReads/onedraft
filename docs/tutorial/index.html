@@ -31,6 +31,8 @@
 .chapters h3 { font-size: 14px; color: var(--muted); font-weight: 600; padding: 12px 14px 8px; }
 .chapters .item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; }
 .chapters .item:hover { background: var(--bg-eco); }
+.chapters .item.on { background: var(--bg-eco); }
+.chapters .item.on b { color: var(--accent); }
 .chapters .item i { font-style: normal; font-family: var(--mono); font-size: 12px; color: #BF57FF; flex: none; }
 .chapters .item b { font-size: 14.5px; font-weight: 600; color: var(--ink); flex: 1; line-height: 22px; }
 .chapters .item span { flex: none; font-size: 12px; color: var(--soft); background: var(--bg-eco); padding: 3px 10px; border-radius: 999px; }
@@ -70,9 +72,9 @@
 <!-- 首屏 -->
 <section class="tut">
   <div class="container">
-    <span class="tag">新手教程 · 视频陆续录制中</span>
+    <span class="tag">新手教程 · 全 4 步</span>
     <h1>从零到第一条成片</h1>
-    <p class="sub">每集几分钟，跟着做就能跑通：安装 → 导演稿 → 配画面 → 一键剪辑 → 推送剪映。</p>
+    <p class="sub">四集视频，跟着做就能跑通：基础配置 → 新建剪辑项目 → 上传动效和预包装 → 使用对标库。</p>
   </div>
 </section>
 
@@ -81,18 +83,12 @@
   <div class="container">
     <div class="tgrid">
       <div class="player">
-        <video src="../assets/video/demo.mp4" controls playsinline preload="metadata"></video>
-        <span class="cap">演示：从导演稿到成片的完整流程</span>
-        <span class="len">1:20</span>
+        <video id="tutVideo" src="" controls playsinline preload="metadata"></video>
+        <span class="cap" id="tutCap">–</span>
+        <span class="len" id="tutLen">–:–</span>
       </div>
-      <div class="chapters">
-        <h3>课程目录</h3>
-        <div class="item"><i>01</i><b>安装与首次启动</b><span>制作中</span></div>
-        <div class="item"><i>02</i><b>认识导演稿：一句话一个画面</b><span>制作中</span></div>
-        <div class="item"><i>03</i><b>配画面：录屏、空镜与动效库</b><span>制作中</span></div>
-        <div class="item"><i>04</i><b>一键剪辑：流水线各阶段在做什么</b><span>制作中</span></div>
-        <div class="item"><i>05</i><b>推送剪映：草稿结构怎么改</b><span>制作中</span></div>
-        <div class="item"><i>06</i><b>动效库：下载与自定义版式</b><span>制作中</span></div>
+      <div class="chapters" id="tutChapters">
+        <h3>课程目录 · 全 4 步</h3>
       </div>
     </div>
   </div>
@@ -182,12 +178,40 @@
   navLinks.addEventListener('click', (e) => { if (e.target.tagName === 'A') close(); });
   addEventListener('resize', close);
 
-  // 演示视频的真实时长替换占位角标
-  const v = document.querySelector('.player video'), len = document.querySelector('.player .len');
-  v.addEventListener('loadedmetadata', () => {
-    const n = Math.round(v.duration);
-    len.textContent = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+  // 教程视频：4 集，点章节切换播放器
+  const EPISODES = [
+    { src: '../assets/video/tutorial/tutorial-01-basics.mp4', title: '第一步 · 基础配置' },
+    { src: '../assets/video/tutorial/tutorial-02-new-project.mp4', title: '第二步 · 新建剪辑项目' },
+    { src: '../assets/video/tutorial/tutorial-03-motion-pack.mp4', title: '第三步 · 上传动效和预包装' },
+    { src: '../assets/video/tutorial/tutorial-04-breakdown.mp4', title: '第四步 · 使用对标库' },
+  ];
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
+  const video = document.getElementById('tutVideo'), cap = document.getElementById('tutCap'), len = document.getElementById('tutLen');
+  const chapters = document.getElementById('tutChapters');
+
+  function load(i, autoplay) {
+    const ep = EPISODES[i];
+    video.src = ep.src;
+    cap.textContent = ep.title;
+    if (autoplay) video.play().catch(() => {});
+    chapters.querySelectorAll('.item').forEach((el, k) => el.classList.toggle('on', k === i));
+  }
+
+  EPISODES.forEach((ep, i) => {
+    const el = document.createElement('div');
+    el.className = 'item' + (i === 0 ? ' on' : '');
+    el.innerHTML = `<b>${ep.title}</b><span>–:–</span>`;
+    el.onclick = () => load(i, true);
+    chapters.appendChild(el);
+    const badge = el.querySelector('span');               // 探测每集时长
+    const probe = document.createElement('video');
+    probe.preload = 'metadata'; probe.src = ep.src;
+    probe.addEventListener('loadedmetadata', () => {
+      badge.textContent = fmt(probe.duration);
+      if (i === 0) len.textContent = fmt(probe.duration);
+    });
   });
+  load(0, false);
 })();
 </script>
 </body>
