@@ -1,4 +1,4 @@
-﻿; OneDraft 的 Windows 安装程序脚本（Inno Setup 6.3 以上；GitHub 的 Windows 机器上用 choco 的 innosetup 包，现在是 6.7.1）。由 desktop\build_windows.ps1 在打包的最后一步调用：
+﻿; OneDraft 的 Windows 安装程序脚本（Inno Setup 6.5 以上：简体中文语言文件是按 6.5.0+ 的消息写的；GitHub 的 Windows 机器上用 choco 的 innosetup 包，现在是 6.7.1）。由 desktop\build_windows.ps1 在打包的最后一步调用：
 ;   ISCC /DVersion=0.3.0 /DSourceDir=<构建目录>\dist\OneDraft /DOutDir=<仓库>\dist /DIconFile=<构建目录>\icon\OneDraft.ico desktop\installer.iss
 ; 出 <仓库>\dist\OneDraft-<版本>-win64.exe。手动跑也可以（不传 /D 时版本号是 0.0.0、程序目录取 ..\dist\OneDraft）。
 ;
@@ -19,10 +19,6 @@
 #endif
 #ifndef IconFile
   #define IconFile "..\desktop\.build\icon\OneDraft.ico"
-#endif
-; 简体中文的语言文件是官方安装包自带的（Inno Setup 6.5+）；万一没有就只有英文界面
-#if FileExists(AddBackslash(CompilerPath) + "Languages\ChineseSimplified.isl")
-  #define HasZh
 #endif
 
 [Setup]
@@ -65,9 +61,9 @@ LicenseFile=..\LICENSE
 DisableDirPage=auto
 
 [Languages]
-#ifdef HasZh
-Name: "zh"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
-#endif
+; 简体中文界面靠同目录的 ChineseSimplified.isl（随仓库带着，来源见 THIRD_PARTY.md）。不写 "compiler:Languages\ChineseSimplified.isl"：
+; 那个文件是 Inno Setup 7.0.2 才自带的，choco 的 innosetup 包（现在是 6.7.1）里没有，少了它下面 zh. 开头的自定义消息编译不过
+Name: "zh"; MessagesFile: "ChineseSimplified.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]

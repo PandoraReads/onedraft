@@ -66,6 +66,13 @@ OneDraft 的版式和风格包都是本项目自己写的 HTML / CSS / GSAP 代�
 
 逐项对应关系（哪个版式参考了哪一条）见 [motion/THIRD_PARTY.md](motion/THIRD_PARTY.md)。
 
+## 应用版的安装程序（Windows）
+
+| 项目 | 用途 | 许可 |
+|---|---|---|
+| [Inno Setup](https://jrsoftware.org/isinfo.php) | 生成 Windows 安装程序 `OneDraft-<版本>-win64.exe`（只在打包时用，不进程序目录） | [Inno Setup License](https://jrsoftware.org/files/is/license.txt)：可免费使用（含商用）；6.5 起官方请商业用户购买商业许可 |
+| [Inno Setup 简体中文翻译](https://github.com/kira-96/Inno-Setup-Chinese-Simplified-Translation)（`desktop/ChineseSimplified.isl`，原样取自 Inno Setup 官方仓库的 `Files/Languages/ChineseSimplified.isl`，标签 `is-7_0_2`） | 安装向导的简体中文界面 | MIT |
+
 ## 商标
 
 剪映、CapCut、JianyingPro 是字节跳动及其关联公司的商标；macOS、Apple Silicon 是 Apple Inc. 的商标，Windows 是 Microsoft Corporation 的商标；文中提到的其他产品名称归各自所有者。OneDraft 与上述公司没有关联。
