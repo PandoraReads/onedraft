@@ -79,7 +79,7 @@ OneDraft 的做法是把这件事前置成一份契约——**导演稿**：逐�
 
 **Windows**
 
-1. 到 [Releases](../../releases) 下载 `OneDraft-<版本>-win64.exe`（Python、FFmpeg、Chromium、转写模型全部内置，装完即用、不需要联网）。
+1. 到 [Releases](../../releases) 下载 `OneDraft-<版本>-win64.exe`（约 540 MB，Python、FFmpeg、Chromium、转写模型全部内置，装完即用、不需要联网）。
 2. 双击安装。装到当前用户的 `%LOCALAPPDATA%\Programs\OneDraft`，不需要管理员权限；想给所有用户装，在命令行里加 `/ALLUSERS` 运行安装程序。
 3. 安装包没有代码签名证书，第一次运行时 Windows 的 SmartScreen 会拦一下：点「更多信息 → 仍要运行」。
 4. 打开后一样先在「常用设置 → AI 模型」填 API Key；「推送剪映」要装 [剪映专业版](https://www.capcut.cn/) 的 Windows 版。

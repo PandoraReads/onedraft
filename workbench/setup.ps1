@@ -1,4 +1,4 @@
-# OneDraft · Windows / Linux 一键安装（PowerShell；源码运行，浏览器打开工作台）
+﻿# OneDraft · Windows / Linux 一键安装（PowerShell；源码运行，浏览器打开工作台）
 # 用法：右键「使用 PowerShell 运行」，或终端里执行  powershell -ExecutionPolicy Bypass -File workbench/setup.ps1
 # 装完启动：.venv\Scripts\python onedraft.py serve   （会自动打开 http://127.0.0.1:8766）
 # 可选环境变量：PYTHON（用哪个 python 建 venv）、SKIP_FFMPEG_FETCH=1（不自动补装 ffmpeg）
