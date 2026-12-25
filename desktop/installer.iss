@@ -61,7 +61,7 @@ SetupIconFile={#IconFile}
 UninstallDisplayIcon={app}\OneDraft.exe
 OutputDir={#OutDir}
 OutputBaseFilename=OneDraft-{#Version}-win64
-LicenseFile=..\..\LICENSE
+LicenseFile=..\LICENSE
 DisableDirPage=auto
 
 [Languages]
