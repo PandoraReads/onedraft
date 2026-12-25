@@ -20,22 +20,27 @@
 .tut .stats i { font-style: normal; margin: 0 18px; color: #C3C6D6; }
 
 .tut-body { padding: 48px 0 72px; }
-.tgrid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 28px; align-items: start; }
+.tgrid { display: grid; grid-template-columns: 1fr; gap: 18px; }
 
 .player { position: relative; border-radius: 18px; overflow: hidden; background: var(--ink); box-shadow: var(--shadow-float); }
 .player video { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; background: var(--ink); }
 .player .cap { position: absolute; left: 16px; bottom: 14px; color: #fff; font-size: 15px; font-weight: 600; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
 .player .len { position: absolute; right: 12px; bottom: 12px; font-size: 12px; color: #fff; background: rgba(0,0,0,.5); padding: 3px 10px; border-radius: 999px; }
 
-.chapters { border-radius: 18px; background: #fff; padding: 8px; box-shadow: var(--shadow-card); }
-.chapters h3 { font-size: 14px; color: var(--muted); font-weight: 600; padding: 12px 14px 8px; }
-.chapters .item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; }
-.chapters .item:hover { background: var(--bg-eco); }
-.chapters .item.on { background: var(--bg-eco); }
+.chapters { border-radius: 18px; background: rgba(255, 255, 255, .6); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); border: 1px solid rgba(255, 255, 255, .8); padding: 16px 16px 12px; box-shadow: 0 12px 40px rgba(4, 6, 47, .07), inset 0 1px 0 rgba(255, 255, 255, .85); }
+.chapters h3 { font-size: 14px; color: var(--muted); font-weight: 600; padding: 0 2px 12px; margin: 0; }
+.chapters { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.chapters > h3 { flex: 1 1 100%; margin: 0; }
+.chapters .list { display: flex; gap: 10px; flex-wrap: wrap; }
+.chapters .item { position: relative; flex: 1 1 240px; display: flex; align-items: center; gap: 10px; padding: 13px 16px 11px; border-radius: 13px; background: rgba(255, 255, 255, .55); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; overflow: hidden; }
+.chapters .item:hover { background: rgba(255, 255, 255, .9); }
+.chapters .item.on { background: #fff; box-shadow: inset 0 0 0 1.5px var(--accent); }
+.chapters .item .bar { position: absolute; left: 0; top: 0; height: 4px; width: 100%; background: var(--line); }
+.chapters .item .bar i { display: block; height: 100%; width: 0; background: var(--grad-nav); }
+.chapters .item b { font-size: 14.5px; font-weight: 650; color: var(--ink); flex: 1; line-height: 22px; }
 .chapters .item.on b { color: var(--accent); }
-.chapters .item i { font-style: normal; font-family: var(--mono); font-size: 12px; color: #BF57FF; flex: none; }
-.chapters .item b { font-size: 14.5px; font-weight: 600; color: var(--ink); flex: 1; line-height: 22px; }
-.chapters .item span { flex: none; font-size: 12px; color: var(--soft); background: var(--bg-eco); padding: 3px 10px; border-radius: 999px; }
+.chapters .item span { flex: none; font-size: 12.5px; color: var(--soft); }
+@media (max-width: 860px) { .chapters .item { flex: 1 1 100%; } }
 
 .tut .cta h2 { font-size: 28px; margin-bottom: 12px; }
 .tut .cta p { color: var(--muted); margin-bottom: 24px; }
@@ -189,21 +194,23 @@
   const video = document.getElementById('tutVideo'), cap = document.getElementById('tutCap'), len = document.getElementById('tutLen');
   const chapters = document.getElementById('tutChapters');
 
+  let curEp = 0;
   function load(i, autoplay) {
+    curEp = i;
     const ep = EPISODES[i];
     video.src = ep.src;
     cap.textContent = ep.title;
     if (autoplay) video.play().catch(() => {});
-    chapters.querySelectorAll('.item').forEach((el, k) => el.classList.toggle('on', k === i));
+    items.forEach((el, k) => el.classList.toggle('on', k === i));
   }
 
   EPISODES.forEach((ep, i) => {
     const el = document.createElement('div');
     el.className = 'item' + (i === 0 ? ' on' : '');
-    el.innerHTML = `<b>${ep.title}</b><span>–:–</span>`;
+    el.innerHTML = `<span class="bar"><i></i></span><b>${ep.title}</b><span class="dur">–:–</span>`;
     el.onclick = () => load(i, true);
     chapters.appendChild(el);
-    const badge = el.querySelector('span');               // 探测每集时长
+    const badge = el.querySelector('.dur');               // 探测每集时长
     const probe = document.createElement('video');
     probe.preload = 'metadata'; probe.src = ep.src;
     probe.addEventListener('loadedmetadata', () => {
@@ -211,6 +218,21 @@
       if (i === 0) len.textContent = fmt(probe.duration);
     });
   });
+  const items = [...chapters.querySelectorAll('.item')];
+
+  // 播放进度映射到分段轨道：看完的填满、当前集随播放推进、未播的留空
+  video.addEventListener('timeupdate', () => {
+    if (!video.duration) return;
+    items.forEach((el, k) => {
+      let pct = 0;
+      if (k < curEp) pct = 100;
+      else if (k === curEp) pct = Math.min(100, video.currentTime / video.duration * 100);
+      el.querySelector('.bar i').style.width = pct + '%';
+    });
+  });
+  // 一集放完自动接下一集
+  video.addEventListener('ended', () => { if (curEp < EPISODES.length - 1) load(curEp + 1, true); });
+
   load(0, false);
 })();
 </script>
