@@ -77,8 +77,10 @@ mkdir -p "$RS/models"; cp -R "$MODELS/asr" "$RS/models/asr"
 # ffmpeg（带字幕滤镜的那份）+ 依赖库，引用改成包内相对路径
 bash desktop/fetch_ffmpeg.sh "$BUILD/conda-ffmpeg"
 "$PY" desktop/bundle_tools.py "$RS/bin" "$BUILD/conda-ffmpeg/bin/ffmpeg" "$BUILD/conda-ffmpeg/bin/ffprobe" --search "$BUILD/conda-ffmpeg/lib"
+# ffmpeg 和它依赖的每个库自带的许可全文（ffmpeg 是 GPL 许可的构建，发布时必须随包带上）。MAMBA_ROOT_PREFIX 告诉它包缓存在哪
+# （fetch_ffmpeg.sh 里 export 的那个出不了它自己的进程；包目录被清掉时它要靠这个去缓存里找包档案）
 mkdir -p "$RS/licenses"
-find "$BUILD/conda-ffmpeg/info/licenses" "$BUILD/conda-ffmpeg/share/licenses" -type f \( -iname 'COPYING*' -o -iname 'LICENSE*' \) -exec cp {} "$RS/licenses/" \; 2>/dev/null || true
+MAMBA_ROOT_PREFIX="$BUILD/mamba" "$PY" desktop/collect_conda_licenses.py "$BUILD/conda-ffmpeg" "$RS/licenses/conda-ffmpeg" --micromamba "$BUILD/mm/bin/micromamba"
 # Chromium
 CHROME_DIR="$PLAYWRIGHT_BROWSERS_PATH/chromium-$CHROME_REV"
 [ -d "$CHROME_DIR" ] || { echo "✗ 没找到下载好的 Chromium：$CHROME_DIR"; exit 1; }
