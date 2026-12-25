@@ -24,6 +24,10 @@
 
 .player { position: relative; border-radius: 18px; overflow: hidden; background: var(--ink); box-shadow: var(--shadow-float); }
 .player video { width: 100%; display: block; height: auto; background: var(--ink); }
+.pv-play { position: absolute; inset: 0; margin: auto; width: 78px; height: 78px; border: 0; border-radius: 50%; background: rgba(4, 6, 47, .55); backdrop-filter: blur(6px); color: #fff; display: grid; place-items: center; cursor: pointer; transition: opacity .2s, transform .15s, background .15s; }
+.pv-play svg { width: 30px; height: 30px; margin-left: 4px; }
+.pv-play:hover { transform: scale(1.07); background: rgba(4, 6, 47, .72); }
+.player.playing .pv-play { opacity: 0; pointer-events: none; }
 .player .cap { position: absolute; left: 16px; bottom: 14px; color: #fff; font-size: 15px; font-weight: 600; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
 
 .chapters { border-radius: 18px; background: rgba(255, 255, 255, .6); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); border: 1px solid rgba(255, 255, 255, .8); padding: 16px 16px 12px; box-shadow: 0 12px 40px rgba(4, 6, 47, .07), inset 0 1px 0 rgba(255, 255, 255, .85); }
@@ -89,6 +93,7 @@
       <div class="player">
         <video id="tutVideo" src="" controls playsinline preload="metadata"></video>
         <span class="cap" id="tutCap">–</span>
+        <button class="pv-play" id="tutPlay" type="button" aria-label="播放 / 暂停"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 6.2l10 5.8-10 5.8z"/></svg></button>
       </div>
       <div class="chapters" id="tutChapters">
         <h3>课程目录 · 全 4 步</h3>
@@ -191,6 +196,18 @@
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
   const video = document.getElementById('tutVideo'), cap = document.getElementById('tutCap');
   const chapters = document.getElementById('tutChapters');
+
+  const playBtn = document.getElementById('tutPlay');
+  // 居中按钮 / 点画面：播放 ⇄ 暂停
+  function toggle() {
+    if (video.paused || video.ended) { if (video.ended) video.currentTime = 0; video.play().catch(() => {}); }
+    else video.pause();
+  }
+  playBtn.onclick = toggle;
+  // 画面点击的播放/暂停交给浏览器原生行为（video 带 controls 时 Chrome/Firefox 自带点击切换）
+  video.addEventListener('play', () => { document.querySelector('.player').classList.add('playing'); });
+  video.addEventListener('pause', () => { document.querySelector('.player').classList.remove('playing'); });
+  video.addEventListener('ended', () => { document.querySelector('.player').classList.remove('playing'); });
 
   let curEp = 0;
   function load(i, autoplay) {
