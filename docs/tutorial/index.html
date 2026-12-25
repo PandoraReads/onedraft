@@ -23,9 +23,8 @@
 .tgrid { display: grid; grid-template-columns: 1fr; gap: 18px; width: min(920px, 100%); margin: 0 auto; }
 
 .player { position: relative; border-radius: 18px; overflow: hidden; background: var(--ink); box-shadow: var(--shadow-float); }
-.player video { width: 100%; display: block; aspect-ratio: 16 / 9; object-fit: cover; background: var(--ink); }
+.player video { width: 100%; display: block; height: auto; background: var(--ink); }
 .player .cap { position: absolute; left: 16px; bottom: 14px; color: #fff; font-size: 15px; font-weight: 600; text-shadow: 0 1px 8px rgba(0,0,0,.5); }
-.player .len { position: absolute; right: 12px; bottom: 12px; font-size: 12px; color: #fff; background: rgba(0,0,0,.5); padding: 3px 10px; border-radius: 999px; }
 
 .chapters { border-radius: 18px; background: rgba(255, 255, 255, .6); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5); border: 1px solid rgba(255, 255, 255, .8); padding: 16px 16px 12px; box-shadow: 0 12px 40px rgba(4, 6, 47, .07), inset 0 1px 0 rgba(255, 255, 255, .85); }
 .chapters h3 { font-size: 14px; color: var(--muted); font-weight: 600; padding: 0 2px 12px; margin: 0; }
@@ -90,7 +89,6 @@
       <div class="player">
         <video id="tutVideo" src="" controls playsinline preload="metadata"></video>
         <span class="cap" id="tutCap">–</span>
-        <span class="len" id="tutLen">–:–</span>
       </div>
       <div class="chapters" id="tutChapters">
         <h3>课程目录 · 全 4 步</h3>
@@ -191,7 +189,7 @@
     { src: '../assets/video/tutorial/tutorial-04-breakdown.mp4', title: '第四步 · 使用对标库' },
   ];
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
-  const video = document.getElementById('tutVideo'), cap = document.getElementById('tutCap'), len = document.getElementById('tutLen');
+  const video = document.getElementById('tutVideo'), cap = document.getElementById('tutCap');
   const chapters = document.getElementById('tutChapters');
 
   let curEp = 0;
@@ -215,7 +213,6 @@
     probe.preload = 'metadata'; probe.src = ep.src;
     probe.addEventListener('loadedmetadata', () => {
       badge.textContent = fmt(probe.duration);
-      if (i === 0) len.textContent = fmt(probe.duration);
     });
   });
   const items = [...chapters.querySelectorAll('.item')];
