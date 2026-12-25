@@ -4,7 +4,7 @@
 （工作台读剪映资源库时生成，带 md5、默认时长、方向），现场造元数据写进去。
 字幕模板 / 文字模板依赖一整套子资源，暂不支持写入（用 花字 + 气泡 + 文字动画 组合出同样的效果）。
 """
-import json, os, uuid
+import json, os, sys, uuid
 from pathlib import Path
 import pyJianYingDraft as d
 from pyJianYingDraft.metadata.effect_meta import TransitionMeta, AnimationMeta
@@ -12,8 +12,12 @@ from pyJianYingDraft.animation import Animation, VideoAnimation, Text_animation,
 from pyJianYingDraft.video_segment import Transition
 
 ROOT = Path(__file__).resolve().parents[1]
+_WB = ROOT / "workbench"
+if _WB.is_dir() and str(_WB) not in sys.path: sys.path.insert(0, str(_WB))   # 剪映各目录的位置在 workbench/od_paths.py
+import od_paths as OP
+
 _CAT = None
-EFFECT_CACHE = os.environ.get("OC_EFFECT_CACHE") or os.path.expanduser("~/Movies/JianyingPro/User Data/Cache/effect")   # 剪映特效缓存（本机真实路径，写进草稿的 path）
+EFFECT_CACHE = os.environ.get("OC_EFFECT_CACHE") or OP.jianying_cache_dir("effect")   # 剪映特效缓存（本机真实路径，写进草稿的 path）
 
 
 def cat_file(name):

@@ -395,7 +395,7 @@ class H(BaseHTTPRequestHandler):
                     "home": str(Path.home().resolve()),
                     "code_root": str(OP.CODE_ROOT), "data_root": str(OP.DATA_ROOT), "conf_dir": str(OP.CONF_DIR),
                     "is_desktop": OP.IS_FROZEN, "platform": sys.platform,
-                    "jianying_installed": any(Path(p).joinpath("JianyingPro.app").exists() for p in ("/Applications", str(Path.home() / "Applications"))),
+                    "jianying_installed": bool(OP.jianying_exe()),
                     "legacy_config_available": (Path.home() / ".opencut" / "ai_config.json").exists(),
                     "examples_installed": EX.installed(),
                     "about": c.get("about") or {}, "version": app_version(),
@@ -573,6 +573,7 @@ class H(BaseHTTPRequestHandler):
                 if act == "open":
                     target = P.pdir(pid) / ("raw" if q.get("what") != "work" else "work")
                     if sys.platform == "darwin": subprocess.Popen(["open", str(target)])
+                    elif os.name == "nt": os.startfile(str(target))
                     return self.send_json({"ok": True, "path": str(target)})
                 if act == "upload":
                     name = Path(q["name"]).name; n = int(self.headers.get("Content-Length") or 0)
@@ -732,7 +733,9 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/thumbs/refresh":
                 t = jy_thumbs(True); return self.send_json({"n": sum(1 for k, u in t["map"].items() if _exp(u) > time.time()), "new": len(t["items"])})
             if path == "/api/open-drafts":
+                jy = OP.jianying_exe()
                 if sys.platform == "darwin": subprocess.Popen(["open", "-a", "JianyingPro"])
+                elif os.name == "nt" and jy: os.startfile(jy)
                 return self.send_json({"ok": True})
             if path == "/api/examples/import": return self.send_json(EX.import_all())
             if path == "/api/open-folder":   # 在访达 / 文件管理器里打开数据目录、配置目录或剪映草稿目录
@@ -741,7 +744,15 @@ class H(BaseHTTPRequestHandler):
                 if tgt is None or not tgt.exists(): raise ValueError("这个目录还不存在")
                 if sys.platform == "darwin": subprocess.Popen(["open", str(tgt)])
                 elif sys.platform.startswith("linux"): subprocess.Popen(["xdg-open", str(tgt)])
+                elif os.name == "nt": os.startfile(str(tgt))
                 return self.send_json({"ok": True, "path": str(tgt)})
+            if path == "/api/open-external":   # Windows 桌面版的窗口是 Chromium 的应用窗口，站外的链接从它里面打开会出一个光秃秃的浏览器窗口：
+                                               # 界面把它们交给这里，用系统默认浏览器打开（macOS 的窗口自己就会这么做）
+                if not (OP.IS_FROZEN and os.name == "nt"): return self.send_error(404)
+                u = urllib.parse.urlsplit(str(self.body().get("url") or ""))
+                if u.scheme not in ("http", "https") or not u.netloc: raise ValueError("只能打开 http / https 链接")
+                threading.Thread(target=webbrowser.open, args=(u.geturl(),), daemon=True).start()   # 默认浏览器第一次被叫起来可能要等一会，别占着这个请求
+                return self.send_json({"ok": True})
             return self.send_error(404)
         except Exception as e:
             return self.send_json({"error": str(e)}, 500)
@@ -776,12 +787,18 @@ _JY_LOCK = threading.Lock()
 JY_CACHE = OP.WORK / "jy_thumbs.json"
 
 
-def _jy_sig():
+def _jy_dbs():
+    """剪映本机资源库的 rp.db。macOS 上在 RESSDK/<一串数字>/rp.db；Windows 版剪映的目录层级不一定一样，那一层找不到就往下找。"""
     import glob
     try:
         sys.path.insert(0, str(ROOT / "engine")); from paths import RESSDK
     except Exception: return []
-    return sorted([f, os.path.getmtime(f), os.path.getsize(f)] for db in glob.glob(os.path.join(RESSDK, "*", "rp.db")) for f in glob.glob(db + "*"))
+    return sorted(glob.glob(os.path.join(RESSDK, "*", "rp.db")) or glob.glob(os.path.join(RESSDK, "**", "rp.db"), recursive=True))
+
+
+def _jy_sig():
+    import glob
+    return sorted([f, os.path.getmtime(f), os.path.getsize(f)] for db in _jy_dbs() for f in glob.glob(db + "*"))
 
 
 def jy_thumbs(force=False):
@@ -814,9 +831,6 @@ def _jy_read():
       2. rp.db 的 http_cache 表：剪映每次打开花字 / 气泡面板时缓存的接口返回，里面是新签发的 cover_url（12-04 起主要靠它）
     同一个 ID 取过期时间最晚的地址。返回 {"map": {id: url}, "items": {id: {title, type, vip}}}"""
     import sqlite3, tempfile, glob
-    try:
-        sys.path.insert(0, str(ROOT / "engine")); from paths import RESSDK
-    except Exception: return _THUMBS
     best, items = {}, {}
     def put(k, u):
         if k and u and _exp(u) >= _exp(best.get(str(k), "")): best[str(k)] = u
@@ -853,7 +867,7 @@ def _jy_read():
             for v in o.values(): walk(v)
         elif isinstance(o, list):
             for v in o: walk(v)
-    for db in sorted(glob.glob(os.path.join(RESSDK, "*", "rp.db")), key=os.path.getmtime):
+    for db in sorted(_jy_dbs(), key=os.path.getmtime):
         tmp = tempfile.mkdtemp()
         try:
             for f in glob.glob(db + "*"): shutil.copy(f, tmp)
@@ -1427,12 +1441,18 @@ CODE_VER = code_version()
 
 
 def app_version():
-    """给「关于」看的版本号：应用版是 Info.plist 里的（如 0.2.0）；源码运行用代码指纹（和 /api/version 一样）。"""
+    """给「关于」看的版本号：应用版是打包时写进去的（macOS 在 Info.plist，Windows 在程序目录的 version.txt，如 0.2.0）；源码运行用代码指纹（和 /api/version 一样）。"""
     if OP.IS_FROZEN and sys.platform == "darwin":
         try:
             import plistlib
             info = Path(sys.executable).resolve().parent.parent / "Info.plist"
             return plistlib.loads(info.read_bytes()).get("CFBundleShortVersionString") or CODE_VER
+        except Exception:
+            pass
+    if OP.IS_FROZEN and sys.platform == "win32":
+        try:
+            v = (OP.CODE_ROOT / "version.txt").read_text(encoding="utf-8").strip()
+            if v: return v
         except Exception:
             pass
     return CODE_VER

@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -39,7 +40,7 @@ def extract_url(text: str) -> str:
 def _follow(url: str, referer: str = "https://www.xiaohongshu.com/") -> str:
     p = subprocess.run(
         ["curl", "-sS", "-L", "--ipv4", "--max-time", "30", "-A", MOBILE_UA,
-         "-H", f"Referer: {referer}", "-o", "/dev/null", "-w", "%{url_effective}", url],
+         "-H", f"Referer: {referer}", "-o", os.devnull, "-w", "%{url_effective}", url],
         capture_output=True, timeout=40,
     )
     return p.stdout.decode("utf-8", "ignore").strip()

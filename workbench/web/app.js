@@ -2121,10 +2121,28 @@ function styleOptions(cur) {
   const o = (s) => `<option value="${s.name}" ${s.name === cur ? 'selected' : ''}>${esc(s.label)}</option>`;
   return LIB.styles.map(o).join('');
 }
+// Windows 桌面版的窗口是包里 Chromium 的应用窗口，不是系统浏览器：从它里面打开新窗口的链接（拆解报告、官网、GitHub），出来的是一个没有书签、
+// 也没有登录态的光秃秃的浏览器窗口。这些链接交给本地服务用系统默认浏览器打开（macOS 的窗口自己就是这么做的）。
+// 管：会开新窗口的链接（target=_blank）和站外的 http / https 链接；不管：带 download 的下载（照常下载）和本站的普通链接。
+function winExternalLinks() {
+  const C = window.APP_CFG || {};
+  if (!(C.is_desktop && C.platform === 'win32')) return;
+  document.addEventListener('click', (e) => {
+    const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || a.hasAttribute('download') || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    let u; try { u = new URL(a.getAttribute('href'), location.href); } catch { return; }
+    if (!/^https?:$/.test(u.protocol)) return;
+    const blank = (a.getAttribute('target') || '').toLowerCase() === '_blank';
+    if (!blank && u.host === location.host) return;
+    e.preventDefault();
+    api('/api/open-external', { url: u.href }).catch((err) => toast(`没能用系统浏览器打开：${err.message}`, true));
+  }, true);   // 捕获阶段：卡片自己的 onclick 里有 stopPropagation，冒泡阶段收不到
+}
 // ---------------- 启动 ----------------
 applyTheme();
 (async () => {
   try { window.APP_CFG = await api('/api/config'); } catch (e) { window.APP_CFG = {}; }
+  winExternalLinks();
   try {
     LIB = await api('/api/library');
     state.style = (LIB.styles.find((s) => s.fav) || LIB.styles[0] || {}).name || state.style;

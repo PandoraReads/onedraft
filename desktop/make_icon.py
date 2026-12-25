@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""生成应用图标：OneDraft.icns（旧格式）、OneDraft.icon（新格式），外加一张 1024 的 logo PNG（给介绍页用）。
+"""生成应用图标：OneDraft.icns（旧格式）、OneDraft.icon（新格式）、OneDraft.ico（Windows），外加一张 1024 的 logo PNG（给介绍页用）。
 
 图案和工作台网页的 favicon 是同一个：深色圆角方块，两根白色短柱、一根品牌渐变长柱、右上角一个红点。
 
@@ -9,7 +9,11 @@
 OneDraft.icon 编译成 Assets.car 放进应用，新系统读它；.icns 留给旧系统（柱子压成不透明的，新系统读它也不垫底板）。
 没有 Xcode 就只有 .icns。
 
-用法：python3 desktop/make_icon.py <输出目录>        需要 Pillow；生成 iconset 后调用系统的 iconutil
+.ico 只在 Windows 上用（资源管理器里的 OneDraft.exe、快捷方式、安装程序；窗口本身是包里 Chromium 的应用窗口，任务栏上是 Chromium 的图标）。
+图标在 Windows 上没有系统加的底板，方块铺满整张画布、圆角外透明；Windows 自己不裁圆角，圆角是图里画的——每个尺寸都由 Pillow
+从 1024 那张缩小，不会在 16 / 32 像素上看到锯齿。
+
+用法：python3 desktop/make_icon.py <输出目录>        需要 Pillow；macOS 上生成 iconset 后调用系统的 iconutil
 """
 import json
 import os
@@ -97,6 +101,11 @@ def main():
     out = Path(sys.argv[1] if len(sys.argv) > 1 else "desktop/icon"); out.mkdir(parents=True, exist_ok=True)
     logo(1024, 1.0).convert("RGB").save(out / "logo-1024.png")
     logo(256, 1.0).convert("RGB").save(out / "logo-256.png")
+    ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
+    logo(1024, 1.0, True, True).save(out / "OneDraft.ico", sizes=[(s, s) for s in ICO_SIZES])
+    if sys.platform != "darwin":
+        print("已生成：", out / "OneDraft.ico", out / "logo-1024.png")
+        return   # iconutil 和新格式的 .icon 只有 macOS 用得上
     iconset = out / "OneDraft.iconset"
     if iconset.exists(): shutil.rmtree(iconset)
     iconset.mkdir()
@@ -105,7 +114,7 @@ def main():
     subprocess.run(["iconutil", "-c", "icns", str(iconset), "-o", str(out / "OneDraft.icns")], check=True)
     shutil.rmtree(iconset)
     icon_composer(out)
-    print("已生成：", out / "OneDraft.icns", out / "OneDraft.icon", out / "logo-1024.png")
+    print("已生成：", out / "OneDraft.icns", out / "OneDraft.icon", out / "OneDraft.ico", out / "logo-1024.png")
 
 
 if __name__ == "__main__":

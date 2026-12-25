@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
 from typing import Any
@@ -91,7 +92,7 @@ def resolve_link(url: str) -> dict:
             # 短链需要跟随跳转拿最终主页 URL
             p = subprocess.run(
                 ["curl", "-sS", "-L", "--ipv4", "--max-time", "30", "-A", MOBILE_UA,
-                 "-o", "/dev/null", "-w", "%{url_effective}", url],
+                 "-o", os.devnull, "-w", "%{url_effective}", url],
                 capture_output=True, timeout=40,
             )
             final = p.stdout.decode("utf-8", "ignore").strip()

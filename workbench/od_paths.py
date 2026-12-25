@@ -1,11 +1,12 @@
 """OneDraft 统一路径与配置解析：区分「只读程序资源」与「可写用户数据 / 配置」。
 
 - CODE_ROOT：程序资源根目录（engine/、motion/、workbench/web、prompts 等只读文件）。
-  源码运行时取仓库根目录；打包成 .app 时指向包内 Resources（只读）。
+  源码运行时取仓库根目录；应用版指向包内的程序目录（macOS 是 .app 里的 Resources，Windows 是 _internal，只读）。
 - DATA_ROOT：可写的项目与素材库（projects/、scripts/、breakdown/、_work/、_inbox/、collect/）。
-  源码运行默认放仓库根目录（可用 ONEDRAFT_DATA_DIR 覆盖）；macOS 应用版默认放 ~/Documents/OneDraft。
+  源码运行默认放仓库根目录（可用 ONEDRAFT_DATA_DIR 覆盖）；应用版默认放「文档」里的 OneDraft（macOS 是 ~/Documents/OneDraft）。
 - CONF_DIR：API Key、账号登录态、素材缓存、用户配置覆盖等私有数据。
-  源码运行默认 ~/.onedraft；macOS 应用版默认 ~/Library/Application Support/OneDraft（可用 ONEDRAFT_HOME 覆盖）。
+  源码运行默认 ~/.onedraft；应用版 macOS 默认 ~/Library/Application Support/OneDraft，Windows 默认 %LOCALAPPDATA%/OneDraft
+  （可用 ONEDRAFT_HOME 覆盖）。
 
 配置分两层：包内 workbench/config.json 是默认值（只读），CONF_DIR/config.json 是用户在设置页改过的值，读取时后者覆盖前者。
 """
@@ -33,15 +34,31 @@ def _code_root():
     if sys.platform == "darwin":
         res = Path(sys.executable).resolve().parent.parent / "Resources"
         if (res / "workbench" / "od_paths.py").is_file(): return res
+    # Windows 版：依赖和 OneDraft 自己的文件一起放在程序目录旁的 _internal（就是 sys._MEIPASS），不用再找
     return Path(sys._MEIPASS)
 
 
 CODE_ROOT = _code_root().resolve()
 
-DATA_ROOT = (_env_path("ONEDRAFT_DATA_DIR") or (Path.home() / "Documents" / "OneDraft" if IS_FROZEN else CODE_ROOT)).resolve()
+
+def _documents_dir():
+    """用户的「文档」文件夹。Windows 上它不一定在 ~/Documents（开了 OneDrive 的文件夹备份时在 OneDrive\\Documents 下），问系统要。"""
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            buf = ctypes.create_unicode_buffer(260)
+            if ctypes.windll.shell32.SHGetFolderPathW(None, 5, None, 0, buf) == 0 and buf.value: return Path(buf.value)   # 5 = CSIDL_PERSONAL（文档）
+        except Exception:
+            pass
+    return Path.home() / "Documents"
+
+
+DATA_ROOT = (_env_path("ONEDRAFT_DATA_DIR") or (_documents_dir() / "OneDraft" if IS_FROZEN else CODE_ROOT)).resolve()
 
 if IS_FROZEN and sys.platform == "darwin":
     _default_conf = Path.home() / "Library" / "Application Support" / "OneDraft"
+elif IS_FROZEN and sys.platform == "win32":   # 程序目录升级时会被整个替换，别的账户也可能用同一份：配置放登录用户自己的 AppData\Local
+    _default_conf = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "OneDraft"
 else:
     _default_conf = Path.home() / ".onedraft"
 CONF_DIR = (_env_path("ONEDRAFT_HOME") or _default_conf).resolve()
@@ -64,6 +81,15 @@ COLLECT_DIR = DATA_ROOT / "collect"
 DATA_TOP = ("projects", "scripts", "breakdown", "_inbox", "_work", "_data", "collect", "data")
 
 
+def ffmpeg_filter_path(p):
+    r"""路径写进 ffmpeg 滤镜参数时的写法（subtitles=…，两边的单引号由调用处加）。ffmpeg 读滤镜参数要拆两层，两层里冒号都是选项分隔符、
+    引号外面的反斜杠都是转义符、单引号里的字符才算原样（实测 ffmpeg 8）：冒号写成「\:」；单引号在引号里转义不了，要先闭引号、
+    转义这个单引号、再开引号，并且留一个反斜杠给第二层（'\'' 前面再加一个 \）——写成这样：it\''\''s；路径里原有的反斜杠写成两个。
+    Windows 路径里的反斜杠会被当转义符吃掉（C:\Users 变成 C:Users、\r 变成回车），先换成正斜杠。"""
+    s = str(p).replace("\\", "/") if os.name == "nt" else str(p).replace("\\", "\\\\")
+    return s.replace("'", "\\'\\''").replace(":", "\\:")
+
+
 def rel(p):
     """用户数据的路径写成相对数据目录的形式（给 timeline.json / meta.json 用，换机器 / 挪目录不失效）；不在数据目录下就写绝对路径。"""
     q = Path(p)
@@ -82,7 +108,7 @@ def resolve(p):
 
 DEFAULT_CFG_FILE = CODE_ROOT / "workbench" / "config.json"
 
-# 渲染版式用的浏览器。应用版：desktop/build_macos.sh 把 Playwright 的 Chromium 放在程序目录的 chromium/ 下；源码运行：先用系统里的 Chrome，没有再用 Playwright 自己下载的
+# 渲染版式用的浏览器。应用版：打包脚本（desktop/build_macos.sh、build_windows.ps1）把 Playwright 的 Chromium 放在程序目录的 chromium/ 下；源码运行：先用系统里的 Chrome，没有再用 Playwright 自己下载的
 CHROME_CANDIDATES = [os.environ.get("CHROME", ""), "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
                      "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser",
                      str(Path.home() / "AppData/Local/Google/Chrome/Application/chrome.exe"),
@@ -96,6 +122,8 @@ def bundled_chromium():
     # Playwright 的构建有时叫 Chromium.app，有时叫 Google Chrome for Testing.app：可执行文件和 .app 同名
     for app in sorted(BUNDLED_CHROMIUM.glob("chromium*/chrome-mac*/*.app")):
         exe = app / "Contents" / "MacOS" / app.stem
+        if exe.is_file(): return str(exe)
+    for exe in sorted(BUNDLED_CHROMIUM.glob("chromium*/chrome-win*/chrome.exe")):   # Windows：chromium-<版本>/chrome-win/chrome.exe（新版构建叫 chrome-win64）
         if exe.is_file(): return str(exe)
     return None
 
@@ -170,17 +198,23 @@ def ensure_utf8_locale():
     进程起来之后再改 C 库不认，要直接切当前进程的 locale；环境变量也补上，子进程跟着生效。"""
     try:
         cur = locale.setlocale(locale.LC_CTYPE) or ""
-        if not cur.upper().endswith("UTF-8"):
+        if not _is_utf8_locale(cur):
             for name in ("en_US.UTF-8", "C.UTF-8", "zh_CN.UTF-8"):
                 try:
                     cur = locale.setlocale(locale.LC_CTYPE, name) or ""
                     break
                 except locale.Error:
                     continue
-        if cur.upper().endswith("UTF-8"): os.environ.setdefault("LC_CTYPE", cur)
+        if _is_utf8_locale(cur): os.environ.setdefault("LC_CTYPE", cur)
         return cur
     except Exception:
         return ""
+
+
+def _is_utf8_locale(name):
+    """这个 locale 名字是不是 UTF-8。类 Unix 上是 *.UTF-8；Windows 上进程的代码页是 UTF-8 时（可执行文件的清单里写了 activeCodePage，
+    源码运行是开了 PYTHONUTF8）名字是 *.65001 或 *.utf8。"""
+    return (name or "").upper().rsplit(".", 1)[-1] in ("UTF-8", "UTF8", "65001")
 
 # 包内置的素材库（标题公式 / 封面模板 / 开头模式 / 结构模板 / 包装预设 / 动效），用户自己拆解攒的放 DATA_ROOT/breakdown/library
 LIBRARY_KEYS = ("title_formulas", "cover_templates", "opening_patterns", "structures", "packaging_presets", "motion_effects")
@@ -245,7 +279,7 @@ def setup_path():
     源码运行：setup.sh 装到 .tools/ffmpeg 的那套——只在系统里的 ffmpeg 没带字幕滤镜时才会装（Homebrew 现在的 ffmpeg 就没带），
     没装过就用系统里的。子进程继承 PATH。"""
     for d in (((CODE_ROOT / "bin"),) if IS_FROZEN else (CODE_ROOT / ".tools" / "ffmpeg" / "bin",)):
-        if (d / "ffmpeg").is_file():
+        if (d / ("ffmpeg.exe" if os.name == "nt" else "ffmpeg")).is_file():
             cur = os.environ.get("PATH", "")
             if str(d) not in cur.split(os.pathsep): os.environ["PATH"] = str(d) + os.pathsep + cur
             break
@@ -370,3 +404,36 @@ def jianying_drafts_dir():
     if sys.platform == "win32":   # Windows 版剪映的默认草稿位置（没装剪映时就是这个路径，「推送剪映」会提示找不到目录）
         return str(Path.home() / "AppData/Local/JianyingPro/User Data/Projects/com.lveditor.draft")
     return str(Path.home() / "Movies" / "JianyingPro" / "User Data" / "Projects" / "com.lveditor.draft")
+
+
+def jianying_exe():
+    """装了的剪映专业版在哪；没装返回 None（设置页据此提示「推送剪映」要等装好剪映）。"""
+    if sys.platform == "darwin":
+        for p in ("/Applications", str(Path.home() / "Applications")):
+            app = Path(p) / "JianyingPro.app"
+            if app.exists(): return str(app)
+    elif sys.platform == "win32":   # 剪映专业版 Windows 版默认装在登录用户自己的 AppData 下，也可以选装到 Program Files
+        env = os.environ
+        for exe in (Path(env.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "JianyingPro" / "Applications" / "JianyingPro.exe",
+                    Path(env.get("ProgramFiles") or "C:/Program Files") / "JianyingPro" / "Applications" / "JianyingPro.exe",
+                    Path(env.get("ProgramFiles(x86)") or "C:/Program Files (x86)") / "JianyingPro" / "Applications" / "JianyingPro.exe"):
+            if exe.is_file(): return str(exe)
+    return None
+
+
+def jianying_cache_dir(sub):
+    """剪映专业版缓存目录下的一格（music 音乐缓存、ressdk_db 本机资源库、effect 特效；写进草稿的路径用的是它的真实位置）。
+    Windows 版剪映默认装在登录用户自己的 AppData 下。"""
+    if sys.platform == "win32":
+        return str(Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "JianyingPro" / "User Data" / "Cache" / sub)
+    return str(Path.home() / "Movies" / "JianyingPro" / "User Data" / "Cache" / sub)
+
+
+def cjk_font_file():
+    """系统自带的中文字体文件（给 Pillow 在预览图上写中文用：版式预览、对标拆解的联系表）；找不到返回 None。"""
+    win = Path(os.environ.get("WINDIR") or r"C:\Windows") / "Fonts"
+    for p in ("/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/Hiragino Sans GB.ttc", "/System/Library/Fonts/STHeiti Medium.ttc",
+              "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+              win / "msyh.ttc", win / "msyhbd.ttc", win / "simhei.ttf", win / "simsun.ttc"):
+        if os.path.isfile(p): return str(p)
+    return None

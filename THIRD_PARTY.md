@@ -1,6 +1,6 @@
 # 第三方来源与署名 / Third-party notices
 
-OneDraft 自己的代码由潘多拉开发（微信 `PandoraReads` · [B 站](https://space.bilibili.com/386246701) · [X](https://x.com/Rae_Pam1984)），以 MIT 许可发布（见 [LICENSE](LICENSE)）。下面列出它依赖、打包或据以重新实现的第三方项目，以及它们的许可。发布应用版时，这份文件和各库的许可全文一起放在 `OneDraft.app/Contents/Resources/licenses/` 里。
+OneDraft 自己的代码由潘多拉开发（微信 `PandoraReads` · [B 站](https://space.bilibili.com/386246701) · [X](https://x.com/Rae_Pam1984)），以 MIT 许可发布（见 [LICENSE](LICENSE)）。下面列出它依赖、打包或据以重新实现的第三方项目，以及它们的许可。发布应用版时，这份文件和各库的许可全文一起放在应用包里（macOS：`OneDraft.app/Contents/Resources/licenses/`；Windows：安装目录下的 `_internal\licenses\`）。
 
 ## 运行库（源码运行由 pip 安装；应用版打包在内）
 
@@ -14,11 +14,12 @@ OneDraft 自己的代码由潘多拉开发（微信 `PandoraReads` · [B 站](ht
 | [Pillow](https://python-pillow.org/) | 图像处理 | MIT-CMU |
 | [jieba](https://github.com/fxsjy/jieba) | 中文分词（字幕断句） | MIT |
 | [pymediainfo](https://github.com/MediaArea/pymediainfo) / MediaInfoLibrary | 读素材时长、分辨率 | MIT（pymediainfo）/ BSD-2-Clause（MediaInfo Lib） |
-| [pywebview](https://pywebview.org/) + pyobjc | 应用版的原生窗口 | BSD-3-Clause（pywebview）/ MIT（pyobjc） |
+| [pywebview](https://pywebview.org/) + pyobjc | macOS 应用版的原生窗口（Windows 应用版的窗口直接用包里 Chromium 的应用窗口，不带这两个库） | BSD-3-Clause（pywebview）/ MIT（pyobjc） |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | 应用版内置（`bin/yt-dlp.py`，下载 B 站等公开视频）；源码运行要用的话自己 `pip install yt-dlp` | Unlicense（公有领域奉献） |
 | [certifi](https://github.com/certifi/python-certifi) | 应用版自带的根证书包 `cert.pem`（来自 Mozilla 维护的 NSS 根证书库），包里的 OpenSSL 靠它校验 HTTPS | MPL-2.0 |
 | Python | 应用版打包的是 [python.org](https://www.python.org/) 官方 3.12 发行版的运行时 | PSF-2.0 |
 
-各库的完整许可文本见其发行包（应用版在 `Resources/licenses/` 里）。
+各库的完整许可文本见其发行包（macOS 应用版在 `Resources/licenses/` 里，Windows 应用版在 `_internal\licenses\` 里）。
 
 ## 模型
 
@@ -28,7 +29,7 @@ OneDraft 自己的代码由潘多拉开发（微信 `PandoraReads` · [B 站](ht
 | [Silero VAD](https://github.com/snakers4/silero-vad) | 语音活动检测（切句） | MIT |
 | CT-Transformer 标点恢复模型（sherpa-onnx 发布的 int8 版） | 给识别结果加标点 | Apache-2.0 |
 
-模型文件通过 `tools/fetch_models.sh` 从 [sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases) 下载；应用版把它们打包在内，全部在本机运行。
+模型文件通过 `tools/fetch_models.py`（Windows 的安装脚本和打包脚本用）或 `tools/fetch_models.sh`（macOS / Linux 的安装脚本、macOS 打包脚本用）从 [sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases) 下载；应用版把它们打包在内，全部在本机运行。
 
 ## 前端资源（随代码分发）
 
@@ -60,4 +61,4 @@ OneDraft 的版式和风格包都是本项目自己写的 HTML / CSS / GSAP 代�
 
 ## 商标
 
-剪映、CapCut、JianyingPro 是字节跳动及其关联公司的商标；macOS、Apple Silicon 是 Apple Inc. 的商标；文中提到的其他产品名称归各自所有者。OneDraft 与上述公司没有关联。
+剪映、CapCut、JianyingPro 是字节跳动及其关联公司的商标；macOS、Apple Silicon 是 Apple Inc. 的商标，Windows 是 Microsoft Corporation 的商标；文中提到的其他产品名称归各自所有者。OneDraft 与上述公司没有关联。

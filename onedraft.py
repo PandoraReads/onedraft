@@ -80,7 +80,8 @@ def doctor():
         print(f"{'✓' if ok else '△'} {name}：{msg}")
 
     ff, fp = shutil.which("ffmpeg"), shutil.which("ffprobe")
-    row(ff is not None and fp is not None, "ffmpeg / ffprobe", ff or "", "没找到：brew install ffmpeg，或 bash desktop/fetch_ffmpeg.sh .tools/ffmpeg")
+    setup = "powershell -ExecutionPolicy Bypass -File workbench\\setup.ps1" if os.name == "nt" else "bash desktop/fetch_ffmpeg.sh .tools/ffmpeg"
+    row(ff is not None and fp is not None, "ffmpeg / ffprobe", ff or "", f"没找到：{'winget install Gyan.FFmpeg（装完重开终端），或 ' if os.name == 'nt' else 'brew install ffmpeg，或 '}{setup}")
     flt = ""
     if ff:
         try: flt = subprocess.run([ff, "-hide_banner", "-filters"], capture_output=True, text=True, timeout=20).stdout
@@ -88,7 +89,9 @@ def doctor():
     has_sub, has_draw = " subtitles " in flt, " drawtext " in flt
     warn(has_sub and has_draw, "ffmpeg 字幕滤镜", "subtitles / drawtext 都有" if (has_sub and has_draw) else
          f"这份 ffmpeg 没带 {'subtitles' if not has_sub else ''}{' / ' if not (has_sub or has_draw) else ''}{'drawtext' if not has_draw else ''} 滤镜（编译时没加 libass / freetype）："
-         "预览成片里烧不进字幕。源码运行：bash desktop/fetch_ffmpeg.sh .tools/ffmpeg（之后启动会自动用它）；应用版自带的不受影响")
+         "预览成片里烧不进字幕。"
+         + ("源码运行：powershell -ExecutionPolicy Bypass -File workbench\\setup.ps1（装的是带字幕滤镜的完整版）；应用版自带的不受影响" if os.name == "nt"
+            else "源码运行：bash desktop/fetch_ffmpeg.sh .tools/ffmpeg（之后启动会自动用它）；应用版自带的不受影响"))
     miss = []
     for m in ("pyJianYingDraft", "sherpa_onnx", "numpy", "jieba", "PIL", "playwright", "pymediainfo"):
         try: __import__(m)
@@ -100,10 +103,11 @@ def doctor():
     except Exception:
         n_ca = 0
     warn(n_ca > 0, "HTTPS 根证书", f"{n_ca} 张" if n_ca else "这个 Python 没有根证书，调模型 API 会报 CERTIFICATE_VERIFY_FAILED："
-          "python.org 的 Python 运行「Applications/Python 3.1x/Install Certificates.command」，或设环境变量 SSL_CERT_FILE=/etc/ssl/cert.pem")
+          + ("pip install certifi，再把环境变量 SSL_CERT_FILE 指到 python -c \"import certifi; print(certifi.where())\" 给出的文件" if os.name == "nt"
+             else "python.org 的 Python 运行「Applications/Python 3.1x/Install Certificates.command」，或设环境变量 SSL_CERT_FILE=/etc/ssl/cert.pem"))
     m = OP.MODELS_DIR / "asr"
     ok = all((m / x).exists() for x in ("sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2025-09-09/model.int8.onnx", "silero_vad.onnx"))
-    row(ok, "转写模型", str(m), f"没下全（{m}）：bash tools/fetch_models.sh")
+    row(ok, "转写模型", str(m), f"没下全（{m}）：{'python tools/fetch_models.py \"%USERPROFILE%\\\\.onedraft\\\\models\"' if os.name == 'nt' else 'bash tools/fetch_models.sh'}")
     exe = OP.chrome_exe()
     if exe: print(f"✓ 渲染浏览器：{exe}")
     else:

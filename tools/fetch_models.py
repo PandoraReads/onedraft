@@ -2,7 +2,7 @@
 """下载本机离线转写模型（SenseVoice 识别 + Silero VAD 切句 + 标点恢复；压缩包约 230 MB，解压后约 310 MB）。
 模型来自 sherpa-onnx 的 GitHub Releases，装好后转写全程离线、音频不出本机。
 跨平台（macOS / Windows / Linux 都能用）；bash 版 tools/fetch_models.sh 的 Python 等价实现。
-用法：python tools/fetch_models.py [目录]     默认：${ONEDRAFT_HOME:-~/.onedraft}/models
+用法：python tools/fetch_models.py [模型目录]   默认：${ONEDRAFT_HOME:-~/.onedraft}/models（和 bash 版一样，模型下到这个目录下的 asr/）
 """
 import os
 import sys
@@ -38,7 +38,9 @@ def fetch(url, dst: Path):
 
 def main():
     home = os.environ.get("ONEDRAFT_HOME") or str(Path.home() / ".onedraft")
-    dest = Path(sys.argv[1] if len(sys.argv) > 1 else home) / "models" / "asr"
+    # 参数和 bash 版一致：是「模型目录」（下面建 asr/），不是它的上一级。workbench/setup.ps1 传的就是 …\.onedraft\models，
+    # 以前这里会在参数后面再接一层 models，下到 …\.onedraft\models\models\asr，体检（看的是 …\models\asr）就一直说没下全
+    dest = Path(sys.argv[1] if len(sys.argv) > 1 else os.path.join(home, "models")) / "asr"
     dest.mkdir(parents=True, exist_ok=True)
     os.chdir(dest)
 

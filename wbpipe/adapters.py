@@ -329,7 +329,7 @@ def discover_bilibili(account: dict, cfg: dict) -> list[RawVideo]:
         raise DiscoveryError("B站账号需要在 config.json 里填写数字 UID")
     ytdlp = shutil.which("yt-dlp")
     if not ytdlp:
-        raise DiscoveryError("B站发现需要 yt-dlp（本机 /opt/homebrew/bin/yt-dlp）")
+        raise DiscoveryError("B站发现需要 yt-dlp，本机没装（macOS：brew install yt-dlp；Windows：winget install yt-dlp；或 pip install yt-dlp）")
     timeout = int(cfg.get("request_timeout", 30))
     limit = int(cfg.get("per_account_limit", 15))
 

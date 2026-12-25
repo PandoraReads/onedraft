@@ -32,8 +32,8 @@ if VM:
 else:
     MAP = []
     DRAFTS = OP.jianying_drafts_dir()
-    MUSIC = os.environ.get("OC_MUSIC") or CFG.get("music_cache") or HOME + "/Movies/JianyingPro/User Data/Cache/music"
-RESSDK = os.environ.get("OC_RESSDK") or CFG.get("ressdk_dir") or HOME + "/Movies/JianyingPro/User Data/Cache/ressdk_db"
+    MUSIC = os.environ.get("OC_MUSIC") or CFG.get("music_cache") or OP.jianying_cache_dir("music")   # 剪映的音乐缓存 / 资源库：位置按平台（od_paths.py）
+RESSDK = os.environ.get("OC_RESSDK") or CFG.get("ressdk_dir") or OP.jianying_cache_dir("ressdk_db")
 MODELS = str(OP.MODELS_DIR)
 WORK = str(OP.WORK)   # 数据目录下的 _work（缓存、中间产物都放这里；应用版的程序目录带签名、不能写）
 

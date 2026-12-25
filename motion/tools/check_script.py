@@ -165,9 +165,8 @@ def preview(sc, script_path, out):
     w, h = (270, 480) if asp == "9x16" else (480, 270); cols = 6 if asp == "9x16" else 4
     rows = (len(res) + cols - 1) // cols or 1
     S = Image.new("RGB", (w * cols, (h + 34) * rows), "white"); dr = ImageDraw.Draw(S)
-    font = None
-    for fp in ("/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc", "/System/Library/Fonts/PingFang.ttc"):
-        if pathlib.Path(fp).exists(): font = ImageFont.truetype(fp, 20); break
+    font = None; fp = (_op().cjk_font_file() if _op() else None)   # 系统自带的中文字体（位置按平台，见 workbench/od_paths.py）
+    if fp: font = ImageFont.truetype(fp, 20)
     for i, (lid, name, png, err) in enumerate(res):
         x, y = (i % cols) * w, (i // cols) * (h + 34)
         if png: S.paste(Image.open(png).convert("RGB").resize((w, h)), (x, y + 34))
@@ -306,7 +305,8 @@ def _fx_cached(nm):
         it = next((x for k in ("人物特效", "画面特效") for x in A.get(k, []) if x["title"] == nm), None)
         if not it: return True
         sub = f"{it['id']}/{it.get('md5', '')}"
-        return any(os.path.isdir(os.path.join(b, sub)) for b in (os.environ.get("OC_EFFECT_CACHE") or os.path.expanduser("~/Movies/JianyingPro/User Data/Cache/effect"), os.path.expanduser("~/mnt/effect")))
+        OP = _op(); dflt = OP.jianying_cache_dir("effect") if OP else os.path.expanduser("~/Movies/JianyingPro/User Data/Cache/effect")
+        return any(os.path.isdir(os.path.join(b, sub)) for b in (os.environ.get("OC_EFFECT_CACHE") or dflt, os.path.expanduser("~/mnt/effect")))
     except Exception:
         return True
 

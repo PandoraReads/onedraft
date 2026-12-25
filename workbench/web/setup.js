@@ -58,8 +58,9 @@ async function renderCreator(sec) {
   let C;
   try { C = await api('/api/config'); window.APP_CFG = Object.assign({}, window.APP_CFG || {}, C); }
   catch (e) { sec.innerHTML = `<header><h2>创作者与目录</h2></header><div class="banner err big">读不到配置：${esc(e.message)}</div>`; return; }
+  const WIN = C.platform === 'win32', openLabel = WIN ? '在资源管理器里打开' : '在访达里打开';
   const row = (k, label, hint) => `<div class="od-dir"><div><b>${label}</b><span class="k">${esc(odTilde(C[k] || ''))}${hint ? `<br>${hint}` : ''}</span></div>
-    <button class="btn sm" data-odopen="${k === 'data_root' ? 'data' : k === 'conf_dir' ? 'conf' : ''}" ${k === 'models_dir' ? 'disabled' : ''}>在访达里打开</button></div>`;
+    <button class="btn sm" data-odopen="${k === 'data_root' ? 'data' : k === 'conf_dir' ? 'conf' : ''}" ${k === 'models_dir' ? 'disabled' : ''}>${openLabel}</button></div>`;
   sec.innerHTML = `<header><h2>创作者与目录</h2><p>称呼和账号定位会写进所有写稿提示词；下面能找到你的文件都存在哪。</p></header>
     <div class="aigrid" style="grid-template-columns:1fr 1fr">
       <label>称呼<input id="odName" value="${esc(C.user_name || '')}" placeholder="留空时提示词里叫「作者」"></label>
@@ -69,7 +70,7 @@ async function renderCreator(sec) {
       <textarea id="odPersona" rows="3" placeholder="例如：一位讲 AI 工具和效率的创作者，受众是想把 AI 用进日常工作的职场人。喜欢：具体痛点、真实场景、能直接照做的步骤；不喜欢：空话、硬广、像教科书的讲法。">${esc(C.persona || '')}</textarea></label>
     <label class="f" style="margin-top:10px">剪映专业版草稿目录（「推送剪映」把草稿写到这里）
       <input id="odDrafts" value="${esc(C.drafts_dir || '')}" placeholder="留空 = 自动探测">
-      <span class="k">自动探测会先找标准位置（~/Movies/JianyingPro/…/com.lveditor.draft），再找常用的自定义位置，选真正装着草稿的那个。${C.jianying_installed ? '' : '⚠️ 这台电脑上没找到剪映专业版（/Applications/JianyingPro.app）：剪辑和预览不受影响，「推送剪映」要等装好剪映再用。'}</span></label>
+      <span class="k">自动探测会先找标准位置（${WIN ? '%LOCALAPPDATA%\\JianyingPro\\…\\com.lveditor.draft' : '~/Movies/JianyingPro/…/com.lveditor.draft'}），再找常用的自定义位置，选真正装着草稿的那个。${C.jianying_installed ? '' : `⚠️ 这台电脑上没找到剪映专业版（${WIN ? '%LOCALAPPDATA%\\JianyingPro\\Applications\\JianyingPro.exe' : '/Applications/JianyingPro.app'}）：剪辑和预览不受影响，「推送剪映」要等装好剪映再用。`}</span></label>
     <div class="row" style="margin-top:12px"><button class="btn primary" id="odSave">保存</button><span class="k" id="odMsg"></span></div>
 
     <h3 style="margin:22px 0 8px">文件在哪</h3>

@@ -1,0 +1,156 @@
+name: Build Windows app
+
+# 打 v* 标签（或在 Actions 页手动点运行）时，在 Windows runner 上打包 OneDraft 的 Windows 应用版（程序目录 + 安装程序），
+# 挂到对应的 GitHub Release 上。脚本和本机打包用的是同一个：desktop/build_windows.ps1（PowerShell）。
+# 没有代码签名证书：安装程序未签名，用户第一次运行时 SmartScreen 会拦一下（README 里写了怎么继续）。
+#
+#   · 推 v* 标签：打包 → 自检 → 出安装程序 → 挂到这个标签的 Release（已有的同名文件不覆盖）。
+#   · 手动运行：不出 Release。安装程序放进一个草稿 Release 当下载中转（tag 名 windows-build-<包名>-<run 号>，
+#     不是正式发版，取完可以删）；再把装好的应用起起来看一眼窗口，截图存成 artifact（保留 3 天）。
+#
+# 打包和试运行都故意用 powershell.exe（Windows PowerShell 5.1）跑，不用 pwsh：Windows 上用户双击 / 右键「使用 PowerShell 运行」
+# 默认就是 5.1，脚本在 5.1 上必须能用。大文件（安装程序 300 MB 上下）不走 upload-artifact，免得占账号级的 artifact 存储配额。
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "版本号（x.y.z）。留空：标签触发用标签名，手动触发用当天日期"
+        required: false
+        type: string
+      skip_installer:
+        description: "只出程序目录，不做安装程序（也不装上试运行）"
+        type: boolean
+        default: false
+      skip_smoke:
+        description: "跳过「在应用包里跑示例项目」这一步（自检照做）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 180
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Inno Setup
+        if: ${{ inputs.skip_installer != true }}
+        run: choco install innosetup -y --no-progress
+
+      - name: Pick the version
+        id: ver
+        run: |
+          $refType = '${{ github.ref_type }}'
+          $ref = '${{ github.ref_name }}'.Trim()
+          $tag = ''
+          if ($refType -eq 'tag' -and $ref -match '^v?\d+\.\d+\.\d+$') { $tag = $ref -replace '^[vV]', '' }
+          $want = '${{ inputs.version }}'.Trim()
+          $v = if ($want) { $want } else { $tag }
+          if ($v -and $v -notmatch '^\d+\.\d+\.\d+$') { throw "版本号要写成 x.y.z：[$v]" }
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "版本号：$(if ($v) { $v } else { '（没指定，脚本用当天日期）' })"
+
+      - name: Build（构建环境 → ffmpeg → 资源 → PyInstaller → 收尾 → 自检 → 安装程序）
+        run: |
+          # 构建目录用 C:\od：仓库默认的检出路径很深，再往下接构建目录会碰上 Windows 的路径长度限制
+          $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'desktop\build_windows.ps1', '-BuildDir', 'C:\od')
+          if ('${{ steps.ver.outputs.version }}') { $a += @('-Version', '${{ steps.ver.outputs.version }}') }
+          if ('${{ inputs.skip_installer }}' -eq 'true') { $a += '-SkipInstaller' }
+          if ('${{ inputs.skip_smoke }}' -eq 'true') { $a += '-SkipSmoke' }
+          try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}   # 子进程按 UTF-8 打印中文
+          & powershell.exe @a
+          if ($LASTEXITCODE -ne 0) { throw "build_windows.ps1 失败（退出码 $LASTEXITCODE）" }
+
+      - name: List the output
+        if: ${{ inputs.skip_installer != true }}
+        run: |
+          if (-not (Test-Path dist)) { throw '没有 dist 目录' }
+          Get-ChildItem dist -File | ForEach-Object {
+            $h = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower()
+            '{0}  {1:N0} 字节  sha256 {2}' -f $_.Name, $_.Length, $h
+          }
+
+      - name: Install, launch, uninstall
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_installer != true }}
+        run: |
+          $setup = Get-ChildItem dist -Filter 'OneDraft-*-win64.exe' | Select-Object -First 1
+          if (-not $setup) { throw 'dist 里没有安装程序' }
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\OneDraft'
+          $exe = Join-Path $app 'OneDraft.exe'
+          $bad = $false
+          try {
+            # 静默安装（当前用户，不要管理员权限）
+            $log = 'C:\od\install.log'
+            $p = Start-Process -FilePath $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/LOG=$log" -Wait -PassThru
+            if ($p.ExitCode -ne 0) { if (Test-Path $log) { Get-Content $log -Tail 60 }; throw "安装程序退出码 $($p.ExitCode)" }
+            if (-not (Test-Path $exe)) { throw "装完没找到 $exe" }
+            "装到：$app（$((Get-ChildItem $app -Recurse -File | Measure-Object Length -Sum).Sum / 1MB) MB）"
+            "OneDraft.exe 的文件版本：$((Get-Item $exe).VersionInfo.ProductVersion)"
+            "开始菜单里的快捷方式：$(Test-Path (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\OneDraft\OneDraft.lnk'))"
+
+            # 起起来：服务应答、窗口是包里的 Chromium 开的、关窗后退出干净
+            $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'desktop\check_window.ps1', '-AppDir', $app,
+                   '-Shot', (Join-Path $env:RUNNER_TEMP 'od-shot\window.png'), '-Port', '8899')
+            if ('${{ steps.ver.outputs.version }}') { $a += @('-Version', '${{ steps.ver.outputs.version }}') }
+            try { [Console]::OutputEncoding = [Text.Encoding]::UTF8 } catch {}
+            & powershell.exe @a
+            if ($LASTEXITCODE -ne 0) { $bad = $true }
+          } finally {
+            # 静默卸载。卸载器会把自己拷到临时目录里接着跑，原进程立刻退出，所以要等安装目录消失
+            $un = Get-ChildItem $app -Filter 'unins*.exe' | Select-Object -First 1
+            if ($un) { Start-Process -FilePath $un.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait }
+            for ($i = 0; $i -lt 60 -and (Test-Path $app); $i++) { Start-Sleep -Seconds 1 }
+            if (Test-Path $app) {
+              '卸载后安装目录还在：'
+              Get-ChildItem $app -Recurse -File | Select-Object -First 20 | ForEach-Object { '  ' + $_.FullName }
+              $bad = $true
+            } else { '卸载干净了（安装目录没了；数据和配置按设计保留）' }
+          }
+          if ($bad) { throw '装上试运行没通过' }
+
+      - name: Upload the window screenshot
+        if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.skip_installer != true }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: window-${{ github.run_number }}
+          path: ${{ runner.temp }}/od-shot/
+          retention-days: 3
+          if-no-files-found: ignore
+
+      - name: Park the installer in a draft release（下载中转，不是发版）
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.skip_installer != true }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $setup = Get-ChildItem dist -Filter 'OneDraft-*-win64.exe' | Select-Object -First 1
+          $tag = 'windows-build-{0}-{1}' -f $setup.BaseName, $env:GITHUB_RUN_NUMBER
+          $run = "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_NUMBER"
+          gh release create $tag --draft --title "$tag（中转包，不是正式发版）" --notes "手动运行 $run 出的安装程序，只是下载中转，不是正式发版。取完可以删掉。" $setup.FullName
+
+      - name: Attach to release
+        if: ${{ github.ref_type == 'tag' && inputs.skip_installer != true }}
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.exe
+          generate_release_notes: true
+          # 同 build-macos.yml：Release 上已有同名文件时不覆盖
+          overwrite_files: false

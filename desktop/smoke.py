@@ -1,16 +1,19 @@
 #!/usr/bin/env python3
-"""应用包冒烟测试：在纯净环境里把示例项目整条流水线跑一遍、再推送一份剪映草稿。desktop/build_macos.sh 在自检之后跑它。
+"""应用包冒烟测试：在纯净环境里把示例项目整条流水线跑一遍、再推送一份剪映草稿。desktop/build_macos.sh、desktop/build_windows.ps1 在自检之后跑它。
 
-用法：OneDraft desktop/smoke.py
-环境和自检一样要清空（env -i HOME=<临时目录> PATH=/usr/bin:/bin OC_DRAFTS=<临时草稿目录>）。跑完打包脚本会再验一次签名：
+用法：OneDraft desktop/smoke.py（Windows：OneDraft.exe <smoke.py 的绝对路径>）
+环境和自检一样要清空（env -i HOME=<临时目录> PATH=/usr/bin:/bin OC_DRAFTS=<临时草稿目录>；Windows 由打包脚本清空环境变量）。跑完打包脚本会再验一次签名：
 运行中只要有代码往应用包里写过文件（缓存、刷新出来的目录……），签名就会坏，这一步就能发现。任何阶段出错都非零退出。
 """
 import os
 import sys
 import time
 
-res = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(sys.executable))), "Resources")
-sys.path.insert(0, os.path.join(res, "workbench"))
+if not getattr(sys, "frozen", False):   # 应用包里 desktop/launcher.py 已经把程序目录里的 workbench/ 加进 sys.path；直接用 python 跑时用仓库里的源码
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "workbench"))
+for _s in (sys.stdout, sys.stderr):   # 结果里有中文：固定按 UTF-8 输出，Windows 上代码页不是 UTF-8 时也不抛异常
+    if _s is not None and hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8", errors="replace")
 import od_paths as OP   # noqa: E402
 import examples as EX   # noqa: E402
 import pipeline as P    # noqa: E402

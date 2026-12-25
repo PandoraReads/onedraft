@@ -68,10 +68,12 @@ json.dump(shots, open(f"{a.out}/shots.json", "w"), ensure_ascii=False, indent=1)
 # ---- 联系表 ----
 try:
     import glob
-    # 联系表上要写中文：用系统自带的中文字体（各版本 macOS 的位置不一样），Linux 去 /usr/share/fonts 里找
-    cjk = [p for p in ("/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/Hiragino Sans GB.ttc", "/System/Library/Fonts/STHeiti Medium.ttc",
-                       "/System/Library/Fonts/Supplemental/Arial Unicode.ttf") if os.path.exists(p)]
-    ttf = cjk or (glob.glob("/usr/share/fonts/**/*CJK*.*", recursive=True) + glob.glob("/usr/share/fonts/**/*.ttf", recursive=True))
+    # 联系表上要写中文：用系统自带的中文字体（各版本 macOS、Windows 的位置不一样，清单在 workbench/od_paths.py），Linux 去 /usr/share/fonts 里找
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "workbench"))
+    try: import od_paths as _OP; cjk = [_OP.cjk_font_file()]
+    except Exception: cjk = []
+    ttf = [p for p in cjk if p and os.path.exists(p)] or [p for p in ("/System/Library/Fonts/Supplemental/Arial Unicode.ttf",) if os.path.exists(p)] or \
+        (glob.glob("/usr/share/fonts/**/*CJK*.*", recursive=True) + glob.glob("/usr/share/fonts/**/*.ttf", recursive=True))
     font = ImageFont.truetype(ttf[0], 22) if ttf else ImageFont.load_default()
 except Exception:
     font = ImageFont.load_default()

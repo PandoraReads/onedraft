@@ -7,16 +7,16 @@
 <h3>一站式 AI 视频剪辑工作台，从选题、对标拆解、导演稿，到剪辑成片、一键推送剪映。</h3>
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Platform](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)](../../releases)
+[![Platform](https://img.shields.io/badge/macOS%20%C2%B7%20Windows-black)](../../releases)
 [![Download](https://img.shields.io/badge/Download-v0.2.0-004AEF)](../../releases)
 
-[下载 macOS 版](../../releases) · [在线介绍页](https://PandoraReads.github.io/onedraft/) · [从源码运行](#从源码运行) · [给 Agent 用](#给-agent-用cli--http)
+[下载 macOS 版](../../releases) · [下载 Windows 版](../../releases) · [在线介绍页](https://PandoraReads.github.io/onedraft/) · [从源码运行](#从源码运行) · [给 Agent 用](#给-agent-用cli--http)
 
 ![OneDraft 工作台首页](docs/assets/img/ui-hero.webp)
 
 </div>
 
-OneDraft 是一个本地优先的视频创作工作台：从选题、对标拆解，到逐句的「导演稿」，再到一条确定性剪辑流水线（ffmpeg + 无头 Chromium/GSAP 版式渲染 + pyJianYingDraft），最后一键推送剪映草稿精修。你的素材、密钥和草稿都不离开这台 Mac。剪辑引擎里没有任何模型——模型只帮你写契约。
+OneDraft 是一个本地优先的视频创作工作台：从选题、对标拆解，到逐句的「导演稿」，再到一条确定性剪辑流水线（ffmpeg + 无头 Chromium/GSAP 版式渲染 + pyJianYingDraft），最后一键推送剪映草稿精修。你的素材、密钥和草稿都不离开这台电脑。剪辑引擎里没有任何模型——模型只帮你写契约。
 
 ---
 
@@ -65,7 +65,9 @@ OneDraft 的做法是把这件事前置成一份契约——**导演稿**：逐�
 
 更多截图和演示视频见[在线介绍页](https://PandoraReads.github.io/onedraft/)。
 
-## 下载安装（macOS）
+## 下载安装（应用版）
+
+**macOS**
 
 1. 到 [Releases](../../releases) 下载 `OneDraft-<版本>-arm64.dmg`（Apple Silicon；约 650 MB，Python、FFmpeg、Chromium、转写模型全部内置，装完即用、不需要联网）。
 2. 打开 DMG，把 **OneDraft** 拖进「应用程序」。
@@ -74,6 +76,15 @@ OneDraft 的做法是把这件事前置成一份契约——**导演稿**：逐�
 5. 想用「推送剪映」：安装 [剪映专业版](https://www.capcut.cn/)（macOS 版），工作台会自动找到草稿目录；没装也能剪辑和看预览。
 
 **要求**：macOS 14 或更新，Apple Silicon（M1 及以后）。应用版的数据在 `~/Documents/OneDraft`，配置在 `~/Library/Application Support/OneDraft`。
+
+**Windows**
+
+1. 到 [Releases](../../releases) 下载 `OneDraft-<版本>-win64.exe`（Python、FFmpeg、Chromium、转写模型全部内置，装完即用、不需要联网）。
+2. 双击安装。装到当前用户的 `%LOCALAPPDATA%\Programs\OneDraft`，不需要管理员权限；想给所有用户装，在命令行里加 `/ALLUSERS` 运行安装程序。
+3. 安装包没有代码签名证书，第一次运行时 Windows 的 SmartScreen 会拦一下：点「更多信息 → 仍要运行」。
+4. 打开后一样先在「常用设置 → AI 模型」填 API Key；「推送剪映」要装 [剪映专业版](https://www.capcut.cn/) 的 Windows 版。
+
+**要求**：64 位的 Windows 10（1903 起）或 Windows 11。应用窗口是包里自带的 Chromium 开的应用窗口（任务栏上是 Chromium 的图标，标题栏带「- Chromium」）。应用版的数据在 `文档\OneDraft`，配置在 `%LOCALAPPDATA%\OneDraft`。
 
 ## 从源码运行
 
@@ -114,6 +125,7 @@ OC_NO_BROWSER=1 .venv/bin/python onedraft.py serve         # 只起服务，不�
 OD="python3 onedraft.py"                 # 源码运行用 .venv/bin/python
 # 应用版不用装 Python，包里自带；脚本路径要写全（相对路径找不到的话，它会当成双击启动、开窗口）：
 # OD="/Applications/OneDraft.app/Contents/MacOS/OneDraft /Applications/OneDraft.app/Contents/Resources/onedraft.py"
+# Windows 应用版（PowerShell）：$OD = "$env:LOCALAPPDATA\Programs\OneDraft\OneDraft.exe"；每次带上 "$env:LOCALAPPDATA\Programs\OneDraft\_internal\onedraft.py" 和子命令
 $OD projects                             # 项目列表
 $OD show <pid> --json                    # 项目全貌：设置 + 每句契约 + 素材 + 缺口
 $OD line-set <pid> L9 '{"type":"layout","layout":"definition-card","data":{…}}'
@@ -142,7 +154,7 @@ motion/              版式与动效：180 个 HTML/GSAP 模板、风格包、�
 covers/              封面生成（HTML 模板 + 无头浏览器出图）
 wbpipe/              WorkBuddy 链接解析与报告（可选）
 examples/            首次启动载入的示例项目、草稿、对标条目
-desktop/             macOS 应用版：启动器 + 打包脚本
+desktop/             应用版（macOS / Windows）：启动器 + 打包脚本
 docs/                介绍页（GitHub Pages）
 tools/               转写模型下载、示例素材生成
 AGENTS.md            给 agent 看的接入说明
@@ -152,8 +164,8 @@ AGENTS.md            给 agent 看的接入说明
 
 | 目录 | 放什么 |
 |---|---|
-| `~/Documents/OneDraft/` | `projects/`（项目素材与成片）、`scripts/`（草稿）、`breakdown/`（对标库）、`_work/`（缓存） |
-| `~/Library/Application Support/OneDraft/` | API Key、登录态、你改过的预设、`config.json`、`catalog/`（这台机器扫出来的剪映素材目录） |
+| `~/Documents/OneDraft/`（Windows：`文档\OneDraft`） | `projects/`（项目素材与成片）、`scripts/`（草稿）、`breakdown/`（对标库）、`_work/`（缓存） |
+| `~/Library/Application Support/OneDraft/`（Windows：`%LOCALAPPDATA%\OneDraft`） | API Key、登录态、你改过的预设、`config.json`、`catalog/`（这台机器扫出来的剪映素材目录） |
 
 两个目录都能在「常用设置 → 创作者与目录」里一键打开。
 
@@ -170,6 +182,18 @@ python.org 下载慢可以换镜像：`PYTHON_MIRROR=https://mirrors.huaweicloud
 
 默认出的是 ad-hoc 签名包（没公证，第一次打开要右键 → 打开）。要用开发者证书签名并送 Apple 公证，设 `CODESIGN_IDENTITY="Developer ID Application: …"` 和 `NOTARY_PROFILE=<用 xcrun notarytool store-credentials 存的凭证名>` 再跑，脚本会公证 `.app`、staple、出 DMG 后再公证 DMG。GitHub Actions 上没有证书，挂到 Release 的是未公证包；Release 上已经有同名的公证包时它不会覆盖——发公证版就在本机打好后传上去（`gh release upload <标签> dist/*.dmg --clobber`）。
 
+## 自己打包 Windows 应用
+
+在 Windows 上跑 `desktop/build_windows.ps1`，步骤和 macOS 版一样：建构建环境（机器上没有 Python 3.12 就往构建目录里装一份）→ 用 micromamba 取 conda-forge 的 ffmpeg → 收集 Chromium / 转写模型 → PyInstaller → **在清空的环境里自检** → 把示例项目整条流水线跑完 → Inno Setup 出安装程序。没装 [Inno Setup](https://jrsoftware.org/isinfo.php) 就装（`choco install innosetup` 或 `winget install JRSoftware.InnoSetup`），或者加 `-SkipInstaller` 只出程序目录。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File desktop\build_windows.ps1                 # 产物：dist\OneDraft-<版本>-win64.exe
+powershell -ExecutionPolicy Bypass -File desktop\build_windows.ps1 -Version 0.3.0 -BuildDir C:\od
+powershell -ExecutionPolicy Bypass -File desktop\build_windows.ps1 -SkipInstaller    # 只出程序目录 dist\OneDraft，不做安装程序
+```
+
+版本号取 `-Version`，没给取环境变量 `ONEDRAFT_VERSION`，再没有就用当天日期。构建目录默认 `desktop\.build`；路径太长（碰上 Windows 的 260 字符限制）时用 `-BuildDir C:\od` 这样的短路径。打 `v*` 标签后 GitHub Actions 会做同样的事（`.github/workflows/build-windows.yml`）并把安装程序挂到 Release 上；在 Actions 页手动运行的话不出 Release，安装程序放进一个草稿 Release 当下载中转，还会把装好的应用起起来看一眼窗口（`desktop/check_window.ps1`）。
+
 ## 常见问题
 
 **费用？** 软件本身开源免费（MIT）。AI 写稿和 AI 拆解调用你自己的大模型 Key（按量计费，一般一条视频几分到几毛钱）；转写、版式渲染、剪辑全在本机，不产生费用。配音和空镜（Pexels / Pixabay）是可选功能，不填 Key 不影响主流程。配音支持 MiniMax、OpenAI 兼容接口（OpenAI、硅基流动等）、Fish Audio、火山引擎、ElevenLabs，以及免费的 Edge TTS（微软语音，不用 Key；要多装一个第三方包 `edge-tts`：源码运行时在环境里 `pip install edge-tts`，它不随 OneDraft 分发），在「常用设置 → 素材与配音」里选平台、试听音色。AI 封面生图和 AI 视频生成同样是可选的付费接口：视频生成支持 OpenAI 兼容接口（如 Sora）、火山方舟 Seedance、MiniMax 海螺和自定义接口，按你选的平台计费；在「常用设置 → 素材与配音 → AI 视频生成」里填 Key、选协议和时长，之后在项目页素材句的详情栏里点「✦ 生成 AI 视频」才会调用，生成的视频存进项目素材池。
@@ -178,7 +202,7 @@ python.org 下载慢可以换镜像：`PYTHON_MIRROR=https://mirrors.huaweicloud
 
 **对标视频下载都支持吗？** B 站开箱即用（应用内置 yt-dlp，公开视频直接下）。小红书、抖音的反爬和登录态各家不同，默认**依赖本机的下载脚本**：装了 WorkBuddy 会自动用它的技能（`~/.workbuddy/skills/…`），也可以在 `config.json` 的 `integrations` 里指定自己的脚本路径（`xhs_fetch` / `douyin_fetch`）。没配脚本时点下载会明确提示。
 
-**支持 Windows 吗？** 支持。应用安装包目前只打包了 macOS（Apple Silicon）；Windows / Linux 用源码运行，功能和 macOS 一样（浏览器打开工作台）：PowerShell 里跑 `workbench/setup.ps1`（Python / ffmpeg 缺什么它引导装什么），然后 `.venv\Scripts\python onedraft.py serve`。「推送剪映」需要装 Windows 版剪映专业版，工作台会自动找它的默认草稿目录。
+**支持 Windows 吗？** 支持。有 Windows 安装包（64 位，`OneDraft-<版本>-win64.exe`，要求和取舍见上面的[下载安装](#下载安装应用版)）。不想装应用、或者用 Linux，可以从源码运行，功能一样（浏览器打开工作台）：PowerShell 里跑 `workbench/setup.ps1`（Python / ffmpeg 缺什么它引导装什么），然后 `.venv\Scripts\python onedraft.py serve`。「推送剪映」需要装 Windows 版剪映专业版，工作台会自动找它的默认草稿目录。
 
 **我的素材会上传吗？** 不会。转写用本机 SenseVoice 模型，版式在本机无头浏览器里渲染，成片在本机用 ffmpeg 合成。只有你在工作台里主动点「AI 写稿 / AI 拆解」时，稿子的文字才会发给你配置的大模型接口；配音、AI 封面、AI 视频也一样，只在你点了对应按钮时，把要读的文字或你填的提示词发给你配置的接口。
 
@@ -186,7 +210,7 @@ python.org 下载慢可以换镜像：`PYTHON_MIRROR=https://mirrors.huaweicloud
 
 ## 贡献
 
-- 提 Issue 请带上：macOS 版本、应用版还是源码运行、复现步骤、`workbench` 终端里的报错。
+- 提 Issue 请带上：系统版本（macOS / Windows）、应用版还是源码运行、复现步骤、`workbench` 终端里的报错。
 - 新版式：在 `motion/templates/` 里加一个目录（`template.html` + `examples/*.json`），工作台启动时会自动收进版式目录；参考 `motion/catalog/layout_guide.md` 和现有的 `_gen_batch*.py`。
 - 提 PR 前跑一遍示例项目：`python3 onedraft.py run demo-first-video transcribe roughcut captions align layouts broll timeline preview`。
 

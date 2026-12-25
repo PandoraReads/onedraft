@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""把构建环境里每个第三方包自带的许可文件收进应用包的 licenses/ 目录（发布时随 .app 一起分发）。
+"""把构建环境里每个第三方包自带的许可文件收进应用包的 licenses/ 目录（发布时随应用包一起分发）。
 
-用法：python3 desktop/collect_licenses.py <venv 目录> <输出目录>
+用法：python3 desktop/collect_licenses.py <venv 目录> <输出目录>      Windows 的 venv 里 site-packages 在 Lib\\ 下，也认
 """
 import glob
 import os
@@ -13,7 +13,9 @@ def main():
     venv, out = sys.argv[1], sys.argv[2]
     os.makedirs(out, exist_ok=True)
     n = 0
-    for info in sorted(glob.glob(os.path.join(venv, "lib", "python*", "site-packages", "*.dist-info"))):
+    infos = glob.glob(os.path.join(venv, "lib", "python*", "site-packages", "*.dist-info")) + glob.glob(os.path.join(venv, "Lib", "site-packages", "*.dist-info"))
+    if not infos: sys.exit(f"没在 {venv} 里找到任何包（lib/python*/site-packages 或 Lib/site-packages）")
+    for info in sorted(infos):
         name = os.path.basename(info)[:-len(".dist-info")]
         got = []
         for f in sorted(glob.glob(os.path.join(info, "licenses", "**", "*"), recursive=True)):

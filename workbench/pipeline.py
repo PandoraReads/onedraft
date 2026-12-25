@@ -235,7 +235,7 @@ class Skip(Exception): pass
 
 
 def sh(cmd, pid=None, st=None, cwd=None):
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=cwd)   # ffmpeg / 脚本的输出是 UTF-8：Windows 上不写明会按系统代码页解，中文报错信息成乱码
     if r.returncode != 0:
         msg = (r.stderr or r.stdout)[-1200:].strip()
         if not msg: msg = "处理被系统中止（可能是内存不够或素材太大）" if r.returncode < 0 else f"命令失败（退出码 {r.returncode}）"
@@ -1722,7 +1722,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     no_caps = not has_subs
     sub_i = len(fc)   # 字幕链的下标：万一字幕滤镜报错，回退分支要替换它（它后面还有混音链，不能用 fc[-1]）
     if has_subs:
-        fc.append(f"[{last}]subtitles='{str(ass).replace(chr(39), chr(92) + chr(39)).replace(':', chr(92) + ':')}'[vout]")
+        fc.append(f"[{last}]subtitles='{OP.ffmpeg_filter_path(ass)}'[vout]")
     else:
         fc.append(f"[{last}]null[vout]")
     # ---- 混音：BGM（说话压低 / 口播停顿抬高 / 重点句前先收）+ 音效，规则与 engine/compile.py 推剪映时一致 ----
