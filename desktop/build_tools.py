@@ -53,8 +53,19 @@ def _own_imports(root):
 
 
 def stdlib_imports(root):
-    mods = sorted(m for m in _own_imports(root) if m in sys.stdlib_module_names)
+    # 只要这台机器的 Python 里真有的。sys.stdlib_module_names 在 3.12 里是一张全平台共用的表：Windows 上也列着 fcntl、termios 这些
+    # 只在类 Unix 系统上有的模块，带进 PyInstaller 的 hidden-import 没用，自检里逐个 import 还会失败（代码里这些地方都有平台分支）
+    mods = sorted(m for m in _own_imports(root) if m in sys.stdlib_module_names and _findable(m))
     print(" ".join(mods))
+
+
+def _findable(name):
+    """这个顶层模块在这台机器的 Python 里找不找得到（只定位，不 import）。"""
+    import importlib.util
+    try:
+        return importlib.util.find_spec(name) is not None
+    except Exception:
+        return False
 
 
 def thirdparty_imports(root):

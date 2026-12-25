@@ -121,8 +121,9 @@ def _win_no_console_children():
 
 
 def _win_ffmpeg_fonts(res, conf_dir):
-    """Windows：包里的 ffmpeg 烧字幕（libass）靠 fontconfig 找字体，而这份构建自己不带配置文件，找不到就一个字体也用不了，
-    中文出不来。给它写一份指向系统字体目录的配置，缓存放配置目录下（程序目录只读；缓存写不了的话每跑一次 ffmpeg 都要重新扫一遍字体）。"""
+    """Windows：包里的 ffmpeg（BtbN 的构建）烧字幕（libass）找字体有两套：系统的 DirectWrite，和 fontconfig。fontconfig 这份构建自己不带
+    指向系统字体目录的配置文件，不给它一份就一个字体也用不上。给它写一份（顺带把剪映 / 苹果的字体名换成 Windows 上最接近的），
+    缓存放配置目录下（程序目录只读；缓存写不了的话每跑一次 ffmpeg 都要重新扫一遍字体）。"""
     try:
         if not conf_dir: return
         local = os.environ.get("LOCALAPPDATA") or ""

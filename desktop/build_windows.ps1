@@ -7,7 +7,7 @@
   1. 准备 Python 3.12（64 位）：-Python 指定的、PATH 上合适的、或构建目录里装过的；都没有就把 python.org 的安装包装进构建目录
   2. 建虚拟环境，装 requirements.txt、certifi、PyInstaller
   3. 下载 Chromium（Playwright 用的那份完整版：渲染版式和应用窗口都用它）
-  4. 用 micromamba 取 conda-forge 的 ffmpeg（带 subtitles / drawtext 滤镜）和它依赖的 dll
+  4. 取 ffmpeg（BtbN 的 Windows 构建，带 subtitles / drawtext 滤镜）和它依赖的 dll
   5. 收集资源：OneDraft 自己的代码、转写模型、ffmpeg、Chromium、图标、yt-dlp、根证书
   6. PyInstaller 冻结 desktop/launcher.py → dist\OneDraft\OneDraft.exe + _internal\（Python 运行时和第三方库）
   7. 把资源和整份标准库的源码放进 _internal，写 version.txt 和 licenses\
@@ -77,8 +77,7 @@ $INT     = "$APPDIR\_internal"       # Windows 版的程序目录：OneDraft.exe
 $EXE     = "$APPDIR\OneDraft.exe"
 $OUT     = Join-Path $ROOT "dist"    # 安装程序放这里
 $MODELS  = "$BUILD\models"
-$MAMBA   = "$BUILD\mamba"            # micromamba 的包缓存：conda 包的许可文本从这里取
-$FFENV   = "$BUILD\conda-ffmpeg"
+$FFDIR   = "$BUILD\ffmpeg"           # 包里的 ffmpeg：desktop\fetch_ffmpeg_windows.py 取来的（bin\ 下的 exe、dll，和 GPL 许可全文）
 $ICON    = "$BUILD\icon\OneDraft.ico"
 $CH      = "$BUILD\selfcheck-home"   # 自检用的「用户的家」：每次从空目录开始
 $UTF8    = New-Object System.Text.UTF8Encoding($false)
@@ -322,22 +321,13 @@ if (-not $CHROME_DIR -or -not (Test-Path -LiteralPath (Join-Path $CHROME_DIR.Ful
 Write-Host "   Chromium：$CHROME_REV（$($CHROME_DIR.Name)）"
 
 # ───────── 2. ffmpeg ─────────
-Step "ffmpeg（带 subtitles / drawtext 滤镜的那份，conda-forge 的构建）和它依赖的 dll"
-$MM = "$BUILD\mm\Library\bin\micromamba.exe"
-if (-not (Test-Path -LiteralPath $MM -PathType Leaf)) {
-    # 单文件的 conda，不需要装 Anaconda。这个地址给的是一个 tar.bz2（conda 包的格式），里面只有 Library/bin/micromamba.exe
-    $arc = "$BUILD\micromamba.tar.bz2"
-    Write-Host "→ 下载 micromamba"
-    Invoke-WebRequest -Uri "https://micro.mamba.pm/api/micromamba/win-64/latest" -OutFile $arc -UseBasicParsing
-    Remove-Tree "$BUILD\mm"
-    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $MM) | Out-Null
-    Py @("-c", "import sys, tarfile; t = tarfile.open(sys.argv[1], 'r:bz2'); m = [x for x in t.getmembers() if x.name == 'Library/bin/micromamba.exe'][0]; open(sys.argv[2], 'wb').write(t.extractfile(m).read())", $arc, $MM) | Out-Null
-}
-$env:MAMBA_ROOT_PREFIX = $MAMBA
-if (-not (Test-Path -LiteralPath "$FFENV\Library\bin\ffmpeg.exe" -PathType Leaf)) {
-    Remove-Tree $FFENV
-    Run $MM @("create", "-y", "-q", "-p", $FFENV, "-c", "conda-forge", "ffmpeg")
-}
+Step "ffmpeg（带 subtitles / drawtext 滤镜的那份，BtbN 的 Windows 构建）和它依赖的 dll"
+# conda-forge 给 Windows 编的 ffmpeg 没有字幕滤镜（subtitles / ass 要 libass，它的配方只在 Linux / macOS 上带），预览成片里烧不进字幕；
+# BtbN/FFmpeg-Builds 的构建有。下载地址固定、核对 sha256，解出 bin\ 下的 exe、dll 和 GPL 许可全文（取过了就不再下载）
+Run $PY @((Join-Path $ROOT "desktop\fetch_ffmpeg_windows.py"), $FFDIR)
+$ffFilters = @(& "$FFDIR\bin\ffmpeg.exe" -hide_banner -filters)
+if (-not ($ffFilters | Where-Object { $_ -match "\s(subtitles|drawtext)\s" })) { throw "✗ 取来的 ffmpeg 没有 subtitles / drawtext 滤镜：$FFDIR\bin\ffmpeg.exe" }
+Write-Host "   ffmpeg：$((& "$FFDIR\bin\ffmpeg.exe" -hide_banner -version | Select-Object -First 1))"
 
 # ───────── 3. 资源 ─────────
 Step "资源：代码、转写模型、ffmpeg、Chromium、图标、yt-dlp、根证书"
@@ -357,8 +347,7 @@ Copy-Tree "$MODELS\asr" "$RS\models\asr"
 # ffmpeg + 它依赖的 dll（Windows 按「可执行文件自己所在的目录」找 dll，所以全部放在一起）
 $BIN = "$RS\bin"
 New-Item -ItemType Directory -Force -Path $BIN | Out-Null
-Get-ChildItem -LiteralPath "$FFENV\Library\bin" -Filter *.dll -File | ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $BIN }
-foreach ($f in "ffmpeg.exe", "ffprobe.exe") { Copy-Item -LiteralPath (Join-Path "$FFENV\Library\bin" $f) -Destination $BIN }
+Copy-Tree "$FFDIR\bin" $BIN
 # Chromium
 Copy-Tree $CHROME_DIR.Parent.FullName "$RS\chromium\chromium-$CHROME_REV"
 # 图标（.ico 给 OneDraft.exe、快捷方式和安装程序用）
@@ -418,9 +407,13 @@ $LIC = "$INT\licenses"
 New-Item -ItemType Directory -Force -Path $LIC | Out-Null
 Copy-Item -LiteralPath (Join-Path $ROOT "THIRD_PARTY.md"), (Join-Path $ROOT "LICENSE") -Destination $LIC
 Run $PY @((Join-Path $ROOT "desktop\collect_licenses.py"), $VENV, $LIC)
-# conda-forge 的 ffmpeg 和它依赖的库：许可全文在每个包的 info\licenses 里（ffmpeg 是 GPL 许可，发布时必须随包带上）。
-# 从环境的 conda-meta 记录里找每个包解到了哪里——micromamba 包缓存的结构随版本变过，不按目录结构猜；$env:MAMBA_ROOT_PREFIX 告诉它缓存在哪
-Run $PY @((Join-Path $ROOT "desktop\collect_conda_licenses.py"), $FFENV, "$LIC\conda-ffmpeg", "--micromamba", $MM)
+# ffmpeg 是 GPL 许可的构建，发布时必须随包带上许可全文（压缩包里带的那份 GPLv3），和这份构建的来源、编译配置。
+# BtbN 的发行包不带它链接的各个第三方库的许可全文，那些在 THIRD_PARTY.md 里按清单列了
+$FFLIC = "$LIC\ffmpeg"
+New-Item -ItemType Directory -Force -Path $FFLIC | Out-Null
+Copy-Item -LiteralPath "$FFDIR\COPYING.GPLv3" -Destination $FFLIC
+$ffInfo = @((Get-Content -LiteralPath "$FFDIR\BUILD.txt" -Encoding UTF8)) + @("") + @(& "$BIN\ffmpeg.exe" -hide_banner -version) + @("") + @(& "$BIN\ffprobe.exe" -hide_banner -version)
+[IO.File]::WriteAllLines("$FFLIC\BUILD.txt", [string[]]$ffInfo, $UTF8)
 # 版本号（工作台的「关于」从 /api/config 读，见 workbench/server.py 的 app_version）
 [IO.File]::WriteAllText("$INT\version.txt", $Version + "`n", $UTF8)
 # Windows 上路径超过 260 字符会出问题：装到 C:\Users\<名字>\AppData\Local\Programs\OneDraft 下之后也要放得下

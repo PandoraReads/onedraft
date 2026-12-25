@@ -12,7 +12,7 @@ USERPROFILE / LOCALAPPDATA 指到临时目录），这样才能发现「在打�
 subtitles / drawtext 滤镜；包内的 Chromium 起得来、能截图；转写模型能加载；根证书指向包里那份；数据目录跟着临时 HOME 走，
 刷新出来的目录、自定义版式 / 包装预设、回收站都不写进只读的程序目录。
 Windows 另查三项：版本文件在；进程的代码页是 UTF-8（可执行文件清单里的 activeCodePage，读子进程的输出靠它）；包内的 ffmpeg
-烧得出中文字幕（libass 靠 fontconfig 找字体，配置不对时 ffmpeg 不报错、只是烧出来一个字都没有，只能看画面）。
+烧得出中文字幕（找不着字体时 ffmpeg 不报错、只是烧出来一个字都没有，只能看画面）。
 """
 import glob
 import importlib
@@ -77,6 +77,27 @@ def burn_cjk_captions(ff, tmp, font):
                         "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True, timeout=180)
     bright = sum(1 for b in r.stdout if b > 128)
     return bright, r.returncode, (r.stderr or b"").decode("utf-8", "replace")
+
+
+def font_backends(res):
+    """包里的 ffmpeg 用什么找字体（Windows）。fontconfig 可能是单独的 dll，也可能编在 avfilter 里（BtbN 的构建，同时带 DirectWrite）。"""
+    bdir = os.path.join(res, "bin")
+    found = [os.path.basename(p) for p in sorted(glob.glob(os.path.join(bdir, "fontconfig*.dll")))]
+    for p in sorted(glob.glob(os.path.join(bdir, "avfilter*.dll"))):
+        with open(p, "rb") as fh: blob = fh.read()
+        if b"FONTCONFIG_FILE" in blob: found.append("fontconfig（编在 avfilter 里，读 FONTCONFIG_FILE）")
+        if b"DWriteCreateFactory" in blob: found.append("DirectWrite（系统字体）")
+    return found or ["没认出来"]
+
+
+CJK_FONTS = ("msyh.ttc", "msyhbd.ttc", "simsun.ttc", "simhei.ttf")
+
+
+def font_files():
+    """Windows 自己的字体目录里有哪些常见的中文字体（烧不出中文字幕时先看这个）：返回一行文字，和找没找到。"""
+    d = os.path.join(os.environ.get("SystemRoot") or r"C:\Windows", "Fonts")
+    have = [f for f in CJK_FONTS if os.path.isfile(os.path.join(d, f))]
+    return "  ".join(f"{f} {'✓' if os.path.isfile(os.path.join(d, f)) else '没有'}" for f in CJK_FONTS), bool(have)
 
 
 def main():
@@ -159,22 +180,31 @@ def main():
         for name in ("subtitles", "drawtext", "ass"):
             check(f" {name} " in filters, f"ffmpeg 滤镜 {name}")
         if IS_WIN:
-            # 中文字幕：包里的 ffmpeg 靠 fontconfig 找字体，配置文件是 launcher 启动时按这台机器的路径生成的（FONTCONFIG_FILE）。
-            # 两种字体名各烧一次：Windows 上默认的字幕字体，和剪映 / 苹果的字体名（launcher 写的配置把它换成了最接近的 Windows 字体）
-            tmp = tempfile.mkdtemp(prefix="od-selfcheck-")
-            fc = sorted(glob.glob(os.path.join(res, "bin", "fontconfig*.dll")))
-            notes.append("  ffmpeg 的字体后端：" + ("fontconfig（" + os.path.basename(fc[0]) + "，读 FONTCONFIG_FILE）" if fc else "这份 ffmpeg 没带 fontconfig，用系统自己的字体接口"))
-            for font, what in (("Microsoft YaHei", "Windows 上默认的字幕字体"), ("PingFang SC", "剪映 / 苹果的字体名")):
-                try:
-                    bright, rc, err = burn_cjk_captions(ff, tmp, font)
-                except Exception as e:
-                    bad.append(f"烧中文字幕出错（{font}）：{type(e).__name__}: {str(e)[:200]}"); continue
-                lines = [ln.strip() for ln in err.splitlines() if ln.strip()]
-                errs = [ln for ln in lines if "Fontconfig error" in ln or ("fontselect" in ln and "failed" in ln)]
-                glyph = [ln for ln in lines if "Glyph" in ln and "not found" in ln]
-                check(rc == 0 and bright >= 40 and not errs, f"ffmpeg 烧得出中文字幕（{what}）：{bright} 个亮像素"
-                      + (f"；stderr：{errs[0][:160]}" if errs else "") + (f"；有 {len(glyph)} 条字形缺失的警告" if glyph else ""))
-            shutil.rmtree(tmp, ignore_errors=True)
+            # 中文字幕：包里的 ffmpeg（BtbN 的构建）找字体有两套——系统的 DirectWrite，和 fontconfig（配置文件是 launcher 启动时按这台机器的
+            # 路径生成的，FONTCONFIG_FILE）。两种字体名各烧一次：Windows 上默认的字幕字体，和剪映 / 苹果的字体名（launcher 写的配置把它换成了最接近的 Windows 字体）
+            notes.append("  ffmpeg 的字体后端：" + "、".join(font_backends(res)))
+            txt, have = font_files()
+            notes.append("  系统字体目录里的中文字体：" + txt)
+            if not have:
+                # 构建机上可能一个中文字体都没有：那是这台机器的事，不是包的问题（应用跑在装了中文字体的 Windows 上），别让它挡住打包
+                notes.append("  ⚠ 这台机器上一个常见的中文字体都没有，烧中文字幕这一项没法验证")
+            else:
+                tmp = tempfile.mkdtemp(prefix="od-selfcheck-")
+                for font, what in (("Microsoft YaHei", "Windows 上默认的字幕字体"), ("PingFang SC", "剪映 / 苹果的字体名")):
+                    try:
+                        bright, rc, err = burn_cjk_captions(ff, tmp, font)
+                    except Exception as e:
+                        bad.append(f"烧中文字幕出错（{font}）：{type(e).__name__}: {str(e)[:200]}"); continue
+                    lines = [ln.strip() for ln in err.splitlines() if ln.strip()]
+                    errs = [ln for ln in lines if "Fontconfig error" in ln or ("fontselect" in ln and "failed" in ln)]
+                    glyph = [ln for ln in lines if "Glyph" in ln and "not found" in ln]
+                    ok = rc == 0 and bright >= 40 and not errs
+                    msg = f"ffmpeg 烧得出中文字幕（{what}）：{bright} 个亮像素，退出码 {rc}"
+                    if errs: msg += f"；stderr：{errs[0][:160]}"
+                    elif glyph: msg += f"；有 {len(glyph)} 条字形缺失的警告"
+                    elif not ok: msg += "；stderr 末尾：" + " ｜ ".join(ln[:140] for ln in lines[-3:])
+                    check(ok, msg)
+                shutil.rmtree(tmp, ignore_errors=True)
 
     # yt-dlp（B 站下载）：不作为模块打进包里，而是 bin/yt-dlp.py 跑在包内 Python 上——真跑一次 --version 验证
     ytz = os.path.join(res, "bin", "yt-dlp.py")

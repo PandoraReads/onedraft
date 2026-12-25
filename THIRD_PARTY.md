@@ -9,7 +9,7 @@ OneDraft 自己的代码由潘多拉开发（微信 `PandoraReads` · [B 站](ht
 | [pyJianYingDraft](https://github.com/GuanYixuan/pyJianYingDraft) | 生成剪映草稿（时间线 → `draft_content.json`） | Apache-2.0 |
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | 本机离线语音识别运行时 | Apache-2.0 |
 | [Playwright](https://playwright.dev/) + Chromium | 无头浏览器：逐帧渲染版式动画、生成封面 | Apache-2.0（Chromium 为 BSD 及其依赖的各项许可） |
-| [FFmpeg](https://ffmpeg.org/) | 粗剪、合成、转码、烧字幕 | 应用版打包的是 [conda-forge 的构建](https://github.com/conda-forge/ffmpeg-feedstock)（GPL-3.0-or-later，因含 libx264）；源码运行时用你自己装的版本。FFmpeg 是独立进程，与 OneDraft 代码聚合分发 |
+| [FFmpeg](https://ffmpeg.org/) | 粗剪、合成、转码、烧字幕 | 应用版打包的是带 libx264 的 GPL 构建（GPL-3.0-or-later）：macOS 用 [conda-forge 的构建](https://github.com/conda-forge/ffmpeg-feedstock)，Windows 用 [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) 的 win64 构建（conda-forge 给 Windows 编的没有字幕滤镜）；源码运行时用你自己装的版本。FFmpeg 是独立进程，与 OneDraft 代码聚合分发 |
 | [NumPy](https://numpy.org/) | 音频 / 图像数据处理 | BSD-3-Clause |
 | [Pillow](https://python-pillow.org/) | 图像处理 | MIT-CMU |
 | [jieba](https://github.com/fxsjy/jieba) | 中文分词（字幕断句） | MIT |
@@ -20,7 +20,13 @@ OneDraft 自己的代码由潘多拉开发（微信 `PandoraReads` · [B 站](ht
 | Python | 应用版打包的是 [python.org](https://www.python.org/) 官方 3.12 发行版的运行时 | PSF-2.0 |
 
 各库的完整许可文本见其发行包（macOS 应用版在 `Resources/licenses/` 里，Windows 应用版在 `_internal\licenses\` 里）。
-其中的 `conda-ffmpeg/` 是 FFmpeg 和它依赖的库自带的许可全文，`conda-ffmpeg/packages.txt` 列着每个包的许可类型。
+FFmpeg 两个平台带的不一样：
+
+- macOS 应用版的 `conda-ffmpeg/`：FFmpeg 和它依赖的库自带的许可全文，`conda-ffmpeg/packages.txt` 列着每个包的许可类型。
+- Windows 应用版的 `ffmpeg/`：GPLv3 全文（`COPYING.GPLv3`）和这份构建的来源（`BUILD.txt`：下载地址、sha256、FFmpeg 源码的提交、`ffmpeg -version` 报的编译配置）。
+  BtbN 的发行包不带它链接的各个第三方库的许可全文——其中有 GPL-2.0 的 x264、x265、Xvid，ISC 的 libass，FTL / GPL-2.0 双许可的 FreeType，
+  LGPL-2.1 的 FriBidi、libbluray，以及 MIT / BSD 类宽松许可的 fontconfig、HarfBuzz、libxml2、Opus、libvorbis、libwebp、dav1d、libaom、SVT-AV1、libvpx、OpenH264 等。
+  全文请见它们各自的上游仓库；具体编进了哪些库见 `BUILD.txt` 里 configuration 的 `--enable-lib…`。
 
 ## 模型
 

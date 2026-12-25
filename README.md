@@ -184,7 +184,7 @@ python.org 下载慢可以换镜像：`PYTHON_MIRROR=https://mirrors.huaweicloud
 
 ## 自己打包 Windows 应用
 
-在 Windows 上跑 `desktop/build_windows.ps1`，步骤和 macOS 版一样：建构建环境（机器上没有 Python 3.12 就往构建目录里装一份）→ 用 micromamba 取 conda-forge 的 ffmpeg → 收集 Chromium / 转写模型 → PyInstaller → **在清空的环境里自检** → 把示例项目整条流水线跑完 → Inno Setup 出安装程序。没装 [Inno Setup](https://jrsoftware.org/isinfo.php) 就装（`choco install innosetup` 或 `winget install JRSoftware.InnoSetup`），或者加 `-SkipInstaller` 只出程序目录。
+在 Windows 上跑 `desktop/build_windows.ps1`，步骤和 macOS 版一样：建构建环境（机器上没有 Python 3.12 就往构建目录里装一份）→ 下载带字幕滤镜的 ffmpeg（BtbN 的 Windows 构建）→ 收集 Chromium / 转写模型 → PyInstaller → **在清空的环境里自检** → 把示例项目整条流水线跑完 → Inno Setup 出安装程序。没装 [Inno Setup](https://jrsoftware.org/isinfo.php) 就装（`choco install innosetup` 或 `winget install JRSoftware.InnoSetup`），或者加 `-SkipInstaller` 只出程序目录。
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File desktop\build_windows.ps1                 # 产物：dist\OneDraft-<版本>-win64.exe

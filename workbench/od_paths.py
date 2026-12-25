@@ -275,7 +275,7 @@ def integration_path(key):
 
 def setup_path():
     """把自带的 ffmpeg / ffprobe 加到 PATH 最前面（粗剪、合成、烧字幕都用它）。
-    应用版：包里 bin/ 的那套（conda-forge 的构建，带 subtitles / drawtext 滤镜）。
+    应用版：包里 bin/ 的那套（macOS 是 conda-forge 的构建，Windows 是 BtbN 的构建，都带 subtitles / drawtext 滤镜）。
     源码运行：setup.sh 装到 .tools/ffmpeg 的那套——只在系统里的 ffmpeg 没带字幕滤镜时才会装（Homebrew 现在的 ffmpeg 就没带），
     没装过就用系统里的。子进程继承 PATH。"""
     for d in (((CODE_ROOT / "bin"),) if IS_FROZEN else (CODE_ROOT / ".tools" / "ffmpeg" / "bin",)):
