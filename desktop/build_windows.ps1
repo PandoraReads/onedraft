@@ -243,7 +243,8 @@ function Find-Iscc {
         if (-not (Test-Path -LiteralPath $Iscc -PathType Leaf)) { throw "找不到 ISCC.exe：$Iscc" }
         return (Resolve-Path -LiteralPath $Iscc).Path
     }
-    $c = Get-Command ISCC.exe -CommandType Application -ErrorAction SilentlyContinue
+    # PATH 上有多份时只取第一份：Get-Command 会把它们全列出来，$c.Source 就成了个数组
+    $c = Get-Command ISCC.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($c) { return $c.Source }
     foreach ($base in ${env:ProgramFiles(x86)}, $env:ProgramFiles, $env:LOCALAPPDATA) {
         if (-not $base) { continue }
@@ -258,7 +259,8 @@ function Find-Iscc {
 function Get-RepoStatus {
     # 仓库里已跟踪文件的状态：打包前后各看一次，有差别说明打包过程改了仓库里的文件
     if (-not (Test-Path -LiteralPath (Join-Path $ROOT ".git"))) { return "" }
-    $git = Get-Command git.exe -CommandType Application -ErrorAction SilentlyContinue
+    # 只要一份：GitHub 的 Windows 机器 PATH 上有四份 git.exe，全列出来的话 $git.Source 是拼起来的一串路径
+    $git = Get-Command git.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if (-not $git) { return "" }
     Push-Location $ROOT
     try { return (@(& $git.Source status --porcelain --untracked-files=no) -join "`n").Trim() }
