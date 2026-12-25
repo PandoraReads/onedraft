@@ -67,14 +67,12 @@ button { font-family: inherit; }
 .hero h1 { font-size: 60px; line-height: 74px; margin: 26px 0 22px; letter-spacing: -.8px; font-weight: 900; }
 .hero .sub { max-width: 820px; margin: 0 auto; color: var(--muted); font-size: 20px; line-height: 34px; }
 .hero .actions { display: flex; justify-content: center; gap: 16px; margin-top: 36px; flex-wrap: wrap; }
-.btn-hero { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 256px; height: 56px; border-radius: var(--r-sm); font-size: 18px; font-weight: 600; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.btn-hero { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 200px; height: 56px; border-radius: var(--r-sm); font-size: 18px; font-weight: 600; text-decoration: none; transition: transform .15s, box-shadow .15s; }
 .btn-hero svg, .btn-dark svg { width: 17px; height: 17px; flex: none; }
-.btn-hero.watch svg { width: 14px; height: 14px; }
 .btn-hero:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(4, 6, 47, .12); }
 .btn-hero.primary { background: var(--grad-blue); color: #fff; }
 .btn-hero.brand { background: var(--grad-brand); color: #fff; }
 .btn-hero.ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--ink); }
-.btn-hero.watch { width: auto; padding: 0 28px; background: transparent; border: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
 .hero .note { margin-top: 16px; font-size: 14px; line-height: 22px; color: var(--muted); }
 .hero .note i { font-style: normal; margin: 0 8px; color: #C3C6D6; }
 

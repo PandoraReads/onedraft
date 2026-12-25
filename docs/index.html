@@ -12,7 +12,7 @@
 <meta property="og:image" content="assets/logo-1024.png">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo-256.png">
-<link rel="stylesheet" href="assets/site.css?v=20261227">
+<link rel="stylesheet" href="assets/site.css?v=20261228">
 </head>
 <body>
 
@@ -44,9 +44,8 @@
     <div class="actions">
       <a class="btn-hero brand" data-gh="releases" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 19.5h14"/></svg> 下载APP</a>
       <a class="btn-hero ghost" data-gh="repo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 4.5l2.3 4.9 5.2.6-3.9 3.6 1.05 5.2L12 16.2l-4.65 2.6L8.4 13.6 4.5 10l5.2-.6z"/></svg> 在 GitHub 加星</a>
-      <button class="btn-hero watch" id="watch"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 6.2l10 5.8-10 5.8z"/></svg> 看演示 <span id="watchLen"></span></button>
     </div>
-    <p class="note">macOS / Windows · 开源免费<i>|</i>「推送剪映」需另装剪映专业版<i>|</i>也可以从源码运行</p>
+    <p class="note">macOS / Windows · 开源免费<i>|</i>「推送剪映」需另装剪映<i>|</i>支持从源码运行</p>
 
     <div class="hero-visual">
       <div class="float f2"><img src="assets/img/ui-project-stages.webp" alt="剪辑流水线的阶段进度" loading="lazy"><i class="ph-patch"></i><i class="ph-line"></i></div>
@@ -293,8 +292,8 @@
       <div class="card">
         <p class="kicker"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3.5" y="6.5" width="17" height="11" rx="3"/><path d="M8 10.5v3M12 9v6M16 11v2" stroke-linecap="round"/></svg></i>给剪映用</p>
         <h3>一键推送，接着在剪映里精修</h3>
-        <p>预览满意后推送：工作台自动找到剪映专业版的草稿目录，写出一份分层草稿。口播、录屏、版式动画、字幕、音效、转场各自一条轨道，想在剪映里调哪个就调哪个。</p>
-        <pre style="background:#F2F3F8;color:var(--body)"><b style="color:var(--ink)">推送剪映</b>   需要剪映专业版（macOS），自动找到草稿目录
+        <p>预览满意后推送：工作台自动找到剪映的草稿目录，写出一份分层草稿。口播、录屏、版式动画、字幕、音效、转场各自一条轨道，想在剪映里调哪个就调哪个。</p>
+        <pre style="background:#F2F3F8;color:var(--body)"><b style="color:var(--ink)">推送剪映</b>   需要装剪映，自动找到草稿目录
 <b style="color:var(--ink)">素材引用</b>   音乐 / 音效 / 花字 / 贴纸按名字引用剪映素材库
 <b style="color:var(--ink)">没有剪映</b>   粗剪、字幕、版式、预览照常可用
 <b style="color:var(--ink)">成片重剪</b>   成片拖回工作台，按一句话要求给出重剪方案</pre>
@@ -314,7 +313,7 @@
     <div class="sec-head"><h2>你可能想知道</h2></div>
     <div class="faq">
       <details open><summary>OneDraft 收费吗？</summary><div class="a">软件本身 <b>MIT 开源、免费</b>。AI 写稿和 AI 拆解调用你自己的大模型 Key，<b>按量计费</b>，一条视频通常几分到几毛钱；转写、版式渲染、剪辑都在本机，不产生费用。配音（MiniMax）和空镜（Pexels / Pixabay）是可选功能，不填 Key 不影响主流程。</div></details>
-      <details><summary>没有剪映能用吗？</summary><div class="a">能。<b>粗剪、字幕、版式、预览成片都不依赖剪映</b>；只有最后一步「<b>推送剪映</b>」需要装剪映专业版（macOS / Windows 都支持，工作台会自动找各平台的默认草稿目录）。</div></details>
+      <details><summary>没有剪映能用吗？</summary><div class="a">能。<b>粗剪、字幕、版式、预览成片都不依赖剪映</b>；只有最后一步「<b>推送剪映</b>」需要装剪映（macOS / Windows 都支持，工作台会自动找各平台的默认草稿目录）。</div></details>
       <details><summary>支持哪些大模型？</summary><div class="a"><b>任何 OpenAI 兼容接口</b>。内置 <b>DeepSeek、智谱 GLM</b> 的预设，也可以填自己的中转地址或本地模型；写稿、拆解、检测等不同任务可以分别指定模型。</div></details>
       <details><summary>怎么在本地部署开源版？</summary><div class="a">macOS、Windows、Linux 都能<b>从源码本地部署</b>，功能和 macOS 应用版一样：写稿、拆解、剪辑、预览成片全在本机，浏览器打开 <code>http://127.0.0.1:8766</code> 就能用。装好 <b>Python 3.10+ 和 ffmpeg</b> 后执行：<pre>git clone https://github.com/PandoraReads/onedraft.git
 cd onedraft
@@ -322,7 +321,7 @@ cd onedraft
 powershell -ExecutionPolicy Bypass -File workbench/setup.ps1
 # macOS / Linux（终端）：
 bash workbench/setup.sh
-.venv/bin/python onedraft.py serve   # Windows 是 .venv\Scripts\python</pre>或者把下面这段<b>直接发给 Codex / Claude 这类 Agent</b>，让它代装：<pre>帮我本地部署开源版 OneDraft：克隆 https://github.com/PandoraReads/onedraft 并安装依赖——Windows 在 PowerShell 跑 workbench/setup.ps1，macOS / Linux 在终端跑 workbench/setup.sh；完成后启动服务 .venv/bin/python onedraft.py serve，最后把访问地址告诉我。</pre>和 macOS 应用版的差异只有两点：没有打包成 .app / .dmg（双击启动），以及「推送剪映」要装对应平台的剪映专业版。</div></details>
+.venv/bin/python onedraft.py serve   # Windows 是 .venv\Scripts\python</pre>或者把下面这段<b>直接发给 Codex / Claude 这类 Agent</b>，让它代装：<pre>帮我本地部署开源版 OneDraft：克隆 https://github.com/PandoraReads/onedraft 并安装依赖——Windows 在 PowerShell 跑 workbench/setup.ps1，macOS / Linux 在终端跑 workbench/setup.sh；完成后启动服务 .venv/bin/python onedraft.py serve，最后把访问地址告诉我。</pre>和 macOS 应用版的差异只有两点：没有打包成 .app / .dmg（双击启动），以及「推送剪映」要装对应平台的剪映。</div></details>
       <details><summary>我的素材会上传吗？</summary><div class="a"><b>不会</b>。转写用<b>本机 SenseVoice 模型</b>，版式在本机无头浏览器里渲染，成片在本机用 ffmpeg 合成；应用版运行时<b>不需要联网</b>。只有你主动使用 AI 写稿或拆解时，稿子的文字才会发给你配置的模型接口。</div></details>
       <details><summary>我不会写代码，能用吗？</summary><div class="a">能。应用版下载打开就是<b>图形界面</b>，第一次启动会<b>自动载入示例项目</b>，点「<b>一键剪辑</b>」就能看到完整流程。命令行和 HTTP 接口只在你想让 Agent 代劳时才用得上。</div></details>
       <details><summary>有没有交流群，可以加入学习？</summary><div class="a">有。<b>官方交流群</b>和大家一起交流剪辑技巧、动效使用和踩坑经验，不定期同步新功能、新动效和最佳实践。入群方式见这份飞书文档：<a href="https://ecn9ttbxaoyk.feishu.cn/docx/BL9OdRY81oGqSpxCSt8cQHFwnvd?from=from_copylink" target="_blank" rel="noopener">点此查看入群指引 →</a></div></details>
@@ -384,11 +383,6 @@ bash workbench/setup.sh
 
 <button class="top" id="topBtn" title="返回顶部"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 14.5l6-6 6 6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 
-<div class="modal" id="demoModal" role="dialog" aria-label="演示视频">
-  <div class="box">
-    <video src="assets/video/demo.mp4" controls playsinline preload="metadata"></video>
-    <button class="x" aria-label="关闭">✕</button>
-  </div>
 </div>
 
 <script src="assets/site.js?v=20261226i"></script>

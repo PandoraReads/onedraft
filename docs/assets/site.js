@@ -54,18 +54,6 @@ const OD_SITE = { owner: 'PandoraReads', repo: 'onedraft' };
 
   onScroll();   // 顶栏的初始状态
 
-  // 演示视频：打开时播放，关掉时暂停
-  const modal = document.getElementById('demoModal'), video = modal.querySelector('video');
-  const close = () => { modal.classList.remove('on'); video.pause(); };
-  document.getElementById('watch').onclick = () => { modal.classList.add('on'); video.currentTime = 0; video.play(); };
-  modal.querySelector('.x').onclick = close;
-  modal.onclick = (e) => { if (e.target === modal) close(); };
-  addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
-  video.addEventListener('loadedmetadata', () => {
-    const n = Math.round(video.duration), el = document.getElementById('watchLen');
-    el.textContent = `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-  });
-
   // 版式片段只在看得到的时候播放，省电
   const lazy = document.querySelectorAll('video[autoplay]');
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
