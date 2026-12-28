@@ -147,7 +147,8 @@ plutil -replace NSHumanReadableCopyright -string "Copyright © 2026 Rae Pam（�
 ICON="$BUILD/icon"; rm -rf "$ICON/car" "$ICON/actool.log"; mkdir -p "$ICON/car"   # 上一次打包留下的日志别混进这次的提示里
 if xcode-select -p >/dev/null 2>&1 && xcrun --find actool >/dev/null 2>&1 && xcrun actool "$ICON/OneDraft.icon" --compile "$ICON/car" \
      --platform macosx --minimum-deployment-target "$MIN_MACOS" --app-icon OneDraft \
-     --output-partial-info-plist "$ICON/car/partial.plist" --output-format human-readable-text >"$ICON/actool.log" 2>&1; then
+     --output-partial-info-plist "$ICON/car/partial.plist" --output-format human-readable-text >"$ICON/actool.log" 2>&1 \
+     && [ -f "$ICON/car/Assets.car" ]; then   # actool 在部分 Xcode（如 CI runner）上返回 0 却不产出 Assets.car：只有真编出来了才用
   cp "$ICON/car/Assets.car" "$APP/Contents/Resources/Assets.car"
   plutil -replace CFBundleIconName -string OneDraft "$PLIST"
   echo "   图标：新格式（新系统按原样渲染）+ .icns（旧系统用）"
