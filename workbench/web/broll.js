@@ -1,4 +1,4 @@
-// 12-11 素材站 B-roll + 配音：设置页「素材与配音」（12-24 起配音支持多个平台）+ 动效工坊抽屉。
+// 12-11 素材站 B-roll + MiniMax 配音：设置页「素材与配音」+ 动效工坊抽屉。
 // 12-21：项目页那块「获取更多素材（B-roll）」面板撤掉了——逐句搜素材、挑候选、换 AI 动效都在时间线画布里做（app.js 尾部的 tlFx*）；
 // 这里只留设置页和工坊抽屉（画布详情栏的「重新生成动效」经 window.openCraft 打开）。
 
@@ -32,25 +32,26 @@ async function renderMediaSettings(sec, activeTab) {
   const tab = activeTab || window.__TTS_TAB || curDef;
   window.__TTS_TAB = tab;
   const meta = PROVS.find((x) => x.id === tab) || PROVS[0];
-  const M = C[tab] || {}, mine = M.voices || [], ids = new Set(mine.map((v) => v.id)), I = C.image || {};
+  const M = C[tab] || {}, mine = M.voices || [], ids = new Set(mine.map((v) => v.id));
   const preList = (C.provider_presets && C.provider_presets[tab]) || (tab === 'minimax' ? (C.presets || []) : []);
   const all = [...mine.map((v) => ({ ...v, mine: true })), ...preList.filter((v) => !ids.has(v.id))];
   const sampleKey = (vid) => (tab === 'minimax' ? '' : tab + '_') + vid.replace(/[^\w.\-()]+/g, '_');
-  const keyRow = (site, k, url, has) => `<div class="mdkey"><div class="mdkey-h"><b>${site}</b><span class="aikey ${has ? 'ok' : 'no'}">${has ? `✓ 有 Key（${esc(has)}）` : '✗ 还没有 Key'}</span>
+  const keyRow = (site, k, url, has, opts = {}) => `<div class="mdkey"><div class="mdkey-h">${opts.chkKey ? `<label class="mdsite-chk" title="勾选后在项目中搜索视频素材时会调用 ${site}"><input type="checkbox" data-msite="${opts.chkKey}" ${opts.checked ? 'checked' : ''}><b>${site}</b></label>` : `<b>${site}</b>`}${opts.tag ? `<span class="mdkey-tag">${esc(opts.tag)}</span>` : ''}<span class="aikey ${has ? 'ok' : 'no'}">${has ? `✓ 有 Key（${esc(has)}）` : '✗ 还没有 Key'}</span>
       <a href="${url}" target="_blank">去申请 Key</a><span style="flex:1"></span><button class="btn sm" data-mdtest="${site}">测试连接</button></div>
     <input type="password" data-mk="${k}" placeholder="${has ? '已有，留空不改；填 - 清掉' : '粘贴 ' + site + ' API Key'}"><div class="mdres" id="mdt-${site}"></div></div>`;
   const hasAnyKey = (id) => id === 'edge' || !!((C[id] || {}).key);
   sec.innerHTML = `<header><h2>素材与配音</h2></header>
-    <p class="k">导演稿里标了「素材」的句子，剪辑时会去 Pexels / Pixabay 搜真实拍摄的空镜铺满画面，口播自动变小窗。Key 只存在这台电脑的配置目录（${esc(odTilde(((window.APP_CFG || {}).conf_dir || '') + '/media_config.json'))}）。</p>
+    <p class="k">导演稿里标了「素材」的句子，剪辑时会按下方勾选的视频素材站（Pexels / Pixabay）搜空镜铺满画面，也可以在项目里用 Pexafy 搜免费高清图片。Key 只存在这台电脑的 ~/.opencut/media_config.json。</p>
     <div class="mdgrid">
       <div class="mdcard"><h3>素材站</h3>
-        ${keyRow('Pexels', 'pexels_key', 'https://www.pexels.com/api/', C.pexels)}
-        ${keyRow('Pixabay', 'pixabay_key', 'https://pixabay.com/api/docs/', C.pixabay)}
+        ${keyRow('Pexels', 'pexels_key', 'https://www.pexels.com/api/', C.pexels, { chkKey: 'pexels_enabled', checked: C.pexels_enabled !== false, tag: '视频' })}
+        ${keyRow('Pixabay', 'pixabay_key', 'https://pixabay.com/api/docs/', C.pixabay, { chkKey: 'pixabay_enabled', checked: C.pixabay_enabled !== false, tag: '视频' })}
+        ${keyRow('Pexafy', 'pexafy_key', 'https://pexafy.com/', C.pexafy, { tag: '免费图片' })}
         <div class="row" style="gap:12px;margin-top:10px">
           <label class="f">素材密度（写导演稿时配几句）<select id="mdDensity">${(C.densities || ['少', '中', '多']).map((d) => `<option ${d === C.density ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
           <label class="f">挑片方式<select id="mdPick"><option value="1" ${C.ai_pick ? 'selected' : ''}>AI 看预览帧挑最贴合的</option><option value="0" ${C.ai_pick ? '' : 'selected'}>用素材站排第一的</option></select></label>
         </div>
-        <p class="k">免费额度：Pexels 每小时 200 次、每月 2 万次；Pixabay 每分钟 100 次，搜索结果缓存 24 小时。一条视频大约搜 10 次。</p>
+        <p class="k">勾选 Pexels / Pixabay 决定项目里「搜一批」调用哪家视频站（都勾选则两家合并交替展示）；Pexafy 用于项目里的「搜免费图片」。搜索结果缓存 24 小时。</p>
         ${(() => {
           const AVP = C.ai_video_providers || [
             { id: 'openai', name: 'OpenAI 兼容', default_url: 'https://api.openai.com/v1', default_model: 'sora-2', key_url: 'https://platform.openai.com/api-keys' },
@@ -73,6 +74,21 @@ async function renderMediaSettings(sec, activeTab) {
               <label class="f" style="flex:1">模型（Model）<input type="text" id="avModel" value="${esc(AV.model || ameta.default_model || '')}" placeholder="如 sora-2"></label>
             </div>
             <div class="mdres" id="mdt-AI 视频"></div>
+          </div>`;
+        })()}
+        ${(() => {
+          const AI = C.ai_image || {};
+          const hasDirect = !!AI.key;
+          const hasEnv = !hasDirect && !!AI.env_key;
+          const stTxt = hasDirect ? `✓ 有 Key（${esc(AI.key)}）` : hasEnv ? `✓ 复用 openai.env（${esc(AI.env_key)}）` : '✗ 还没有 Key';
+          return `<div class="aiv-box" style="margin-top:12px">
+            <div class="mdkey-h" style="margin-bottom:8px"><b>AI 图片生成（B-roll 配图）</b><span class="aikey ${hasDirect || hasEnv ? 'ok' : 'no'}">${stTxt}</span><span style="flex:1"></span><button class="btn sm" data-mdtest="AI 生图">测试连接</button></div>
+            <div class="mdkey" style="margin-bottom:8px"><input type="password" id="aiImgKey" placeholder="${hasDirect ? '已有，留空不改；填 - 清掉并回退 openai.env' : hasEnv ? '已自动复用 ~/.opencut/openai.env；填新 Key 可覆盖' : '粘贴生图 API Key（兼容 OpenAI /images/generations）'}"></div>
+            <div class="row" style="gap:10px">
+              <label class="f" style="flex:1.2">Base URL<input type="text" id="aiImgUrl" value="${esc(AI.base_url || 'https://oraapi.ai/v1')}" placeholder="https://oraapi.ai/v1"></label>
+              <label class="f" style="flex:1">模型（Model）<input type="text" id="aiImgModel" value="${esc(AI.model || 'gpt-image-2.5')}" placeholder="如 gpt-image-2.5"></label>
+            </div>
+            <div class="mdres" id="mdt-AI 生图"></div>
           </div>`;
         })()}</div>
       <div class="mdcard">
@@ -100,12 +116,6 @@ async function renderMediaSettings(sec, activeTab) {
             ${v.mine ? `<button class="btn sm ghost" data-delv="${esc(v.id)}">删掉</button>` : ''}</div>`; }).join('')}</div>
         <div class="mdadd"><input type="text" id="mdNewId" placeholder="自定义 / 复刻音色 ID"><input type="text" id="mdNewName" placeholder="叫法，比如「我自己」"><button class="btn sm" id="mdAddV">加进来</button></div>
         <div class="mdres" id="mdVoiceMsg"></div></div>
-      <div class="mdcard"><h3>AI 封面（生图接口）</h3>
-        <div class="mdkey"><div class="mdkey-h"><b>API Key</b><span class="aikey ${I.key ? 'ok' : 'no'}">${I.key ? `✓ 有 Key（${esc(I.key)}）` : '✗ 还没有 Key'}</span></div>
-          <input type="password" id="imKey" placeholder="${I.key ? '已有，留空不改；填 - 清掉' : '粘贴生图接口的 API Key'}"></div>
-        <div class="row" style="gap:12px"><label class="f">模型<input type="text" id="imModel" value="${esc(I.model || 'gpt-image-1')}"></label>
-          <label class="f">接口地址<input type="text" id="imUrl" value="${esc(I.base_url || '')}"></label></div>
-        <p class="k" style="margin:10px 0 6px">草稿页「生成封面」用：OpenAI 兼容的 /images/generations（OpenAI 官方，或任何兼容的服务）。每张封面调用一次，按你的接口计费；不配不影响其余功能，HTML 模板封面也不需要它。</p></div>
     </div>
     <div class="row" style="margin-top:12px"><button class="btn primary" id="mdSave">保存素材与配音设置</button></div>`;
   const collect = (nextDef) => {
@@ -121,11 +131,13 @@ async function renderMediaSettings(sec, activeTab) {
     return {
       pexels_key: $('[data-mk="pexels_key"]', sec).value.trim(),
       pixabay_key: $('[data-mk="pixabay_key"]', sec).value.trim(),
+      pexafy_key: ($('[data-mk="pexafy_key"]', sec) || {}).value?.trim() || '',
+      pexels_enabled: !!($('[data-msite="pexels_enabled"]', sec) || {}).checked,
+      pixabay_enabled: !!($('[data-msite="pixabay_enabled"]', sec) || {}).checked,
       density: $('#mdDensity', sec).value,
       ai_pick: $('#mdPick', sec).value === '1',
       tts_provider: nextDef || curDef,
       [tab]: provCfg,
-      image: { key: $('#imKey', sec).value.trim(), model: $('#imModel', sec).value.trim(), base_url: $('#imUrl', sec).value.trim() },
       ai_video: {
         protocol: ($('#avProto', sec) || {}).value || 'openai',
         key: ($('#avKey', sec) || {}).value?.trim() || '',
@@ -133,12 +145,18 @@ async function renderMediaSettings(sec, activeTab) {
         model: ($('#avModel', sec) || {}).value?.trim() || '',
         duration: Number(($('#avDur', sec) || {}).value || 5),
       },
+      ai_image: {
+        key: ($('#aiImgKey', sec) || {}).value?.trim() || '',
+        base_url: ($('#aiImgUrl', sec) || {}).value?.trim() || '',
+        model: ($('#aiImgModel', sec) || {}).value?.trim() || '',
+      },
     };
   };
   const save = async (msg, nextDef) => { await api('/api/media/config', collect(nextDef)); if (msg) toast(msg); };
   $$('[data-ttstab]', sec).forEach((b) => b.onclick = () => renderMediaSettings(sec, b.dataset.ttstab));
   $('#ttsSetDef', sec).onclick = async () => { try { await save(`已将「${meta.name}」设为默认配音平台`, tab); renderMediaSettings(sec, tab); } catch (e) { toast(e.message, true); } };
   $('#mdSave', sec).onclick = async () => { try { await save('素材与配音设置已保存'); renderMediaSettings(sec, tab); } catch (e) { toast(e.message, true); } };
+  $$('[data-msite]', sec).forEach((chk) => chk.onchange = async () => { try { await save('视频素材站选择已保存'); } catch (e) { toast(e.message, true); } });
   $('#avProto', sec) && ($('#avProto', sec).onchange = (e) => {
     const opt = e.target.selectedOptions[0]; if (!opt) return;
     if (opt.dataset.url) $('#avUrl', sec).value = opt.dataset.url;
@@ -151,7 +169,7 @@ async function renderMediaSettings(sec, activeTab) {
     try {
       await save();
       const r = await api('/api/media/test', { site });
-      const okMsg = site === 'AI 视频' ? (r.msg || '连通正常') : `连通了，试搜「city night」找到 ${r.n} 段能用的竖版素材`;
+      const okMsg = (site === 'AI 视频' || site === 'AI 生图' || site === 'Pexafy') ? (r.msg || `连通了，找到 ${r.n ?? 0} 条素材`) : `连通了，试搜「city night」找到 ${r.n} 段能用的竖版素材`;
       if (box) box.innerHTML = `<div class="banner ok big">${esc(okMsg)}</div>`;
     } catch (e) { if (box) box.innerHTML = `<div class="banner err big">${esc(e.message)}</div>`; }
     b.disabled = false; b.textContent = '测试连接';
@@ -205,92 +223,7 @@ async function renderMediaSettings(sec, activeTab) {
     const id = b.dataset.delv, idx = mine.findIndex((v) => v.id === id);
     if (idx < 0) return;
     mine.splice(idx, 1);
-    const r0 = $('[name="mdDef"]:checked', sec); if (r0 && r0.value === id) r0.checked = false;   // 删掉的正好是默认音色：默认音色一并取消，不留一个列表里没有的
     try { await save('音色已删掉'); renderMediaSettings(sec, tab); } catch (e) { toast(e.message, true); }
   });
 }
 
-function closeCraft() { const m = document.getElementById('craftMask'); if (m) m.remove(); }
-
-async function openCraft(pid, r, running) {
-  closeCraft();
-  const layouts = ((typeof LIB !== 'undefined' && LIB && LIB.layouts) || []).filter((x) => x.previewable || x.name === r.m_layout);
-  const mask = document.createElement('div');
-  mask.id = 'craftMask'; mask.className = 'craft-mask';
-  mask.innerHTML = `<div class="craft-sheet">
-    <div class="craft-head"><b>动效工坊 · ${esc(r.id)}</b><span>${esc((r.text || '').slice(0, 48))}${(r.text || '').length > 48 ? '…' : ''} · 约 ${r.need || '?'} 秒</span><button class="btn sm ghost" id="cClose">✕</button></div>
-    <div class="craft-body">
-      <div class="craft-left">
-        <label class="f"><span class="craft-lbl-row"><span>想要什么画面（提示词，留给 AI 的要求；留空 = 只按这句内容配）</span><button type="button" class="btn sm" id="cAnalyze" title="让 AI 根据这句口播内容生成动效提示词，并从决策库推荐最合适的动效版式">🧠 AI 分析</button></span><textarea id="cPrompt" rows="3" placeholder="例如：大字金句居中，突出「确定性」三个字；或：三步流程，第一步高亮">${esc(r.m_prompt || '')}</textarea></label>
-        <div id="cAiBox" class="craft-aibox" style="display:none"></div>
-        <label class="f">版式（留空 = 让 AI 按决策库自动挑）<select id="cLayout"><option value="">让 AI 选</option>${layouts.map((x) => `<option value="${esc(x.name)}" ${x.name === r.m_layout ? 'selected' : ''}>${esc(x.label)}（${esc(x.name)}）</option>`).join('')}</select></label>
-        <div class="craft-btns"><button class="btn primary" id="cGo">渲染预览</button><button class="btn" id="cApply" disabled title="满意这版再采纳；采纳后自动重新剪进成片">采纳这版</button><span class="k" id="cMsg"></span></div>
-      </div>
-      <div class="craft-right">
-        <div class="craft-prev-h">渲染预览</div>
-        <div class="craft-prev" id="cPrev"><div class="craft-empty">点左侧「渲染预览」看效果<br>预览不影响成片，满意才采纳</div></div>
-      </div>
-    </div>
-  </div>`;
-  document.body.appendChild(mask);
-  mask.onclick = (e) => { if (e.target === mask) closeCraft(); };
-  $('#cClose').onclick = closeCraft;
-  const msg = (t, bad) => { const el = $('#cMsg'); el.style.color = bad ? 'var(--err, #e5484d)' : 'var(--soft)'; el.textContent = t; };
-  const syncRecActive = () => {
-    const cur = $('#cLayout').value;
-    $('#cAiBox').querySelectorAll('[data-crec]').forEach((x) => x.classList.toggle('on', x.dataset.crec === cur));
-  };
-  $('#cLayout').onchange = syncRecActive;
-  $('#cAnalyze').onclick = async () => {
-    const btn = $('#cAnalyze'), box = $('#cAiBox');
-    btn.disabled = true; btn.textContent = 'AI 分析中…'; msg('');
-    try {
-      const res = await api(`/api/projects/${encodeURIComponent(pid)}/motion-analyze`, { id: r.id, prompt: $('#cPrompt').value.trim() });
-      if (res.prompt) $('#cPrompt').value = res.prompt;
-      const recs = res.recommendations || [];
-      box.style.display = 'block';
-      box.innerHTML = `<div class="craft-aihead">
-          <b class="craft-intent">判定意图：${esc(res.intent_name || res.intent || '—')}</b>
-          ${res.secondary_intent_name ? `<span class="tag">${esc(res.secondary_intent_name)}</span>` : ''}
-        </div>
-        ${res.reason ? `<div class="craft-aireason">${esc(res.reason)}</div>` : ''}
-        ${recs.length ? `<div class="craft-recs">${recs.map((x) => `<button type="button" class="craft-rec" data-crec="${esc(x.name)}" title="${esc(x.when || '')}">
-            <span class="craft-rec-t"><b>${esc(x.label)}</b><small>${esc(x.name)}${x.tone ? ' · ' + esc(x.tone) : ''}</small></span>
-            ${x.why || x.when ? `<small class="craft-rec-d">${esc((x.why || x.when).slice(0, 36))}</small>` : ''}
-          </button>`).join('')}</div>` : ''}`;
-      box.querySelectorAll('[data-crec]').forEach((b) => b.onclick = () => {
-        $('#cLayout').value = b.dataset.crec;
-        syncRecActive();
-        msg(`已选推荐版式：${b.dataset.crec}`);
-      });
-      if (recs[0] && !$('#cLayout').value) {
-        $('#cLayout').value = recs[0].name;
-      }
-      syncRecActive();
-      msg('已生成提示词并推荐匹配版式');
-    } catch (e) { msg('AI 分析失败：' + e.message, true); }
-    finally { btn.disabled = false; btn.textContent = '🧠 AI 分析'; }
-  };
-  const go = $('#cGo');
-  go.onclick = async () => {
-    go.disabled = true; go.textContent = '渲染中…（十几秒）'; msg('');
-    $('#cPrev').innerHTML = '<div class="craft-empty">正在让 AI 选版式 / 填内容并渲染……</div>';
-    try {
-      const res = await api(`/api/projects/${encodeURIComponent(pid)}/motion-craft`, { id: r.id, prompt: $('#cPrompt').value.trim(), layout: $('#cLayout').value });
-      $('#cPrev').innerHTML = `<video src="${esc(res.preview)}?t=${Date.now()}" controls autoplay muted loop playsinline></video><div class="k">版式：${esc(res.layout)} · ${res.need} 秒</div>`;
-      $('#cApply').disabled = false; msg('预览好了，满意就点「采纳这版」');
-    } catch (e) { $('#cPrev').innerHTML = `<div class="craft-empty">没渲染出来：${esc(e.message)}</div>`; msg('渲染失败', true); }
-    go.disabled = false; go.textContent = '渲染预览';
-  };
-  $('#cApply').onclick = async () => {
-    $('#cApply').disabled = true; msg('采纳中…');
-    try {
-      const res = await api(`/api/projects/${encodeURIComponent(pid)}/motion-craft`, { id: r.id, apply: true });
-      msg(''); closeCraft(); toast(res.msg || '已采纳');
-      LAST = ''; renderProject();
-      const runBtn = $('#tlFxRun'); if (runBtn && !runBtn.disabled) runBtn.click();   // 采纳后自动重跑（时间线画布工具条上的「按现在的选择重新剪」：素材 → 时间线 → 预览）；正在跑 / 没有素材句时不点
-    } catch (e) { msg(e.message, true); $('#cApply').disabled = false; }
-  };
-}
-
-window.openCraft = openCraft;   // 12-20 时间线详情栏也要开工坊抽屉

@@ -1,4 +1,4 @@
-"""OneDraft 统一编译器：timeline.json -> 剪映草稿
+"""OpenCut 统一编译器：timeline.json -> 剪映草稿
 用法：python3 engine/compile.py <timeline.json> [--name 草稿名]
 格式说明见 engine/SCHEMA.md"""
 import os, sys, json, uuid, time, argparse
@@ -23,12 +23,12 @@ def free_name(name):
         n = f"{name}_v{i}"; i += 1
     return n
 
-def place(W, H, vw, vh, win):
+def place(W, H, vw, vh, win, fit="contain"):
     """把素材放进画布上的窗口 {x,y,w,h}（像素），返回 ClipSettings。win=None 表示铺满（剪映默认适应画布）。"""
     if not win:
         return d.ClipSettings()
     f = min(W / vw, H / vh); fw, fh = vw * f, vh * f
-    s = min(win["w"] / fw, win["h"] / fh)
+    s = max(win["w"] / fw, win["h"] / fh) if fit == "cover" else min(win["w"] / fw, win["h"] / fh)
     return d.ClipSettings(scale_x=s, scale_y=s,
                           transform_x=(win["x"] + win["w"] / 2 - W / 2) / (W / 2),
                           transform_y=(H / 2 - (win["y"] + win["h"] / 2)) / (H / 2))
@@ -176,6 +176,15 @@ def compile_timeline(tl, name=None):
             s.add_segment(d.VideoSegment(im, TR(0, t0), volume=0), tk)
         if bg.get("still") and t0 < TOTAL:
             s.add_segment(d.VideoSegment(resolve(bg["still"]), TR(t0, TOTAL - t0)), tk)
+        elif bg.get("loop") and t0 < TOTAL:
+            lm = d.VideoMaterial(resolve(bg["loop"]))
+            cur_bg = t0
+            while cur_bg < TOTAL:
+                du = min(lm.duration, TOTAL - cur_bg)
+                if du <= 0:
+                    break
+                s.add_segment(d.VideoSegment(lm, TR(cur_bg, du), source_timerange=TR(0, du), volume=0), tk)
+                cur_bg += du
 
     # ---------- B-roll 序列（motion 版式等全屏片段，按顺序排） ----------
     cur_b = 0
@@ -198,12 +207,17 @@ def compile_timeline(tl, name=None):
         amat = d.AudioMaterial(asrc) if asrc else None
         pm = d.VideoMaterial(resolve(b["pip_src"])) if b.get("pip_src") else m
         pip_dt = us(b.get("pip_offset", 0))   # 摄像头相对录屏的时间差（秒，摄像头晚开始为正）
-        # 包装预设的章节转场：转场时间落在某段中间时，把这段在那里切开，转场才有地方放
+        # 包装预设的章节转场 + 出镜运镜（camera_spans）：边界落在某段中间时切开，转场和缩放才准确落点
         cuts_, t_ = [], b.get("start", 0)
-        tts = sorted(x["at"] for x in tl.get("transitions", []))
+        cams = b.get("camera_spans") or []
+        split_pts = sorted(set(
+            [x["at"] for x in tl.get("transitions", [])] +
+            [float(x["start"]) for x in cams if x.get("start") is not None] +
+            [float(x["end"]) for x in cams if x.get("end") is not None]
+        ))
         for c in b["_cuts"]:
             sp_ = c.get("speed", 1.0); d_ = (c["src_end"] - c["src_start"]) / sp_; a_ = c["src_start"]
-            for at in tts:
+            for at in split_pts:
                 if t_ + 0.3 < at < t_ + d_ - 0.3:
                     mid = a_ + (at - t_) * sp_; cuts_.append(dict(c, src_start=a_, src_end=mid)); d_ -= at - t_; t_ = at; a_ = mid
             cuts_.append(dict(c, src_start=a_)); t_ += d_
@@ -212,9 +226,30 @@ def compile_timeline(tl, name=None):
             ss = us(c["src_start"]); sdur = min(us(c["src_end"]), m.duration) - ss
             dur = round(sdur / sp)
             if dur <= 0: continue
+            cs = place(W, H, m.width, m.height, b.get("window"), b.get("fit", "contain"))
+            mid_t = (cur + dur / 2) / US
+            cam_sp = next((x for x in cams if float(x["start"]) <= mid_t <= float(x["end"])), None)
+            if cam_sp and cam_sp.get("mode") == "punch_in":
+                sc_ = float(cam_sp.get("scale", 1.15))
+                cs.scale_x = round((cs.scale_x or 1.0) * sc_, 4)
+                cs.scale_y = round((cs.scale_y or 1.0) * sc_, 4)
+                log.append(f"  运镜 {cur/US:.1f}s：硬切放大 {sc_:.2f}x")
             seg = d.VideoSegment(m, TR(cur, dur), source_timerange=TR(ss, sdur), speed=sp,
                                  volume=0 if amat else b.get("volume", 1.0),
-                                 clip_settings=place(W, H, m.width, m.height, b.get("window")))
+                                 clip_settings=cs)
+            if cam_sp and cam_sp.get("mode") in ("push_in", "pull_out"):
+                cm_ = cam_sp["mode"]
+                span_d = max(0.05, float(cam_sp["end"]) - float(cam_sp["start"]))
+                p0 = max(0.0, min(1.0, (cur / US - float(cam_sp["start"])) / span_d))
+                p1 = max(0.0, min(1.0, ((cur + dur) / US - float(cam_sp["start"])) / span_d))
+                base_s = cs.scale_x or 1.0
+                f_s = float(cam_sp.get("from", 1.0 if cm_ == "push_in" else 1.12))
+                t_s = float(cam_sp.get("to", 1.12 if cm_ == "push_in" else 1.0))
+                s0 = round(base_s * (f_s + (t_s - f_s) * p0), 4)
+                s1 = round(base_s * (f_s + (t_s - f_s) * p1), 4)
+                seg.add_keyframe(d.KeyframeProperty.uniform_scale, 0, s0)
+                seg.add_keyframe(d.KeyframeProperty.uniform_scale, dur, s1)
+                log.append(f"  运镜 {cur/US:.1f}s：{'缓推' if cm_ == 'push_in' else '缓拉'} {s0:.2f}x→{s1:.2f}x")
             done = look.apply(seg, c.get("look", b.get("look", {"preset": "口播·常用"})))  # 不写 look 时默认用常用美颜
             if done: log.append(f"  口播 {cur/US:.1f}s：" + "、".join(done))
             fill = b.get("fill")
@@ -284,7 +319,7 @@ def compile_timeline(tl, name=None):
                                  speed=g["speed"], volume=rec.get("volume", 0), clip_settings=rec_cs())
             done = look.apply(seg, g.get("look", rec.get("look")))
             if done: log.append(f"  录屏 {cur/US:.1f}s：" + "、".join(done))
-            # 黑边默认用模糊背景；"fill": false 关闭；只在没有装饰框背景时生效
+            # 黑边默认用模糊背景（Rae 12-03 选定）；"fill": false 关闭；只在没有装饰框背景时生效
             fill = rec.get("fill", "blur" if not bg and not rec.get("window") else None)
             if isinstance(fill, list): fill = fill[min(len(fill) - 1, segs.index(g))]
             if fill == "blur": seg.add_background_filling("blur", rec.get("blur", 0.375))
@@ -301,7 +336,7 @@ def compile_timeline(tl, name=None):
         st = us(ov.get("start", 0)); so = us(ov.get("source_start", 0))
         du = min(m.duration - so, us(ov["end"]) - st if "end" in ov else m.duration, TOTAL - st)
         if du <= 0: continue
-        cs = rec_cs() if ov.get("fit") == "recording" else place(W, H, m.width, m.height, ov.get("window"))
+        cs = rec_cs() if ov.get("fit") == "recording" else place(W, H, m.width, m.height, ov.get("window"), ov.get("fit", "contain"))
         seg = d.VideoSegment(m, TR(st, du), source_timerange=TR(so, du) if so else None, volume=0, clip_settings=cs)
         if ov.get("fit") == "recording" and cam: apply_cam(seg, st, du, 1.0, "timeline")
         bl = ov.get("blend", "normal")
@@ -405,7 +440,7 @@ def compile_timeline(tl, name=None):
             st = us(c["start"]); du = max(us(c["end"]) - st, 400000)
             if st >= TOTAL: continue
             du = min(du, TOTAL - st)
-            # 字体 / 描边 / 底色 / 重点词颜色 / 入场动画来自包装预设；karaoke = 逐字点亮（对标拆解 M15）
+            # 字体 / 描边 / 底色 / 重点词颜色 / 入场动画来自包装预设；karaoke = 逐字点亮（对标拆解 dbs4 M15）
             try: seg = PK.caption_segment(c["text"], TR(st, du), dict(cap, y=y), (W, H), cap.get("keyword_list", []))
             except Exception as e:
                 log.append(f"字幕样式跳过「{c['text']}」：{e}")
@@ -414,6 +449,27 @@ def compile_timeline(tl, name=None):
             try: s.add_segment(seg, tk); n += 1
             except Exception as e: log.append(f"字幕跳过「{c['text']}」：{e}")
         log.append(f"字幕：{n} 条" + ("（卡拉OK 逐字点亮）" if cap.get("karaoke") else ""))
+
+    # ---------- 译文字幕（双语第二字幕轨） ----------
+    cap_bi = tl.get("captions_bi")
+    if cap_bi:
+        tk = track("text", "译文字幕"); n_bi = 0
+        items_bi = load_json(cap_bi["src"])["captions"]
+        y_bi = cap_bi.get("y", (H - 100 if W > H else 1410))
+        for c in items_bi:
+            txt_bi = (c.get("text") or "").strip()
+            if not txt_bi: continue
+            st = us(c["start"]); du = max(us(c["end"]) - st, 400000)
+            if st >= TOTAL: continue
+            du = min(du, TOTAL - st)
+            try: seg = PK.caption_segment(txt_bi, TR(st, du), dict(cap_bi, y=y_bi), (W, H), [])
+            except Exception as e:
+                log.append(f"译文字幕样式跳过「{txt_bi}」：{e}")
+                seg = d.TextSegment(txt_bi, TR(st, du), style=d.TextStyle(size=cap_bi.get("size", 7), color=H2(cap_bi.get("color", "#FFFFFF")), bold=False, align=1),
+                                    border=d.TextBorder(color=H2(cap_bi.get("border", "#000000")), width=25), clip_settings=d.ClipSettings(transform_y=(H / 2 - y_bi) / (H / 2)))
+            try: s.add_segment(seg, tk); n_bi += 1
+            except Exception as e: log.append(f"译文字幕跳过「{txt_bi}」：{e}")
+        log.append(f"译文字幕：{n_bi} 条")
 
     # ---------- 讲解 / 配音 ----------
     if narr_mat:

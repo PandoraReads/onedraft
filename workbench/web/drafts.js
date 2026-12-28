@@ -67,7 +67,7 @@ async function renderDrafts() {
   const card = (c) => {
     const title = c.titles[0] || c.topic;
     const chips = [ASPECT_TXT[c.aspect] || (c.aspect ? c.aspect : '画幅未定'), ...(c.platform.length ? c.platform : ['平台未定'])];
-    return `<div class="dfc ${STAGE_CLS[c.stage]}${c.archived ? ' archived' : ''}" data-card="${esc(c.id)}">
+    return `<div class="dfc ${STAGE_CLS[c.stage]}${c.archived ? ' archived' : ''}" data-card="${esc(c.id)}" draggable="true" data-od-drag-kind="draft" data-od-drag-id="${esc(c.id)}" data-od-drag-title="${esc(title)}">
       ${coverBlock(c)}
       <div class="dfb">
         <div class="dfh">
@@ -103,7 +103,7 @@ async function renderDrafts() {
   const listView = (arr) => `<div class="dlwrap"><table class="dlist"><thead><tr><th></th><th>标题</th><th>阶段</th><th>画幅</th><th>平台</th><th>进度</th><th>文件</th><th>更新</th><th></th></tr></thead><tbody>
     ${arr.map((c) => { const title = c.titles[0] || c.topic; const real = c.projects.filter((p) => !p.test);
       const st = [['文案', c.has_script], ['封面', c.covers.length > 0], ['剪辑', real.some((p) => p.pushed || p.final)], ['发布文案', c.publish.length > 0], ['已发布', Object.values(c.links).some((v) => v)]];
-      return `<tr data-row="${esc(c.id)}">
+      return `<tr data-row="${esc(c.id)}" draggable="true" data-od-drag-kind="draft" data-od-drag-id="${esc(c.id)}" data-od-drag-title="${esc(title)}">
         <td class="dlc">${c.covers.length ? `<img src="${c.covers[0]}">` : '<span class="nocov"></span>'}</td>
         <td class="dlt"><b>${esc(title)}</b>${c.stage === '选题' && c.note ? `<div class="k">${esc(c.note.slice(0, 40))}</div>` : ''}${c.stage === '选题' ? `<div class="k">${c.claimed ? '文案 Skill 已领取' : '等文案 Skill 领取'}</div>` : ''}</td>
         <td><span class="stg ${STAGE_CLS[c.stage]}">${c.stage}</span></td>
@@ -275,7 +275,7 @@ function xhsPreview(c) {
   const detail = `<div class="xdet">
       <div class="xnav"><span>‹</span><i class="xav">${esc(accName[0] || '我')}</i><b>${esc(accName)}</b><span class="xfollow">关注</span><span>⤴</span></div>
       <div class="xmedia" style="aspect-ratio:${ar}">${coverHtml('xmimg')}${isVideo ? '<span class="xplay big">▶</span>' : '<span class="xdots"><i class="on"></i></span>'}</div>
-      <div class="xbody"><h4>${esc(title)}</h4><div class="xtext">${tagHtml(body)}${tags ? `\n${tagHtml(tags)}` : ''}</div><div class="xdate">${date} 编辑</div></div>
+      <div class="xbody"><h4>${esc(title)}</h4><div class="xtext">${tagHtml(body)}${tags ? `\n${tagHtml(tags)}` : ''}</div><div class="xdate">${date} 编辑于 四川</div></div>
       <div class="xcm"><div class="xcmh">共 1 条评论</div>${pin ? `<div class="xc"><i class="xav sm">${esc(accName[0] || '我')}</i><div><div class="xcn">${esc(accName)} <span class="xauthor">作者</span> <span class="xpin">置顶</span></div><div class="xct">${esc(pin)}</div></div></div>` : '<div class="xc soft">（还没有置顶评论）</div>'}</div>
       <div class="xbar"><span class="xin">说点什么…</span><span>♡ 赞</span><span>☆ 收藏</span><span>💬 评论</span></div></div>`;
   const box = modal(`<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 style="margin:0">📱 小红书预览</h2><div class="row" style="gap:8px"><div class="seg" id="xhsTab"><button data-x="d" class="on">笔记页</button><button data-x="f">发现页</button></div><button class="btn sm" onclick="closeModal()">关闭</button></div></div>

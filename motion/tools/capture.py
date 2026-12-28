@@ -43,6 +43,7 @@ def main():
     ap.add_argument("html"); ap.add_argument("out")
     ap.add_argument("--fps", type=int, default=30); ap.add_argument("--crf", type=int, default=14)
     ap.add_argument("--snapshot", default="")
+    ap.add_argument("--transparent", action="store_true", help="输出带 Alpha 透明通道（截图为透明 PNG，视频为 ProRes 4444 .mov）")
     a = ap.parse_args()
     from playwright.sync_api import sync_playwright
     with sync_playwright() as pw:
@@ -52,21 +53,25 @@ def main():
             out = Path(a.out); out.mkdir(parents=True, exist_ok=True); files = []
             for k, t in enumerate(float(x) for x in a.snapshot.split(",")):
                 t = min(t, meta["d"]); seek(page, t)
-                f = out / f"frame-{k:02d}-at-{t:g}s.png"; page.screenshot(path=str(f), clip=clip); files.append(str(f))
+                f = out / f"frame-{k:02d}-at-{t:g}s.png"; page.screenshot(path=str(f), clip=clip, omit_background=bool(a.transparent)); files.append(str(f))
             browser.close(); print(json.dumps({"snapshots": files})); return
         total = round(meta["d"] * a.fps)
-        ff = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", str(a.fps), "-c:v", "png", "-i", "-",
-                               "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", str(a.crf), "-preset", "medium", "-movflags", "+faststart", a.out],
-                              stdin=subprocess.PIPE)
+        if a.transparent:
+            ff_cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", str(a.fps), "-c:v", "png", "-i", "-",
+                      "-c:v", "prores_ks", "-profile:v", "4444", "-pix_fmt", "yuva444p10le", "-vendor", "apl0", a.out]
+        else:
+            ff_cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", str(a.fps), "-c:v", "png", "-i", "-",
+                      "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", str(a.crf), "-preset", "medium", "-movflags", "+faststart", a.out]
+        ff = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE)
         for i in range(total):
             seek(page, i / a.fps)
-            ff.stdin.write(page.screenshot(type="png", clip=clip))
+            ff.stdin.write(page.screenshot(type="png", clip=clip, omit_background=bool(a.transparent)))
             if i % 30 == 0:
                 print(json.dumps({"progress": round(i / total, 3)}), flush=True)
         ff.stdin.close(); ff.wait(); browser.close()
         if ff.returncode != 0:
             sys.exit("ffmpeg 失败")
-        print(json.dumps({"out": a.out, "frames": total, "size": [meta["w"], meta["h"]], "duration": meta["d"]}))
+        print(json.dumps({"out": a.out, "frames": total, "size": [meta["w"], meta["h"]], "duration": meta["d"], "transparent": bool(a.transparent)}))
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-"""OneDraft · 写稿（12-10）：草稿页里直接生成口播稿 → 作者确认 → 导演稿 → 发布文案 → 封面。
+"""OneDraft · 写稿（12-10）：草稿页里直接生成口播稿 → 作者确认 → 导演稿 → 发布文案 → 封面，不再去 Claude 对话。
 
 文件都写在草稿卡片文件夹 scripts/<id>/：
   voice.json        口播稿（AI 生成 + 作者改 + 确认）；导演稿以它为准
@@ -15,12 +15,12 @@ import drafts as D
 import od_paths as OP
 import persona as PN
 
-ROOT = OP.CODE_ROOT
+ROOT = OP.CODE_ROOT   # 程序根目录（只读资源：engine/、motion/）
 SCRIPTS = OP.SCRIPTS
 PROMPTS = Path(__file__).resolve().parent / "prompts"
-MODE_DESC = {"rebuild": "重构：按选题从素材库挑结构，重新组织成新稿", "replicate": "复刻：还原对标的标题公式和开头，结构逐段模仿，内容换成你的话题",
-             "derive": "二创：保留参考的选题、钩子句式和要点顺序，内容换成你的经验和口吻", "retopic": "换题重写：保留参考稿的结构和节奏，内容换成新选题",
-             "outline": "按你的大纲写：大纲的顺序和要点不改，只补充例子、数字和口语", "own": "用你的原稿：逐字保留原文，只断句、分章节、做标注"}
+MODE_DESC = {"rebuild": "重构：按选题从素材库挑结构，重新组织成新稿", "replicate": "复刻：还原对标的标题公式和开头，结构逐段模仿，内容换成作者的话题",
+             "derive": "二创：保留参考的选题、钩子句式和要点顺序，内容换成作者的经验和口吻", "retopic": "换题重写：保留参考稿的结构和节奏，内容换成新选题",
+             "outline": "按作者的大纲写：大纲的顺序和要点不改，只补充例子、数字和口语", "own": "用作者的原稿：逐字保留原文，只断句、分章节、做标注"}
 INTENT_MODE = {"topic": "rebuild", "derive": "derive", "replicate": "replicate", "outline": "outline", "own": "own"}
 
 
@@ -35,7 +35,7 @@ def wj(p, o): Path(p).write_text(json.dumps(o, ensure_ascii=False, indent=2), en
 def tpl(name, **kw):
     t = (PROMPTS / f"{name}.md").read_text(encoding="utf-8")
     for k, v in kw.items(): t = t.replace("{{" + k + "}}", v if isinstance(v, str) else json.dumps(v, ensure_ascii=False))
-    return PN.fill(t)   # {{user}} / {{persona}} → 设置页里的称呼和人设
+    return t
 
 
 def cdir(cid):
@@ -53,7 +53,7 @@ def prefs():
     t = ""
     try: t = (SCRIPTS / "修改记录.md").read_text(encoding="utf-8")
     except Exception: pass
-    rows = [ln for ln in t.splitlines() if ln.startswith("|") and not ln.startswith("|---") and "改了什么" not in ln]
+    rows = [ln for ln in t.splitlines() if ln.startswith("|") and not ln.startswith("|---") and "作者改了什么" not in ln]
     return "\n".join(rows[-60:]) or "（还没有记录）"
 
 
@@ -71,14 +71,14 @@ def lib_brief(name, keys, n=40):
 
 def packagings():
     out = []
-    for f, _ in OP.packaging_preset_files():   # 内置的 + 用户在素材库上传的
+    for f in sorted((None).glob("*.json")):
         p = jl(f, {}) or {}
         out.append(f"{p.get('id', f.stem)}（{p.get('name', '')}：{(p.get('desc') or '')[:40]}；风格 {p.get('style_pack', '')}）")
     return "；".join(out)
 
 
 def packaging(pid):
-    return jl(OP.packaging_preset_path(pid), {}) or {}
+    return jl(None / f"{pid}.json", {}) or {}
 
 
 def ref_text(cid, meta):
@@ -121,20 +121,76 @@ def guide_text():
     return "\n".join("## " + p for p in parts if p.startswith(keep))[:40000]
 
 
-def layouts_text():
-    if "layouts" in _CACHE: return _CACHE["layouts"]
-    L = (OP.layout_catalog() or {}).get("layouts", [])   # 程序里的 + 用户上传的自定义版式
-    U = (OP.layout_usage() or {}).get("layouts", {})
-    out = []
+ESSENTIAL_LAYOUTS = (
+    "brand-outro", "chapter-bar", "bo-chapter", "boil-list", "brick-stack",
+    "briefing-board", "collage-title", "frame-question", "manga-moment",
+    "color-wipe", "data-blocks", "cycle", "anime-dash",
+)
+
+
+def _est_line_sec(text):
+    """与 check_script.py 一致的口播时长估算（CPS = 4.6）。"""
+    t = re.sub(r"[A-Za-z]+", "字", text or "")
+    t = re.sub(r"[\s，。、！？!?,.：:；;“”\"'（）()—…\-·]", "", t)
+    return round(max(1.5, len(t) / 4.6), 1)
+
+
+def _layout_dur_map():
+    if "layout_durs" in _CACHE: return _CACHE["layout_durs"]
+    durs = {}
+    L = ((OP.layout_catalog() or {}) or {}).get("layouts", [])
+    try:
+        tools_dir = str(ROOT / "motion" / "tools")
+        if tools_dir not in sys.path: sys.path.insert(0, tools_dir)
+        import render_motion as RM
+        for l in L:
+            nm = l["name"]
+            try:
+                durs[nm] = round(float(RM.duration_for(nm, {})), 1)
+            except Exception:
+                try:
+                    dflt = {v["id"]: v.get("default") for v in (l.get("vars") or []) if isinstance(v, dict) and v.get("default") is not None}
+                    durs[nm] = round(float(RM.duration_for(nm, dflt)), 1)
+                except Exception:
+                    pass
+    except Exception:
+        pass
+    _CACHE["layout_durs"] = durs
+    return durs
+
+
+def _layout_entries():
+    if "layout_entries" in _CACHE: return _CACHE["layout_entries"]
+    L = ((OP.layout_catalog() or {}) or {}).get("layouts", [])
+    U = ((OP.layout_usage() or {}) or {}).get("layouts", {})
+    durs = _layout_dur_map()
+    entries = {}
     for l in L:
-        u = U.get(l["name"], {})
+        nm = l["name"]
+        u = U.get(nm, {})
+        dur = durs.get(nm)
+        dur_tag = f" [约{dur:.1f}s]" if dur else ""
         vs = []
         for v in l.get("vars", []):
             d = str(v.get("default", ""))
             vs.append(f"{v['id']}={v.get('label', '')[:70]}" + (f"〔例 {d}〕" if 0 < len(d) <= 50 else ""))
         hid = [v.get("id") if isinstance(v, dict) else str(v) for v in l.get("hidden_vars", [])]
-        out.append(f"- {l['name']}（{l.get('label', '')}）{('：' + u['w'][:80]) if u.get('w') else ''}\n  变量：" + "；".join(vs) + (f"；隐藏开关：{','.join(hid)}" if hid else ""))
-    _CACHE["layouts"] = "\n".join(out)
+        entries[nm] = (
+            f"- {nm}（{l.get('label', '')}）{dur_tag}{('：' + u['w'][:80]) if u.get('w') else ''}\n"
+            f"  变量：" + "；".join(vs) + (f"；隐藏开关：{','.join(hid)}" if hid else "")
+        )
+    _CACHE["layout_entries"] = entries
+    return entries
+
+
+def layouts_text(only=None):
+    entries = _layout_entries()
+    if only:
+        keep = [nm for nm in dict.fromkeys(only) if nm in entries]
+        if keep:
+            return "\n".join(entries[nm] for nm in keep)
+    if "layouts" not in _CACHE:
+        _CACHE["layouts"] = "\n".join(entries.values())
     return _CACHE["layouts"]
 
 
@@ -160,7 +216,7 @@ def assets(kind):
 
 
 def title_presets_text(P=None):
-    all_p = [x for x in (((OP.layout_catalog() or {}).get("title_presets")) or []) if x not in ("重点词", "重点词·无动画")]
+    all_p = [x for x in (((OP.layout_catalog() or {}) or {}).get("title_presets") or []) if x not in ("重点词", "重点词·无动画")]
     dflt = ((P or {}).get("titles") or {}).get("preset") or ""
     if dflt and dflt in all_p:
         others = [x for x in all_p if x != dflt]
@@ -221,21 +277,22 @@ def fx_for_director(P=None, record_mode="talking"):
     return (prefix + "、".join(curated)) if curated else "（没读到剪映人物特效）"
 
 
-def plan_layouts_for_director(lines, P=None, job=None, already_used=()):
-    """接入动效决策库（24 类意图 + 包装调性 + 防撞轮换）：批量预判每句的表达意图和推荐候选版式。"""
+def plan_layouts_for_director(lines, P=None, job=None, already_used=(), return_picked=False):
+    """接入动效决策库（24 类意图 + 包装调性 + 防撞轮换 + 时长预算过滤）：批量预判每句表达意图与不截断的候选版式。"""
     import pipeline as PL
     target = [l for l in (lines or []) if (l.get("text") or "").strip() not in ("", "—", "-") and l.get("role") != "outro"]
     if not target:
-        return "（无需要判定版式的句子）"
+        return ("（无需要判定版式的句子）", set()) if return_picked else "（无需要判定版式的句子）"
     lib = PL._motion_decision_lib()
     if not lib.get("intents"):
-        return "（未读到动效决策库，按上方版式指南挑选）"
+        return ("（未读到动效决策库，按上方版式指南挑选）", set()) if return_picked else "（未读到动效决策库，按上方版式指南挑选）"
     if job is not None:
-        job["progress"] = "AI 按 24 类意图判定逐句版式"
+        job["progress"] = "AI 按 24 类意图与时长预算判定逐句版式"
     tones = list((P or {}).get("layout_tones") or [])
+    durs = _layout_dur_map()
     intents_brief = "\n".join(f"- {it['id']}（{it['name']}）：{it.get('signal', '')}" for it in lib["intents"])
     lines_brief = "\n".join(
-        f"{l['id']} [{l.get('role') or 'point'}]：{l.get('text', '')}"
+        f"{l['id']}（约{_est_line_sec(l.get('text', ''))}s）[{l.get('role') or 'point'}]：{l.get('text', '')}"
         + (f"（划重点：{'、'.join(l['marks'])}）" if l.get("marks") else "")
         + (f"（录屏需求：{l['screen_need']}）" if l.get("screen_need") else "")
         for l in target
@@ -252,13 +309,14 @@ def plan_layouts_for_director(lines, P=None, job=None, already_used=()):
     try:
         r = ai.chat_json("motion", sys_msg, user_msg, max_tokens=4000)
     except Exception:
-        return "（本次逐句意图预判未完成，请按上方版式指南与包装调性自主挑选多样版式）"
+        fb = "（本次逐句意图预判未完成，请按上方版式指南与包装调性自主挑选多样版式）"
+        return (fb, set()) if return_picked else fb
     rev = {it["name"]: it["id"] for it in lib["intents"]}
     by_id = {x.get("id"): x for x in (r.get("items") or []) if isinstance(x, dict) and x.get("id")}
     counts = {}
     for nm in (already_used or ()):
         if nm: counts[nm] = counts.get(nm, 0) + 1
-    recent, rows = [], []
+    recent, rows, picked = [], [], set()
     for l in target:
         it_raw = by_id.get(l["id"]) or {}
         iid = (it_raw.get("intent") or "").strip()
@@ -268,27 +326,74 @@ def plan_layouts_for_director(lines, P=None, job=None, already_used=()):
         if sid not in lib["by_intent"]: sid = rev.get(sid, "")
         if sid == iid: sid = ""
         suit = (it_raw.get("suit") or "layout").strip()
+        have = _est_line_sec(l.get("text", ""))
         avoid = set(recent[-2:]) | {nm for nm, c in counts.items() if c >= 2}
-        recs = PL._rank_motion_candidates(lib, iid, sid, tones=tones, avoid=avoid, limit=4)
-        if not recs: continue
+        raw_recs = PL._rank_motion_candidates(lib, iid, sid, tones=tones, avoid=avoid, limit=10)
+        if not raw_recs: continue
+        fit = [c for c in raw_recs if durs.get(c["name"], 3.5) <= have + 1.0]
+        recs = fit[:3] if fit else sorted(raw_recs, key=lambda c: durs.get(c["name"], 4.0))[:3]
         top = recs[0]["name"]
         if suit == "layout":
             recent.append(top)
             counts[top] = counts.get(top, 0) + 1
+        for c in recs:
+            picked.add(c["name"])
         iname = lib["iname"].get(iid, iid)
         if sid: iname += "+" + lib["iname"].get(sid, sid)
-        cand_s = " / ".join(f"{c['name']}({c['label']})" for c in recs[:3])
-        rows.append(f"- {l['id']} [{iname} · 建议 {suit}] → 候选版式：{cand_s}")
-    return "\n".join(rows) or "（按上方版式指南与包装调性挑选多样版式）"
+        cand_parts = []
+        for c in recs:
+            d_val = durs.get(c["name"])
+            if d_val is not None:
+                warn = "⚠️略长需精简条目" if d_val > have + 1.2 else ""
+                cand_parts.append(f"{c['name']}({c['label']}, 约{d_val:.1f}s{warn})")
+            else:
+                cand_parts.append(f"{c['name']}({c['label']})")
+        rows.append(f"- {l['id']}（约{have:.1f}s）[{iname} · 建议 {suit}] → 候选版式：{' / '.join(cand_parts)}")
+    text = "\n".join(rows) or "（按上方版式指南与包装调性挑选多样版式）"
+    return (text, picked) if return_picked else text
 
 
-def sample_text():
-    """导演稿范例：包里带的示范稿（examples/scripts/demo-first-video），教模型画面密度和写法。"""
-    f = ROOT / "examples" / "scripts" / "demo-first-video" / "script.json"
-    try: return f.read_text(encoding="utf-8")[:12000]
-    except Exception: return "（无）"
+def sample_text(record_mode="talking"):
+    """按录制模式返回精简黄金范例（示范 edit_design、短版式防截断、多元 kw_fx 动效、title 与 sfx 配合）。"""
+    if record_mode == "tts":
+        return json.dumps({
+            "record_mode": "tts",
+            "edit_design": {"key_line": "L4", "why": "核心反常识结论句，用精简版式+花字给全片最强落点", "arc": "痛点共鸣 → 破除误区 → 动作拆解", "plain_lines": ["L3", "L5"]},
+            "lines": [
+                {"id": "L1", "role": "hook", "text": "每天刷手机停不下来，真不是你意志力差。", "visual": {"type": "broll", "query": "person scrolling phone night bed", "alt": ["hand holding smartphone dark"], "zh": "深夜躺在床上刷手机特写", "title": {"text": "刷手机停不下来？", "preset": "杏桃圆体"}}, "sfx": ["嗖"], "sfx_reason": "开场大字弹入"},
+                {"id": "L2", "role": "point", "chapter": 1, "text": "我把桌面最上瘾的 App 删掉，打开次数直接降了 70%。", "visual": {"type": "layout", "layout": "data-blocks", "data": {"title": "删掉入口", "items": [{"label": "打开次数", "value": "-70%"}, {"label": "靠什么", "value": "改环境"}]}}, "kw_fx": {"70%": {"huazi": "可爱粉黄色立体花字", "anim_in": "弹入", "anim_out": "弹出"}}, "transition": "上下翻页", "sfx": ["叮叮"], "sfx_reason": "关键降幅数字出现"},
+                {"id": "L3", "role": "point", "text": "你以为会很不方便，其实网页版照样能用。", "visual": {"type": "broll", "query": "typing laptop browser desk", "alt": ["working on laptop coffee"], "zh": "电脑浏览器打开网页操作"}},
+                {"id": "L4", "role": "summary", "text": "多这一步登录，就够你把冲动冷静下来。", "visual": {"type": "layout", "layout": "frame-question", "data": {"question": "多一步登录", "answer": "冲动自然降温"}}, "kw_fx": {"冷静下来": {"huazi": "半透明清新粉色花字", "anim_in": "向上滑动", "anim_out": "向上溶解"}}, "sfx": ["Ding，可爱提示音"], "sfx_reason": "重点句落定"},
+                {"id": "L5", "role": "cta", "text": "今晚先删掉一个最耗时间的 App，回来告诉我。", "visual": {"type": "broll", "query": "putting phone face down table", "alt": ["minimal desk clean phone"], "zh": "把手机扣在桌上", "title": {"text": "今晚先删一个", "preset": "杏桃圆体"}}, "transition": "叠化"},
+                {"id": "L6", "role": "outro", "text": "—", "visual": {"type": "layout", "layout": "brand-outro", "data": {"brand": "你的账号名", "tag": "AI 工作流", "slogan": "把好方法用进每天"}}}
+            ]
+        }, ensure_ascii=False, indent=1)
+    if record_mode == "screencast":
+        return json.dumps({
+            "record_mode": "screencast",
+            "edit_design": {"key_line": "L3", "why": "核心效率对比句，用短版式承接录屏操作后的结果冲击", "arc": "演示痛点 → 操作解法 → 结果收口", "plain_lines": ["L2", "L4"]},
+            "lines": [
+                {"id": "L1", "role": "hook", "text": "别再手动一条条整理资料了，我用这个模板 3 分钟搞定。", "visual": {"type": "screen", "need": "录屏 A：展示一键生成整理结果", "annotate": "spotlight", "title": {"text": "3 分钟一键整理", "preset": "瑞士红条"}}, "kw_fx": {"3 分钟": {"huazi": "卡通动漫黄色花字", "anim_in": "弹性伸缩", "anim_out": "弹出"}}, "sfx": ["叮叮"], "sfx_reason": "开场数字强调"},
+                {"id": "L2", "role": "demo", "chapter": 1, "text": "点右上角导入，把文件夹直接拖进来就行。", "visual": {"type": "screen", "need": "录屏 A：拖拽文件夹导入", "annotate": "redpen"}, "sfx": ["鼠标单击"], "sfx_reason": "配合点击操作"},
+                {"id": "L3", "role": "summary", "text": "以前整理两小时，现在点一下直接出成稿。", "visual": {"type": "layout", "layout": "boil-list", "data": {"title": "前后耗时", "items": ["以前：手动 2 小时", "现在：一键 3 分钟"]}}, "kw_fx": {"直接出成稿": {"huazi": "动态蓝色花字", "anim_in": "向左擦除", "anim_out": "向右缓出"}}, "transition": "向左擦除"},
+                {"id": "L4", "role": "cta", "text": "完整配置放好了，你平时最烦整理哪类文件？", "visual": {"type": "screen", "need": "录屏 A：停在最终目录页", "title": {"text": "最烦整理哪类文件？", "preset": "瑞士红条"}}, "transition": "叠化"},
+                {"id": "L5", "role": "outro", "text": "—", "visual": {"type": "layout", "layout": "brand-outro", "data": {"brand": "你的账号名", "tag": "AI 工作流", "slogan": "把好方法用进每天"}}}
+            ]
+        }, ensure_ascii=False, indent=1)
+    return json.dumps({
+        "record_mode": "talking",
+        "edit_design": {"key_line": "L3", "why": "全片最反直觉的核心观点，用短版式+花字拉出视觉峰值", "arc": "戳痛点 → 抛观点 → 行动收尾", "plain_lines": ["L2", "L4"]},
+        "lines": [
+            {"id": "L1", "role": "hook", "text": "很多人做年度计划，写完第一周就彻底翻篇了。", "visual": {"type": "aroll", "title": {"text": "计划第一周就废？", "preset": "撞色描边"}}, "aroll_fx": "灵机一动", "sfx": ["嗖"], "sfx_reason": "开场大字弹入"},
+            {"id": "L2", "role": "pain", "text": "不是你不自律，是清单里塞了太多根本排不进日程的事。", "visual": {"type": "aroll"}},
+            {"id": "L3", "role": "point", "chapter": 1, "text": "今年换个顺序：先写 3 件今年坚决不做的事。", "visual": {"type": "layout", "layout": "brick-stack", "data": {"title": "先写不做的 3 件事", "items": ["不追新工具", "不囤新课", "不接杂单"]}}, "kw_fx": {"坚决不做": {"huazi": "可爱淡黄色花字", "anim_in": "复古打字机", "anim_out": "向上溶解"}}, "transition": "上下翻页", "sfx": ["Ding，可爱提示音"], "sfx_reason": "核心方法出现"},
+            {"id": "L4", "role": "cta", "text": "你今年最想砍掉哪件事？评论区写下来。", "visual": {"type": "aroll", "title": {"text": "今年先砍哪件事？", "preset": "撞色描边"}}, "transition": "叠化"},
+            {"id": "L5", "role": "outro", "text": "—", "visual": {"type": "layout", "layout": "brand-outro", "data": {"brand": "你的账号名", "tag": "AI 工作流", "slogan": "把好方法用进每天"}}}
+        ]
+    }, ensure_ascii=False, indent=1)
 
 
+# ---------------- 标题去重（12-17：规则在 prompts/voice.md 的「标题规则」） ----------------
 RECENT_NOTE = ("\n\n## 最近几篇用过的标题（去重用：同一种打法、开头 3 个字不连续两篇相同；"
                "和它们连续相同 6 个字以上就换一句）\n")
 
@@ -330,7 +435,7 @@ def title_rules_text():
     """voice.md 里「标题规则」一节 + 文末的自查清单（改标题时带给模型；那边改了规则这里自动跟着）。"""
     t = (PROMPTS / "voice.md").read_text(encoding="utf-8")
     parts = [m.group(0).strip() for m in re.finditer(r"^## (?:标题规则|出 JSON 之前).*?(?=^## |\Z)", t, re.S | re.M)]
-    return PN.fill("\n\n".join(parts))
+    return "\n\n".join(parts)
 
 
 # ---------------- 标题自检（12-17：规则在 titlecheck.py，和 voice.md「标题规则」是一套） ----------------
@@ -405,7 +510,6 @@ def fix_titles(job, cid, v, mode, force=False):
         if isinstance(cov, dict): v["cover"] = {**(v.get("cover") or {}), **cov}
 
 
-
 def regen_titles(job, cid):
     """稿纸上点「重起标题」：让模型按标题规则换一批标题和封面大字（口播句子不动），出来再自检，没过继续重起。
     旧的标题连同整份口播稿备份成 voice.<时间>.json。"""
@@ -433,9 +537,11 @@ def gen_voice(job, cid, extra=""):
     mode = INTENT_MODE.get(meta.get("intent"), "rebuild")
     plat = meta.get("platform") or ["小红书", "抖音", "B站"]
     job["progress"] = "整理参考材料"
+    raw_dur = str(meta.get("duration") or "").strip()
+    dur_text = "不限（按内容自然节奏展开，不硬凑或硬压字数）" if raw_dur in ("", "auto", "不限") else f"{raw_dur} 秒（按每秒约 4.6 字估算字数）"
     prompt = tpl("voice", common=common(), topic=meta.get("topic") or cid, note=meta.get("note") or "（无）", mode_desc=MODE_DESC[mode],
                  platform="、".join(plat) if isinstance(plat, list) else str(plat), aspect=meta.get("aspect") or "9x16（竖版，没说就按竖版）",
-                 duration=str(meta.get("duration") or "60–90"), record_mode=meta.get("record_mode") or "talking（没说就按这个）",
+                 duration=dur_text, record_mode=meta.get("record_mode") or "talking（没说就按这个）",
                  extra=("- 作者这次特别要求：" + extra) if extra else "", refs=ref_text(cid, meta),
                  lib_T=lib_brief("title_formulas", ["pattern", "use", "example"] if mode in ("replicate", "derive") else ["use"]),   # 12-17 非复刻 / 二创只给「什么时候用」：递了示例句和句式，模型会照抄、换词照填
                  lib_O=lib_brief("opening_patterns", ["pattern", "short_version", "first_line_template"]),
@@ -463,8 +569,8 @@ def lid_in(vl, marks): return vl["id"] in marks
 def director_library():
     """导演稿页右边的素材库：拖到句子上就写进导演稿。"""
     sfx = [x.strip() for x in re.split(r"[、\n]", sfx_text()) if x.strip()]
-    L = (OP.layout_catalog() or {}).get("layouts", [])   # 程序里的 + 用户上传的自定义版式
-    U = (OP.layout_usage() or {}).get("layouts", {})
+    L = ((OP.layout_catalog() or {}) or {}).get("layouts", [])
+    U = ((OP.layout_usage() or {}) or {}).get("layouts", {})
     A = jl(OP.catalog_path("jianying_assets.json"), {}) or {}
     R = jl(ROOT / "engine/presets/sticker_rules.json", {}) or {}   # 贴纸：自动贴纸规则里用到的（都是常用、已验证能用的）
     stk = [{"title": n} for c in R.get("categories", []) for n in (c.get("pick") or {}).values()]
@@ -623,9 +729,9 @@ def _merge_voice(sc, v, cid, meta):
     sc["aspect"] = meta.get("aspect") or v.get("aspect") or sc.get("aspect") or "9x16"
     sc["record_mode"] = meta.get("record_mode") or v.get("record_mode") or sc.get("record_mode") or "talking"
     if sc["record_mode"] == "tts":
-        for l in sc["lines"]: l.pop("aroll_fx", None)
+        for l in sc["lines"]: l.pop("aroll_fx", None); l.pop("camera", None)
     sc["platform"] = meta.get("platform") or v.get("platform") or sc.get("platform")
-    sc["voice"] = "default"
+    sc["voice"] = "rae"
     if v.get("facts_to_check") and not sc.get("facts_checked"):
         sc["facts_checked"] = "待作者核实：" + "；".join(v["facts_to_check"]) + "。录制前请对照自己的界面再确认。"
     for r in meta.get("refs") or []:
@@ -649,16 +755,18 @@ def gen_director(job, cid):
     if not v: raise ai.AIError("先生成并确认口播稿")
     pk = v.get("packaging_preset") or "default"; P = packaging(pk)
     style = next((x["title"] for x in D.get_picks(cid) if x["kind"] == "风格包"), None) or P.get("style_pack") or ""
-    rm = v.get("record_mode") or "talking"
+    rm = meta.get("record_mode") or v.get("record_mode") or "talking"
     job["progress"] = "整理版式、素材"
-    layout_plan = plan_layouts_for_director(v.get("lines") or [], P, job=job)
+    layout_plan, picked_layouts = plan_layouts_for_director(v.get("lines") or [], P, job=job, return_picked=True)
+    user_picks = [x["title"] for x in D.get_picks(cid) if x.get("kind") == "版式"]
+    only_layouts = (picked_layouts | set(ESSENTIAL_LAYOUTS) | set(user_picks)) if picked_layouts else None
     prompt = tpl("director", common=common(), voice=json.dumps({k: v.get(k) for k in ("topic", "chapters", "lines", "title_options", "opening", "cover", "materials_needed")}, ensure_ascii=False),
                  aspect=v.get("aspect") or "9x16", platform="、".join(v.get("platform") or []) if isinstance(v.get("platform"), list) else str(v.get("platform")),
                  packaging=f"{pk}（{P.get('name', '')}）", style_pack=style or "按包装默认", record_mode=rm,
-                 picks=picks_text(cid), guide=guide_text(), layouts=layouts_text(), styles=styles_text(),
+                 picks=picks_text(cid), guide=guide_text(), layouts=layouts_text(only=only_layouts), styles=styles_text(),
                  title_presets=title_presets_text(P), huazi=huazi_text(), textanim_in=textanim_text("in"), textanim_out=textanim_text("out"),
                  sfx=sfx_text(), transitions=assets("转场"), fx=fx_for_director(P, rm), layout_plan=layout_plan,
-                 sample=sample_text(), broll_rule=broll_rule(),
+                 sample=sample_text(rm), broll_rule=broll_rule(),
                  editing=tpl("editing"), edit_design="（还没定，由你在这份稿子里定）")
     if meta.get("visual_req"):   # 12-11 首页理解出来的画面要求（版式、风格、录屏、转场、节奏……）
         prompt += "\n\n## 作者这次对画面的要求（优先级最高，必须照做；和上面的默认规则冲突时以这里为准）\n" + meta["visual_req"]
@@ -700,7 +808,7 @@ def save_line_visual(cid, b):
     before = _types(cid)
     for l in sc.get("lines") or []:
         if l["id"] == b.get("id"):
-            for k in ("visual", "aroll_fx", "transition", "sticker", "sfx", "sfx_reason", "kw_fx"):
+            for k in ("visual", "aroll_fx", "camera", "transition", "sticker", "sfx", "sfx_reason", "kw_fx"):
                 if k in b:
                     if b[k] in (None, "", [], {}): l.pop(k, None)
                     else: l[k] = b[k]
@@ -756,10 +864,12 @@ def regen_lines(job, cid, ids, instruction=""):
     pk = sc.get("packaging_preset") or "default"; P = packaging(pk)
     rm = sc.get("record_mode") or "talking"
     other_used = [(l.get("visual") or {}).get("layout") for l in sc["lines"] if l["id"] not in set(ids) and (l.get("visual") or {}).get("layout")]
-    layout_plan = plan_layouts_for_director(sel, P, job=job, already_used=other_used)
+    layout_plan, picked_layouts = plan_layouts_for_director(sel, P, job=job, already_used=other_used, return_picked=True)
+    user_picks = [x["title"] for x in D.get_picks(cid) if x.get("kind") == "版式"]
+    only_layouts = (picked_layouts | set(ESSENTIAL_LAYOUTS) | set(user_picks)) if picked_layouts else None
     prompt = tpl("director", common=common(), voice=json.dumps({"lines": sel}, ensure_ascii=False), aspect=sc.get("aspect", ""), platform=str(sc.get("platform")),
                  packaging=f"{pk}（{P.get('name', '')}）", style_pack=sc.get("style_pack", ""), record_mode=rm, picks=picks_text(cid),
-                 guide=guide_text(), layouts=layouts_text(), styles=styles_text(),
+                 guide=guide_text(), layouts=layouts_text(only=only_layouts), styles=styles_text(),
                  title_presets=title_presets_text(P), huazi=huazi_text(), textanim_in=textanim_text("in"), textanim_out=textanim_text("out"),
                  sfx=sfx_text(), transitions=assets("转场"), fx=fx_for_director(P, rm), layout_plan=layout_plan,
                  sample="（略）", broll_rule=broll_rule(),
@@ -771,7 +881,7 @@ def regen_lines(job, cid, ids, instruction=""):
     for l in sc["lines"]:
         n = by.get(l["id"])
         if n:
-            for k in ("visual", "aroll_fx", "transition", "sticker", "sfx", "sfx_reason", "kw_fx"):
+            for k in ("visual", "aroll_fx", "camera", "transition", "sticker", "sfx", "sfx_reason", "kw_fx"):
                 if k in n: l[k] = n[k]
             if isinstance(l.get("kw_fx"), dict):
                 clean_kw = {w: fx for w, fx in l["kw_fx"].items()
@@ -786,7 +896,7 @@ def regen_lines(job, cid, ids, instruction=""):
                 s = l["sfx"].strip()
                 l["sfx"] = [x.strip() for x in re.split(r"[、,，]+", s) if x.strip()] if s else []
                 if not l["sfx"]: l.pop("sfx", None)
-            if rm == "tts": l.pop("aroll_fx", None)
+            if rm == "tts": l.pop("aroll_fx", None); l.pop("camera", None)
     wj(f, sc)
     out, errs, warns = run_check(f)
     return {"errors": errs, "warnings": warns, "synced": sync_projects(cid, before)}
@@ -796,15 +906,12 @@ def preview(cid):
     """逐句画面一览（给页面画表格用）。"""
     sc = jl(cdir(cid) / "script.json")
     if not sc: return None
-    v = get_voice(cid)
-    if v and (v.get("title_options") or []) and not v.get("title_check"):   # 自检上线前写的稿子还没有自检结果：打开时现查一遍给页面看（程序查，不调模型、不写文件）
-        v["title_check"] = check_titles(cid, v, v.get("mode") or "rebuild")
     out = []
     for l in sc.get("lines") or []:
         v = l.get("visual") or {}
         out.append({"id": l["id"], "role": l.get("role"), "text": l.get("text"), "chapter": l.get("chapter"), "type": v.get("type"), "layout": v.get("layout"),
                     "data": v.get("data"), "title": (v.get("title") or {}).get("text") if isinstance(v.get("title"), dict) else None, "need": v.get("need"), "query": v.get("query"), "marks": l.get("marks") or [], "keywords": l.get("keywords") or [], "kw_fx": l.get("kw_fx") or {},
-                    "aroll_fx": l.get("aroll_fx"), "transition": l.get("transition"), "sticker": l.get("sticker"), "sfx": l.get("sfx"), "style": v.get("style")})
+                    "aroll_fx": l.get("aroll_fx"), "camera": l.get("camera"), "transition": l.get("transition"), "sticker": l.get("sticker"), "sfx": l.get("sfx"), "style": v.get("style")})
     return {"lines": out, "packaging": sc.get("packaging_preset"), "style": sc.get("style_pack"), "chapters": sc.get("chapters") or []}
 
 
@@ -831,16 +938,16 @@ def gen_publish(job, cid):
 
 
 # ---------------- 封面 ----------------
-COVERS = OP.CONF_DIR / "covers"
+COVERS = Path.home() / ".opencut" / "covers"
 
 
 def gen_cover(job, cid):
-    """12-15 拆成两段：本任务只写提示词，AI 队列马上空出来；出图在 slow 队列的 collect_covers 里做（直接调生图接口）。"""
+    """12-15 拆成两段：本任务只写提示词，AI 队列马上空出来；收图在 slow 队列的 collect_covers 里慢慢等。"""
     d = cdir(cid); sc = jl(d / "script.json") or get_voice(cid)
     if not sc: raise ai.AIError("先写好口播稿")
     asp = sc.get("aspect") or "9x16"; plats = sc.get("platform") or []
     sizes = "竖版 1024x1536" + ("、横版 1536x1024" if asp == "16x9" or "B站" in json.dumps(plats, ensure_ascii=False) else "")
-    prompt = PN.fill(tpl("cover", topic=sc.get("topic") or cid, cover=json.dumps(sc.get("cover") or {}, ensure_ascii=False), packaging=sc.get("packaging_preset") or "", sizes=sizes))
+    prompt = tpl("cover", topic=sc.get("topic") or cid, cover=json.dumps(sc.get("cover") or {}, ensure_ascii=False), packaging=sc.get("packaging_preset") or "", sizes=sizes)
     job["progress"] = "AI 正在写封面提示词"
     r = ai.chat_json("cover", "你是封面设计师，只输出 JSON。", prompt, on_text=lambda t: job.__setitem__("text", t))
     items = [x for x in r.get("items") or [] if x.get("prompt")]
@@ -849,7 +956,7 @@ def gen_cover(job, cid):
     n = 1
     while (COVERS / "jobs" / f"{cid}_cover_r{n}.json").exists(): n += 1
     name = f"{cid}_cover_r{n}"
-    wj(COVERS / "jobs" / f"{name}.json", {"items": items})
+    wj(COVERS / "jobs" / f"{name}.json", {"model": "gpt-image-2.5", "items": items})
     log(cid, {"task": "cover", "job": name, "items": len(items)})
     import jobs as J
     J.submit("cover", cid, collect_covers, cid, name, len(items), lane="slow")
@@ -857,24 +964,40 @@ def gen_cover(job, cid):
 
 
 def collect_covers(job, cid, name, n):
-    """直接调生图接口出图（slow 队列，每张几十秒）。没配生图 Key 就提示去哪里填。"""
-    import covers as CV
-    d = cdir(cid)
-    job["progress"] = "AI 正在画封面"
-    try:
-        got, res = CV.run_job(COVERS / "jobs" / f"{name}.json", on_progress=lambda s: job.__setitem__("progress", s))
-    except Exception as e:
-        raise ai.AIError(str(e))
-    if not got:
-        err = next((f"{x.get('code', '')} {x.get('error', '')}".strip() for x in res if not x.get("ok")), "")
-        raise ai.AIError(f"封面没画出来{('：' + err) if err else ''}")
+    """生图 watcher 出一张收一张（slow 队列，最长 10 分钟，旧版只等 4 分钟还占着 AI 队列）；没收齐的交给后台线程继续补。"""
+    d = cdir(cid); out = COVERS / "out" / name
+    deadline = time.time() + 600
+    while time.time() < deadline:
+        got = sorted(out.glob("*.png")) if out.exists() else []
+        if len(got) >= n: break
+        job["progress"] = (f"已出 {len(got)}/{n} 张图，等生图队列" if got else "已放进生图队列，等出图") + "（最长 10 分钟）"
+        time.sleep(5)
+    got = sorted(out.glob("*.png")) if out.exists() else []
+    if not got: raise ai.AIError(f"提示词已放进生图队列（{name}），10 分钟没出图：看看 ~/.opencut/covers/out/_watcher.log，或双击 covers/生成封面.command")
     (d / "cover").mkdir(exist_ok=True)
     for p in got:
         t = d / "cover" / f"r{n}_{p.name}"
         if not t.exists(): shutil.copy2(p, t)
     log(cid, {"task": "cover", "job": name, "images": len(got), "wanted": n})
-    if len(got) < n: job["warn"] = f"封面只出了 {len(got)}/{n} 张；没出的可以再点一次「生成封面」"
+    if len(got) < n:
+        job["warn"] = f"封面先收到 {len(got)}/{n} 张；剩下生成出来会自动补进草稿"
+        threading.Thread(target=_late_covers, args=(cid, name, n), daemon=True).start()
     return {"job": name, "images": len(got), "wanted": n}
+
+
+def _late_covers(cid, name, n):
+    """迟到的封面：出来就补进草稿（后台线程，不占任务队列），最多再等 15 分钟。"""
+    out = COVERS / "out" / name; d = cdir(cid); deadline = time.time() + 900
+    while time.time() < deadline:
+        time.sleep(30)
+        try:
+            got = sorted(out.glob("*.png")) if out.exists() else []
+            fresh = [p for p in got if not (d / "cover" / f"r{n}_{p.name}").exists()]
+            if fresh:
+                for p in fresh: shutil.copy2(p, d / "cover" / f"r{n}_{p.name}")
+                log(cid, {"task": "cover", "job": name, "images": len(got), "wanted": n, "late": True})
+            if len(got) >= n: return
+        except Exception: pass
 
 
 # ---------------- 学偏好 ----------------
@@ -920,5 +1043,8 @@ def state(cid):
     d = cdir(cid)
     if not (d / "voice.json").exists(): voice_from_script(cid)
     pv = preview(cid)
-    return {"voice": get_voice(cid), "director": pv, "has_publish": (d / "发布文案.md").exists(), "log": (jl(d / "ai_log.json", []) or [])[-10:],
+    v = get_voice(cid)
+    if v and (v.get("title_options") or []) and not v.get("title_check"):   # 12-17：自检上线前写的稿子还没有自检结果：打开时现查一遍给页面看（程序查，不调模型、不写文件）
+        v["title_check"] = check_titles(cid, v, v.get("mode") or "rebuild")
+    return {"voice": v, "director": pv, "has_publish": (d / "发布文案.md").exists(), "log": (jl(d / "ai_log.json", []) or [])[-10:],
             "picks": D.get_picks(cid), "meta": jl(d / "draft.json", {}) or {}}

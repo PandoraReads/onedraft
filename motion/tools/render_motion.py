@@ -119,7 +119,7 @@ def main():
     data = json.loads(pathlib.Path(a.data_json).read_text(encoding="utf-8"))
     W, H = tuple(data["canvas"]) if a.aspect == "data" else SIZES[a.aspect]   # "data"：画布尺寸取自数据（如跟随录屏）
     _raw_bg = str(a.bg or data.get("bg") or "paper").strip()
-    data["bg"] = _raw_bg if _raw_bg in ("paper", "green", "white") else "paper"   # 底色只有这三种，别的值（导演稿里写错的）当纸白
+    data["bg"] = _raw_bg if _raw_bg in ("paper", "green", "white", "transparent") else "paper"   # 底色只有这三种，别的值（导演稿里写错的）当纸白
     if a.preset:
         data["preset"] = a.preset
     for k, v in list(data.items()):   # 列表 / 对象统一写成 JSON 字符串（版式里按字符串读）；canvas 留给量尺寸用
@@ -146,6 +146,8 @@ def main():
 
     out = pathlib.Path(a.out).resolve(); out.parent.mkdir(parents=True, exist_ok=True)
     cap = [sys.executable, str(ROOT / "tools/capture.py"), str(work / "index.html"), str(out)]
+    if data["bg"] == "transparent":
+        cap += ["--transparent"]
     if a.snapshot:
         cap += ["--snapshot", a.snapshot]
     else:
@@ -177,7 +179,7 @@ def build_page(template_dir, style_css, aspect, data, workdir=None):
     data = dict(data)
     W, H = tuple(data["canvas"]) if aspect == "data" else SIZES[aspect]
     _raw_bg = str(data.get("bg") or "paper").strip()
-    data["bg"] = _raw_bg if _raw_bg in ("paper", "green", "white") else "paper"
+    data["bg"] = _raw_bg if _raw_bg in ("paper", "green", "white", "transparent") else "paper"
     for k, v in list(data.items()):
         if k != "canvas" and isinstance(v, (list, dict)):
             data[k] = json.dumps(v, ensure_ascii=False)

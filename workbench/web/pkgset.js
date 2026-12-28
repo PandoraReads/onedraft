@@ -2,6 +2,8 @@
 // 覆盖写在 project.json：pkg_over（标题 / 贴纸 / 音效 / 章节 / 口播特效）、caption_style（字幕样式 + 花字 + 气泡）、style_custom（版式风格）。
 // 美颜、背景音乐、配音这些不属于包装，放在下面「其他」里。
 var STYOPT = null;
+var PS_CAP_TAB = 'main';
+window.psSetCapTab = (tab) => { PS_CAP_TAB = tab === 'bi' ? 'bi' : 'main'; };
 const PS_DENS = { off: '不加', low: '少', mid: '适中', high: '多' };
 const PS_TRS = ['叠化', '翻页', '模糊', '撕纸', '弹跳', '水墨', '冲屏扭曲', '向左擦除'];
 
@@ -97,18 +99,92 @@ function pkgSettingsHTML(p, PK, o) {
     <div class="pspks">${pkgs.map(chip).join('')}</div>
     ${PK.id !== 'none' && PK.desc ? `<p class="psdesc">${esc(PK.desc)}</p>` : ''}
 `;
+  const bi = (p.bilingual && typeof p.bilingual === 'object') ? p.bilingual : {};
+  const biOn = !!bi.enabled;
+  const biTab = biOn ? PS_CAP_TAB : 'main';
+  const biSt = bi.style || {};
+  const mainEffSize = S.capSizeMod ? Number(cs.size) : Number(S.defSize || 9);
+  const autoBiSize = Math.round(Math.max(4, mainEffSize * 0.72) * 10) / 10;
+  const biBasePk = biSt.pkg ? pkgs.find((k) => k.id === biSt.pkg) || S.basePk : S.basePk;
+  const biBvs = biBasePk.caption_variants || [{ id: '', name: biBasePk.name, captions: biBasePk.captions || {} }];
+  const biBaseV = biSt.pkg ? (biBvs.find((v) => v.id === (biSt.variant || '')) || biBvs[0] || { captions: {} }) : S.baseV;
+  const demoBiCap = {
+    ...(biSt.pkg ? (biBaseV.captions || {}) : demoCap),
+    ...(biSt.font ? { font: biSt.font } : {}),
+    ...(biSt.color ? { color: biSt.color } : {}),
+  };
+  const biOrder = bi.order === 'bi_top' ? 'bi_top' : 'main_top';
+  const biGap = Number.isFinite(Number(bi.gap)) ? Number(bi.gap) : 72;
+  const biHasStyleMod = !!(biSt.pkg || biSt.huazi || biSt.bubble || biSt.font || biSt.size || biSt.color || biSt.anim_in || biSt.anim_out || biOrder !== 'main_top' || biGap !== 72);
+  const biSampleMap = {
+    'English': 'Make it work first, then save it as a Skill',
+    '日本語': 'まず動かして、それからSkillとして保存する',
+    '한국어': '먼저 완성한 뒤 Skill로 저장하세요',
+    '繁體中文': '先跑通，再存成 Skill',
+    'Español': 'Hazlo funcionar primero y luego guárdalo',
+  };
+  const biSampleTxt = biSampleMap[bi.lang || 'English'] || 'Bilingual subtitle preview';
+  const biPreviewHTML = biOn ? (() => {
+    const gapPx = Math.max(2, Math.min(18, Math.round(biGap / 9)));
+    const mScale = Math.max(0.85, Math.min(1.2, mainEffSize / 11));
+    const bEffSize = biSt.size ? Number(biSt.size) : autoBiSize;
+    const bScale = Math.max(0.65, Math.min(1.1, bEffSize / 11));
+    const mainLine = `<div class="ps-bi-line main" style="transform:scale(${mScale.toFixed(2)})">${psCapDemo(demoCap)}</div>`;
+    const subLine = `<div class="ps-bi-line sub" style="transform:scale(${bScale.toFixed(2)})">${psCapDemo(demoBiCap, esc(biSampleTxt))}</div>`;
+    return `<div class="ps-bi-tabs-wrap">
+      <div class="ps-cap-tabs">
+        <button type="button" class="${biTab === 'main' ? 'on' : ''}" data-cap-tab="main">主字幕</button>
+        <button type="button" class="${biTab === 'bi' ? 'on' : ''}" data-cap-tab="bi">译文字幕 · ${esc(bi.lang || 'English')}</button>
+        ${biHasStyleMod && biTab === 'bi' ? '<button type="button" class="psreset" style="margin-left:auto" data-bi-reset="all">恢复译文默认</button>' : ''}
+      </div>
+      <div class="ps-bi-preview" style="gap:${gapPx}px">${biOrder === 'main_top' ? mainLine + subLine : subLine + mainLine}</div>
+    </div>`;
+  })() : '';
+  const biRowsHTML = (() => {
+    const biCapMod = !!(biSt.pkg || biSt.huazi || biSt.bubble);
+    const biCapBody = `<span class="psdemo ${psLight(demoBiCap) ? 'psdk' : ''}">${psCapDemo(demoBiCap, 'Aa 译文')}</span>
+      <span class="psname">${biSt.pkg ? esc(biBaseV.name || biBasePk.name) : '跟随主字幕样式'}</span>
+      ${biSt.huazi ? `<span class="pstag hz">花字：${esc(biSt.huazi)}</span>` : ''}${biSt.bubble ? `<span class="pstag bb">气泡：${esc(biSt.bubble)}</span>` : ''}
+      <button type="button" class="btn sm" data-pick="caption_bi">换一个</button>`;
+    const biFontList = [...fontList];
+    if (biSt.font && !biFontList.includes(biSt.font)) biFontList.unshift(biSt.font);
+    const biFontBody = `<select data-bi-style="font"><option value="" ${biSt.font ? '' : 'selected'}>跟随主字幕（${esc(cs.font || S.defFont)}）</option>${biFontList.map((f) => `<option value="${esc(f)}" ${biSt.font === f ? 'selected' : ''}>${esc(f === '系统' ? '系统（剪映默认）' : f)}</option>`).join('')}</select>`;
+    const biSizePresets = [5, 6, 7, 8, 9, 10, 11, 12, 14];
+    const biCurSize = biSt.size != null && biSt.size !== '' ? Number(biSt.size) : '';
+    const biSizeSelVal = biCurSize && biSizePresets.includes(biCurSize) ? String(biCurSize) : '';
+    const biSizeBody = `<select data-bi-size-sel><option value="" ${biCurSize ? '' : 'selected'}>${biCurSize && !biSizeSelVal ? `自定义（${biCurSize}）` : `自动 72%（${autoBiSize}）`}</option>${biSizePresets.map((n) => `<option value="${n}" ${String(n) === biSizeSelVal ? 'selected' : ''}>${n} 号</option>`).join('')}</select>
+      <input type="number" class="pssz" data-bi-style="size" min="3" max="30" step="0.5" placeholder="${esc(String(autoBiSize))}" value="${biCurSize ? esc(String(biCurSize)) : ''}" title="译文字号（留空则自动为主字幕 72%）">`;
+    const biColVal = biSt.color || demoCap.color || '#FFFFFF';
+    const biColBody = `<input type="color" class="pscol" data-bi-color value="${esc(/^#[0-9a-fA-F]{6}$/.test(biColVal) ? biColVal : '#FFFFFF')}">
+      <span class="psname">${biSt.color ? esc(biSt.color) : '跟随主字幕颜色'}</span>
+      ${biSt.color ? '<button type="button" class="psreset" data-bi-reset="color">跟随主字幕</button>' : ''}`;
+    const biInList = inList.filter((a) => a !== '卡拉OK');
+    const biAnimBody = `<span class="psan-lbl">入场</span><select data-bi-style="anim_in"><option value="" ${biSt.anim_in ? '' : 'selected'}>默认无</option><option value="none" ${biSt.anim_in === 'none' ? 'selected' : ''}>无动画</option>${biInList.map((a) => `<option value="${esc(a)}" ${biSt.anim_in === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>
+      <span class="psan-lbl">出场</span><select data-bi-style="anim_out"><option value="" ${biSt.anim_out ? '' : 'selected'}>默认无</option><option value="none" ${biSt.anim_out === 'none' ? 'selected' : ''}>无动画</option>${outList.map((a) => `<option value="${esc(a)}" ${biSt.anim_out === a ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>`;
+    const biPosBody = `<select data-bi-cfg="order"><option value="main_top" ${biOrder === 'main_top' ? 'selected' : ''}>主上译下</option><option value="bi_top" ${biOrder === 'bi_top' ? 'selected' : ''}>译上主下</option></select>
+      <span class="psan-lbl">间距</span><input type="range" class="psrng" data-bi-cfg="gap" min="24" max="160" step="4" value="${biGap}"><span class="pshint" id="psBiGapVal">${biGap}</span>`;
+    const biRow = (label, mod, rkey, body) => `<div class="psrow ${mod ? 'mod' : ''}"><span class="psk">${label}</span><div class="psv">${body}</div><div class="psst">${mod ? `<span class="psmod">已单独改</span>${rkey ? `<button type="button" class="psreset" data-bi-reset="${rkey}">恢复默认</button>` : ''}` : '<span class="psdef">自动匹配</span>'}</div></div>`;
+    return biRow('译文样式', biCapMod, 'style_base', biCapBody)
+      + biRow('译文字体', !!biSt.font, 'font', biFontBody)
+      + biRow('译文字号', !!biCurSize, 'size', biSizeBody)
+      + biRow('译文颜色', !!biSt.color, 'color', biColBody)
+      + biRow('译文动画', !!(biSt.anim_in || biSt.anim_out), 'anim', biAnimBody)
+      + biRow('双行排版', biOrder !== 'main_top' || biGap !== 72, 'pos', biPosBody);
+  })();
+  const mainCapRowsHTML = row('字幕样式', 'caption', S.capMod, capBody)
+    + row('字幕字体', 'cap_font', S.capFontMod, fontBody)
+    + row('字幕大小', 'cap_size', S.capSizeMod, sizeBody)
+    + row('字幕动画', 'cap_anim', S.capAnimMod, animBody);
   return `
     <div class="psbody"><div class="pslist">
       <div class="pscap-h pslist-h"><span>${PK.id === 'none' ? '不用预设包装，下面每一项自己选' : `「${esc(PK.name)}」包含这些，点哪项改哪项`}</span>${mods.length ? `<button type="button" class="psreset all" data-reset="all">全部恢复包装默认（${mods.length} 项）</button>` : ''}</div>
-      ${row('字幕样式', 'caption', S.capMod, capBody)}
-      ${row('字幕字体', 'cap_font', S.capFontMod, fontBody)}
-      ${row('字幕大小', 'cap_size', S.capSizeMod, sizeBody)}
-      ${row('字幕动画', 'cap_anim', S.capAnimMod, animBody)}
+      ${biPreviewHTML}
+      ${biTab === 'bi' ? biRowsHTML : mainCapRowsHTML}
       ${row('标题样式', 'titles', S.titleMod, ttlBody)}
-      ${row('版式风格', 'style', S.styleMod, `<select id="styleSel"><option value="" ${p.style_custom ? '' : 'selected'}>跟随包装（${esc(styleLabel(PK.style_pack))}）</option>${styleOptions(p.style_custom ? p.style : '')}</select>`)}
     </div>
     <div class="psother">
       <div class="pslist pslist-right">
+        ${row('版式风格', 'style', S.styleMod, `<select id="styleSel"><option value="" ${p.style_custom ? '' : 'selected'}>跟随包装（${esc(styleLabel(PK.style_pack))}）</option>${styleOptions(p.style_custom ? p.style : '')}</select>`)}
         ${row('贴纸', 'stickers', S.stickersMod, sel('stickers', 'density', S.stickers, Object.entries(PS_DENS)))}
         ${row('音效', 'sfx', S.sfxMod, sel('sfx', 'density', S.sfx, Object.entries(PS_DENS).filter(([k]) => k !== 'off')))}
         ${SCM ? '' : row('章节', 'chapter', S.chMod, `${sel('chapter', 'style', S.chBar, [['top-bar', '顶部章节条'], ['none', '不显示章节条']])}${sel('chapter', 'transition', S.chTr, trOpts)}`)}
@@ -177,26 +253,59 @@ function pkgSettingsBind(pid, p, PK, rerender) {
     if (k === 'style') return up({ style_custom: false });
     const O = over(); delete O[k]; up({ pkg_over: O });
   });
-  $$('[data-pick]').forEach((b) => b.onclick = () => psPicker(b.dataset.pick, pid, p, PK, up));
+  $$('[data-cap-tab]').forEach((b) => b.onclick = () => { PS_CAP_TAB = b.dataset.capTab === 'bi' ? 'bi' : 'main'; rerender(); });
+  const biUp = async (payload) => {
+    await api(`/api/projects/${encodeURIComponent(pid)}/captions-bilingual`, { act: 'config', ...payload });
+    rerender();
+  };
+  $$('select[data-bi-style]').forEach((s) => s.onchange = () => biUp({ style: { [s.dataset.biStyle]: s.value || '' } }));
+  $$('select[data-bi-size-sel]').forEach((s) => s.onchange = () => biUp({ style: { size: s.value ? Number(s.value) : '' } }));
+  $$('input[data-bi-style="size"]').forEach((inp) => inp.onchange = () => {
+    const raw = inp.value.trim();
+    if (!raw) return biUp({ style: { size: '' } });
+    const v = Number(raw);
+    if (!Number.isFinite(v) || v < 3 || v > 30) { toast('译文字号请填 3–30 之间的数字', true); return; }
+    biUp({ style: { size: Math.round(v * 10) / 10 } });
+  });
+  $$('input[data-bi-color]').forEach((inp) => inp.onchange = () => biUp({ style: { color: inp.value } }));
+  $$('select[data-bi-cfg]').forEach((s) => s.onchange = () => biUp({ [s.dataset.biCfg]: s.value }));
+  $$('input[data-bi-cfg="gap"]').forEach((inp) => {
+    inp.oninput = () => { const v = $('#psBiGapVal'); if (v) v.textContent = inp.value; };
+    inp.onchange = () => biUp({ gap: Number(inp.value) });
+  });
+  $$('[data-bi-reset]').forEach((b) => b.onclick = () => {
+    const k = b.dataset.biReset;
+    if (k === 'all') return biUp({ reset_style: true, order: 'main_top', gap: 72 });
+    if (k === 'style_base') return biUp({ style: { pkg: '', variant: '', huazi: '', bubble: '' } });
+    if (k === 'font') return biUp({ style: { font: '' } });
+    if (k === 'size') return biUp({ style: { size: '' } });
+    if (k === 'color') return biUp({ style: { color: '' } });
+    if (k === 'anim') return biUp({ style: { anim_in: '', anim_out: '' } });
+    if (k === 'pos') return biUp({ order: 'main_top', gap: 72 });
+  });
+  $$('[data-pick]').forEach((b) => b.onclick = () => psPicker(b.dataset.pick, pid, p, PK, b.dataset.pick === 'caption_bi' ? biUp : up));
 }
 
 // ---------- 选样式的大面板：字幕 = 包装里的字幕样式 + 花字 + 气泡；标题 = 标题预设 + 花字 + 气泡 ----------
 async function psPicker(what, pid, p, PK, up) {
-  const m = modal(`<h2>${what === 'caption' ? '字幕样式' : '标题样式'}</h2><div class="banner info big">正在读剪映里的花字和气泡……</div>`);
+  const isCap = what === 'caption' || what === 'caption_bi';
+  const isBi = what === 'caption_bi';
+  const titleText = isBi ? '译文字幕样式' : (what === 'caption' ? '字幕样式' : '标题样式');
+  const m = modal(`<h2>${titleText}</h2><div class="banner info big">正在读剪映里的花字和气泡……</div>`);
   try { STYOPT ||= await api('/api/style-options'); } catch (e) { m.innerHTML = `<h2>读不到样式</h2><div class="banner err big">${esc(e.message)}</div>`; return; }
-  const S = psState(p, PK), cs = { ...(p.caption_style || {}) }, T = S.T;
+  const S = psState(p, PK), cs = isBi ? { ...((p.bilingual && p.bilingual.style) || {}) } : { ...(p.caption_style || {}) }, T = S.T;
   const st = { tab: 'base', q: '', n: 240 };
   const favs = () => STYOPT.favs || {};
   const isFav = (kind, name) => (favs()[kind] || []).includes(name);
   const star = (kind, name) => `<span class="psstar ${isFav(kind, name) ? 'on' : ''}" data-star="${esc(name)}" data-kind="${kind}" title="收藏"><svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z" fill="${isFav(kind, name) ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>`;
-  const curHz = what === 'caption' ? cs.huazi : T.huazi, curBb = what === 'caption' ? cs.bubble : T.bubble;
-  const tabs = [['base', what === 'caption' ? `包装里的字幕样式（${STYOPT.captions.length}）` : `标题样式（${STYOPT.titles.length}）`], ['huazi', `花字（${STYOPT.huazi.length}）`], ['bubble', `气泡底框（${STYOPT.bubble.length}）`]];
+  const curHz = isCap ? cs.huazi : T.huazi, curBb = isCap ? cs.bubble : T.bubble;
+  const tabs = [['base', isCap ? `包装里的字幕样式（${STYOPT.captions.length}）` : `标题样式（${STYOPT.titles.length}）`], ['huazi', `花字（${STYOPT.huazi.length}）`], ['bubble', `气泡底框（${STYOPT.bubble.length}）`]];
   const paint = () => {
     const q = st.q.trim();
     let body = '';
     if (st.tab === 'base') {
-      if (what === 'caption') {
-        const isCur = (c) => (cs.pkg ? cs.pkg === c.pkg && (cs.variant || '') === c.variant : c.pkg === PK.id && c.variant === (S.baseV.id || ''));
+      if (isCap) {
+        const isCur = (c) => (cs.pkg ? cs.pkg === c.pkg && (cs.variant || '') === c.variant : (!isBi && c.pkg === PK.id && c.variant === (S.baseV.id || '')));
         const xs = STYOPT.captions.filter((c) => !q || (c.name + c.pkg_name).includes(q));
         body = `<div class="psgrid base">${xs.map((c, i) => `<button type="button" class="psit ${isCur(c) ? 'on' : ''}" data-cap="${STYOPT.captions.indexOf(c)}">
           <span class="psdemo ${psLight(c.captions) ? 'psdk' : ''}">${psCapDemo(c.captions)}</span><b>${esc(c.name)}</b><small>${esc(c.pkg_name || '')}</small></button>`).join('')}</div>`;
@@ -218,8 +327,8 @@ async function psPicker(what, pid, p, PK, up) {
         ${more ? `<div style="text-align:center;margin-top:12px"><button type="button" class="btn" id="psMore">再显示 ${Math.min(240, xs.length - st.n)} 个（共 ${xs.length} 个）</button></div>` : ''}`;
     }
     m.innerHTML = `<div class="pspick">
-      <div class="pspick-h"><h2>${what === 'caption' ? '字幕样式' : '标题样式'}</h2><span style="flex:1"></span><button class="btn" id="psClose">完成</button></div>
-      <div class="pspick-now">现在：${what === 'caption' ? `<b>${esc(S.baseV.name || '')}</b>` : `<b>${esc(T.preset || '—')}</b>`}${curHz ? `　+ 花字 <b>${esc(curHz)}</b>` : ''}${curBb ? `　+ 气泡 <b>${esc(curBb)}</b>` : ''}</div>
+      <div class="pspick-h"><h2>${titleText}</h2><span style="flex:1"></span><button class="btn" id="psClose">完成</button></div>
+      <div class="pspick-now">现在：${isBi ? `<b>${esc(cs.pkg ? (STYOPT.captions.find((x) => x.pkg === cs.pkg && (x.variant || '') === (cs.variant || ''))?.name || cs.pkg) : '跟随主字幕')}</b>` : (what === 'caption' ? `<b>${esc(S.baseV.name || '')}</b>` : `<b>${esc(T.preset || '—')}</b>`)}${curHz ? `　+ 花字 <b>${esc(curHz)}</b>` : ''}${curBb ? `　+ 气泡 <b>${esc(curBb)}</b>` : ''}</div>
       <div class="pspick-bar"><div class="pstabs">${tabs.map(([k, n]) => `<button type="button" class="${k === st.tab ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div>
         <input type="search" id="psQ" placeholder="搜名字" value="${esc(st.q)}"></div>
       ${body}</div>`;
@@ -233,7 +342,12 @@ async function psPicker(what, pid, p, PK, up) {
     });
     // 选中：字幕
     m.querySelectorAll('[data-cap]').forEach((b) => b.onclick = async () => {
-      const c = STYOPT.captions[+b.dataset.cap]; const ncs = { ...cs }; delete ncs.pkg; delete ncs.variant;
+      const c = STYOPT.captions[+b.dataset.cap];
+      if (isBi) {
+        await up({ style: { pkg: c.pkg, variant: c.variant || '' } });
+        closeModal(); return;
+      }
+      const ncs = { ...cs }; delete ncs.pkg; delete ncs.variant;
       if (c.pkg === PK.id) await up({ caption_variant: c.variant, caption_style: ncs });
       else await up({ caption_style: { ...ncs, pkg: c.pkg, variant: c.variant } });
       closeModal();
@@ -249,6 +363,7 @@ async function psPicker(what, pid, p, PK, up) {
     return up({ pkg_over: O });
   };
   const setAsset = (kind, name) => {
+    if (isBi) return up({ style: { [kind]: name || '' } });
     if (what !== 'caption') return setTitle({ [kind]: name });
     const n = { ...cs, [kind]: name }; if (!name && !(S.baseV.captions || {})[kind]) delete n[kind];
     return up({ caption_style: n });

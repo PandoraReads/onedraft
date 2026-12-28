@@ -5,24 +5,31 @@ const WR_CC = ['#F2733A', '#E0559A', '#7A5CF5', '#4C8DFF', '#16B57E', '#C9A227',
 const WR_LONG = 26;
 
 async function openWriter(cid, tab) {
-  WRS.cid = cid; WRS.tab = tab || WRS.tab || 'voice'; WRS.sel = new Set(); WRS.dirty = new Set(); WRS.cur = null;
+  WRS.cid = cid; WRS.tab = tab || 'voice'; WRS.sel = new Set(); WRS.dirty = new Set(); WRS.cur = null;
   let el = $('#wrFull');
   if (!el) { document.body.insertAdjacentHTML('beforeend', '<div id="wrFull" class="wrfull"></div>'); el = $('#wrFull'); }
   el.innerHTML = '<div id="wrBody"><div class="wf-loading"><div class="banner run big">读取中…</div></div></div>';
   document.body.classList.add('wr-open'); closeModal();
   await wrLoad();
-  watchJobs(cid, (jobs) => { WRS.jobs = jobs; wrDrawJobs(); }, async () => { await wrLoad(); });
+  let hadRun = !!wrRunning();
+  watchJobs(cid, (jobs) => {
+    WRS.jobs = jobs;
+    if (jobs.some((j) => j.status === 'queued' || j.status === 'running')) hadRun = true;
+    wrDrawJobs();
+  }, async () => { if (hadRun) { hadRun = false; await wrLoad(); } });
 }
 
 async function wrClose() {
   if (WRS.dirty.size) await wrSave();
   stopWatch(WRS.cid); const el = $('#wrFull'); if (el) el.remove(); document.body.classList.remove('wr-open');
+  WRS.cid = null; WRS.sel = new Set();
+  if (window.OD_AGENT && typeof window.OD_AGENT.sync === 'function') window.OD_AGENT.sync();
   if (state.tab === 'drafts' && typeof renderDrafts === 'function') renderDrafts();
   if (state.tab === 'home' && typeof homeRefresh === 'function') homeRefresh();
 }
 document.addEventListener('keydown', (e) => {
   if (!$('#wrFull')) return;
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); const t = $('#wrAsk'); if (t) t.focus(); }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (window.OD_AGENT && typeof window.OD_AGENT.focusInput === 'function') window.OD_AGENT.focusInput(); }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); wrSave(); }
 });
 
@@ -77,8 +84,12 @@ function wrDraw() {
   const plat = Array.isArray(M.platform) ? M.platform.join(' / ') : M.platform || '';
   const meta = [M.aspect === '16x9' ? '横版 16:9' : M.aspect ? '竖版 9:16' : '', plat, V && V.packaging_preset ? '包装 ' + V.packaging_preset : '', (S.picks || []).length ? `指定素材 ${S.picks.length} 个` : ''].filter(Boolean).join(' · ');
   let go = '';
-  if (WRS.tab === 'voice' && V) go = V.confirmed_at ? `<button class="wf-go" data-go="director">下一步：导演稿</button>` : `<button class="wf-go" data-act="confirm" data-busy="0">确认口播稿</button>`;
-  if (WRS.tab === 'director' && Dd) go = `<button class="wf-go" data-go="publish">下一步：发布文案</button>`;
+  if (WRS.tab === 'voice' && V) {
+    if (!V.confirmed_at && Dd) go = `<button class="wf-go" data-act="confirm-rewrite" data-busy="0">↻ 确认并重写导演稿</button>`;
+    else if (!V.confirmed_at) go = `<button class="wf-go" data-act="confirm" data-busy="0">确认口播稿</button>`;
+    else go = `${Dd ? `<button class="btn sm ghost" data-act="rewrite-director" style="margin-right:6px">↻ 重写导演稿</button>` : ''}<button class="wf-go" data-go="director">下一步：导演稿</button>`;
+  }
+  if (WRS.tab === 'director' && Dd) go = `<button class="btn sm ghost" data-act="rewrite-director" style="margin-right:6px">↻ 重写导演稿</button><button class="wf-go" data-go="publish">下一步：发布文案</button>`;
   $('#wrBody').innerHTML = `<header class="wf-top">
       <button class="wf-back" onclick="wrClose()">‹ 草稿</button>
       <div class="wf-ttl"><b id="wfTitle">${esc(wrTitle())}</b><small>${esc(meta || WRS.cid)}</small></div>
@@ -94,7 +105,18 @@ function wrDraw() {
     await wrSave();
     try { await api(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai/confirm`, {}); WRS.tab = 'director'; await wrLoad(); wrNote('ok', '口播稿已确认，接下来生成导演稿配画面'); } catch (e) { wrNote('err', esc(e.message)); }
   };
-  ({ voice: wrVoice, director: wrDirector, publish: wrPublish })[WRS.tab]();
+  const cfr = $('.wf-top [data-act="confirm-rewrite"]');
+  if (cfr) cfr.onclick = () => wrConfirmAndRewriteDirector(false);
+  const rwd = $('.wf-top [data-act="rewrite-director"]');
+  if (rwd) rwd.onclick = () => wrConfirmAndRewriteDirector(true);
+  try {
+    const fn = ({ voice: wrVoice, director: wrDirector, publish: wrPublish })[WRS.tab] || wrVoice;
+    fn();
+  } catch (e) {
+    console.error('[OneDraft writer]', e);
+    const pane = $('#wrPane');
+    if (pane) { pane.className = 'wf-pane wf-one'; pane.innerHTML = `<div class="wf-loading"><div class="banner err big">页面渲染出错：${esc(e.message)}</div></div>`; }
+  }
   if (WRS.tab !== 'voice') { const pane = $('#wrPane'); pane.className = 'wf-pane wf-one'; const w = document.createElement('div'); w.className = 'wf-wide'; while (pane.firstChild) w.appendChild(pane.firstChild); pane.appendChild(w); }
   wrDrawJobs();
 }
@@ -110,28 +132,29 @@ async function wrDo(act, body, okMsg, onDone) {   // onDone：任务结束（成
 
 // ---------- ① 口播稿：一整张稿纸 ----------
 function wrChapOf(V) {   // 每句归到哪一章：没写章节的句子跟上一句；12-15 章节统一是序号，显示成章名
-  let cur = (V.chapters || [])[0] || '开场'; const out = {};
-  V.lines.forEach((l) => { if (l.chapter) cur = typeof l.chapter === 'number' ? (V.chapters || [])[l.chapter - 1] || ('第' + l.chapter + '章') : l.chapter; out[l.id] = cur; });
+  const chList = Array.isArray(V.chapters) ? V.chapters : [];
+  let cur = chList[0] || '开场'; const out = {};
+  (Array.isArray(V.lines) ? V.lines : []).forEach((l) => { if (l.chapter) cur = typeof l.chapter === 'number' ? chList[l.chapter - 1] || ('第' + l.chapter + '章') : String(l.chapter); out[l.id] = cur; });
   return out;
 }
-const wrPlain = (t) => (t || '').replace(/[\s，。：；、！？「」『』“”‘’（）()…—,.!?:;-]/g, '');
+const wrPlain = (t) => String(t ?? '').replace(/[\s，。：；、！？「」『』“”‘’（）()…—,.!?:;-]/g, '');
 function wrFacts(V) {   // 「需要核实」→ 按句子编号归类，取出引号里的说法
   const by = {};
-  (V.facts_to_check || []).forEach((f) => { const m = String(f).match(/L\d+/g) || ['?'];
+  (Array.isArray(V.facts_to_check) ? V.facts_to_check : []).forEach((f) => { const m = String(f).match(/L\d+/g) || ['?'];
     const terms = [...String(f).matchAll(/「([^」]+)」/g)].map((x) => x[1]);
     m.forEach((id) => { (by[id] = by[id] || []).push({ text: String(f), terms }); }); });
   return by;
 }
 function wrMark(l, facts) {   // 按位置标高亮：要核实的说法、重点词；整句太长再套一层
-  const t = l.text || '', marks = [];
-  const add = (w, c) => { if (!w) return; const i = t.indexOf(w); if (i < 0 || marks.some((m) => i < m[1] && i + w.length > m[0])) return; marks.push([i, i + w.length, c]); };
-  (facts[l.id] || []).forEach((f) => f.terms.forEach((w) => add(w, 'fact'))); (l.marks || []).forEach((w) => add(w, 'mk')); (l.keywords || []).forEach((w) => add(w, 'kw'));
+  const t = String(l.text ?? ''), marks = [];
+  const add = (w, c) => { w = String(w || ''); if (!w) return; const i = t.indexOf(w); if (i < 0 || marks.some((m) => i < m[1] && i + w.length > m[0])) return; marks.push([i, i + w.length, c]); };
+  (facts[l.id] || []).forEach((f) => f.terms.forEach((w) => add(w, 'fact'))); (Array.isArray(l.marks) ? l.marks : []).forEach((w) => add(w, 'mk')); (Array.isArray(l.keywords) ? l.keywords : []).forEach((w) => add(w, 'kw'));
   marks.sort((x, y) => x[0] - y[0]); let h = '', p = 0;
   marks.forEach(([st, en, c]) => { h += esc(t.slice(p, st)) + `<span class="${c}">${esc(t.slice(st, en))}</span>`; p = en; }); h += esc(t.slice(p));
   return wrPlain(t).length > WR_LONG ? `<span class="long">${h}</span>` : h;
 }
 function wrLineHTML(l, facts) {
-  return `<span class="g" contenteditable="false">${esc(l.id.replace(/^L/, ''))}<em>${esc(ROLE_CN[l.role] || l.role || '')}</em></span>${wrMark(l, facts)}${l.screen_need ? `<span class="need" contenteditable="false">▣ ${esc(l.screen_need)}</span>` : ''}`;
+  return `<span class="g" contenteditable="false">${esc(String(l.id || '').replace(/^L/, ''))}<em>${esc(ROLE_CN[l.role] || l.role || '')}</em></span>${wrMark(l, facts)}${l.screen_need ? `<span class="need" contenteditable="false">▣ ${esc(l.screen_need)}</span>` : ''}`;
 }
 function wrLineText(p) { const c = p.cloneNode(true); $$('[contenteditable="false"]', c).forEach((x) => x.remove()); return c.textContent.replace(/ /g, ' ').replace(/\n/g, '').trim(); }
 function wrCaret(p) {
@@ -140,10 +163,10 @@ function wrCaret(p) {
   const c = pre.cloneContents(); $$('[contenteditable="false"]', c).forEach((x) => x.remove()); return c.textContent.length;
 }
 function wrStats() {
-  const V = WRS.st.voice, real = V.lines.filter((l) => wrPlain(l.text));
+  const V = WRS.st.voice || {}, lines = Array.isArray(V.lines) ? V.lines : [], real = lines.filter((l) => wrPlain(l.text));
   const chars = real.reduce((a, l) => a + wrPlain(l.text).length, 0);
   return { chars, sec: Math.round(chars / 4.3), n: real.length, long: real.filter((l) => wrPlain(l.text).length > WR_LONG).length,
-    facts: (V.facts_to_check || []).length, kw: V.lines.reduce((a, l) => a + (l.keywords || []).length, 0), mk: V.lines.reduce((a, l) => a + (l.marks || []).length, 0) };
+    facts: (Array.isArray(V.facts_to_check) ? V.facts_to_check : []).length, kw: lines.reduce((a, l) => a + (Array.isArray(l.keywords) ? l.keywords.length : 0), 0), mk: lines.reduce((a, l) => a + (Array.isArray(l.marks) ? l.marks.length : 0), 0) };
 }
 
 function wrVoice() {
@@ -160,8 +183,16 @@ function wrVoice() {
     $('[data-act="voice"]', pane).onclick = () => wrDo('voice', { extra: $('#wrExtra').value.trim() });
     return;
   }
+  V.lines = (Array.isArray(V.lines) ? V.lines : []).map((l, i) => (l && typeof l === 'object' ? { ...l, id: String(l.id || ('L' + (i + 1))), text: String(l.text ?? '') } : { id: 'L' + (i + 1), text: String(l ?? '') }));
+  if (!V.lines.length) {
+    pane.className = 'wf-pane wf-one';
+    pane.innerHTML = `<article class="wf-paper wf-empty"><h1>${esc(wrTitle())}</h1><div class="banner warn big">口播稿里暂时没有句子（AI 返回的格式可能不完整）。点下面重新生成一份口播稿。</div><button class="wf-go" data-act="voice">↻ 重新生成口播稿</button></article>`;
+    $('[data-act="voice"]', pane).onclick = () => wrDo('voice', {});
+    return;
+  }
   const facts = wrFacts(V), chOf = wrChapOf(V);
-  const chs = [...new Set([...(V.chapters || []), ...Object.values(chOf)])].filter((c) => V.lines.some((l) => chOf[l.id] === c));
+  const chList = Array.isArray(V.chapters) ? V.chapters : [];
+  const chs = [...new Set([...chList, ...Object.values(chOf)])].filter((c) => V.lines.some((l) => chOf[l.id] === c));
   const col = (c) => WR_CC[Math.max(0, chs.indexOf(c)) % WR_CC.length];
   const cnt = (c) => V.lines.filter((l) => chOf[l.id] === c && wrPlain(l.text)).length;
   const st = wrStats(), sel = (V.title_options || [])[0];
@@ -178,14 +209,14 @@ function wrVoice() {
       <div class="wf-tl">${chs.map((c) => `<span style="--c:${col(c)};flex:${Math.max(1, cnt(c))}"></span>`).join('')}</div>
       <ul class="wf-ol">${chs.map((c, i) => `<li data-ch="${i}" style="--c:${col(c)}">${esc(c)}<span>${cnt(c)} 句</span></li>`).join('')}</ul>
       <p class="wf-h">标题（选一个）</p>
-      <div class="wf-titles">${(V.title_options || []).map((t, i) => `<label class="${i ? '' : 'on'}"><input type="radio" name="wrT" value="${i}" ${i ? '' : 'checked'}><span>${esc(t.text || t)}${t.formula ? `<small>${esc(String(t.formula).replace(/^T\d+\s*/, ''))}</small>` : ''}</span></label>`).join('')}</div>
+      <div class="wf-titles">${(Array.isArray(V.title_options) ? V.title_options : []).map((t, i) => `<label class="${i ? '' : 'on'}"><input type="radio" name="wrT" value="${i}" ${i ? '' : 'checked'}><span>${esc(t.text || t)}${t.formula ? `<small>${esc(String(t.formula).replace(/^T\d+\s*/, ''))}</small>` : ''}</span></label>`).join('')}</div>
       <button class="wf-tagain" data-act="titles" title="按标题规则换一批标题和封面大字，口播句子不动；换完自动再查一遍">↻ 重起标题</button>
       ${wrTitleCheck(V)}
       ${(V.opening || {}).technique || V.structure ? `<p class="wf-h" style="margin-top:22px">这篇的写法</p>
       <div class="wf-how">${(V.opening || {}).technique ? `<div><b>开头</b>${esc(V.opening.technique)}</div>` : ''}${V.structure ? `<div><b>结构</b>${esc(V.structure)}</div>` : ''}</div>` : ''}
     </aside>
     <section class="wf-desk" id="wfDesk"><article class="wf-paper">
-      ${V.confirmed_at ? '' : `<div class="banner warn big wf-cfm">口播稿还没确认。读一遍、直接在稿纸上改，改好点右上角「确认口播稿」。</div>`}
+      ${V.confirmed_at ? '' : (S.director ? `<div class="banner warn big wf-cfm" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>口播稿已修改，原导演稿尚未同步。</span><button class="btn sm primary" data-act="confirm-rewrite-inline">↻ 确认并重写导演稿</button></div>` : `<div class="banner warn big wf-cfm">口播稿还没确认。读一遍、直接在稿纸上改，改好点右上角「确认口播稿」。</div>`)}
       <h1 id="wfH1">${esc(wrTitle())}</h1><div class="wf-sub">${esc(V.topic || '')}</div>
       <div class="wf-doc ${Object.entries(WRS.hl).filter(([, v]) => !v).map(([k]) => 'no-' + k).join(' ')}" id="wfDoc" contenteditable="true" spellcheck="false">${doc}</div>
       <div class="wf-pop" id="wfPop" hidden><button data-mark class="wf-mk">划重点</button><button data-q="">让 AI 改这段</button><button data-q="这几句换一个更具体的例子">换个例子</button><button data-q="这几句改得更口语、更像聊天">更口语</button><button data-q="这几句压短一点，意思不变">压短</button></div>
@@ -198,16 +229,11 @@ function wrVoice() {
           <button data-hl="fact" class="${WRS.hl.fact ? 'on' : ''}"><i class="i-fact"></i>要你核实<b>${st.facts}</b></button>
           <button data-hl="mk" class="${WRS.hl.mk !== false ? 'on' : ''}"><i class="i-mk"></i>你划的重点（会放上屏幕）<b id="wsM">${st.mk}</b></button>
           <button data-hl="kw" class="${WRS.hl.kw ? 'on' : ''}"><i class="i-kw"></i>重点词（字幕会高亮）<b>${st.kw}</b></button></div></div>
-      ${(V.facts_to_check || []).length ? `<div class="wf-card"><p class="wf-h">要你核实</p>${V.facts_to_check.map((f) => { const id = (String(f).match(/L\d+/) || [''])[0];
+      ${(Array.isArray(V.facts_to_check) ? V.facts_to_check : []).length ? `<div class="wf-card"><p class="wf-h">要你核实</p>${V.facts_to_check.map((f) => { const id = (String(f).match(/L\d+/) || [''])[0];
         return `<div class="wf-issue">${id ? `<span class="tag">${esc(id)}</span>` : ''}<div>${esc(String(f).replace(/^L\d+\s*中?/, ''))}${id ? `<br><button data-jump="${esc(id)}">跳到这句</button>` : ''}</div></div>`; }).join('')}</div>` : ''}
-      <div class="wf-card wf-ask"><p class="wf-h">让 AI 改</p>
-        ${V.notes ? `<div class="bub">${esc(V.notes)}</div>` : ''}
-        <span class="scope" id="wfScope">作用于：整篇</span>
-        <textarea id="wrAsk" rows="3" placeholder="比如「开头更狠一点」「这段换成做产品的例子」。先在稿纸上选中句子，就只改选中的"></textarea>
-        <div class="row"><button data-act="voice" class="ghost">整篇重写</button><button data-act="revise" class="pri">让 AI 改</button></div></div>
-      ${(V.materials_needed || []).length ? `<div class="wf-card"><p class="wf-h">要准备的素材</p><ul class="wf-mat">${V.materials_needed.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
+      ${(Array.isArray(V.materials_needed) ? V.materials_needed : []).length ? `<div class="wf-card"><p class="wf-h">要准备的素材</p><ul class="wf-mat">${V.materials_needed.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
     </aside>
-    <footer class="wf-foot"><span><b id="wfC">${st.chars}</b> 字</span><span>约 <b id="wfS">${st.sec}</b> 秒</span><span>长句 <b id="wfL">${st.long}</b></span><span>要核实 <b>${st.facts}</b></span><span class="sp"></span><span>回车分句 · 句首退格合并 · ⌘K 让 AI 改选中的</span></footer>`;
+    <footer class="wf-foot"><span><b id="wfC">${st.chars}</b> 字</span><span>约 <b id="wfS">${st.sec}</b> 秒</span><span>长句 <b id="wfL">${st.long}</b></span><span>要核实 <b>${st.facts}</b></span><span class="sp"></span><span>回车分句 · 句首退格合并 · ⌘K 唤起底部 Agent 改稿</span></footer>`;
   wrVoiceBind(facts);
 }
 
@@ -258,7 +284,7 @@ function wrVoiceBind(facts) {
       if (only && t && t.length <= 16 && only.text.includes(t)) { WRS.markSel = { id: only.id, t }; mb.hidden = false; mb.textContent = (only.marks || []).includes(t) ? '取消重点' : '划重点'; }
       else mb.hidden = true;
     }
-    $('#wfScope').textContent = WRS.sel.size ? `作用于：选中的 ${[...WRS.sel].join('、')}` : '作用于：整篇';
+    if (window.OD_AGENT && typeof window.OD_AGENT.sync === 'function') window.OD_AGENT.sync();
   };
   $('#wfPop [data-mark]').onmousedown = async (e) => {   // 12-11 划重点：选中的词变成重点词（字幕高亮，导演稿放上屏幕）
     e.preventDefault(); e.stopPropagation(); const m = WRS.markSel; if (!m) return;
@@ -272,9 +298,18 @@ function wrVoiceBind(facts) {
       wrNote('ok', has ? `「${esc(m.t)}」不再是重点` : `「${esc(m.t)}」划成重点了：字幕里会高亮${WRS.st.director ? '；导演稿要在「导演稿」里勾这句「重配选中句子」才会把它放上屏幕' : '，写导演稿时会把它做成屏幕上的文字'}`);
     } catch (er) { wrNote('err', esc(er.message)); }
   };
-  $$('#wfPop button[data-q]').forEach((b) => b.onmousedown = (e) => { e.preventDefault();
-    if (!b.dataset.q) { $('#wfPop').hidden = true; $('#wrAsk').focus(); return; }
-    wrRevise(b.dataset.q); });
+  $$('#wfPop button[data-q]').forEach((b) => b.onmousedown = async (e) => { e.preventDefault();
+    $('#wfPop').hidden = true;
+    if (!b.dataset.q) {
+      if (window.OD_AGENT && typeof window.OD_AGENT.focusInput === 'function') window.OD_AGENT.focusInput();
+      return;
+    }
+    await wrSave();
+    if (window.OD_AGENT && typeof window.OD_AGENT.send === 'function') {
+      window.OD_AGENT.sync();
+      window.OD_AGENT.send(b.dataset.q);
+    }
+  });
   $$('.wf-ol li').forEach((li) => li.onclick = () => { const h = $('#wch-' + li.dataset.ch); if (h) desk.scrollTo({ top: h.offsetTop - 40, behavior: 'smooth' }); $$('.wf-ol li').forEach((x) => x.classList.toggle('on', x === li)); });
   $$('[name="wrT"]').forEach((r) => r.onchange = async () => {
     const opts = [...V.title_options]; const [t] = opts.splice(+r.value, 1); opts.unshift(t);
@@ -296,15 +331,35 @@ function wrVoiceBind(facts) {
     const n = end ? txt[txt.length - 1] : txt[0]; if (!n) return; r.selectNodeContents(n); r.collapse(!end); doc.focus(); const s = getSelection(); s.removeAllRanges(); s.addRange(r); };
   if (WRS.focusAfter) { const p = $(`.ln[data-id="${WRS.focusAfter}"]`, doc); let n = p && p.nextElementSibling; while (n && !n.classList.contains('ln')) n = n.nextElementSibling; caretAt(n, false); WRS.focusAfter = null; }
   if (WRS.focusEnd) { caretAt($(`.ln[data-id="${WRS.focusEnd}"]`, doc), true); WRS.focusEnd = null; }
-  $('#wrAsk').onkeydown = (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); wrRevise(); } };
-  $('.wf-ask [data-act="revise"]').onclick = () => wrRevise();
-  $('.wf-ask [data-act="voice"]').onclick = async () => { if (!confirm('整篇重写会生成一版新的口播稿（旧的会备份）。继续？')) return; await wrSave(); wrDo('voice', {}); };
+  const cfi = $('[data-act="confirm-rewrite-inline"]', pane);
+  if (cfi) cfi.onclick = () => wrConfirmAndRewriteDirector(false);
+}
+
+async function wrConfirmAndRewriteDirector(askConfirm) {
+  if (askConfirm && !confirm('按当前口播稿整篇重写导演稿（旧导演稿会自动备份）。继续？')) return;
+  await wrSave();
+  try {
+    if (WRS.st && WRS.st.voice && !WRS.st.voice.confirmed_at) {
+      await api(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai/confirm`, {});
+    }
+    WRS.tab = 'director';
+    await wrLoad();
+    wrNote('ok', '口播稿已确认，正在按最新口播稿重写导演稿…');
+    wrDo('director', {});
+  } catch (e) { wrNote('err', esc(e.message)); }
 }
 
 async function wrRevise(q) {
-  const ins = (q || $('#wrAsk').value).trim(); if (!ins) { wrNote('warn', '先在「让 AI 改」里写一句要怎么改'); $('#wrAsk').focus(); return; }
-  await wrSave(); $('#wfPop').hidden = true;
-  wrDo('revise', { instruction: ins, ids: [...WRS.sel] });
+  const ins = (q || '').trim();
+  if (!ins) {
+    if (window.OD_AGENT && typeof window.OD_AGENT.focusInput === 'function') window.OD_AGENT.focusInput();
+    return;
+  }
+  await wrSave(); const pop = $('#wfPop'); if (pop) pop.hidden = true;
+  if (window.OD_AGENT && typeof window.OD_AGENT.send === 'function') {
+    window.OD_AGENT.sync();
+    window.OD_AGENT.send(ins);
+  }
 }
 
 function wrSavedState(s) {
@@ -342,7 +397,12 @@ function wrLiveStats() {
 // ---------- ② 导演稿 ----------
 function wrDirector() {
   const S = WRS.st, V = S.voice, Dd = S.director, pane = $('#wrPane');
-  if (!V || !V.confirmed_at) { pane.innerHTML = `<div class="banner warn big">先在「① 口播稿」里确认口播稿，再生成导演稿。</div>`; return; }
+  if (!V) { pane.innerHTML = `<div class="banner warn big">先在「① 口播稿」里写好口播稿，再生成导演稿。</div>`; return; }
+  if (!V.confirmed_at) {
+    pane.innerHTML = `<div class="banner warn big" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><span>口播稿已修改但还没确认，确认后即可按最新口播稿${Dd ? '重写' : '生成'}导演稿。</span><button class="btn primary" data-act="confirm-rewrite-dir">↻ 确认口播稿并${Dd ? '重写' : '生成'}导演稿</button></div>`;
+    $('[data-act="confirm-rewrite-dir"]', pane).onclick = () => wrConfirmAndRewriteDirector(false);
+    return;
+  }
   const last = (S.log || []).filter((x) => x.task === 'director').slice(-1)[0];
   const errs = (last && last.errors) || [], warns = (last && last.warnings) || [];
   const picks = S.picks || [];
@@ -364,7 +424,8 @@ function wrDirector() {
     return `🙂 出镜${l.title ? `<div class="k">大字：${esc(typeof l.title === 'string' ? l.title : l.title.text || '')}</div>` : ''}`;
   };
   const chipX = (lid, kind, name, lab) => `<span class="chip wd-chip k-${kind}"><i>${lab}</i>${esc(name)}<button data-rm="${kind}" data-lid="${esc(lid)}" data-name="${esc(name)}" title="去掉">×</button></span>`;
-  const extra = (l) => [l.transition ? chipX(l.id, 'transition', nm(l.transition), '转场') : '', l.aroll_fx ? chipX(l.id, 'fx', nm(l.aroll_fx), '特效') : '',
+  const camLab = (c) => ({ punch_in: '放大 1.15x', push_in: '缓推 1.12x', pull_out: '缓拉 1.0x' }[typeof c === 'string' ? c : (c && c.mode) || ''] || nm(c));
+  const extra = (l) => [l.transition ? chipX(l.id, 'transition', nm(l.transition), '转场') : '', l.aroll_fx ? chipX(l.id, 'fx', nm(l.aroll_fx), '特效') : '', l.camera ? chipX(l.id, 'camera', camLab(l.camera), '运镜') : '',
     l.sticker ? chipX(l.id, 'sticker', nm(l.sticker), '贴纸') : '', ...(l.sfx || []).map((x) => chipX(l.id, 'sfx', x, '音效'))].join('');
   const kwcell = (l) => {   // 12-11 重点词：你划的（实心）+ AI 标的（浅色）；拖花字 / 文字动画到词上，说到这个词时屏幕弹出大字
     const ws = [...new Set([...(l.marks || []), ...(l.keywords || [])])];
@@ -378,7 +439,7 @@ function wrDirector() {
   pane.innerHTML = `<div class="wd-grid"><div class="wd-main">
     ${errs.length ? `<div class="banner err big"><b>检查还有 ${errs.length} 个错误</b>（AI 已自动返修过，没改完）：<ul style="margin:6px 0 0 18px">${errs.map((x) => `<li>${esc(x.replace(/^✗ 错误：/, ''))}</li>`).join('')}</ul>勾选出错的句子点「重配选中句子」，或点 ✎ 手动改。</div>` : `<div class="banner ok big">✓ 导演稿检查通过 · ${Dd.lines.length} 句 · ${nLayouts} 种版式 · 包装 ${esc(Dd.packaging || '')}${Dd.style ? ' · 风格 ' + esc(Dd.style) : ''}</div>`}
     ${warns.length ? `<details class="pother"><summary>提醒 ${warns.length} 条</summary><ul>${warns.map((x) => `<li>${esc(x.replace(/^△ 提醒：/, ''))}</li>`).join('')}</ul></details>` : ''}
-    <table class="wrtab"><thead><tr><th></th><th>口播</th><th>画面</th><th>重点词</th><th>转场 / 特效 / 贴纸 / 音效</th><th></th></tr></thead><tbody>
+    <table class="wrtab"><thead><tr><th></th><th>口播</th><th>画面</th><th>重点词</th><th>转场 / 特效 / 运镜 / 贴纸 / 音效</th><th></th></tr></thead><tbody>
     ${Dd.lines.map((l) => `<tr class="${WRS.sel.has(l.id) ? 'sel' : ''}" data-lid="${esc(l.id)}"><td><label class="wrck"><input type="checkbox" data-sel="${l.id}" ${WRS.sel.has(l.id) ? 'checked' : ''}><b>${l.id}</b></label>${l.chapter ? `<div class="k wd-ch" title="这一章从这句开始">${esc(chName(l.chapter))}</div>` : ''}</td>
       <td class="wrtxt">${esc(l.text)}</td><td>${vis(l)}</td><td class="wd-kwcell">${kwcell(l)}</td><td class="wd-drop">${extra(l) || '<span class="wd-hint">拖素材到这一行</span>'}</td><td><button class="ib" data-edit="${l.id}" title="手动改这句的画面">✎</button></td></tr>`).join('')}</tbody></table>
     <div class="wrbar">
@@ -572,7 +633,7 @@ async function wdApply(ids, it) {
 async function wdRemove(lid, kind, name) {
   const l = WRS.st.director.lines.find((x) => x.id === lid) || {}; const b = { id: lid };
   if (kind === 'sfx') { b.sfx = (l.sfx || []).filter((x) => x !== name); if (!b.sfx.length) b.sfx_reason = null; }
-  else b[{ transition: 'transition', fx: 'aroll_fx', sticker: 'sticker' }[kind]] = null;
+  else b[{ transition: 'transition', fx: 'aroll_fx', camera: 'camera', sticker: 'sticker' }[kind]] = null;
   try { await api(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai/line-visual`, b); await wrLoad(); wrNote('ok', `${esc(lid)} 去掉了「${esc(name)}」`); } catch (e) { wrNote('err', esc(e.message)); }
 }
 
@@ -580,7 +641,7 @@ async function wrEditLine(id) {
   const sc = await fetch(`/files/scripts/${encodeURIComponent(WRS.cid)}/script.json?t=${Date.now()}`).then((r) => r.json());
   const l = sc.lines.find((x) => x.id === id); const pick = (k) => l[k] === undefined ? '' : JSON.stringify(l[k], null, 1);
   const box = modal(`<h2>✎ ${esc(id)} 的画面</h2><p class="k">${esc(l.text)}</p>
-    ${['visual', 'transition', 'aroll_fx', 'sticker', 'sfx'].map((k) => `<label class="f">${({ visual: '画面 visual（JSON）', transition: '转场', aroll_fx: '人物特效', sticker: '贴纸', sfx: '音效（JSON 数组）' })[k]}<textarea data-k="${k}" rows="${k === 'visual' ? 10 : 2}">${esc(pick(k))}</textarea></label>`).join('')}
+    ${['visual', 'camera', 'transition', 'aroll_fx', 'sticker', 'sfx'].map((k) => `<label class="f">${({ visual: '画面 visual（JSON）', camera: '出镜运镜（punch_in / push_in / pull_out）', transition: '转场', aroll_fx: '人物特效', sticker: '贴纸', sfx: '音效（JSON 数组）' })[k]}<textarea data-k="${k}" rows="${k === 'visual' ? 10 : 2}">${esc(pick(k))}</textarea></label>`).join('')}
     <div class="row" style="justify-content:flex-end;gap:8px"><button class="btn" id="wrBack">返回</button><button class="btn primary" id="wrSaveL">保存并检查</button></div>`);
   box.style.width = 'min(760px, 94vw)';
   $('#wrBack').onclick = () => openWriter(WRS.cid, 'director');

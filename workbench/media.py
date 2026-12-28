@@ -41,9 +41,20 @@ def _read(p, d):
     except Exception: return d
 
 
+TTS_DEFAULTS = {
+    "minimax":    {"model": "speech-2.8-hd", "base_url": "https://api.minimaxi.com/v1/t2a_v2"},
+    "openai":     {"model": "gpt-4o-mini-tts", "base_url": "https://api.openai.com/v1/audio/speech"},
+    "fish":       {"model": "s1", "base_url": "https://api.fish.audio/v1/tts"},
+    "volc":       {"model": "", "base_url": "https://openspeech.bytedance.com/api/v1/tts", "cluster": "volcano_tts"},
+    "elevenlabs": {"model": "eleven_multilingual_v2", "base_url": "https://api.elevenlabs.io/v1/text-to-speech"},
+    "edge":       {"model": "", "base_url": ""},
+}
+
+
 def config():
     c = _read(CONF, {}) or {}
     c.setdefault("ai_pick", True); c.setdefault("density", "中")
+    c.setdefault("pexels_enabled", True); c.setdefault("pixabay_enabled", True)
     tp = str(c.get("tts_provider") or "minimax").strip().lower()
     c["tts_provider"] = tp if tp in TTS_DEFAULTS else "minimax"
     for pid, d in TTS_DEFAULTS.items():
@@ -107,6 +118,17 @@ def save_config(b):
         if "duration" in ba and ba["duration"] not in (None, ""):
             try: av["duration"] = max(2, min(15, int(ba["duration"])))
             except Exception: pass
+    if isinstance(b.get("ai_image"), dict):
+        ai_img = c.setdefault("ai_image", {}); bi = b["ai_image"]
+        v = (bi.get("key") or "").strip()
+        if v == "-": ai_img.pop("key", None)
+        elif v: ai_img["key"] = v
+        for k in ("base_url", "model"):
+            if k in bi:
+                val = str(bi.get(k) or "").strip()
+                if val == "-": ai_img.pop(k, None)
+                elif val: ai_img[k] = val
+    CONF_DIR.mkdir(exist_ok=True)
     CONF.write_text(json.dumps(c, ensure_ascii=False, indent=1), encoding="utf-8")
     try: CONF.chmod(0o600)
     except Exception: pass
@@ -131,6 +153,14 @@ def public_config():
                "base_url": av.get("base_url", ""),
                "model": av.get("model", ""),
                "duration": int(av.get("duration") or 5),
+           },
+           "ai_image_ready": bool(ai_res.get("key") and ai_res.get("base_url")),
+           "ai_image": {
+               "key": _mask(ai_img.get("key")),
+               "env_key": _mask(ai_res.get("env_key")),
+               "source": ai_res.get("source", ""),
+               "base_url": ai_img.get("base_url") or ai_res.get("base_url", ""),
+               "model": ai_img.get("model") or ai_res.get("model", ""),
            }}
     for pid in TTS_DEFAULTS:
         blk = c.get(pid) or {}
@@ -226,13 +256,97 @@ def _pixabay(q, aspect, key, n=40):
     return out
 
 
+def _pexafy(q, aspect, key, n=18):
+    prm = {"q": q, "per_page": max(1, min(30, int(n or 18)))}
+    if aspect in ("9x16", "3x4", "portrait"): prm["orientation"] = "portrait"
+    elif aspect in ("16x9", "landscape"): prm["orientation"] = "landscape"
+    elif aspect in ("1x1", "square"): prm["orientation"] = "square"
+    j = _get_json("https://api.pexafy.com/api/v1/search/photos?" + urllib.parse.urlencode(prm), {"x-api-key": key})
+    if isinstance(j, list):
+        raw_items = j
+    elif isinstance(j, dict):
+        raw_items = j.get("results") or j.get("photos") or j.get("items") or j.get("data") or []
+        if isinstance(raw_items, dict):
+            raw_items = raw_items.get("results") or raw_items.get("photos") or raw_items.get("items") or []
+    else:
+        raw_items = []
+    out = []
+    for idx, it in enumerate(raw_items):
+        if not isinstance(it, dict): continue
+        urls = it.get("urls") if isinstance(it.get("urls"), dict) else {}
+        full_url = (urls.get("full") or urls.get("regular") or it.get("source_image_url") or urls.get("raw") or it.get("url") or "").strip()
+        thumb_url = (urls.get("small") or urls.get("thumb") or urls.get("regular") or full_url).strip()
+        if not full_url: continue
+        attr = it.get("attribution") if isinstance(it.get("attribution"), dict) else {}
+        src_site = str(it.get("source") or attr.get("source") or "Pexafy").strip()
+        author = str(attr.get("photographer") or attr.get("author") or it.get("photographer") or it.get("author") or "").strip()
+        page = str(it.get("source_url") or attr.get("url") or it.get("page_url") or "").strip()
+        alt = str(it.get("alt_text") or it.get("description") or it.get("title") or "").strip()
+        pid = str(it.get("id") or it.get("photo_id") or idx)
+        out.append({
+            "id": f"pexafy_{pid}",
+            "site": "Pexafy",
+            "source": src_site,
+            "url": full_url,
+            "thumb": thumb_url,
+            "w": int(it.get("width") or 0),
+            "h": int(it.get("height") or 0),
+            "alt": alt,
+            "author": author,
+            "page": page,
+            "license": str(it.get("license") or it.get("license_type") or "").strip(),
+            "q": q,
+        })
+    return out
+
+
+def search_pexafy(q, aspect="9x16", n=18):
+    """通过 Pexafy 搜索免费高清图片（带 24 小时缓存）。"""
+    raw_q = (q or "").strip()
+    if not raw_q: return []
+    c = config()
+    key = (c.get("pexafy_key") or "").strip()
+    if not key:
+        raise MediaError("还没填 Pexafy API Key：到「常用设置 → 素材与配音 → 素材站」里填 Pexafy 的 Key")
+    try:
+        sq = to_query(raw_q)
+    except MediaError:
+        sq = raw_q
+    cf = CACHE / "search" / (hashlib.md5(f"Pexafy|{sq.lower()}|{aspect}|{n}".encode()).hexdigest() + ".json")
+    hit = _read(cf, None)
+    if hit and time.time() - hit.get("at", 0) < SEARCH_TTL:
+        return hit["items"]
+    items = _pexafy(sq, aspect, key, n=n)
+    cf.parent.mkdir(parents=True, exist_ok=True)
+    cf.write_text(json.dumps({"at": time.time(), "items": items}, ensure_ascii=False))
+    return items
+
+
+def download_image(url, out):
+    """下载免费图片到本地路径（上限 30MB）。"""
+    out = Path(out)
+    _download(url, out, max_bytes=30 * 1024 * 1024, timeout=60)
+    if not out.exists() or out.stat().st_size < 100:
+        out.unlink(missing_ok=True)
+        raise MediaError("下载的图片为空或无效")
+    return out
+
+
 def search(q, aspect="9x16", min_dur=0, sites=None):
-    """搜一个关键词，返回候选列表（两站合并，按时长够不够、站内顺序排）。结果缓存 24 小时。"""
+    """搜一个关键词，返回候选列表（按已勾选的素材站合并，按时长够不够、站内顺序排）。结果缓存 24 小时。"""
     q = (q or "").strip()
     if not q: return []
-    c = config(); sites = sites or ["Pexels", "Pixabay"]; res, errs = [], []
+    c = config()
+    if sites is None:
+        sites = []
+        if c.get("pexels_enabled", True): sites.append("Pexels")
+        if c.get("pixabay_enabled", True): sites.append("Pixabay")
+        if not sites:
+            raise MediaError("素材站都没勾选：到「常用设置 → 素材与配音 → 素材站」至少勾选 Pexels 或 Pixabay")
+    res, errs, matched_key = [], [], False
     for site, fn, key in (("Pexels", _pexels, c.get("pexels_key")), ("Pixabay", _pixabay, c.get("pixabay_key"))):
         if site not in sites or not key: continue
+        matched_key = True
         cf = CACHE / "search" / (hashlib.md5(f"{site}|{q.lower()}|{aspect}".encode()).hexdigest() + ".json")
         hit = _read(cf, None)
         if hit and time.time() - hit.get("at", 0) < SEARCH_TTL: items = hit["items"]
@@ -256,6 +370,15 @@ def test_key(site):
         import ai_video as AV
         try: return AV.test_connection(c.get("ai_video") or {})
         except AV.AIVideoError as e: raise MediaError(str(e))
+    if site in ("AI 生图", "ai_image"):
+        import ai_image as AI_IMG
+        try: return AI_IMG.test_connection(c.get("ai_image") or {})
+        except AI_IMG.AIImageError as e: raise MediaError(str(e))
+    if site in ("Pexafy", "pexafy"):
+        key = (c.get("pexafy_key") or "").strip()
+        if not key: raise MediaError("还没填 Pexafy 的 Key")
+        items = _pexafy("minimalist workspace", "9x16", key, 5)
+        return {"ok": True, "n": len(items), "msg": f"连通了，试搜「minimalist workspace」找到 {len(items)} 张免费图片"}
     key = c.get("pexels_key" if site == "Pexels" else "pixabay_key")
     if not key: raise MediaError(f"还没填 {site} 的 Key")
     items = (_pexels if site == "Pexels" else _pixabay)("city night", "9x16", key, 5)

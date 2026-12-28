@@ -2,9 +2,6 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-
-// 显示给人看的路径把主目录折叠成 ~（路径本身是按当前用户算的，折叠后更清楚是「本机自己的目录」）
-const odTilde = (p) => { const h = (window.APP_CFG || {}).home; return h && p && p.startsWith(h) ? '~' + p.slice(h.length) : (p || ''); };
 const api = async (url, body) => {
   const r = await fetch(url, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({ error: r.status === 404 ? '工作台后台是旧版本，还没有这个功能：关掉「启动 OneDraft」的终端窗口，再双击重新打开' : `工作台后台没有正常回应（${r.status}）：重启一次「启动 OneDraft」再试` }));
@@ -17,7 +14,7 @@ function toast(msg, err) {
 }
 function modal(html, small) { const m = $('#modal'), b = $('#mbox'); b.className = 'mbox' + (small ? ' small' : ''); b.innerHTML = html; m.hidden = false; return b; }
 $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
-function closeModal() { $('#modal').hidden = true; $('#mbox').innerHTML = ''; }
+function closeModal() { $('#modal').hidden = true; $('#mbox').innerHTML = ''; window.__odOpenBid = ''; window.__odOpenNoteId = ''; window.__odOpenLayout = ''; }
 
 var LIB = null; let LIB_VER = 0; let LAST_LIB_VER = -1; var PNAV_LOCK = 0; var PNAV_CLICKED = '';
 const state = { tab: 'home', sub: 'layouts', pid: null, style: 'neo-brutal', aspect: '16x9', poll: null, view: 'active', bdGroup: false, bdSmall: true, bdSort: 'added', bdQ: '', dashFilter: '' };
@@ -44,6 +41,7 @@ function showTab(t) {
   if (t === 'breakdowns') renderBreakdowns();
   if (t === 'drafts') renderDrafts();
   if (t === 'review') renderReview();
+  if (t === 'collect' && typeof renderCollect === 'function') renderCollect();   // 采集标签页是私有版自带的，开源版没有
   if (t === 'home' && typeof renderHome === 'function') renderHome();
 }
 $$('#libNav button').forEach((b) => b.onclick = () => { state.sub = b.dataset.sub; $$('#libNav button').forEach((x) => x.classList.toggle('on', x === b)); renderLib(); });
@@ -53,7 +51,7 @@ const PHASE = { queued: ['排队中', 'var(--skip)'], running: ['运行中', 'va
 async function loadProjects() {
   PLIST = await api('/api/projects');
   if (PLIST.length && PLIST.some((p) => !p.phase)) {   // 页面是新的、后台服务还是旧的
-    $('#projectList').innerHTML = `<div class="banner err" style="margin-top:12px">工作台后台还是旧版本。把 OneDraft 关掉重新打开就好（源码运行的：结束正在运行的服务，再启动一次）。</div>`;
+    $('#projectList').innerHTML = `<div class="banner err" style="margin-top:12px">工作台后台还是旧版本。请关掉所有「启动 OneDraft」的终端窗口，再双击「启动 OneDraft.command」。</div>`;
     return;
   }
   renderDash();
@@ -114,7 +112,7 @@ async function openNewProjectDialog() {
     <div class="modes" id="np_mode">
       <button class="mode on" data-mode="talking"><b>口播 + 录屏</b><span>口播和录屏分开录。录屏按文案放到对应句子上，人像在版式 / 录屏时变成小窗。</span></button>
       <button class="mode" data-mode="screencast"><b>录屏即口播</b><span>一边操作一边讲，录屏自带声音。不说话的操作段自动加速而不是剪掉；有摄像头画面可以做成小窗。</span></button>
-      <button class="mode" data-mode="tts"><b>配音 + 素材</b><span>不出镜。口播稿用 AI 配音（MiniMax、OpenAI 兼容、火山引擎等，Edge TTS 免费），画面全部由素材站空镜、版式、录屏组成。要先选文案。</span></button>
+      <button class="mode" data-mode="tts"><b>配音 + 素材</b><span>不出镜。口播稿用 MiniMax 配音，画面全部由素材站空镜、版式、录屏组成。要先选文案。</span></button>
       <button class="mode" data-mode="rework"><b>成片重剪</b><span>已经有一条完整的片子？上传上来，AI 按转写挑出值得保留的部分，重新剪紧凑，字幕照常加。不用选文案。</span></button>
     </div>
     <div class="row" style="margin-top:12px">
@@ -196,7 +194,7 @@ async function renderProject(isPoll) {
   const pid = state.pid; if (!pid) return;
   if (!LIB) await refreshLib(false);
   const D = await api('/api/projects/' + encodeURIComponent(pid));
-  const sig = JSON.stringify([D.status, D.files, D.project, D.artifacts, D.src, D.script, D.layouts, LIB_VER]);   // D.src：原片时间轴；LIB_VER：自定义包装/版式增删后立即同步
+  const sig = JSON.stringify([D.status, D.files, D.project, D.artifacts, D.src, D.script, D.layouts, D.captions, D.bilingual, LIB_VER]);   // D.src：原片时间轴；LIB_VER：自定义包装/版式增删后立即同步
   if (isPoll && sig === LAST) return; LAST = sig; LAST_LIB_VER = LIB_VER;
   const p = D.project, st = D.status, portrait = p.aspect === '9x16', SCM = p.mode === 'screencast', TTSM = p.mode === 'tts', RWM = p.mode === 'rework';
   const samePid = window.__TL_PID === pid;
@@ -232,6 +230,7 @@ async function renderProject(isPoll) {
   const scroll = $('#projectDetail').scrollTop;
   const vids = D.files.raw.filter((f) => /\.(mp4|mov|m4v|mkv|webm)$/i.test(f));
   const auds = D.files.raw.filter((f) => /\.(m4a|mp3|wav|aac|flac|ogg)$/i.test(f));   // 12-18 配音音频：tts 模式可指派为口播
+  const imgs = D.files.raw.filter((f) => /\.(png|jpe?g|webp)$/i.test(f));            // AI 生图与本地图片素材（可拖到 B-roll 轨道）
   const scrUses = (f) => Object.entries(p.screens || {}).filter(([, v]) => slotsOf(v).some((x) => x.file === f)).map(([k]) => k);   // 这条文件被哪些录屏位引用
   // 12-20 时间线画布数据。12-21 起四种模式都画时间线，时间轴按情况取三种来源（TL.base）：
   //   aligned  成片时间：有导演稿且对齐过（口播 + 录屏 / 配音 + 素材 / 录屏即口播 / 成片重剪出了方案之后）
@@ -292,29 +291,50 @@ async function renderProject(isPoll) {
   const TL_ICONS = {
     script: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 2.5h9v11h-9z"/><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></svg>',
     pfx: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l1.6 3.7L13.5 7l-3.9 1.3L8 12l-1.6-3.7L2.5 7l3.9-1.3z"/></svg>',
+    camfx: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5V2.5h3M13.5 5.5V2.5h-3M2.5 10.5v3h3M13.5 10.5v3h-3"/><circle cx="8" cy="8" r="2.2"/></svg>',
     kw: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5l5.5-5.5h4.5v4.5L7 13z"/><circle cx="10.2" cy="5.8" r="1" fill="currentColor" stroke="none"/></svg>',
     scr: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="12" height="8.5" rx="1.5"/><path d="M5.5 13.5h5M8 11.5v2"/></svg>',
     cam: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="8.5" height="7" rx="1.5"/><path d="M10.5 7l3.5-2v6l-3.5-2z"/></svg>',
     fx: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.2" y="3" width="11.6" height="10" rx="1.5"/><circle cx="6" cy="6.6" r="1.1"/><path d="M3 11.2l3.2-3 2.4 2.2 2-1.8 2.6 2.6"/></svg>',
     cap: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3.5" width="12" height="9" rx="1.5"/><path d="M5 7h6M5.8 9.8h4.4"/></svg>',
+    cap2: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.8"/><path d="M2.4 8h11.2M8 2.2c1.7 1.8 1.7 9.8 0 11.6M8 2.2c-1.7 1.8-1.7 9.8 0 11.6"/></svg>',
     sfx: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5h2.5l3.5-2.8v8.6L5 9.5H2.5z"/><path d="M11 6a2.8 2.8 0 0 1 0 4M12.8 4.4a5 5 0 0 1 0 7.2"/></svg>',
     main: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="2.2" width="5" height="7.5" rx="2.5"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5v1.8"/></svg>',
+    bgcard: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1.8" y="2.2" width="12.4" height="11.6" rx="2"/><rect x="4.5" y="4.8" width="7" height="6.4" rx="1"/></svg>',
     aud: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 11.2V4l6-1.4v7.2"/><circle cx="4.8" cy="11.2" r="1.7"/><circle cx="10.8" cy="9.8" r="1.7"/></svg>'
   };
-  const TL_COLORS = { script: '#B89B5E', pfx: '#9B7CFF', kw: '#E5A910', scr: '#4B83F2', cam: '#18B8AD', fx: '#A855F7', cap: '#1EB980', sfx: '#EE6C4D', main: '#4A9E5B', aud: '#D99B26' };
+  const TL_COLORS = { script: '#B89B5E', pfx: '#9B7CFF', camfx: '#2B8AEE', kw: '#E5A910', scr: '#4B83F2', cam: '#18B8AD', fx: '#A855F7', cap: '#1EB980', cap2: '#0EA5E9', sfx: '#EE6C4D', main: '#4A9E5B', bgcard: '#EC4899', aud: '#D99B26' };
   const tlLabSw = (k, label, title) => `<div class="tl-lab tl-lab-sw" style="--sw-c:${TL_COLORS[k] || '#2B5CE6'}" title="${esc(title || label)}"><span class="tl-lab-name"><i class="tl-ico">${TL_ICONS[k] || ''}</i><span>${esc(label)}</span></span><label class="tl-sw" title="${tlLayerOn(k) ? '点击隐藏该层' : '点击显示该层'}"><input type="checkbox" data-tl-layer="${esc(k)}" ${tlLayerOn(k) ? 'checked' : ''}><span></span></label></div>`;
   const RULER = Array.from({ length: TL.ticks }, (_, i) => `<span>${TL.base === 'none' ? '' : (TL.est ? '≈' : '') + tlFmt(TL.total * i / TL.ticks)}</span>`).join('');
   const pvFirstScr = (() => { for (const k of Object.keys(p.screens || {})) { const arr = slotsOf(p.screens[k]); if (arr.length && arr[0].file && !gone(arr[0].file)) return arr[0].file; } return ''; })();
   const pvSrc = D.artifacts.preview ? `${D.artifacts.preview}?v=${encodeURIComponent(st.stages.preview?.ended || '')}` : (p.aroll && !gone(p.aroll) ? `/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(p.aroll)}` : (pvFirstScr ? `/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(pvFirstScr)}` : ''));
   const pvTag = D.artifacts.preview ? '预览成片' : (p.aroll && !gone(p.aroll) ? (SCM ? '讲解录屏' : RWM ? '原片' : '口播原片') : (pvFirstScr ? '录屏原片' : ''));
+  const CAM_LAB = { punch_in: '放大 1.15x', push_in: '缓推 1.12x', pull_out: '缓拉 1.0x' };
   const PFXITEMS = TL.lines.filter((l) => l.aroll_fx).map((l) => ({ id: l.id, name: String(l.aroll_fx), a: TL.al[l.id] })).filter((x) => x.a);
+  const CAMFXITEMS = TL.lines.filter((l) => l.camera).map((l) => { const m = typeof l.camera === 'string' ? l.camera : (l.camera && l.camera.mode) || ''; return { id: l.id, mode: m, label: CAM_LAB[m] || m, a: TL.al[l.id] }; }).filter((x) => x.a && x.mode);
   const KWITEMS = []; TL.lines.forEach((l) => { const a = TL.al[l.id]; if (!a) return; const fx = (l.kw_fx && typeof l.kw_fx === 'object') ? l.kw_fx : {}; const marks = Array.isArray(l.marks) ? l.marks : []; const kws = Array.isArray(l.keywords) ? l.keywords : []; const words = [...new Set([...marks, ...kws, ...Object.keys(fx)].map((w) => String(w || '').trim()).filter(Boolean))]; words.forEach((word, idx) => { const val = fx[word] || {}; const hasFx = !!(val.huazi || val.anim_in || val.anim_loop || val.anim_out); KWITEMS.push({ id: l.id, word, val, hasFx, isMark: marks.includes(word), idx, count: words.length, a }); }); });
   const SFXITEMS = []; TL.lines.forEach((l) => { const a = TL.al[l.id]; if (!a || !Array.isArray(l.sfx)) return; l.sfx.forEach((name, idx) => { SFXITEMS.push({ id: l.id, name: String(name), idx, a }); }); });
   const CAPITEMS = Array.isArray(D.captions) ? D.captions.filter((c) => c && typeof c.start === 'number' && typeof c.end === 'number') : [];
   const PFXROW = D.script ? `<div class="tl-row tl-layer-row ${tlLayerOn('pfx') ? '' : 'tl-layer-off'}">${tlLabSw('pfx', '人物特效', '导演稿中的人物特效（aroll_fx）')}<div class="tl-lane">${PFXITEMS.map((x) => `<div class="tl-block tl-pfx ${selOf('pfx', (s) => s.id === x.id)}" style="left:${TL.pct(x.a.start).toFixed(2)}%;width:${Math.max(4, TL.pct(x.a.span_end) - TL.pct(x.a.start)).toFixed(2)}%" data-pfx="${esc(x.id)}" data-t0="${x.a.start}" title="${esc(x.id)} 人物特效：${esc(x.name)}"><b>${esc(x.name)}｜${esc(x.id)}</b></div>`).join('') || '<div class="tl-empty">导演稿暂无人物特效</div>'}</div></div>` : '';
+  const CAMFXROW = (D.script && !TTSM && !SCM) ? `<div class="tl-row tl-layer-row ${tlLayerOn('camfx') ? '' : 'tl-layer-off'}">${tlLabSw('camfx', '出镜运镜', '口播画面缩放运镜（camera：硬切放大 / 缓推 / 缓拉），点选导演稿句子也可添加')}<div class="tl-lane">${CAMFXITEMS.map((x) => `<div class="tl-block tl-camfx ${selOf('camfx', (s) => s.id === x.id)}" style="left:${TL.pct(x.a.start).toFixed(2)}%;width:${Math.max(4, TL.pct(x.a.span_end) - TL.pct(x.a.start)).toFixed(2)}%" data-camfx="${esc(x.id)}" data-t0="${x.a.start}" title="${esc(x.id)} 出镜运镜：${esc(x.label)}（可拖到相邻句）"><b>${esc(x.label)}｜${esc(x.id)}</b></div>`).join('') || '<div class="tl-empty">暂无出镜运镜（点击上方导演稿句子即可给口播添加放大/推拉）</div>'}</div></div>` : '';
   const KWROW = D.script ? `<div class="tl-row tl-layer-row ${tlLayerOn('kw') ? '' : 'tl-layer-off'}">${tlLabSw('kw', '关键词', '口播划重点（marks）与自动重点词（keywords），点击可配置花字与动画')}<div class="tl-lane">${KWITEMS.map((x) => { const span = Math.max(0.2, x.a.span_end - x.a.start); const seg = span / Math.max(1, x.count); const t0 = x.a.start + seg * x.idx; const wPct = Math.max(3.5, TL.pct(t0 + seg) - TL.pct(t0)); const fxDesc = x.hasFx ? [x.val.huazi && '花字:' + x.val.huazi, x.val.anim_in && '入场:' + x.val.anim_in, x.val.anim_loop && '循环:' + x.val.anim_loop, x.val.anim_out && '出场:' + x.val.anim_out].filter(Boolean).join(' · ') : '未配动画（点击下方设置花字/动画）'; return `<div class="tl-block tl-kw ${x.hasFx ? '' : 'tl-kw-plain'} ${selOf('kw', (s) => s.id === x.id && s.word === x.word)}" style="left:${TL.pct(t0).toFixed(2)}%;width:${wPct.toFixed(2)}%" data-kw-id="${esc(x.id)}" data-kw-word="${esc(x.word)}" data-t0="${t0}" title="${esc(x.id)} 关键词「${esc(x.word)}」${x.isMark ? '（你划的重点）' : '（自动重点词）'} · ${esc(fxDesc)}"><b>${x.hasFx ? '✦ ' : ''}${esc(x.word)}｜${esc(x.id)}</b></div>`; }).join('') || '<div class="tl-empty">口播稿与导演稿暂无重点词</div>'}</div></div>` : '';
   const SFXROW = D.script ? `<div class="tl-row tl-layer-row ${tlLayerOn('sfx') ? '' : 'tl-layer-off'}">${tlLabSw('sfx', '音效', '导演稿中的音效（sfx）')}<div class="tl-lane">${SFXITEMS.map((x) => `<div class="tl-block tl-sfx ${selOf('sfx', (s) => s.id === x.id && s.name === x.name)}" style="left:${TL.pct(x.a.start + x.idx * 0.4).toFixed(2)}%;width:${Math.max(3.5, Math.min(8, TL.pct(x.a.span_end) - TL.pct(x.a.start))).toFixed(2)}%" data-sfx-id="${esc(x.id)}" data-sfx-name="${esc(x.name)}" data-t0="${x.a.start}" title="${esc(x.id)} 音效：${esc(x.name)}"><b>${esc(x.name)}｜${esc(x.id)}</b></div>`).join('') || '<div class="tl-empty">导演稿暂无音效</div>'}</div></div>` : '';
+  const BI = (D.bilingual && typeof D.bilingual === 'object') ? D.bilingual : { enabled: false, lang: 'English', items: [], stale_count: 0 };
+  const BI_ON = !!BI.enabled;
+  const BI_ITEMS = Array.isArray(BI.items) ? BI.items : [];
+  const BI_LANGS = ['English', '日本語', '한국어', '繁體中文', 'Español', 'Français', 'Deutsch'];
+  const BI_IS_CUSTOM = !!(BI.lang && !BI_LANGS.includes(BI.lang));
   const CAPROW = (CAPITEMS.length || D.script) ? `<div class="tl-row tl-layer-row ${tlLayerOn('cap') ? '' : 'tl-layer-off'}">${tlLabSw('cap', '字幕', '已生成的字幕（captions.json）')}<div class="tl-lane">${CAPITEMS.slice(0, 120).map((c, ci) => `<div class="tl-block tl-cap ${selOf('cap', (s) => s.i === ci)}" style="left:${TL.pct(c.start).toFixed(2)}%;width:${Math.max(1.2, TL.pct(c.end) - TL.pct(c.start)).toFixed(2)}%" data-cap="${ci}" data-t0="${c.start}" title="${tlFmt(c.start)} ${esc(c.text || '')}"><b>${esc(c.text || '')}</b></div>`).join('') || '<div class="tl-empty">还没生成字幕（跑完字幕步骤后显示）</div>'}</div></div>` : '';
+  const CAP2ROW = BI_ON ? `<div class="tl-row tl-layer-row ${tlLayerOn('cap2') ? '' : 'tl-layer-off'}">${tlLabSw('cap2', '译文字幕', `双语译文字幕（${BI.lang || 'English'}）`)}<div class="tl-lane">${BI_ITEMS.slice(0, 120).filter((x) => x && x.text).map((c) => `<div class="tl-block tl-cap2 ${c.stale ? 'is-stale' : ''} ${selOf('cap2', (s) => s.i === c.i)}" style="left:${TL.pct(c.start).toFixed(2)}%;width:${Math.max(1.2, TL.pct(c.end) - TL.pct(c.start)).toFixed(2)}%" data-cap2="${c.i}" data-t0="${c.start}" title="${tlFmt(c.start)} ${esc(c.text || '')}（原文：${esc(c.src || '')}）"><b>${esc(c.text || '')}</b></div>`).join('') || `<div class="tl-empty">已开启双语字幕（${esc(BI.lang || 'English')}），点上方「✨ AI 翻译字幕」即可生成</div>`}</div></div>` : '';
+  const BIBAR = (CAPITEMS.length && (window.__TL_BI_OPEN || BI_ON)) ? `<div class="tl-bi-bar" id="tlBiBar">
+    <label class="tl-bi-sw"><input type="checkbox" id="tlBiToggle" ${BI_ON ? 'checked' : ''}><span>双语字幕</span></label>
+    <select id="tlBiLang" class="tl-bi-sel" title="选择目标语言">${BI_LANGS.map((lg) => `<option value="${esc(lg)}" ${BI.lang === lg ? 'selected' : ''}>${esc(lg)}</option>`).join('')}<option value="__custom__" ${BI_IS_CUSTOM ? 'selected' : ''}>自定义语言…</option></select>
+    <input type="text" id="tlBiLangCustom" class="tl-bi-custom" placeholder="输入语言名（如 泰语）" value="${BI_IS_CUSTOM ? esc(BI.lang) : ''}" ${BI_IS_CUSTOM ? '' : 'hidden'}>
+    <button type="button" class="btn sm primary" id="tlBiTranslate" ${running ? 'disabled' : ''}>✨ ${BI.translated_count ? '重新全量翻译' : 'AI 翻译字幕'}</button>
+    ${BI.translated_count && BI.stale_count > 0 ? `<button type="button" class="btn sm" id="tlBiSync" ${running ? 'disabled' : ''} title="主字幕有更新或未翻译条目，只增量翻译变化项并保留手动修改">↻ 同步更新（${BI.stale_count} 条）</button>` : ''}
+    ${BI_ON ? `<button type="button" class="btn sm" id="tlBiStyleBtn" title="前往剪辑设置调整译文字体、字号、颜色与双行间距">🎨 样式</button>` : ''}
+    <span class="tl-bi-meta">${BI.translated_count ? `已译 ${BI.translated_count}/${BI.total_main} 条` : '尚未翻译'}${(BI.cached_langs || []).length > 1 ? ` · 已缓存 ${BI.cached_langs.length} 语种` : ''}</span>
+  </div>` : '';
   // 逐句行：有导演稿（成片时间 / 估算）画导演稿；没有导演稿但选了主素材，画转写出来的每一句（原片时间）
   const SCRIPTROW = `<div class="tl-row tl-script tl-layer-row ${tlLayerOn('script') ? '' : 'tl-layer-off'}">${tlLabSw('script', RWM ? '保留区间' : '导演稿', '导演稿逐句内容与画面安排')}<div class="tl-lane">${TL.lines.map((l) => { const a = TL.al[l.id], v = l.visual || {}, lay = v.type === 'layout' && v.layout ? (layoutLabel(v.layout) || v.layout) : '', need = v.need || (lay ? '版式：' + lay : '');
     return `<div class="tl-sline ${a.guess ? 'tl-guess' : ''} ${selOf('line', (s) => s.id === l.id)}" style="left:${TL.pct(a.start).toFixed(2)}%;width:${(TL.pct(a.span_end) - TL.pct(a.start)).toFixed(2)}%" data-line="${esc(l.id)}" data-t="${esc(l.text || '')}" data-need="${esc(need)}" title="${esc(l.id)} ${esc(l.text || '')}"><div class="tl-sh"><b>${esc(l.id)}</b>${lay ? `<span class="k">◇${esc(lay)}</span>` : need ? `<span class="k">◆${esc(need)}</span>` : ''}</div><div class="tl-stxt">${esc(l.text || '')}</div></div>`; }).join('') || `<div class="tl-empty">${TL.est ? '导演稿里没有带口播文字的句子' : '导演稿还没有对齐时间'}</div>`}</div></div>`;
@@ -329,6 +349,16 @@ async function renderProject(isPoll) {
     : p.aroll && gone(p.aroll) ? `<div class="tl-block tl-voice tl-miss ${selOf('main')}" data-main="1" data-aroll="1"><b>${mainName}的文件不见了</b><small>${esc(p.aroll)} 不在素材池里：点这里重新选、把视频拖到这个块上，或把文件放回项目文件夹</small></div>`
     : p.aroll ? `<div class="tl-block tl-voice ${TL.base === 'src' ? 'tl-srcmain' : ''} ${selOf('main')}" data-main="1" data-aroll="1" title="基准轨：字幕和所有画面按它对齐"><b>${MAINWORD}（基准轨）</b><small>${esc(p.aroll)}${MAINDUR ? ' · ' + MAINDUR : ''}</small></div>`
     : `<div class="tl-block tl-drop ${selOf('main')}" data-main="1" data-aroll="1"><b>还没选${mainName}</b><small>把素材池里的视频拖到这个块上，或点这里选</small></div>`;
+  const bgCardsList = (LIB && Array.isArray(LIB.bg_cards) && LIB.bg_cards.length) ? LIB.bg_cards : [
+    { id: 'aurora-card', name: '流光极简框' }, { id: 'grid-tape', name: '手帐胶带框' }, { id: 'macos-window', name: 'macOS 窗口' }, { id: 'dark-viewfinder', name: '复古取景框' },
+    { id: 'cyber-grid', name: '科技脉冲网格' }, { id: 'editorial-paper', name: '杂志画报框' }, { id: 'sunset-glow', name: '日落氛围光' }, { id: 'neon-glass', name: '赛博霓虹玻璃' }
+  ];
+  const bgc = (p.bg_card && typeof p.bg_card === 'object') ? p.bg_card : {};
+  const bgcOn = !!bgc.enabled;
+  const bgcTpl = bgc.template || 'aurora-card';
+  const bgcHit = bgCardsList.find((x) => x.id === bgcTpl);
+  const bgcModeTxt = bgc.broll_mode === 'frame' ? '素材全部装框' : bgc.broll_mode === 'full' ? '素材全部全屏' : '素材智能按比例';
+  const BGCARDBLOCK = `<div class="tl-block tl-bgcard ${bgcOn ? 'on' : 'off'} ${selOf('bgcard')}" data-bgcard="1" title="全片动态背景卡（0%–100% 铺底 + 模拟视频框）"><b>${bgcOn ? '动态背景卡 · ' + esc(bgcHit ? bgcHit.name : bgcTpl) : '动态背景卡（未开启）'}</b><small>${bgcOn ? `框比例 ${esc(bgc.frame_ratio === 'auto' || !bgc.frame_ratio ? '自动' : bgc.frame_ratio)} · ${bgcModeTxt}` : `点击开启并挑选背景卡（内置 + 自定义共 ${bgCardsList.length} 款）`}</small></div>`;
   // 原片时间：粗剪的区间叠在主素材块的下沿——黄色斜纹 = 加速播放的操作段，灰色斜纹 = 剪掉的
   const TLOV = TL.base !== 'src' ? '' : (() => {
     const ov = [], S = TL.src;
@@ -413,10 +443,10 @@ async function renderProject(isPoll) {
   <div class="grid2 tl-top">
     <div class="card pool-card">
       <h3><span class="n">1</span>素材池</h3>
-      <div class="drop ${vids.length + auds.length ? 'has' : ''}" id="drop">${vids.length + auds.length ? `<div class="files">${[...vids.map((f) => ({ f, aud: 0 })), ...auds.map((f) => ({ f, aud: 1 }))].map(({ f, aud }) => `
-        <div class="file ${f === p.aroll ? 'role-aroll' : ''} ${aud ? 'is-aud' : ''}" draggable="true" data-df="${esc(f)}" data-daud="${aud}" title="拖到下面的时间线轨道块上可以直接指派">
-          ${aud ? '<div class="audmark">♪</div>' : `<video src="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}#t=1" preload="metadata" muted></video>`}
-          <div class="nm">${f === p.aroll && !TTSM ? `<span class="role">${mainName}</span>` : ''}${f === p.voice_audio ? '<span class="role">配音</span>' : ''}${f === p.camera ? '<span class="role cam">摄像头</span>' : ''}${scrUses(f).map((k) => `<span class="role scr">${esc(k)}</span>`).join('')}${esc(f)}</div>
+      <div class="drop ${vids.length + auds.length + imgs.length ? 'has' : ''}" id="drop">${vids.length + auds.length + imgs.length ? `<div class="files">${[...vids.map((f) => ({ f, aud: 0 })), ...imgs.map((f) => ({ f, aud: 2 })), ...auds.map((f) => ({ f, aud: 1 }))].map(({ f, aud }) => `
+        <div class="file ${f === p.aroll ? 'role-aroll' : ''} ${aud === 1 ? 'is-aud' : aud === 2 ? 'is-img' : ''}" draggable="true" data-df="${esc(f)}" data-daud="${aud}" title="${aud === 2 ? '点击查看大图 · 拖到时间线「素材」轨道块上可作为 B-roll' : '拖到下面的时间线轨道块上可以直接指派'}">
+          ${aud === 1 ? '<div class="audmark">♪</div>' : aud === 2 ? `<img src="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}" loading="lazy" data-img-zoom="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}" alt="${esc(f)}">` : `<video src="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}#t=1" preload="metadata" muted></video>`}
+          <div class="nm">${f === p.aroll && !TTSM ? `<span class="role">${mainName}</span>` : ''}${f === p.voice_audio ? '<span class="role">配音</span>' : ''}${f === p.camera ? '<span class="role cam">摄像头</span>' : ''}${aud === 2 ? `<span class="role img">${f.startsWith('aiimg_') ? 'AI 配图' : '图片'}</span>` : ''}${scrUses(f).map((k) => `<span class="role scr">${esc(k)}</span>`).join('')}${esc(f)}</div>
         </div>`).join('')}</div>` : ''}<div class="drophint" id="dropHint">把素材文件拖到这里上传，或点框选文件　·　<a href="#" id="openRaw">打开项目文件夹</a></div></div>
       <div class="pooltip">${POOLTIP}</div>
     </div>
@@ -425,7 +455,8 @@ async function renderProject(isPoll) {
       ${pkgSettingsHTML(p, PK, { part: 'pick' })}
     </div>
     <div class="card tl-card">
-      <h3><span class="n">▶</span>时间线与预览 <span class="tl-tools" id="tlTools">${TL.base === 'src' ? tlSrcTools() : ''}${(!TTSM && (p.aroll || pvFirstScr)) ? `<button type="button" class="btn sm tl-tool-btn" id="tlAlignBtn" ${running ? 'disabled' : ''} title="只跑转写、对齐和字幕，快速读取精确时间戳">↻ 对齐时间轴</button>` : ''}${CAPITEMS.length ? `<button type="button" class="btn sm tl-tool-btn" id="tlPolishCap" ${running ? 'disabled' : ''} title="参考导演稿，用 AI 修正字幕里的错别字和专有名词（不改时间戳）">✨ AI 精修字幕</button>` : ''}<span class="tl-zoom"><button type="button" data-tl-zoom="out" title="缩小时间轴">−</button><span>${Math.round(TL.zoom * 100)}%</span><button type="button" data-tl-zoom="in" title="放大时间轴">＋</button>${TL.zoom > 1 ? '<button type="button" data-tl-zoom="fit" title="重置自适应">适应</button>' : ''}</span></span></h3>
+      <h3><span class="n">▶</span>时间线与预览 <span class="tl-cap-tools" id="tlCapTools">${(!TTSM && (p.aroll || pvFirstScr)) ? `<button type="button" class="btn sm tl-tool-btn" id="tlAlignBtn" ${running ? 'disabled' : ''} title="只跑转写、对齐和字幕，快速读取精确时间戳">↻ 对齐时间轴</button>` : ''}${CAPITEMS.length ? `<button type="button" class="btn sm tl-tool-btn" id="tlPolishCap" ${running ? 'disabled' : ''} title="参考导演稿，用 AI 修正字幕里的错别字和专有名词（不改时间戳）">✨ AI 精修字幕</button><button type="button" class="btn sm tl-tool-btn ${BI_ON ? 'tl-bi-on' : ''}" id="tlBiBtn" title="开启或配置双语字幕轨与 AI 翻译">🌐 双语字幕${BI_ON ? ' · ' + esc(BI.lang || 'EN') : ''}</button>` : ''}</span><span class="tl-tools" id="tlTools">${TL.base === 'src' ? tlSrcTools() : ''}<span class="tl-zoom"><button type="button" data-tl-zoom="out" title="缩小时间轴">−</button><span>${Math.round(TL.zoom * 100)}%</span><button type="button" data-tl-zoom="in" title="放大时间轴">＋</button>${TL.zoom > 1 ? '<button type="button" data-tl-zoom="fit" title="重置自适应">适应</button>' : ''}</span></span></h3>
+      ${BIBAR}
       ${TN.map((t) => `<div class="tl-note">${t}</div>`).join('')}
       <div class="tl-studio ${portrait ? 'is-portrait' : 'is-landscape'}">
         <div class="tl-preview">
@@ -439,13 +470,16 @@ async function renderProject(isPoll) {
             <div class="tl-ruler" id="tlRuler"><span class="tl-lab tl-lab-sw"><span class="tl-lab-name">图层</span></span><div class="tl-ruler-track" id="tlRulerTrack">${RULER}<div class="tl-playhead" id="tlPlayhead" style="left:0%"><i></i></div></div></div>
             ${TL.base === 'src' ? SEGROW : TL.base === 'none' ? EMPTYROW : SCRIPTROW}
             ${PFXROW}
+            ${CAMFXROW}
             ${KWROW}
             ${(!SCM && !RWM) ? `<div class="tl-row tl-scrrow tl-layer-row ${tlLayerOn('scr') ? '' : 'tl-layer-off'}">${tlLabSw('scr', '录屏', '录屏画面')}<div class="tl-lane">${TL.slots.length ? TL.slots.map(scrBlock).join('') : `<div class="tl-empty">${TL.base === 'src' || TL.base === 'none' ? (TTSM ? '配音 + 素材模式一般不用录屏；导演稿里标了「录屏」的句子会出现在这里' : '没有文案的口播视频不配录屏') : '导演稿里没有录屏句'}</div>`}</div></div>` : ''}
             ${SCM ? `<div class="tl-row tl-layer-row ${tlLayerOn('cam') ? '' : 'tl-layer-off'}">${tlLabSw('cam', '摄像头', '摄像头小窗')}<div class="tl-lane">${CAMBLOCK}</div></div>` : ''}
             ${D.script ? `<div class="tl-row tl-layer-row ${tlLayerOn('fx') ? '' : 'tl-layer-off'}">${tlLabSw('fx', '素材', '素材 / 动效：导演稿里标了「素材」的句子铺的网络素材或 AI 动效')}<div class="tl-lane" id="tlFxLane"><div class="tl-empty">素材状态加载中…</div></div></div>` : ''}
             ${CAPROW}
+            ${CAP2ROW}
             ${SFXROW}
             <div class="tl-row tl-mainrow tl-layer-row ${tlLayerOn('main') ? '' : 'tl-layer-off'} ${TL.base === 'src' ? 'tl-src' : ''}">${tlLabSw('main', LAB_MAIN, '基准轨：字幕和画面按它对齐')}<div class="tl-lane">${MAINBLOCK}${TLOV}</div></div>
+            <div class="tl-row tl-layer-row ${tlLayerOn('bgcard') ? '' : 'tl-layer-off'}">${tlLabSw('bgcard', '背景卡', '全片动态背景卡：0%–100% 铺底 + 模拟视频框')}<div class="tl-lane">${BGCARDBLOCK}</div></div>
             <div class="tl-row tl-layer-row ${tlLayerOn('aud') ? '' : 'tl-layer-off'}">${tlLabSw('aud', '音频', '原声 / 配音与背景音乐')}<div class="tl-lane">${AUDBLOCK}</div></div>
             <div class="tl-playhead-line" id="tlPlayheadLine" style="left:106px"></div>
           </div></div>
@@ -471,7 +505,7 @@ async function renderProject(isPoll) {
       ${!p.aroll && !TTSM ? `<span style="color:var(--err);font-weight:700">先在时间线里选${mainName}${SCM ? '' : '视频'}</span>` : ''}
       <button class="btn big primary" id="runAll" ${running || (!p.aroll && !TTSM) ? 'disabled' : ''}>▶ 一键剪辑</button>
       <button class="btn big" id="push" ${running || !done('preview') ? 'disabled' : ''}>${pushSt === 'running' ? '推送中…' : done('push') ? '✓ 已推送 · 重新推送到剪映' : pushSt === 'error' ? '推送失败 · 点击重试' : '推送到剪映草稿箱'}</button>
-
+      
     </div>
     ${(() => {   // 12-10 剪辑进度 · 方案 B：标尺 + 轨道片段 + 红色播放头
       const n = st.order.length, ri = st.order.findIndex((s) => st.stages[s].state === 'running');
@@ -502,13 +536,14 @@ async function renderProject(isPoll) {
           <label class="f">背景音乐<div class="bgmrow"><select data-k="bgm"><option value="">不加</option>${music.map((a) => `<option ${a.name === p.bgm ? 'selected' : ''} data-src="/music/${encodeURIComponent(a.cache_file)}">${esc(a.name)}</option>`).join('')}</select><button type="button" class="bgmplay ${window.BGM && !BGM.paused ? 'on' : ''}" id="bgmPlay" title="试听选中的背景音乐">${window.BGM && !BGM.paused ? '❚❚ 停止' : '▶ 试听'}</button></div></label>
           <label class="f">背景音乐音量<select data-k="bgm_volume"><option value="" ${!p.bgm_volume_custom ? 'selected' : ''}>跟随包装（${Math.round((((PK.bgm || {}).volume || 0.22)) * 100)}%）</option>${[0.1, 0.15, 0.22, 0.3, 0.4].map((x) => `<option value="${x}" ${p.bgm_volume_custom && Number(p.bgm_volume) === x ? 'selected' : ''}>${Math.round(x * 100)}%</option>`).join('')}</select></label>
           ${SCM ? `<label class="f">不说话的操作段<select data-k="gap_keep"><option value="1.5" ${p.gap_keep == 1.5 ? 'selected' : ''}>超过 1.5 秒就加速</option><option value="3" ${p.gap_keep == 3 ? 'selected' : ''}>超过 3 秒才加速</option><option value="9999" ${p.gap_keep >= 9999 ? 'selected' : ''}>不加速，全部保留</option></select></label>`
-            : TTSM ? '' : `<label class="f">版式 / 录屏时口播小窗<select data-k="pip_on_broll"><option value="1" ${p.pip_on_broll ? 'selected' : ''}>显示</option><option value="0" ${!p.pip_on_broll ? 'selected' : ''}>不显示</option></select></label>`}
+            : TTSM ? '' : `<label class="f">口播动效底色<select data-k="motion_transparent"><option value="1" ${p.motion_transparent !== false ? 'selected' : ''}>透明叠加口播（默认）</option><option value="0" ${p.motion_transparent === false ? 'selected' : ''}>实底（口播缩小屏）</option></select></label>
+          <label class="f">版式 / 录屏时口播小窗<select data-k="pip_on_broll"><option value="1" ${p.pip_on_broll ? 'selected' : ''}>显示</option><option value="0" ${!p.pip_on_broll ? 'selected' : ''}>不显示</option></select></label>`}
 ` })}
       </div>
     </div>
 
   ${(D.layouts.length || (D.fast && D.fast.length) || D.roughcut) ? `<div class="card">
-    ${D.layouts.length ? `<h3>渲染好的版式 <small style="font-weight:400;color:var(--soft)">（点击可更换版式或改文字）</small></h3><div class="thumbs">${D.layouts.map((f) => { const lid = f.replace(/\.mp4$/i, ''), line = ((D.script || {}).lines || []).find((x) => x.id === lid), lay = line && (line.visual || {}).layout;
+    ${D.layouts.length ? `<h3>渲染好的版式 <small style="font-weight:400;color:var(--soft)">（点击可更换版式或改文字）</small></h3><div class="thumbs">${D.layouts.map((f) => { const lid = f.replace(/\.(mp4|mov)$/i, ''), line = ((D.script || {}).lines || []).find((x) => x.id === lid), lay = line && (line.visual || {}).layout;
       return `<div ${line ? `data-edit-layout="${esc(lid)}" style="cursor:pointer" title="点击修改 ${esc(lid)} 的版式与文案"` : ''}><video src="/files/projects/${encodeURIComponent(pid)}/work/layouts/${encodeURIComponent(f)}?v=${encodeURIComponent(st.stages.layouts?.ended || '')}#t=2.5" preload="metadata" muted loop onmouseenter="this.play()" onmouseleave="this.pause()"></video><div style="font-size:12px;color:var(--soft);display:flex;justify-content:space-between;align-items:center;gap:4px"><span>${esc(lid)}${lay ? ' · ' + esc(layoutLabel(lay)) : ''}</span>${line ? '<span style="color:var(--accent)">✎ 改版式</span>' : ''}</div></div>`; }).join('')}</div>` : ''}
     ${D.fast && D.fast.length ? `<details><summary>加速播放的操作段（${D.fast.length} 段，没有剪掉）</summary><table class="t"><tr><th>原片时间</th><th>原长</th><th>倍速</th></tr>${D.fast.map((c) => `<tr><td>${c.src_start.toFixed(1)}–${c.src_end.toFixed(1)}s</td><td>${(c.src_end - c.src_start).toFixed(1)} 秒</td><td>${c.speed}×</td></tr>`).join('')}</table></details>` : ''}
     ${D.roughcut ? `<details><summary>粗剪剪掉了什么（${D.roughcut.removed.length} 处）</summary><table class="t"><tr><th>原片时间</th><th>原因</th><th>内容</th></tr>${D.roughcut.removed.map((r) => `<tr><td>${r.start.toFixed(1)}–${r.end.toFixed(1)}s</td><td>${esc(r.reason)}</td><td>${esc(r.text)}</td></tr>`).join('')}</table></details>` : ''}
@@ -539,6 +574,7 @@ async function renderProject(isPoll) {
     const k = s.dataset.k;
     let payload;
     if (k === 'pip_on_broll') payload = { pip_on_broll: s.value === '1', pip_on_broll_forced: true };
+    else if (k === 'motion_transparent') payload = { motion_transparent: s.value === '1' };
     else if (k === 'bgm_volume') payload = s.value === '' ? { bgm_volume: 0.22, bgm_volume_custom: false } : { bgm_volume: Number(s.value), bgm_volume_custom: true };
     else {
       let v = s.value;
@@ -678,8 +714,8 @@ async function renderProject(isPoll) {
         el.classList.remove('drag-hi');
         if (![...e.dataTransfer.types].includes('application/x-od-assign')) return;
         e.preventDefault();
-        const f = e.dataTransfer.getData('text/plain'), aud = e.dataTransfer.getData('application/x-od-assign') === '1';
-        if (aud) return toast('录屏位要拖视频文件', true);
+        const f = e.dataTransfer.getData('text/plain'), kind = e.dataTransfer.getData('application/x-od-assign');
+        if (kind !== '0') return toast('录屏位要拖视频文件（图片请拖到 B-roll「素材」轨）', true);
         const list = screensDump(el.dataset.slot); list.push({ file: f, start: 0, why: '' });
         writeScreens(el.dataset.slot, list); toast(`「${f}」已加进「${el.dataset.slot}」，重跑「生成时间线」后生效`);
       });
@@ -715,8 +751,8 @@ async function renderProject(isPoll) {
             list.splice(src.i, 1); list.splice(src.i < to ? to - 1 : to, 0, x);
             await writeScreens(k, list); toast(`「${k}」的播放顺序改好了，重跑「生成时间线」后生效`);
           } else {
-            const f = e.dataTransfer.getData('text/plain'), aud = e.dataTransfer.getData('application/x-od-assign') === '1';
-            if (aud) return toast('录屏位要拖视频文件', true);
+            const f = e.dataTransfer.getData('text/plain'), kind = e.dataTransfer.getData('application/x-od-assign');
+            if (kind !== '0') return toast('录屏位要拖视频文件（图片请拖到 B-roll「素材」轨）', true);
             list.splice(to, 0, { file: f, start: 0, why: '' });
             await writeScreens(k, list); toast(`「${f}」已插进「${k}」第 ${to + 1} 条，重跑「生成时间线」后生效`);
           }
@@ -732,13 +768,16 @@ async function renderProject(isPoll) {
         el.classList.remove('drag-hi');
         if (![...e.dataTransfer.types].includes('application/x-od-assign')) return;
         e.preventDefault();
-        const f = e.dataTransfer.getData('text/plain'), aud = e.dataTransfer.getData('application/x-od-assign') === '1';
+        const f = e.dataTransfer.getData('text/plain'), kind = e.dataTransfer.getData('application/x-od-assign');
+        if (kind === '2') return toast('图片素材只能拖到时间线的 B-roll「素材」轨道块上', true);
+        const aud = kind === '1';
         if (aud !== wantAud) return toast(wantAud ? '配音要拖音频文件' : `${what}要拖视频文件`, true);
         await api(`/api/projects/${encodeURIComponent(pid)}/update`, { [key]: f }); toast(`${what}已指派为「${f}」`); LAST = ''; renderProject();
       });
     };
     // 配音 + 素材模式：主块（配音 · 基准轨）和音频行里的配音块是同一条轨，row 记下点的是哪一个（只高亮那一个）；两处都能把音频拖进来
     $$('[data-main]').forEach((el) => { selClick(el, TTSM ? 'aud' : 'main', TTSM ? { row: 0 } : undefined); if (el.dataset.aroll) dropZone(el, 'aroll', MAINWORD, false); else if (TTSM) dropZone(el, 'voice_audio', '配音', true); });
+    $$('[data-bgcard]').forEach((el) => selClick(el, 'bgcard'));
     $$('[data-cam]').forEach((el) => { selClick(el, 'cam'); dropZone(el, 'camera', '摄像头', false); });
     $$('[data-voice]').forEach((el) => { selClick(el, 'aud', { row: 1 }); dropZone(el, 'voice_audio', '配音', true); });
     $$('.tl-seg[data-seg]').forEach((el) => selClick(el, 'seg', { i: Number(el.dataset.seg) }));
@@ -826,6 +865,70 @@ async function renderProject(isPoll) {
         LAST = ''; renderProject();
       } catch (ex) { toast(ex.message, true); polishBtn.disabled = false; polishBtn.textContent = '✨ AI 精修字幕'; }
     };
+    const biBtn = $('#tlBiBtn');
+    if (biBtn) biBtn.onclick = async () => {
+      if (!BI_ON && !window.__TL_BI_OPEN) {
+        window.__TL_BI_OPEN = true;
+        try { await api(`/api/projects/${encodeURIComponent(pid)}/captions-bilingual`, { act: 'config', enabled: true }); } catch (ex) { toast(ex.message, true); }
+        LAST = ''; renderProject(); return;
+      }
+      window.__TL_BI_OPEN = !window.__TL_BI_OPEN;
+      LAST = ''; renderProject();
+    };
+    const biToggle = $('#tlBiToggle');
+    if (biToggle) biToggle.onchange = async () => {
+      try {
+        await api(`/api/projects/${encodeURIComponent(pid)}/captions-bilingual`, { act: 'config', enabled: biToggle.checked });
+        if (!biToggle.checked) window.__TL_BI_OPEN = false;
+        LAST = ''; renderProject();
+      } catch (ex) { toast(ex.message, true); biToggle.checked = !biToggle.checked; }
+    };
+    const biLangSel = $('#tlBiLang'), biLangCus = $('#tlBiLangCustom');
+    if (biLangSel) biLangSel.onchange = async () => {
+      if (biLangSel.value === '__custom__') {
+        if (biLangCus) { biLangCus.hidden = false; biLangCus.focus(); }
+        return;
+      }
+      if (biLangCus) biLangCus.hidden = true;
+      try {
+        await api(`/api/projects/${encodeURIComponent(pid)}/captions-bilingual`, { act: 'config', lang: biLangSel.value });
+        LAST = ''; renderProject();
+      } catch (ex) { toast(ex.message, true); }
+    };
+    if (biLangCus) biLangCus.onchange = async () => {
+      const v = biLangCus.value.trim(); if (!v) return;
+      try {
+        await api(`/api/projects/${encodeURIComponent(pid)}/captions-bilingual`, { act: 'config', lang: v });
+        LAST = ''; renderProject();
+      } catch (ex) { toast(ex.message, true); }
+    };
+    const biTrBtn = $('#tlBiTranslate');
+    if (biTrBtn) biTrBtn.onclick = async () => {
+      const langVal = (biLangSel && biLangSel.value === '__custom__') ? (biLangCus?.value.trim() || BI.lang || 'English') : (biLangSel?.value || BI.lang || 'English');
+      biTrBtn.disabled = true; biTrBtn.textContent = '翻译中…';
+      try {
+        const r = await api(`/api/projects/${encodeURIComponent(pid)}/captions-bilingual`, { act: 'translate', enabled: true, lang: langVal });
+        toast(`双语字幕（${r.lang}）翻译完成：共 ${r.translated_count} 条`);
+        LAST = ''; renderProject();
+      } catch (ex) { toast(ex.message, true); biTrBtn.disabled = false; biTrBtn.textContent = '✨ AI 翻译字幕'; }
+    };
+    const biSyncBtn = $('#tlBiSync');
+    if (biSyncBtn) biSyncBtn.onclick = async () => {
+      biSyncBtn.disabled = true; biSyncBtn.textContent = '同步中…';
+      try {
+        const r = await api(`/api/projects/${encodeURIComponent(pid)}/captions-bilingual`, { act: 'sync', enabled: true });
+        toast(r.translated_now ? `已增量同步 ${r.translated_now} 条译文（保留手动修改）` : '译文已是最新');
+        LAST = ''; renderProject();
+      } catch (ex) { toast(ex.message, true); biSyncBtn.disabled = false; biSyncBtn.textContent = '↻ 同步更新'; }
+    };
+    const biStyleBtn = $('#tlBiStyleBtn');
+    if (biStyleBtn) biStyleBtn.onclick = () => {
+      if (window.psSetCapTab) window.psSetCapTab('bi');
+      LAST = ''; renderProject().then(() => {
+        const el = document.querySelector('.ps-bi-tabs-wrap') || document.querySelector('.psbody');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    };
     $$('[data-tl-zoom]', $('#projectDetail')).forEach((b) => b.onclick = () => {
       const z = Number(window.TL_ZOOM) || 1, a = b.dataset.tlZoom;
       window.TL_ZOOM = a === 'fit' ? 1 : Math.max(1, Math.min(6, +(z + (a === 'in' ? 0.5 : -0.5)).toFixed(1)));
@@ -892,7 +995,7 @@ async function renderProject(isPoll) {
           try {
             const body = { id, kind, act: 'move', name: extra.name || '', word: extra.word || '', to_id: targetLine.id };
             const r = await api(`/api/projects/${encodeURIComponent(pid)}/line-fx`, body);
-            const selKind = kind === 'aroll_fx' ? 'pfx' : kind === 'kw_fx' ? 'kw' : 'sfx';
+            const selKind = kind === 'aroll_fx' ? 'pfx' : kind === 'camera' ? 'camfx' : kind === 'kw_fx' ? 'kw' : 'sfx';
             state.selBlock = { kind: selKind, ...extra, id: targetLine.id };
             toast('已挪动到 ' + targetLine.id + (r.synced ? ' 并同步到导演稿' : ''));
             LAST = ''; renderProject();
@@ -916,9 +1019,11 @@ async function renderProject(isPoll) {
       });
     };
     $$('.tl-pfx[data-pfx]').forEach((el) => { bindJump(el, 'pfx', { id: el.dataset.pfx }); bindFxDrag(el, 'aroll_fx', el.dataset.pfx, {}); });
+    $$('.tl-camfx[data-camfx]').forEach((el) => { bindJump(el, 'camfx', { id: el.dataset.camfx }); bindFxDrag(el, 'camera', el.dataset.camfx, {}); });
     $$('.tl-sfx[data-sfx-id]').forEach((el) => { bindJump(el, 'sfx', { id: el.dataset.sfxId, name: el.dataset.sfxName }); bindFxDrag(el, 'sfx', el.dataset.sfxId, { name: el.dataset.sfxName }); });
     $$('.tl-kw[data-kw-id]').forEach((el) => { bindJump(el, 'kw', { id: el.dataset.kwId, word: el.dataset.kwWord }); bindFxDrag(el, 'kw_fx', el.dataset.kwId, { word: el.dataset.kwWord }); });
     $$('.tl-cap[data-cap]').forEach((el) => bindJump(el, 'cap', { i: Number(el.dataset.cap) }));
+    $$('.tl-cap2[data-cap2]').forEach((el) => bindJump(el, 'cap2', { i: Number(el.dataset.cap2) }));
     $$('.rw-keep[data-rw]').forEach((el) => { if (el.scrollWidth > el.clientWidth) el.classList.add('rw-narrow'); });   // 原片里很短的一段放不下「L# + 作用名」：只显示 L#，作用名在悬停提示里
     $$('.rw-keep[data-rw]').forEach((el) => el.addEventListener('click', async () => {   // 点取舍条上的保留段 = 选中时间线里对应的那句，并把时间线滚到眼前
       state.selBlock = { kind: 'line', id: el.dataset.rw }; LAST = ''; await renderProject();   // 先等重绘完再滚：重绘要先取一次数据，详情栏变高时浏览器还会自己调滚动位置
@@ -930,7 +1035,67 @@ async function renderProject(isPoll) {
       if (window.tlInspIntoView) { window.tlInspIntoView(); if (state.selBlock && state.selBlock.kind === 'fx') setTimeout(window.tlInspIntoView, 600); }   // 素材句：素材轨取到最新状态后详情栏还会重画一次，稍后再对一次位置（已经在屏幕里就不动）
     }
     if (insp) {
+      const readBgcForm = () => {
+        const cur = Object.assign({ enabled: false, template: 'aurora-card', frame_ratio: 'auto', fit: 'cover', valign: 'center', broll_mode: 'auto', title: '', brand: '' }, (p.bg_card && typeof p.bg_card === 'object') ? p.bg_card : {});
+        $$('[data-bgc-k]', insp).forEach((el) => {
+          const k = el.dataset.bgcK;
+          cur[k] = el.type === 'checkbox' ? !!el.checked : el.value;
+        });
+        return cur;
+      };
+      const saveBgc = async (nextCfg, rerender = false) => {
+        await api(`/api/projects/${encodeURIComponent(pid)}/update`, { bg_card: nextCfg });
+        p.bg_card = nextCfg;
+        if (rerender) {
+          const r = await api(`/api/projects/${encodeURIComponent(pid)}/run`, { stages: ['broll', 'timeline', 'preview'] });
+          if (r && r.ok === false) toast(r.msg || '当前项目正在运行', true);
+        }
+        LAST = ''; renderProject();
+      };
+      insp.addEventListener('change', async (e) => {
+        const el = e.target.closest('[data-bgc-k]');
+        if (!el || el.tagName === 'INPUT' && el.type === 'text') return;
+        try {
+          await saveBgc(readBgcForm(), false);
+        } catch (ex) { toast(ex.message, true); }
+      });
       insp.addEventListener('click', async (e) => {
+        const navBtn = e.target.closest('[data-tl-nav]');
+        if (navBtn && !navBtn.disabled && typeof tlBlockNavInfo === 'function') {
+          const nav = tlBlockNavInfo(state.selBlock, D, TL, window.BRSX || null);
+          const target = navBtn.dataset.tlNav === 'prev' ? (nav && nav.prev) : (nav && nav.next);
+          if (target) {
+            state.selBlock = target;
+            LAST = '';
+            renderProject();
+          }
+          return;
+        }
+        const bgBtn = e.target.closest('[data-bgc]');
+        if (bgBtn) {
+          const act = bgBtn.dataset.bgc;
+          try {
+            const next = readBgcForm();
+            if (act === 'pick') {
+              next.template = bgBtn.dataset.tpl || 'aurora-card';
+              next.enabled = true;
+              await saveBgc(next, false);
+            } else if (act === 'save') {
+              bgBtn.disabled = true;
+              await saveBgc(next, false);
+              toast('背景卡设置已保存');
+            } else if (act === 'rerender') {
+              bgBtn.disabled = true;
+              bgBtn.textContent = '重渲中…';
+              await saveBgc(next, true);
+            } else if (act === 'open-lib') {
+              state.sub = 'bgcards';
+              $$('#libNav button').forEach((x) => x.classList.toggle('on', x.dataset.sub === 'bgcards'));
+              showTab('library');
+            }
+          } catch (ex) { toast(ex.message, true); bgBtn.disabled = false; }
+          return;
+        }
         const lfx = e.target.closest('[data-lfx]');
         if (lfx) {
           const act2 = lfx.dataset.lfx, kind = lfx.dataset.kind, lid = lfx.dataset.id;
@@ -942,6 +1107,46 @@ async function renderProject(isPoll) {
               toast(r.changed ? `AI 精修完成：修正了 ${r.changed} 条字幕` : '检查完毕，没有发现明显错别字');
               LAST = ''; renderProject();
             } catch (ex) { toast(ex.message, true); lfx.disabled = false; lfx.textContent = '✨ AI 精修全部字幕'; }
+            return;
+          }
+          if (act2 === 'bi-save') {
+            const ta = $('#inspBiTxt', insp);
+            const idx = Number(lfx.dataset.i);
+            if (!ta || isNaN(idx)) return;
+            lfx.disabled = true; lfx.textContent = '保存中…';
+            try {
+              await api(`/api/projects/${encodeURIComponent(pid)}/captions-bilingual`, { act: 'edit_one', index: idx, text: ta.value });
+              toast('译文已保存（增量同步时将保留这条手动修改）');
+              LAST = ''; renderProject();
+            } catch (ex) { toast(ex.message, true); lfx.disabled = false; lfx.textContent = '保存译文'; }
+            return;
+          }
+          if (act2 === 'bi-retranslate-one') {
+            const idx = Number(lfx.dataset.i);
+            if (isNaN(idx)) return;
+            lfx.disabled = true; lfx.textContent = '重译中…';
+            try {
+              await api(`/api/projects/${encodeURIComponent(pid)}/captions-bilingual`, { act: 'retranslate_one', index: idx });
+              toast('已重新翻译这条字幕');
+              LAST = ''; renderProject();
+            } catch (ex) { toast(ex.message, true); lfx.disabled = false; lfx.textContent = '↻ 重译此条'; }
+            return;
+          }
+          if (act2 === 'bi-retranslate-all') {
+            lfx.disabled = true; lfx.textContent = '全量翻译中…';
+            try {
+              const r = await api(`/api/projects/${encodeURIComponent(pid)}/captions-bilingual`, { act: 'translate', enabled: true });
+              toast(`已完成全量翻译（${r.lang} · ${r.translated_count} 条）`);
+              LAST = ''; renderProject();
+            } catch (ex) { toast(ex.message, true); lfx.disabled = false; lfx.textContent = '✨ 重译全部'; }
+            return;
+          }
+          if (act2 === 'bi-style') {
+            if (window.psSetCapTab) window.psSetCapTab('bi');
+            LAST = ''; renderProject().then(() => {
+              const el = document.querySelector('.ps-bi-tabs-wrap') || document.querySelector('.psbody');
+              if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
             return;
           }
           if (act2 === 'play-sfx') {
@@ -1096,20 +1301,203 @@ function alignTable(D) {
   }).join('')}</table>`;
 }
 
+// ---------------- 素材库 · 背景卡 ----------------
+async function renderBgCards(body) {
+  let items = (LIB && Array.isArray(LIB.bg_cards)) ? LIB.bg_cards : [];
+  let bezels = (LIB && Array.isArray(LIB.bg_card_bezels)) ? LIB.bg_card_bezels : [
+    { id: 'aurora-card', name: '玻璃圆角框' }, { id: 'macos-window', name: 'macOS 窗口框' }, { id: 'grid-tape', name: '手帐拍立得框' },
+    { id: 'dark-viewfinder', name: '复古取景器 HUD' }, { id: 'cyber-grid', name: '科技脉冲双角框' }, { id: 'editorial-paper', name: '杂志极细双线框' },
+    { id: 'sunset-glow', name: '柔白玻璃卡片框' }, { id: 'neon-glass', name: '霓虹发光圆角框' }, { id: 'none', name: '无边框（仅保留背景）' }
+  ];
+  try {
+    const r = await api('/api/bgcards');
+    if (r && Array.isArray(r.items)) { items = r.items; if (LIB) LIB.bg_cards = items; }
+    if (r && Array.isArray(r.bezels)) { bezels = r.bezels; if (LIB) LIB.bg_card_bezels = bezels; }
+  } catch (_) {}
+  const built = items.filter((x) => !x.custom);
+  const custom = items.filter((x) => x.custom);
+  const bezelOpts = (cur) => bezels.map((b) => `<option value="${esc(b.id)}"${b.id === cur ? ' selected' : ''}>${esc(b.name)}</option>`).join('');
+  const bezelName = (id) => (bezels.find((b) => b.id === id) || {}).name || id;
+  body.innerHTML = `
+    <div class="bgclib-up">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <div><b>＋ 上传自定义背景卡</b><div style="font-size:12px;color:var(--soft);margin-top:2px">支持上传循环动态视频（MP4 / MOV / WebM / GIF）或图片（PNG / JPG / WebP），搭配内置模拟视频边框后即可在任意项目时间线的「背景卡」轨直接使用。</div></div>
+      </div>
+      <div class="bgclib-up-row">
+        <label><span>选择视频或图片（≤ 100MB）</span><input type="file" id="bgcFile" accept="video/mp4,video/quicktime,video/webm,image/gif,image/png,image/jpeg,image/webp,.mp4,.mov,.webm,.gif,.png,.jpg,.jpeg,.webp"></label>
+        <label><span>背景卡名称</span><input type="text" id="bgcName" placeholder="留空则自动用文件名"></label>
+        <label><span>搭配模拟视频框</span><select id="bgcBezel">${bezelOpts('aurora-card')}</select></label>
+        <button type="button" class="btn primary" id="bgcUploadBtn">上传并入库</button>
+      </div>
+    </div>
+    <h2 class="sec">自定义背景卡（${custom.length}）</h2>
+    ${custom.length ? `<div class="bgclib-grid">${custom.map((c) => `
+      <div class="bgclib-card" data-bgcid="${esc(c.id)}">
+        <div class="bgc-pv bgc-pv-custom" style="${c.thumb_url ? `background-image:url('${esc(c.thumb_url)}')` : ''}"><div class="bgc-pv-win"></div><span class="bgc-tag">${c.media_type === 'video' ? '视频循环' : '静态图'}</span></div>
+        <div class="bgclib-card-h"><b>${esc(c.name)}</b><button type="button" class="btn sm danger" data-bgc-del="${esc(c.id)}">删除</button></div>
+        <div class="bgclib-card-desc">${esc(c.desc || '')}${c.uploaded_at ? ' · ' + esc(c.uploaded_at) : ''}</div>
+        <div class="bgclib-card-foot"><span>边框样式</span><select data-bgc-bezel="${esc(c.id)}">${bezelOpts(c.bezel_style || 'aurora-card')}</select></div>
+      </div>`).join('')}</div>` : '<div class="banner info" style="margin:8px 0 20px">还没有自定义背景卡，在上方选择一个循环背景视频或图片上传即可。</div>'}
+    <h2 class="sec">内置动态背景卡（${built.length}）</h2>
+    <div class="bgclib-grid">${built.map((t) => `
+      <div class="bgclib-card">
+        <div class="bgc-pv pv-${esc(t.id)}"><div class="bgc-pv-win"></div></div>
+        <div class="bgclib-card-h"><b>${esc(t.name)}</b><span class="chip">内置 · 6s 循环</span></div>
+        <div class="bgclib-card-desc">${esc(t.desc || '')}</div>
+        <div class="bgclib-card-foot"><span>支持 9:16 / 16:9 / 3:4 / 1:1</span><span>ID: ${esc(t.id)}</span></div>
+      </div>`).join('')}</div>
+  `;
+  const upBtn = $('#bgcUploadBtn', body);
+  const fileInp = $('#bgcFile', body);
+  const nameInp = $('#bgcName', body);
+  const bezelSel = $('#bgcBezel', body);
+  if (fileInp) fileInp.onchange = () => {
+    const f = fileInp.files && fileInp.files[0];
+    if (f && nameInp && !nameInp.value.trim()) nameInp.value = f.name.replace(/\.[^.]+$/, '');
+  };
+  if (upBtn) upBtn.onclick = async () => {
+    const f = fileInp && fileInp.files && fileInp.files[0];
+    if (!f) { toast('请先选择要上传的视频或图片文件', true); return; }
+    upBtn.disabled = true; upBtn.textContent = '上传中…';
+    try {
+      const qs = new URLSearchParams({
+        filename: f.name,
+        name: (nameInp && nameInp.value.trim()) || f.name.replace(/\.[^.]+$/, ''),
+        bezel_style: (bezelSel && bezelSel.value) || 'aurora-card'
+      });
+      const res = await fetch('/api/bgcards/upload?' + qs.toString(), { method: 'POST', body: f });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) throw new Error(data.error || ('上传失败 ' + res.status));
+      toast(`背景卡「${data.item?.name || f.name}」已入库`);
+      renderBgCards(body);
+    } catch (ex) { toast(ex.message, true); upBtn.disabled = false; upBtn.textContent = '上传并入库'; }
+  };
+  $$('[data-bgc-del]', body).forEach((b) => b.onclick = async () => {
+    const id = b.dataset.bgcDel;
+    if (!confirm('确定删除这张自定义背景卡吗？')) return;
+    b.disabled = true;
+    try {
+      await api('/api/bgcards/delete', { id });
+      toast('已删除自定义背景卡');
+      renderBgCards(body);
+    } catch (ex) { toast(ex.message, true); b.disabled = false; }
+  });
+  $$('[data-bgc-bezel]', body).forEach((sel) => sel.onchange = async () => {
+    const id = sel.dataset.bgcBezel;
+    try {
+      await api('/api/bgcards/update', { id, bezel_style: sel.value });
+      toast(`边框已切换为「${bezelName(sel.value)}」`);
+      const r = await api('/api/bgcards');
+      if (r && Array.isArray(r.items) && LIB) LIB.bg_cards = r.items;
+    } catch (ex) { toast(ex.message, true); }
+  });
+}
+
 // ---------------- 素材库 ----------------
 async function renderLib() {
   await refreshLib(false);
   const body = $('#libBody');
   const sub = state.sub;
   if (sub === 'layouts') return renderLayouts(body);
+  if (sub === 'bgcards') return renderBgCards(body);
   if (sub === 'audio') {
-    const sec = (title, arr) => `<h2 class="sec">${title}（${arr.length}）</h2><div class="list">${arr.map((a) => `
-      <div class="li"><button class="play" ${a.cache_file ? '' : 'disabled'} data-src="/music/${encodeURIComponent(a.cache_file || '')}" title="${a.cache_file ? '试听' : '本机缓存里没有，在剪映里用一次即可'}">▶</button>
-      <div class="meta"><b>${esc(a.name)}</b><span>ID ${esc(a.id)} · 用过 ${a.drafts?.length || 0} 次${a.vip === '1' ? ' · 会员' : ''}${a.cache_file ? '' : ' · <b style="display:inline;color:var(--err)">未缓存</b>'}</span></div></div>`).join('')}</div>`;
-    const aud = LIB.audio.slice().sort((a, b) => (b.drafts?.length || 0) - (a.drafts?.length || 0));
-    body.innerHTML = sec('背景音乐', aud.filter((a) => a.sub === 'music')) + sec('音效', aud.filter((a) => a.sub === 'sound_effect'));
+    const sec = (title, arr, actions = '') => `${actions ? `<div class="aud-sec-head"><h2 class="sec">${title}（${arr.length}）</h2>${actions}</div>` : `<h2 class="sec">${title}（${arr.length}）</h2>`}<div class="list">${arr.map((a) => {
+      const playSrc = a.src_url || (a.cache_file ? `/music/${encodeURIComponent(a.cache_file)}` : '');
+      return `<div class="li"><button class="play" ${playSrc ? '' : 'disabled'} data-src="${esc(playSrc)}" title="${playSrc ? '试听' : '本机缓存里没有，在剪映里用一次即可'}">▶</button>
+      <div class="meta"><b>${esc(a.name)}${a.custom ? ' <span class="chip" style="margin-left:6px">自定义</span>' : ''}</b><span>${a.custom ? (a.uploaded_at ? '上传于 ' + esc(a.uploaded_at) : '本地上传') : `ID ${esc(a.id)} · 用过 ${a.drafts?.length || 0} 次${a.vip === '1' ? ' · 会员' : ''}${a.cache_file ? '' : ' · <b style="display:inline;color:var(--err)">未缓存</b>'}`}</span></div>
+      ${a.custom ? `<button type="button" class="btn sm danger" data-aud-del="${esc(a.id)}">删除</button>` : ''}</div>`;
+    }).join('')}</div>`;
+    const aud = LIB.audio.slice().sort((a, b) => (b.custom ? 1 : 0) - (a.custom ? 1 : 0) || (b.drafts?.length || 0) - (a.drafts?.length || 0));
+    const topBtns = `<div class="aud-top-actions">
+      <button type="button" class="btn primary" data-aud-add="music">＋ 添加背景音乐</button>
+      <button type="button" class="btn" data-aud-add="sound_effect">＋ 添加音效</button>
+    </div>`;
+    body.innerHTML = sec('背景音乐', aud.filter((a) => a.sub === 'music'), topBtns) + sec('音效', aud.filter((a) => a.sub === 'sound_effect'));
     const player = new Audio();
     $$('.play', body).forEach((b) => b.onclick = () => { if (player.src.endsWith(b.dataset.src) && !player.paused) { player.pause(); b.textContent = '▶'; return; } $$('.play', body).forEach((x) => x.textContent = '▶'); player.src = b.dataset.src; player.play(); b.textContent = '❚❚'; player.onended = () => (b.textContent = '▶'); });
+    $$('[data-aud-del]', body).forEach((b) => b.onclick = async () => {
+      if (!confirm('确定删除这条自定义音频吗？')) return;
+      b.disabled = true;
+      try {
+        await api('/api/audio/delete', { id: b.dataset.audDel });
+        LIB = await api('/api/library');
+        renderLib();
+      } catch (ex) { toast(ex.message, true); b.disabled = false; }
+    });
+    const openAudioModal = (kind) => {
+      const label = kind === 'sound_effect' ? '音效' : '背景音乐';
+      const files = [];
+      const box = modal(`
+        <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:10px">
+          <h2 style="margin:0">添加${label}</h2>
+          <button type="button" class="btn sm ghost" id="audMClose">✕</button>
+        </div>
+        <div class="aud-dz" id="audDz">
+          <div class="aud-dz-ico">♫</div>
+          <div class="aud-dz-txt">将多个${label}文件拖入此处</div>
+          <div class="aud-dz-sub">支持批量拖入或选择 MP3 / WAV / M4A / AAC / OGG / FLAC（单文件 ≤ 50MB）</div>
+          <button type="button" class="btn primary" id="audPickBtn">选择本地音频文件（可多选）</button>
+          <input type="file" id="audFileInp" multiple accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.opus" hidden>
+        </div>
+        <div class="aud-queue" id="audQueue"></div>
+        <div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px">
+          <button type="button" class="btn" id="audMCancel">取消</button>
+          <button type="button" class="btn primary" id="audMGo" disabled>开始批量添加</button>
+        </div>
+      `, true);
+      const dz = $('#audDz', box), inp = $('#audFileInp', box), pickBtn = $('#audPickBtn', box), qEl = $('#audQueue', box), goBtn = $('#audMGo', box);
+      const drawQ = () => {
+        if (!files.length) {
+          qEl.innerHTML = '';
+          goBtn.disabled = true;
+          goBtn.textContent = '开始批量添加';
+          return;
+        }
+        qEl.innerHTML = files.map((f, i) => `<div class="aud-q-item"><span class="aud-q-name">${esc(f.name)}</span><span class="aud-q-sz">${(f.size / 1048576).toFixed(2)} MB</span><button type="button" class="btn sm ghost" data-rm="${i}">✕</button></div>`).join('');
+        $$('[data-rm]', qEl).forEach((btn) => btn.onclick = () => { files.splice(Number(btn.dataset.rm), 1); drawQ(); });
+        goBtn.disabled = false;
+        goBtn.textContent = `批量添加到${label}库（${files.length} 个）`;
+      };
+      const addFiles = (list) => {
+        const allow = /\.(mp3|wav|m4a|aac|ogg|flac|opus)$/i;
+        let skipped = 0;
+        Array.from(list || []).forEach((f) => {
+          if (!allow.test(f.name) && !(f.type || '').startsWith('audio/')) { skipped++; return; }
+          if (!files.some((x) => x.name === f.name && x.size === f.size)) files.push(f);
+        });
+        if (skipped) toast(`已忽略 ${skipped} 个非音频文件`, true);
+        drawQ();
+      };
+      $('#audMClose', box).onclick = closeModal;
+      $('#audMCancel', box).onclick = closeModal;
+      pickBtn.onclick = (e) => { e.stopPropagation(); inp.click(); };
+      dz.onclick = () => inp.click();
+      inp.onchange = () => { addFiles(inp.files); inp.value = ''; };
+      dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('over'); };
+      dz.ondragleave = () => dz.classList.remove('over');
+      dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove('over'); addFiles(e.dataTransfer?.files); };
+      goBtn.onclick = async () => {
+        if (!files.length) return;
+        goBtn.disabled = true;
+        let okN = 0, failN = 0;
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          goBtn.textContent = `上传中 ${i + 1}/${files.length}…`;
+          try {
+            const qs = new URLSearchParams({ sub: kind, filename: f.name, name: f.name.replace(/\.[^.]+$/, '') });
+            const r = await fetch('/api/audio/upload?' + qs.toString(), { method: 'POST', body: f });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok || d.error) throw new Error(d.error || ('HTTP ' + r.status));
+            okN++;
+          } catch (_) { failN++; }
+        }
+        closeModal();
+        toast(failN ? `已添加 ${okN} 个${label}，${failN} 个失败` : `已批量添加 ${okN} 个${label}`);
+        LIB = await api('/api/library');
+        renderLib();
+      };
+    };
+    $$('[data-aud-add]', body).forEach((b) => b.onclick = () => openAudioModal(b.dataset.audAdd));
     return;
   }
   if (sub === 'text') {
@@ -1240,7 +1628,7 @@ async function renderBreakdowns() {
       return { cls: bad ? 'bad' : good ? 'good' : 'mid', text: t.replace(/^(值得学|不完全适合|不适合)\s*[：:]\s*/, '') }; });
     const hooks = (b.title_info.hooks || []).map((h) => `<span class="hk">${esc(h)}</span>`).join('');
     return `
-      <div class="bdc">
+      <div class="bdc" draggable="true" data-od-drag-kind="breakdown" data-od-drag-id="${esc(b.id)}" data-od-drag-title="${esc(b.title || b.id)}">
         <div class="covercol"><img class="cover" src="${b.cover}">${b.cover ? `<a class="ib cvdl" href="${b.cover}" download="${esc(bdCoverName(b))}" title="下载封面图">${ICON.download}</a>` : ''}${b.cover_custom ? '<span class="covtag">已换过</span>' : ''}
           ${b.fit ? `<div class="cvd ${FITV[b.fit.verdict] || 'none'}">${esc(b.fit.verdict || '已检测')}${b.fit.best ? `<span>最适合 ${esc(b.fit.best)}</span>` : ''}</div>` : '<div class="cvd none">未做对标检测</div>'}
           <div class="cpair"><button class="cbtn" data-cover="${esc(b.id)}">✎ 换封面</button>${b.video ? `<button class="cbtn" data-bdvideo="${esc(b.id)}">▶ 看视频</button>` : ''}</div>
@@ -1284,7 +1672,7 @@ async function renderBreakdowns() {
     const xs = state.bdCreator === '__all' ? arr : (groups[state.bdCreator] || []);
     const intro = (b) => { const t = b.opening.first_3s || (b.parsed_text || '').slice(0, 80) || (b.takeaways || [])[0] || ''; return t.length > 80 ? t.slice(0, 80) + '…' : t; };
     const row = (b) => `
-      <div class="bdrow" data-open="${esc(b.id)}">
+      <div class="bdrow" data-open="${esc(b.id)}" draggable="true" data-od-drag-kind="breakdown" data-od-drag-id="${esc(b.id)}" data-od-drag-title="${esc(b.title || b.id)}">
         <div class="rcwrap"><img class="rcover" src="${b.cover}" loading="lazy">${b.video ? `<button class="rplay" data-bdvideo="${esc(b.id)}" title="看原视频">▶</button>` : ''}</div>
         <div class="rbody">
           <h4>${bdSrc(b) ? `<a class="tlinkh" href="${esc(bdSrc(b).href)}" target="_blank" rel="noopener" title="${esc(bdSrc(b).tip)}" onclick="event.stopPropagation()">${esc(b.title || '')}</a>` : esc(b.title || '')}</h4>
@@ -1302,7 +1690,7 @@ async function renderBreakdowns() {
   } else if (state.bdSmall) {
     // 小卡片视图（12-09，方案 3 原比例瀑布流）：只放封面、标题、元数据和标签；点卡片看大卡
     const lk = (b) => { const m = String(b.source.likes || '').match(/点赞\s*([\d.]+万?)/); return m ? m[1] : (/^\d/.test(String(b.source.likes || '')) ? String(b.source.likes).replace(/（.*$/, '') : ''); };
-    const sm = (b) => `<div class="bdm" data-rep="${esc(b.id)}"><div class="bdm-im"><img src="${b.cover}" loading="lazy">${b.video ? `<button class="bdm-play" data-bdvideo="${esc(b.id)}" title="看原视频">▶</button>` : ''}
+    const sm = (b) => `<div class="bdm" data-rep="${esc(b.id)}" draggable="true" data-od-drag-kind="breakdown" data-od-drag-id="${esc(b.id)}" data-od-drag-title="${esc(b.title || b.id)}"><div class="bdm-im"><img src="${b.cover}" loading="lazy">${b.video ? `<button class="bdm-play" data-bdvideo="${esc(b.id)}" title="看原视频">▶</button>` : ''}
         <button class="ib fav bdm-fav ${b.fav ? 'on' : ''}" data-fav="${esc(b.id)}" title="${b.fav ? '取消收藏' : '收藏'}">${ICON.heart}</button>
         <div class="bdm-tl">${b.cover ? `<a class="ib" href="${b.cover}" download="${esc(bdCoverName(b))}" title="下载封面图" onclick="event.stopPropagation()">${ICON.download}</a>` : ''}${b.cover ? `<button class="ib" data-copycover="${esc(b.cover)}" title="复制封面图链接">${ICON.link}</button>` : ''}</div><div class="bdm-cvops"><button class="ib" data-arch="${esc(b.id)}" title="${b.archived ? '取消归档' : '归档'}">${b.archived ? ICON.unarchive : ICON.archive}</button><button class="ib del" data-del="${esc(b.id)}" title="删除">${ICON.trash}</button></div></div>
       <div class="bdm-bd"><div class="bdm-t">${bdSrc(b) ? `<a class="tlinkh" href="${esc(bdSrc(b).href)}" target="_blank" rel="noopener" title="${esc(bdSrc(b).tip)}" onclick="event.stopPropagation()">${esc(b.title || '')}</a>` : esc(b.title || '')}</div><div class="bdm-m">${esc(b.source.creator || '')} · ${esc(b.source.platform || '')}${lk(b) ? ` · ♥ ${esc(lk(b))}` : ''}</div>
@@ -1345,6 +1733,7 @@ async function renderBreakdowns() {
   $$('[data-creator]', body).forEach((x) => x.onclick = () => { state.bdCreator = x.dataset.creator; renderBreakdowns(); $('#bdBody').scrollIntoView({ block: 'start' }); });
   $$('[data-open]', body).forEach((x) => x.onclick = () => {
     const b = LIB.breakdowns.find((y) => y.id === x.dataset.open); if (!b) return;
+    window.__odOpenBid = b.id;
     const box = modal(`<div class="row" style="justify-content:flex-end;margin-bottom:8px"><button class="btn" onclick="closeModal()">关闭</button></div><div id="bdBigOne" data-bd="b">${card(b)}</div>`);
     box.style.width = 'min(1100px, 96vw)';
     $$('[data-cover]', box).forEach((y) => y.onclick = () => coverDialog(b));
@@ -1574,6 +1963,7 @@ function bdBindBreak(root) {
 function bdReportDialog(b) {
   // 小卡片点开：直接看完整拆解报告（12-09）
   if (!b) return;
+  window.__odOpenBid = b.id;
   const url = b.report || `/files/breakdown/${encodeURIComponent(b.id)}/report.html`;
   const box = modal(`<div class="row" style="justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px"><div style="min-width:0"><h2 style="margin:0 0 2px">${esc(b.title)}</h2><div class="k">${esc(b.source.creator || '')} · ${esc(b.source.platform || '')} · ${esc(b.id)}</div></div>
     <div class="row" style="gap:8px;flex:none">${b.video ? '<button class="btn sm" data-v>▶ 看原视频</button>' : ''}<button class="btn primary sm" data-t>→ 转选题</button><a class="btn sm" href="${url}" target="_blank">↗ 新窗口打开</a><button class="btn sm" onclick="closeModal()">关闭</button></div></div>
@@ -1701,7 +2091,7 @@ async function renderLayouts(body) {
         const tags = [...(l.intent_names || []).slice(0, 2), l.tone].filter(Boolean);
         const badge = l.custom ? '<span class="newtag customtag">自定义</span>' : (l.batch === latestBuiltinBatch && l.batch > 1 ? '<span class="newtag">新增</span>' : '');
         return `
-      <div class="lcard ${state.picks?.has('版式|' + l.name) ? 'picked' : ''}" data-name="${l.name}" title="${esc(l.when || '')}"><button class="tpick" data-lpick="${esc(l.name)}" title="选中，之后可以「添加至草稿」">${state.picks?.has('版式|' + l.name) ? '✓ 已选' : '＋ 选中'}</button>${badge}<div class="frame">${l.previewable ? '' : '<div class="na">跟随录屏使用的版式<br>（在项目里预览）</div>'}</div>
+      <div class="lcard ${state.picks?.has('版式|' + l.name) ? 'picked' : ''}" data-name="${l.name}" draggable="true" data-od-drag-kind="motion_layout" data-od-drag-id="${esc(l.name)}" data-od-drag-title="${esc(l.label || l.name)}" title="${esc(l.when || '')}"><button class="tpick" data-lpick="${esc(l.name)}" title="选中，之后可以「添加至草稿」">${state.picks?.has('版式|' + l.name) ? '✓ 已选' : '＋ 选中'}</button>${badge}<div class="frame">${l.previewable ? '' : '<div class="na">跟随录屏使用的版式<br>（在项目里预览）</div>'}</div>
       <div class="cap"><b>${esc(l.label)}</b><span>${esc(l.name)}${tags.length ? ' · ' + esc(tags.join(' / ')) : ''}</span></div></div>`;
       };
       const batches = [...new Set(shownLayouts.map((l) => l.batch))].sort((a, b) => b - a);
@@ -1815,7 +2205,8 @@ function openMotionUploadModal(libBody) {
 
 async function openLayout(name) {
   const l = LIB.layouts.find((x) => x.name === name);
-  if (!l.previewable) return toast('这个版式跟随录屏使用，在项目里预览');
+  if (!l || !l.previewable) return toast('这个版式跟随录屏使用，在项目里预览');
+  window.__odOpenLayout = name;
   const portrait = state.aspect === '9x16';
   const b = modal(`<h2>${esc(l.label)} <span style="color:var(--soft);font-size:15px">${esc(name)}</span></h2>
     <div class="row" style="margin-bottom:12px">
@@ -2134,11 +2525,12 @@ function styleOptions(cur) {
   const fav = LIB.styles.filter((s) => s.fav), rest = LIB.styles.filter((s) => !s.fav);
   return `${fav.length ? `<optgroup label="★ 常用">${fav.map(o).join('')}</optgroup>` : ''}${styleGroups().map(([c, arr]) => `<optgroup label="${esc(c)}">${arr.map(o).join('')}</optgroup>`).join('')}`;
 }
-// 常用的排最前一组，其余按名字排成「更多」一组（常用标记来自设置页的收藏）
+// 风格不再分类，非常用的全部放一组，按名字排
 function styleGroups() {
   const arr = LIB.styles.filter((s) => !s.fav).sort((a, b) => a.label.localeCompare(b.label, 'zh'));
   return arr.length ? [['更多', arr]] : [];
 }
+
 // Windows 桌面版的窗口是包里 Chromium 的应用窗口，不是系统浏览器：从它里面打开新窗口的链接（拆解报告、官网、GitHub），出来的是一个没有书签、
 // 也没有登录态的光秃秃的浏览器窗口。这些链接交给本地服务用系统默认浏览器打开（macOS 的窗口自己就是这么做的）。
 // 管：会开新窗口的链接（target=_blank）和站外的 http / https 链接；不管：带 download 的下载（照常下载）和本站的普通链接。
@@ -2156,6 +2548,7 @@ function winExternalLinks() {
     api('/api/open-external', { url: u.href }).catch((err) => toast(`没能用系统浏览器打开：${err.message}`, true));
   }, true);   // 捕获阶段：卡片自己的 onclick 里有 stopPropagation，冒泡阶段收不到
 }
+
 // ---------------- 启动 ----------------
 applyTheme();
 (async () => {
@@ -2234,6 +2627,7 @@ function bdBindManage(root, inModal) {
       catch (er) { toast(er.message, true); ev.target.disabled = false; } };
   });
 }
+
 // ---------------- 12-20 时间线画布：详情栏渲染 + 素材轨增量绘制 + 素材操作 ----------------
 // 12-20 第二期：B-roll 的全部能力搬进画布；12-21 起项目页下方那块「获取更多素材（B-roll）」面板撤掉，逐句配素材只在这里。
 // 时间线标题右侧的工具条（统计 / 显示全部句子 / AI 帮我挑句子 / 重新剪 / 素材来源）和点开一句后的详情栏（搜一批 / 候选挑选 /
@@ -2270,25 +2664,149 @@ document.addEventListener('keydown', (e) => {
   const b = document.querySelector('#tlInsp [data-fx="search"], #tlInsp [data-fx="add"]:not([disabled])');
   if (b) { e.preventDefault(); b.click(); }
 });
+document.addEventListener('click', (e) => {
+  const img = e.target.closest && e.target.closest('[data-img-zoom]');
+  if (!img) return;
+  e.stopPropagation();
+  const src = img.dataset.imgZoom || img.getAttribute('src') || '';
+  if (!src) return;
+  const title = img.getAttribute('alt') || img.getAttribute('title') || '图片预览';
+  modal(
+    `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px">` +
+      `<h3 style="margin:0;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(title)}</h3>` +
+      `<button class="btn sm" onclick="closeModal()">关闭</button>` +
+    `</div>` +
+    `<div style="text-align:center;background:#111;border-radius:10px;padding:8px">` +
+      `<img src="${esc(src)}" alt="${esc(title)}" style="max-width:100%;max-height:76vh;object-fit:contain;border-radius:6px;display:block;margin:0 auto">` +
+    `</div>`
+  );
+});
+
+function tlBlockNavInfo(sel, D, TL, BD) {
+  if (!sel || !sel.kind) return null;
+  let list = [];
+  let match = () => false;
+  const lines = (TL && Array.isArray(TL.lines) && TL.lines.length) ? TL.lines : ((D && D.script && D.script.lines) || []);
+  if (sel.kind === 'cap' || sel.kind === 'cap2') {
+    const caps = Array.isArray(D && D.captions) ? D.captions : [];
+    list = caps.map((_, i) => ({ kind: sel.kind, i }));
+    match = (x) => x.i === sel.i;
+  } else if (sel.kind === 'fx' && BD && Array.isArray(BD.rows)) {
+    const rowsAll = BD.rows.filter((r) => !TL || !TL.al || TL.al[r.id]);
+    const act = rowsAll.filter((r) => r.broll);
+    const use = (window.TL_FX_ALL || !act.some((r) => r.id === sel.id)) ? rowsAll : act;
+    list = use.map((r) => ({ kind: 'fx', id: r.id }));
+    match = (x) => x.id === sel.id;
+  } else if (sel.kind === 'line') {
+    const use = (TL && TL.al && Object.keys(TL.al).length) ? lines.filter((l) => TL.al[l.id]) : lines;
+    list = use.map((l) => ({ kind: 'line', id: l.id }));
+    match = (x) => x.id === sel.id;
+  } else if (sel.kind === 'screen' && TL && Array.isArray(TL.slots)) {
+    list = TL.slots.map((s) => ({ kind: 'screen', key: s.key }));
+    match = (x) => x.key === sel.key;
+  } else if (sel.kind === 'pfx') {
+    list = lines.filter((l) => l.aroll_fx && (!TL || !TL.al || TL.al[l.id])).map((l) => ({ kind: 'pfx', id: l.id }));
+    match = (x) => x.id === sel.id;
+  } else if (sel.kind === 'camfx') {
+    list = lines.filter((l) => (typeof l.camera === 'string' ? l.camera : (l.camera && l.camera.mode)) && (!TL || !TL.al || TL.al[l.id])).map((l) => ({ kind: 'camfx', id: l.id }));
+    match = (x) => x.id === sel.id;
+  } else if (sel.kind === 'sfx') {
+    lines.forEach((l) => {
+      if ((TL && TL.al && !TL.al[l.id]) || !Array.isArray(l.sfx)) return;
+      l.sfx.forEach((name) => list.push({ kind: 'sfx', id: l.id, name: String(name) }));
+    });
+    match = (x) => x.id === sel.id && x.name === sel.name;
+  } else if (sel.kind === 'kw') {
+    lines.forEach((l) => {
+      if (TL && TL.al && !TL.al[l.id]) return;
+      const fx = (l.kw_fx && typeof l.kw_fx === 'object') ? l.kw_fx : {};
+      const marks = Array.isArray(l.marks) ? l.marks : [];
+      const kws = Array.isArray(l.keywords) ? l.keywords : [];
+      const words = [...new Set([...marks, ...kws, ...Object.keys(fx)].map((w) => String(w || '').trim()).filter(Boolean))];
+      words.forEach((word) => list.push({ kind: 'kw', id: l.id, word }));
+    });
+    match = (x) => x.id === sel.id && x.word === sel.word;
+  } else if (sel.kind === 'seg' && TL && TL.src && Array.isArray(TL.src.segs)) {
+    list = TL.src.segs.map((_, i) => ({ kind: 'seg', i }));
+    match = (x) => x.i === sel.i;
+  } else if (sel.kind === 'ov' && TL && TL.src) {
+    if (sel.k === 'fast') {
+      (TL.src.cuts || []).forEach((c, i) => { if (Number(c && c.v) > 0) list.push({ kind: 'ov', k: 'fast', i }); });
+    } else {
+      (TL.src.removed || []).forEach((_, i) => list.push({ kind: 'ov', k: sel.k || 'cut', i }));
+    }
+    match = (x) => x.i === sel.i;
+  }
+  const idx = list.findIndex(match);
+  if (idx < 0 || list.length <= 1) return null;
+  return {
+    idx,
+    total: list.length,
+    prev: idx > 0 ? list[idx - 1] : null,
+    next: idx < list.length - 1 ? list[idx + 1] : null,
+  };
+}
 
 function tlInspHTML(pid, p, D, TL, BD, running) {
   const sel = state.selBlock || {};
   const missSlot = (v) => !(Array.isArray(v) ? v : typeof v === 'object' && v ? [v] : v ? [{ file: v, start: 0 }] : []).filter((x) => x && x.file).length;
   const escq = (s) => esc(String(s ?? ''));
-  const head = (t) => '<div class="tl-insp-h"><b>' + esc(t) + '</b></div>';
+  const nav = tlBlockNavInfo(sel, D, TL, BD);
+  const navHTML = nav
+    ? '<span class="tl-insp-nav"><span class="tl-insp-idx">' + (nav.idx + 1) + '/' + nav.total + '</span>' +
+      '<button type="button" class="btn sm ghost" data-tl-nav="prev"' + (nav.prev ? '' : ' disabled') + ' title="切换到上一条">‹ 上一条</button>' +
+      '<button type="button" class="btn sm ghost" data-tl-nav="next"' + (nav.next ? '' : ' disabled') + ' title="切换到下一条">下一条 ›</button></span>'
+    : '';
+  const head = (t) => '<div class="tl-insp-h"><b>' + esc(t) + '</b>' + navHTML + '</div>';
   const req = (t) => '<div class="tl-insp-req">' + escq(t) + '</div>';
   const empty = (t) => '<div class="tl-empty">' + escq(t) + '</div>';
   const addq = (id) => '<div class="fx-addq"><input id="inspQ" placeholder="想要什么画面（中英文都行），留空 = 按这句口播配"><button class="btn sm" data-fx="add" data-id="' + escq(id) + '"' + (running ? ' disabled' : '') + '>改成素材画面</button></div>';
   const H = [];
-  if (sel.kind === 'pfx' || sel.kind === 'sfx' || sel.kind === 'kw' || sel.kind === 'cap') {
+  if (sel.kind === 'bgcard') {
+    const bgc = Object.assign({ enabled: false, template: 'aurora-card', frame_ratio: 'auto', fit: 'cover', valign: 'center', broll_mode: 'auto', title: '', brand: '' }, (p.bg_card && typeof p.bg_card === 'object') ? p.bg_card : {});
+    const tpls = (LIB && Array.isArray(LIB.bg_cards) && LIB.bg_cards.length) ? LIB.bg_cards : [
+      { id: 'aurora-card', name: '流光极简框', desc: '深色流光渐变 + 磨砂圆角框' },
+      { id: 'grid-tape', name: '手帐胶带框', desc: '暖白网格纸 + 半透明胶带拍立得框' },
+      { id: 'macos-window', name: 'macOS 窗口', desc: '柔彩渐变 + 拟物浏览器/窗口边框' },
+      { id: 'dark-viewfinder', name: '复古取景框', desc: '暗色胶片微粒 + 相机取景器 HUD' },
+      { id: 'cyber-grid', name: '科技脉冲网格', desc: '深蓝脉冲光格 + 霓虹青科技 HUD 框' },
+      { id: 'editorial-paper', name: '杂志画报框', desc: '暖米白美术纸微光 + 极细黑线双框' },
+      { id: 'sunset-glow', name: '日落氛围光', desc: '暖橘粉紫流动光晕 + 柔白玻璃卡片框' },
+      { id: 'neon-glass', name: '赛博霓虹玻璃', desc: '深紫品红流动极光 + 霓虹发光圆角框' }
+    ];
+    const opt = (vals, cur) => vals.map(([v, l]) => `<option value="${escq(v)}"${cur === v ? ' selected' : ''}>${escq(l)}</option>`).join('');
+    const pvHtml = (t) => t.custom
+      ? `<div class="bgc-pv bgc-pv-custom" style="${t.thumb_url ? `background-image:url('${escq(t.thumb_url)}')` : ''}"><div class="bgc-pv-win"></div><span class="bgc-tag">自定义</span></div>`
+      : `<div class="bgc-pv pv-${escq(t.id)}"><div class="bgc-pv-win"></div></div>`;
+    H.push(head('动态背景卡 · 全片底轨'));
+    H.push(`<div class="bgc-top"><label class="bgc-toggle"><input type="checkbox" data-bgc-k="enabled" ${bgc.enabled ? 'checked' : ''}><span>启用全片动态背景卡（0%–100% 循环铺底 + 模拟视频框）</span></label><button type="button" class="btn sm ghost" data-bgc="open-lib">＋ 去素材库上传自定义背景卡</button></div>`);
+    H.push('<div class="bgc-grid">' + tpls.map((t) => `<button type="button" class="bgc-card${bgc.template === t.id ? ' on' : ''}" data-bgc="pick" data-tpl="${escq(t.id)}">${pvHtml(t)}<b>${escq(t.name)}</b><small>${escq(t.desc || '')}</small></button>`).join('') + '</div>');
+    H.push(`<div class="bgc-controls">
+      <label><span>视频框比例</span><select data-bgc-k="frame_ratio">${opt([['auto', '自动（跟随主视频）'], ['1:1', '1:1 正方'], ['3:4', '3:4 竖框'], ['4:3', '4:3 横框'], ['16:9', '16:9 宽屏'], ['9:16', '9:16 竖屏']], bgc.frame_ratio || 'auto')}</select></label>
+      <label><span>画面填充</span><select data-bgc-k="fit">${opt([['cover', '铺满裁切（无黑边）'], ['contain', '完整显示（不裁切）']], bgc.fit || 'cover')}</select></label>
+      <label><span>窗口位置</span><select data-bgc-k="valign">${opt([['center', '居中（避开字幕区）'], ['top', '偏上（下方留字幕区）']], bgc.valign || 'center')}</select></label>
+      <label><span>素材 / 录屏策略</span><select data-bgc-k="broll_mode">${opt([['auto', '智能按比例（不匹配装框 / 匹配全屏）'], ['frame', '全部装进背景卡框'], ['full', '全部全屏盖住背景卡']], bgc.broll_mode || 'auto')}</select></label>
+      <label><span>顶部标题（可选）</span><input type="text" data-bgc-k="title" value="${escq(bgc.title || '')}" placeholder="如：效率工具分享 / 窗口标题"></label>
+      <label><span>角标文字（可选）</span><input type="text" data-bgc-k="brand" value="${escq(bgc.brand || '')}" placeholder="如：@PandoraReads / REC"></label>
+    </div>`);
+    H.push(`<div class="insp-btns" style="margin-top:10px"><button class="btn sm" data-bgc="save">保存设置</button><button class="btn sm primary" data-bgc="rerender"${running ? ' disabled' : ''}>▶ 保存并重渲预览</button></div>`);
+    H.push('<div class="tl-insp-note">动效版式（Motion）天然匹配画布比例，会自动全屏盖住背景卡；素材和录屏在「智能按比例」模式下，仅当原片比例与画布差异较大时才装进视频框。推送剪映后会自动生成「背景」循环轨与「背景卡边框」透明遮罩轨。</div>');
+    return H.join('');
+  }
+  if (sel.kind === 'pfx' || sel.kind === 'camfx' || sel.kind === 'sfx' || sel.kind === 'kw' || sel.kind === 'cap' || sel.kind === 'cap2') {
     const lines = (D.script && D.script.lines) || [];
-    if (sel.kind === 'cap') {
+    if (sel.kind === 'cap' || sel.kind === 'cap2') {
       const c = (Array.isArray(D.captions) ? D.captions : [])[sel.i];
       if (!c) return empty('这条字幕已不存在。');
-      H.push(head(`字幕 · ${c.start.toFixed(1)}–${c.end.toFixed(1)}s`));
-      H.push(req(c.text || '（空字幕）'));
-      H.push('<div class="insp-btns"><button class="btn sm primary" data-lfx="polish-cap">✨ AI 精修全部字幕</button>' + (D.draft_id ? '<button class="btn sm" data-lfx="jump-dir">✎ 去导演稿改文案</button>' : '') + '</div>');
-      H.push('<div class="tl-insp-note">字幕按配音逐字对齐生成；如需逐帧微调样式和断句，推送到剪映后编辑最顺手。</div>');
+      const bi = (D.bilingual && typeof D.bilingual === 'object') ? D.bilingual : {};
+      const biIt = (Array.isArray(bi.items) ? bi.items : [])[sel.i] || null;
+      H.push(head(`${sel.kind === 'cap2' ? '译文字幕' : '字幕'} · ${c.start.toFixed(1)}–${c.end.toFixed(1)}s`));
+      H.push(`<div class="tl-insp-req"><small style="color:var(--soft);margin-right:6px">主字幕</small>${escq(c.text || '（空字幕）')}</div>`);
+      if (bi.enabled) {
+        H.push(`<div class="insp-bi-box"><div class="insp-bi-h"><span>译文（${escq(bi.lang || 'English')}）</span>${biIt && biIt.manual ? '<span class="chip">已手动修改</span>' : ''}${biIt && biIt.stale ? '<span class="chip" style="color:var(--warn)">待同步</span>' : ''}</div><textarea id="inspBiTxt" rows="1" placeholder="输入译文或点下方重译">${escq((biIt && biIt.text) || '')}</textarea><div class="insp-btns"><button class="btn sm primary" data-lfx="bi-save" data-i="${sel.i}">保存译文</button><button class="btn sm" data-lfx="bi-retranslate-one" data-i="${sel.i}">↻ 重译此条</button><button class="btn sm" data-lfx="bi-retranslate-all">✨ 重译全部</button><button class="btn sm ghost" data-lfx="bi-style">🎨 调样式</button></div></div>`);
+      }
+      H.push('<div class="insp-btns"><button class="btn sm" data-lfx="polish-cap">✨ AI 精修全部主字幕</button>' + (D.draft_id ? '<button class="btn sm" data-lfx="jump-dir">✎ 去导演稿改文案</button>' : '') + '</div>');
+      H.push('<div class="tl-insp-note">字幕按配音逐字对齐生成；推送到剪映后主字幕与译文字幕会生成两条独立文字轨。</div>');
       return H.join('');
     }
     const idx = lines.findIndex((x) => x.id === sel.id);
@@ -2309,6 +2827,15 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
       H.push(head(`人物特效 · ${l.id}`));
       H.push(req('口播：' + (l.text || '')));
       H.push(`<div class="tl-insp-sel"><span>特效名称</span><select id="lfxVal">${optHtml || `<option value="${escq(cur)}">${escq(cur || '暂无人物特效')}</option>`}</select><button class="btn sm primary" data-lfx="save" data-kind="aroll_fx" data-id="${escq(l.id)}">保存重选</button><button class="btn sm danger" data-lfx="delete" data-kind="aroll_fx" data-id="${escq(l.id)}">🗑 删除</button>${D.draft_id ? '<button class="btn sm ghost" data-lfx="jump-dir">✎ 打开导演稿</button>' : ''}</div>`);
+      return H.join('');
+    }
+    if (sel.kind === 'camfx') {
+      const cur = typeof l.camera === 'string' ? l.camera : ((l.camera && l.camera.mode) || '');
+      const camOpts = [['punch_in', '硬切放大（1.15x · 最常用）'], ['push_in', '缓慢推近（1.0 → 1.12x）'], ['pull_out', '缓慢拉远（1.12 → 1.0x）']];
+      H.push(head(`出镜运镜 · ${l.id}`));
+      H.push(req('口播：' + (l.text || '')));
+      H.push(`<div class="tl-insp-sel"><span>运镜方式</span><select id="lfxVal">${camOpts.map(([k, lb]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${lb}</option>`).join('')}</select><button class="btn sm primary" data-lfx="save" data-kind="camera" data-id="${escq(l.id)}">保存</button><button class="btn sm danger" data-lfx="delete" data-kind="camera" data-id="${escq(l.id)}">🗑 删除</button>${D.draft_id ? '<button class="btn sm ghost" data-lfx="jump-dir">✎ 打开导演稿</button>' : ''}</div>`);
+      H.push('<div class="tl-insp-note">导出剪映草稿时会自动在句界切开口播轨道：硬切放大直接设 1.15x 缩放，缓推/缓拉自动打等比缩放关键帧。</div>');
       return H.join('');
     }
     if (sel.kind === 'sfx') {
@@ -2433,7 +2960,7 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
     if (!r) return empty('这句不在素材清单里了。');
     const a = TL && TL.al[r.id], st = r.broll ? tlFxState(r) : ['plain', (TL_VT[r.type] || '出镜') + '画面'], rid = escq(r.id);
     H.push('<div class="tl-insp-h"><b>' + rid + '</b><span class="tl-st tl-st-' + st[0] + '">' + escq(st[1]) + '</span>' +
-      (a ? '<span class="tl-pos">' + (a.guess ? '预计在 ' : '在成片里 ') + a.start.toFixed(1) + '–' + a.span_end.toFixed(1) + 's' + (!a.guess && r.need != null ? ' · 约 ' + r.need + ' 秒' : '') + '</span>' : '') + '</div>');
+      (a ? '<span class="tl-pos">' + (a.guess ? '预计在 ' : '在成片里 ') + a.start.toFixed(1) + '–' + a.span_end.toFixed(1) + 's' + (!a.guess && r.need != null ? ' · 约 ' + r.need + ' 秒' : '') + '</span>' : '') + navHTML + '</div>');
     if (r.text) H.push(req('口播：' + r.text));
     if (r.zh) H.push(req('导演稿要求：' + r.zh));
     if (!r.broll) {
@@ -2449,9 +2976,11 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
       M.push('<div class="tl-insp-note">也可以从素材池拖一个视频到这句的块上，会自动恢复并换成那个文件。</div>');
     } else {
       const isM = !!r.motion;   // 这句现在选的是 AI 动效：主按钮是「重新生成动效」。（换回素材后旧的版式名还留在数据里，但那不是当前选择——按它判断的话「换回素材」点了按钮不变）
+      const enSites = Array.isArray(BD.enabled_sites) ? BD.enabled_sites : [];
       if (r.err) M.push('<div class="banner warn big">' + escq(r.err) + '</div>');
-      if (!BD.ready) M.push('<div class="banner warn big">还没填素材站 Key：到「常用设置 → 素材与配音」里填 Pexels 或 Pixabay 的 Key，填好就能搜。AI 动效和本地文件不受影响。</div>');
+      if (!BD.ready) M.push('<div class="banner warn big">当前没有启用的视频素材站：到「常用设置 → 素材与配音 → 素材站」勾选并填写 Pexels 或 Pixabay 的 Key。AI 动效、Pexafy 免费图片和本地文件不受影响。</div>');
       M.push('<div class="br-q"><input id="inspQ" value="' + escq(r.query) + '" placeholder="英文搜索词，比如 person typing laptop night"><button class="btn sm" data-fx="search" data-id="' + rid + '">搜一批</button></div>');
+      if (enSites.length) M.push('<div class="br-q-sites">当前视频素材站：' + escq(enSites.join(' + ')) + '</div>');
       // 状态说明：挑选 / 动效理由、动效自检、改动有没有剪进成片
       const notes = [];
       if (r.motion && r.m_why) notes.push('动效理由：' + r.m_why); else if (!r.motion && r.why) notes.push('挑选理由：' + r.why);
@@ -2468,13 +2997,15 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
       if ((r.cands || []).length) M.push('<div class="br-cands">' + r.cands.map((c) => {
         const on = r.pick && r.pick.id === c.id;
         return '<button class="br-cand ' + (on ? 'on' : '') + '" data-fx="pick" data-id="' + rid + '" data-cand="' + escq(c.id) + '" data-url="' + escq(c.url) + '" title="' + escq((c.site || '') + ' · ' + (c.author || '') + ' · ' + Math.round(c.dur) + ' 秒' + (on ? ' · 已选' : '')) + '">' +
-          (c.thumb ? '<img src="' + escq(c.thumb) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '<span>' + Math.round(c.dur) + '″</span></button>';
+          (c.thumb ? '<img src="' + escq(c.thumb) + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+          (c.site ? '<i class="br-cand-site">' + escq(c.site) + '</i>' : '') +
+          '<span>' + Math.round(c.dur) + '″</span></button>';
       }).join('') + '</div>');
       else M.push('<div class="tl-insp-note">' + (isM ? '没有现成的候选：这句现在用的是 AI 动效。想换成网络素材，改搜索词点「搜一批」，点缩略图挑选。' : '没有现成的候选：改搜索词点「搜一批」（网络素材），或点「用 AI 动效」让 AI 把这句内容做成动态画面。') + '</div>');
       M.push('<div class="br-acts">' +
         (isM
-          ? '<button class="btn sm primary" data-fx="craft" data-id="' + rid + '" title="改提示词或指定版式，渲染预览，满意再采纳">↻ 重新生成动效</button><button class="btn sm btn-aivid" data-fx="ai_video" data-id="' + rid + '" title="调用已配置的 AI 视频生成 API（按量付费），根据提示词生成视频并保存进素材池">✦ 生成 AI 视频</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">换回素材</button>'
-          : '<button class="btn sm ghost" data-fx="motion" data-id="' + rid + '" title="AI 选一个版式，把这句的内容做成动态图文画面">用 AI 动效</button><button class="btn sm btn-aivid" data-fx="ai_video" data-id="' + rid + '" title="调用已配置的 AI 视频生成 API（按量付费），根据提示词生成视频并保存进素材池">✦ 生成 AI 视频</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">重新挑</button>') +
+          ? '<button class="btn sm primary" data-fx="craft" data-id="' + rid + '" title="改提示词或指定版式，渲染预览，满意再采纳">↻ 重新生成动效</button><button class="btn sm" data-fx="pexafy" data-id="' + rid + '" title="用 Pexafy 搜索免费高清图片作为 B-roll（自动加缓慢推近动效）">🔍 搜免费图片</button><button class="btn sm btn-aivid" data-fx="ai_image" data-id="' + rid + '" title="复用工作台生图 API，直接生成配图作为 B-roll（自动加缓慢推近动效）并存入素材池">🖼 AI 生图</button><button class="btn sm btn-aivid" data-fx="ai_video" data-id="' + rid + '" title="调用已配置的 AI 视频生成 API（按量付费），根据提示词生成视频并保存进素材池">✦ AI 生视频</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">换回素材</button>'
+          : '<button class="btn sm ghost" data-fx="motion" data-id="' + rid + '" title="AI 选一个版式，把这句的内容做成动态图文画面">用 AI 动效</button><button class="btn sm" data-fx="pexafy" data-id="' + rid + '" title="用 Pexafy 搜索免费高清图片作为 B-roll（自动加缓慢推近动效）">🔍 搜免费图片</button><button class="btn sm btn-aivid" data-fx="ai_image" data-id="' + rid + '" title="复用工作台生图 API，直接生成配图作为 B-roll（自动加缓慢推近动效）并存入素材池">🖼 AI 生图</button><button class="btn sm btn-aivid" data-fx="ai_video" data-id="' + rid + '" title="调用已配置的 AI 视频生成 API（按量付费），根据提示词生成视频并保存进素材池">✦ AI 生视频</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">重新挑</button>') +
         '<details class="br-more"><summary title="更多操作">⋯ 更多</summary><div class="br-menu">' +
         '<button class="btn sm ghost" data-fx="off" data-id="' + rid + '">这句不要素材</button>' +
         '<label class="br-morefile">用本地文件<select data-fxsel="local" data-id="' + rid + '"><option value="">选文件…</option>' + (window.PRAW || []).map((fn) => '<option' + (fn === r.local ? ' selected' : '') + '>' + escq(fn) + '</option>').join('') + '</select></label>' +
@@ -2483,8 +3014,12 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
         '</div></details></div>');
     }
     const wide = String(p.aspect || '9x16').startsWith('16');
-    const prev = r.clip ? '<video src="' + escq(r.clip) + '" controls muted loop playsinline preload="metadata"></video>'
-      : '<div class="fx-empty">' + escq(r.off ? '不用素材' : r.local ? '本地文件已选，重新剪之后出现在这里' : r.motion ? '动效还没渲染' : r.pick ? '已挑好，还没剪进成片' : '还没配画面') + '</div>';
+    const isLocalImg = !!(r.local && /\.(png|jpe?g|webp)$/i.test(r.local));
+    const rawImgUrl = isLocalImg ? '/files/projects/' + encodeURIComponent(pid) + '/raw/' + encodeURIComponent(r.local) : '';
+    const prev = (r.clip && !r.stale) ? '<video src="' + escq(r.clip) + '" controls muted loop playsinline preload="metadata"></video>'
+      : isLocalImg ? '<img src="' + escq(rawImgUrl) + '" data-img-zoom="' + escq(rawImgUrl) + '" alt="' + escq(r.local) + '" title="点击查看大图">'
+      : r.clip ? '<video src="' + escq(r.clip) + '" controls muted loop playsinline preload="metadata"></video>'
+      : '<div class="fx-empty">' + escq(r.off ? '不用素材' : r.local ? '本地文件已选（' + r.local + '），重新剪之后出现在这里' : r.motion ? '动效还没渲染' : r.pick ? '已挑好，还没剪进成片' : '还没配画面') + '</div>';
     H.push('<div class="fx-grid" style="grid-template-columns:' + (wide ? 216 : 124) + 'px minmax(0, 1fr)"><div class="fx-prev" style="aspect-ratio:' + (wide ? '16 / 9' : '9 / 16') + '">' + prev + '</div><div class="fx-main">' + M.join('') + '</div></div>');
     return H.join('');
   }
@@ -2507,6 +3042,12 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
     const kws = (l.keywords && l.keywords.length ? l.keywords : v.keywords) || [];
     if (kws.length) rows.push(`<div class="tl-line-row"><span class="od-mark">重点词</span><div class="tl-line-val tl-kw-chips">${kws.map((w) => `<span class="tl-kw-chip">${esc(w)}</span>`).join('')}</div></div>`);
     if (rows.length) H.push(`<div class="tl-line-detail">${rows.join('')}</div>`);
+    const layOver = v.type === 'layout' && !v.pip && v.overlay !== false && (((v.data && (v.data.bg === 'green' || v.data.bg === 'transparent')) || ((!v.data || !v.data.bg) && p.mode === 'talking' && !!p.aroll && p.motion_transparent !== false && v.layout !== 'vertical-frame')));
+    if (p.mode !== 'tts' && p.mode !== 'screencast' && (!v.type || v.type === 'aroll' || layOver)) {
+      const curCam = typeof l.camera === 'string' ? l.camera : ((l.camera && l.camera.mode) || '');
+      const camOpts = [['', '无运镜（原景别 1.0x）'], ['punch_in', '硬切放大（1.15x）'], ['push_in', '缓慢推近（1.0 → 1.12x）'], ['pull_out', '缓慢拉远（1.12 → 1.0x）']];
+      H.push(`<div class="tl-insp-sel"><span>出镜运镜</span><select id="lfxVal">${camOpts.map(([k, lb]) => `<option value="${k}" ${k === curCam ? 'selected' : ''}>${lb}</option>`).join('')}</select><button class="btn sm primary" data-lfx="save" data-kind="camera" data-id="${escq(l.id)}">应用运镜</button></div>`);
+    }
     if (a) H.push('<div class="tl-insp-note">' + (a.guess ? '预计位置（按字数估算，还没对齐）：' : '在成片里的位置：') + a.start.toFixed(1) + '–' + a.span_end.toFixed(1) + 's</div>');
     const br = BD && BD.rows ? BD.rows.find((x) => x.id === sel.id) : null;
     if (v.type === 'layout') {
@@ -2532,9 +3073,7 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
 // 原来面板常驻的两类提醒（没填素材站 Key、哪几句没配好）也放在这里：面板撤掉之后，不点开素材块也看得见。
 function tlToolsHTML(B, nB, picked, cut, errs, running) {
   const escq = (s) => esc(String(s ?? ''));
-  const todo = picked - cut;   // 选了但还没出片段、或选了之后又改过的
-  return '<span class="tl-count">' + (nB ? nB + ' 句配素材 · 已选好 ' + picked + ' 句' + (picked < nB ? '' : todo ? ' · ' + todo + ' 句待剪' : ' · 都剪好了') : '导演稿里还没有配素材的句子') + (B.tts ? ' · 配音模式下出镜句自动补素材' : '') + '</span>' +
-    (B.ready ? '' : '<button class="tl-warn" id="tlFxKey" title="去「常用设置 → 素材与配音」填 Pexels 或 Pixabay 的 Key，填好就能搜网络素材；AI 动效和本地文件不受影响">⚠ 没填素材站 Key</button>') +
+  return (B.ready ? '' : '<button class="tl-warn" id="tlFxKey" title="去「常用设置 → 素材与配音」填 Pexels 或 Pixabay 的 Key，填好就能搜网络素材；AI 动效和本地文件不受影响">⚠ 没填素材站 Key</button>') +
     (errs.length ? '<button class="tl-warn err" id="tlFxErr" title="' + escq(errs.map((r) => r.id + '：' + r.err).join('\n')) + '">⚠ ' + errs.length + ' 句没配好</button>' : '') +
     '<label class="br-all"><input type="checkbox" id="tlFxAll"' + (window.TL_FX_ALL ? ' checked' : '') + '> 显示全部可配素材句</label>' +
     '<button class="btn sm" id="tlFxAi" data-fx="ai"' + (running ? ' disabled' : '') + ' title="AI 读一遍导演稿，从出镜句里挑适合配空镜的几句，写好搜索词">AI 推荐空镜</button>' +
@@ -2557,7 +3096,7 @@ window.tlInspIntoView = function () {
 window.tlFxMount = function (pid, D, running) {
   const lane = document.getElementById('tlFxLane');
   if (!lane || !D || !D.script) return;   // 没有导演稿的项目（纯口播 / 录屏即口播不选文案 / 成片重剪出方案之前）没有素材轨
-  window.PRAW = ((D.files || {}).raw || []).map((f) => (typeof f === 'string' ? f : f.name)).filter((f) => /\.(mp4|mov|m4v|webm)$/i.test(f || ''));   // 详情栏「用本地文件」的下拉
+  window.PRAW = ((D.files || {}).raw || []).map((f) => (typeof f === 'string' ? f : f.name)).filter((f) => /\.(mp4|mov|m4v|webm|png|jpe?g|webp)$/i.test(f || ''));   // 详情栏「用本地文件」的下拉（支持视频与图片）
   const XP = window.TLXP || {};
   if (window.BRSXP !== pid) window.BRSX = null;   // 上一个项目的数据不往这个项目里画
   else if (window.BRSX) window.tlFxDraw(pid, window.BRSX);
@@ -2618,7 +3157,7 @@ window.tlFxDraw = function (pid, BD) {
       if (![...e.dataTransfer.types].includes('application/x-od-assign')) return;
       e.preventDefault();
       const f = e.dataTransfer.getData('text/plain'), aud = e.dataTransfer.getData('application/x-od-assign') === '1';
-      if (aud) return toast('素材画面要拖视频文件', true);
+      if (aud) return toast('素材画面要拖视频或图片文件', true);
       try {
         const url = '/api/projects/' + encodeURIComponent(pid) + '/broll';
         if (!row.broll) await api(url, { id: rid, act: 'add', query: '' });   // 还不是素材句：先改成素材句
@@ -2630,10 +3169,7 @@ window.tlFxDraw = function (pid, BD) {
   });
   const tools = document.getElementById('tlTools');
   if (tools) {
-    // 只换素材这一截：#tlTools 里还有缩放、「对齐时间轴」「AI 精修字幕」这些不跟着素材状态变的按钮，整个覆盖会把它们冲掉
-    let fxB = tools.querySelector('.tl-fxtools');
-    if (!fxB) { fxB = document.createElement('span'); fxB.className = 'tl-fxtools'; tools.prepend(fxB); }
-    fxB.innerHTML = tlToolsHTML(BX, act.length, picked, cut, errs, XP.running);
+    tools.innerHTML = tlToolsHTML(BX, act.length, picked, cut, errs, XP.running);
     const all = document.getElementById('tlFxAll'); if (all) all.onchange = (e2) => { window.TL_FX_ALL = e2.target.checked; window.tlFxDraw(pid, BX); };
     const ai = document.getElementById('tlFxAi'); if (ai) ai.onclick = () => tlFxClick(ai, { pid, running: XP.running });
     const kb = document.getElementById('tlFxKey');
@@ -2675,16 +3211,29 @@ async function tlFxClick(btn, ctx) {
     if (ptxt === null) return;
     aiPrompt = ptxt.trim();
     if (!aiPrompt) { toast('提示词不能为空', true); return; }
+  } else if (a === 'pexafy') {
+    const br = window.BRSX || {};
+    if (!br.pexafy_ready) { toast('还没填 Pexafy API Key：请先到「常用设置 → 素材与配音 → 素材站 → Pexafy」里配置', true); return; }
+    const curRow = (br.rows || []).find((x) => x.id === id) || {};
+    openPexafyModal(pid, id, curRow, q, ctx);
+    return;
+  } else if (a === 'ai_image') {
+    const br = window.BRSX || {};
+    if (!br.ai_image_ready) { toast('还没填 AI 生图 API Key：请先到「常用设置 → 素材与配音 → AI 图片生成」里配置', true); return; }
+    const curRow = (br.rows || []).find((x) => x.id === id) || {};
+    openAiImageModal(pid, id, curRow, q, ctx);
+    return;
   }
   const body = a === 'search' ? { id, act: 'search', query: q }
     : a === 'add' ? { id, act: 'add', query: q }
     : a === 'pick' ? { id, act: 'pick', cand: btn.dataset.cand }
     : a === 'ai' ? { act: 'ai_pick' }
     : a === 'ai_video' ? { id, act: 'ai_video', prompt: aiPrompt }
+    : a === 'ai_image' ? { id, act: 'ai_image', prompt: aiPrompt }
     : { id, act: a };
   const cand = btn.classList.contains('br-cand'), was = btn.textContent;
   btn.disabled = true;
-  if (!cand) btn.textContent = a === 'search' ? '搜索中…' : a === 'ai' ? 'AI 在读导演稿…' : a === 'ai_video' ? 'AI 生成视频中…（约 30–120 秒）' : '处理中…';
+  if (!cand) btn.textContent = a === 'search' ? '搜索中…' : a === 'ai' ? 'AI 在读导演稿…' : a === 'ai_video' ? 'AI 生成视频中…（约 30–120 秒）' : a === 'ai_image' ? 'AI 生图中…（约 15–40 秒）' : '处理中…';
   try {
     const r = await api('/api/projects/' + encodeURIComponent(pid) + '/broll', body);
     window.BRSX = r;
@@ -2702,6 +3251,7 @@ async function tlFxClick(btn, ctx) {
     toast(a === 'pick' ? id + ' 选好了，点「按现在的选择重新剪」生效'
       : a === 'motion' ? id + ' 改成 AI 动效了，点「按现在的选择重新剪」生效'
       : a === 'ai_video' ? id + ' 的 AI 视频已生成并存入素材池（' + (row.local || '') + '），点「按现在的选择重新剪」生效'
+      : a === 'ai_image' ? id + ' 的 AI 图片已生成并存入素材池（' + (row.local || '') + '），点「按现在的选择重新剪」生效（自动加缓推动效）'
       : a === 'repick' ? '清掉了选择，重新剪时按默认规则重挑'
       : a === 'off' ? id + ' 不用素材了，显示口播画面'
       : a === 'on' ? id + ' 恢复用素材' + (row.clip && !row.stale ? '' : '，点「按现在的选择重新剪」生效')
@@ -2714,6 +3264,225 @@ async function tlFxClick(btn, ctx) {
     toast(ex.message, true);
     btn.disabled = false; if (!cand) btn.textContent = was;
   }
+}
+
+function openAiImageModal(pid, id, curRow, q, ctx) {
+  const escq = (s) => esc(String(s ?? ''));
+  const br = window.BRSX || {};
+  const defAspect = (ctx && ctx.p && ctx.p.aspect) || '9x16';
+  const defPrompt = (q || curRow.ai_prompt || curRow.zh || curRow.query || curRow.text || '').trim();
+  const RATIOS = [['9x16', '9:16 竖屏'], ['16x9', '16:9 横屏'], ['3x4', '3:4 竖版'], ['1x1', '1:1 方图']];
+  const STYLES = [['', '不限风格'], ['写实摄影', '写实摄影'], ['电影质感', '电影质感'], ['极简插画', '极简插画'], ['手绘水彩', '手绘水彩'], ['3D 渲染', '3D 渲染'], ['高级暗调', '高级暗调'], ['信息图风', '信息图风'], ['复古胶片', '复古胶片']];
+  const TAGS = ['无文字纯画面', '主体特写', '广角场景', '干净留白', '柔和自然光', '景深虚化'];
+  let selRatio = RATIOS.some(([k]) => k === defAspect) ? defAspect : '9x16';
+  let selStyle = '';
+  const selTags = new Set(['无文字纯画面']);
+
+  const box = modal(`
+    <div class="aiimg-hd">
+      <div>
+        <h2>🖼 AI 生成配图 · ${escq(id)}</h2>
+        <p class="aiimg-sub">复用工作台生图 API${br.ai_image_model ? '（' + escq(br.ai_image_model) + '）' : ''} · 生成后自动存入素材池并加缓慢推近动效</p>
+      </div>
+      <button class="btn sm ghost" id="aiImgClose" title="关闭">✕</button>
+    </div>
+    ${curRow.text ? `<div class="aiimg-line"><span class="od-mark">本句口播</span><span>${escq(curRow.text)}</span></div>` : ''}
+    <div class="aiimg-sec">
+      <div class="aiimg-lbl">画幅比例</div>
+      <div class="aiimg-pills">${RATIOS.map(([k, lb]) => `<button type="button" class="aiimg-pill ${k === selRatio ? 'on' : ''}" data-img-ratio="${k}">${lb}</button>`).join('')}</div>
+    </div>
+    <div class="aiimg-sec">
+      <div class="aiimg-lbl">视觉风格</div>
+      <div class="aiimg-pills">${STYLES.map(([k, lb]) => `<button type="button" class="aiimg-pill ${k === selStyle ? 'on' : ''}" data-img-style="${escq(k)}">${lb}</button>`).join('')}</div>
+    </div>
+    <div class="aiimg-sec">
+      <div class="aiimg-lbl">快捷画面要求（可多选）</div>
+      <div class="aiimg-pills">${TAGS.map((t) => `<button type="button" class="aiimg-pill ${selTags.has(t) ? 'on' : ''}" data-img-tag="${escq(t)}">${t}</button>`).join('')}</div>
+    </div>
+    <div class="aiimg-sec">
+      <div class="aiimg-bar">
+        <span class="aiimg-lbl">生图提示词</span>
+        <button type="button" class="btn sm" id="aiImgGenPrompt">✨ AI 生成提示词</button>
+      </div>
+      <textarea id="aiImgPrompt" class="aiimg-ta" rows="4" placeholder="描述想要的画面主体、场景、光线与构图…也可以点右上角「✨ AI 生成提示词」自动扩写">${escq(defPrompt)}</textarea>
+    </div>
+    <div class="aiimg-foot">
+      <span class="aiimg-tip" id="aiImgTip">点选上方比例与风格后，可直接生成，或先让 AI 扩写为完整画面提示词。</span>
+      <button type="button" class="btn" id="aiImgCancel">取消</button>
+      <button type="button" class="btn primary" id="aiImgSubmit">🖼 生成图片并加入素材</button>
+    </div>
+  `);
+  box.style.width = 'min(640px, 94vw)';
+
+  const close = () => closeModal();
+  $('#aiImgClose', box).onclick = close;
+  $('#aiImgCancel', box).onclick = close;
+
+  $$('[data-img-ratio]', box).forEach((b) => b.onclick = () => {
+    selRatio = b.dataset.imgRatio;
+    $$('[data-img-ratio]', box).forEach((x) => x.classList.toggle('on', x === b));
+  });
+  $$('[data-img-style]', box).forEach((b) => b.onclick = () => {
+    selStyle = b.dataset.imgStyle;
+    $$('[data-img-style]', box).forEach((x) => x.classList.toggle('on', x === b));
+  });
+  $$('[data-img-tag]', box).forEach((b) => b.onclick = () => {
+    const t = b.dataset.imgTag;
+    if (selTags.has(t)) selTags.delete(t); else selTags.add(t);
+    b.classList.toggle('on', selTags.has(t));
+  });
+
+  const ta = $('#aiImgPrompt', box);
+  const tip = $('#aiImgTip', box);
+  const btnP = $('#aiImgGenPrompt', box);
+  const btnGo = $('#aiImgSubmit', box);
+
+  btnP.onclick = async () => {
+    btnP.disabled = true; btnGo.disabled = true;
+    const was = btnP.textContent; btnP.textContent = '✨ AI 正在构思…';
+    tip.textContent = '正在结合口播上下文与已选风格生成提示词…';
+    try {
+      const r = await api('/api/projects/' + encodeURIComponent(pid) + '/broll', {
+        id, act: 'ai_image_prompt', prompt: ta.value.trim(), aspect: selRatio, style: selStyle, tags: [...selTags]
+      });
+      if (r && r.prompt) {
+        ta.value = r.prompt;
+        tip.textContent = '提示词已生成，可直接微调后点「生成图片并加入素材」。';
+      }
+    } catch (ex) {
+      toast(ex.message, true);
+      tip.textContent = '生成提示词失败：' + ex.message;
+    } finally {
+      btnP.disabled = false; btnGo.disabled = false; btnP.textContent = was;
+    }
+  };
+
+  btnGo.onclick = async () => {
+    const ptxt = ta.value.trim();
+    if (!ptxt) { toast('请先填写生图提示词，或点「✨ AI 生成提示词」', true); ta.focus(); return; }
+    btnGo.disabled = true; btnP.disabled = true;
+    const was = btnGo.textContent; btnGo.textContent = 'AI 生图中…（约 15–40 秒）';
+    tip.textContent = '正在调用生图 API，请稍候，完成后将自动存入素材池…';
+    try {
+      const r = await api('/api/projects/' + encodeURIComponent(pid) + '/broll', {
+        id, act: 'ai_image', prompt: ptxt, aspect: selRatio, style: selStyle, tags: [...selTags]
+      });
+      window.BRSX = r;
+      const row = (r.rows || []).find((x) => x.id === id) || {};
+      closeModal();
+      toast(id + ' 的 AI 图片已生成并存入素材池（' + (row.local || '') + '），点「按现在的选择重新剪」生效（自动加缓推动效）');
+      LAST = ''; renderProject();
+    } catch (ex) {
+      toast(ex.message, true);
+      tip.textContent = '生图失败：' + ex.message;
+      btnGo.disabled = false; btnP.disabled = false; btnGo.textContent = was;
+    }
+  };
+}
+
+function openPexafyModal(pid, id, curRow, q, ctx) {
+  const escq = (s) => esc(String(s ?? ''));
+  const defAspect = (ctx && ctx.p && ctx.p.aspect) || '9x16';
+  const defQuery = (q || curRow.query || curRow.zh || curRow.text || '').trim();
+  const ORIENTS = [['9x16', '竖屏'], ['16x9', '横屏'], ['1x1', '方形'], ['any', '不限']];
+  let selOrient = ORIENTS.some(([k]) => k === defAspect) ? defAspect : '9x16';
+  let curItems = [];
+
+  const box = modal(`
+    <div class="aiimg-hd">
+      <div>
+        <h2>🔍 搜免费图片（Pexafy）· ${escq(id)}</h2>
+        <p class="aiimg-sub">聚合免费商用高清图片 · 选定后下载进素材池并自动加缓慢推近动效</p>
+      </div>
+      <button class="btn sm ghost" id="pxfClose" title="关闭">✕</button>
+    </div>
+    ${curRow.text ? `<div class="aiimg-line"><span class="od-mark">本句口播</span><span>${escq(curRow.text)}</span></div>` : ''}
+    <div class="pxf-bar">
+      <input type="text" id="pxfQuery" value="${escq(defQuery)}" placeholder="输入中文或英文关键词，如 minimalist desk / 城市夜景">
+      <button type="button" class="btn primary" id="pxfSearch">搜索</button>
+    </div>
+    <div class="pxf-orients">
+      <span class="aiimg-lbl" style="margin:0 4px 0 0">方向</span>
+      ${ORIENTS.map(([k, lb]) => `<button type="button" class="aiimg-pill ${k === selOrient ? 'on' : ''}" data-pxf-or="${k}">${lb}</button>`).join('')}
+    </div>
+    <div class="pxf-status" id="pxfStatus">输入关键词后点击「搜索」，点击任意图片即可设为本句素材。</div>
+    <div class="pxf-grid" id="pxfGrid"></div>
+  `);
+  box.style.width = 'min(760px, 95vw)';
+
+  const close = () => closeModal();
+  $('#pxfClose', box).onclick = close;
+  const inp = $('#pxfQuery', box);
+  const btnS = $('#pxfSearch', box);
+  const stEl = $('#pxfStatus', box);
+  const grid = $('#pxfGrid', box);
+
+  const doSearch = async () => {
+    const kw = inp.value.trim();
+    if (!kw) { toast('先输入搜索词', true); inp.focus(); return; }
+    btnS.disabled = true; btnS.textContent = '搜索中…';
+    stEl.textContent = '正在通过 Pexafy 搜索免费图片…';
+    grid.innerHTML = '';
+    try {
+      const r = await api('/api/projects/' + encodeURIComponent(pid) + '/broll', {
+        id, act: 'pexafy_search', query: kw, aspect: selOrient
+      });
+      curItems = (r && r.items) || [];
+      if (!curItems.length) {
+        stEl.textContent = '没有找到匹配的免费图片，换个英文或更简洁的关键词试试。';
+      } else {
+        stEl.textContent = '找到 ' + curItems.length + ' 张免费图片，点击任意一张即可下载并设为本句素材：';
+        grid.innerHTML = curItems.map((it, i) => {
+          const dim = (it.w && it.h) ? (it.w + '×' + it.h) : '';
+          const meta = [it.source || 'Pexafy', it.author, dim].filter(Boolean).join(' · ');
+          return `<button type="button" class="pxf-card" data-pxf-i="${i}" title="${escq((it.alt || meta) + '（点击选用）')}">` +
+            `<div class="pxf-thumb"><img src="${escq(it.thumb || it.url)}" alt="${escq(it.alt || '')}" loading="lazy"></div>` +
+            `<div class="pxf-meta">${escq(meta || 'Pexafy')}</div></button>`;
+        }).join('');
+      }
+    } catch (ex) {
+      toast(ex.message, true);
+      stEl.textContent = '搜索失败：' + ex.message;
+    } finally {
+      btnS.disabled = false; btnS.textContent = '搜索';
+    }
+  };
+
+  $$('[data-pxf-or]', box).forEach((b) => b.onclick = () => {
+    selOrient = b.dataset.pxfOr;
+    $$('[data-pxf-or]', box).forEach((x) => x.classList.toggle('on', x === b));
+    if (inp.value.trim()) doSearch();
+  });
+
+  btnS.onclick = doSearch;
+  inp.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); doSearch(); } };
+
+  grid.onclick = async (e) => {
+    const card = e.target.closest('[data-pxf-i]');
+    if (!card || card.disabled) return;
+    const it = curItems[Number(card.dataset.pxfI)];
+    if (!it || !it.url) return;
+    $$('.pxf-card', grid).forEach((x) => { x.disabled = true; });
+    card.classList.add('picking');
+    stEl.textContent = '正在下载所选图片到项目素材池…';
+    try {
+      const r = await api('/api/projects/' + encodeURIComponent(pid) + '/broll', {
+        id, act: 'pexafy_pick', url: it.url, author: it.author || '', source: it.source || 'Pexafy', query: inp.value.trim()
+      });
+      window.BRSX = r;
+      const row = (r.rows || []).find((x) => x.id === id) || {};
+      closeModal();
+      toast(id + ' 已选用 Pexafy 免费图片（' + (row.local || '') + '），点「按现在的选择重新剪」生效（自动加缓推动效）');
+      LAST = ''; renderProject();
+    } catch (ex) {
+      toast(ex.message, true);
+      stEl.textContent = '下载失败：' + ex.message;
+      $$('.pxf-card', grid).forEach((x) => { x.disabled = false; });
+      card.classList.remove('picking');
+    }
+  };
+
+  if (defQuery) doSearch();
 }
 
 // 详情栏「用本地文件」下拉：选了文件就走 /broll 的 local 动作
@@ -2745,6 +3514,10 @@ async function openLineLayout(pid, p, D, lid, running) {
   let curStyle = v.style || '';
   let curIntent = '';
   let curData = curLayout === origLayout && origData ? JSON.parse(JSON.stringify(origData)) : null;
+  let curBgMode = v.pip === true || v.overlay === false ? 'pip'
+    : ((origData && origData.bg === 'transparent') ? 'transparent'
+      : ((origData && origData.bg === 'green') ? 'green'
+        : ((origData && (origData.bg === 'paper' || origData.bg === 'white')) ? 'pip' : 'auto')));
   const buildLayoutOpts = (intentId, selected) => {
     const filtered = intentId ? layouts.filter((x) => (x.intents || []).includes(intentId) || x.name === selected) : layouts;
     const batches = [...new Set(filtered.map((x) => x.batch))].sort((a, b) => b - a);
@@ -2762,6 +3535,7 @@ async function openLineLayout(pid, p, D, lid, running) {
       ${intents.length ? `<label class="f" style="min-width:170px">按意图筛选<select id="llIntent"><option value="">全部意图（${layouts.length}）</option>${intents.map((it) => { const cnt = layouts.filter((x) => (x.intents || []).includes(it.id)).length; return `<option value="${esc(it.id)}">${esc(it.name)}（${cnt}）</option>`; }).join('')}</select></label>` : ''}
       <label class="f" style="min-width:220px;flex:1">版式<select id="llLayout">${buildLayoutOpts('', curLayout)}</select></label>
       <label class="f" style="min-width:170px">单句风格<select id="llStyle"><option value="" ${!curStyle ? 'selected' : ''}>跟随项目（${esc(styleLabel(projStyle))}）</option>${styleOptions(curStyle)}</select></label>
+      <label class="f" style="min-width:170px">底色 / 叠加<select id="llBgMode"><option value="auto" ${curBgMode === 'auto' ? 'selected' : ''}>跟随项目（${p.mode === 'talking' && p.aroll && p.motion_transparent !== false ? '透明叠加口播' : '实底'}）</option><option value="transparent" ${curBgMode === 'transparent' ? 'selected' : ''}>透明叠加口播</option><option value="pip" ${curBgMode === 'pip' ? 'selected' : ''}>实底（口播缩小屏）</option><option value="green" ${curBgMode === 'green' ? 'selected' : ''}>绿幕抠像</option></select></label>
       <button class="btn" id="llReplay">↺ 重播</button>
     </div>
     <div class="row" style="margin-bottom:10px;gap:8px;align-items:center;flex-wrap:wrap">
@@ -2812,15 +3586,30 @@ async function openLineLayout(pid, p, D, lid, running) {
       ? meta.vars.map((vr) => `<div class="ll-var-row"><code class="ll-var-id">${esc(vr.id)}</code><span class="ll-var-desc">${esc(vr.label || '')}</span></div>`).join('')
       : '<div class="ll-var-empty">无额外字段说明</div>';
   };
+  const effBgForPreview = (d) => {
+    const out = d && typeof d === 'object' ? { ...d } : null;
+    const wantTrans = curLayout !== 'vertical-frame' && (curBgMode === 'transparent' || (curBgMode === 'auto' && p.mode === 'talking' && !!p.aroll && p.motion_transparent !== false));
+    if (!out) return wantTrans ? { bg: 'transparent' } : (curBgMode === 'green' ? { bg: 'green' } : (curBgMode === 'pip' ? { bg: 'paper' } : null));
+    if (wantTrans) out.bg = 'transparent';
+    else if (curBgMode === 'green') out.bg = 'green';
+    else if (curBgMode === 'pip' && (!out.bg || out.bg === 'transparent' || out.bg === 'green')) out.bg = 'paper';
+    return out;
+  };
   const show = async (useData) => {
     paintVars();
     const effStyle = curStyle || projStyle;
     const big = $('#llBig', box);
     big.innerHTML = '<div class="na">预览渲染中…</div>';
     try {
-      const r = await api('/api/preview-layout', { name: curLayout, style: effStyle, aspect, data: useData !== undefined ? useData : curData });
+      const baseData = useData !== undefined ? useData : curData;
+      const r = await api('/api/preview-layout', { name: curLayout, style: effStyle, aspect, data: effBgForPreview(baseData) });
       curData = r.data || {};
-      $('#llData', box).value = JSON.stringify(curData, null, 2);
+      if (curBgMode === 'auto' && curData.bg === 'transparent' && !(baseData && baseData.bg === 'transparent')) {
+        const clean = { ...curData }; delete clean.bg;
+        $('#llData', box).value = JSON.stringify(clean, null, 2);
+      } else {
+        $('#llData', box).value = JSON.stringify(curData, null, 2);
+      }
       big.style.aspectRatio = portrait ? '9/16' : '16/9';
       big.style.maxHeight = portrait ? '64vh' : '';
       big.innerHTML = `<iframe src="${r.url}"></iframe>`;
@@ -2890,6 +3679,17 @@ async function openLineLayout(pid, p, D, lid, running) {
     show(curData);
   };
   $('#llStyle', box).onchange = (e) => { curStyle = e.target.value; const obj = parseEditor(); show(obj || curData); };
+  $('#llBgMode', box) && ($('#llBgMode', box).onchange = (e) => {
+    curBgMode = e.target.value;
+    const obj = parseEditor() || curData || {};
+    const next = { ...obj };
+    if (curBgMode === 'transparent') next.bg = 'transparent';
+    else if (curBgMode === 'green') next.bg = 'green';
+    else if (curBgMode === 'pip') { if (!next.bg || next.bg === 'transparent' || next.bg === 'green') next.bg = 'paper'; }
+    else delete next.bg;
+    curData = next;
+    show(curData);
+  });
   $('#llReplay', box).onclick = () => $('#llBig iframe', box)?.contentWindow.postMessage('restart', '*');
   $('#llPreview', box).onclick = () => { const obj = parseEditor(); if (obj) { curData = obj; show(curData); } };
   $('#llExample', box).onclick = () => { curData = null; show(null); };
@@ -2927,10 +3727,14 @@ async function openLineLayout(pid, p, D, lid, running) {
   $('#llAiPick', box).onclick = (e) => runAi(e.currentTarget, false);
   const doSave = async (andRun, btn) => {
     const obj = parseEditor(); if (!obj) return;
+    if (curBgMode === 'transparent') obj.bg = 'transparent';
+    else if (curBgMode === 'green') obj.bg = 'green';
+    else if (curBgMode === 'pip') { if (obj.bg === 'transparent' || obj.bg === 'green') obj.bg = 'paper'; }
+    else if (curBgMode === 'auto' && obj.bg === 'transparent') delete obj.bg;
     const old = btn.textContent; btn.disabled = true; btn.textContent = andRun ? '保存并开始重渲…' : '保存中…';
     try {
       const r = await api(`/api/projects/${encodeURIComponent(pid)}/line-layout`, {
-        id: lid, act: 'save', layout: curLayout, data: obj, style: curStyle
+        id: lid, act: 'save', layout: curLayout, data: obj, style: curStyle, pip: curBgMode === 'pip'
       });
       if (andRun) {
         const order = ((D.status || {}).order) || ['layouts', 'timeline', 'preview'];

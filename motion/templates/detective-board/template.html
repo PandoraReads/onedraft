@@ -56,8 +56,8 @@
     const vw = (portrait ? 420 : 380) * S, vh = (portrait ? 200 : 170) * S;
     const cw = (portrait ? 360 : 330) * S, chh = (portrait ? 170 : 140) * S;
     const slots = [];
-    if (!portrait) { const ys = [top + chh * .2, H * .95 - chh * 1.2]; for (let i = 0; i < n; i++) { const row = i % 2, k = Math.floor(i / 2), m = Math.ceil(n / 2); slots.push([W * (0.12 + 0.76 * (m === 1 ? .5 : k / (m - 1))) - cw / 2, ys[row]]); } }
-    else { for (let i = 0; i < n; i++) { const side = i % 2, k = Math.floor(i / 2), m = Math.ceil(n / 2); const y = top + (H * .95 - top - chh) * (m === 1 ? .2 : k / (m - 1)); slots.push([side ? W * .97 - cw : W * .03, y + (side ? chh * .4 : 0)]); } }
+    if (!portrait) { const ys = [Math.max(top + 10 * S, cy - vh * .5 - chh * 1.35), Math.min(H * .95 - chh - 10 * S, cy + vh * .5 + chh * .35)]; for (let i = 0; i < n; i++) { const row = i % 2, k = Math.floor(i / 2), m = Math.ceil(n / 2); slots.push([W * (0.24 + 0.52 * (m === 1 ? .5 : k / (m - 1))) - cw / 2, ys[row]]); } }
+    else { const span = (H * .95 - top - chh) * 0.55, y0 = Math.max(top + 10 * S, cy - span / 2 - chh * .55); for (let i = 0; i < n; i++) { const side = i % 2, k = Math.floor(i / 2), m = Math.ceil(n / 2); const y = y0 + span * (m === 1 ? .2 : k / (m - 1)); slots.push([side ? W * .94 - cw : W * .06, y + (side ? chh * .3 : 0)]); } }
     const vb = { x: cx - vw / 2, y: cy - vh / 2, w: vw, h: vh };
     clues.forEach((c, i) => {
       const [x, y] = slots[i], t = 1.2 + i * .7, b = { x, y, w: cw, h: chh };
@@ -66,8 +66,9 @@
       const e = K.el('clue', c.text || '', { left: x + 'px', top: y + 'px', width: cw + 'px', height: chh + 'px', fontSize: Math.min(chh * .24, 40 * S, (cw - 30 * S) * 1.9 / Math.max(4, [...(c.text || '')].length)) + 'px', transform: `rotate(${rot}deg)` });
       [g.shadow, g.face].forEach(p => p.setAttribute('transform', `rotate(${rot} ${x + cw / 2} ${y + chh / 2})`));
       tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .25 }, t + .25);
-      const pin = K.path(K.roughEllipse(x + cw / 2, y + 6 * S, 12 * S, 12 * S, 0), null, 0, C('--pen-red'));
-      tl.fromTo(pin, { scale: 0, transformOrigin: `${x + cw / 2}px ${y + 6 * S}px` }, { scale: 1, duration: .2, ease: 'back.out(3)' }, t + .3);
+      const ps = 30 * S;
+      const pin = K.el('pin', '📌', { left: (x + cw / 2 - ps / 2) + 'px', top: (y + 6 * S - ps * 0.65) + 'px', width: ps + 'px', height: ps + 'px', fontSize: ps * 0.85 + 'px', lineHeight: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' });
+      tl.fromTo(pin, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: .25, ease: 'back.out(3)', transformOrigin: '50% 80%' }, t + .3);
       const sx = x + cw / 2, sy = y + 6 * S, mx = (sx + cx) / 2, my = (sy + cy) / 2 + 40 * S;
       const str = K.drawable(K.path(`M ${sx} ${sy} Q ${mx} ${my} ${cx} ${cy}`, C('--pen-red'), 4 * S));
       tl.to(str, { strokeDashoffset: 0, duration: .45 }, 1.2 + n * .7 + i * .12);

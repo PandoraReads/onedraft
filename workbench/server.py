@@ -25,12 +25,52 @@ import media as MD   # 12-11 素材站 B-roll + 配音设置
 import accounts as ACC   # 12-10 账号绑定（创作者后台）
 import ai as AI, jobs as JOBS, writer as WR, analyst as AN   # 12-10 工作台内置 AI：写稿、拆解、检测
 import examples as EX   # 示例内容：首次启动载入示范项目 / 草稿 / 对标条目
+import project_agent as PA   # 项目页底部悬浮 Agent（自然语言改时间线/运镜/配图/版式）
 import paths as OCP
 from render_motion import build_page, duration_for
 
 PORT = int(os.environ.get("OC_PORT", "8766"))
 WEB = HERE / "web"
 PREVIEW = OP.WORK / "layout_preview"
+
+CUSTOM_AUDIO_DIR = OP.custom_audio_dir()   # 用户上传的自定义背景音乐 / 音效（应用版的程序目录只读）
+CUSTOM_AUDIO_INDEX = CUSTOM_AUDIO_DIR / "index.json"
+AUDIO_ALLOWED_EXTS = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac", ".opus"}
+
+
+def _save_custom_audio(sub, filename, data, name=""):
+    import hashlib
+    sub = "sound_effect" if sub == "sound_effect" else "music"
+    ext = Path(filename or "").suffix.lower()
+    if ext not in AUDIO_ALLOWED_EXTS:
+        raise ValueError("仅支持 MP3 / WAV / M4A / AAC / OGG / FLAC / OPUS 音频文件")
+    if not data:
+        raise ValueError("上传文件为空")
+    CUSTOM_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    aid = "custom-" + hashlib.md5(f"{time.time()}|{filename}|{len(data)}".encode()).hexdigest()[:10]
+    saved_name = f"{aid}{ext}"
+    (CUSTOM_AUDIO_DIR / saved_name).write_bytes(data)
+    clean_name = (name or Path(filename).stem or "未命名音频").strip()[:48]
+    entry = {"id": aid, "name": clean_name, "sub": sub, "file": saved_name, "custom": True,
+             "uploaded_at": time.strftime("%Y-%m-%d %H:%M"), "drafts": []}
+    items = jl(CUSTOM_AUDIO_INDEX, []) or []
+    items.insert(0, entry)
+    CUSTOM_AUDIO_INDEX.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+    return dict(entry, src_url=f"/files/motion/custom_audio/{saved_name}")
+
+
+def _delete_custom_audio(aid):
+    items = jl(CUSTOM_AUDIO_INDEX, []) or []
+    kept, removed = [], None
+    for it in items:
+        if it.get("id") == aid: removed = it
+        else: kept.append(it)
+    if not removed: raise ValueError(f"找不到自定义音频：{aid}")
+    try: (CUSTOM_AUDIO_DIR / removed["file"]).unlink(missing_ok=True)
+    except OSError: pass
+    CUSTOM_AUDIO_INDEX.write_text(json.dumps(kept, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "id": aid}
+
 
 
 def jl(f, d=None):
@@ -139,15 +179,78 @@ BATCH_NAME = {99: "自定义上传", 31: "新增 · BotOffice 风格", 21: "新�
 PREVIEWABLE = lambda n: n not in ("screen-annotate", "vertical-frame")
 
 
+CUSTOM_AUDIO_DIR = ROOT / "motion" / "custom_audio"
+CUSTOM_AUDIO_INDEX = CUSTOM_AUDIO_DIR / "index.json"
+AUDIO_ALLOWED_EXTS = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac", ".opus"}
+
+
+def _custom_audio_list():
+    items = jl(CUSTOM_AUDIO_INDEX, []) or []
+    out = []
+    for it in items:
+        if not isinstance(it, dict) or not it.get("id") or not it.get("file"): continue
+        if not (CUSTOM_AUDIO_DIR / it["file"]).exists(): continue
+        row = dict(it)
+        row["custom"] = True
+        row["src_url"] = f"/files/motion/custom_audio/{it['file']}"
+        row.setdefault("drafts", [])
+        out.append(row)
+    return out
+
+
+def _save_custom_audio(sub, filename, data, name=""):
+    import hashlib
+    sub = "sound_effect" if sub == "sound_effect" else "music"
+    ext = Path(filename or "").suffix.lower()
+    if ext not in AUDIO_ALLOWED_EXTS:
+        raise ValueError("仅支持 MP3 / WAV / M4A / AAC / OGG / FLAC / OPUS 音频文件")
+    if not data:
+        raise ValueError("上传文件为空")
+    CUSTOM_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
+    aid = "custom-" + hashlib.md5(f"{time.time()}|{filename}|{len(data)}".encode()).hexdigest()[:10]
+    saved_name = f"{aid}{ext}"
+    (CUSTOM_AUDIO_DIR / saved_name).write_bytes(data)
+    clean_name = (name or Path(filename).stem or "未命名音频").strip()[:48]
+    entry = {
+        "id": aid,
+        "name": clean_name,
+        "sub": sub,
+        "file": saved_name,
+        "custom": True,
+        "uploaded_at": time.strftime("%Y-%m-%d %H:%M"),
+        "drafts": [],
+    }
+    items = jl(CUSTOM_AUDIO_INDEX, []) or []
+    items.insert(0, entry)
+    CUSTOM_AUDIO_INDEX.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
+    return dict(entry, src_url=f"/files/motion/custom_audio/{saved_name}")
+
+
+def _delete_custom_audio(aid):
+    items = jl(CUSTOM_AUDIO_INDEX, []) or []
+    kept, removed = [], None
+    for it in items:
+        if it.get("id") == aid: removed = it
+        else: kept.append(it)
+    if not removed: raise ValueError(f"找不到自定义音频：{aid}")
+    try: (CUSTOM_AUDIO_DIR / removed["file"]).unlink(missing_ok=True)
+    except OSError: pass
+    CUSTOM_AUDIO_INDEX.write_text(json.dumps(kept, ensure_ascii=False, indent=2), encoding="utf-8")
+    return {"ok": True, "id": aid}
+
+
 def library():
-    usage = OP.layout_usage() or {}   # 程序里的用途表 + 用户上传的自定义版式（用途写在各自的 meta.json）
+    T = ROOT / "motion/templates"
+    usage = jl(ROOT / "motion/catalog/layout_usage.json", {}) or {}
     u_lays = usage.get("layouts") or {}
     u_intents = usage.get("intents") or []
     iname = {i["id"]: i["name"] for i in u_intents if isinstance(i, dict) and i.get("id")}
     layouts = []
-    for d, is_custom in OP.template_dirs():   # 内置的 + 用户上传的（同名的只用上传的）
+    for d in sorted(T.iterdir()):
+        if d.name.startswith("_") or not (d / "template.html").exists(): continue
         ex = sorted(f.stem for f in (d / "examples").glob("*.json")) if (d / "examples").exists() else []
         meta = jl(d / "meta.json", {}) or {} if (d / "meta.json").exists() else {}
+        is_custom = bool(meta.get("custom"))
         u = u_lays.get(d.name) or {}
         its = list(u.get("i") or meta.get("intents") or [])
         bt = 99 if is_custom else BATCH.get(d.name, 1)
@@ -194,14 +297,16 @@ def library():
                         "from_link": bool(m.get("from_link")), "deep_ai": b.get("kind") == "deep_ai", "candidates": b.get("candidates") if b.get("kind") == "deep_ai" else None, "library_applied": b.get("library_applied"),
                         "has_comments": (d / "comments").is_dir() and any((d / "comments").iterdir()), "media": _bd_media(b, m, _cl_bd.get(d.name), _vid.get(d.name)),
                         "added": os.path.getmtime(d / "breakdown.json"), "lib_n": sum(1 for k in lib for e in lib[k] if d.name in (e.get("from") if isinstance(e.get("from"), list) else [e.get("from")]))})
-    presets = {"looks": jl(preset_path("looks"), {}), "sfx_rules": jl(preset_path("sfx_rules"), {}),
-               "vocab": jl(preset_path("vocab"), {})}
+    presets = {"looks": jl(ROOT / "engine/presets/looks.json", {}), "sfx_rules": jl(ROOT / "engine/presets/sfx_rules.json", {}),
+               "vocab": jl(ROOT / "engine/presets/vocab.json", {})}
     scripts = []
-    for f in sorted(OP.SCRIPTS.glob("*/script.json")) if OP.SCRIPTS.exists() else []:
+    for f in sorted((ROOT / "scripts").glob("*/script.json")) if (ROOT / "scripts").exists() else []:
         s = jl(f, {}); dm = jl(f.parent / "draft.json", {}) or {}
-        scripts.append({"path": str(f.relative_to(OP.DATA_ROOT)), "topic": s.get("topic"), "mode": s.get("mode"), "aspect": s.get("aspect"), "record_mode": dm.get("record_mode") or s.get("record_mode") or "talking", "lines": len(s.get("lines", []))})
+        scripts.append({"path": str(f.relative_to(ROOT)), "topic": s.get("topic"), "mode": s.get("mode"), "aspect": s.get("aspect"), "record_mode": dm.get("record_mode") or s.get("record_mode") or "talking", "lines": len(s.get("lines", []))})
+    bg_mod = P._bg_card_mod()
     return {"brand": CFG_BRAND(), "layouts": layouts, "intents": u_intents, "styles": styles, "audio": audio, "effects": _aroll_fx_options(), "kw_opts": _kw_fx_options(), "library": lib, "packaging": _pk_list(),
-             "caption_opts": _caption_custom_options(), "breakdowns": bds, "presets": presets, "scripts": scripts, "wbsync": WBS.available()}
+            "bg_cards": bg_mod.list_all_templates(), "bg_card_bezels": bg_mod.BEZEL_STYLES,
+            "caption_opts": _caption_custom_options(), "breakdowns": bds, "presets": presets, "scripts": scripts}
 
 
 def _aroll_fx_options():
@@ -369,12 +474,16 @@ class H(BaseHTTPRequestHandler):
         try:
             if path in ("/", "/index.html"):   # 给 css / js 加版本号，改了文件浏览器一定会重新取
                 h = (WEB / "index.html").read_text(encoding="utf-8")
-                for f in ("app.css", "app.js", "drafts.css", "drafts.js", "review.css", "review.js", "fit.css", "ai.css", "ai.js", "writer.js", "bdai.js", "home.css", "home.js", "review2.js", "theme.css", "icons.js", "broll.js", "pkgset.js", "setup.js"): h = h.replace(f"/web/{f}\"", f"/web/{f}?v={int((WEB / f).stat().st_mtime)}\"")
+                for f in ("app.css", "app.js", "drafts.css", "drafts.js", "review.css", "review.js", "fit.css", "ai.css", "ai.js", "writer.js", "bdai.js", "home.css", "home.js", "review2.js", "theme.css", "icons.js", "broll.js", "pkgset.js", "setup.js", "project_agent.css", "project_agent.js"): h = h.replace(f"/web/{f}\"", f"/web/{f}?v={int((WEB / f).stat().st_mtime)}\"")
                 b = h.encode(); self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(b))); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(b); return
             if path.startswith("/web/"): return self.send_file(WEB / path[5:])
             if path.startswith("/files/"):
                 rel = Path(path[7:])
+                if rel.parts[:2] == ("motion", "custom_audio"):
+                    f = (CUSTOM_AUDIO_DIR / rel.parts[2]).resolve()
+                    if CUSTOM_AUDIO_DIR not in f.parents and f != CUSTOM_AUDIO_DIR: return self.send_error(403)
+                    return self.send_file(f)
                 if rel.parts[:2] == ("_work", "preview"):
                     preview_root = PREVIEW.resolve()
                     f = (preview_root / Path(*rel.parts[2:])).resolve()
@@ -418,9 +527,12 @@ class H(BaseHTTPRequestHandler):
                 import tts as TT
                 return self.send_json({**MD.public_config(), "presets": TT.PRESETS, "provider_presets": TT.PROVIDER_PRESETS,
                                        "tts_providers": TT.PROVIDER_META, "sample_text": TT.SAMPLE_TEXT,
-                                       "samples": {f.stem: f"/files/_work/voice_samples/{f.name}?v={int(f.stat().st_mtime)}" for f in (OP.WORK / "voice_samples").glob("*.mp3")} if (OP.WORK / "voice_samples").exists() else {}})
+                                       "samples": {f.stem: f"/files/_work/voice_samples/{f.name}?v={int(f.stat().st_mtime)}" for f in (ROOT / "_work" / "voice_samples").glob("*.mp3")} if (ROOT / "_work" / "voice_samples").exists() else {}})
             mbr = re.match(r"^/api/projects/([^/]+)/broll$", path)
             if mbr: return self.send_json(P.broll_view(mbr.group(1)))
+            mag = re.match(r"^/api/projects/([^/]+)/agent-history$", path)
+            if mag: return self.send_json(PA.history(mag.group(1)))
+            if path == "/api/agent/history": return self.send_json(PA.history_scoped(q.get("scope", "project"), q.get("id", "")))
             if path == "/api/flows": return self.send_json({"flows": FLW.list_flows()})
             if path == "/api/home/board": return self.send_json(FLW.board(int(q.get("limit") or 12)))
             if path == "/api/jobs": return self.send_json({"jobs": JOBS.for_target(q["target"]) if q.get("target") else JOBS.active()})
@@ -436,6 +548,9 @@ class H(BaseHTTPRequestHandler):
                 try: return self.send_file(CL.image(q.get("u", "")))
                 except Exception: return self.send_error(404)
             if path == "/api/library": return self.send_json(library())
+            if path == "/api/bgcards":
+                bm = P._bg_card_mod()
+                return self.send_json({"items": bm.list_all_templates(), "bezels": bm.BEZEL_STYLES})
             if path == "/api/motion/template-sample":
                 data = build_motion_sample_zip()
                 self.send_response(200)
@@ -483,7 +598,8 @@ class H(BaseHTTPRequestHandler):
                     pass
                 return self.send_json({"project": p, "status": st, "script": sc, "draft_id": draft_id, "files": files, "artifacts": arts, "layouts": lays,
                                        "align": jl(W / "align.json", []), "roughcut": {"removed": rc.get("removed", []), "takes": rc.get("takes", []), "report": rc.get("report")} if rc else None,
-                                       "captions": (jl(W / "captions.json", {}) or {}).get("captions", []), "needs": P.screen_needs(sc) if sc and p.get("mode") != "screencast" else [],
+                                       "captions": (jl(W / "captions.json", {}) or {}).get("captions", []), "bilingual": P.bilingual_view(pid, p),
+                                       "needs": P.screen_needs(sc) if sc and p.get("mode") != "screencast" else [],
                                        "src": P.src_view(pid, p),   # 12-21 原片时间轴（主素材时长 / 转写分段 / 粗剪的保留·加速·剪掉区间）：时间线画布给没有逐句时间的项目用
                                        "plan": jl(W / "plan.json"), "rework": p.get("mode") == "rework",
                                        "fast": [c for c in (rc or {}).get("cuts", []) if c.get("speed")]})
@@ -494,10 +610,25 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urllib.parse.urlparse(self.path); path = urllib.parse.unquote(u.path); q = dict(urllib.parse.parse_qsl(u.query))
         try:
+            if path == "/api/agent/chat":
+                b = self.body() or {}
+                try: return self.send_json(PA.chat_scoped(b.get("scope", "project"), b.get("id", ""), b))
+                except (ValueError, AI.AIError) as ex: return self.send_json({"error": str(ex)}, 400)
+            if path == "/api/agent/apply":
+                b = self.body() or {}
+                try: return self.send_json(PA.apply_ops_scoped(b.get("scope", "project"), b.get("id", ""), b))
+                except (ValueError, AI.AIError, MD.MediaError) as ex: return self.send_json({"error": str(ex)}, 400)
+            if path == "/api/agent/undo":
+                b = self.body() or {}
+                try: return self.send_json(PA.undo_scoped(b.get("scope", "project"), b.get("id", ""), b))
+                except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+            if path == "/api/agent/clear":
+                b = self.body() or {}
+                return self.send_json(PA.clear_history_scoped(b.get("scope", "project"), b.get("id", "")))
             if path == "/api/preview-layout":
                 b = self.body(); name = b["name"]; data = b.get("data")
                 if data is None:
-                    ex_dir = OP.template_dir(name) / "examples"
+                    ex_dir = ROOT / "motion/templates" / name / "examples"
                     ex_files = sorted(ex_dir.glob("*.json")) if ex_dir.exists() else []
                     ex = b.get("example") or (ex_files[0].stem if ex_files else "")
                     data = jl(ex_dir / f"{ex}.json", {}) if ex else {}
@@ -514,6 +645,45 @@ class H(BaseHTTPRequestHandler):
                 except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
             if path == "/api/packaging/delete":
                 try: return self.send_json(delete_packaging_preset(self.body()))
+                except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+            if path == "/api/bgcards/upload":
+                n = int(self.headers.get("Content-Length") or 0)
+                if n <= 0 or n > (100 << 20): return self.send_json({"error": "文件大小需在 100MB 以内"}, 400)
+                data, left = bytearray(), n
+                while left > 0:
+                    chunk = self.rfile.read(min(1 << 20, left))
+                    if not chunk: break
+                    data.extend(chunk); left -= len(chunk)
+                try:
+                    bm = P._bg_card_mod()
+                    it = bm.save_custom_card(q.get("name", ""), q.get("filename", "bg.mp4"), bytes(data), q.get("bezel_style", "aurora-card"), q.get("desc", ""))
+                    return self.send_json({"ok": True, "item": it})
+                except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+            if path == "/api/bgcards/update":
+                b = self.body() or {}
+                try:
+                    it = P._bg_card_mod().update_custom_card(b.get("id", ""), b.get("name"), b.get("bezel_style"), b.get("desc"))
+                    return self.send_json({"ok": True, "item": it})
+                except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+            if path == "/api/bgcards/delete":
+                b = self.body() or {}
+                try: return self.send_json(P._bg_card_mod().delete_custom_card(b.get("id", "")))
+                except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+            if path == "/api/audio/upload":
+                n = int(self.headers.get("Content-Length") or 0)
+                if n <= 0 or n > (50 << 20): return self.send_json({"error": "单个音频文件需在 50MB 以内"}, 400)
+                data, left = bytearray(), n
+                while left > 0:
+                    chunk = self.rfile.read(min(1 << 20, left))
+                    if not chunk: break
+                    data.extend(chunk); left -= len(chunk)
+                try:
+                    it = _save_custom_audio(q.get("sub", "music"), q.get("filename", "audio.mp3"), bytes(data), q.get("name", ""))
+                    return self.send_json({"ok": True, "item": it})
+                except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+            if path == "/api/audio/delete":
+                b = self.body() or {}
+                try: return self.send_json(_delete_custom_audio(b.get("id", "")))
                 except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
             if path == "/api/projects":
                 b = self.body(); pid = P.create(b["title"], b.get("aspect", "9x16"), b.get("style") or "", b.get("script") or None, b.get("mode", "talking"))
@@ -549,6 +719,20 @@ class H(BaseHTTPRequestHandler):
                 if act == "captions-polish":  # AI 精修字幕（以导演稿为参考，只修错字不改时间戳）
                     try: return self.send_json(P.captions_polish(pid))
                     except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+                if act == "captions-bilingual":  # 双语字幕（开关/语言/AI翻译/增量同步/单条重译与编辑/样式）
+                    try: return self.send_json(P.captions_bilingual_act(pid, self.body()))
+                    except (ValueError, AI.AIError) as ex: return self.send_json({"error": str(ex)}, 400)
+                if act == "agent-chat":       # 项目页底部悬浮 Agent 对话（生成结构化变更建议）
+                    try: return self.send_json(PA.chat(pid, self.body()))
+                    except (ValueError, AI.AIError) as ex: return self.send_json({"error": str(ex)}, 400)
+                if act == "agent-apply":      # 确认执行 Agent 变更提案并保存撤销快照
+                    try: return self.send_json(PA.apply_ops(pid, self.body()))
+                    except (ValueError, AI.AIError, MD.MediaError) as ex: return self.send_json({"error": str(ex)}, 400)
+                if act == "agent-undo":       # 撤销某次 Agent 变更
+                    try: return self.send_json(PA.undo(pid, self.body()))
+                    except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+                if act == "agent-clear":      # 清空当前项目 Agent 对话历史
+                    return self.send_json(PA.clear_history(pid))
                 if act == "motion-analyze":  # AI 分析口播内容：生成动效提示词 + 按决策库判定意图并推荐匹配版式
                     try: return self.send_json(P.motion_analyze(pid, self.body()))
                     except ValueError as ex: return self.send_json({"error": str(ex)}, 400)

@@ -6,6 +6,7 @@ html, body { margin: 0; padding: 0; }
   background-size: var(--paper-size, 40px 40px); background-position: var(--paper-pos, 20px 20px); }   /* 12-09：风格包可用 --paper-pattern 换成方格纸（BotOffice 系列） */
 #root.bg-green { background: #00FF00; }
 #root.bg-white { background: #FFFFFF; }
+html.bg-transparent, html.bg-transparent body, #root.bg-transparent { background: transparent !important; background-image: none !important; }
 #ink { position: absolute; inset: 0; overflow: visible; }
 #layer { position: absolute; inset: 0; }
 #layer > * { position: absolute; }
