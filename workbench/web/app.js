@@ -48,12 +48,16 @@ $$('#libNav button').forEach((b) => b.onclick = () => { state.sub = b.dataset.su
 
 // ---------------- 项目 ----------------
 const PHASE = { queued: ['排队中', 'var(--skip)'], running: ['运行中', 'var(--run)'], error: ['出错', 'var(--err)'], to_push: ['待推送', 'var(--warn)'], pushed: ['已推送', 'var(--ok)'], todo: ['未完成', 'var(--soft)'] };
-async function loadProjects() {
+let _lastProjectsSig = '';
+async function loadProjects(force = false) {
   PLIST = await api('/api/projects');
   if (PLIST.length && PLIST.some((p) => !p.phase)) {   // 页面是新的、后台服务还是旧的
     $('#projectList').innerHTML = `<div class="banner err" style="margin-top:12px">工作台后台还是旧版本。请关掉所有「启动 OneDraft」的终端窗口，再双击「启动 OneDraft.command」。</div>`;
     return;
   }
+  const sig = JSON.stringify([state.view, state.dashFilter, state.pid, PLIST.map((p) => [p.id, p.phase, p.done, p.total, p.archived, p.title])]);
+  if (!force && sig === _lastProjectsSig) return;
+  _lastProjectsSig = sig;
   renderDash();
   const arch = PLIST.filter((p) => p.archived), act = PLIST.filter((p) => !p.archived);
   $('#histN').textContent = arch.length ? `（${arch.length}）` : '';
@@ -81,7 +85,7 @@ function renderDash() {
   $$('#dash .dk').forEach((b) => b.onclick = () => { state.dashFilter = state.dashFilter === b.dataset.k ? '' : b.dataset.k; state.view = 'active'; showTab('projects'); loadProjects(); });
 }
 $('#histBtn').onclick = () => { state.view = state.view === 'archived' ? 'active' : 'archived'; state.dashFilter = ''; loadProjects(); };
-setInterval(() => loadProjects().catch(() => {}), 3000);
+setInterval(() => { if (!document.hidden) loadProjects().catch(() => {}); }, 3000);
 
 // 项目页左侧导航抽屉：平时收起，鼠标移入左边缘/把手展开，移出延迟收起，不挤压详情区
 (() => {
@@ -158,7 +162,7 @@ async function openProject(pid) {
   state.pid = pid; LAST = ''; window.PRAW = []; window.BRSX = null; clearInterval(state.poll);
   $$('.pitem').forEach((el) => el.classList.toggle('on', el.dataset.id === pid));
   await renderProject();
-  state.poll = setInterval(async () => { if (state.tab === 'projects' && state.pid === pid) await renderProject(true); }, 2500);
+  state.poll = setInterval(async () => { if (!document.hidden && state.tab === 'projects' && state.pid === pid) await renderProject(true); }, 2500);
 }
 
 let LAST = '';
@@ -198,7 +202,7 @@ async function renderProject(isPoll) {
   if (isPoll && sig === LAST) return; LAST = sig; LAST_LIB_VER = LIB_VER;
   const p = D.project, st = D.status, portrait = p.aspect === '9x16', SCM = p.mode === 'screencast', TTSM = p.mode === 'tts', RWM = p.mode === 'rework';
   const samePid = window.__TL_PID === pid;
-  if (!samePid) { window.__TL_PID = pid; state.selBlock = null; }   // 换了项目：上一个项目里选中的块不带过来（详情栏按块的类型和 id 渲染）
+  if (!samePid) { window.__TL_PID = pid; state.selBlock = null; state.selBlocks = []; }   // 换了项目：上一个项目里选中的块不带过来（详情栏按块的类型和 id 渲染）
   const tlScroll = samePid ? ($('.tl', $('#projectDetail'))?.scrollLeft || 0) : 0;
   const slotsOf = (v) => (Array.isArray(v) ? v : typeof v === 'object' && v ? [v] : v ? [{ file: v, start: 0 }] : []).filter((x) => x && x.file);   // 12-18 一位多条录屏：[{file,start,why},...] / 单值 / 空都认
   const missSlot = (v) => !slotsOf(v).length;
@@ -304,7 +308,7 @@ async function renderProject(isPoll) {
     aud: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 11.2V4l6-1.4v7.2"/><circle cx="4.8" cy="11.2" r="1.7"/><circle cx="10.8" cy="9.8" r="1.7"/></svg>'
   };
   const TL_COLORS = { script: '#B89B5E', pfx: '#9B7CFF', camfx: '#2B8AEE', kw: '#E5A910', scr: '#4B83F2', cam: '#18B8AD', fx: '#A855F7', cap: '#1EB980', cap2: '#0EA5E9', sfx: '#EE6C4D', main: '#4A9E5B', bgcard: '#EC4899', aud: '#D99B26' };
-  const tlLabSw = (k, label, title) => `<div class="tl-lab tl-lab-sw" style="--sw-c:${TL_COLORS[k] || '#2B5CE6'}" title="${esc(title || label)}"><span class="tl-lab-name"><i class="tl-ico">${TL_ICONS[k] || ''}</i><span>${esc(label)}</span></span><label class="tl-sw" title="${tlLayerOn(k) ? '点击隐藏该层' : '点击显示该层'}"><input type="checkbox" data-tl-layer="${esc(k)}" ${tlLayerOn(k) ? 'checked' : ''}><span></span></label></div>`;
+  const tlLabSw = (k, label, title) => `<div class="tl-lab tl-lab-sw" style="--sw-c:${TL_COLORS[k] || '#2B5CE6'}" title="${esc(title || label)}"><input type="checkbox" class="tl-trk-chk" data-tl-trkchk="${esc(k)}" title="全选 / 取消全选「${esc(label)}」轨"><span class="tl-lab-name"><i class="tl-ico">${TL_ICONS[k] || ''}</i><span>${esc(label)}</span></span><label class="tl-sw" title="${tlLayerOn(k) ? '点击隐藏该层' : '点击显示该层'}"><input type="checkbox" data-tl-layer="${esc(k)}" ${tlLayerOn(k) ? 'checked' : ''}><span></span></label></div>`;
   const RULER = Array.from({ length: TL.ticks }, (_, i) => `<span>${TL.base === 'none' ? '' : (TL.est ? '≈' : '') + tlFmt(TL.total * i / TL.ticks)}</span>`).join('');
   const pvFirstScr = (() => { for (const k of Object.keys(p.screens || {})) { const arr = slotsOf(p.screens[k]); if (arr.length && arr[0].file && !gone(arr[0].file)) return arr[0].file; } return ''; })();
   const pvSrc = D.artifacts.preview ? `${D.artifacts.preview}?v=${encodeURIComponent(st.stages.preview?.ended || '')}` : (p.aroll && !gone(p.aroll) ? `/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(p.aroll)}` : (pvFirstScr ? `/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(pvFirstScr)}` : ''));
@@ -466,7 +470,7 @@ async function renderProject(isPoll) {
           <div class="tl-preview-meta"><span id="tlCurTime">00:00</span><span>/</span><span>${TL.base === 'none' ? '--:--' : tlFmt(TL.total)}</span>${D.artifacts.preview ? '<span class="tl-preview-hint">低清预览，以剪映为准</span>' : '<span class="tl-preview-hint">未剪辑 · 原片预览</span>'}</div>
         </div>
         <div class="tl-stage">
-          <div class="tl${TL.lanePx ? ' tl-wide' : ''}"><div class="tl-inner" style="${TL.lanePx ? `width:${TL.lanePx + 106}px;` : ''}--tl-ticks:${TL.ticks}">
+          <div class="tl${TL.lanePx ? ' tl-wide' : ''}"><div class="tl-inner" style="${TL.lanePx ? `width:${TL.lanePx + 124}px;` : ''}--tl-ticks:${TL.ticks}">
             <div class="tl-ruler" id="tlRuler"><span class="tl-lab tl-lab-sw"><span class="tl-lab-name">图层</span></span><div class="tl-ruler-track" id="tlRulerTrack">${RULER}<div class="tl-playhead" id="tlPlayhead" style="left:0%"><i></i></div></div></div>
             ${TL.base === 'src' ? SEGROW : TL.base === 'none' ? EMPTYROW : SCRIPTROW}
             ${PFXROW}
@@ -481,7 +485,7 @@ async function renderProject(isPoll) {
             <div class="tl-row tl-mainrow tl-layer-row ${tlLayerOn('main') ? '' : 'tl-layer-off'} ${TL.base === 'src' ? 'tl-src' : ''}">${tlLabSw('main', LAB_MAIN, '基准轨：字幕和画面按它对齐')}<div class="tl-lane">${MAINBLOCK}${TLOV}</div></div>
             <div class="tl-row tl-layer-row ${tlLayerOn('bgcard') ? '' : 'tl-layer-off'}">${tlLabSw('bgcard', '背景卡', '全片动态背景卡：0%–100% 铺底 + 模拟视频框')}<div class="tl-lane">${BGCARDBLOCK}</div></div>
             <div class="tl-row tl-layer-row ${tlLayerOn('aud') ? '' : 'tl-layer-off'}">${tlLabSw('aud', '音频', '原声 / 配音与背景音乐')}<div class="tl-lane">${AUDBLOCK}</div></div>
-            <div class="tl-playhead-line" id="tlPlayheadLine" style="left:106px"></div>
+            <div class="tl-playhead-line" id="tlPlayheadLine" style="left:124px"></div>
           </div></div>
         </div>
       </div>
@@ -569,7 +573,8 @@ async function renderProject(isPoll) {
       btn.onclick = () => { if (!BGM.paused) return BGM.pause(); const s0 = src(); if (!s0) return; if (!BGM.src.endsWith(s0)) BGM.src = s0; BGM.play().catch((e) => toast('播放失败：' + e.message, true)); };
       sel.addEventListener('change', () => { btn.disabled = !src(); if (!BGM.paused) { const s0 = src(); if (s0) { BGM.src = s0; BGM.play(); } else BGM.pause(); } });
     } }
-  if (window.tlFxMount) window.tlFxMount(pid, D, running);   // 逐句素材（B-roll）：取每句的素材状态，画时间线的素材轨和工具条
+  if (window.tlFxMount) window.tlFxMount(pid, D, running);
+  if (window.tlBindMultiSelect) window.tlBindMultiSelect();   // 逐句素材（B-roll）：取每句的素材状态，画时间线的素材轨和工具条
   $$('select[data-k]').forEach((s) => s.onchange = async () => {
     const k = s.dataset.k;
     let payload;
@@ -787,7 +792,7 @@ async function renderProject(isPoll) {
       const pct = (TL.total > 0 ? clamped / TL.total * 100 : 0);
       const ph = $('#tlPlayhead'), phLine = $('#tlPlayheadLine'), rt = $('#tlRulerTrack'), ct = $('#tlCurTime');
       if (ph) ph.style.left = pct.toFixed(2) + '%';
-      if (phLine && rt) phLine.style.left = (106 + rt.clientWidth * pct / 100).toFixed(1) + 'px';
+      if (phLine && rt) phLine.style.left = (124 + rt.clientWidth * pct / 100).toFixed(1) + 'px';
       if (ct) ct.textContent = tlFmt(clamped);
       const vid = $('#tlPreviewVideo');
       if (syncVid && vid && isFinite(vid.duration) && vid.duration > 0) {
@@ -2336,6 +2341,7 @@ async function renderPresets() {
     body.innerHTML = `<div class="pset">
       <nav class="pnav">
         <a href="#ps-theme" class="on">界面配色</a><a href="#ps-pack">包装预设</a><a href="#ps-looks">画面风格包</a><a href="#ps-sfx">自动音效</a><a href="#ps-vocab">字幕词表</a>
+        <div class="pnav-ver" id="pnavVer"></div>
       </nav>
       <div>
         <section class="psec" id="ps-theme"><header><h2>界面配色</h2></header>
@@ -2378,6 +2384,7 @@ async function renderPresets() {
       </div></div>`;
     body.scrollTop = scrollY;
     bind();
+    odRenderUpdateBadge(_OD_LAST_UPDATE);
   };
   const mark = (k) => { const had = dirty.has(k); dirty.add(k); const bar = $('#saveBar'); bar.hidden = false;
     if (!had) $('span', bar).textContent = `有未保存的修改（${[...dirty].map((d) => ({ looks: '画面风格包', sfx_rules: '自动音效', vocab: '字幕词表' }[d])).join('、')}）`; };
@@ -2554,6 +2561,8 @@ applyTheme();
 (async () => {
   try { window.APP_CFG = await api('/api/config'); } catch (e) { window.APP_CFG = {}; }
   winExternalLinks();
+  odInitDesktopMode(); odObserveMedia();
+  setTimeout(() => odCheckUpdate(false), 2500);
   try {
     LIB = await api('/api/library');
     state.style = (LIB.styles.find((s) => s.fav) || LIB.styles[0] || {}).name || state.style;
@@ -2680,6 +2689,45 @@ document.addEventListener('click', (e) => {
       `<img src="${esc(src)}" alt="${esc(title)}" style="max-width:100%;max-height:76vh;object-fit:contain;border-radius:6px;display:block;margin:0 auto">` +
     `</div>`
   );
+});
+
+// 全局弹出面板 / 下拉菜单统一收起（点击面板外部、选中菜单项或按 Esc）
+document.addEventListener('pointerdown', (e) => {
+  const t = e.target;
+  if (!t || !t.closest) return;
+  document.querySelectorAll('details.br-more[open], details[data-pop-menu][open]').forEach((d) => {
+    if (!d.contains(t)) d.removeAttribute('open');
+  });
+  const um = document.getElementById('uModes');
+  if (um && !um.hidden && !um.contains(t) && !t.closest('#uMode')) um.hidden = true;
+  const wp = document.getElementById('wfPop');
+  if (wp && !wp.hidden && !wp.contains(t) && !t.closest('#wfDoc')) wp.hidden = true;
+  const dock = document.querySelector('.plist-dock.open');
+  if (dock && !dock.contains(t)) dock.classList.remove('open');
+}, true);
+document.addEventListener('click', (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest('details.br-more[open] .br-menu button') : null;
+  if (btn) {
+    const d = btn.closest('details.br-more');
+    if (d) setTimeout(() => d.removeAttribute('open'), 0);
+  }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.isComposing) return;
+  let closed = false;
+  document.querySelectorAll('details.br-more[open], details[data-pop-menu][open]').forEach((d) => {
+    d.removeAttribute('open'); closed = true;
+  });
+  const um = document.getElementById('uModes');
+  if (um && !um.hidden) { um.hidden = true; closed = true; }
+  const wp = document.getElementById('wfPop');
+  if (wp && !wp.hidden) { wp.hidden = true; closed = true; }
+  const dock = document.querySelector('.plist-dock.open');
+  if (dock) { dock.classList.remove('open'); closed = true; }
+  if (!closed) {
+    const m = document.getElementById('modal');
+    if (m && !m.hidden && typeof closeModal === 'function') closeModal();
+  }
 });
 
 function tlBlockNavInfo(sel, D, TL, BD) {
@@ -3001,15 +3049,14 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
           (c.site ? '<i class="br-cand-site">' + escq(c.site) + '</i>' : '') +
           '<span>' + Math.round(c.dur) + '″</span></button>';
       }).join('') + '</div>');
-      else M.push('<div class="tl-insp-note">' + (isM ? '没有现成的候选：这句现在用的是 AI 动效。想换成网络素材，改搜索词点「搜一批」，点缩略图挑选。' : '没有现成的候选：改搜索词点「搜一批」（网络素材），或点「用 AI 动效」让 AI 把这句内容做成动态画面。') + '</div>');
+      else M.push('<div class="tl-insp-note">' + (isM ? '没有现成的候选：这句现在用的是动效画面。想换成网络素材，改搜索词点「搜一批」，点缩略图挑选。' : '没有现成的候选：改搜索词点「搜一批」（网络素材），或点「默认动效 / ✨ AI 动效」生成动态画面。') + '</div>');
       M.push('<div class="br-acts">' +
         (isM
-          ? '<button class="btn sm primary" data-fx="craft" data-id="' + rid + '" title="改提示词或指定版式，渲染预览，满意再采纳">↻ 重新生成动效</button><button class="btn sm" data-fx="pexafy" data-id="' + rid + '" title="用 Pexafy 搜索免费高清图片作为 B-roll（自动加缓慢推近动效）">🔍 搜免费图片</button><button class="btn sm btn-aivid" data-fx="ai_image" data-id="' + rid + '" title="复用工作台生图 API，直接生成配图作为 B-roll（自动加缓慢推近动效）并存入素材池">🖼 AI 生图</button><button class="btn sm btn-aivid" data-fx="ai_video" data-id="' + rid + '" title="调用已配置的 AI 视频生成 API（按量付费），根据提示词生成视频并保存进素材池">✦ AI 生视频</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">换回素材</button>'
-          : '<button class="btn sm ghost" data-fx="motion" data-id="' + rid + '" title="AI 选一个版式，把这句的内容做成动态图文画面">用 AI 动效</button><button class="btn sm" data-fx="pexafy" data-id="' + rid + '" title="用 Pexafy 搜索免费高清图片作为 B-roll（自动加缓慢推近动效）">🔍 搜免费图片</button><button class="btn sm btn-aivid" data-fx="ai_image" data-id="' + rid + '" title="复用工作台生图 API，直接生成配图作为 B-roll（自动加缓慢推近动效）并存入素材池">🖼 AI 生图</button><button class="btn sm btn-aivid" data-fx="ai_video" data-id="' + rid + '" title="调用已配置的 AI 视频生成 API（按量付费），根据提示词生成视频并保存进素材池">✦ AI 生视频</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">重新挑</button>') +
+          ? '<button class="btn sm primary" data-fx="craft" data-id="' + rid + '" title="打开动效工坊：自由写提示词生成 HTML 动画，或切换版式实时预览采纳">✨ AI 动效</button><button class="btn sm" data-fx="pexafy" data-id="' + rid + '" title="用 Pexafy 搜索免费高清图片作为 B-roll（自动加缓慢推近动效）">🔍 搜免费图片</button><button class="btn sm btn-aivid" data-fx="ai_image" data-id="' + rid + '" title="复用工作台生图 API，直接生成配图作为 B-roll（自动加缓慢推近动效）并存入素材池">🖼 AI 生图</button><button class="btn sm btn-aivid" data-fx="ai_video" data-id="' + rid + '" title="调用已配置的 AI 视频生成 API（按量付费），根据提示词生成视频并保存进素材池">✦ AI 生视频</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">换回素材</button>'
+          : '<button class="btn sm ghost" data-fx="motion" data-id="' + rid + '" title="从默认/素材库动效版式中自动匹配，把这句内容做成动态图文画面">默认动效</button><button class="btn sm btn-aivid" data-fx="craft" data-id="' + rid + '" title="打开动效工坊：自由写提示词让 AI 编写 HTML 动画，或指定版式渲染预览">✨ AI 动效</button><button class="btn sm" data-fx="pexafy" data-id="' + rid + '" title="用 Pexafy 搜索免费高清图片作为 B-roll（自动加缓慢推近动效）">🔍 搜免费图片</button><button class="btn sm btn-aivid" data-fx="ai_image" data-id="' + rid + '" title="复用工作台生图 API，直接生成配图作为 B-roll（自动加缓慢推近动效）并存入素材池">🖼 AI 生图</button><button class="btn sm btn-aivid" data-fx="ai_video" data-id="' + rid + '" title="调用已配置的 AI 视频生成 API（按量付费），根据提示词生成视频并保存进素材池">✦ AI 生视频</button><button class="btn sm ghost" data-fx="repick" data-id="' + rid + '">重新挑</button>') +
         '<details class="br-more"><summary title="更多操作">⋯ 更多</summary><div class="br-menu">' +
         '<button class="btn sm ghost" data-fx="off" data-id="' + rid + '">这句不要素材</button>' +
         '<label class="br-morefile">用本地文件<select data-fxsel="local" data-id="' + rid + '"><option value="">选文件…</option>' + (window.PRAW || []).map((fn) => '<option' + (fn === r.local ? ' selected' : '') + '>' + escq(fn) + '</option>').join('') + '</select></label>' +
-        (isM ? '' : '<button class="btn sm ghost" data-fx="craft" data-id="' + rid + '" title="自己写提示词或指定版式，渲染预览，满意再采纳">自定提示词 / 版式生成动效…</button>') +
         '<button class="btn sm ghost" data-fx="remove" data-id="' + rid + '">改回原来的画面</button>' +
         '</div></details></div>');
     }
@@ -3076,7 +3123,6 @@ function tlToolsHTML(B, nB, picked, cut, errs, running) {
   return (B.ready ? '' : '<button class="tl-warn" id="tlFxKey" title="去「常用设置 → 素材与配音」填 Pexels 或 Pixabay 的 Key，填好就能搜网络素材；AI 动效和本地文件不受影响">⚠ 没填素材站 Key</button>') +
     (errs.length ? '<button class="tl-warn err" id="tlFxErr" title="' + escq(errs.map((r) => r.id + '：' + r.err).join('\n')) + '">⚠ ' + errs.length + ' 句没配好</button>' : '') +
     '<label class="br-all"><input type="checkbox" id="tlFxAll"' + (window.TL_FX_ALL ? ' checked' : '') + '> 显示全部可配素材句</label>' +
-    '<button class="btn sm" id="tlFxAi" data-fx="ai"' + (running ? ' disabled' : '') + ' title="AI 读一遍导演稿，从出镜句里挑适合配空镜的几句，写好搜索词">AI 推荐空镜</button>' +
     '<button class="btn sm primary" id="tlFxRun"' + (running || !nB ? ' disabled' : '') + ' title="按每句现在的选择搜素材 / 生成动效，剪进成片并出预览">' + (picked < nB ? '搜素材并剪进去' : '按现在的选择重新剪') + '</button>';
 }
 
@@ -3137,7 +3183,7 @@ window.tlFxDraw = function (pid, BD) {
     const lab = ghost ? (TL_VT[r.type] || '出镜') : r.off ? '不用素材' : st[2] || st[1];
     return '<div class="tl-block tl-fx' + (ghost ? ' tl-ghost' : '') + (r.off ? ' tl-off' : '') + (bad ? ' tl-err' : '') + (selFx === r.id ? ' sel' : '') + '" style="left:' + TLX.pct(a.start).toFixed(2) + '%;width:' + Math.max(minW, TLX.pct(a.span_end) - TLX.pct(a.start)).toFixed(2) + '%" data-fxid="' + esc(r.id) + '" data-fxst="' + st[0] + '"><b>' + esc(r.id) + ' ' + esc(lab) + '</b><small>' +
       (ghost ? '点这里改成素材' : r.off ? '显示口播画面' : (bad ? '⚠ ' : '') + esc((st[3] ? st[3] + ' · ' : '') + (st[0] === 'clip' && r.motion ? okc + (r.m_layout ? r.m_layout + ' · ' : '') : '')) + (r.need == null ? '时长对齐后可知' : Number(r.need).toFixed(1) + 's')) + '</small></div>';
-  }).join('') : '<div class="tl-empty">导演稿里没有配素材的句子：点右上角「AI 推荐空镜」，或勾「显示全部可配素材句」后点句子手动改</div>';
+  }).join('') : '<div class="tl-empty">导演稿里没有配素材的句子：勾「显示全部可配素材句」后点句子手动改</div>';
   document.querySelectorAll('#tlFxLane .tl-block').forEach((el) => {
     const rid = el.dataset.fxid, row = BX.rows.find((x) => x.id === rid), st = tlFxState(row), bad = !row.off && row.err;
     el.addEventListener('mouseenter', () => {
@@ -3171,7 +3217,6 @@ window.tlFxDraw = function (pid, BD) {
   if (tools) {
     tools.innerHTML = tlToolsHTML(BX, act.length, picked, cut, errs, XP.running);
     const all = document.getElementById('tlFxAll'); if (all) all.onchange = (e2) => { window.TL_FX_ALL = e2.target.checked; window.tlFxDraw(pid, BX); };
-    const ai = document.getElementById('tlFxAi'); if (ai) ai.onclick = () => tlFxClick(ai, { pid, running: XP.running });
     const kb = document.getElementById('tlFxKey');
     if (kb) kb.onclick = () => {   // 一键带到填 Key 的那一节（设置页是异步渲染的，等它的导航出来再点）
       showTab('presets');
@@ -3190,7 +3235,8 @@ window.tlFxDraw = function (pid, BD) {
     const cp = document.getElementById('tlFxCopy');
     if (cp) cp.onclick = () => { navigator.clipboard.writeText('视频素材来源：\n' + BX.credits.map((c) => c.site + ' · ' + c.author + ' · ' + c.page).join('\n')); cp.textContent = '已复制'; };
   }
-  if (state.selBlock && state.selBlock.kind === 'fx') document.getElementById('tlInsp').innerHTML = tlInspHTML(XP.pid, XP.p, XP.D, TLX, BX, XP.running);
+  if (state.selBlock && state.selBlock.kind === 'fx' && (!Array.isArray(state.selBlocks) || state.selBlocks.length < 2)) document.getElementById('tlInsp').innerHTML = tlInspHTML(XP.pid, XP.p, XP.D, TLX, BX, XP.running);
+  if (window.tlApplyMultiSelUI) window.tlApplyMultiSelUI();
 };
 
 // 详情栏 / 工具条上的素材操作：全部走 /broll 接口的动作。成功后整页重渲染；
@@ -3249,7 +3295,7 @@ async function tlFxClick(btn, ctx) {
     const sync = r.synced ? '，也同步到了草稿的导演稿' : r.synced_err ? '（同步草稿没成功：' + r.synced_err + '）' : '';
     const row = (r.rows || []).find((x) => x.id === id) || {};
     toast(a === 'pick' ? id + ' 选好了，点「按现在的选择重新剪」生效'
-      : a === 'motion' ? id + ' 改成 AI 动效了，点「按现在的选择重新剪」生效'
+      : a === 'motion' ? id + ' 改成默认动效了，点「按现在的选择重新剪」生效'
       : a === 'ai_video' ? id + ' 的 AI 视频已生成并存入素材池（' + (row.local || '') + '），点「按现在的选择重新剪」生效'
       : a === 'ai_image' ? id + ' 的 AI 图片已生成并存入素材池（' + (row.local || '') + '），点「按现在的选择重新剪」生效（自动加缓推动效）'
       : a === 'repick' ? '清掉了选择，重新剪时按默认规则重挑'
@@ -3764,3 +3810,967 @@ async function openLineLayout(pid, p, D, lid, running) {
   };
   show(curData);
 }
+
+
+// ---------------- 桌面端性能保护 & 版本检测更新 ----------------
+let _OD_LAST_UPDATE = null;
+function odInitDesktopMode() {
+  const isDesk = Boolean((window.APP_CFG && window.APP_CFG.is_desktop) || window.pywebview || /OneDraft/i.test(navigator.userAgent));
+  if (isDesk) document.documentElement.classList.add('is-desktop');
+}
+function odObserveMedia() {
+  if (window._odMediaObsInit || typeof IntersectionObserver === 'undefined') return;
+  window._odMediaObsInit = true;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const v = e.target;
+      if (!e.isIntersecting && !v.paused && !v.dataset.keepPlaying) {
+        try { v.pause(); } catch (_) {}
+      }
+    }
+  }, { rootMargin: '200px 0px' });
+  const attach = (root) => {
+    (root.querySelectorAll ? root.querySelectorAll('video') : []).forEach((v) => {
+      if (!v.dataset.odObs) { v.dataset.odObs = '1'; io.observe(v); }
+    });
+  };
+  attach(document);
+  const mo = new MutationObserver((muts) => {
+    for (const m of muts) m.addedNodes.forEach((n) => {
+      if (n.nodeType !== 1) return;
+      if (n.tagName === 'VIDEO') { if (!n.dataset.odObs) { n.dataset.odObs = '1'; io.observe(n); } }
+      else if (n.querySelectorAll) attach(n);
+    });
+  });
+  if (document.body) mo.observe(document.body, { childList: true, subtree: true });
+}
+function odOpenExternal(url) {
+  if (!url) return;
+  if (window.APP_CFG && window.APP_CFG.is_desktop) {
+    api('/api/open-external', { method: 'POST', body: JSON.stringify({ url }) }).catch(() => window.open(url, '_blank', 'noopener'));
+  } else {
+    window.open(url, '_blank', 'noopener');
+  }
+}
+function odRenderUpdateBadge(info) {
+  const box = $('#pnavVer');
+  if (!box) return;
+  const d = info || _OD_LAST_UPDATE || null;
+  const cur = (d && d.current) || (window.APP_CFG && window.APP_CFG.version) || '';
+  const isDev = Boolean((d && d.is_dev) || (cur && /^[0-9a-f]{7,}$/i.test(cur)));
+  const verText = cur ? (isDev ? '开发版' : `v${cur}`) : '当前版本';
+  const hasNew = Boolean(d && d.has_update && d.latest);
+  const stHtml = d && d.error
+    ? `<span class="pnav-vst err" title="${esc(d.error)}">检查失败</span>`
+    : hasNew
+      ? `<span class="pnav-vst" style="color:var(--accent,#E05A2B);font-weight:600">有新版</span>`
+      : d
+        ? `<span class="pnav-vst ok">已是最新</span>`
+        : '';
+  const btnText = hasNew ? `↓ 下载新版 v${esc(d.latest)}` : '检查新版本';
+  const btnTitle = hasNew
+    ? `发现新版本 v${d.latest}（当前 ${verText}），点击查看并下载`
+    : `当前版本 ${verText}，点击检查更新`;
+  box.innerHTML = `<div class="pnav-ver-row"><span class="pnav-vtag" title="当前版本">${esc(verText)}</span>${stHtml}</div>
+    <button type="button" class="pnav-upd-btn ${hasNew ? 'has-new' : ''}" id="pnavUpdBtn" title="${esc(btnTitle)}">${btnText}</button>`;
+  const btn = $('#pnavUpdBtn', box);
+  if (btn) {
+    btn.onclick = async () => {
+      if (hasNew) { odShowUpdateModal(d); return; }
+      btn.disabled = true; btn.textContent = '检查中…';
+      const r = await odCheckUpdate(true);
+      odShowUpdateModal(r);
+    };
+  }
+}
+async function odCheckUpdate(force = false) {
+  try {
+    const info = await api(`/api/update/check${force ? '?force=1' : ''}`);
+    _OD_LAST_UPDATE = info;
+    odRenderUpdateBadge(info);
+    return info;
+  } catch (e) {
+    return { error: String(e), has_update: false };
+  }
+}
+function odShowUpdateModal(info) {
+  const d = info || _OD_LAST_UPDATE;
+  if (!d) { odCheckUpdate(true).then((r) => odShowUpdateModal(r)); return; }
+  const old = $('#odUpdModal'); if (old) old.remove();
+  const wrap = document.createElement('div');
+  wrap.id = 'odUpdModal';
+  wrap.className = 'upd-modal-mask';
+  const curLabel = d.is_dev ? `开发版（${esc(d.current || 'dev')}）` : `v${esc(d.current || '?')}`;
+  const latLabel = d.latest ? `v${esc(d.latest)}` : '未获取到';
+  const statusHtml = d.error
+    ? `<div class="upd-st err">检查更新失败：${esc(d.error)}</div>`
+    : d.has_update
+      ? `<div class="upd-st new">发现新版本 <b>${latLabel}</b>（当前 ${curLabel}）</div>`
+      : `<div class="upd-st ok">${d.is_dev ? `当前运行源码开发版，最新公开发布版为 <b>${latLabel}</b>` : `已是最新版本（${curLabel}）`}</div>`;
+  const dlText = d.asset_name ? `下载安装包（${esc(d.asset_name)}）` : '前往 GitHub 下载新版';
+  const notes = (d.notes || '').trim();
+  wrap.innerHTML = `<div class="upd-modal">
+    <div class="upd-hd"><b>版本与更新</b><button class="btn sm ghost" id="updClose">✕</button></div>
+    ${statusHtml}
+    ${notes ? `<div class="upd-notes"><div class="upd-notes-t">更新说明</div><pre>${esc(notes)}</pre></div>` : ''}
+    <div class="upd-ft">
+      <button class="btn sm ghost" id="updRecheck">重新检查</button>
+      ${d.release_url ? `<button class="btn sm ghost" id="updRel">发布页</button>` : ''}
+      ${d.download_url ? `<button class="btn sm primary" id="updDl">${dlText}</button>` : ''}
+    </div>
+  </div>`;
+  document.body.appendChild(wrap);
+  const close = () => wrap.remove();
+  wrap.onclick = (e) => { if (e.target === wrap) close(); };
+  $('#updClose', wrap).onclick = close;
+  $('#updRecheck', wrap).onclick = async () => {
+    const b = $('#updRecheck', wrap); b.disabled = true; b.textContent = '检查中…';
+    const r = await odCheckUpdate(true);
+    odShowUpdateModal(r);
+  };
+  if ($('#updRel', wrap)) $('#updRel', wrap).onclick = () => odOpenExternal(d.release_url);
+  if ($('#updDl', wrap)) $('#updDl', wrap).onclick = () => odOpenExternal(d.download_url);
+}
+window.odCheckUpdate = odCheckUpdate;
+window.odShowUpdateModal = odShowUpdateModal;
+window.odOpenExternal = odOpenExternal;
+
+
+// ---------------- 阶段三：时间线多选（拖拽框选 / Cmd+Click / Shift+Click / 全选 / 按轨选 / 批量操作栏） ----------------
+(function () {
+  const SEL_SELECTOR = '.tl-sline[data-line], .tl-block[data-fxid], .tl-block[data-fx], .tl-pfx[data-pfx], .tl-camfx[data-camfx], .tl-sfx[data-sfx-id], .tl-kw[data-kw-id], .tl-block[data-slot], .tl-cap[data-cap], .tl-cap2[data-cap2]';
+
+  function blockFromEl(el) {
+    if (!el || !el.dataset) return null;
+    if (el.dataset.line) return { kind: 'line', id: el.dataset.line };
+    if (el.dataset.fxid || el.dataset.fx) return { kind: 'fx', id: el.dataset.fxid || el.dataset.fx };
+    if (el.dataset.pfx) return { kind: 'pfx', id: el.dataset.pfx };
+    if (el.dataset.camfx) return { kind: 'camfx', id: el.dataset.camfx };
+    if (el.dataset.sfxId) return { kind: 'sfx', id: el.dataset.sfxId, name: el.dataset.sfxName || '' };
+    if (el.dataset.kwId) return { kind: 'kw', id: el.dataset.kwId, word: el.dataset.kwWord || '' };
+    if (el.dataset.slot) return { kind: 'screen', key: el.dataset.slot };
+    if (el.dataset.cap !== undefined) return { kind: 'cap', i: Number(el.dataset.cap) };
+    if (el.dataset.cap2 !== undefined) return { kind: 'cap2', i: Number(el.dataset.cap2) };
+    return null;
+  }
+
+  function blockKey(b) {
+    if (!b || !b.kind) return '';
+    return `${b.kind}|${b.id || b.key || ''}|${b.i ?? ''}|${b.name || b.word || ''}`;
+  }
+  window.tlBlockKey = blockKey;
+
+  function uniqueBlocks(arr) {
+    const out = [], seen = new Set();
+    for (const b of (arr || [])) {
+      const k = blockKey(b);
+      if (k && !seen.has(k)) { seen.add(k); out.push(b); }
+    }
+    return out;
+  }
+
+  function openBatchBrollModal(ctx, list, lineIds) {
+    const old = document.getElementById('odBatchBrollModal');
+    if (old) old.remove();
+    const mask = document.createElement('div');
+    mask.id = 'odBatchBrollModal';
+    mask.className = 'bpick-mask';
+    mask.innerHTML = `<div class="bpick-modal">
+      <div class="bpick-hd"><h3>🔍 批量搜视频素材（已选 ${lineIds.length} 句）</h3><button type="button" class="btn sm ghost" id="bpClose">✕</button></div>
+      <div class="bpick-bar">
+        <input type="text" id="bpQuery" placeholder="可选：补充统一风格/关键词（如 暗色科技、极简办公；留空按各句原意搜）">
+        <label class="bpick-ov" title="勾选后所有选中句子都直接用上方关键词搜索；不勾选则追加到各句原词后面"><input type="checkbox" id="bpOverride"> 覆盖各句原词</label>
+        <button type="button" class="btn sm" id="bpSearch">重新搜索</button>
+        <button type="button" class="btn sm ghost" id="bpAutoPick" title="为每句自动挑选一个不重复的排前候选">⚡ 自动选最优</button>
+      </div>
+      <div class="bpick-body" id="bpBody"><div class="bpick-empty">正在为 ${lineIds.length} 句并发搜索候选素材…</div></div>
+      <div class="bpick-ft">
+        <span class="tl-batch-sum" id="bpFootSum">已选 0 / ${lineIds.length} 句</span>
+        <div class="bpick-ft-acts">
+          <button type="button" class="btn sm ghost" id="bpCancel">取消</button>
+          <button type="button" class="btn sm primary" id="bpApply" disabled>应用已选素材</button>
+        </div>
+      </div>
+    </div>`;
+    document.body.appendChild(mask);
+    const close = () => mask.remove();
+    mask.onclick = (e) => { if (e.target === mask) close(); };
+    $('#bpClose', mask).onclick = close;
+    $('#bpCancel', mask).onclick = close;
+
+    let items = [];
+    const picked = {}; // lid -> cand_id
+
+    const updateFoot = () => {
+      const n = Object.keys(picked).length;
+      $('#bpFootSum', mask).textContent = `已选 ${n} / ${lineIds.length} 句`;
+      const ap = $('#bpApply', mask);
+      ap.disabled = n === 0;
+      ap.textContent = n ? `应用已选素材（${n} 句）` : '应用已选素材';
+    };
+
+    const renderRows = () => {
+      const body = $('#bpBody', mask);
+      if (!items.length) { body.innerHTML = '<div class="bpick-empty">没有可展示的句子</div>'; updateFoot(); return; }
+      body.innerHTML = items.map((it) => {
+        const selId = picked[it.id] || '';
+        const cands = Array.isArray(it.cands) ? it.cands : [];
+        return `<div class="bpick-row" data-bprow="${esc(it.id)}">
+          <div class="bpick-row-hd">
+            <b>${esc(it.id)}</b>
+            <span class="bpick-txt" title="${esc(it.text || '')}">${esc(it.text || '（无文案）')}</span>
+            ${it.query ? `<span class="bpick-q">词：${esc(it.query)}</span>` : ''}
+            <span class="bpick-st">${selId ? '✓ 已选' : (it.error ? esc(it.error) : '未选')}</span>
+          </div>
+          ${cands.length ? `<div class="bpick-grid">${cands.map((c) => `
+            <div class="bpick-card ${selId === c.id ? 'on' : ''}" data-bplid="${esc(it.id)}" data-bpcid="${esc(c.id)}" data-bpurl="${esc(c.url || '')}" title="点击选中 · 悬停预览">
+              ${c.thumb ? `<img src="${esc(c.thumb)}" loading="lazy" alt="">` : ''}
+              <div class="bpick-meta"><span>${esc(c.site || '')}</span><span>${c.dur ? Math.round(c.dur) + 's' : ''}</span></div>
+            </div>`).join('')}</div>` : `<div class="bpick-empty">${esc(it.error || '未搜到候选素材，可调整上方关键词重试')}</div>`}
+        </div>`;
+      }).join('');
+
+      $$('.bpick-card', body).forEach((card) => {
+        card.onclick = () => {
+          const lid = card.dataset.bplid, cid = card.dataset.bpcid;
+          if (picked[lid] === cid) delete picked[lid];
+          else picked[lid] = cid;
+          const row = card.closest('.bpick-row');
+          if (row) {
+            $$('.bpick-card', row).forEach((c) => c.classList.toggle('on', c.dataset.bpcid === picked[lid]));
+            const st = $('.bpick-st', row);
+            if (st) st.textContent = picked[lid] ? '✓ 已选' : '未选';
+          }
+          updateFoot();
+        };
+        card.onmouseenter = () => {
+          const u = card.dataset.bpurl;
+          if (!u || card.querySelector('video')) return;
+          const v = document.createElement('video');
+          v.src = u; v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true;
+          v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none';
+          card.appendChild(v);
+          v.play().catch(() => {});
+        };
+        card.onmouseleave = () => {
+          const v = card.querySelector('video');
+          if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (_) {} v.remove(); }
+        };
+      });
+      updateFoot();
+    };
+
+    const runSearch = async () => {
+      const sbtn = $('#bpSearch', mask);
+      sbtn.disabled = true; sbtn.textContent = '搜索中…';
+      $('#bpBody', mask).innerHTML = `<div class="bpick-empty">正在为 ${lineIds.length} 句并发搜索候选素材…</div>`;
+      try {
+        const r = await api(`/api/projects/${encodeURIComponent(ctx.pid)}/timeline-batch`, {
+          blocks: list,
+          action: 'broll_batch_search',
+          prompt: ($('#bpQuery', mask).value || '').trim(),
+          override_query: $('#bpOverride', mask).checked,
+          limit: 6
+        });
+        items = r.items || [];
+        items.forEach((it) => {
+          if (it.current_id && (it.cands || []).some((c) => c.id === it.current_id) && !picked[it.id]) {
+            picked[it.id] = it.current_id;
+          }
+        });
+        renderRows();
+      } catch (ex) {
+        $('#bpBody', mask).innerHTML = `<div class="bpick-empty" style="color:var(--err)">搜索失败：${esc(ex.message)}</div>`;
+      }
+      sbtn.disabled = false; sbtn.textContent = '重新搜索';
+    };
+
+    $('#bpSearch', mask).onclick = runSearch;
+    $('#bpQuery', mask).onkeydown = (e) => { if (e.key === 'Enter') runSearch(); };
+    $('#bpAutoPick', mask).onclick = () => {
+      const used = new Set();
+      items.forEach((it) => {
+        const cands = it.cands || [];
+        if (!cands.length) return;
+        const chosen = cands.find((c) => !used.has(c.id)) || cands[0];
+        used.add(chosen.id);
+        picked[it.id] = chosen.id;
+      });
+      renderRows();
+      toast('已自动为各句选好不重复候选，确认后点「应用已选素材」');
+    };
+    $('#bpApply', mask).onclick = async () => {
+      const picks = Object.entries(picked).map(([id, cand]) => ({ id, cand }));
+      if (!picks.length) return;
+      const ap = $('#bpApply', mask);
+      ap.disabled = true; ap.textContent = '应用中…';
+      try {
+        const r = await api(`/api/projects/${encodeURIComponent(ctx.pid)}/timeline-batch`, {
+          blocks: list, action: 'broll_batch_apply', picks
+        });
+        toast(r.msg || '已批量应用素材');
+        close();
+        LAST = '';
+        renderProject();
+      } catch (ex) {
+        toast(ex.message, true);
+        updateFoot();
+      }
+    };
+    runSearch();
+  }
+
+  function openBatchPromptModal(opts) {
+    return new Promise((resolve) => {
+      const old = document.getElementById('odBatchPromptMask');
+      if (old) old.remove();
+      const mask = document.createElement('div');
+      mask.id = 'odBatchPromptMask';
+      mask.className = 'bprompt-mask';
+      const ids = Array.isArray(opts.lineIds) ? opts.lineIds : [];
+      const presets = Array.isArray(opts.presets) ? opts.presets : [];
+      const chipsHtml = ids.slice(0, 16).map((id) => `<span class="chip">${esc(id)}</span>`).join('') +
+        (ids.length > 16 ? `<span class="chip">…等 ${ids.length} 句</span>` : '');
+      mask.innerHTML = `
+        <div class="bprompt-modal" role="dialog" aria-modal="true">
+          <div class="bprompt-hd">
+            <div>
+              <h3>${esc(opts.title || '批量 AI 编辑')}</h3>
+              ${opts.subtitle ? `<p>${esc(opts.subtitle)}</p>` : ''}
+            </div>
+            <button type="button" class="bprompt-close" id="bpClose" title="关闭 (Esc)">×</button>
+          </div>
+          <div class="bprompt-body">
+            ${ids.length ? `<div class="bprompt-scope"><span class="bprompt-scope-lab">已选范围（${ids.length} 句）</span>${chipsHtml}</div>` : ''}
+            <div class="bprompt-field">
+              <label for="bpPromptTa">${esc(opts.label || '输入你的批量编辑指令')}</label>
+              <textarea id="bpPromptTa" class="bprompt-ta" rows="5" placeholder="${esc(opts.placeholder || '')}"></textarea>
+            </div>
+            ${presets.length ? `
+              <div class="bprompt-presets">
+                <span class="bprompt-presets-lab">快捷风格灵感（点一下直接填入，可继续补充）：</span>
+                <div class="bprompt-presets-row">
+                  ${presets.map((p, idx) => `<button type="button" class="bprompt-pill" data-pidx="${idx}">${esc(p.label)}</button>`).join('')}
+                </div>
+              </div>` : ''}
+          </div>
+          <div class="bprompt-ft">
+            <span class="bprompt-hint">⌘/Ctrl + Enter 快速执行 · 留空则由 AI 自由发挥</span>
+            <div class="bprompt-acts">
+              <button type="button" class="btn sm ghost" id="bpCancel">取消</button>
+              <button type="button" class="btn sm primary" id="bpSubmit">${esc(opts.submitText || '开始执行')}</button>
+            </div>
+          </div>
+        </div>`;
+      document.body.appendChild(mask);
+      const ta = $('#bpPromptTa', mask);
+      const finish = (val) => {
+        document.removeEventListener('keydown', onKey, true);
+        mask.remove();
+        resolve(val);
+      };
+      const onKey = (e) => {
+        if (e.key === 'Escape' && !e.isComposing) {
+          e.preventDefault();
+          e.stopPropagation();
+          finish(null);
+        } else if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+          e.preventDefault();
+          e.stopPropagation();
+          finish(ta.value);
+        }
+      };
+      document.addEventListener('keydown', onKey, true);
+      mask.addEventListener('pointerdown', (e) => { if (e.target === mask) finish(null); });
+      $('#bpClose', mask).onclick = () => finish(null);
+      $('#bpCancel', mask).onclick = () => finish(null);
+      $('#bpSubmit', mask).onclick = () => finish(ta.value);
+      $$('.bprompt-pill', mask).forEach((pill) => {
+        pill.onclick = () => {
+          const item = presets[Number(pill.dataset.pidx)];
+          if (!item) return;
+          const cur = ta.value.trim();
+          ta.value = cur ? (cur.includes(item.text) ? cur : `${cur}；${item.text}`) : item.text;
+          ta.focus();
+          ta.setSelectionRange(ta.value.length, ta.value.length);
+        };
+      });
+      setTimeout(() => ta.focus(), 20);
+    });
+  }
+
+  function renderBatchInspector() {
+    const insp = document.getElementById('tlInsp');
+    const ctx = window.TLXP;
+    if (!insp || !ctx) return;
+    const list = Array.isArray(state.selBlocks) ? state.selBlocks : [];
+    if (list.length < 2) return;
+    const lib = window.LIB || {};
+    const sfxList = (lib.audio || []).filter((a) => a.sub === 'sound_effect' && a.name).slice(0, 60);
+    const lineIds = [...new Set(list.map((b) => b.id).filter(Boolean))];
+    const kinds = new Set(list.map((b) => b.kind));
+    const byKind = {};
+    const KLAB = { line: '导演稿', fx: '素材/动效', pfx: '人物特效', camfx: '运镜', sfx: '音效', kw: '关键词', screen: '录屏位', cap: '字幕', cap2: '译文' };
+    list.forEach((b) => { const k = KLAB[b.kind] || b.kind; byKind[k] = (byKind[k] || 0) + 1; });
+    const summary = Object.entries(byKind).map(([k, n]) => `${k} ${n}`).join(' · ');
+    const hasLineIds = lineIds.length > 0;
+    const hasMediaTarget = hasLineIds && (kinds.has('fx') || kinds.has('line'));
+    const hasCamTarget = hasLineIds && (kinds.has('camfx') || kinds.has('line'));
+    const hasSfxTarget = hasLineIds && (kinds.has('sfx') || kinds.has('line'));
+    const hasRemovableFx = list.some((b) => ['pfx', 'camfx', 'sfx', 'kw', 'fx'].includes(b.kind));
+
+    insp.innerHTML = `
+      <div class="tl-batch-bar">
+        <div class="tl-batch-hd">
+          <b>已多选 ${list.length} 个模块</b>
+          <span class="tl-batch-sum">${esc(summary)}</span>
+          <span style="flex:1"></span>
+          <button type="button" class="btn sm primary" id="tlBatchAgent">✨ 发给 Agent 批量处理</button>
+          <button type="button" class="btn sm ghost" id="tlBatchClear">✕ 清空选择 (Esc)</button>
+        </div>
+        <div class="tl-batch-chips">${list.slice(0, 14).map((b) => `<span class="chip">${esc(KLAB[b.kind] || b.kind)} ${esc(b.id || b.key || (b.i !== undefined ? '#' + (b.i + 1) : ''))}</span>`).join('')}${list.length > 14 ? `<span class="chip">…等 ${list.length} 个</span>` : ''}</div>
+        <div class="tl-batch-acts">
+          ${hasMediaTarget ? `
+            <button type="button" class="btn sm primary" id="tlBatchBrollPick" ${ctx.running ? 'disabled' : ''}>🔍 批量搜素材</button>
+            <button type="button" class="btn sm" data-tbatch="broll_auto_batch" ${ctx.running ? 'disabled' : ''} title="按各句内容并发搜素材并自动选不重复候选替换">⚡ 一键自动配素材</button>
+            <button type="button" class="btn sm" data-tbatch="broll_motion" ${ctx.running ? 'disabled' : ''}>🎞 批量默认动效</button>
+            <button type="button" class="btn sm" data-tbatch="broll_custom_html" ${ctx.running ? 'disabled' : ''}>✨ 批量 AI 动效</button>
+            <button type="button" class="btn sm ghost" data-tbatch="broll_off" ${ctx.running ? 'disabled' : ''}>批量关闭素材</button>
+            <button type="button" class="btn sm ghost" data-tbatch="broll_on" ${ctx.running ? 'disabled' : ''}>批量恢复素材</button>
+          ` : ''}
+          ${hasCamTarget ? `
+            <button type="button" class="btn sm" data-tbatch="set_camera" data-val="punch_in" ${ctx.running ? 'disabled' : ''}>🎥 批量加放大运镜</button>
+            <button type="button" class="btn sm" data-tbatch="clear_camera" ${ctx.running ? 'disabled' : ''}>取消运镜</button>
+          ` : ''}
+          ${(hasSfxTarget && sfxList.length) ? `<span class="tl-batch-inline"><select id="tlBatchSfxSel">${sfxList.map((a) => `<option value="${esc(a.name)}">${esc(a.name)}</option>`).join('')}</select><button type="button" class="btn sm" data-tbatch="add_sfx" ${ctx.running ? 'disabled' : ''}>🔊 批量加音效</button></span>` : ''}
+          ${hasRemovableFx ? `<button type="button" class="btn sm danger" data-tbatch="delete_blocks" ${ctx.running ? 'disabled' : ''}>🗑 批量移除选中特效</button>` : ''}
+        </div>
+        <div class="tl-insp-note">提示：勾选左侧轨道框可全选/取消该轨 · 空白处拖动可框选 · Cmd/Ctrl+点击可加减选 · Shift+点击可区间连选 · Esc 清空</div>
+      </div>`;
+
+    $('#tlBatchClear', insp).onclick = () => window.tlSetMultiSel([], true);
+    $('#tlBatchBrollPick', insp) && ($('#tlBatchBrollPick', insp).onclick = () => openBatchBrollModal(ctx, list, lineIds));
+    $('#tlBatchAgent', insp).onclick = () => {
+      if (window.OD_AGENT && window.OD_AGENT.openWithPrompt) {
+        window.OD_AGENT.openWithPrompt(`请帮我批量处理当前选中的这 ${list.length} 个模块：`);
+      } else {
+        toast('未检测到右侧 Agent 助手面板', true);
+      }
+    };
+    function createBatchProgressDock(opts) {
+      const oldEl = document.getElementById('batchProgDock');
+      if (oldEl) {
+        if (oldEl._timer) clearInterval(oldEl._timer);
+        if (oldEl._autoHide) clearTimeout(oldEl._autoHide);
+        oldEl.remove();
+      }
+      const ids = Array.isArray(opts.lineIds) ? opts.lineIds : [];
+      const total = ids.length;
+      const baseTitle = opts.title || '批量处理中';
+      const indet = !!opts.indeterminate;
+      const cancellable = opts.cancellable !== false;
+      const startMs = Date.now();
+      let aborted = false;
+      let doneCount = 0;
+      const errs = [];
+
+      const fmtDur = (ms) => {
+        const s = Math.max(0, Math.floor(ms / 1000));
+        const m = Math.floor(s / 60);
+        return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      };
+
+      const dock = document.createElement('div');
+      dock.id = 'batchProgDock';
+      dock.className = 'bprog-dock';
+      dock.innerHTML = `
+        <div class="bprog-hd">
+          <div class="bprog-title-wrap">
+            <span class="bprog-spin" data-role="spin"></span>
+            <span class="bprog-title" data-role="title">${esc(baseTitle)}${total ? `（0 / ${total}）` : ''}</span>
+          </div>
+          <span class="bprog-timer" data-role="timer">已耗时 00:00</span>
+        </div>
+        <div class="bprog-body">
+          <div class="bprog-bar"><div class="bprog-fill${indet ? ' indet' : ''}" data-role="fill"></div></div>
+          <div class="bprog-sub" data-role="sub">${esc(typeof opts.stepText === 'function' ? opts.stepText(ids[0] || '') : (opts.stepText || '后台正在处理，请稍候…'))}</div>
+          ${ids.length ? `<div class="bprog-chips" data-role="chips">${ids.map((lid, i) => `<span class="bprog-chip" data-idx="${i}">${esc(lid)}</span>`).join('')}</div>` : ''}
+          <div class="bprog-err" data-role="err" style="display:none"></div>
+        </div>
+        <div class="bprog-ft">
+          <span class="bprog-hint" data-role="hint">${cancellable ? '每句完成后自动保存，可随时停止剩余' : '后台正在运行，请勿关闭页面'}</span>
+          <div class="bprog-acts">
+            ${cancellable ? `<button type="button" class="btn sm ghost" data-role="stop">停止剩余</button>` : ''}
+            <button type="button" class="btn sm" data-role="close" style="display:none">关闭</button>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(dock);
+
+      const spinEl = dock.querySelector('[data-role="spin"]');
+      const titleEl = dock.querySelector('[data-role="title"]');
+      const timerEl = dock.querySelector('[data-role="timer"]');
+      const fillEl = dock.querySelector('[data-role="fill"]');
+      const subEl = dock.querySelector('[data-role="sub"]');
+      const errEl = dock.querySelector('[data-role="err"]');
+      const hintEl = dock.querySelector('[data-role="hint"]');
+      const stopBtn = dock.querySelector('[data-role="stop"]');
+      const closeBtn = dock.querySelector('[data-role="close"]');
+
+      dock._timer = setInterval(() => {
+        timerEl.textContent = `已耗时 ${fmtDur(Date.now() - startMs)}`;
+      }, 1000);
+
+      if (stopBtn) {
+        stopBtn.onclick = () => {
+          aborted = true;
+          stopBtn.disabled = true;
+          stopBtn.textContent = '正在停止…';
+          hintEl.textContent = '当前这一句完成后将停止剩余任务';
+        };
+      }
+      closeBtn.onclick = () => {
+        if (dock._timer) clearInterval(dock._timer);
+        if (dock._autoHide) clearTimeout(dock._autoHide);
+        dock.remove();
+      };
+
+      const chipOf = (idx) => dock.querySelector(`.bprog-chip[data-idx="${idx}"]`);
+
+      return {
+        setRunning(idx) {
+          const lid = ids[idx] || '';
+          titleEl.textContent = `${baseTitle}（${idx + 1} / ${total}）`;
+          if (!indet && total > 0) {
+            fillEl.style.width = `${Math.max(4, Math.round((doneCount / total) * 100))}%`;
+          }
+          if (typeof opts.stepText === 'function') {
+            subEl.textContent = opts.stepText(lid, idx, total);
+          }
+          const ch = chipOf(idx);
+          if (ch) {
+            ch.className = 'bprog-chip run';
+            ch.textContent = `⏳ ${lid}`;
+            ch.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }
+        },
+        setDone(idx, ok, errMsg) {
+          const lid = ids[idx] || '';
+          doneCount++;
+          if (!indet && total > 0) {
+            fillEl.style.width = `${Math.round((doneCount / total) * 100)}%`;
+          }
+          const ch = chipOf(idx);
+          if (ch) {
+            ch.className = `bprog-chip ${ok ? 'ok' : 'fail'}`;
+            ch.textContent = `${ok ? '✓' : '✕'} ${lid}`;
+            if (!ok && errMsg) ch.title = errMsg;
+          }
+          if (!ok && errMsg) {
+            errs.push(`${lid}：${errMsg}`);
+            errEl.style.display = '';
+            errEl.textContent = errs.join('；');
+          }
+        },
+        markAll(ok, errMsg) {
+          ids.forEach((lid, idx) => {
+            const ch = chipOf(idx);
+            if (ch) {
+              ch.className = `bprog-chip ${ok ? 'ok' : 'fail'}`;
+              ch.textContent = `${ok ? '✓' : '✕'} ${lid}`;
+            }
+          });
+          if (!ok && errMsg) {
+            errEl.style.display = '';
+            errEl.textContent = errMsg;
+          }
+        },
+        isAborted() { return aborted; },
+        finish({ okCount = 0, failCount = 0, aborted: wasAborted = false, summaryMsg = '' } = {}) {
+          if (dock._timer) { clearInterval(dock._timer); dock._timer = null; }
+          timerEl.textContent = `总耗时 ${fmtDur(Date.now() - startMs)}`;
+          const hasWarn = failCount > 0 || wasAborted;
+          spinEl.className = `bprog-ico ${hasWarn ? 'warn' : 'ok'}`;
+          spinEl.textContent = hasWarn ? '!' : '✓';
+          fillEl.classList.remove('indet');
+          fillEl.classList.add(hasWarn ? 'warn' : 'ok');
+          fillEl.style.width = total > 0 && wasAborted ? `${Math.round((doneCount / total) * 100)}%` : '100%';
+          titleEl.textContent = wasAborted
+            ? `${baseTitle}已停止`
+            : (failCount > 0 ? `${baseTitle}完成（${failCount} 句失败）` : `${baseTitle}完成`);
+          subEl.textContent = summaryMsg || `已完成 ${okCount} / ${total} 句${failCount ? `，失败 ${failCount} 句` : ''}`;
+          hintEl.textContent = hasWarn ? '可查看失败原因后关闭' : '时间轴已自动刷新';
+          if (stopBtn) stopBtn.style.display = 'none';
+          closeBtn.style.display = '';
+          if (!hasWarn) {
+            dock._autoHide = setTimeout(() => { if (dock.isConnected) dock.remove(); }, 8000);
+          }
+        }
+      };
+    }
+
+    $$('[data-tbatch]', insp).forEach((btn) => btn.onclick = async () => {
+      if (window.__odBatchRunning) return toast('已有批量任务正在后台运行中，请先等待完成或停止', true);
+      const action = btn.dataset.tbatch;
+      let val = btn.dataset.val || '';
+      let promptTxt = '';
+      if (action === 'add_sfx') {
+        val = ($('#tlBatchSfxSel', insp) || {}).value || '';
+        if (!val) return toast('先选择一个音效', true);
+      } else if (action === 'broll_custom_html') {
+        const p0 = await openBatchPromptModal({
+          title: '✨ 批量 AI 动效（自由 HTML 动画）',
+          subtitle: `将为选中的 ${lineIds.length} 个素材句统一生成定制 HTML 动效，保持整体视觉风格一致。`,
+          lineIds,
+          label: '告诉 AI 你想要的视觉风格、动效节奏或排版要求',
+          placeholder: '例如：统一采用暖米色纸感卡片 + 墨绿强调色，节奏轻快有弹性，关键词和数字放大弹出，整体干净有杂志感…（留空则由 AI 根据各句内容自由设计）',
+          presets: [
+            { label: '纸感手绘 · 轻快弹入', text: '暖米色纸感卡片风格，搭配手绘感线条与轻快弹性入场动效' },
+            { label: '暗夜科技 · 霓虹数据感', text: '深色科技感界面，霓虹渐变高亮与流畅数据流转动画' },
+            { label: '极简杂志 · 大字排版', text: '极简杂志排版风，留白克制，大字号标题与清晰层级递进' },
+            { label: '高对比强调 · 核心数字', text: '高对比色块与醒目数字放大强调，节奏干脆利落' },
+            { label: '柔和扁平 · 流畅缓动', text: '柔和扁平插画风，丝滑缓动过渡，视觉舒适耐看' }
+          ],
+          submitText: `✨ 开始批量生成（${lineIds.length} 句）`
+        });
+        if (p0 === null) return;
+        promptTxt = p0.trim();
+      } else if (action === 'broll_auto_batch') {
+        const p0 = await openBatchPromptModal({
+          title: '⚡ 一键自动配素材',
+          subtitle: `将为选中的 ${lineIds.length} 句并发检索素材库，并自动挑选互不重复的候选片段。`,
+          lineIds,
+          label: '统一画面风格或主题偏好（可选）',
+          placeholder: '例如：电影感冷色调、极简办公桌面、自然光生活记录…（留空则按各句口播原意精准匹配）',
+          presets: [
+            { label: '电影感冷色调', text: '电影感冷色调，景深柔和' },
+            { label: '极简办公桌面', text: '极简现代办公桌面与效率工具特写' },
+            { label: '自然阳光生活感', text: '温暖自然光，真实生活感镜头' },
+            { label: '科技未来感暗调', text: '暗调科技感、光影与数字元素' }
+          ],
+          submitText: `⚡ 开始自动匹配（${lineIds.length} 句）`
+        });
+        if (p0 === null) return;
+        promptTxt = p0.trim();
+      } else if (action === 'delete_blocks') {
+        if (!confirm(`确定批量移除选中的 ${list.length} 个特效/素材模块？`)) return;
+      }
+
+      const old = btn.textContent;
+      const allBatchBtns = $$('[data-tbatch]', insp);
+      const setBtnsBusy = (busy) => allBatchBtns.forEach((b) => { b.disabled = busy; });
+
+      // 逐句执行的耗时动效任务：展示右下角实时进度浮窗 + 支持中途停止剩余
+      if (action === 'broll_custom_html' || action === 'broll_motion') {
+        const isHtml = action === 'broll_custom_html';
+        const prog = createBatchProgressDock({
+          title: isHtml ? '✨ 批量生成 AI 动效' : '🎞 批量生成默认动效',
+          lineIds,
+          cancellable: true,
+          stepText: (lid) => isHtml
+            ? `正在为 ${lid} 编写 HTML 动画并渲染预览，通常需 15~45 秒…`
+            : `正在为 ${lid} 匹配动效版式并渲染预览…`
+        });
+        window.__odBatchRunning = true;
+        setBtnsBusy(true);
+        let okCount = 0;
+        const failList = [];
+        try {
+          for (let i = 0; i < lineIds.length; i++) {
+            if (prog.isAborted()) break;
+            const lid = lineIds[i];
+            prog.setRunning(i);
+            btn.textContent = `${isHtml ? 'AI 动效生成中' : '默认动效生成中'}（${i + 1}/${lineIds.length}）…`;
+            try {
+              await api(`/api/projects/${encodeURIComponent(ctx.pid)}/timeline-batch`, {
+                blocks: [{ kind: 'fx', id: lid }],
+                action,
+                value: val,
+                prompt: promptTxt
+              });
+              okCount++;
+              prog.setDone(i, true);
+            } catch (ex) {
+              const msg = (ex && ex.message) ? ex.message : String(ex || '生成失败');
+              failList.push(`${lid}：${msg}`);
+              prog.setDone(i, false, msg);
+            }
+          }
+          const wasAborted = prog.isAborted();
+          const summaryMsg = wasAborted
+            ? `已停止剩余任务，成功生成 ${okCount} 句${failList.length ? `，失败 ${failList.length} 句` : ''}`
+            : (failList.length
+              ? `成功生成 ${okCount} / ${lineIds.length} 句，失败 ${failList.length} 句`
+              : `已全部生成 ${okCount} 句${isHtml ? ' AI HTML 动效' : '默认动效'}`);
+          prog.finish({ okCount, failCount: failList.length, aborted: wasAborted, summaryMsg });
+          toast(summaryMsg, failList.length > 0 && okCount === 0);
+          if (okCount > 0) {
+            LAST = '';
+            renderProject();
+          } else {
+            setBtnsBusy(false);
+            btn.textContent = old;
+          }
+        } finally {
+          window.__odBatchRunning = false;
+        }
+        return;
+      }
+
+      // 一键自动配素材：保留后端整批去重，同时展示实时耗时进度浮窗
+      if (action === 'broll_auto_batch') {
+        const prog = createBatchProgressDock({
+          title: '⚡ 批量自动配素材',
+          lineIds,
+          indeterminate: true,
+          cancellable: false,
+          stepText: () => `正在为 ${lineIds.length} 句并发检索素材库并智能去重匹配…`
+        });
+        window.__odBatchRunning = true;
+        setBtnsBusy(true);
+        btn.textContent = `自动匹配中（${lineIds.length} 句）…`;
+        try {
+          const r = await api(`/api/projects/${encodeURIComponent(ctx.pid)}/timeline-batch`, {
+            blocks: list, action, value: val, prompt: promptTxt
+          });
+          prog.markAll(true);
+          prog.finish({ okCount: lineIds.length, failCount: 0, summaryMsg: r.msg || `已完成 ${lineIds.length} 句素材自动匹配` });
+          toast(r.msg || '批量自动配素材完成');
+          LAST = '';
+          renderProject();
+        } catch (ex) {
+          const msg = (ex && ex.message) ? ex.message : String(ex || '匹配失败');
+          prog.markAll(false, msg);
+          prog.finish({ okCount: 0, failCount: lineIds.length, summaryMsg: `匹配失败：${msg}` });
+          toast(msg, true);
+          setBtnsBusy(false);
+          btn.textContent = old;
+        } finally {
+          window.__odBatchRunning = false;
+        }
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = '批量处理中…';
+      try {
+        const r = await api(`/api/projects/${encodeURIComponent(ctx.pid)}/timeline-batch`, {
+          blocks: list, action, value: val, prompt: promptTxt
+        });
+        toast(r.msg || '批量处理完成');
+        if (action === 'delete_blocks') state.selBlocks = [];
+        LAST = '';
+        renderProject();
+      } catch (ex) {
+        toast(ex.message, true);
+        btn.disabled = false;
+        btn.textContent = old;
+      }
+    });
+  }
+
+  window.tlApplyMultiSelUI = function () {
+    const list = Array.isArray(state.selBlocks) ? state.selBlocks : [];
+    const keys = new Set(list.map(blockKey));
+    const root = document.getElementById('projectDetail');
+    if (root) {
+      root.querySelectorAll(SEL_SELECTOR).forEach((el) => {
+        const b = blockFromEl(el);
+        el.classList.toggle('msel', !!(b && keys.has(blockKey(b))));
+      });
+      root.querySelectorAll('.tl-row').forEach((row) => {
+        const chk = row.querySelector('.tl-trk-chk');
+        if (!chk) return;
+        const rowBlocks = [...row.querySelectorAll(SEL_SELECTOR)].map(blockFromEl).filter(Boolean);
+        if (!rowBlocks.length) {
+          chk.style.visibility = 'hidden';
+          chk.checked = false;
+          chk.indeterminate = false;
+        } else {
+          chk.style.visibility = '';
+          chk.indeterminate = false;
+          chk.checked = rowBlocks.every((b) => keys.has(blockKey(b)));
+        }
+      });
+    }
+    window.OD_SEL_BLOCKS = list;
+    if (list.length >= 2) {
+      renderBatchInspector();
+    } else if (list.length === 1) {
+      state.selBlock = list[0];
+    }
+    if (window.OD_AGENT && window.OD_AGENT.sync) {
+      setTimeout(() => window.OD_AGENT.sync(), 20);
+    }
+  };
+
+  window.tlSetMultiSel = function (arr, rerenderIfSingle) {
+    state.selBlocks = uniqueBlocks(arr);
+    if (state.selBlocks.length === 1) state.selBlock = state.selBlocks[0];
+    else if (state.selBlocks.length >= 2) state.selBlock = state.selBlocks[0];
+    window.tlApplyMultiSelUI();
+    if (rerenderIfSingle && state.selBlocks.length < 2 && typeof renderProject === 'function') {
+      LAST = '';
+      renderProject();
+    }
+  };
+
+  window.tlBindMultiSelect = function () {
+    const inner = document.querySelector('#projectDetail .tl-inner');
+    if (!inner || inner.dataset.msBound) return;
+    inner.dataset.msBound = '1';
+
+    // 1. 左侧单轨勾选框（二态：全选该轨 / 取消该轨，支持叠加勾选多条轨道）
+    inner.querySelectorAll('.tl-row .tl-trk-chk').forEach((chk) => {
+      chk.addEventListener('click', (e) => e.stopPropagation());
+      chk.addEventListener('change', (e) => {
+        e.stopPropagation();
+        const row = chk.closest('.tl-row');
+        if (!row) return;
+        const rowBlocks = [...row.querySelectorAll(SEL_SELECTOR)].map(blockFromEl).filter(Boolean);
+        if (!rowBlocks.length) { chk.checked = false; return; }
+        const rowKeys = new Set(rowBlocks.map(blockKey));
+        const cur = Array.isArray(state.selBlocks) ? state.selBlocks : [];
+        const next = chk.checked
+          ? [...cur, ...rowBlocks]
+          : cur.filter((b) => !rowKeys.has(blockKey(b)));
+        window.tlSetMultiSel(next, next.length < 2);
+      });
+    });
+
+    // 2. 点击左侧轨道名称 = 选中整轨（按住 Cmd/Ctrl 或 Shift 则累加）
+    inner.querySelectorAll('.tl-row .tl-lab-name').forEach((lab) => {
+      lab.style.cursor = 'pointer';
+      lab.title = (lab.title ? lab.title + ' · ' : '') + '点击选中整轨模块';
+      lab.addEventListener('click', (e) => {
+        const row = lab.closest('.tl-row');
+        if (!row) return;
+        const rowBlocks = [...row.querySelectorAll(SEL_SELECTOR)].map(blockFromEl).filter(Boolean);
+        if (!rowBlocks.length) return;
+        e.stopPropagation();
+        if (e.metaKey || e.ctrlKey || e.shiftKey) {
+          window.tlSetMultiSel([...(state.selBlocks || []), ...rowBlocks]);
+        } else {
+          window.tlSetMultiSel(rowBlocks, rowBlocks.length < 2);
+        }
+      });
+    });
+
+    // 3. Cmd/Ctrl+Click 切换多选，Shift+Click 同轨区间连选，普通点击清空多选
+    inner.addEventListener('click', (e) => {
+      const el = e.target.closest && e.target.closest(SEL_SELECTOR);
+      if (!el || e.target.closest('button,input,select,a')) return;
+      const b = blockFromEl(el);
+      if (!b) return;
+      if (e.metaKey || e.ctrlKey) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const cur = Array.isArray(state.selBlocks) && state.selBlocks.length
+          ? [...state.selBlocks]
+          : (state.selBlock ? [state.selBlock] : []);
+        const k = blockKey(b);
+        const idx = cur.findIndex((x) => blockKey(x) === k);
+        if (idx >= 0) cur.splice(idx, 1);
+        else cur.push(b);
+        window.tlSetMultiSel(cur, cur.length < 2);
+        return;
+      }
+      if (e.shiftKey) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const lane = el.closest('.tl-lane');
+        const siblings = lane ? [...lane.querySelectorAll(SEL_SELECTOR)].map(blockFromEl).filter(Boolean) : [];
+        const anchor = (state.selBlocks && state.selBlocks.length ? state.selBlocks[state.selBlocks.length - 1] : state.selBlock) || b;
+        const i1 = siblings.findIndex((x) => blockKey(x) === blockKey(anchor));
+        const i2 = siblings.findIndex((x) => blockKey(x) === blockKey(b));
+        if (i1 >= 0 && i2 >= 0) {
+          const [a, z] = i1 <= i2 ? [i1, i2] : [i2, i1];
+          window.tlSetMultiSel([...(state.selBlocks || []), ...siblings.slice(a, z + 1)]);
+        } else {
+          window.tlSetMultiSel([...(state.selBlocks || []), b]);
+        }
+        return;
+      }
+      if (Array.isArray(state.selBlocks) && state.selBlocks.length) {
+        state.selBlocks = [];
+        window.OD_SEL_BLOCKS = [];
+        inner.querySelectorAll('.msel').forEach((x) => x.classList.remove('msel'));
+        inner.querySelectorAll('.tl-trk-chk').forEach((c) => { c.checked = false; c.indeterminate = false; });
+      }
+    }, true);
+
+    // 4. 鼠标拖拽框选（从轨道空白处拖动）
+    inner.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      if (e.target.closest(SEL_SELECTOR + ', .tl-ruler, .tl-lab, button, input, select, a, .tl-chip, .tl-ov')) return;
+      const lane = e.target.closest('.tl-lane');
+      if (!lane) return;
+      const rect0 = inner.getBoundingClientRect();
+      const x0 = e.clientX, y0 = e.clientY;
+      let boxEl = null, active = false;
+      const baseSel = (e.metaKey || e.ctrlKey || e.shiftKey) ? [...(state.selBlocks || [])] : [];
+
+      const onMove = (ev) => {
+        if (!active && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+        if (!active) {
+          active = true;
+          boxEl = document.createElement('div');
+          boxEl.className = 'tl-marquee';
+          inner.appendChild(boxEl);
+        }
+        const left = Math.min(x0, ev.clientX), right = Math.max(x0, ev.clientX);
+        const top = Math.min(y0, ev.clientY), bottom = Math.max(y0, ev.clientY);
+        boxEl.style.left = (left - rect0.left) + 'px';
+        boxEl.style.top = (top - rect0.top) + 'px';
+        boxEl.style.width = (right - left) + 'px';
+        boxEl.style.height = (bottom - top) + 'px';
+        const hit = [];
+        inner.querySelectorAll('.tl-row:not(.tl-layer-off) ' + SEL_SELECTOR).forEach((el) => {
+          const r = el.getBoundingClientRect();
+          const overlap = !(r.right < left || r.left > right || r.bottom < top || r.top > bottom);
+          if (overlap) {
+            const b = blockFromEl(el);
+            if (b) hit.push(b);
+          }
+        });
+        const merged = uniqueBlocks([...baseSel, ...hit]);
+        const keys = new Set(merged.map(blockKey));
+        inner.querySelectorAll(SEL_SELECTOR).forEach((el) => {
+          const b = blockFromEl(el);
+          el.classList.toggle('msel', !!(b && keys.has(blockKey(b))));
+        });
+        boxEl._merged = merged;
+      };
+
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        if (boxEl) {
+          const merged = boxEl._merged || [];
+          boxEl.remove();
+          window.__tlSkipClick = Date.now() + 180;
+          window.tlSetMultiSel(merged, merged.length < 2);
+        }
+      };
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+
+    window.tlApplyMultiSelUI();
+  };
+
+  // 全局快捷键：Esc 取消多选
+  if (!window.__tlMsKeyBound) {
+    window.__tlMsKeyBound = true;
+    document.addEventListener('keydown', (e) => {
+      if (state.tab !== 'projects' || !state.pid) return;
+      const tag = (e.target && e.target.tagName) || '';
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag) || (e.target && e.target.isContentEditable)) return;
+      if (document.querySelector('#modal:not([hidden])')) return;
+      if (e.key === 'Escape' && Array.isArray(state.selBlocks) && state.selBlocks.length) {
+        e.preventDefault();
+        window.tlSetMultiSel([], true);
+      }
+    });
+  }
+})();

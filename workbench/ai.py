@@ -83,7 +83,8 @@ TASKS = {   # 任务 → 中文名、默认服务商
     "cover": ("封面提示词", "deepseek"), "teardown": ("AI 拆解报告", "deepseek"), "fit": ("对标检测", "deepseek"),
     "deep": ("深度拆解（看图）", "glm"), "review": ("复盘结论", "deepseek"), "intake": ("首页理解输入", "deepseek"),
     "learn": ("学偏好", "deepseek"), "revise": ("按要求改稿", "deepseek"),   # 12-15：从 voice 拆出来，日志和设置页能分开看、分开调
-    "screen": ("找录屏起点", "deepseek"), "motion": ("动效补位", "deepseek"), "rework": ("成片重剪方案", "deepseek"),   # 12-15 项目模块：素材驱动
+    "screen": ("找录屏起点", "deepseek"), "motion": ("默认动效（版式匹配）", "deepseek"), "rework": ("成片重剪方案", "deepseek"),   # 12-15 项目模块：素材驱动
+    "motion_html": ("AI 动效（自由 HTML）", ""),   # 自由编写 HTML/SVG/GSAP 动效；留空则跟随默认模型
     "titles": ("重起标题", "deepseek"),   # 12-17：口播稿的标题没过程序自检时，只重起标题和封面大字
     "project_agent": ("项目导演 Agent", "deepseek"),   # 项目页底部悬浮 Agent，支持自然语言改时间线/运镜/配图/版式
     "caption_translate": ("字幕翻译", ""),   # 双语字幕翻译模型；留空则自动跟随默认模型
@@ -460,7 +461,7 @@ def _chat_cli(task, pid, p, messages, json_mode=False, on_text=None, timeout=240
 
 def chat(task, messages, json_mode=False, on_text=None, max_tokens=None, temperature=0.4, timeout=300, provider=None, max_rounds=3):
     """调一次模型，返回完整文本。on_text(累计文本) 用于流式显示。输出被截断时自动「接着写」最多 max_rounds 轮。"""
-    c = config(); pid = provider or c["tasks"].get(task) or c["tasks"].get("voice") or "deepseek"
+    c = config(); pid = provider or c["tasks"].get(task) or (c["tasks"].get("motion") if task == "motion_html" else "") or c["tasks"].get("voice") or "deepseek"
     p = c["providers"].get(pid)
     if not p: raise AIError(f"没有配置服务商「{pid}」")
     if p.get("kind") == "cli":

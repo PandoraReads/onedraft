@@ -245,7 +245,7 @@ function renderHome() {
         `<button type="button" class="hm-qchip hm-qadd" id="hmAddQuick" title="添加首页自定义快捷指令">+ 快捷指令</button>` +
         HOME_QUICK.map((q, i) => `<button type="button" class="hm-qchip" data-hq="${i}">${esc(q.label)}</button>`).join('') +
         customs.map((c) => `<span class="hm-qchip custom" data-hcq="${esc(c.id)}" title="${esc(c.prompt)}"><span class="hm-qtxt">${esc(c.label)}</span><button type="button" class="hm-qdel" data-hcq-del="${esc(c.id)}" title="删除这条快捷指令">×</button></span>`).join('') +
-        `<button type="button" class="hm-qchip hm-qdeep${HOME.deep ? ' on' : ''}" id="hmDeep" title="用 GLM 看封面和开头逐帧，复刻出来的画面和动效更像，多几分钟">👁 深度拆解（看画面）</button>`;
+        `<button type="button" class="hm-qchip hm-qdeep${HOME.deep ? ' on' : ''}" id="hmDeep" title="用 GLM 看封面和开头逐帧，复刻出来的画面和动效更像，多几分钟">🔍 深度拆解（看画面）</button>`;
     };
     renderHomeQuick();
     $('#hmQuick').addEventListener('click', (e) => {
@@ -691,6 +691,9 @@ async function homeRefresh() {
 const HM_DOT = (s, title) => `<i class="hm-dot ${s}" ${title ? `title="${esc(title)}"` : ''}></i>`;
 function homeDrawBoard(bd) {
   const el = $('#hmBoard'); if (!el) return;
+  const bsig = JSON.stringify(bd);
+  if (bsig === HOME._lastBoardSig && el.childElementCount) return;
+  HOME._lastBoardSig = bsig;
   if (!bd.rows.length) { el.innerHTML = `<h2 class="hm-h">视频进度 <span class="n">0</span></h2><div class="hm-empty">还没有进行中的视频。在上面写一句选题或贴一条对标链接开始。</div>`; return; }
   const cut = (r) => {
     if (!r.cut) return '<i class="hm-bar"></i>';
@@ -718,6 +721,9 @@ function homeDrawBoard(bd) {
 
 function homeDrawFlows(fs) {
   const el = $('#hmFlows'); if (!el) return;
+  const fsig = JSON.stringify(fs);
+  if (fsig === HOME._lastFlowsSig && el.childElementCount) return;
+  HOME._lastFlowsSig = fsig;
   const DAY = 864e5, nowt = Date.now();
   const show = fs.filter((f) => ['running', 'error', 'interrupted'].includes(f.status) || nowt - new Date(f.updated.replace(' ', 'T')).getTime() < DAY);
   if (!show.length) { el.innerHTML = ''; return; }

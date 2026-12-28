@@ -698,7 +698,7 @@ def _layout_is_transparent(p, v, layout_name=""):
 
 def render_layout(name, style_css, aspect, data, out):
     """渲染（带缓存：数据、风格、画幅、模板代码不变就不重渲染）。透明底输出 ProRes 4444 .mov。"""
-    tpl = ROOT / "motion/templates" / name
+    tpl = OP.template_dir(name)
     is_trans = str((data or {}).get("bg") or "").strip() == "transparent"
     ext = ".mov" if is_trans else ".mp4"
     sig = json.dumps([name, Path(style_css).read_text(), aspect, data, (tpl / "template.html").read_text(),
@@ -716,7 +716,7 @@ def render_layout(name, style_css, aspect, data, out):
 
 
 def snapshot_layout(name, style_css, aspect, data, out_png, t=30):
-    tpl = ROOT / "motion/templates" / name
+    tpl = OP.template_dir(name)
     tmp = Path(out_png).with_suffix(""); df = tmp.with_suffix(".data.json"); jsave(df, data)
     sh([PY, str(TOOLS / "render_motion.py"), str(tpl), style_css, aspect, str(df), str(tmp), "--snapshot", str(t)])
     f = sorted(tmp.glob("*.png"))[0]; shutil.move(str(f), out_png); shutil.rmtree(tmp, ignore_errors=True); df.unlink()
@@ -967,9 +967,15 @@ def _motion_clip(pid, p, l, e, need, out, prev_layout=""):
     title_fx = ((packaging_of(p) or {}).get("layouts") or {}).get("title_fx") or ""
     build_key = f"{content_key}|{style_name(p)}|{p['aspect']}|{title_fx}"
     dst = out / f"{lid}.mp4"
+    if e.get("m_mode") == "custom_html" and e.get("m_html"):
+        if e.get("m_built") == build_key and dst.exists() and not e.get("stale"): return
+        _render_custom_html_clip(pid, p, lid, e["m_html"], need, dst)
+        e["m_built"] = build_key
+        e["m_layout"] = "custom-html"
+        return
     if e.get("m_built") == build_key and dst.exists(): return
     cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", []))
-           for x in (jload(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])}
+           for x in (OP.layout_catalog() or {}).get("layouts", [])}
 
     def pick(avoid=(), issues=()):
         extra = ""
@@ -1053,6 +1059,78 @@ def _clean_layout_data(data, allowed):
     return out
 
 
+
+_CUSTOM_HTML_SYS = """你是顶尖的动态图形（Motion Graphics）前端动画工程师，为 OneDraft 短视频生成独立的单文件 HTML 动效模板（由无头浏览器按帧渲染为视频）。
+只输出合法 JSON：{"html": "完整 HTML 代码", "summary": "一句中文说明"}。
+必须严格遵守以下渲染协议：
+1. 必须包含 <div id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__"> 容器，根样式宽高使用 __W__px 和 __H__px（渲染器会自动替换为实际画布像素与时长，如 1080px × 1920px 或 1920px × 1080px）。
+2. 引入同目录公共样式与 GSAP：<link rel="stylesheet" href="base.css">、<link rel="stylesheet" href="style.css"> 与 <script src="gsap.min.js"></script>（不要写 ../_shared/；也可在 <style> 中使用主题 CSS 变量 var(--paper)、var(--card)、var(--ink)、var(--marker)、var(--pen-red)、var(--shadow-color)）。
+3. 必须注册时间轴：window.__timelines = window.__timelines || {}; const tl = gsap.timeline({ paused: true }); ... window.__timelines['root'] = tl;
+4. 禁止使用外部网络字体/图片/CDN 链接（渲染环境离线），矢量图形请直接用内联 <svg> + CSS/GSAP 动画实现。
+5. 文字排布必须清晰可读，留足安全边距（四周至少 8% 留白，竖屏底部留出 18% 给字幕），大字标题简洁有力，动画节奏紧凑流畅（进场 → 强调 → 稳定停留）。"""
+
+
+def _validate_custom_html(html_code):
+    code = (html_code or "").strip()
+    if not code:
+        raise ValueError("AI 未生成有效的 HTML 代码")
+    if 'id="root"' not in code and "id='root'" not in code:
+        raise ValueError('生成的 HTML 缺少 id="root" 容器')
+    if "__timelines" not in code:
+        raise ValueError("生成的 HTML 缺少 window.__timelines['root'] 时间轴注册")
+    return code
+
+
+def _generate_custom_html(l, p, need, prompt="", prev_issues=None):
+    import ai
+    asp = p.get("aspect", "9x16")
+    W_px, H_px = CANVAS.get(asp, (1080, 1920))
+    orient = "竖屏 9:16（底部预留字幕安全区）" if H_px > W_px else "横屏 16:9"
+    retry_note = ""
+    if prev_issues:
+        retry_note = "\n\n【上一版视觉自检发现以下问题，请务必修复】：\n- " + "\n- ".join(str(x) for x in prev_issues)
+    user_msg = (
+        f"画幅：{orient}（{W_px}×{H_px}），时长约 {need:.1f} 秒。\n"
+        f"当前风格包：{style_name(p)}（请优先使用 var(--paper)、var(--card)、var(--ink)、var(--marker)、var(--pen-red) 等 CSS 变量以融入全片风格）。\n"
+        f"这句口播：「{l.get('text', '')}」\n"
+        + (f"用户的创意与动效要求：{prompt}\n" if prompt else "请根据这句口播的核心信息，自由设计最有表现力的动态图文 / 信息图 / SVG 动画。\n")
+        + "注意：不要照搬单一模板，请用精致的排版层级、内联 SVG 图形、GSAP 弹性/缓动时间轴，确保在 0.3s 内出现视觉主体，在总时长内节奏完整。"
+        + retry_note
+    )
+    r = ai.chat_json("motion_html", _CUSTOM_HTML_SYS, user_msg)
+    html_code = _validate_custom_html((r or {}).get("html") or "")
+    return html_code, (r or {}).get("summary") or "AI 自由编写 HTML 动效"
+
+
+def _render_custom_html_clip(pid, p, lid, html_code, need, out_mp4):
+    """把自定义 HTML 动效代码写入项目临时模板目录，调用 render_motion.py 渲染并规整到 need 秒。"""
+    code = _validate_custom_html(html_code)
+    out_dir = W(pid) / "broll"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    tpl_dir = out_dir / f"_html_{lid}"
+    tpl_dir.mkdir(parents=True, exist_ok=True)
+    shared_dir = ROOT / "motion/templates/_shared"
+    if shared_dir.exists():
+        local_shared = out_dir / "_shared"
+        if not local_shared.exists():
+            shutil.copytree(shared_dir, local_shared, dirs_exist_ok=True)
+    (tpl_dir / "template.html").write_text(code, encoding="utf-8")
+    df = tpl_dir / "data.json"
+    jsave(df, {})
+    tmp = out_dir / f"{lid}_custom_raw.mp4"
+    sh([PY, str(TOOLS / "render_motion.py"), str(tpl_dir), _style_css(p), p["aspect"], str(df), str(tmp)])
+    md = media_dur(tmp)
+    if md < need - 0.05:
+        sh(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-vf",
+            f"tpad=stop_mode=clone:stop_duration={need - md + 0.2:.2f},fps=30,format=yuv420p",
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(out_mp4)])
+    else:
+        sh(["ffmpeg", "-v", "error", "-y", "-i", str(tmp), "-t", f"{need:.2f}", "-vf", "fps=30,format=yuv420p",
+            "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", str(out_mp4)])
+    tmp.unlink(missing_ok=True)
+    return out_mp4
+
+
 def motion_craft(pid, b):
     """12-18 动效工坊：单句精修（时间线画布详情栏「重新生成动效」）。两段式：
     draft：按提示词 / 指定版式（空 = 让 AI 选）渲染一版预览到 work/broll/<句id>_draft.mp4，不碰正式产物；
@@ -1069,12 +1147,46 @@ def motion_craft(pid, b):
     e = S.setdefault(lid, {})
     a = {x["id"]: x for x in (jload(W(pid) / "align.json", []) or [])}.get(lid)
     need = round(max(1.0, (a["span_end"] - a["start"]) if a else 3.0) + 0.3, 2)
-    lays = (jload(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])
+    lays = (OP.layout_catalog() or {}).get("layouts", [])
     by_lay = {x["name"]: x for x in lays}
     cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", [])) for x in lays}
     out = W(pid) / "broll"; out.mkdir(exist_ok=True)
     draft = out / f"{lid}_draft.mp4"
     title_fx = ((packaging_of(p, sc) or {}).get("layouts") or {}).get("title_fx") or ""
+    if b.get("act") == "save_to_library":
+        html_src = (b.get("html") or (e.get("m_draft") or {}).get("html") or e.get("m_html") or "").strip()
+        html_src = _validate_custom_html(html_src)
+        raw_slug = (b.get("name") or b.get("id_slug") or f"custom-{lid.lower()}-{int(time.time()) % 10000}").strip().lower()
+        slug = re.sub(r"[^a-z0-9-]+", "-", raw_slug).strip("-")
+        if not slug or len(slug) < 2:
+            raise ValueError("版式 ID 需要至少 2 个小写字母/数字/连字符")
+        dst = OP.custom_templates_dir() / slug
+        if dst.exists() and not b.get("overwrite"):
+            raise ValueError(f"素材库已存在同名版式「{slug}」，请换一个 ID 或勾选覆盖")
+        dst.mkdir(parents=True, exist_ok=True)
+        (dst / "template.html").write_text(html_src, encoding="utf-8")
+        (dst / "examples").mkdir(exist_ok=True)
+        jsave(dst / "examples" / "demo.json", b.get("demo_data") or {})
+        label = (b.get("label") or f"自定义动效·{lid}").strip()
+        meta_obj = {
+            "label": label,
+            "duration": round(float(b.get("duration") or need or 4.0), 1),
+            "tone": (b.get("tone") or "AI自定义").strip(),
+            "intents": b.get("intents") if isinstance(b.get("intents"), list) else [],
+            "when": (b.get("when") or (e.get("m_draft") or {}).get("prompt") or e.get("m_prompt") or l.get("text", "")[:40]).strip(),
+            "custom": True,
+        }
+        jsave(dst / "meta.json", meta_obj)
+        import os as _os, sys as _sys
+        if not getattr(OP, "IS_FROZEN", False) and _os.access(ROOT / "motion" / "catalog", _os.W_OK):
+            td = str(ROOT / "motion" / "tools")
+            if td not in _sys.path: _sys.path.insert(0, td)
+            try:
+                import layout_catalog
+                layout_catalog.main()
+            except Exception:
+                pass
+        return {"ok": True, "id": slug, "label": label, "msg": f"已存入素材库版式「{label}」（{slug}）"}
     if b.get("apply"):
         d = e.get("m_draft")
         if not d: raise ValueError("先渲染一版预览再采纳")
@@ -1082,11 +1194,38 @@ def motion_craft(pid, b):
         shutil.move(str(draft), str(out / f"{lid}.mp4"))
         content_key = f"{lid}|{l.get('text', '')}|{round(need, 1)}"
         build_key = f"{content_key}|{style_name(p)}|{p['aspect']}|{title_fx}"
-        e.update(m_layout=d["layout"], m_data=d["data"], m_prompt=d.get("prompt", ""),
-                 m_built=build_key, m_key=content_key, motion=True, off=False, m_why="工坊精修", err="", stale=True)   # 采纳后成片还没重剪
+        if d.get("mode") == "custom_html":
+            (out / f"{lid}_custom.html").write_text(d.get("html") or "", encoding="utf-8")
+            e.update(m_mode="custom_html", m_layout="custom-html", m_html=d.get("html") or "", m_data={},
+                     m_prompt=d.get("prompt", ""), m_check=d.get("check"), m_built=build_key, m_key=content_key,
+                     motion=True, off=False, m_why="AI 自由 HTML 动效", err="", stale=True)
+        else:
+            e.update(m_mode="template", m_layout=d["layout"], m_data=d["data"], m_prompt=d.get("prompt", ""),
+                     m_built=build_key, m_key=content_key, motion=True, off=False, m_why="工坊精修", err="", stale=True)
+            e.pop("m_html", None)
         e.pop("pick", None)
         jsave(W(pid) / "broll.json", S)
-        return {"ok": True, "msg": "已采纳这版动效", "layout": d["layout"]}
+        return {"ok": True, "msg": "已采纳这版动效", "layout": d["layout"], "mode": d.get("mode", "template")}
+    mode = (b.get("mode") or "template").strip()
+    if mode == "custom_html":
+        prompt = (b.get("prompt") or "").strip()
+        html_code, summary = _generate_custom_html(l, p, need, prompt=prompt)
+        _render_custom_html_clip(pid, p, lid, html_code, need, draft)
+        chk_ok, chk_issues = True, []
+        if p.get("motion_check", True):
+            try:
+                chk_ok, chk_issues = _motion_check(draft)
+                if not chk_ok and chk_issues:
+                    html_code, summary = _generate_custom_html(l, p, need, prompt=prompt, prev_issues=chk_issues)
+                    _render_custom_html_clip(pid, p, lid, html_code, need, draft)
+                    chk_ok, chk_issues = _motion_check(draft)
+            except Exception:
+                chk_ok, chk_issues = True, []
+        chk = {"ok": bool(chk_ok), "issues": list(chk_issues or [])}
+        e["m_draft"] = {"mode": "custom_html", "layout": "custom-html", "html": html_code, "data": {}, "prompt": prompt, "check": chk}
+        jsave(W(pid) / "broll.json", S)
+        return {"ok": True, "mode": "custom_html", "layout": "custom-html", "summary": summary, "html": html_code,
+                "need": need, "check": chk, "preview": f"/files/projects/{pid}/work/broll/{lid}_draft.mp4?v={int(time.time())}"}
     prompt = (b.get("prompt") or "").strip()
     layout = (b.get("layout") or "").strip()
     if layout and layout not in cat: raise ValueError(f"版式「{layout}」不在版式库里")
@@ -2078,7 +2217,7 @@ def broll_view(pid):
         f = W(pid) / "broll" / f"{l['id']}.mp4"
         rows.append({"id": l["id"], "text": l.get("text", ""), "type": t, "broll": is_b, "query": e.get("query") or v.get("query") or "", "alt": e.get("alt") or v.get("alt") or [],
                      "zh": v.get("zh", ""), "pick": e.get("pick"), "why": e.get("why") or (("AI 选这句：" + e["why_pick"]) if e.get("why_pick") else ""), "cands": e.get("cands") or [], "off": bool(e.get("off")), "local": e.get("local", ""),
-                     "motion": bool(e.get("motion")), "m_layout": e.get("m_layout") or "", "m_why": e.get("m_why") or "",
+                     "motion": bool(e.get("motion")), "m_mode": e.get("m_mode") or "template", "m_layout": e.get("m_layout") or "", "m_why": e.get("m_why") or "",
                      "m_check": e.get("m_check"), "m_prompt": e.get("m_prompt") or "", "stale": bool(e.get("stale")),   # 12-20 后三个给时间线画布用：素材块显示动效自检结果、动效工坊抽屉预填提示词、选了又改的句子提示去重新剪
                      "err": e.get("err", ""), "need": e.get("need") or (round(al[l["id"]]["span_end"] - al[l["id"]]["start"], 1) if l["id"] in al else None),
                      "clip": f"/files/projects/{pid}/work/broll/{l['id']}.mp4?v={int(f.stat().st_mtime)}" if f.exists() and is_b else ""})
@@ -2410,7 +2549,7 @@ def motion_fill(pid, keys=None):
     if not lines: raise ValueError("这些位上没有录屏句")
     import writer as WR
     cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", []))
-           for x in (jload(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])}
+           for x in (OP.layout_catalog() or {}).get("layouts", [])}
     asks = "\n".join(f"- 位「{screen_key(l)}」｜句子 {l['id']}：「{l.get('text', '')}」（画面要求：{(l.get('visual') or {}).get('need', '')}）" for l in lines)
     r = ai.chat_json("motion", "你是短视频导演，只输出 JSON。",
                      "下面这些句子原本要配录屏，但录屏素材没有。请给每句选一个版式，把句子的真实内容填进版式变量，做成动态图文画面"
@@ -2444,8 +2583,8 @@ def motion_fill(pid, keys=None):
 
 def _motion_decision_lib():
     """加载动效匹配决策库（layout_usage.json + layouts.json）：意图分类表 + 版式意图/调性/位置/适用场景映射。"""
-    usage = jload(ROOT / "motion/catalog/layout_usage.json", {}) or {}
-    cat = jload(ROOT / "motion/catalog/layouts.json", {}) or {}
+    usage = OP.layout_usage() or {}
+    cat = OP.layout_catalog() or {}
     intents = [x for x in (usage.get("intents") or []) if isinstance(x, dict) and x.get("id")]
     by_intent = {x["id"]: x for x in intents}
     iname = {x["id"]: x.get("name", x["id"]) for x in intents}
@@ -2635,7 +2774,7 @@ def line_layout_act(pid, b):
 
     if act == "ai_fill":
         import ai, writer as WR
-        lays = (jload(ROOT / "motion/catalog/layouts.json", {}) or {}).get("layouts", [])
+        lays = (OP.layout_catalog() or {}).get("layouts", [])
         by = {x["name"]: x for x in lays}
         cat = {x["name"]: {v["id"] for v in x.get("vars", [])} | set(x.get("hidden_vars", [])) for x in lays}
         layout = (b.get("layout") or "").strip()
@@ -2680,7 +2819,7 @@ def line_layout_act(pid, b):
     keep = {k: v for k, v in old.items() if k == "title"}
     if act == "save":
         layout = (b.get("layout") or "").strip()
-        if not layout or not (ROOT / "motion/templates" / layout / "template.html").exists():
+        if not layout or not (OP.template_dir(layout) / "template.html").exists():
             raise ValueError(f"版式「{layout or '（空）'}」不存在")
         data = b.get("data")
         if data is None: data = {}
@@ -3191,3 +3330,222 @@ def _apply_bilingual_to_tl(tl, pid, p, sc=None):
     cap_bi["lang"] = bi["lang"]
     cap_bi["src"] = OP.rel(active_f)
     tl["captions_bi"] = cap_bi
+
+
+def timeline_batch(pid, body):
+    """时间线多选批量操作：对选中的多个轨道块统一应用动效、运镜、人物特效、音效、开关素材或删除特效。"""
+    body = body or {}
+    blocks = body.get("blocks") or []
+    action = (body.get("action") or "").strip()
+    value = body.get("value")
+    prompt = (body.get("prompt") or "").strip()
+    if not isinstance(blocks, list) or not blocks:
+        raise ValueError("请先在时间线上多选至少一个模块")
+    if not action:
+        raise ValueError("缺少批量操作类型 action")
+
+    p = load(pid)
+    sc = _script(pid, p) or {}
+    by_id = {ln.get("id"): ln for ln in (sc.get("lines") or [])}
+
+    # 提取去重后的句号列表（保留时间线顺序）
+    line_ids = []
+    seen_ids = set()
+    for blk in blocks:
+        if not isinstance(blk, dict):
+            continue
+        lid = str(blk.get("id") or "").strip()
+        if lid and lid in by_id and lid not in seen_ids:
+            seen_ids.add(lid)
+            line_ids.append(lid)
+
+    ok_n = 0
+    errors = []
+
+    if action == "delete_blocks":
+        for blk in blocks:
+            if not isinstance(blk, dict):
+                continue
+            k = (blk.get("kind") or "").strip()
+            lid = str(blk.get("id") or "").strip()
+            try:
+                if k == "pfx" and lid:
+                    line_fx_act(pid, {"id": lid, "kind": "aroll_fx", "act": "delete"})
+                    ok_n += 1
+                elif k == "camfx" and lid:
+                    line_fx_act(pid, {"id": lid, "kind": "camera", "act": "delete"})
+                    ok_n += 1
+                elif k == "sfx" and lid:
+                    line_fx_act(pid, {"id": lid, "kind": "sfx", "act": "delete", "name": blk.get("name") or ""})
+                    ok_n += 1
+                elif k == "kw" and lid:
+                    line_fx_act(pid, {"id": lid, "kind": "kw_fx", "act": "delete", "word": blk.get("word") or ""})
+                    ok_n += 1
+                elif k == "fx" and lid:
+                    broll_act(pid, {"id": lid, "act": "off"})
+                    ok_n += 1
+            except Exception as ex:
+                errors.append(f"{lid or k}：{ex}")
+        if not ok_n and errors:
+            raise ValueError("；".join(errors[:3]))
+        return {"ok": True, "count": ok_n, "errors": errors, "msg": f"已批量处理 {ok_n} 个模块"}
+
+    if not line_ids:
+        raise ValueError("选中的模块中没有可批量修改的导演稿句子")
+
+    if action in ("broll_batch_search", "broll_batch_apply", "broll_auto_batch"):
+        import media as MD
+        from concurrent.futures import ThreadPoolExecutor
+        S = jload(W(pid) / "broll.json", {}) or {}
+        if not line_ids:
+            raise ValueError("请先选中包含口播句或素材块的模块")
+
+        if action in ("broll_batch_search", "broll_auto_batch"):
+            override_q = bool(body.get("override_query"))
+            limit = max(2, min(12, int(body.get("limit") or 6)))
+            aspect = p.get("aspect", "9x16")
+
+            def _search_one(lid):
+                ln = by_id[lid]
+                e = S.get(lid) or {}
+                vis = ln.get("visual") or {}
+                base_q = (e.get("query") or vis.get("query") or e.get("zh") or ln.get("text") or "").strip()
+                if prompt and override_q:
+                    raw_q = prompt
+                elif prompt:
+                    raw_q = f"{base_q} {prompt}".strip()
+                else:
+                    raw_q = base_q
+                q = MD.to_query(raw_q)
+                if not q:
+                    return lid, "", [], "缺少搜索词"
+                try:
+                    cands = MD.search(q, aspect, float(e.get("need") or 0))[:limit]
+                    return lid, q, cands, ("" if cands else f"「{q}」未搜到匹配素材")
+                except Exception as ex:
+                    return lid, q, [], str(ex)
+
+            items = []
+            with ThreadPoolExecutor(max_workers=4) as pool:
+                results = list(pool.map(_search_one, line_ids))
+
+            used_cands = set()
+            sc_dirty = False
+            for lid, q, cands, err in results:
+                ln = by_id[lid]
+                e = S.setdefault(lid, {})
+                if q:
+                    e["query"] = q
+                if cands:
+                    e["cands"] = cands
+                    ok_n += 1
+                elif err:
+                    errors.append(f"{lid}：{err}")
+
+                if action == "broll_auto_batch" and cands:
+                    chosen = next((c for c in cands if c.get("id") not in used_cands), cands[0])
+                    used_cands.add(chosen.get("id"))
+                    old_vis = ln.get("visual") or {"type": "aroll"}
+                    if old_vis.get("type") != "broll":
+                        keep = {k: v for k, v in old_vis.items() if k == "title"}
+                        ln["visual"] = {"type": "broll", "query": q, "alt": [], "zh": prompt or "", **keep}
+                        e["prev"] = old_vis
+                        sc_dirty = True
+                    e.update(pick=chosen, why="批量自动配素材", local="", off=False, err="")
+                    e.pop("offset", None); e.pop("motion", None); e.pop("m_built", None); e["stale"] = True
+
+                items.append({
+                    "id": lid,
+                    "text": (ln.get("text") or "")[:64],
+                    "query": q,
+                    "cands": cands,
+                    "current_id": (e.get("pick") or {}).get("id") or "",
+                    "error": err,
+                })
+
+            if sc_dirty and p.get("script"):
+                jsave(pdir(pid) / p["script"], sc)
+            jsave(W(pid) / "broll.json", S)
+            if action == "broll_auto_batch":
+                if not ok_n and errors:
+                    raise ValueError("批量自动配素材失败：" + "；".join(errors[:3]))
+                return {"ok": True, "count": ok_n, "errors": errors, "msg": f"已自动为 {ok_n}/{len(line_ids)} 句匹配素材（重新生成预览后生效）"}
+            return {"ok": True, "action": "broll_batch_search", "items": items, "count": ok_n, "total": len(line_ids), "errors": errors, "msg": f"已为 {ok_n}/{len(line_ids)} 句搜到候选素材"}
+
+        # broll_batch_apply
+        picks = body.get("picks") or []
+        if not isinstance(picks, list) or not picks:
+            raise ValueError("请先至少选择一条候选素材")
+        sc_dirty = False
+        for pk in picks:
+            if not isinstance(pk, dict):
+                continue
+            lid = str(pk.get("id") or "").strip()
+            cid = str(pk.get("cand") or "").strip()
+            if not lid or lid not in by_id or not cid:
+                continue
+            ln = by_id[lid]
+            e = S.setdefault(lid, {})
+            c = next((x for x in (e.get("cands") or []) if x.get("id") == cid), None)
+            if not c:
+                errors.append(f"{lid}：候选已失效")
+                continue
+            old_vis = ln.get("visual") or {"type": "aroll"}
+            if old_vis.get("type") != "broll":
+                keep = {k: v for k, v in old_vis.items() if k == "title"}
+                ln["visual"] = {"type": "broll", "query": e.get("query") or "", "alt": [], "zh": "", **keep}
+                e["prev"] = old_vis
+                sc_dirty = True
+            e.update(pick=c, why="批量选片", local="", off=False, err="")
+            e.pop("offset", None); e.pop("motion", None); e.pop("m_built", None); e["stale"] = True
+            ok_n += 1
+        if sc_dirty and p.get("script"):
+            jsave(pdir(pid) / p["script"], sc)
+        jsave(W(pid) / "broll.json", S)
+        if not ok_n and errors:
+            raise ValueError("批量应用素材失败：" + "；".join(errors[:3]))
+        return {"ok": True, "action": "broll_batch_apply", "count": ok_n, "errors": errors, "msg": f"已为 {ok_n} 句应用素材（重新生成预览后生效）"}
+
+    for lid in line_ids:
+        ln = by_id[lid]
+        try:
+            if action == "broll_motion":
+                if ((ln.get("visual") or {}).get("type") or "aroll") != "broll":
+                    broll_act(pid, {"id": lid, "act": "add", "query": ""})
+                broll_act(pid, {"id": lid, "act": "motion"})
+            elif action == "broll_custom_html":
+                if ((ln.get("visual") or {}).get("type") or "aroll") != "broll":
+                    broll_act(pid, {"id": lid, "act": "add", "query": ""})
+                motion_craft(pid, {"id": lid, "mode": "custom_html", "prompt": prompt})
+                motion_craft(pid, {"id": lid, "apply": True})
+            elif action in ("broll_off", "broll_on", "broll_remove"):
+                broll_act(pid, {"id": lid, "act": action.replace("broll_", "")})
+            elif action == "set_camera":
+                cam = str(value or "punch_in").strip()
+                line_fx_act(pid, {"id": lid, "kind": "camera", "act": "set", "name": cam})
+            elif action == "clear_camera":
+                line_fx_act(pid, {"id": lid, "kind": "camera", "act": "delete"})
+            elif action == "set_aroll_fx":
+                fx_nm = str(value or "").strip()
+                if not fx_nm:
+                    raise ValueError("请指定人物特效名称")
+                line_fx_act(pid, {"id": lid, "kind": "aroll_fx", "act": "set", "name": fx_nm})
+            elif action == "clear_aroll_fx":
+                line_fx_act(pid, {"id": lid, "kind": "aroll_fx", "act": "delete"})
+            elif action == "add_sfx":
+                sfx_nm = str(value or "").strip()
+                if not sfx_nm:
+                    raise ValueError("请指定音效名称")
+                line_fx_act(pid, {"id": lid, "kind": "sfx", "act": "add", "name": sfx_nm})
+            elif action == "clear_sfx":
+                for nm in list(ln.get("sfx") or []):
+                    line_fx_act(pid, {"id": lid, "kind": "sfx", "act": "delete", "name": nm})
+            else:
+                raise ValueError(f"不支持的批量操作：{action}")
+            ok_n += 1
+        except Exception as ex:
+            errors.append(f"{lid}：{ex}")
+
+    if not ok_n and errors:
+        raise ValueError("批量操作失败：" + "；".join(errors[:3]))
+    return {"ok": True, "count": ok_n, "errors": errors, "msg": f"已批量完成 {ok_n}/{len(line_ids)} 句" + (f"（{len(errors)} 句跳过）" if errors else "")}

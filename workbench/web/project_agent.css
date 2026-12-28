@@ -657,6 +657,11 @@ body.od-ag-active #tab-library #libBody {
 
 [data-od-drag-kind] {
   cursor: grab;
+  -webkit-user-drag: none;
+}
+[data-od-drag-kind] img,
+[data-od-drag-kind] a {
+  -webkit-user-drag: none;
 }
 [data-od-drag-kind]:active {
   cursor: grabbing;
@@ -665,6 +670,32 @@ body.od-ag-active #tab-library #libBody {
   opacity: .62;
   outline: 2px dashed rgba(255, 85, 0, 0.65);
   outline-offset: 2px;
+}
+body.od-card-dragging,
+body.od-card-dragging * {
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  cursor: grabbing !important;
+}
+.od-ag-drag-ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 99999;
+  pointer-events: none;
+  max-width: 280px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #FF701A 0%, #FF4D00 100%);
+  color: #FFFFFF;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 12px 28px rgba(255, 85, 0, 0.42), 0 0 0 1.5px rgba(255, 255, 255, 0.35);
+  transform: translate3d(-9999px, -9999px, 0);
 }
 
 /* 自定义快捷指令按钮与添加弹窗 */

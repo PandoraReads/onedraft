@@ -54,6 +54,10 @@ function odGoCreator(which) {   // which：'creator'（默认，创作者与目�
   }).observe(host, { childList: true, subtree: true });
 })();
 
+function odTilde(p) {
+  return String(p || '').replace(/^\/Users\/[^/]+/, '~').replace(/^[A-Za-z]:\\Users\\[^\\]+/, '~');
+}
+
 async function renderCreator(sec) {
   let C;
   try { C = await api('/api/config'); window.APP_CFG = Object.assign({}, window.APP_CFG || {}, C); }
@@ -119,6 +123,7 @@ async function renderAbout(sec) {
       <div class="abA-logo"><span class="dot"></span></div>
       <h3>${esc(C.brand_en || 'OneDraft')}</h3>
       <p class="abA-meta">${esc(A.tagline || '')}</p>
+      <div class="abA-ver"><span class="abA-vtag">当前版本：v${esc(C.version || 'dev')}</span><button type="button" class="btn sm ghost" id="abCheckUpd">检查更新</button><span class="abA-updres" id="abUpdRes"></span></div>
       ${A.author ? `<div class="abA-author"><i>${esc(A.author[0] || '')}</i><div><b>${esc(A.author)}</b><span>独立开发 · ${esc(A.author)}的数字花园</span></div></div>` : ''}
       <div class="abA-cs">${contacts.map((c) => c.url
         ? `<a class="abA-c" href="${esc(c.url)}" target="_blank" rel="noopener">${icon(c)}<span><b>${esc(c.label)}</b>${esc(c.value)}</span></a>`
@@ -128,6 +133,21 @@ async function renderAbout(sec) {
   const dot = sec.querySelector('.abA-logo .dot');
   if (dot) { const svg = document.querySelector('.brand .dot svg'); if (svg) dot.innerHTML = svg.outerHTML; }
   sec.querySelectorAll('[data-copy]').forEach((b) => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); toast('已复制微信号：' + b.dataset.copy); } catch { toast('微信号：' + b.dataset.copy); } });
+  const chk = $('#abCheckUpd', sec), res = $('#abUpdRes', sec);
+  if (chk && res) {
+    chk.onclick = async () => {
+      chk.disabled = true; chk.textContent = '检查中…'; res.innerHTML = '';
+      const info = window.odCheckUpdate ? await window.odCheckUpdate(true) : { error: '不可用' };
+      chk.disabled = false; chk.textContent = '检查更新';
+      if (info.error) res.innerHTML = `<span class="err">检查失败：${esc(info.error)}</span>`;
+      else if (info.has_update) {
+        res.innerHTML = `<span class="new">发现新版本 v${esc(info.latest)}</span> <button type="button" class="btn sm primary" id="abDlUpd">查看并下载</button>`;
+        $('#abDlUpd', res).onclick = () => window.odShowUpdateModal && window.odShowUpdateModal(info);
+      } else {
+        res.innerHTML = `<span class="ok">${info.is_dev ? `开发版（最新公开发布 v${esc(info.latest || '?')}）` : '已是最新版本'}</span>`;
+      }
+    };
+  }
 }
 
 // 首页：还没配 AI 模型时给一条引导（剪映没装也顺带提一句）

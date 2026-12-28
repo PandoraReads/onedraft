@@ -389,6 +389,70 @@ addEventListener('message',e=>{const t=window.__timelines.root;if(e.data==='rest
     return f"/files/_work/preview/{idx.relative_to(PREVIEW).as_posix()}", dur
 
 
+
+_GH_REPO = "PandoraReads/onedraft"
+_UPDATE_CACHE = {"ts": 0.0, "data": None}
+
+
+def _parse_semver(v: str):
+    m = re.search(r"(\d+)\.(\d+)\.(\d+)", str(v or ""))
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def _check_github_update(force: bool = False) -> dict:
+    import platform
+    now = time.time()
+    cur = app_version()
+    if not force and _UPDATE_CACHE["data"] and (now - _UPDATE_CACHE["ts"] < 21600):
+        res = dict(_UPDATE_CACHE["data"])
+        res["current"] = cur
+        return res
+    url = "https://" + "api.github.com/repos/" + _GH_REPO + "/releases/latest"
+    req = urllib.request.Request(url, headers={"User-Agent": "OneDraft-Updater", "Accept": "application/vnd.github+json"})
+    try:
+        with urllib.request.urlopen(req, timeout=6) as resp:
+            rel = json.loads(resp.read().decode("utf-8", "ignore"))
+    except Exception as e:
+        return {
+            "current": cur, "latest": "", "has_update": False,
+            "is_dev": _parse_semver(cur) is None, "release_url": "https://" + "github.com/" + _GH_REPO + "/releases",
+            "download_url": "", "asset_name": "", "notes": "", "published_at": "",
+            "checked_at": int(now), "error": str(e),
+        }
+    tag = str(rel.get("tag_name") or "").strip()
+    latest = tag.lstrip("vV")
+    cur_t, lat_t = _parse_semver(cur), _parse_semver(latest)
+    is_dev = cur_t is None
+    has_update = bool(cur_t and lat_t and lat_t > cur_t)
+    html_url = rel.get("html_url") or ("https://" + "github.com/" + _GH_REPO + "/releases")
+    assets = rel.get("assets") or []
+    dl_url, asset_name = html_url, ""
+    mach = (platform.machine() or "").lower()
+    if sys.platform == "darwin":
+        dmgs = [a for a in assets if str(a.get("name", "")).lower().endswith(".dmg")]
+        pick = None
+        if "arm" in mach or "aarch" in mach:
+            pick = next((a for a in dmgs if any(k in a.get("name", "").lower() for k in ("arm64", "apple", "silicon"))), None)
+        if not pick and dmgs:
+            pick = dmgs[0]
+        if pick and pick.get("browser_download_url"):
+            dl_url, asset_name = pick["browser_download_url"], pick.get("name", "")
+    elif sys.platform == "win32":
+        exes = [a for a in assets if str(a.get("name", "")).lower().endswith((".exe", ".msi", ".zip"))]
+        pick = next((a for a in exes if "win" in a.get("name", "").lower()), exes[0] if exes else None)
+        if pick and pick.get("browser_download_url"):
+            dl_url, asset_name = pick["browser_download_url"], pick.get("name", "")
+    data = {
+        "current": cur, "latest": latest or tag, "tag": tag, "has_update": has_update,
+        "is_dev": is_dev, "release_url": html_url, "download_url": dl_url, "asset_name": asset_name,
+        "notes": str(rel.get("body") or "")[:3000], "published_at": str(rel.get("published_at") or ""),
+        "checked_at": int(now), "error": "",
+    }
+    _UPDATE_CACHE["ts"] = now
+    _UPDATE_CACHE["data"] = data
+    return dict(data)
+
+
 class H(BaseHTTPRequestHandler):
     def log_message(self, *a): pass
 
@@ -508,6 +572,8 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/collect/img":
                 try: return self.send_file(CL.image(q.get("u", "")))
                 except Exception: return self.send_error(404)
+            if path == "/api/update/check":
+                return self.send_json(_check_github_update(force=(q.get("force") == "1")))
             if path == "/api/library": return self.send_json(library())
             if path == "/api/bgcards":
                 bm = P._bg_card_mod()
@@ -673,6 +739,9 @@ class H(BaseHTTPRequestHandler):
                     except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
                 if act == "line-layout":    # 项目页单句 Motion 版式修改（save / remove / ai_fill）
                     try: return self.send_json(P.line_layout_act(pid, self.body()))
+                    except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
+                if act in ("timeline-batch", "timeline/batch"):
+                    try: return self.send_json(P.timeline_batch(pid, self.body()))
                     except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
                 if act == "line-fx":        # 时间线直接编辑导演稿元素（人物特效 / 音效 / 关键词 / 贴纸 / 转场）
                     try: return self.send_json(P.line_fx_act(pid, self.body()))
@@ -894,7 +963,7 @@ class H(BaseHTTPRequestHandler):
                 return self.send_json({"ok": True, "path": str(tgt)})
             if path == "/api/open-external":   # Windows 桌面版的窗口是 Chromium 的应用窗口，站外的链接从它里面打开会出一个光秃秃的浏览器窗口：
                                                # 界面把它们交给这里，用系统默认浏览器打开（macOS 的窗口自己就会这么做）
-                if not (OP.IS_FROZEN and os.name == "nt"): return self.send_error(404)
+                if not OP.IS_FROZEN: return self.send_error(404)
                 u = urllib.parse.urlsplit(str(self.body().get("url") or ""))
                 if u.scheme not in ("http", "https") or not u.netloc: raise ValueError("只能打开 http / https 链接")
                 threading.Thread(target=webbrowser.open, args=(u.geturl(),), daemon=True).start()   # 默认浏览器第一次被叫起来可能要等一会，别占着这个请求

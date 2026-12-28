@@ -21,7 +21,7 @@ def _tpl_dir(name):
         return ROOT / "templates" / name
 
 
-def duration_for(template: str, data: dict) -> float:
+def duration_for(template: str, data: dict, tdir=None) -> float:
     try:   # 对标拆解 dbs12：给已有版式加的新模式（data["mode"]），命中 版式 + 模式 才用这里的时长
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import _gen_bd_dbs12
         _m = _gen_bd_dbs12.MODES.get(template, {}).get(str(data.get("mode") or ""))
@@ -89,7 +89,7 @@ def duration_for(template: str, data: dict) -> float:
             return round(max(1.0, min(60.0, float(data["duration"]))), 2)
         except (TypeError, ValueError):
             pass
-    tdir = _tpl_dir(template)
+    tdir = pathlib.Path(tdir) if tdir else _tpl_dir(template)
     mf = tdir / "meta.json"
     if mf.exists():
         try:
@@ -101,6 +101,23 @@ def duration_for(template: str, data: dict) -> float:
     if (tdir / "template.html").exists():
         return 5.0
     raise ValueError(f"unknown template {template}")
+
+
+def _normalize_html_assets(html: str) -> str:
+    import re
+    html = re.sub(r'((?:src|href)=["\'])(?:\.\./_shared/|\./)(base\.css|style\.css|ink\.js|vars\.js|gsap\.min\.js)(["\'])', r'\1\2\3', html, flags=re.I)
+    html = re.sub(r'(src=["\'])(?:[^"\']*/)?gsap(?:\.min)?\.js(?:\?[^"\']*)?(["\'])', r'\1gsap.min.js\2', html, flags=re.I)
+    if not re.search(r'src=["\']gsap\.min\.js["\']', html, flags=re.I):
+        tag = '<script src="gsap.min.js"></script>\n'
+        if re.search(r'<script\b', html, flags=re.I):
+            html = re.sub(r'(<script\b)', tag + r'\1', html, count=1, flags=re.I)
+        elif re.search(r'</head>', html, flags=re.I):
+            html = re.sub(r'(</head>)', tag + r'\1', html, count=1, flags=re.I)
+        elif re.search(r'</body>', html, flags=re.I):
+            html = re.sub(r'(</body>)', tag + r'\1', html, count=1, flags=re.I)
+        else:
+            html = tag + html
+    return html
 
 
 def main():
@@ -129,11 +146,11 @@ def main():
         data["highlight"] = str(data["highlight"])
     for k in ("highlight", "current", "hold"):
         if k in data: data[k] = str(data[k])
-    dur = duration_for(name, data)
+    dur = duration_for(name, data, tdir=tdir)
 
     work = pathlib.Path(tempfile.mkdtemp(prefix=f"mo-{name}-"))
     html = (tdir / "template.html").read_text(encoding="utf-8")
-    html = html.replace("__W__", str(W)).replace("__H__", str(H)).replace("__DUR__", str(dur))
+    html = _normalize_html_assets(html.replace("__W__", str(W)).replace("__H__", str(H)).replace("__DUR__", str(dur)))
     (work / "index.html").write_text(html, encoding="utf-8")
     shutil.copy(ROOT / "vendor/gsap.min.js", work / "gsap.min.js")
     shutil.copytree(ROOT / "vendor/fonts", work / "fonts")
@@ -145,7 +162,8 @@ def main():
     copy_extras(tdir, work)
 
     out = pathlib.Path(a.out).resolve(); out.parent.mkdir(parents=True, exist_ok=True)
-    cap = [sys.executable, str(ROOT / "tools/capture.py"), str(work / "index.html"), str(out)]
+    cap = [sys.executable, str(ROOT / "tools/capture.py"), str(work / "index.html"), str(out),
+           "--width", str(W), "--height", str(H), "--duration", str(dur)]
     if data["bg"] == "transparent":
         cap += ["--transparent"]
     if a.snapshot:
@@ -185,11 +203,11 @@ def build_page(template_dir, style_css, aspect, data, workdir=None):
             data[k] = json.dumps(v, ensure_ascii=False)
         elif isinstance(v, (int, float)) and k in ("highlight", "current", "hold"):
             data[k] = str(v)
-    dur = duration_for(name, data)
+    dur = duration_for(name, data, tdir=tdir)
     work = pathlib.Path(workdir) if workdir else pathlib.Path(tempfile.mkdtemp(prefix=f"mo-{name}-"))
     work.mkdir(parents=True, exist_ok=True)
     html = (tdir / "template.html").read_text(encoding="utf-8")
-    html = html.replace("__W__", str(W)).replace("__H__", str(H)).replace("__DUR__", str(dur))
+    html = _normalize_html_assets(html.replace("__W__", str(W)).replace("__H__", str(H)).replace("__DUR__", str(dur)))
     (work / "index.html").write_text(html, encoding="utf-8")
     shutil.copy(ROOT / "vendor/gsap.min.js", work / "gsap.min.js")
     if not (work / "fonts").exists():

@@ -108,7 +108,7 @@ async function renderAISettings(sec) {
       const defPid = C.default_provider || 'deepseek';
       const defName = (P[defPid] && P[defPid].name) || defPid;
       return `<table class="aitasks"><tbody>${tasks.map((t) => {
-        const allowDefault = t === 'caption_translate';
+        const allowDefault = t === 'caption_translate' || t === 'motion_html';
         const defOpt = allowDefault ? `<option value="" ${!T[t] ? 'selected' : ''}>跟随默认模型（${esc(defName)}）</option>` : '';
         return `<tr><td>${esc(names[t] || t)}</td><td><select data-task="${t}">${defOpt}${pids.map((k) => `<option value="${k}" ${T[t] === k ? 'selected' : ''}>${esc(P[k].name || k)}</option>`).join('')}</select></td>
       <td class="k" title="${use(t)}">${use(t)}</td></tr>`;

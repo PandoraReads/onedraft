@@ -126,6 +126,7 @@
     applyingId: '',
     selKey: '',
     selBlock: null,
+    selBlocks: [],
     pinnedCard: null, // { kind: 'draft'|'breakdown'|'collect', id, title }
     draggingCard: null,
   };
@@ -202,13 +203,17 @@
 
     if (st.tab === 'projects' && st.pid) {
       const sb = st.selBlock || null;
-      const sk = sb ? `${sb.kind || ''}:${sb.id || sb.key || ''}:${sb.i ?? ''}` : '';
+      const sbs = Array.isArray(st.selBlocks) ? st.selBlocks : [];
+      const sk = sbs.length > 1
+        ? 'multi:' + sbs.map((x) => `${x.kind || ''}:${x.id || x.key || ''}:${x.i ?? ''}:${x.name || x.word || ''}`).join('|')
+        : (sb ? `${sb.kind || ''}:${sb.id || sb.key || ''}:${sb.i ?? ''}` : '');
       return {
         visible: true,
         scope: 'project',
         targetId: String(st.pid),
         subTab: '',
         selBlock: sb,
+        selBlocks: sbs,
         selKey: sk,
       };
     }
@@ -513,7 +518,7 @@
 
   function renderCtx() {
     const meta = scopeMeta();
-    const txt = ctxLabel(S.selBlock);
+    const txt = (S.scope === 'project' && Array.isArray(S.selBlocks) && S.selBlocks.length > 1) ? `已多选 ${S.selBlocks.length} 个模块（${S.selBlocks.slice(0, 4).map((x) => x.id || x.key || x.kind).join('、')}${S.selBlocks.length > 4 ? '…' : ''}）` : ctxLabel(S.selBlock);
     const isPinned = !!(S.pinnedCard && S.pinnedCard.id && String(S.targetId) === String(S.pinnedCard.id));
     const pillHtml = isPinned
       ? `<span class="od-ag-ctx-txt" title="${escHtml(txt)}">${escHtml(txt)}</span><button type="button" class="od-ag-unpin" data-ag-unpin-card="1" title="取消锁定，恢复跟随当前页面">×</button>`
@@ -679,6 +684,7 @@
         message: text,
         provider: S.provider || '',
         sel_block: S.selBlock || null,
+        sel_blocks: (S.scope === 'project' && Array.isArray(S.selBlocks)) ? S.selBlocks : [],
         page_meta: { sub_tab: S.subTab || '', pinned_kind: (S.pinnedCard && S.pinnedCard.kind) || (S.subTab === 'library:layouts' && S.targetId ? 'motion_layout' : '') },
       });
       if (S.scopeKey === reqKey) {
@@ -782,6 +788,7 @@
       S.targetId = d.targetId;
       S.subTab = d.subTab;
       S.selBlock = d.selBlock;
+      S.selBlocks = Array.isArray(d.selBlocks) ? d.selBlocks : [];
       S.selKey = d.selKey;
       S.scopeKey = nextKey;
       S.messages = [];
@@ -794,6 +801,7 @@
     if (subChanged || selChanged) {
       S.subTab = d.subTab;
       S.selBlock = d.selBlock;
+      S.selBlocks = Array.isArray(d.selBlocks) ? d.selBlocks : [];
       S.selKey = d.selKey;
       renderCtx();
     }
@@ -928,69 +936,53 @@
     document.addEventListener('pointerdown', (e) => {
       if (!S.visible || S.dockMode !== 'expanded') return;
       if (S.busy || S.applyingId || S.draggingCard) return;
-      if (e.target && e.target.closest && e.target.closest('#odQuickModal')) return;
+      const el = (e.target && e.target.nodeType === 3) ? e.target.parentElement : e.target;
+      if (el && el.closest && (el.closest('#odQuickModal') || el.closest('[data-od-drag-kind]'))) return;
       if (layer.contains(e.target) || fab.contains(e.target)) return;
       setDockMode('capsule');
     }, true);
 
-    // 拖拽草稿 / 对标 / 采集卡片到浮窗或角标，锁定为当前上下文与修改目标
+    // 拖拽草稿 / 对标 / 动效版式卡片到浮窗或角标，锁定为当前上下文与修改目标
+    // 使用 Pointer Events 驱动（兼容 macOS WKWebView / pywebview 与主流浏览器，避免原生 HTML5 DnD 被 WebView 吞掉）
+    let pDrag = null;
+    let dragGhost = null;
+    let suppressClickUntil = 0;
+
+    const removeGhost = () => {
+      if (dragGhost) { dragGhost.remove(); dragGhost = null; }
+      document.body.classList.remove('od-card-dragging');
+    };
+
     const clearDragVisual = () => {
       S.draggingCard = null;
+      pDrag = null;
+      removeGhost();
       layer.classList.remove('od-ag-drop-active', 'od-ag-drop-over');
       fab.classList.remove('od-ag-drop-active', 'od-ag-drop-over');
       document.querySelectorAll('.od-dragging-card').forEach((el) => el.classList.remove('od-dragging-card'));
     };
 
-    document.addEventListener('dragstart', (e) => {
-      const target = e.target;
-      if (!target || !target.closest) return;
-      if (target.closest('.tl-chip, #drop .file, input, textarea, select')) return;
-      const cardEl = target.closest('[data-od-drag-kind]');
-      if (!cardEl) return;
-      const kind = cardEl.dataset.odDragKind;
-      const id = cardEl.dataset.odDragId;
-      if (!kind || !id) return;
-      const title = (cardEl.dataset.odDragTitle || id).trim();
-      const payload = { kind, id, title };
-      S.draggingCard = payload;
-      try {
-        const serialized = JSON.stringify(payload);
-        e.dataTransfer.setData('application/x-od-card', serialized);
-        e.dataTransfer.setData('text/plain', 'od-card:' + serialized);
-        e.dataTransfer.effectAllowed = 'copy';
-      } catch (err) {}
-      cardEl.classList.add('od-dragging-card');
-      if (S.visible) {
-        layer.classList.add('od-ag-drop-active');
-        fab.classList.add('od-ag-drop-active');
+    const hitTarget = (x, y) => {
+      const pad = 18;
+      if (S.visible && S.dockMode !== 'corner') {
+        const sh = document.getElementById('odAgShell');
+        if (sh) {
+          const r = sh.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0 && x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) {
+            return 'layer';
+          }
+        }
       }
-    });
-
-    document.addEventListener('dragend', clearDragVisual);
-
-    const hasCardDrag = (e) => {
-      if (S.draggingCard) return true;
-      try {
-        const types = [...(e.dataTransfer && e.dataTransfer.types || [])];
-        return types.includes('application/x-od-card') || types.includes('text/plain');
-      } catch (err) { return false; }
+      if (fab.classList.contains('show')) {
+        const r = fab.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0 && x >= r.left - pad && x <= r.right + pad && y >= r.top - pad && y <= r.bottom + pad) {
+          return 'fab';
+        }
+      }
+      return '';
     };
 
-    const handleCardDrop = (e) => {
-      if (!hasCardDrag(e)) return;
-      e.preventDefault();
-      e.stopPropagation();
-      let payload = S.draggingCard;
-      if (!payload) {
-        try { payload = JSON.parse(e.dataTransfer.getData('application/x-od-card') || 'null'); } catch (err) {}
-      }
-      if (!payload) {
-        try {
-          const txt = e.dataTransfer.getData('text/plain') || '';
-          if (txt.startsWith('od-card:')) payload = JSON.parse(txt.slice(8));
-        } catch (err) {}
-      }
-      clearDragVisual();
+    const pinDroppedCard = (payload) => {
       if (!payload || !payload.kind || !payload.id) return;
       S.pinnedCard = payload;
       setDockMode('expanded');
@@ -1001,20 +993,90 @@
       }, 60);
     };
 
-    [layer, fab].forEach((zone) => {
-      zone.addEventListener('dragover', (e) => {
-        if (!hasCardDrag(e)) return;
+    // 阻止 WKWebView / 浏览器对 [data-od-drag-kind] 卡片启动原生图片/链接拖拽，统一交由 Pointer 拖拽处理
+    document.addEventListener('dragstart', (e) => {
+      const el = (e.target && e.target.nodeType === 3) ? e.target.parentElement : e.target;
+      if (!el || !el.closest) return;
+      if (el.closest('.tl-chip, #drop .file, .wd-item, input, textarea, select')) return;
+      if (el.closest('[data-od-drag-kind]')) {
         e.preventDefault();
-        try { e.dataTransfer.dropEffect = 'copy'; } catch (err) {}
-        zone.classList.add('od-ag-drop-over');
-      });
-      zone.addEventListener('dragleave', (e) => {
-        if (!zone.contains(e.relatedTarget)) zone.classList.remove('od-ag-drop-over');
-      });
-      zone.addEventListener('drop', handleCardDrop);
-    });
+      }
+    }, true);
 
-    document.addEventListener('click', () => setTimeout(syncFromHost, 30));
+    document.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const el = (e.target && e.target.nodeType === 3) ? e.target.parentElement : e.target;
+      if (!el || !el.closest) return;
+      if (el.closest('.tl-chip, #drop .file, .wd-item, button, a, input, textarea, select, summary, label')) return;
+      const cardEl = el.closest('[data-od-drag-kind]');
+      if (!cardEl) return;
+      const kind = cardEl.dataset.odDragKind;
+      const id = cardEl.dataset.odDragId;
+      if (!kind || !id) return;
+      const title = (cardEl.dataset.odDragTitle || id).trim();
+      pDrag = {
+        cardEl,
+        payload: { kind, id, title },
+        startX: e.clientX,
+        startY: e.clientY,
+        active: false,
+      };
+    }, true);
+
+    document.addEventListener('pointermove', (e) => {
+      if (!pDrag) return;
+      if ((e.buttons & 1) === 0) {
+        if (pDrag.active) clearDragVisual();
+        else pDrag = null;
+        return;
+      }
+      if (!pDrag.active) {
+        if (Math.hypot(e.clientX - pDrag.startX, e.clientY - pDrag.startY) < 8) return;
+        pDrag.active = true;
+        S.draggingCard = pDrag.payload;
+        pDrag.cardEl.classList.add('od-dragging-card');
+        document.body.classList.add('od-card-dragging');
+        if (S.visible) {
+          layer.classList.add('od-ag-drop-active');
+          fab.classList.add('od-ag-drop-active');
+        }
+        dragGhost = document.createElement('div');
+        dragGhost.className = 'od-ag-drag-ghost';
+        dragGhost.textContent = `✦ 拖入 Agent：${pDrag.payload.title}`;
+        document.body.appendChild(dragGhost);
+      }
+      if (dragGhost) {
+        dragGhost.style.transform = `translate3d(${Math.round(e.clientX + 14)}px, ${Math.round(e.clientY + 14)}px, 0)`;
+      }
+      const hit = hitTarget(e.clientX, e.clientY);
+      layer.classList.toggle('od-ag-drop-over', hit === 'layer');
+      fab.classList.toggle('od-ag-drop-over', hit === 'fab');
+    }, true);
+
+    const finishPointerDrag = (e, cancelled) => {
+      if (!pDrag) return;
+      const wasActive = pDrag.active;
+      const payload = pDrag.payload;
+      const hit = (!cancelled && wasActive && e) ? hitTarget(e.clientX, e.clientY) : '';
+      clearDragVisual();
+      if (wasActive) {
+        suppressClickUntil = Date.now() + 260;
+        if (hit) pinDroppedCard(payload);
+      }
+    };
+
+    document.addEventListener('pointerup', (e) => finishPointerDrag(e, false), true);
+    document.addEventListener('pointercancel', (e) => finishPointerDrag(e, true), true);
+    window.addEventListener('blur', () => finishPointerDrag(null, true));
+
+    document.addEventListener('click', (e) => {
+      if (Date.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      setTimeout(syncFromHost, 30);
+    }, true);
   }
 
   window.addEventListener('DOMContentLoaded', () => {
@@ -1024,11 +1086,22 @@
     renderMessages();
     loadProviders();
     syncFromHost();
-    setInterval(syncFromHost, 450);
+    setInterval(() => { if (!document.hidden) syncFromHost(); }, 900);
   });
 
   window.OD_AGENT = {
     sync: syncFromHost,
+    openWithPrompt: (prefill) => {
+      syncFromHost();
+      setDockMode('expanded');
+      setTimeout(() => {
+        const inp = document.getElementById('odAgInput');
+        if (inp) {
+          if (prefill && !inp.value.trim()) inp.value = prefill;
+          inp.focus();
+        }
+      }, 60);
+    },
     reloadModels: loadProviders,
     focusInput,
     send: sendMessage,

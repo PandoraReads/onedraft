@@ -2077,3 +2077,26 @@ body.wd-dragging .wd-kwc { box-shadow: 0 0 0 2px color-mix(in srgb, #7A5CF5 25%,
 .wd-kwc {
   cursor: pointer;
 }
+
+
+/* ── macOS WKWebView / 桌面端性能与防白屏优化 ── */
+:root.is-desktop header,
+:root.is-desktop .dock,
+:root.is-desktop .plist-dock,
+:root.is-desktop .card,
+:root.is-desktop .bdc,
+:root.is-desktop .bdm,
+:root.is-desktop .lcard,
+:root.is-desktop .tcard,
+:root.is-desktop .hm-box,
+:root.is-desktop .hm-brow,
+:root.is-desktop .tl-insp,
+:root.is-desktop .pa-drawer,
+:root.is-desktop .modal,
+:root.is-desktop .drawer {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.bdc, .bdm, .lcard, .tcard, .hm-brow {
+  contain: layout style;
+}

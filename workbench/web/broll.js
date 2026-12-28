@@ -227,3 +227,140 @@ async function renderMediaSettings(sec, activeTab) {
   });
 }
 
+// ---------- 动效工坊抽屉（素材库版式 + AI 自由写 HTML 动画 + 存为素材库版式） ----------
+window.openCraft = function (pid, row, running) {
+  if (!row || !row.id) return;
+  const lid = row.id;
+  let mode = (row.m_mode === 'custom_html' || row.m_layout === 'custom-html') ? 'custom_html' : 'template';
+  let lastDraft = null;
+  const layouts = ((window.LIB && window.LIB.layouts) || []).filter((x) => x && x.name);
+  const layoutOpts = '<option value="">让 AI 自动挑选最合适的版式</option>' + layouts.map((l) =>
+    `<option value="${esc(l.name)}" ${l.name === row.m_layout ? 'selected' : ''}>${esc(l.label || l.name)}（${esc(l.name)}）${l.custom ? ' · 自定义' : ''}</option>`
+  ).join('');
+
+  const box = modal(`
+    <div class="craft-hd">
+      <div>
+        <h2>✨ 动效工坊 · ${esc(lid)}</h2>
+        <p class="craft-sub">既可调用素材库版式，也可让 AI 自由编写独立 HTML + GSAP 动画并实时预览</p>
+      </div>
+      <button type="button" class="btn sm ghost" id="crClose">✕</button>
+    </div>
+    ${row.text ? `<div class="craft-line"><span class="od-mark">本句口播</span><span>${esc(row.text)}</span></div>` : ''}
+    <div class="craft-mode" id="crMode">
+      <button type="button" data-cm="template" class="${mode === 'template' ? 'on' : ''}">📚 素材库版式</button>
+      <button type="button" data-cm="custom_html" class="${mode === 'custom_html' ? 'on' : ''}">✨ AI 自由写 HTML 动画</button>
+    </div>
+    <div class="craft-tpl-row" id="crTplRow" ${mode === 'custom_html' ? 'hidden' : ''}>
+      <label class="f">指定版式（可选）<select id="crLayout">${layoutOpts}</select></label>
+    </div>
+    <label class="f" style="margin-top:10px">
+      <span id="crPromptLbl">${mode === 'custom_html' ? '描述想要的 HTML 动效、图形结构、节奏或配色' : '动效提示词 / 画面要求（可选）'}</span>
+      <textarea id="crPrompt" rows="3" placeholder="${mode === 'custom_html' ? '例如：做成科技感数据爆发卡片，中间大号数字从 0 弹跳滚到 300%，四周带 SVG 发光圆环与底部三枚标签依次滑入' : '例如：突出核心数字对比，简洁明了'}">${esc(row.m_prompt || '')}</textarea>
+    </label>
+    <div class="craft-acts">
+      <button type="button" class="btn primary" id="crGen" ${running ? 'disabled' : ''}>${mode === 'custom_html' ? '✨ AI 编写 HTML 并渲染预览' : '▶ 生成预览'}</button>
+      <button type="button" class="btn" id="crApply" disabled>✓ 采纳这版动效</button>
+      <button type="button" class="btn ghost" id="crSaveLib" hidden>📦 存为素材库版式</button>
+      <span class="craft-status" id="crStatus"></span>
+    </div>
+    <div class="craft-prev" id="crPrev">
+      ${row.clip && row.motion ? `<div class="craft-prev-lbl">当前已生效的动效（${esc(row.m_layout === 'custom-html' ? 'AI 自由 HTML 动效' : (row.m_layout || '动效'))}）</div><video src="${esc(row.clip)}" controls loop muted playsinline></video>` : '<div class="craft-prev-empty">点击上方「生成预览」查看渲染效果，满意后再采纳</div>'}
+    </div>
+    <details class="craft-code" id="crCodeWrap" hidden><summary>查看 AI 生成的 HTML 源码</summary><pre id="crCode"></pre></details>
+  `);
+  box.style.width = 'min(740px, 95vw)';
+
+  const setStatus = (msg, isErr) => {
+    const el = $('#crStatus', box);
+    if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'craft-status' + (isErr ? ' err' : '');
+  };
+  const syncModeUI = () => {
+    $$('#crMode button', box).forEach((b) => b.classList.toggle('on', b.dataset.cm === mode));
+    $('#crTplRow', box).hidden = mode === 'custom_html';
+    $('#crPromptLbl', box).textContent = mode === 'custom_html' ? '描述想要的 HTML 动效、图形结构、节奏或配色' : '动效提示词 / 画面要求（可选）';
+    $('#crGen', box).textContent = mode === 'custom_html' ? '✨ AI 编写 HTML 并渲染预览' : '▶ 生成预览';
+    if ($('#crSaveLib', box)) $('#crSaveLib', box).hidden = !(lastDraft && lastDraft.mode === 'custom_html');
+  };
+  $('#crClose', box).onclick = closeModal;
+  $$('#crMode button', box).forEach((b) => b.onclick = () => { mode = b.dataset.cm; syncModeUI(); });
+
+  $('#crGen', box).onclick = async () => {
+    const btn = $('#crGen', box);
+    const promptTxt = ($('#crPrompt', box).value || '').trim();
+    const layoutVal = ($('#crLayout', box)?.value || '').trim();
+    btn.disabled = true;
+    $('#crApply', box).disabled = true;
+    setStatus(mode === 'custom_html' ? 'AI 正在写 HTML 动画并渲染预览（含 3 帧视觉自检，约 15–35 秒）…' : '正在渲染动效预览…');
+    try {
+      const payload = mode === 'custom_html'
+        ? { id: lid, mode: 'custom_html', prompt: promptTxt }
+        : { id: lid, mode: 'template', layout: layoutVal, prompt: promptTxt };
+      const r = await api(`/api/projects/${encodeURIComponent(pid)}/motion-craft`, payload);
+      lastDraft = r;
+      const chk = r.check;
+      const chkBadge = chk
+        ? (chk.ok ? '<span class="craft-chk ok">✓ 3 帧视觉自检通过</span>' : `<span class="craft-chk warn">⚠ 自检提示：${esc((chk.issues || []).join('；') || '建议微调提示词重试')}</span>`)
+        : '';
+      const vUrl = r.preview + (r.preview.includes('?') ? '&' : '?') + 't=' + Date.now();
+      $('#crPrev', box).innerHTML = `
+        <div class="craft-prev-lbl"><span>预览：${esc(r.mode === 'custom_html' ? (r.summary || 'AI 自由 HTML 动效') : r.layout)}（${r.need || ''}s）</span>${chkBadge}</div>
+        <video src="${esc(vUrl)}" controls autoplay loop muted playsinline></video>`;
+      if (r.mode === 'custom_html' && r.html) {
+        $('#crCodeWrap', box).hidden = false;
+        $('#crCode', box).textContent = r.html;
+        $('#crSaveLib', box).hidden = false;
+      } else {
+        $('#crCodeWrap', box).hidden = true;
+        $('#crSaveLib', box).hidden = true;
+      }
+      $('#crApply', box).disabled = false;
+      setStatus('预览已就绪，满意请点「采纳这版动效」');
+    } catch (ex) {
+      setStatus('生成失败：' + ex.message, true);
+      toast('动效生成失败：' + ex.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  $('#crApply', box).onclick = async () => {
+    const btn = $('#crApply', box);
+    btn.disabled = true;
+    setStatus('正在采纳并写入时间线…');
+    try {
+      await api(`/api/projects/${encodeURIComponent(pid)}/motion-craft`, { id: lid, apply: true });
+      toast(`${lid} 已采纳新动效，点「按现在的选择重新剪」合成进预览`);
+      closeModal();
+      if (typeof LAST !== 'undefined') LAST = '';
+      if (typeof renderProject === 'function') renderProject();
+    } catch (ex) {
+      setStatus('采纳失败：' + ex.message, true);
+      toast(ex.message, true);
+      btn.disabled = false;
+    }
+  };
+
+  $('#crSaveLib', box).onclick = async () => {
+    if (!lastDraft || !lastDraft.html) return;
+    const label = prompt('给这个新动效版式起个中文名（存入素材库后，其他项目也能直接复用）：', `AI 动效·${lid}`);
+    if (label === null) return;
+    const slug = prompt('版式英文 ID（小写字母/数字/连字符，留空自动生成）：', '');
+    if (slug === null) return;
+    const btn = $('#crSaveLib', box);
+    btn.disabled = true;
+    try {
+      const r = await api(`/api/projects/${encodeURIComponent(pid)}/motion-craft`, {
+        id: lid, act: 'save_to_library', label: label.trim() || `AI 动效·${lid}`, name: slug.trim(), html: lastDraft.html
+      });
+      toast(r.msg || '已存入素材库版式');
+      if (typeof refreshLib === 'function') refreshLib(false).catch(() => {});
+    } catch (ex) {
+      toast('入库失败：' + ex.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+};

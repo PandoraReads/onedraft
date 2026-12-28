@@ -62,7 +62,7 @@ def _available_layouts():
     return out[:30]
 
 
-def _build_context(pid, sel_block=None):
+def _build_context(pid, sel_block=None, sel_blocks=None):
     p = P.load(pid)
     sc = P._script(pid, p) or {}
     broll = P.jload(P.W(pid) / "broll.json", {}) or {}
@@ -122,6 +122,7 @@ def _build_context(pid, sel_block=None):
             },
         },
         "selected_block": sel_block or None,
+        "selected_blocks": sel_blocks or [],
         "raw_files": raw_files[:40],
         "available_layouts": _available_layouts(),
         "lines": lines_summary,
@@ -199,10 +200,16 @@ SYSTEM_PROMPT = """你是 OneDraft 视频剪辑工作台的项目级导演 Agent
    - act: "translate"（全量翻译） | "sync"（增量同步未译或已改句子） | "config"（仅改开关或样式/顺序，不调用 AI 翻译）
    - order: "main_top"（主上译下） | "bi_top"（译上主下）（可选）
 17. push_jianying：把当前项目一键导出/推送到剪映草稿（仅在用户明确要求导出剪映时使用）
+18. craft_custom_html_motion：不受现有素材库版式限制，让 AI 自由编写独立 HTML + CSS + GSAP/SVG 动画并渲染应用到指定句子（支持单句或批量多句）
+   - id: 单个句号（如 "L3"），与 ids 二选一
+   - ids: 多个句号数组（如 ["L3", "L4", "L5"]），批量为多句分别生成定制 HTML 动效
+   - prompt: 画面创意、动画节奏、视觉元素或配色要求
+   - apply: 是否渲染完成后直接采纳落地（默认 true）
 
 规则：
 - 如果用户只是提问、咨询或讨论（不需要改项目），ops 返回空数组 []。
 - 如果用户说了“这句”、“当前句”、“这里”，优先指向 selected_block.id；若未选中则根据上下文判断或在 reply 中说明。
+- 如果上下文中 selected_blocks 包含多个模块（用户已在时间线上框选/多选），且用户说了“这些”、“选中的”、“批量”、“全部”，请对 selected_blocks 中所有对应的句子/模块批量生成变更 ops（生成自由 HTML 动效可直接用 craft_custom_html_motion 的 ids 数组）。
 - 每次尽量精准、克制，不要改动用户没提到的无关句子。
 - 只输出合法 JSON，不要输出 markdown 代码块之外的闲话。"""
 
@@ -214,8 +221,9 @@ def chat(pid, body):
         raise ValueError("先输入你想让 Agent 做什么")
     provider = (body.get("provider") or "").strip() or None
     sel_block = body.get("sel_block") or None
+    sel_blocks = body.get("sel_blocks") if isinstance(body.get("sel_blocks"), list) else []
 
-    ctx = _build_context(pid, sel_block=sel_block)
+    ctx = _build_context(pid, sel_block=sel_block, sel_blocks=sel_blocks)
     hist = _load_hist(pid)
 
     # 拼装多轮上下文（最近 6 条对话）
@@ -493,6 +501,29 @@ def _exec_single_op(pid, o):
         if payload["act"] == "config":
             return f"双语字幕设置已更新（{'开启' if res.get('enabled') else '关闭'} · {lang_lbl}）"
         return f"双语字幕（{lang_lbl}）已完成，共 {len(res.get('items') or [])} 条"
+
+    if op == "craft_custom_html_motion":
+        ids = o.get("ids") if isinstance(o.get("ids"), list) else ([o.get("id")] if o.get("id") else [])
+        ids = [str(x).strip() for x in ids if str(x).strip()]
+        if not ids:
+            raise ValueError("缺少句号 id 或 ids")
+        prompt = (o.get("prompt") or "").strip()
+        do_apply = o.get("apply", True) is not False
+        p = P.load(pid)
+        sc = P._script(pid, p) or {}
+        by_id = {ln.get("id"): ln for ln in (sc.get("lines") or [])}
+        done_ids = []
+        for lid in ids:
+            ln = by_id.get(lid)
+            if not ln:
+                raise ValueError(f"找不到句子 {lid}")
+            if ((ln.get("visual") or {}).get("type") or "aroll") != "broll":
+                P.broll_act(pid, {"id": lid, "act": "add", "query": ""})
+            P.motion_craft(pid, {"id": lid, "mode": "custom_html", "prompt": prompt})
+            if do_apply:
+                P.motion_craft(pid, {"id": lid, "apply": True})
+            done_ids.append(lid)
+        return f"已为 {'、'.join(done_ids)} 生成{'并采纳' if do_apply else '预览'} AI 自由 HTML 动效"
 
     raise ValueError(f"不支持的 Agent 操作：{op}")
 
@@ -1185,6 +1216,13 @@ COLLECT_SYSTEM_PROMPT += """
    - title: 新项目标题（必填）
    - aspect: "9x16"（默认） | "16x9"
    - mode: "talking" | "tts" | "screencast"
+12. motion_layout_create：从零新建一个可复用的自定义 Motion 动效版式并入库到素材库
+   - name: 版式英文目录 ID（必填，仅小写字母/数字/连字符，如 "cyber-kpi-burst"）
+   - label: 中文展示名称（必填，如 "赛博数据爆发卡"）
+   - template_html: 完整 template.html 代码（必填，必须含 id="root"、__W__px、__H__px、window.__VARS__ 与 window.__timelines['root']）
+   - demo_data: 可选 dict，默认预览示例数据（写入 examples/demo.json）
+   - meta: 可选 dict（duration、tone、intents、when、example）
+   - overwrite: 可选 bool，是否覆盖同名自定义版式（默认 false）
 
 规则：
 - 当 focused_item.kind == "motion_layout" 时，用户已拖拽锁定该动效版式，修改动画节奏、字号、配色、排版、透明底适配或示例文案时，使用 motion_layout_update，优先用 html_edits 做精准局部替换，严禁破坏 id="root"、__W__px、__H__px、window.__VARS__ 和 window.__timelines['root']。
@@ -1658,6 +1696,39 @@ def _exec_scoped_op(scope, tid, o):
             label_t = (o.get("topic") or new_cid or "新选题").strip()
             return {"text": f"已将采集笔记转为选题草稿：{label_t}", "link": {"kind": "draft", "id": new_cid, "label": f"打开草稿：{label_t}"}}
 
+        if op == "motion_layout_create":
+            raw_name = (o.get("name") or "").strip().lower()
+            lname = re.sub(r"[^a-z0-9-]+", "-", raw_name).strip("-")
+            if not lname or len(lname) < 2:
+                raise ValueError("版式 name 必须为至少 2 字符的小写英文/数字/连字符 slug")
+            tpl_html = (o.get("template_html") or "").strip()
+            if 'id="root"' not in tpl_html and "id='root'" not in tpl_html:
+                raise ValueError('template_html 缺少 id="root" 容器，已拒绝创建')
+            if "__timelines" not in tpl_html:
+                raise ValueError("template_html 缺少 window.__timelines['root'] 时间轴注册，已拒绝创建")
+            dst = OP.custom_templates_dir() / lname
+            if dst.exists() and not o.get("overwrite"):
+                raise ValueError(f"素材库已存在同名版式「{lname}」，请换一个 name 或设置 overwrite=true")
+            dst.mkdir(parents=True, exist_ok=True)
+            (dst / "template.html").write_text(tpl_html, encoding="utf-8")
+            ex_dir = dst / "examples"
+            ex_dir.mkdir(parents=True, exist_ok=True)
+            P.jsave(ex_dir / "demo.json", o.get("demo_data") if isinstance(o.get("demo_data"), dict) else {})
+            meta_in = o.get("meta") if isinstance(o.get("meta"), dict) else {}
+            label = (o.get("label") or meta_in.get("label") or lname).strip()
+            meta_obj = {
+                "label": label,
+                "duration": float(meta_in.get("duration") or 4.5),
+                "tone": (meta_in.get("tone") or "AI创作").strip(),
+                "intents": meta_in.get("intents") if isinstance(meta_in.get("intents"), list) else [],
+                "when": (meta_in.get("when") or "").strip(),
+                "example": (meta_in.get("example") or "").strip(),
+                "custom": True,
+            }
+            P.jsave(dst / "meta.json", meta_obj)
+            _refresh_motion_catalog()
+            return {"text": f"已新建动效版式「{label}」（{lname}）并入库", "link": {"kind": "motion_layout", "id": lname, "label": f"预览版式：{label}"}}
+
         if op == "motion_layout_update":
             lname = (o.get("name") or tid or "").strip()
             ldir = _writable_motion_layout_dir(lname)
@@ -1815,7 +1886,7 @@ def _collect_op_files(scope, ops, tid=""):
                 if bid and bid not in ("library", "_trash"):
                     ed = OP.BREAKDOWN / bid
                     paths.extend([ed / "breakdown.json", ed / "ai_report.md", ed / "ai_report.html"])
-            elif op == "motion_layout_update":
+            elif op in ("motion_layout_update", "motion_layout_create"):
                 lname = (o.get("name") or tid or "").strip()
                 ldir = _writable_motion_layout_dir(lname)
                 if ldir:
