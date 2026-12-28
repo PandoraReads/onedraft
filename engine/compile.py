@@ -319,7 +319,7 @@ def compile_timeline(tl, name=None):
                                  speed=g["speed"], volume=rec.get("volume", 0), clip_settings=rec_cs())
             done = look.apply(seg, g.get("look", rec.get("look")))
             if done: log.append(f"  录屏 {cur/US:.1f}s：" + "、".join(done))
-            # 黑边默认用模糊背景（Rae 12-03 选定）；"fill": false 关闭；只在没有装饰框背景时生效
+            # 黑边默认用模糊背景；"fill": false 关闭；只在没有装饰框背景时生效
             fill = rec.get("fill", "blur" if not bg and not rec.get("window") else None)
             if isinstance(fill, list): fill = fill[min(len(fill) - 1, segs.index(g))]
             if fill == "blur": seg.add_background_filling("blur", rec.get("blur", 0.375))

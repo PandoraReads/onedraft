@@ -27,7 +27,7 @@ STAGES = [
     ("preview", "合成预览"),
     ("push", "推送剪映"),
 ]
-AUTO = [s for s, _ in STAGES if s != "push"]          # 一键剪辑：到预览为止，推送由 Rae 确认
+AUTO = [s for s, _ in STAGES if s != "push"]          # 一键剪辑：到预览为止，推送由作者确认
 
 _running = {}      # pid -> thread
 _queued = set()    # 等待空位的项目
@@ -345,7 +345,7 @@ def stage_plan(pid, st):
     note = (p.get("rework_note") or "").strip()
     _log(pid, st, f"AI 正在读 {len(segs)} 段转写、定保留区间…")
     import ai
-    prompt = (REWORK_PROMPT.format(note="Rae 的要求：" + note if note else "（没有特别要求：去掉口误、重复、废话和过长铺垫，保住钩子和干货，成片尽量紧凑）")
+    prompt = (REWORK_PROMPT.format(note="作者的要求：" + note if note else "（没有特别要求：去掉口误、重复、废话和过长铺垫，保住钩子和干货，成片尽量紧凑）")
               + "\n【转写】\n" + json.dumps(segs, ensure_ascii=False)[:60000])
     r = ai.chat_json("rework", "你是剪辑师，只输出 JSON。", prompt)
     keep, prev_end = [], -1.0
@@ -797,7 +797,7 @@ def stack_bg(P, asp):
 def frame_png(pid, p):
     """竖版装饰框（录屏放在窗口里）。按项目生成，不带旧示例里的栏目名；款式 / 配色可在 project.json 的 frame 里改。"""
     css, st_nm = _style_css(p), style_name(p)
-    fr = {"frame": "tape", "palette": "cream", "title": "", "subtitle": "", "brand": "@潘多拉的数字花园", **(p.get("frame") or {})}
+    fr = {"frame": "tape", "palette": "cream", "title": "", "subtitle": "", "brand": "@你的账号名", **(p.get("frame") or {})}
     f = W(pid) / f"frame_{hashlib.md5(json.dumps([st_nm, fr], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:8]}.png"
     if not f.exists():
         snapshot_layout("vertical-frame", css, "9x16", fr, str(f), t=60)
