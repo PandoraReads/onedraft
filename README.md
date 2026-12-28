@@ -8,7 +8,7 @@
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/macOS%20%C2%B7%20Windows-black)](../../releases)
-[![Download](https://img.shields.io/badge/Download-v0.4.0-004AEF)](../../releases)
+[![Download](https://img.shields.io/badge/Download-v0.5.0-004AEF)](../../releases)
 
 [🍎 下载 macOS 版](../../releases) · [🪟 下载 Windows 版](../../releases) · [📖 使用教程](https://onedraft.app/tutorial/) · [🛠️ 从源码运行](#-从源码运行) · [🤖 给 Agent 用](#-给-agent-用cli--http)
 
@@ -38,6 +38,8 @@ OneDraft 的做法是把这件事前置成一份契约——**导演稿**：逐�
 - ✂️ **剪辑设计**：全片选一句重点句，工作台在它前面留半拍静音、前后句保持素；成片自检（节奏、转场密度、字幕长度、音效密度）。
 - 🔍 **对标拆解库**：贴链接入库 → Agent 拆解 → 结构模板 / 标题公式 / 封面模板 / 开头模式入库，写新稿时直接套用。只拆结构、重做画面。
 - 🎵 **素材库内置**：音乐音效目录、剪映文字模板 / 花字 / 转场 / 贴纸，以及 Pexels / Pixabay 空镜自动匹配、AI 封面生图、AI 视频生成当空镜（都可选，自带 Key；AI 生图和视频按你的接口计费）。
+- 🧠 **模型任选**：大模型 API（DeepSeek、智谱 GLM、Kimi、通义、OpenAI 等任何 OpenAI 兼容接口）+ 本地 Agent CLI 订阅（Claude Code、Codex、Gemini CLI 等 20 多家，走你自己的订阅免 API Key）+ 包月 Coding/Token 套餐通道；写稿、拆解、导演稿、项目页 Agent 都用它。
+- 🎙️ **项目页 Agent 浮窗**：项目页底部悬浮一个 Agent，用自然语言说「把这句版式换成数据卡」「运镜再快一点」，它给出结构化变更提案，你确认后执行、可撤销。
 - 🤖 **Agent 原生**：完整的 CLI 和本地 HTTP API，外部 agent（Codex、Claude 等）可以读项目、改导演稿、跑流水线；仓库里的 `AGENTS.md` 就是给 agent 看的接入说明。
 - 🔒 **本地优先**：素材、转写、版式渲染全在本机；API Key 只存在你用户目录的配置文件里，不进项目文件夹、不上传。
 
