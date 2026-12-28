@@ -82,7 +82,7 @@ def create(title, aspect="9x16", style="", script_src=None, mode="talking"):
     if mode == "tts": p.update(look="", pip_on_broll=False, aroll_fx_off=True, motion_transparent=False)   # 配音 + 素材：没有真人画面，不美颜、不缩小窗
     if mode == "rework": p.update(look="", pip_on_broll=False, motion_transparent=False)   # 12-15 成片重剪：素材就是一条成片，没有出镜画面可美颜 / 缩小窗
     if script_src:
-        shutil.copy(ROOT / script_src, pdir(pid) / "script.json"); p["script"] = "script.json"; p["script_src"] = str(script_src)   # 12-11 记住来自哪份草稿：B-roll 改动要同步回去
+        shutil.copy(OP.resolve(script_src), pdir(pid) / "script.json"); p["script"] = "script.json"; p["script_src"] = str(script_src)   # 12-11 记住来自哪份草稿：B-roll 改动要同步回去
         sc = jload(pdir(pid) / "script.json", {})
         p["aspect"] = sc.get("aspect", aspect)
         if sc.get("packaging_preset"): p["packaging"] = sc["packaging_preset"]
@@ -783,7 +783,7 @@ def stack_bg(P, asp):
     cols = (P.get("screens") or {}).get("bg") or ["#141A33", "#5A1A2B"]
     Wd, Ht = CANVAS[asp]
     out = OP.WORK / f"stackbg_{hashlib.md5(json.dumps([cols, asp]).encode()).hexdigest()[:10]}.png"
-    if out.exists(): return str(out.relative_to(ROOT))
+    if out.exists(): return OP.rel(out)
     c = [tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) for h in cols]
     im = Image.new("RGB", (Wd, Ht)); px = im.load()
     for y in range(Ht):
@@ -795,7 +795,7 @@ def stack_bg(P, asp):
     noise = noise.resize((Wd, Ht)).filter(ImageFilter.GaussianBlur(0.6))
     im = Image.blend(im, Image.merge("RGB", (noise, noise, noise)), 0.035)
     out.parent.mkdir(parents=True, exist_ok=True); im.save(out)
-    return str(out.relative_to(ROOT))
+    return OP.rel(out)
 
 
 def frame_png(pid, p):
@@ -1849,7 +1849,7 @@ def stage_preview(pid, st):
             fc.append(f"[{last}][pip{gi}]overlay={ppos}:enable='{en}'[lp{gi}]"); last = f"lp{gi}"
     # 字幕（ASS：按 timeline.captions 套用包装里的颜色、描边、底框、字号、关键词高亮）
     cap_cfg = tl.get("captions") or {}
-    caps = jload(ROOT / cap_cfg["src"], {}).get("captions", [])
+    caps = jload(OP.resolve(cap_cfg["src"]), {}).get("captions", [])
     ass = W(pid) / "preview.ass"; dflt_font = {"darwin": "PingFang SC", "win32": "Microsoft YaHei"}.get(sys.platform, "Noto Sans CJK SC")
     font = cap_cfg.get("font") if cap_cfg.get("font") and cap_cfg.get("font") != "系统" else dflt_font
     def _ass_col(hx, alpha=1.0):
@@ -1893,7 +1893,7 @@ def stage_preview(pid, st):
     body = [f"Dialogue: 0,{ts(c['start'])},{ts(max(c['end'], c['start'] + 0.4))},S,,0,0,0,,{{\\pos({pw // 2},{yy})}}{_fmt_cap(c['text'])}" for c in caps]
     bi_cfg = tl.get("captions_bi") or {}
     if bi_cfg and bi_cfg.get("src"):
-        bi_caps = jload(ROOT / bi_cfg["src"], {}).get("captions", [])
+        bi_caps = jload(OP.resolve(bi_cfg["src"]), {}).get("captions", [])
         if bi_caps:
             font2 = bi_cfg.get("font") if bi_cfg.get("font") and bi_cfg.get("font") != "系统" else dflt_font
             pri_col2 = _ass_col(bi_cfg.get("color") or cap_cfg.get("color") or "#FFFFFF")
@@ -2108,7 +2108,7 @@ def draft_script(pid, p=None):
         try: d = json.loads(f.read_text(encoding="utf-8"))
         except Exception: continue
         if [l.get("text") for l in d.get("lines", [])][:6] == sig:
-            p["script_src"] = str(f.relative_to(ROOT)); save(pid, p); return f
+            p["script_src"] = OP.rel(f); save(pid, p); return f
     return None
 
 
@@ -3189,5 +3189,5 @@ def _apply_bilingual_to_tl(tl, pid, p, sc=None):
     cap_bi["order"] = order
     cap_bi["gap"] = gap
     cap_bi["lang"] = bi["lang"]
-    cap_bi["src"] = str(active_f.relative_to(ROOT))
+    cap_bi["src"] = OP.rel(active_f)
     tl["captions_bi"] = cap_bi

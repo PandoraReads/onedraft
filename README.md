@@ -8,7 +8,7 @@
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/macOS%20%C2%B7%20Windows-black)](../../releases)
-[![Download](https://img.shields.io/badge/Download-v0.5.0-004AEF)](../../releases)
+[![Download](https://img.shields.io/badge/Download-v0.5.1-004AEF)](../../releases)
 
 [🍎 下载 macOS 版](../../releases) · [🪟 下载 Windows 版](../../releases) · [📖 使用教程](https://onedraft.app/tutorial/) · [🛠️ 从源码运行](#-从源码运行) · [🤖 给 Agent 用](#-给-agent-用cli--http)
 

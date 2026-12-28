@@ -9,8 +9,13 @@ import base64
 import json
 import os
 import pathlib
+import sys
 import urllib.error
 import urllib.request
+
+_WB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "workbench")
+if _WB not in sys.path: sys.path.insert(0, _WB)
+import od_paths as OP
 
 
 class AIImageError(RuntimeError):
@@ -19,7 +24,9 @@ class AIImageError(RuntimeError):
 
 def _read_openai_env():
     e = {}
-    p = pathlib.Path.home() / ".opencut" / "openai.env"
+    p = OP.CONF_DIR / "openai.env"
+    if not p.exists():
+        p = pathlib.Path.home() / ".opencut" / "openai.env"
     if p.exists():
         for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
             s = line.strip()
@@ -101,7 +108,7 @@ def _endpoint(base):
 def generate_image(prompt, aspect="9x16", out_path=None, cfg=None, timeout=180):
     r = resolve_config(cfg)
     if not r["key"]:
-        raise AIImageError("未找到生图 API Key（请在 ~/.opencut/openai.env 中配置 OPENAI_API_KEY）")
+        raise AIImageError("未找到生图 API Key（请在「常用设置 → 素材与配音 → AI 图片生成」或配置目录 openai.env 中配置）")
     size = size_for_aspect(aspect)
     body = json.dumps({
         "model": r["model"],

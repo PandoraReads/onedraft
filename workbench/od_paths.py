@@ -322,6 +322,11 @@ def custom_audio_dir():
     return CONF_DIR / "motion" / "custom_audio"
 
 
+def custom_bg_cards_dir():
+    """用户上传的自定义背景卡（MP4/图片及缩略图）：文件和 index.json 都在这里（应用版的程序目录只读）。"""
+    return CONF_DIR / "motion" / "bg_cards"
+
+
 def template_dir(name):
     """某个版式的目录：用户上传的优先，没有就用程序里的；都没有时给出程序里的位置（调用方自己判断存不存在）。
     版式名只认字母、数字、下划线和连字符（它来自导演稿），别的写法不去配置目录里找。"""

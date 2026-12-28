@@ -24,6 +24,8 @@
 
 .player { position: relative; border-radius: 18px; overflow: hidden; background: var(--ink); box-shadow: var(--shadow-float); }
 .player video { width: 100%; display: block; height: auto; background: var(--ink); }
+/* 隐藏原生控制条左下角的播放键（居中按钮替代它），保留进度条 / 音量 / 全屏 */
+.player video::-webkit-media-controls-play-button { display: none !important; }
 .pv-play { position: absolute; inset: 0; margin: auto; width: 78px; height: 78px; border: 0; border-radius: 50%; background: rgba(4, 6, 47, .55); backdrop-filter: blur(6px); color: #fff; display: grid; place-items: center; cursor: pointer; transition: opacity .2s, transform .15s, background .15s; }
 .pv-play svg { width: 30px; height: 30px; margin-left: 4px; }
 .pv-play:hover { transform: scale(1.07); background: rgba(4, 6, 47, .72); }

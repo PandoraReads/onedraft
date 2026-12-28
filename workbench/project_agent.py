@@ -10,6 +10,7 @@ import copy, json, re, time
 from pathlib import Path
 
 import ai
+import od_paths as OP
 import pipeline as P
 
 MAX_HISTORY = 40
@@ -52,7 +53,7 @@ def clear_history(pid):
 
 
 def _available_layouts():
-    cat = P.jload(P.ROOT / "motion/catalog/layouts.json", {}) or {}
+    cat = (OP.layout_catalog() or {})
     out = []
     for x in cat.get("layouts") or []:
         name = x.get("name")
@@ -570,8 +571,8 @@ def _scope_hist_path(scope, target_id=""):
     if scope == "project" and tid:
         return _hist_path(tid)
     if scope == "draft" and tid:
-        return P.ROOT / "scripts" / tid / "agent_history.json"
-    work_dir = P.ROOT / "_work"
+        return OP.SCRIPTS / tid / "agent_history.json"
+    work_dir = OP.WORK
     work_dir.mkdir(parents=True, exist_ok=True)
     if scope == "draft":
         return work_dir / "agent_history_drafts.json"
@@ -663,7 +664,7 @@ def _build_draft_context(cid, sel_block=None, page_meta=None):
         "text": (l.get("text") or "")[:120],
     } for l in (dd.get("lines") or [])[:80]]
     pub_sections = []
-    pub_path = P.ROOT / "scripts" / cid / "发布文案.md"
+    pub_path = OP.SCRIPTS / cid / "发布文案.md"
     if pub_path.exists():
         try:
             parsed_pub = D.parse_publish(pub_path.read_text(encoding="utf-8", errors="ignore")) or []
@@ -813,16 +814,17 @@ HOME_SYSTEM_PROMPT = """你是 OneDraft 视频工作台的首页总控 Agent。�
    - aspect: "9x16"（默认） | "16x9"
    - mode: "talking"（口播，默认） | "tts"（配音+素材） | "screencast"（纯录屏）
    - style: 可选风格包名
-2. create_draft：新建一条选题草稿
+2. home_start_flow：在首页启动一条 AI 写稿/复刻流水线（自动新建草稿并依次写口播稿、导演稿、发布文案）——【创建草稿/选题的默认操作】
+   - text: 用户的完整选题描述、要求或对标链接（必填；若用户未给出选题则在 reply 中追问并令 ops=[]）
+   - aspect: "9x16"（默认） | "16x9"
+   - record_mode: "talking"（默认） | "tts" | "screencast"
+3. create_draft：仅新建一条空白选题草稿（不触发 AI 写稿流水线）——【仅在用户明确要求「不走流水线 / 只建空草稿 / 先记选题不写稿」时使用】
    - topic: 选题标题（必填；若用户未给出选题则在 reply 中追问并令 ops=[]）
    - aspect: "9x16"（默认） | "16x9"
    - note: 可选备注或大纲思路
-3. home_start_flow：在首页直接启动一条 AI 写稿/复刻流水线（自动写口播稿、导演稿、发布文案）
-   - text: 用户的完整选题描述或对标链接
-   - aspect: "9x16"（默认） | "16x9"
-   - record_mode: "talking"（默认） | "tts" | "screencast"
 
 规则：
+- 只要用户要求「创建草稿 / 新建草稿 / 新建选题草稿 / 起个稿 / 写一条视频」，默认一律返回 home_start_flow 走完整写稿流水线（不要用 create_draft）；只有当用户明确指定「不走流水线 / 只建空草稿 / 先存个选题不写稿」时，才用 create_draft。
 - 如果用户只是问进度、问今天该先做什么、或者闲聊讨论，直接基于 video_board 和 recent_flows 回答，ops 返回空数组 []。
 - 只输出合法 JSON，不要输出 markdown 代码块之外的闲话。"""
 
@@ -904,18 +906,36 @@ def _build_review_context(page_meta=None):
     }
 
 
-def _find_motion_layout_dir(name):  # 返回合法的 motion/templates/<name> 目录
+def _find_motion_layout_dir(name):  # 返回合法的 motion/templates/<name> 目录（优先用户自定义目录）
     name = (name or "").strip()
     if not re.match(r"^[a-zA-Z0-9_-]{1,64}$", name):
         return None
-    d = P.ROOT / "motion" / "templates" / name
+    d = OP.template_dir(name)
     if d.is_dir() and (d / "template.html").exists():
         return d
     return None
 
 
+def _writable_motion_layout_dir(name):  # 应用版不可写包内内置版式，修改前先复制一份到用户自定义目录覆盖
+    d = _find_motion_layout_dir(name)
+    if not d:
+        return None
+    if OP.IS_FROZEN:
+        cust_root = OP.custom_templates_dir().resolve()
+        if cust_root not in d.resolve().parents:
+            dst = OP.custom_templates_dir() / d.name
+            if not (dst / "template.html").exists():
+                import shutil
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copytree(d, dst, dirs_exist_ok=True)
+            return dst
+    return d
+
+
 def _refresh_motion_catalog():
-    import sys
+    import os, sys
+    if OP.IS_FROZEN or not os.access(P.ROOT / "motion" / "catalog", os.W_OK):
+        return
     tools_dir = str(P.ROOT / "motion" / "tools")
     if tools_dir not in sys.path:
         sys.path.insert(0, tools_dir)
@@ -929,7 +949,7 @@ def _refresh_motion_catalog():
 def _build_collect_context(target_id="", page_meta=None):
     import collect as CL
     page_meta = page_meta or {}
-    bd_root = P.ROOT / "breakdown"
+    bd_root = OP.BREAKDOWN
     tid = (target_id or "").strip()
     pkind = (page_meta.get("pinned_kind") or "").strip()
     is_motion_focus = (pkind == "motion_layout") or (page_meta.get("sub_tab") == "library:layouts" and bool(_find_motion_layout_dir(tid)))
@@ -983,7 +1003,7 @@ def _build_collect_context(target_id="", page_meta=None):
         if ml_dir:
             tpl_raw = (ml_dir / "template.html").read_text(encoding="utf-8", errors="ignore")
             meta = P.jload(ml_dir / "meta.json", {}) or {}
-            usage_all = P.jload(P.ROOT / "motion" / "catalog" / "layout_usage.json", {}) or {}
+            usage_all = OP.layout_usage() or {}
             usage = (usage_all.get("layouts") or {}).get(tid) or {}
             ex_dir = ml_dir / "examples"
             ex_files = sorted(ex_dir.glob("*.json")) if ex_dir.exists() else []
@@ -1255,7 +1275,7 @@ def chat_scoped(scope, target_id, body):
 def _snapshot_draft(cid):
     if not cid:
         return {}
-    d = P.ROOT / "scripts" / cid
+    d = OP.SCRIPTS / cid
     pub_p = d / "发布文案.md"
     return {
         "cid": cid,
@@ -1270,7 +1290,7 @@ def _restore_draft_snapshot(snap):
     cid = (snap or {}).get("cid")
     if not cid:
         raise ValueError("当前操作没有可撤销的草稿快照")
-    d = P.ROOT / "scripts" / cid
+    d = OP.SCRIPTS / cid
     for fn, key in (("draft.json", "draft"), ("voice.json", "voice"), ("script.json", "script")):
         if snap.get(key) is not None:
             P.jsave(d / fn, snap[key])
@@ -1376,7 +1396,7 @@ def _exec_scoped_op(scope, tid, o):
             changes = o.get("changes") or []
             if not isinstance(changes, list) or not changes:
                 raise ValueError("没有指定要修改的导演稿句子")
-            sf = P.ROOT / "scripts" / tid / "script.json"
+            sf = OP.SCRIPTS / tid / "script.json"
             if not sf.exists():
                 raise ValueError("当前草稿还没有导演稿（请先生成导演稿）")
             sc = P.jload(sf, {}) or {}
@@ -1499,7 +1519,7 @@ def _exec_scoped_op(scope, tid, o):
             if cat not in _LIB_CATALOG:
                 raise ValueError(f"不支持的素材库分类：{cat}")
             fn, pre = _LIB_CATALOG[cat]
-            fp = P.ROOT / "breakdown" / "library" / fn
+            fp = OP.BREAKDOWN / "library" / fn
             arr = P.jload(fp, []) or []
             item = o.get("item") if isinstance(o.get("item"), dict) else {}
             if not item:
@@ -1527,7 +1547,7 @@ def _exec_scoped_op(scope, tid, o):
             if cat not in _LIB_CATALOG or not iid:
                 raise ValueError("删除素材库条目需要合法的 category 和 id")
             fn, _pre = _LIB_CATALOG[cat]
-            fp = P.ROOT / "breakdown" / "library" / fn
+            fp = OP.BREAKDOWN / "library" / fn
             arr = P.jload(fp, []) or []
             nxt = [x for x in arr if str(x.get("id", "")).strip() != iid]
             if len(nxt) == len(arr):
@@ -1539,7 +1559,7 @@ def _exec_scoped_op(scope, tid, o):
             bid = re.sub(r"[^\w-]+", "", (o.get("bid") or "").strip())
             if not bid or bid in ("library", "_trash"):
                 bid = f"bd-{time.strftime('%m%d-%H%M%S')}"
-            ed = P.ROOT / "breakdown" / bid
+            ed = OP.BREAKDOWN / bid
             ed.mkdir(parents=True, exist_ok=True)
             bp = ed / "breakdown.json"
             b = P.jload(bp, {}) or {}
@@ -1592,7 +1612,7 @@ def _exec_scoped_op(scope, tid, o):
 
         if op == "breakdown_to_topic":
             bid = (o.get("bid") or "").strip()
-            ed = P.ROOT / "breakdown" / bid
+            ed = OP.BREAKDOWN / bid
             b = P.jload(ed / "breakdown.json", {}) or {}
             topic = (o.get("topic") or (b.get("title") or {}).get("text") or bid).strip()
             note = (o.get("angle") or o.get("note") or "").strip()
@@ -1640,7 +1660,7 @@ def _exec_scoped_op(scope, tid, o):
 
         if op == "motion_layout_update":
             lname = (o.get("name") or tid or "").strip()
-            ldir = _find_motion_layout_dir(lname)
+            ldir = _writable_motion_layout_dir(lname)
             if not ldir:
                 raise ValueError(f"找不到动效版式：{lname or '(未指定)'}")
             tpl_p = ldir / "template.html"
@@ -1696,8 +1716,9 @@ def _exec_scoped_op(scope, tid, o):
                     if k in o["meta"] and o["meta"][k] is not None:
                         cur_meta[k] = o["meta"][k]
                 P.jsave(meta_p, cur_meta)
+                import os as _os
                 usage_p = P.ROOT / "motion" / "catalog" / "layout_usage.json"
-                if usage_p.exists():
+                if not OP.IS_FROZEN and usage_p.exists() and _os.access(usage_p, _os.W_OK):
                     usage_all = P.jload(usage_p, {}) or {}
                     layouts_map = usage_all.setdefault("layouts", {})
                     u_entry = layouts_map.get(lname) if isinstance(layouts_map.get(lname), dict) else {}
@@ -1781,24 +1802,26 @@ def _collect_op_files(scope, ops, tid=""):
             if op == "review_add_snapshot":
                 cid = (o.get("cid") or o.get("id") or "").strip()
                 if cid:
-                    paths.append(P.ROOT / "scripts" / cid / "stats.json")
+                    paths.append(OP.SCRIPTS / cid / "stats.json")
             elif op == "review_add_income":
-                paths.append(P.ROOT / "workbench" / "accounts.json")
+                paths.append(OP.DATA / "accounts.json")
         elif scope == "collect":
             if op in ("library_upsert_item", "library_delete_item"):
                 cat = (o.get("category") or "").strip()
                 if cat in _LIB_CATALOG:
-                    paths.append(P.ROOT / "breakdown" / "library" / _LIB_CATALOG[cat][0])
+                    paths.append(OP.BREAKDOWN / "library" / _LIB_CATALOG[cat][0])
             elif op == "breakdown_save_report":
                 bid = (o.get("bid") or "").strip()
                 if bid and bid not in ("library", "_trash"):
-                    ed = P.ROOT / "breakdown" / bid
+                    ed = OP.BREAKDOWN / bid
                     paths.extend([ed / "breakdown.json", ed / "ai_report.md", ed / "ai_report.html"])
             elif op == "motion_layout_update":
                 lname = (o.get("name") or tid or "").strip()
-                ldir = _find_motion_layout_dir(lname)
+                ldir = _writable_motion_layout_dir(lname)
                 if ldir:
-                    paths.extend([ldir / "template.html", ldir / "meta.json", P.ROOT / "motion" / "catalog" / "layout_usage.json"])
+                    paths.extend([ldir / "template.html", ldir / "meta.json"])
+                    if not OP.IS_FROZEN:
+                        paths.append(P.ROOT / "motion" / "catalog" / "layout_usage.json")
                     ex_dir = ldir / "examples"
                     ex_files = sorted(ex_dir.glob("*.json")) if ex_dir.exists() else []
                     paths.append(ex_files[0] if ex_files else (ex_dir / "demo.json"))

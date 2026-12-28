@@ -25,7 +25,6 @@
 .hm-toggle i:after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: .15s; }
 .hm-toggle.on { border-color: var(--accent); color: var(--accent); }
 .hm-toggle.on i { background: var(--accent); } .hm-toggle.on i:after { left: 14px; }
-.hm-flowbtn[hidden] { display: none; }
 .hm-go { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 12px; padding: 9px 20px; font-size: 14.5px; font-weight: 700; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
 .hm-go:disabled { opacity: .35; cursor: not-allowed; }
 /* 没配模型时的「开始」：没被 disabled（点得动，点了提示去配置），但样子和不能用时一样——灰色的规则在 theme.css 里跟 :disabled 写在一起；图标也按禁用时的样子变灰 */

@@ -71,14 +71,14 @@ def lib_brief(name, keys, n=40):
 
 def packagings():
     out = []
-    for f in sorted((None).glob("*.json")):
+    for f, _ in OP.packaging_preset_files():
         p = jl(f, {}) or {}
         out.append(f"{p.get('id', f.stem)}（{p.get('name', '')}：{(p.get('desc') or '')[:40]}；风格 {p.get('style_pack', '')}）")
     return "；".join(out)
 
 
 def packaging(pid):
-    return jl(None / f"{pid}.json", {}) or {}
+    return jl(OP.packaging_preset_path(pid), {}) or {}
 
 
 def ref_text(cid, meta):
@@ -938,7 +938,7 @@ def gen_publish(job, cid):
 
 
 # ---------------- 封面 ----------------
-COVERS = Path.home() / ".opencut" / "covers"
+COVERS = OP.CONF_DIR / "covers"   # 封面任务的提示词和出图目录（应用版：配置目录，不是程序目录）
 
 
 def gen_cover(job, cid):
@@ -973,7 +973,7 @@ def collect_covers(job, cid, name, n):
         job["progress"] = (f"已出 {len(got)}/{n} 张图，等生图队列" if got else "已放进生图队列，等出图") + "（最长 10 分钟）"
         time.sleep(5)
     got = sorted(out.glob("*.png")) if out.exists() else []
-    if not got: raise ai.AIError(f"提示词已放进生图队列（{name}），10 分钟没出图：看看 ~/.opencut/covers/out/_watcher.log，或双击 covers/生成封面.command")
+    if not got: raise ai.AIError(f"提示词已放进生图队列（{name}），10 分钟没出图：看看 {COVERS}/out/_watcher.log，或双击 covers/生成封面.command")
     (d / "cover").mkdir(exist_ok=True)
     for p in got:
         t = d / "cover" / f"r{n}_{p.name}"

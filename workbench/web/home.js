@@ -151,13 +151,12 @@ function homeIsFlowInput(text) {
 }
 
 function homeUpdateButtons() {
-  const go = $('#hmGo'), fl = $('#hmFlowBtn'), inp = $('#hmInp');
+  const go = $('#hmGo'), inp = $('#hmInp');
   if (!go || !inp) return;
   const v = inp.value.trim();
   if (HOME.u) {
     go.disabled = !!HOME.replying;
     go.textContent = '就这样，开始';
-    if (fl) fl.hidden = true;
     return;
   }
   const isFlow = homeIsFlowInput(v);
@@ -166,10 +165,6 @@ function homeUpdateButtons() {
   go.classList.toggle('nokey', nokey);
   go.title = nokey ? '还没配置大模型：点一下告诉你去哪填' : '';
   go.textContent = HOME.agentBusy ? '思考中…' : (isFlow ? '开始写稿' : '发送');
-  if (fl) {
-    fl.hidden = !v || isFlow;
-    fl.disabled = HOME.agentBusy;
-  }
 }
 
 function renderHome() {
@@ -187,7 +182,6 @@ function renderHome() {
           <span class="hm-opt">录制 <select id="hmRec"><option value="talking">口播（+ 录屏）</option><option value="screencast">纯录屏</option><option value="tts">配音 + 素材</option></select></span>
           <button class="btn ghost hm-cbtn" id="hmBack">返回修改</button>
           <div class="hm-foot-r">
-            <button class="btn sm ghost hm-flowbtn" id="hmFlowBtn" title="把输入作为选题直接走写稿确认流水线" hidden>⚡ 走写稿流水线</button>
             <select class="hm-model-sel" id="hmModelSel" title="切换首页 Agent 使用的模型"></select>
             <button class="hm-go" id="hmGo" disabled>发送</button>
           </div>
@@ -239,7 +233,6 @@ function renderHome() {
     };
     $('#hmBack').onclick = homeEndChat;
     $('#hmGo').onclick = () => (HOME.u ? homeStart() : homeSubmit(false));
-    $('#hmFlowBtn').onclick = () => homeSubmit(true);
     $('#hmModelSel').onchange = (e) => {
       HOME.provider = e.target.value;
       e.target.classList.toggle('unset', !HOME.provider);

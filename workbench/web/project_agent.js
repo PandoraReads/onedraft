@@ -954,7 +954,9 @@
       const payload = { kind, id, title };
       S.draggingCard = payload;
       try {
-        e.dataTransfer.setData('application/x-od-card', JSON.stringify(payload));
+        const serialized = JSON.stringify(payload);
+        e.dataTransfer.setData('application/x-od-card', serialized);
+        e.dataTransfer.setData('text/plain', 'od-card:' + serialized);
         e.dataTransfer.effectAllowed = 'copy';
       } catch (err) {}
       cardEl.classList.add('od-dragging-card');
@@ -968,7 +970,10 @@
 
     const hasCardDrag = (e) => {
       if (S.draggingCard) return true;
-      try { return [...(e.dataTransfer && e.dataTransfer.types || [])].includes('application/x-od-card'); } catch (err) { return false; }
+      try {
+        const types = [...(e.dataTransfer && e.dataTransfer.types || [])];
+        return types.includes('application/x-od-card') || types.includes('text/plain');
+      } catch (err) { return false; }
     };
 
     const handleCardDrop = (e) => {
@@ -978,6 +983,12 @@
       let payload = S.draggingCard;
       if (!payload) {
         try { payload = JSON.parse(e.dataTransfer.getData('application/x-od-card') || 'null'); } catch (err) {}
+      }
+      if (!payload) {
+        try {
+          const txt = e.dataTransfer.getData('text/plain') || '';
+          if (txt.startsWith('od-card:')) payload = JSON.parse(txt.slice(8));
+        } catch (err) {}
       }
       clearDragVisual();
       if (!payload || !payload.kind || !payload.id) return;

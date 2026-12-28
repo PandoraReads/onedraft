@@ -83,8 +83,18 @@ BEZEL_STYLES = [
 ]
 VALID_BEZELS = {b["id"] for b in BEZEL_STYLES}
 
+import sys as _sys
+
 ROOT_DIR = Path(__file__).resolve().parents[2]
-CUSTOM_DIR = ROOT_DIR / "motion" / "bg_cards"
+_WB_DIR = str(ROOT_DIR / "workbench")
+if _WB_DIR not in _sys.path:
+    _sys.path.insert(0, _WB_DIR)
+try:
+    import od_paths as _OP
+    CUSTOM_DIR = _OP.custom_bg_cards_dir()
+except Exception:
+    _OP = None
+    CUSTOM_DIR = ROOT_DIR / "motion" / "bg_cards"
 CUSTOM_INDEX = CUSTOM_DIR / "index.json"
 ALLOWED_VIDEO_EXTS = {".mp4", ".mov", ".webm", ".m4v", ".gif"}
 ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
@@ -1081,7 +1091,7 @@ def render_bg_card(cfg: dict, aspect: str, src_dims: tuple[int, int] = (0, 0), c
     win = compute_window(c, aspect, src_dims)
 
     if cache_dir is None:
-        cache_dir = Path(__file__).resolve().parents[2] / "_work" / "render_cache" / "bgcard"
+        cache_dir = (_OP.WORK / "render_cache" / "bgcard") if _OP is not None else (ROOT_DIR / "_work" / "render_cache" / "bgcard")
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     cc = get_custom_card(c["template"])

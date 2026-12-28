@@ -179,11 +179,6 @@ BATCH_NAME = {99: "自定义上传", 31: "新增 · BotOffice 风格", 21: "新�
 PREVIEWABLE = lambda n: n not in ("screen-annotate", "vertical-frame")
 
 
-CUSTOM_AUDIO_DIR = ROOT / "motion" / "custom_audio"
-CUSTOM_AUDIO_INDEX = CUSTOM_AUDIO_DIR / "index.json"
-AUDIO_ALLOWED_EXTS = {".mp3", ".wav", ".m4a", ".aac", ".ogg", ".flac", ".opus"}
-
-
 def _custom_audio_list():
     items = jl(CUSTOM_AUDIO_INDEX, []) or []
     out = []
@@ -196,47 +191,6 @@ def _custom_audio_list():
         row.setdefault("drafts", [])
         out.append(row)
     return out
-
-
-def _save_custom_audio(sub, filename, data, name=""):
-    import hashlib
-    sub = "sound_effect" if sub == "sound_effect" else "music"
-    ext = Path(filename or "").suffix.lower()
-    if ext not in AUDIO_ALLOWED_EXTS:
-        raise ValueError("仅支持 MP3 / WAV / M4A / AAC / OGG / FLAC / OPUS 音频文件")
-    if not data:
-        raise ValueError("上传文件为空")
-    CUSTOM_AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    aid = "custom-" + hashlib.md5(f"{time.time()}|{filename}|{len(data)}".encode()).hexdigest()[:10]
-    saved_name = f"{aid}{ext}"
-    (CUSTOM_AUDIO_DIR / saved_name).write_bytes(data)
-    clean_name = (name or Path(filename).stem or "未命名音频").strip()[:48]
-    entry = {
-        "id": aid,
-        "name": clean_name,
-        "sub": sub,
-        "file": saved_name,
-        "custom": True,
-        "uploaded_at": time.strftime("%Y-%m-%d %H:%M"),
-        "drafts": [],
-    }
-    items = jl(CUSTOM_AUDIO_INDEX, []) or []
-    items.insert(0, entry)
-    CUSTOM_AUDIO_INDEX.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding="utf-8")
-    return dict(entry, src_url=f"/files/motion/custom_audio/{saved_name}")
-
-
-def _delete_custom_audio(aid):
-    items = jl(CUSTOM_AUDIO_INDEX, []) or []
-    kept, removed = [], None
-    for it in items:
-        if it.get("id") == aid: removed = it
-        else: kept.append(it)
-    if not removed: raise ValueError(f"找不到自定义音频：{aid}")
-    try: (CUSTOM_AUDIO_DIR / removed["file"]).unlink(missing_ok=True)
-    except OSError: pass
-    CUSTOM_AUDIO_INDEX.write_text(json.dumps(kept, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {"ok": True, "id": aid}
 
 
 def library():
@@ -300,9 +254,9 @@ def library():
     presets = {"looks": jl(ROOT / "engine/presets/looks.json", {}), "sfx_rules": jl(ROOT / "engine/presets/sfx_rules.json", {}),
                "vocab": jl(ROOT / "engine/presets/vocab.json", {})}
     scripts = []
-    for f in sorted((ROOT / "scripts").glob("*/script.json")) if (ROOT / "scripts").exists() else []:
+    for f in sorted(OP.SCRIPTS.glob("*/script.json")) if OP.SCRIPTS.exists() else []:
         s = jl(f, {}); dm = jl(f.parent / "draft.json", {}) or {}
-        scripts.append({"path": str(f.relative_to(ROOT)), "topic": s.get("topic"), "mode": s.get("mode"), "aspect": s.get("aspect"), "record_mode": dm.get("record_mode") or s.get("record_mode") or "talking", "lines": len(s.get("lines", []))})
+        scripts.append({"path": OP.rel(f), "topic": s.get("topic"), "mode": s.get("mode"), "aspect": s.get("aspect"), "record_mode": dm.get("record_mode") or s.get("record_mode") or "talking", "lines": len(s.get("lines", []))})
     bg_mod = P._bg_card_mod()
     return {"brand": CFG_BRAND(), "layouts": layouts, "intents": u_intents, "styles": styles, "audio": audio, "effects": _aroll_fx_options(), "kw_opts": _kw_fx_options(), "library": lib, "packaging": _pk_list(),
             "bg_cards": bg_mod.list_all_templates(), "bg_card_bezels": bg_mod.BEZEL_STYLES,
@@ -481,8 +435,14 @@ class H(BaseHTTPRequestHandler):
             if path.startswith("/files/"):
                 rel = Path(path[7:])
                 if rel.parts[:2] == ("motion", "custom_audio"):
-                    f = (CUSTOM_AUDIO_DIR / rel.parts[2]).resolve()
-                    if CUSTOM_AUDIO_DIR not in f.parents and f != CUSTOM_AUDIO_DIR: return self.send_error(403)
+                    base = CUSTOM_AUDIO_DIR.resolve()
+                    f = (base / Path(*rel.parts[2:])).resolve()
+                    if base not in f.parents and f != base: return self.send_error(403)
+                    return self.send_file(f)
+                if rel.parts[:2] == ("motion", "bg_cards"):
+                    base = OP.custom_bg_cards_dir().resolve()
+                    f = (base / Path(*rel.parts[2:])).resolve()
+                    if base not in f.parents and f != base: return self.send_error(403)
                     return self.send_file(f)
                 if rel.parts[:2] == ("_work", "preview"):
                     preview_root = PREVIEW.resolve()
@@ -525,9 +485,10 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/style-options": return self.send_json(style_options())
             if path == "/api/media/config":
                 import tts as TT
+                vs_dir = OP.WORK / "voice_samples"
                 return self.send_json({**MD.public_config(), "presets": TT.PRESETS, "provider_presets": TT.PROVIDER_PRESETS,
                                        "tts_providers": TT.PROVIDER_META, "sample_text": TT.SAMPLE_TEXT,
-                                       "samples": {f.stem: f"/files/_work/voice_samples/{f.name}?v={int(f.stat().st_mtime)}" for f in (ROOT / "_work" / "voice_samples").glob("*.mp3")} if (ROOT / "_work" / "voice_samples").exists() else {}})
+                                       "samples": {f.stem: f"/files/_work/voice_samples/{f.name}?v={int(f.stat().st_mtime)}" for f in vs_dir.glob("*.mp3")} if vs_dir.exists() else {}})
             mbr = re.match(r"^/api/projects/([^/]+)/broll$", path)
             if mbr: return self.send_json(P.broll_view(mbr.group(1)))
             mag = re.match(r"^/api/projects/([^/]+)/agent-history$", path)

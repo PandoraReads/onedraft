@@ -41,15 +41,6 @@ def _read(p, d):
     except Exception: return d
 
 
-TTS_DEFAULTS = {
-    "minimax":    {"model": "speech-2.8-hd", "base_url": "https://api.minimaxi.com/v1/t2a_v2"},
-    "openai":     {"model": "gpt-4o-mini-tts", "base_url": "https://api.openai.com/v1/audio/speech"},
-    "fish":       {"model": "s1", "base_url": "https://api.fish.audio/v1/tts"},
-    "volc":       {"model": "", "base_url": "https://openspeech.bytedance.com/api/v1/tts", "cluster": "volcano_tts"},
-    "elevenlabs": {"model": "eleven_multilingual_v2", "base_url": "https://api.elevenlabs.io/v1/text-to-speech"},
-    "edge":       {"model": "", "base_url": ""},
-}
-
 
 def config():
     c = _read(CONF, {}) or {}
@@ -62,26 +53,27 @@ def config():
         for k, v in d.items():
             if v: blk.setdefault(k, v)
         blk.setdefault("voices", [])
-    im = c.setdefault("image", {})
-    im.setdefault("model", "gpt-image-1"); im.setdefault("base_url", "https://api.openai.com/v1")
     av = c.setdefault("ai_video", {})
     av.setdefault("protocol", "openai")
     av.setdefault("base_url", "https://api.openai.com/v1")
     av.setdefault("model", "sora-2")
     av.setdefault("duration", 5)
+    c.setdefault("ai_image", {})
     return c
 
 
 def save_config(b):
     """设置页保存：Key 传空 = 不改，传 "-" = 清掉。"""
     c = _read(CONF, {}) or {}
-    for k in ("pexels_key", "pixabay_key"):
+    for k in ("pexels_key", "pixabay_key", "pexafy_key"):
         v = (b.get(k) or "").strip()
         if v == "-": c.pop(k, None)
         elif v: c[k] = v
     for k in ("ai_pick", "density"):
         if k in b and b[k] not in (None, ""): c[k] = b[k]
-    tp = (b.get("tts_provider") or "").strip().lower()   # 设置页「设为默认」传来的配音平台
+    for k in ("pexels_enabled", "pixabay_enabled"):
+        if k in b and b[k] is not None: c[k] = bool(b[k])
+    tp = (b.get("tts_provider") or "").strip().lower()
     if tp in TTS_DEFAULTS:
         c["tts_provider"] = tp
     for pid in TTS_DEFAULTS:
@@ -97,14 +89,6 @@ def save_config(b):
                     elif val or k == "default_voice": blk[k] = val
             if isinstance(bp.get("voices"), list):
                 blk["voices"] = [x for x in bp["voices"] if x.get("id")]
-    if isinstance(b.get("image"), dict):   # AI 封面的生图接口（OpenAI 兼容 /images/generations）
-        im = c.setdefault("image", {}); bi = b["image"]
-        v = (bi.get("key") or "").strip()
-        if v == "-": im.pop("key", None)
-        elif v: im["key"] = v
-        for k in ("model", "base_url"):
-            if bi.get(k): im[k] = str(bi[k]).strip()
-    CONF_DIR.mkdir(parents=True, exist_ok=True)
     if isinstance(b.get("ai_video"), dict):
         av = c.setdefault("ai_video", {}); ba = b["ai_video"]
         v = (ba.get("key") or "").strip()
@@ -128,7 +112,7 @@ def save_config(b):
                 val = str(bi.get(k) or "").strip()
                 if val == "-": ai_img.pop(k, None)
                 elif val: ai_img[k] = val
-    CONF_DIR.mkdir(exist_ok=True)
+    CONF_DIR.mkdir(parents=True, exist_ok=True)
     CONF.write_text(json.dumps(c, ensure_ascii=False, indent=1), encoding="utf-8")
     try: CONF.chmod(0o600)
     except Exception: pass
@@ -139,12 +123,23 @@ def _mask(k): return (k[:4] + "…" + k[-4:]) if k and len(k) > 10 else ("已填
 
 
 def public_config():
-    import ai_video as AV
-    c = config(); im = c["image"]; av = c.get("ai_video") or {}
-    out = {"pexels": _mask(c.get("pexels_key")), "pixabay": _mask(c.get("pixabay_key")), "ai_pick": c["ai_pick"], "density": c["density"],
+    import ai_video as AV, ai_image as AI_IMG
+    c = config()
+    av = c.get("ai_video") or {}
+    ai_img = c.get("ai_image") or {}
+    ai_res = AI_IMG.resolve_config(ai_img)
+    pexels_en = bool(c.get("pexels_enabled", True))
+    pixabay_en = bool(c.get("pixabay_enabled", True))
+    enabled_sites = []
+    if pexels_en and c.get("pexels_key"): enabled_sites.append("Pexels")
+    if pixabay_en and c.get("pixabay_key"): enabled_sites.append("Pixabay")
+    out = {"pexels": _mask(c.get("pexels_key")), "pixabay": _mask(c.get("pixabay_key")),
+           "pexafy": _mask(c.get("pexafy_key")), "pexafy_ready": bool(c.get("pexafy_key")),
+           "pexels_enabled": pexels_en, "pixabay_enabled": pixabay_en,
+           "enabled_sites": enabled_sites,
+           "ai_pick": c["ai_pick"], "density": c["density"],
            "densities": list(DENSITY), "tts_provider": c["tts_provider"],
-           "image": {"key": _mask(im.get("key")), "model": im["model"], "base_url": im["base_url"]},
-           "ready": bool(c.get("pexels_key") or c.get("pixabay_key")),
+           "ready": bool(enabled_sites),
            "ai_video_ready": bool(av.get("key") and av.get("base_url")),
            "ai_video_providers": AV.PROVIDER_META,
            "ai_video": {
@@ -356,9 +351,10 @@ def search(q, aspect="9x16", min_dur=0, sites=None):
             cf.parent.mkdir(parents=True, exist_ok=True); cf.write_text(json.dumps({"at": time.time(), "items": items}, ensure_ascii=False))
         res.append(items)
     if not res and errs: raise MediaError("；".join(errs))
-    if not any(c.get(k) for k in ("pexels_key", "pixabay_key")): raise MediaError("还没填素材站 Key：到「常用设置 → 素材与配音」里填 Pexels 或 Pixabay 的 Key")
+    if not matched_key:
+        raise MediaError(f"已勾选的素材站（{' / '.join(sites)}）还没填 Key：到「常用设置 → 素材与配音 → 素材站」里填好 Key 或勾选已填 Key 的站点")
     merged, seen = [], set()
-    for i in range(max((len(x) for x in res), default=0)):   # 两站交替排，前几个候选两边都有
+    for i in range(max((len(x) for x in res), default=0)):   # 多站交替排，前几个候选两边都有
         for items in res:
             if i < len(items) and items[i]["id"] not in seen: seen.add(items[i]["id"]); merged.append(items[i])
     return sorted(merged, key=lambda x: 0 if x["dur"] >= min_dur else 1)

@@ -273,11 +273,18 @@ def save_meta(cid, b):
     return {"ok": True}
 
 
+def _unique_cid(base):
+    cid, n = base, 2
+    while (SCRIPTS / cid).exists():
+        cid = f"{base}_{n}"; n += 1
+    return cid
+
+
 def new_topic(b):
     t = (b.get("topic") or "").strip()
     if not t: raise ValueError("选题不能为空")
     short = re.sub(r"[^\w一-鿿]+", "", t)[:12] or "选题"
-    cid = f"t{time.strftime('%m%d%H%M')}_{short}"
+    cid = _unique_cid(f"t{time.strftime('%m%d%H%M')}_{short}")
     d = SCRIPTS / cid; d.mkdir(parents=True, exist_ok=False)
     m = {"topic": t, "note": (b.get("note") or "").strip(), "platform": b.get("platform") or [],
          "aspect": b.get("aspect") or "9x16", "created": time.strftime("%Y-%m-%d %H:%M")}
@@ -302,7 +309,7 @@ def from_breakdown(bid, b):
            "note_type": "video", "likes": src.get("likes") or m.get("likes", ""), "breakdown_id": bid, "content": text[:3000], "full": bool(text)}
     t = (b.get("topic") or "").strip() or title
     short = re.sub(r"[^\w一-鿿]+", "", t)[:12] or "选题"
-    cid = f"t{time.strftime('%m%d%H%M%S')}_{short}"
+    cid = _unique_cid(f"t{time.strftime('%m%d%H%M%S')}_{short}")
     d = SCRIPTS / cid; d.mkdir(parents=True, exist_ok=False)
     note = (b.get("note") or "").strip()
     meta = {"topic": t, "note": BD_INTENT[intent] + ("。" + note if note else ""), "platform": b.get("platform") or ["小红书", "抖音", "B站"],
