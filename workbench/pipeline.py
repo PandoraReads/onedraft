@@ -757,6 +757,10 @@ def stage_layouts(pid, st):
             if data.get("bg") == "transparent": data.pop("bg", None)
             target = out / f"{l['id']}.mp4"
             (out / f"{l['id']}.mov").unlink(missing_ok=True)
+        # 时间线按「实际文件后缀」判透明：只留渲染目标这一种文件，别让旧的另一种后缀留下来把判断搞乱
+        for ext in (".mp4", ".mov"):
+            stale = out / f"{l['id']}{ext}"
+            if stale != target and stale.exists(): stale.unlink()
         _log(pid, st, f"　渲染 {l['id']} {v['layout']}{'（透明叠加）' if is_trans else ''}（{i + 1}/{len(lays)}）")
         render_layout(v["layout"], css_for(i, l), asp, data, target); n += 1
     chs = sc.get("chapters") or []
@@ -1761,13 +1765,13 @@ def stage_preview(pid, st):
         fc.append(f"[{ai_}:a]{at}[a{i}]")
         if cam:
             dt = A.get("pip_offset", 0)
-            inputs += ["-ss", f"{max(0, c['src_start'] - dt):.3f}", "-t", f"{d0:.3f}", "-i", str(ROOT / cam)]; ci = ni; ni += 1
+            inputs += ["-ss", f"{max(0, c['src_start'] - dt):.3f}", "-t", f"{d0:.3f}", "-i", str(OP.resolve(cam))]; ci = ni; ni += 1
             fc.append(f"[{ci}:v]setpts=(PTS-STARTPTS)/{sp},scale=360:-2,fps=30,trim=end_frame={nf}[c{i}]")
         vlabels.append(f"[v{i}][a{i}]")
     fc.append("".join(vlabels) + f"concat=n={n}:v=1:a=1[main][aout]")
     bg_dict = tl.get("background") or {}
     if bg_dict.get("loop"):
-        inputs += ["-stream_loop", "-1", "-t", f"{tl['duration']:.2f}", "-i", str(ROOT / bg_dict["loop"])]
+        inputs += ["-stream_loop", "-1", "-t", f"{tl['duration']:.2f}", "-i", str(OP.resolve(bg_dict["loop"]))]
         bi = ni; ni += 1
         fc.append(f"[{bi}:v]scale={pw}:{ph},setsar=1,fps=30[bgv]")
         if win0:
@@ -1777,7 +1781,7 @@ def stage_preview(pid, st):
             fc.append("[main]nullsink")
             fc.append("[bgv]null[base0]")
     elif win0 and bg_dict.get("still"):   # 竖版录屏即口播：装饰框背景 + 录屏放进窗口
-        inputs += ["-loop", "1", "-t", f"{tl['duration']:.2f}", "-i", str(ROOT / bg_dict["still"])]
+        inputs += ["-loop", "1", "-t", f"{tl['duration']:.2f}", "-i", str(OP.resolve(bg_dict["still"]))]
         bi = ni; ni += 1
         ww, hh, xx, yy = max(16, win0["w"] // sc // 2 * 2), max(16, win0["h"] // sc // 2 * 2), win0["x"] // sc, win0["y"] // sc
         fc.append(f"[{bi}:v]scale={pw}:{ph},setsar=1[bgv]")
@@ -1793,7 +1797,7 @@ def stage_preview(pid, st):
         fc.append("[base0]null[base]")
     last = "base"; k = ni
     for ov in tl.get("overlays", []):
-        f = str(ROOT / ov["src"]); is_img = f.lower().endswith((".png", ".jpg"))
+        f = str(OP.resolve(ov["src"])); is_img = f.lower().endswith((".png", ".jpg"))   # 相对路径按数据目录 / 程序目录解析（应用版里布局写在数据目录）
         dur = ov["end"] - ov["start"]
         inputs += (["-loop", "1", "-t", f"{dur:.2f}", "-i", f] if is_img else ["-ss", f"{ov.get('source_start', 0):.2f}", "-t", f"{dur:.2f}", "-i", f])
         win = ov.get("window")
