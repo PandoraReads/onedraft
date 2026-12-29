@@ -10,6 +10,7 @@
 """
 import json, re, sys, time
 from pathlib import Path
+import draft_integrity as integrity
 
 if str(Path(__file__).resolve().parent) not in sys.path: sys.path.insert(0, str(Path(__file__).resolve().parent))
 import od_paths as OP
@@ -120,8 +121,8 @@ def list_drafts():
         if not sc and not meta: continue
         sc = sc or {}
         projs = [{k: v for k, v in p.items() if k != "publish_md"} for p in byscript.get(sc.get("id"), [])] if sc.get("id") else []
-        pub_md = next((p["publish_md"] for p in byscript.get(sc.get("id"), []) if p["publish_md"] and not p["test"]), None) if sc.get("id") else None
-        pub_md = pub_md or (d / "发布文案.md" if (d / "发布文案.md").exists() else None)
+        voice = jl(d / "voice.json") or {}
+        pub_md = integrity.latest_publish(d, byscript.get(sc.get("id"), []))
         covers = sorted([f for f in d.glob("cover*") if f.suffix.lower() in IMG] +
                         ([f for f in (d / "cover").iterdir() if f.suffix.lower() in IMG] if (d / "cover").is_dir() else []),
                         key=lambda f: f.stat().st_mtime, reverse=True)
@@ -130,11 +131,11 @@ def list_drafts():
         mt = max([f.stat().st_mtime for f in d.iterdir() if f.is_file()] or [d.stat().st_mtime])
         c = {"id": d.name, "dir": f"scripts/{d.name}",
              "topic": sc.get("topic") or meta.get("topic") or d.name, "note": meta.get("note", ""),
-             "titles": [t.get("text") or t.get("title") or "" if isinstance(t, dict) else str(t) for t in (sc.get("title_options") or [])], "cover_plan": sc.get("cover") or {},
+             "titles": [t.get("text") or t.get("title") or "" if isinstance(t, dict) else str(t) for t in (voice.get("title_options",sc.get("title_options")) or [])], "cover_plan": voice.get("cover",sc.get("cover")) or {},
              "aspect": sc.get("aspect") or meta.get("aspect") or "", "platform": plat,
              "duration": sc.get("target_duration"), "packaging": sc.get("packaging_preset"), "mode": sc.get("mode"),
              "topic_type": sc.get("topic_type"), "chapters": sc.get("chapters") or [], "n_lines": len(sc.get("lines") or []),
-             "has_script": bool(sc.get("lines")),
+             "has_script": bool(sc.get("lines")), "director_stale":bool(meta.get("redirect")) or integrity.stale(sc,voice),
              "script": url(d / "script.json") if (d / "script.json").exists() else None,
              "variants": [{"name": f.stem.replace("script_", ""), "url": url(f)} for f in sorted(d.glob("script_*.json"))],
              "prompter": url(d / "提词稿.md") if (d / "提词稿.md").exists() else None,
@@ -210,38 +211,18 @@ def save_publish(cid, b):
 
 
 def save_lines(cid, b):
-    """改口播稿：只改导演稿 script.json 里各句的 text，重新生成 提词稿.md，改动记进修改记录给文案 Skill 学。"""
-    import subprocess, sys
-    d = SCRIPTS / cid; _meta_path(cid)
-    f = d / "script.json"
-    sc = jl(f)
-    if not sc: raise ValueError("这张卡片还没有导演稿")
-    bak = d / "script.原稿.json"
-    if not bak.exists(): bak.write_text(f.read_text(encoding="utf-8"), encoding="utf-8")
-    by = {l.get("id"): l for l in sc.get("lines") or []}
-    changed, skipped = [], []
-    for ch in b.get("changes") or []:
-        l = by.get(ch.get("id")); new = (ch.get("after") or "").strip()
-        if not l or not new: continue
-        if (l.get("text") or "") != (ch.get("before") or ""): skipped.append(ch["id"]); continue
-        if l.get("text") == new: continue
-        l["text"] = new; changed.append({"id": ch["id"], "before": ch.get("before") or "", "after": new, "role": l.get("role")})
-    if not changed:
-        return {"ok": True, "changed": 0, "skipped": skipped, "check": ""}
-    f.write_text(json.dumps(sc, ensure_ascii=False, indent=2), encoding="utf-8")
-    r = subprocess.run([sys.executable, str(ROOT / "motion/tools/check_script.py"), str(f), "--prompter"], cwd=str(ROOT), capture_output=True, text=True, timeout=120)
-    out = (r.stdout + r.stderr).strip()
-    with FEED.open("a", encoding="utf-8") as fh:
-        for c in changed:
-            fh.write(json.dumps({"at": time.strftime("%Y-%m-%d %H:%M"), "card": cid, "topic": sc.get("topic") or cid, "platform": "口播稿",
-                                 "field": f"{c['id']}（{c['role'] or ''}）", "before": c["before"], "after": c["after"], "done": False}, ensure_ascii=False) + "\n")
-    mf = d / "draft.json"; meta = jl(mf, {}) or {}
-    rd = meta.get("redirect") or {"lines": []}
-    rd["lines"] = sorted(set(rd["lines"]) | {c["id"] for c in changed}, key=lambda x: int(re.sub(r"\D", "", x) or 0)); rd["at"] = time.strftime("%Y-%m-%d %H:%M")
-    meta["redirect"] = rd; mf.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
-    errs = [ln for ln in out.splitlines() if ln.startswith("✗")]
-    return {"ok": True, "changed": len(changed), "skipped": skipped, "errors": errs,
-            "prompter_ok": not errs, "summary": next((ln for ln in out.splitlines() if ln.startswith("共 ")), ""), "pending": len(feedback_pending(cid))}
+    """Use the same author draft as the main editor, preserving the previous storyboard."""
+    import writer as WR
+    _meta_path(cid)
+    voice = WR.get_voice(cid) or WR.voice_from_script(cid)
+    if not voice:
+        raise ValueError("这张卡片还没有口播稿")
+    texts = dict(integrity.lines(voice))
+    edits = b.get("changes") or []
+    accepted = [c for c in edits if texts.get(c.get("id")) == c.get("before")]
+    result = WR.save_voice(cid, {"changes":accepted})
+    return {"ok":True,"changed":result["changed"],"skipped":[c.get("id") for c in edits if c not in accepted],
+            "errors":[],"check":"请重新确认口播稿并更新导演稿"}
 
 
 def _meta_path(cid):
@@ -254,6 +235,8 @@ def _meta_path(cid):
 def save_meta(cid, b):
     """改阶段 / 发布链接 / 选题备注。只改传进来的键。"""
     f = _meta_path(cid); m = jl(f, {}) or {}
+    import director
+    m = {**m, **director.options(b)}
     if "stage" in b:
         if b["stage"] not in STAGES + [None, ""]: raise ValueError("阶段不对")
         if b["stage"]: m["stage"] = b["stage"]
@@ -283,11 +266,14 @@ def _unique_cid(base):
 def new_topic(b):
     t = (b.get("topic") or "").strip()
     if not t: raise ValueError("选题不能为空")
+    import director
+    choices = director.options(b)
     short = re.sub(r"[^\w一-鿿]+", "", t)[:12] or "选题"
     cid = _unique_cid(f"t{time.strftime('%m%d%H%M')}_{short}")
     d = SCRIPTS / cid; d.mkdir(parents=True, exist_ok=False)
     m = {"topic": t, "note": (b.get("note") or "").strip(), "platform": b.get("platform") or [],
          "aspect": b.get("aspect") or "9x16", "created": time.strftime("%Y-%m-%d %H:%M")}
+    m = {**m,**choices}
     (d / "draft.json").write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
     return {"id": cid}
 

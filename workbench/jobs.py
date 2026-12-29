@@ -53,7 +53,9 @@ def _worker(lane):
         j, fn, args, kw = _Q[lane].get()
         j.update(status="running", started=now(), progress="开始")
         try:
-            r = fn(j, *args, **kw)
+            from model_usage import operation
+            with operation(j["id"],target=j["target"]):
+                r = fn(j, *args, **kw)
             j.update(status="done", result=r, progress="完成")
         except Exception as e:
             j.update(status="error", error=str(e)[:800], progress="出错")

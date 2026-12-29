@@ -1,0 +1,66 @@
+{
+  "id": "od-weekend",
+  "name": "周末拼贴",
+  "style_pack": "collage-zine",
+  "layout_tones": [
+    "趣味",
+    "纸感",
+    "复古"
+  ],
+  "desc": "Vlog · 逛集市、探店或短途旅行，用黄底剪贴标题标出地点，白字配黑边叠在实拍上。",
+  "titles": {
+    "preset": "剪贴黄签"
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": false
+  },
+  "bgm": {
+    "volume": 0.17
+  },
+  "caption_variants": [
+    {
+      "id": "main",
+      "name": "白字柠黄",
+      "captions": {
+        "font": "抖音美好体",
+        "size": 10,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#161616",
+          "width": 35
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#FFDE58",
+          "scale": 1.09
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 8,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "order": 7,
+  "from": [],
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "none"
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off"
+}

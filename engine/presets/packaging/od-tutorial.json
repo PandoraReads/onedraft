@@ -1,0 +1,71 @@
+{
+  "id": "od-tutorial",
+  "order": 2,
+  "name": "操作台",
+  "desc": "教程 · 白底黑字，红色标出操作词，章节条提示步骤，录屏直接切入。",
+  "from": [],
+  "style_pack": "swiss",
+  "titles": {
+    "preset": "瑞士红条"
+  },
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "top-bar"
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "bgm": {
+    "volume": 0.09
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off",
+  "caption_variants": [
+    {
+      "id": "main",
+      "name": "白卡红标",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 9,
+        "color": "#111111",
+        "stroke": null,
+        "shadow": null,
+        "bg": {
+          "color": "#FFFFFF",
+          "alpha": 0.94,
+          "round": 0.16,
+          "height": 0.18,
+          "width": 0.22
+        },
+        "keywords": {
+          "color": "#C72821",
+          "scale": 1.06
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 7.5,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "notes": "12-11 项目页包装选「无」时用。",
+  "layout_tones": [
+    "数据",
+    "纸感",
+    "高级"
+  ]
+}

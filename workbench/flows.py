@@ -223,6 +223,7 @@ def get(fid):
 
 # ---------------- 开始 ----------------
 def start(b):
+    import director
     text = (b.get("text") or "").strip()
     act = b.get("action")
     if act not in ACTIONS: raise ValueError("先选一个动作")
@@ -230,9 +231,6 @@ def start(b):
     name, need, steps, intent = ACTIONS[act]
     if need == "link" and not p.get("links"): raise ValueError("这个动作要先贴链接")
     if need == "text" and not p.get("rest"): raise ValueError("先写选题、大纲或稿子")
-    for f in FL.values():   # 同一段输入同一个动作还在跑 → 不重复
-        if f["input"]["text"] == text and f["action"] == act and f["status"] in ("running", "error", "interrupted"):
-            return public(f)
     steps = list(steps)
     if b.get("deep") and "teardown" in steps: steps.insert(steps.index("teardown") + 1, "deep")
     fid = time.strftime("f%m%d-%H%M%S")
@@ -240,7 +238,7 @@ def start(b):
     title = (p.get("rest") or "").splitlines()[0][:40] if p.get("rest") and need == "text" else "对标视频（入库后换成标题）"
     f = {"id": fid, "action": act, "name": name, "intent": intent, "title": title, "created": now(), "updated": now(), "status": "running",
          "input": {"text": text, "links": p.get("links") or [], "rest": p.get("rest") or "", "aspect": b.get("aspect") or "9x16",
-                   "duration": b.get("duration") or "", "record_mode": b.get("record_mode") or "talking", "deep": bool(b.get("deep"))},
+                   "duration": b.get("duration") or "", "record_mode": b.get("record_mode") or "talking", **director.options(b), "deep": bool(b.get("deep"))},
          "steps": [{"key": s, "name": STEP_NAME[s], "status": "todo", "msg": ""} for s in steps], "warn": [], "bid": "", "cid": "", "pid": "",
          "plan": b.get("plan") or None}
     pl = f["plan"] or {}
@@ -248,6 +246,10 @@ def start(b):
     if pl.get("duration"): f["input"]["duration"] = str(pl["duration"])
     if pl.get("record_mode") in ("talking", "screencast", "tts"): f["input"]["record_mode"] = pl["record_mode"]
     if need == "text" and pl.get("topic"): f["title"] = pl["topic"][:40]
+    for previous in FL.values():
+        if (previous["status"] in ("running","error","interrupted")
+                and all(previous.get(key) == f.get(key) for key in ("action","input","plan"))):
+            return public(previous)
     FL[fid] = f; _save(f)
     _kick(f)
     return public(f)
@@ -301,9 +303,18 @@ def _run(f):
             job = f["_job"] = {"text": "", "progress": ""}
             s["status"] = "run"; s["started"] = now(); s["msg"] = ""; f["updated"] = now(); _save(f)
             try:
-                r = STEP[s["key"]](f, job) or {}
+                from model_usage import operation
+                with operation(target=f.get("cid","")):
+                    r = STEP[s["key"]](f, job) or {}
+                if job.get("planning_warning"):
+                    f["warn"].append(job["planning_warning"])
                 s["status"] = r.get("status", "done"); s["msg"] = r.get("msg", "")
                 if r.get("warn"): f["warn"].append(r["warn"])
+                if r.get("pause"):
+                    s["ended"] = now()
+                    f.update(status="stopped", updated=now(), _job=None)
+                    _save(f)
+                    return
             except Exception as e:
                 s["status"] = "err"; s["msg"] = str(e)[:400]; s["trace"] = traceback.format_exc()[-1500:]
                 f["status"] = "error"; f["updated"] = now(); f["_job"] = None; _save(f); return
@@ -416,6 +427,8 @@ def s_draft(f, job):
         if pl.get("outline") and "outline" not in meta: meta["outline"] = pl["outline"]
         if pl.get("platform"): meta["platform"] = pl["platform"]
     if I.get("duration") and "duration" not in meta: meta["duration"] = I["duration"]
+    if I.get("video_type"): meta["video_type"] = I["video_type"]
+    if I.get("packaging_choice"): meta["packaging_choice"] = I["packaging_choice"]
     if I.get("record_mode") and "record_mode" not in meta: meta["record_mode"] = I["record_mode"]
     dj = OP.SCRIPTS / cid / "draft.json"
     m = _jl(dj, {}) or {}; m.update(meta); dj.write_text(json.dumps(m, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -447,15 +460,13 @@ def s_own(f, job):
     extra = ("这是作者自己写好的完整口播稿。lines 里每句的 text 必须逐字来自原稿、按原顺序，"
              "只负责断句（每句一个意思）、分章节、标 role / keywords / screen_need，不增、不删、不改任何字（最后一句 outro「—」除外）。"
              "标题、开头、封面等字段照常写。\n原稿：\n" + raw)
-    r = WR.gen_voice(job, f["cid"], extra)
+    r = WR.gen_voice(job, f["cid"], extra, original=True)
     v = WR.get_voice(f["cid"])
-    norm = lambda s: re.sub(r"[\s，。、！？!?,.：:；;“”\"'（）()—…-]", "", s)
-    got = norm("".join(l["text"] for l in v["lines"] if l.get("role") != "outro")); want = norm(raw)
-    import difflib
-    ratio = difflib.SequenceMatcher(None, got, want, autojunk=False).ratio() if want else 1
+    from draft_integrity import mismatch
+    warning = mismatch(raw, v)
+    if warning:
+        return {"msg":"请核对原稿", "warn":warning, "pause":True}
     WR.confirm_voice(f["cid"])
-    if ratio < 0.97:
-        return {"msg": f"{r.get('lines')} 句", "warn": f"断句后的文字和原稿只有 {ratio:.0%} 一致，模型可能改了字，去草稿里对一下口播稿"}
     return {"msg": f"{r.get('lines')} 句，和原稿一致"}
 
 
@@ -480,6 +491,9 @@ def s_project(f, job):
     import pipeline as P
     sc = _jl(OP.SCRIPTS / f["cid"] / "script.json", {}) or {}
     if not sc.get("lines"): raise RuntimeError("导演稿是空的，建不了项目")
+    from draft_integrity import stale
+    if stale(sc,_jl(OP.SCRIPTS / f["cid"] / "voice.json", {})):
+        raise RuntimeError("口播稿已修改，请确认后更新导演稿再建项目")
     m = _jl(OP.SCRIPTS / f["cid"] / "draft.json", {}) or {}
     title = sc.get("topic") or m.get("topic") or f["title"]
     rm = sc.get("record_mode") or m.get("record_mode") or f["input"].get("record_mode") or ""
@@ -502,7 +516,7 @@ def _ref_title(c):
 
 def board(limit=12):
     import drafts as D, pipeline as P, jobs as J
-    cards = [c for c in D.list_drafts()["cards"] if not c["archived"] and c["stage"] != "已发布" and not c.get("redirect")]
+    cards = [c for c in D.list_drafts()["cards"] if not c["archived"] and c["stage"] != "已发布"]
     plist = {p["id"]: p for p in P.list_projects()}
     by_cid = {}
     for f in FL.values():
@@ -519,8 +533,8 @@ def board(limit=12):
             if run_step == key or (jkind and jkind in jk): return "run"
             if err_step and err_step["key"] == key: return "err"
             return "done" if done else "todo"
-        voice = st(c["voice_state"] == "confirmed" or c["has_script"], "voice", "voice") if not (fl and "own" in [s["key"] for s in fl["steps"]] and run_step == "own") else "run"
-        director = st(c["has_script"], "director", "director")
+        voice = st(c["voice_state"] == "confirmed" or (not c["voice_state"] and c["has_script"]), "voice", "voice") if not (fl and "own" in [s["key"] for s in fl["steps"]] and run_step == "own") else "run"
+        director = st(c["has_script"] and not c.get("director_stale"), "director", "director")
         real = [p for p in c["projects"] if not p["test"]]
         proj = plist.get(real[0]["id"]) if real else None
         mat, need = "todo", []
@@ -541,6 +555,9 @@ def board(limit=12):
         if fl and fl["status"] == "running": label, tone = (STEP_NAME.get(run_step, "AI 处理中") + "中" if run_step else "AI 处理中"), "run"
         elif err_step: label, tone = f"{err_step['name']}出错", "err"
         elif jobs: label, tone = "AI 处理中", "run"
+        elif c["voice_state"] == "draft": label, tone = "口播稿待确认", "hot"
+        elif c.get("director_stale"): label, tone = "口播已改，导演稿待更新", "hot"
+        elif not c["has_script"] and c["voice_state"] == "confirmed": label, tone = "口播已确认，待生成导演稿", "hot"
         elif not c["has_script"] and c["voice_state"] != "confirmed": label, tone = ("口播稿待确认" if c["voice_state"] == "draft" else "还没写稿"), "hot" if c["voice_state"] == "draft" else ""
         elif not proj: label, tone = "导演稿已出，还没建项目", "hot"
         elif need: label, tone = f"等你上传 {len(need)} 个素材", "hot"
@@ -554,6 +571,21 @@ def board(limit=12):
                         "竖版" if str(c["aspect"]).startswith("9") else "横版" if c["aspect"] else "", _ref_title(c)] if x),
                      "voice": voice, "director": director, "material": mat, "need": need, "cut": cut, "cover": cover, "cover_st": cover_st, "publish": pub,
                      "label": label, "tone": tone, "pid": proj["id"] if proj else "", "flow": fl["id"] if fl else "", "updated": c["updated"]})
+    linked = {item["id"] for c in cards for item in c["projects"]}
+    for pid,project in plist.items():
+        if project.get("mode")!="footage" or pid in linked or project.get("archived") or project.get("from_draft"):
+            continue
+        phase = project["phase"]
+        labels = {"running":"剪辑中","queued":"排队中","error":"剪辑出错，点击查看",
+                  "pushed":"已推送剪映","to_push":"预览已出，等你确认"}
+        status = P.status(pid)["stages"]
+        failed = next((row.get("name","") for row in status.values() if row.get("state")=="error"),"")
+        rows.append({"cid":"","pid":pid,"flow":"","title":project["title"],"sub":"素材剪辑",
+                     "voice":"na","director":"na","material":"done" if P.raw_files(pid) else "todo","need":[],
+                     "cover":"","cover_st":"na","publish":"na","updated":(P.pdir(pid)/"project.json").stat().st_mtime,
+                     "cut":{"done":project["done"],"total":2,"phase":phase,"cur":"","err":failed},
+                     "label":labels.get(phase,"继续素材剪辑"),
+                     "tone":"err" if phase=="error" else "run" if phase in ("running","queued") else ""})
     order = {"run": 0, "err": 1, "hot": 2, "": 3}
     rows.sort(key=lambda r: (order.get(r["tone"], 3), -r["updated"]))
     return {"rows": rows[:limit], "total": len(rows)}

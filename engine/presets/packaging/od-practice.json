@@ -1,0 +1,68 @@
+{
+  "id": "od-practice",
+  "name": "薄荷练习册",
+  "style_pack": "mint-workbook",
+  "layout_tones": [
+    "纸感",
+    "趣味"
+  ],
+  "desc": "教程 · 适合例句跟读和练习讲评。薄荷方格纸配深绿题签，橙色标出跟练重点。",
+  "titles": {
+    "preset": "薄荷题签"
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "tr",
+    "on_broll": true
+  },
+  "bgm": {
+    "volume": 0.06
+  },
+  "caption_variants": [
+    {
+      "id": "main",
+      "name": "松绿橙标",
+      "captions": {
+        "font": "仓耳舒圆体W02",
+        "size": 10,
+        "color": "#134F44",
+        "stroke": null,
+        "bg": {
+          "color": "#F6FFF9",
+          "alpha": 0.97,
+          "round": 0.32,
+          "height": 0.18,
+          "width": 0.21
+        },
+        "keywords": {
+          "color": "#BC4013",
+          "scale": 1.07
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 8,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "order": 8,
+  "from": [],
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "top-bar"
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off"
+}

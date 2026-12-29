@@ -1,0 +1,65 @@
+{
+  "id": "od-verdict",
+  "name": "侧签实测",
+  "style_pack": "evidence-sheet",
+  "layout_tones": [
+    "数据",
+    "高级"
+  ],
+  "desc": "解说 · 实测和选择建议。浅底横条展示数据，薄荷色提取当前证据。",
+  "titles": {
+    "preset": "青玉结论"
+  },
+  "pip": {
+    "shape": "circle",
+    "corner": "bl",
+    "on_broll": false
+  },
+  "bgm": {
+    "volume": 0.06
+  },
+  "caption_variants": [
+    {
+      "id": "main",
+      "name": "白字薄荷",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 9,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#151C27",
+          "width": 33
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#76F5CE",
+          "scale": 1.05
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 7.5,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "order": 12,
+  "from": [],
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "none"
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off"
+}

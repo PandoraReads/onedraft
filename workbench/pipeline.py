@@ -10,6 +10,12 @@ import od_paths as OP
 
 ROOT = OP.CODE_ROOT   # 程序根目录（只读资源：engine/、motion/）
 sys.path.insert(0, str(ROOT / "engine"))
+from shot_plan import layout_runs, shot_data
+import track_plan as TP
+import track_engine as TE
+import track_switches as switches
+import delivery_guard as delivery
+
 PY = sys.executable
 TOOLS = ROOT / "motion" / "tools"
 PROJECTS = OP.PROJECTS   # 用户数据目录下的 projects/（源码运行 = 仓库根目录；.app = ~/Documents/OneDraft）
@@ -33,7 +39,7 @@ _running = {}      # pid -> thread
 _queued = set()    # 等待空位的项目
 _lock = threading.Lock()
 try:
-    MAX_PAR = int(json.load(open(ROOT / "workbench" / "config.json", encoding="utf-8")).get("max_parallel", 2))
+    MAX_PAR = int(json.loads((ROOT / "workbench" / "config.json").read_text(encoding="utf-8")).get("max_parallel", 2))
 except Exception:
     MAX_PAR = 2
 _slots = threading.Semaphore(MAX_PAR)   # 同时最多跑几个项目（转写、渲染都吃 CPU）
@@ -44,7 +50,7 @@ def pdir(pid): return PROJECTS / pid
 def load(pid): return json.load(open(pdir(pid) / "project.json", encoding="utf-8"))
 def save(pid, p): json.dump(p, open(pdir(pid) / "project.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 def jload(f, default=None):
-    try: return json.load(open(f, encoding="utf-8"))
+    try: return json.loads(Path(f).read_text(encoding="utf-8"))
     except Exception: return default
 def jsave(f, o):
     Path(f).parent.mkdir(parents=True, exist_ok=True)
@@ -69,7 +75,10 @@ def _log(pid, st, msg):
     jsave(pdir(pid) / "status.json", st)
 
 
-def create(title, aspect="9x16", style="", script_src=None, mode="talking"):
+def create(title, aspect="9x16", style="", script_src=None, mode="talking", video_type="auto"):
+    import director
+    director.options({"video_type":video_type})
+    sc = {}
     PROJECTS.mkdir(exist_ok=True)
     pid = time.strftime("%m%d-") + re.sub(r"[^\w一-鿿-]+", "", title)[:24]
     base, k = pid, 2
@@ -84,28 +93,41 @@ def create(title, aspect="9x16", style="", script_src=None, mode="talking"):
     if script_src:
         shutil.copy(OP.resolve(script_src), pdir(pid) / "script.json"); p["script"] = "script.json"; p["script_src"] = str(script_src)   # 12-11 记住来自哪份草稿：B-roll 改动要同步回去
         sc = jload(pdir(pid) / "script.json", {})
+        if TP.active(sc):
+            TE._atomic(pdir(pid)/"script.imported.json",sc)
         p["aspect"] = sc.get("aspect", aspect)
-        if sc.get("packaging_preset"): p["packaging"] = sc["packaging_preset"]
+        if sc.get("packaging_preset"): p["packaging"] = director.pack_id(sc["packaging_preset"])
         style_hint = (sc.get("style_pack") or "").split("（")[0].strip()
         if style_hint and (ROOT / "motion/styles" / f"{style_hint}.css").exists():
             p["style"] = style_hint
             pkg_sp = (packaging_of(p, sc) or {}).get("style_pack")
             p["style_custom"] = bool(pkg_sp and style_hint != pkg_sp)
         p["screens"] = {} if mode == "screencast" else {k: "" for k in screen_needs(sc)}
+    kind = video_type if video_type != "auto" else (sc.get("video_type") or director.choose({"topic":title,"record_mode":mode},sc))
+    p["video_type"] = kind if kind in director.PROFILES else "explainer"
+    if not p.get("packaging") and (not script_src or video_type != "auto" or sc.get("video_type")):
+        p["packaging"] = director.PROFILES[p["video_type"]]["pack"]
+        if not p["style_custom"]:
+            p["style"] = packaging_of(p,sc).get("style_pack") or p["style"]
     save(pid, p)
     return pid
 
 
 def derive(src_pid, title=None, aspect=None, style=None, mode=None):
-    """二创：从已有项目复制出新项目（换画幅 / 风格等）。素材用硬链接不占空间；
+    """二创：从已有项目复制出新项目（换画幅 / 风格等）。素材和剪辑方案独立保存；
     转写、粗剪、字幕、对齐结果直接沿用，从「渲染版式」开始重跑即可。"""
     sp = load(src_pid)
     pid = create(title or f"{sp['title']}·二创", aspect or sp["aspect"], style or sp.get("style", "neo-brutal"), None, mode or sp.get("mode", "talking"))
     p = load(pid)
+    if not sp.get("packaging"):
+        p.pop("packaging",None)
+    if sp.get("video_type"):
+        p["video_type"] = sp["video_type"]
     for k in ("aroll", "camera", "camera_offset", "screens", "bgm", "bgm_volume", "bgm_volume_custom",
               "look", "pip_on_broll", "pip_on_broll_forced", "motion_transparent", "gap_keep", "frame", "bg_card",
               "packaging", "pkg_over", "caption_style", "caption_variant", "bilingual",
-              "voice", "voice_speed", "voice_audio", "motion_check", "aroll_fx_off", "stickers_off", "style_custom"):
+              "voice", "voice_speed", "voice_audio", "track_mutes", "footage_mutes", "key_pause",
+              "tts_hash", "tts_audio_hash", "tts_bg", "motion_check", "aroll_fx_off", "stickers_off", "style_custom"):
         if k in sp: p[k] = sp[k]
     p.update(aspect=aspect or sp["aspect"], style=(style if style else sp.get("style")), derived_from=src_pid)
     if style is not None:
@@ -113,18 +135,26 @@ def derive(src_pid, title=None, aspect=None, style=None, mode=None):
     if sp.get("script"):
         shutil.copy(pdir(src_pid) / sp["script"], pdir(pid) / "script.json"); p["script"] = "script.json"
     for f in (pdir(src_pid) / "raw").iterdir():
-        try: os.link(f, pdir(pid) / "raw" / f.name)
-        except OSError: shutil.copy(f, pdir(pid) / "raw" / f.name)
+        if f.is_file() and not f.is_symlink() and not f.name.startswith("."):
+            shutil.copy2(f, pdir(pid)/"raw"/f.name)
+    for name in ("assembly.json","captions_fix.json"):
+        src = pdir(src_pid)/name
+        if src.is_file() and not src.is_symlink():
+            shutil.copy2(src,pdir(pid)/name)
     keep = ["transcript.json", "roughcut.json", "transcript_cut.json", "captions.json", "captions_bi.json", "align.json", "aroll16k.wav", "broll.json"]
     for f in keep:
-        if (W(src_pid) / f).exists(): shutil.copy(W(src_pid) / f, W(pid) / f)
+        if (W(src_pid) / f).exists(): shutil.copy2(W(src_pid) / f, W(pid) / f)
     if (W(src_pid) / "broll").exists():
         bd = W(pid) / "broll"; bd.mkdir(exist_ok=True)
         for f in (W(src_pid) / "broll").iterdir():
             if f.is_file():
-                try: os.link(f, bd / f.name)
-                except OSError: shutil.copy(f, bd / f.name)
+                shutil.copy2(f, bd / f.name)
+    if sp.get("tts_audio_hash"):
+        audio = W(src_pid)/f"配音-{sp['tts_audio_hash']}.mp3"
+        if audio.is_file():
+            shutil.copy2(audio,W(pid)/audio.name)
     save(pid, p)
+    delivery.copy_indexes(sys.modules[__name__], src_pid, pid)
     sst = status(src_pid); st = {"stages": {}, "log": [f"{time.strftime('%H:%M:%S')}  从「{sp['title']}」二创：沿用转写、粗剪、字幕、对齐"]}
     for s, _ in STAGES:
         st["stages"][s] = {"state": "done", "msg": "沿用原项目"} if s in ("transcribe", "roughcut", "captions", "align") and sst["stages"][s].get("state") in ("done", "skipped") else {"state": "todo"}
@@ -133,6 +163,8 @@ def derive(src_pid, title=None, aspect=None, style=None, mode=None):
 
 
 def screen_needs(script):
+    if TP.active(script):
+        return list(dict.fromkeys(TP.slot(c) for c in script.get("screen_shots",[]) if not c.get("source")))
     keys = []
     for l in script.get("lines", []):
         v = l.get("visual") or {}
@@ -174,19 +206,40 @@ def list_projects():
             done = sum(1 for s in st["stages"].values() if s.get("state") == "done")
             err = any(s.get("state") == "error" for s in st["stages"].values())
             prev = st["stages"]["preview"].get("state") == "done"; pushed = st["stages"]["push"].get("state") == "done"
+            if p.get("mode")=="footage":
+                import assembly, cut_index
+                folder=d/"work"/"footage"
+                info=jload(folder/"ready.json",{}) or {}
+                prev=info.get("settings")==assembly.settings(p) and (folder/"preview.mp4").is_file()
+                if prev:
+                    try:
+                        prev=all((d/"raw"/name).is_file() and cut_index.signature(d/"raw"/name)==stamp
+                                 for name,stamp in info["stamps"].items() if Path(name).name==name)
+                    except OSError:
+                        prev=False
+                pushed=prev and bool(info.get("draft"))
+                st={**st,"draft":info.get("draft") if pushed else None}
+                done=int(prev)+int(pushed)
+                err=err and not prev
             phase = ("queued" if st["queued"] else "running" if st["running"] else "error" if err else
                      "pushed" if pushed else "to_push" if prev else "todo")
-            out.append({**p, "done": done, "total": len(STAGES), "running": st["running"], "queued": st["queued"],
+            out.append({**p, "done": done, "total": 2 if p.get("mode")=="footage" else len(STAGES), "running": st["running"], "queued": st["queued"],
                         "draft": st.get("draft"), "phase": phase})
     return out
 
 
+RAW_EXTENSIONS = frozenset({".mp4", ".mov", ".m4v", ".mkv", ".webm", ".m4a", ".mp3", ".wav", ".png", ".jpg", ".jpeg", ".webp"})
+
+
 def raw_files(pid):
-    exts = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".m4a", ".mp3", ".wav", ".png", ".jpg", ".jpeg", ".webp"}
+    exts = RAW_EXTENSIONS
     if not (pdir(pid) / "raw").exists(): return []
     p = jload(pdir(pid) / "project.json", {}) or {}
     hide = {"配音口播.mp4", "配音.mp3"} - ({p.get("voice_audio")} if p.get("voice_audio") else set()) if p.get("mode") == "tts" else set()
-    return sorted(f.name for f in (pdir(pid) / "raw").iterdir() if f.suffix.lower() in exts and f.name not in hide)
+    if p.get("tts_hash"):
+        hide = hide | {f.name for f in (pdir(pid)/"raw").glob("配音口播-*.mp4")
+                       if re.fullmatch(r"配音口播-[0-9a-f]{12}\.mp4",f.name)}
+    return sorted(f.name for f in (pdir(pid) / "raw").iterdir() if not f.name.startswith(".od-") and f.suffix.lower() in exts and f.name not in hide)
 
 
 # ---------------- 运行 ----------------
@@ -195,7 +248,9 @@ def run(pid, stages=None):
         if pid in _running and _running[pid].is_alive():
             return False
         stages = list(stages) if stages else list(AUTO)
-        if any(s in stages for s in ("broll", "timeline", "preview")) and not (W(pid) / "roughcut.json").exists():
+        if load(pid).get("mode")=="footage":
+            stages = (["preview"] if stages != ["push"] else []) + (["push"] if "push" in stages else [])
+        elif any(s in stages for s in ("broll", "timeline", "preview")) and not (W(pid) / "roughcut.json").exists():
             # 新项目还没跑过前置阶段（转写 / 粗剪 / 字幕 / 对齐）时，直接点局部重剪自动补齐前置阶段
             need_push = "push" in stages
             stages = list(AUTO) + (["push"] if need_push else [])
@@ -215,17 +270,28 @@ def _run(pid, stages):
         _slots.acquire()
     with _lock: _queued.discard(pid)
     try:
-        _run_stages(pid, stages, st)
+        from model_usage import operation
+        with operation(target=pid):
+            _run_stages(pid, stages, st)
     finally:
         _slots.release()
 
 
 def _run_stages(pid, stages, st):
     for s in stages:
+        if s=="push":
+            st["draft"] = ""
+        if s=="preview":
+            st["stages"]["push"] = {"state":"todo"}
+            st.pop("draft",None)
         st["stages"][s] = {"state": "running", "started": time.time()}
         _log(pid, st, f"开始：{dict(STAGES)[s]}")
         try:
-            msg = globals()["stage_" + s](pid, st)
+            if load(pid).get("mode")=="footage":
+                import assembly
+                msg = assembly.pipeline(sys.modules[__name__],pid,st,s)
+            else:
+                msg = globals()["stage_" + s](pid, st)
             st["stages"][s] = {"state": "done", "ended": time.time(), "msg": msg or ""}
             _log(pid, st, f"完成：{dict(STAGES)[s]}　{msg or ''}")
         except Skip as e:
@@ -261,23 +327,34 @@ def _tts_wrap(pid, p, audio, out):
     """配音音频 + 纯黑底包装成「口播视频」（转写、粗剪、字幕、对齐全按视频走）。"""
     Wd, Ht = CANVAS[p["aspect"]]
     vin = ["-f", "lavfi", "-i", f"color=c=black:s={Wd}x{Ht}:r=30"]
-    sh(["ffmpeg", "-v", "error", "-y", *vin, "-i", str(audio), "-vf", f"scale={Wd}:{Ht},fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
-        "-tune", "stillimage", "-c:a", "aac", "-b:a", "160k", "-shortest", str(out)])
+    with delivery.output(out) as temp:
+        sh(["ffmpeg", "-v", "error", "-y", *vin, "-i", str(audio), "-vf", f"scale={Wd}:{Ht},fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "veryfast",
+            "-tune", "stillimage", "-c:a", "aac", "-b:a", "160k", "-shortest", str(temp)])
+
+
+def own_voice_hash(src, aspect):
+    """本地配音封装缓存按音频文件和画幅判断是否可复用。"""
+    stat = src.stat()
+    bg_sig = json.dumps([aspect, "black"], ensure_ascii=False)
+    signature = f"own|{src.name}|{stat.st_size}|{stat.st_mtime_ns}|{bg_sig}"
+    return hashlib.md5(signature.encode()).hexdigest()[:12]
 
 
 def tts_aroll(pid, p):
     """配音 + 素材模式：口播稿用 MiniMax 配音（项目里指派了 voice_audio 音频时用自己的配音，跳过 AI），
     配音 + 纯黑底做成一条「口播视频」（aroll 指向它），后面转写、粗剪、字幕、对齐全部照常走。"""
     import tts as TT
-    out = pdir(pid) / "raw" / "配音口播.mp4"
+    import uuid
+    out = pdir(pid) / "raw" / f"配音口播-{uuid.uuid4().hex[:12]}.mp4"
+    previous = pdir(pid) / "raw" / (p.get("aroll") or "")
     sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
     bg_sig = json.dumps([p["aspect"], "black"], ensure_ascii=False)
     cur = p.get("voice_audio") or ""
     if cur:
         src = pdir(pid) / "raw" / cur   # 12-18 用自己的配音音频：包装成口播视频，不调 MiniMax
         if not src.exists(): raise RuntimeError(f"配音音频「{cur}」不在 raw/ 里（到项目页时间线的「音频」块里重新选一下）")
-        h = hashlib.md5(f"own|{src.stat().st_size}|{int(src.stat().st_mtime)}|{bg_sig}".encode()).hexdigest()[:12]
-        if p.get("tts_hash") == h and out.exists(): return "配音没变，沿用"
+        h = own_voice_hash(src, p["aspect"])
+        if p.get("tts_hash") == h and previous.is_file() and previous.name.startswith("配音口播-"): return "配音没变，沿用"
         _tts_wrap(pid, p, src, out)
         p = load(pid); p["aroll"] = out.name; p["tts_hash"] = h; p["tts_bg"] = "black"; save(pid, p)
         return f"用自己的配音「{cur}」"
@@ -286,10 +363,17 @@ def tts_aroll(pid, p):
     text = TT.script_text(sc["lines"], provider=prov); voice = p.get("voice") or TT.cfg(prov).get("default_voice") or ""
     audio_h = hashlib.md5(f"{prov}|{text}|{voice}|{p.get('voice_speed', 1)}".encode()).hexdigest()[:12]
     h = hashlib.md5(f"{audio_h}|{bg_sig}".encode()).hexdigest()[:12]
-    if p.get("tts_hash") == h and out.exists(): return "配音没变，沿用"
-    mp3 = pdir(pid) / "raw" / "配音.mp3"
+    if p.get("tts_hash") == h and previous.is_file() and previous.name.startswith("配音口播-"): return "配音没变，沿用"
+    mp3 = W(pid) / f"配音-{audio_h}.mp3"
     reused_audio = p.get("tts_audio_hash") == audio_h and mp3.exists()
-    r = None if reused_audio else TT.synthesize(text, voice, str(mp3), provider=prov, speed=float(p.get("voice_speed", 1)))
+    if not reused_audio and p.get("tts_audio_hash")==audio_h:
+        old = pdir(pid)/"raw"/"配音.mp3"
+        if old.is_file():
+            shutil.copy2(old,mp3)
+            reused_audio = True
+    if not reused_audio:
+        with delivery.output(mp3) as temp:
+            r = TT.synthesize(text, voice, str(temp), provider=prov, speed=float(p.get("voice_speed", 1)))
     _tts_wrap(pid, p, mp3, out)
     p = load(pid); p["aroll"] = out.name; p["tts_hash"] = h; p["tts_audio_hash"] = audio_h; p["tts_bg"] = "black"; save(pid, p)
     return "画幅或背景变了，已重新封装配音视频" if reused_audio else f"配音 {r['chars']} 字"
@@ -309,6 +393,7 @@ def stage_transcribe(pid, st):
     tr = jload(W(pid) / "transcript.json")
     if not tr.get("segments"):   # 12-24：以前 0 句也往下走，粗剪「保留 0 段、成片 0.0 秒」还算完成，到预览才炸
         raise RuntimeError(f"转写出来是空的：「{p['aroll']}」里没听到人声（检查这条素材有没有声音、是不是选错了文件）")
+    st.pop("source_dirty",None)
     late = [round(g["tokens"][0]["asr_start"] - g["tokens"][0]["start"], 2) for g in tr["segments"]
             if g.get("tokens") and "asr_start" in g["tokens"][0] and g["tokens"][0]["asr_start"] - g["tokens"][0]["start"] >= 0.1]
     return f"{len(tr['segments'])} 句" + (f"，{len(late)} 句开头识别晚了、已按实际出声校正" if late else "")
@@ -394,8 +479,11 @@ def stage_plan(pid, st):
         txt = "".join(s["text"] for s in segs if k["start"] - 0.3 <= s["start"] < k["end"]) or k["why"] or f"片段{i}"
         lines.append({"id": f"L{i}", "role": k["role"], "text": txt[:400], "keywords": k["keywords"]})
     sc = {"id": pid, "mode": "rework", "topic": str(r.get("topic") or p["title"])[:60], "aspect": p["aspect"], "platform": "成片重剪",
-          "record_mode": "talking", "chapters": [], "packaging_preset": p.get("packaging") or "default", "lines": lines,
+          "record_mode": "talking", "chapters": [], "packaging_preset": (packaging_of(p) or {}).get("id", "od-explain"), "lines": lines,
           "notes": "AI 精简重剪：" + str(r.get("summary") or "")[:200]}
+    if TP.active(_script(pid,p)):
+        previous = pdir(pid)/p["script"]
+        shutil.copy2(previous,previous.with_name(f"script.tracks-{time.time_ns()}.json"))
     jsave(pdir(pid) / "script.json", sc)
     p["script"] = p.get("script") or "script.json"; save(pid, p)
     jsave(W(pid) / "plan.json", {"topic": sc["topic"], "note": note, "kept": round(kept, 1), "dropped": round(dur - kept, 1),
@@ -603,8 +691,17 @@ def stage_roughcut(pid, st):
 
 
 def stage_captions(pid, st):
+    path = pdir(pid) / "captions_fix.json"
+    if path.is_symlink():
+        raise ValueError("captions_fix.json 不能是符号链接")
+    fixes = jload(path) if path.exists() else {}
+    if not isinstance(fixes, dict) or not all(k.strip() and isinstance(v, str) for k, v in fixes.items()):
+        raise ValueError("captions_fix.json 应为非空词语到修正文字的映射")
+    corrections = json.dumps({k:v for k,v in fixes.items() if k != "_说明"}, ensure_ascii=False)
+    if len(corrections) > 16000:
+        raise ValueError("captions_fix.json 词表太长，请只保留本项目的纠错词")
     sh([PY, str(TOOLS / "captions.py"), str(W(pid) / "transcript_cut.json"), str(W(pid) / "captions.json"),
-        "--vocab", str(ROOT / "engine/presets/vocab.json")])
+        "--vocab", str(ROOT / "engine/presets/vocab.json"), "--fix", corrections])
     return f"{len(jload(W(pid) / 'captions.json')['captions'])} 条"
 
 
@@ -660,17 +757,26 @@ def stage_align(pid, st):
     return f"{len(res)} 句，{len(res) - miss} 句精确对上" + (f"，{miss} 句估算" if miss else "")
 
 
+def available_style(name):
+    """旧工程可能保存已下架的主题。只在渲染时回退，保留原工程设置。"""
+    if not isinstance(name, str) or not name or Path(name).name != name:
+        return None
+    return name if (ROOT / "motion/styles" / f"{name}.css").is_file() else None
+
+
 def style_name(p):
     """版式风格：项目里手动选过（style_custom）就用项目的；否则跟随包装预设的 style_pack。"""
     if not p.get("style_custom"):
         try:
             sp = (packaging_of(p) or {}).get("style_pack")
-            if sp and (ROOT / "motion/styles" / f"{sp}.css").exists(): return sp
+            if available_style(sp): return sp
         except Exception: pass
-    return p.get("style") or "handdrawn-notes"
+    return available_style(p.get("style")) or "handdrawn-notes"
 
 
-def _style_css(p): return str(ROOT / "motion/styles" / f"{style_name(p)}.css")
+def _style_css(p, override=None):
+    name = available_style(override) or style_name(p)
+    return str(ROOT / "motion/styles" / f"{name}.css")
 
 
 def _layout_is_transparent(p, v, layout_name=""):
@@ -704,6 +810,12 @@ def render_layout(name, style_css, aspect, data, out):
     sig = json.dumps([name, Path(style_css).read_text(), aspect, data, (tpl / "template.html").read_text(),
                       (ROOT / "motion/templates/_shared/ink.js").read_text(),
                       (ROOT / "motion/templates/_shared/base.css").read_text()], ensure_ascii=False, sort_keys=True)
+    if name in ("lesson-board","transfer-board","evidence-focus"):
+        sig += (ROOT/"motion/templates/_shared/lesson.html").read_text(encoding="utf-8")
+    elif data.get("_page_seconds"):
+        sig += (ROOT/"motion/templates/_shared/page-window.js").read_text(encoding="utf-8")
+    if data.get("_shot_cues"):
+        sig += (ROOT/"motion/templates/_shared/shot-cues.js").read_text(encoding="utf-8")
     h = hashlib.md5(sig.encode()).hexdigest()[:12]
     cache = OP.WORK / "render_cache" / f"{name}_{aspect}_{h}{ext}"
     if not cache.exists():
@@ -726,6 +838,10 @@ def stage_layouts(pid, st):
     p = load(pid)
     sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
     if not sc: raise Skip("没有文案")
+    tracked = TP.active(sc)
+    track_count = TE.motions(sys.modules[__name__],pid,p,sc,st) if tracked else 0
+    if tracked:
+        sc = {**sc,"lines":TP.clean_lines(sc)}
     css, asp = _style_css(p), p["aspect"]
     out = W(pid) / "layouts"; out.mkdir(exist_ok=True); n = 0
     # 12-09：一条视频里换底色。visual.style 单独指定的优先；没指定、且本片用 BotOffice 系列时，按章节轮换章节色（没有章节就每两个版式换一次）
@@ -735,7 +851,11 @@ def stage_layouts(pid, st):
     for l in sc["lines"]:
         chap = int(l.get("chapter") or chap); chap_of[l["id"]] = chap
     has_ch = bool(sc.get("chapters"))
-    lays = [l for l in sc["lines"] if (l.get("visual") or {}).get("type") == "layout"]
+    aligned = {a["id"]: a for a in (jload(W(pid) / "align.json", []) or [])}
+    runs = layout_runs(sc, aligned)
+    continued = {lid for ids in runs.values() for lid in ids[1:]}
+    by_id = {line["id"]: line for line in sc["lines"]}
+    lays = [] if "motion:1" in p.get("track_mutes", []) else [l for l in sc["lines"] if (l.get("visual") or {}).get("type") == "layout" and l["id"] not in continued]
     def css_for(i, l):
         st_ = (l.get("visual") or {}).get("style")
         if st_ and (ROOT / "motion/styles" / f"{st_}.css").exists(): return str(ROOT / "motion/styles" / f"{st_}.css")
@@ -744,7 +864,9 @@ def stage_layouts(pid, st):
             return str(ROOT / "motion/styles" / f"{fam[k % len(fam)]}.css")
         return css
     for i, l in enumerate(lays):
-        v = l["visual"]; data = dict(v.get("data") or {})
+        v = l["visual"]
+        ids = runs.get(l["id"])
+        data = shot_data(ids, by_id, aligned) if ids else dict(v.get("data") or {})
         fx_ = ((packaging_of(p, sc) or {}).get("layouts") or {}).get("title_fx")   # 包装统一的标题入场动效（版式自己写了就不覆盖）
         if fx_: data.setdefault("title_fx", fx_)
         if v["layout"] in ("chapter-bar", "guide-card"): data.setdefault("bg", "transparent")
@@ -773,7 +895,7 @@ def stage_layouts(pid, st):
             if not sig_ok or not f.exists():
                 snapshot_layout("chapter-bar", css, asp, {"chapters": chs, "current": k + 1, "bg": "transparent"}, str(f))
         sig_f.write_text(ch_sig, encoding="utf-8")
-    return f"{n} 个版式" + (f"，{len(chs)} 个章节条" if chs else "")
+    return f"{n + track_count} 个版式" + (f"，{len(chs)} 个章节条" if chs else "")
 
 
 def stack_bg(P, asp):
@@ -933,8 +1055,10 @@ MOTION_CHECK_PROMPT = """这是给短视频渲染的同一支动态图文画面�
 
 def _motion_check(vid):
     """12-18 动效自检：渲染出的片段抽三帧给视觉模型体检（绿幕空框 / 文字超框 / 构图）。
-    返回 (ok, issues)；视觉模型没配或调用失败返回 (True, [])——不阻塞流水线，只等于跳过自检。"""
+    返回 (ok, issues)；视觉模型没配或调用失败返回未检查状态——不阻塞流水线，只等于跳过自检。"""
     import ai
+    if not ai.config()["tasks"]["motion_check"]:
+        return None, ["未开启动效自检"]
     frames = []
     try:
         md = media_dur(vid)
@@ -942,12 +1066,14 @@ def _motion_check(vid):
             f = vid.with_name(f"{vid.stem}_chk{i}.jpg")
             sh(["ffmpeg", "-v", "error", "-y", "-ss", f"{md * at:.2f}", "-i", str(vid), "-frames:v", "1", "-vf", "scale=360:-2", str(f)])
             frames.append(f)
-        r = ai.chat_json_msgs("deep", [{"role": "user", "content": [ai.image_part(f) for f in frames] +
+        r = ai.chat_json_msgs("motion_check", [{"role": "user", "content": [ai.image_part(f) for f in frames] +
                                                      [{"type": "text", "text": MOTION_CHECK_PROMPT}]}],
                               retries=0, max_tokens=800, timeout=120)
-        return bool(r.get("pass")), [str(x)[:80] for x in (r.get("issues") or [])][:3]
+        if not isinstance(r.get("pass"),bool):
+            return None, ["检查结果无效"]
+        return r["pass"], [str(x)[:80] for x in (r.get("issues") or [])][:3]
     except Exception:
-        return True, []
+        return None, ["动效自检失败，请检查模型连接或画面"]
     finally:
         for f in frames:
             try: f.unlink()
@@ -958,7 +1084,7 @@ def _motion_clip(pid, p, l, e, need, out, prev_layout=""):
     """12-15 动效补位：AI 选一个版式、填上这句的真实内容，渲染成动画片段充当 B-roll。
     产物和素材站片段同路径（work/broll/<句id>.mp4），时间线零改动直接用；版式短了补末帧、长了截掉。
     12-18 自检（项目设置 motion_check，默认开）：
-    · 相邻两句动效不用同一版式（连屏一个模子很难看）——代码级检查，零成本；
+    · 同类信息沿用已建立的版式，体检失败时再换；
     · 渲染后抽三帧给视觉模型体检（绿幕空框 / 文字超框），不合格带着问题重选一次版式重渲；
     · 视觉模型没配或调用失败只跳过视觉检查，不阻塞流水线。检查结果记在 broll.json 的 m_check。"""
     import ai
@@ -979,7 +1105,7 @@ def _motion_clip(pid, p, l, e, need, out, prev_layout=""):
 
     def pick(avoid=(), issues=()):
         extra = ""
-        if prev_layout: extra += f"\n上一个镜头刚用了「{prev_layout}」版式，选一个不同的，别让相邻两屏一个模子。"
+        if prev_layout: extra += f"\n上一个镜头刚用了「{prev_layout}」版式，讲同一对象时优先延续构图，表达任务改变再换。"
         if avoid: extra += "\n不要再选这些版式（刚试过有问题）：" + "、".join(avoid) + "。"
         if issues: extra += "\n上一版画面有这些问题，这次要避免：" + "；".join(issues) + "。"
         r = ai.chat_json("motion", "你给短视频配动态图文画面，只输出 JSON。",
@@ -1001,16 +1127,10 @@ def _motion_clip(pid, p, l, e, need, out, prev_layout=""):
     tmp = out / f"{lid}_motion.mp4"
     render()
     used, chk = [e["m_layout"]], {}
-    if prev_layout and e["m_layout"] == prev_layout:   # 和上一句撞版式：换一个重渲
-        try:
-            e["m_layout"], e["m_data"] = pick(avoid=used, issues=("和上一个镜头的版式重复",))
-            render(); used.append(e["m_layout"]); chk["fixed"] = "重复版式"
-        except Exception:
-            pass   # 重选失败沿用原版
     if p.get("motion_check", True):
         ok, iss = _motion_check(tmp)
         chk.update(ok=ok, issues=iss)
-        if not ok:   # 体检不过：带着问题重选一次，再检一次；仍不过就用这版并如实记录
+        if ok is False:   # 体检不过：带着问题重选一次，再检一次；仍不过就用这版并如实记录
             try:
                 e["m_layout"], e["m_data"] = pick(avoid=used, issues=iss)
                 render(); used.append(e["m_layout"])
@@ -1203,6 +1323,7 @@ def motion_craft(pid, b):
             e.update(m_mode="template", m_layout=d["layout"], m_data=d["data"], m_prompt=d.get("prompt", ""),
                      m_built=build_key, m_key=content_key, motion=True, off=False, m_why="工坊精修", err="", stale=True)
             e.pop("m_html", None)
+            e.pop("m_check", None)
         e.pop("pick", None)
         jsave(W(pid) / "broll.json", S)
         return {"ok": True, "msg": "已采纳这版动效", "layout": d["layout"], "mode": d.get("mode", "template")}
@@ -1211,17 +1332,17 @@ def motion_craft(pid, b):
         prompt = (b.get("prompt") or "").strip()
         html_code, summary = _generate_custom_html(l, p, need, prompt=prompt)
         _render_custom_html_clip(pid, p, lid, html_code, need, draft)
-        chk_ok, chk_issues = True, []
+        chk_ok, chk_issues = None, ["未执行动效自检"]
         if p.get("motion_check", True):
             try:
                 chk_ok, chk_issues = _motion_check(draft)
-                if not chk_ok and chk_issues:
+                if chk_ok is False and chk_issues:
                     html_code, summary = _generate_custom_html(l, p, need, prompt=prompt, prev_issues=chk_issues)
                     _render_custom_html_clip(pid, p, lid, html_code, need, draft)
                     chk_ok, chk_issues = _motion_check(draft)
             except Exception:
-                chk_ok, chk_issues = True, []
-        chk = {"ok": bool(chk_ok), "issues": list(chk_issues or [])}
+                chk_ok, chk_issues = None, ["未执行动效自检"]
+        chk = {"ok": chk_ok, "issues": list(chk_issues or [])}
         e["m_draft"] = {"mode": "custom_html", "layout": "custom-html", "html": html_code, "data": {}, "prompt": prompt, "check": chk}
         jsave(W(pid) / "broll.json", S)
         return {"ok": True, "mode": "custom_html", "layout": "custom-html", "summary": summary, "html": html_code,
@@ -1284,16 +1405,19 @@ def stage_broll(pid, st):
     import media as MD
     p = load(pid); sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
     if not sc: raise Skip("没有文案")
+    if TP.active(sc):
+        return TE.sources(sys.modules[__name__],pid,p,sc)
     al = {a["id"]: a for a in (jload(W(pid) / "align.json", []) or [])}
     lines = [l for l in sc["lines"] if (l.get("visual") or {}).get("type") == "broll" and l["id"] in al]
     S = jload(W(pid) / "broll.json", {}) or {}
-    if TTS(p):   # 配音 + 素材：没有真人画面，导演稿里本该出镜的句子也自动配素材（AI 一次给出搜索词）
+    off = set(p.get("track_mutes", []))
+    if TTS(p) and "materials" not in off:   # 配音 + 素材：没有真人画面，导演稿里本该出镜的句子也自动配素材（AI 一次给出搜索词）
         plain = [l for l in sc["lines"] if l["id"] in al and (l.get("visual") or {}).get("type") in (None, "aroll") and (l.get("text") or "").strip() not in ("", "—", "-")]
         need_q = [l for l in plain if not (S.get(l["id"]) or {}).get("query")]
         if need_q:
             try:
                 import ai
-                r = ai.chat_json("director", "你给短视频配素材站空镜，只输出 JSON。",
+                r = ai.chat_json("material_batch", "你给短视频配素材站空镜，只输出 JSON。",
                                  "下面每句口播配一个 Pexels 英文搜索词（1–3 个词，写镜头里能拍到的具体东西，不要品牌、名人），再给一个备用词。"
                                  "输出 {\"L1\": [\"主词\", \"备用词\"], ...}\n" + "\n".join(f"{l['id']}：{l['text']}" for l in need_q))
                 for l in need_q:
@@ -1302,15 +1426,18 @@ def stage_broll(pid, st):
             except Exception as ex:
                 _log(pid, st, f"自动补素材搜索词没成功：{ex}")
         lines += [l for l in plain if (S.get(l["id"]) or {}).get("auto")]
+    lines = [l for l in lines if ("motion:1" if (S.get(l["id"]) or {}).get("motion") else "materials") not in off]
     if not lines: raise Skip("导演稿里没有配素材的句子")
     if not MD.public_config()["ready"] and not any((S.get(l["id"]) or {}).get("local") or (S.get(l["id"]) or {}).get("motion") for l in lines):
+        if "motion:1" in off:
+            raise Skip("素材站未配置，动效轨已关闭")
         for l in lines:   # 12-15 没 Key 也有兜底：这些句直接动效补位，不再整个阶段跳过
             S.setdefault(l["id"], {}).update(motion=True, m_why="没填素材站 Key，AI 用动效补")
         jsave(W(pid) / "broll.json", S)
     c = MD.config(); Wd, Ht = CANVAS[p["aspect"]]; out = W(pid) / "broll"; out.mkdir(exist_ok=True)
     bgc = _bg_card_cfg(p)
     bg_win = None
-    if bgc["enabled"] and bgc["broll_mode"] != "full":
+    if "bgcard" not in off and bgc["enabled"] and bgc["broll_mode"] != "full":
         aroll_dims = media_dims(pdir(pid) / "raw" / p["aroll"]) if (p.get("aroll") and not TTS(p)) else (0, 0)
         bg_win = _bg_card_mod().compute_window(bgc, p["aspect"], aroll_dims)
     def _broll_framed(src_f):
@@ -1320,7 +1447,7 @@ def stage_broll(pid, st):
             return True
         sw, sh_ = media_dims(src_f)
         return _aspect_mismatch(sw, sh_, Wd, Ht)
-    ok, miss, prev_layout = 0, [], ""   # 12-18 相邻动效句的版式去重：把上一句动效用的版式传下去
+    ok, miss, prev_layout = 0, [], ""   # 给后续动效提供构图参考
     for l in lines:
         a = al[l["id"]]; v = l.get("visual") or {}; need = round(max(1.0, a["span_end"] - a["start"]) + 0.3, 2)
         e = S.setdefault(l["id"], {}); e.update(text=l.get("text", ""), need=need, zh=v.get("zh", ""))
@@ -1344,6 +1471,8 @@ def stage_broll(pid, st):
                         if cands: break
                     e["cands"] = cands[:12]
                     long_ = [x for x in cands if x["dur"] >= need] or cands
+                    if not long_ and "motion:1" in off:
+                        raise RuntimeError("没有匹配素材，动效轨已关闭")
                     if not long_:   # 12-15 搜不到不再报错：动效兜底，之后在时间线画布里改词重搜还能换回真素材
                         e["motion"] = True; e["m_why"] = f"「{e['query'] or '这句'}」没搜到合适素材，AI 用动效补"
                     else:
@@ -1380,6 +1509,8 @@ def word_time(toks, word, t0, t1):
 
 
 def stage_timeline(pid, st):
+    if st.get("source_dirty"):
+        raise ValueError("主素材、配音或录制方式已变，请先从转写开始重新剪辑")
     p = load(pid); asp = p["aspect"]; Wd, Ht = CANVAS[asp]; portrait = Ht > Wd
     rel = lambda f: OP.rel(f)
     rc = jload(W(pid) / "roughcut.json")
@@ -1390,8 +1521,11 @@ def stage_timeline(pid, st):
     if TTS(p) and p.get("aroll") == "配音口播.mp4" and p.get("tts_bg") != "black":
         aud_f = pdir(pid) / "raw" / (p.get("voice_audio") or "配音.mp3")
         if aud_f.exists():
-            _tts_wrap(pid, p, aud_f, pdir(pid) / "raw" / "配音口播.mp4")
-            p["tts_bg"] = "black"; save(pid, p)
+            import uuid
+            dest = pdir(pid)/"raw"/f"配音口播-{uuid.uuid4().hex[:12]}.mp4"
+            _tts_wrap(pid,p,aud_f,dest)
+            p = {**p,"aroll":dest.name,"tts_bg":"black"}
+            save(pid,p)
     total = sum((c["src_end"] - c["src_start"]) / c.get("speed", 1.0) for c in rc["cuts"])
     sc_mode = SC(p)
     tl = {"name": p["title"], "canvas": asp, "duration": round(total, 2),
@@ -1402,7 +1536,8 @@ def stage_timeline(pid, st):
           "overlays": [], "titles": [], "sfx": [], "sfx_auto": {"titles": False}}
     bgc = _bg_card_cfg(p)
     bg_res = None; bg_win = None
-    if bgc["enabled"]:
+    off = set(p.get("track_mutes", []))
+    if bgc["enabled"] and "bgcard" not in off:
         aroll_dims = media_dims(pdir(pid) / "raw" / p["aroll"]) if (p.get("aroll") and not TTS(p)) else (0, 0)
         bg_res = _bg_card_mod().render_bg_card(bgc, asp, aroll_dims, cache_dir=OP.WORK / "render_cache" / "bgcard")
         bg_win = bg_res["window"]
@@ -1424,27 +1559,38 @@ def stage_timeline(pid, st):
             if p.get("look"): A["pip_look"] = {"preset": p["look"]}
     if p.get("bgm"): tl["bgm"] = {"music": p["bgm"], "volume": p.get("bgm_volume", 0.22), "gap_volume": p.get("bgm_volume", 0.22) * 2}
     sc = jload(pdir(pid) / p["script"], None) if p.get("script") else None
-    al = {a["id"]: a for a in (jload(W(pid) / "align.json", []) or [])}
+    track_doc = sc if TP.active(sc) else None
+    if track_doc:
+        sc = {**sc,"lines":TP.clean_lines(sc)}
+    al = TE._align(sys.modules[__name__],pid)
     frames, screens, layouts, chapters, brolls = [], [], [], [], []
     try: KW_TOKS = [t_ for g_ in (jload(W(pid) / "transcript_cut.json", {}) or {}).get("segments", []) for t_ in g_.get("tokens", [])]
     except Exception: KW_TOKS = []
     BS = jload(W(pid) / "broll.json", {}) or {}
+    if track_doc:
+        BS = {}
     PKG = packaging_of(p, sc) or {}
     STK = (PKG.get("screens") or {}).get("layout") == "stack" and portrait and not sc_mode   # 上屏下人：录屏在上、口播小窗在下居中
     STK_WIN = {"x": 0, "y": 130, "w": 1080, "h": 760}
     if sc:
         lines = [l for l in sc["lines"] if l["id"] in al]
+        runs = layout_runs(sc, al)
+        continued = {lid for ids in runs.values() for lid in ids[1:]}
         cur_ch = None
         for l in lines:
             a = al[l["id"]]; v = l.get("visual") or {}; t0, t1 = a["start"], a["span_end"]
-            if v.get("type") == "layout":
+            if v.get("type") == "layout" and l["id"] not in continued and "motion:1" not in off:
                 want_trans = _layout_is_transparent(p, v, v.get("layout", ""))
                 f_mov = W(pid) / "layouts" / f"{l['id']}.mov"
                 f_mp4 = W(pid) / "layouts" / f"{l['id']}.mp4"
                 f = f_mov if (want_trans and f_mov.exists()) else (f_mp4 if f_mp4.exists() else f_mov)
                 if f.exists():
                     du = media_dur(f)
-                    if sc_mode: du = min(du, max(2.5, a["end"] + 0.8 - t0))   # 录屏即口播：版式只在说这句时出现，别挡操作
+                    if l["id"] in runs:
+                        du = min(du, al[runs[l["id"]][-1]]["span_end"] - t0)
+                    elif (sc.get("edit_design") or {}).get("hold_layouts") is True:
+                        du = min(du, t1 - t0)
+                    elif sc_mode: du = min(du, max(2.5, a["end"] + 0.8 - t0))   # 录屏即口播：版式只在说这句时出现，别挡操作
                     actual_trans = f.suffix.lower() == ".mov" or (v.get("data") or {}).get("bg") == "transparent"
                     actual_green = (v.get("data") or {}).get("bg") == "green" and not actual_trans
                     over = actual_trans or actual_green
@@ -1453,7 +1599,7 @@ def stage_timeline(pid, st):
             elif v.get("type") == "broll" or (TTS(p) and v.get("type") in (None, "aroll") and (BS.get(l["id"]) or {}).get("auto")):
                 f = W(pid) / "broll" / f"{l['id']}.mp4"
                 be = BS.get(l["id"]) or {}
-                if f.exists() and not be.get("off"):
+                if f.exists() and not be.get("off") and ("motion:1" if be.get("motion") else "materials") not in off:
                     bf = False
                     if bg_res and not be.get("motion") and bgc["broll_mode"] != "full":
                         if bgc["broll_mode"] == "frame":
@@ -1468,7 +1614,7 @@ def stage_timeline(pid, st):
                     if bf:
                         bi_.update(window=bg_win, fit=bgc["fit"], _bg_framed=True)
                     brolls.append(bi_)
-            elif v.get("type") == "screen" and not sc_mode:
+            elif v.get("type") == "screen" and not sc_mode and "screen_shots" not in off:
                 k = screen_key(l)
                 slots = screen_slots((p.get("screens") or {}).get(k))
                 if slots:
@@ -1577,7 +1723,8 @@ def stage_timeline(pid, st):
         starts = sorted([x["start"] for x in layouts if not x.get("over")] + [s_["start"] for s_ in screens] + [b_["start"] for b_ in brolls])
         for x in layouts + brolls:
             nxt = next((t for t in starts if t > x["start"] + 0.05), total)
-            x["dur"] = max(0.5, min(x["dur"], nxt - x["start"]))
+            floor = 0 if (sc.get("edit_design") or {}).get("hold_layouts") is True else .5
+            x["dur"] = max(floor, min(x["dur"], nxt - x["start"]))
     for f in frames:
         tl["overlays"].append(f)
     keep = lambda ov: ov["end"] - ov["start"] >= 0.3 and ov["start"] < total
@@ -1622,27 +1769,39 @@ def stage_timeline(pid, st):
         nm = sc.get("chapters") or []
         tl["chapter_times"] = [[k, nm[k - 1] if 0 < k <= len(nm) else f"第{k}章", round(t0, 2)] for k, t0 in sorted(chapters, key=lambda c: c[1])]
     apply_packaging(tl, p, sc, chapters, sc_mode)
+    if track_doc:
+        TE.compose(sys.modules[__name__],pid,p,track_doc,tl,al,rel)
+        import director_review
+        tl["visual_audit"] = director_review.audit(track_doc,al,tl)
+        for item in tl["visual_audit"]:
+            _log(pid, st, "视觉自检 · " + item)
     _apply_bilingual_to_tl(tl, pid, p, sc)
     note = apply_edit_design(tl, p, sc, al, rc, sc_mode)   # 12-17 剪辑设计：留素句上不留自动元素、重点句前音乐先收
     if note: _log(pid, st, note)
     if not tl["aroll"]["look"] and not sc_mode: tl["aroll"].pop("look")
     tl.pop("overlays_screens", None)
-    jsave(W(pid) / "timeline.json", tl)
+    tl = switches.output(p,tl)
+    if TTS(p):
+        delivery.picture(tl,al)
+    tl = {**tl, "input_revision":delivery.revision(sys.modules[__name__],pid,load(pid))}
+    TE._atomic(W(pid) / "timeline.json", tl)
     rep = edit_report(pid)   # 数据级自检：提醒进状态日志，明细在 work/edit_report.json
     for m_ in rep: _log(pid, st, f"剪辑自检：{m_}")
     extra = f"；自检 {sum(1 for m_ in rep if m_.startswith('△'))} 条提醒" if rep else ""
+    if track_doc:
+        return f"{total:.1f} 秒，动效 {len(track_doc.get('motion_shots', []))}、素材 {len(track_doc.get('materials', []))}、录屏 {len(track_doc.get('screen_shots', []))}" + extra
     if sc_mode:
         fast = sum(1 for c in rc["cuts"] if c.get("speed"))
-        return f"{round(total, 1)} 秒（录屏即口播{'，' + str(fast) + ' 段操作加速' if fast else ''}）；版式 {len(layouts)}、标题 {len(tl['titles'])}、音效 {len(tl['sfx'])}" + ("、摄像头小窗" if p.get("camera") else "") + extra
-    return f"{round(total, 1)} 秒；版式 {len(layouts)}、录屏 {len(screens)}、素材 {len(brolls)}、标题 {len(tl['titles'])}、音效 {len(tl['sfx'])}" + extra
+        return f"{round(total, 1)} 秒（录屏即口播{'，' + str(fast) + ' 段操作加速' if fast else ''}）；版式 {len(layouts)}、标题 {len(tl['titles'])}、音效 {len(tl.get('sfx', []))}" + ("、摄像头小窗" if p.get("camera") else "") + extra
+    return f"{round(total, 1)} 秒；版式 {len(layouts)}、录屏 {len(screens)}、素材 {len(brolls)}、标题 {len(tl['titles'])}、音效 {len(tl.get('sfx', []))}" + extra
 
 
 def packaging_of(p, sc=None):
     """项目用哪套包装预设：项目里选的 > 导演稿里写的 > 默认。选「无」= none.json。
     12-11 单项微调：project.json 的 pkg_over 覆盖包装里的同名项（titles / stickers / sfx / chapter / aroll_fx / screens …）。"""
     import pack_presets as PK, copy
-    pid_ = p.get("packaging") or (sc or {}).get("packaging_preset") or "default"
-    P = copy.deepcopy(PK.load(pid_) or PK.load("default"))
+    pid_ = p.get("packaging") or (sc or {}).get("packaging_preset") or "od-explain"
+    P = copy.deepcopy(PK.load(pid_) or PK.load("od-explain"))
     for k, v in (p.get("pkg_over") or {}).items():
         if isinstance(v, dict) and isinstance(P.get(k), dict): P[k] = {**P[k], **v}
         else: P[k] = v
@@ -1657,8 +1816,7 @@ def apply_packaging(tl, p, sc, chapters, sc_mode):
         if tl.get("_ltrs") and not sc_mode: tl["transitions"] = sorted(tl.pop("_ltrs"), key=lambda t: t["at"])   # 12-10 没包装也照导演稿的转场
         return
     import pack_presets as PK_
-    pk_id = p.get("packaging") or ""
-    C = PK_.captions_of(P, p.get("caption_variant") or PK_.ALIAS.get(pk_id, (None, None))[1]); cap = tl["captions"]
+    C = PK_.captions_of(P, p.get("caption_variant")); cap = tl["captions"]
     cs = p.get("caption_style") or {}   # 12-11 字幕样式单独选：别的包装里的字幕样式 + 花字 + 气泡底框 + 自定义字体/大小/动画
     if cs.get("pkg"): C = PK_.captions_of(PK_.load(cs["pkg"]) or P, cs.get("variant"))
     C = dict(C)
@@ -1730,7 +1888,7 @@ def apply_packaging(tl, p, sc, chapters, sc_mode):
         except Exception:
             pass
     pp = P.get("pip") or {}
-    tl["aroll"].setdefault("pip", {}).update({k: pp[k] for k in ("shape", "corner", "size_px") if pp.get(k)})
+    tl["aroll"].setdefault("pip", {}).update({k: pp[k] for k in ("shape", "corner", "size_px", "margin_px", "ratio", "face_dy") if pp.get(k) is not None})
     if pp.get("on_broll") is False and not sc_mode and not p.get("pip_on_broll_forced"): tl["aroll"]["pip_spans"] = []
     g, sg = PK.DENSITY.get((P.get("sfx") or {}).get("density", "mid"), PK.DENSITY["mid"])
     tl["sfx_auto"].update(min_gap=g, same_sound_gap=sg)
@@ -1870,6 +2028,9 @@ def stage_preview(pid, st):
     BGM 带「说话压低 / 停顿抬高 / 重点句前先收」、音效用 plan_sfx 同一份名单（与推剪映一致），
     转场 / 人物特效 / 贴纸这类只在剪映里发生的画面效果预览仍然没有。"""
     p = load(pid); tl = jload(W(pid) / "timeline.json"); asp = p["aspect"]; Wd, Ht = CANVAS[asp]
+    TE.require_current(sys.modules[__name__],pid,p,tl)
+    delivery.check_inputs(sys.modules[__name__],pid,tl)
+    (W(pid)/"preview_ready.json").unlink(missing_ok=True)
     sc = 3 if Ht > Wd else 3; pw, ph = Wd // sc // 2 * 2, Ht // sc // 2 * 2
     rc = jload(W(pid) / "roughcut.json"); src = str(pdir(pid) / "raw" / p["aroll"])
     try:   # 与 engine/compile.py 推剪映时同一条音频链：afftdn 轻降噪 + loudnorm -16（_work/prep/ 缓存，源不变不重做）
@@ -1901,7 +2062,10 @@ def stage_preview(pid, st):
                 fc.append(f"[{vi}:v]{vt},scale={ww}:{hh}:force_original_aspect_ratio=decrease,setsar=1,fps=30,trim=end_frame={nf}[v{i}]")
         else:
             fc.append(f"[{vi}:v]{vt},scale={pw}:{ph}:force_original_aspect_ratio=decrease,pad={pw}:{ph}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,trim=end_frame={nf}[v{i}]")
-        fc.append(f"[{ai_}:a]{at}[a{i}]")
+        if A.get("volume") == 0:
+            fc.append(f"anullsrc=r=48000:cl=stereo,atrim=end_sample={nf*1600}[a{i}]")
+        else:
+            fc.append(f"[{ai_}:a]{at}[a{i}]")
         if cam:
             dt = A.get("pip_offset", 0)
             inputs += ["-ss", f"{max(0, c['src_start'] - dt):.3f}", "-t", f"{d0:.3f}", "-i", str(OP.resolve(cam))]; ci = ni; ni += 1
@@ -1909,7 +2073,17 @@ def stage_preview(pid, st):
         vlabels.append(f"[v{i}][a{i}]")
     fc.append("".join(vlabels) + f"concat=n={n}:v=1:a=1[main][aout]")
     bg_dict = tl.get("background") or {}
-    if bg_dict.get("loop"):
+    if A.get("hide_video"):
+        fc.append("[main]nullsink")
+        if bg_dict.get("loop") or bg_dict.get("still"):
+            src_key = "loop" if bg_dict.get("loop") else "still"
+            opts = ["-stream_loop","-1"] if src_key == "loop" else ["-loop","1"]
+            inputs += [*opts, "-t", f"{tl['duration']:.3f}", "-i", str(OP.resolve(bg_dict[src_key]))]
+            fc.append(f"[{ni}:v]scale={pw}:{ph},setsar=1,fps=30[base0]")
+            ni += 1
+        else:
+            fc.append(f"color=black:s={pw}x{ph}:r=30:d={done/30:.5f}[base0]")
+    elif bg_dict.get("loop"):
         inputs += ["-stream_loop", "-1", "-t", f"{tl['duration']:.2f}", "-i", str(OP.resolve(bg_dict["loop"]))]
         bi = ni; ni += 1
         fc.append(f"[{bi}:v]scale={pw}:{ph},setsar=1,fps=30[bgv]")
@@ -1956,39 +2130,27 @@ def stage_preview(pid, st):
         fc.append(f"[{last}][o{k}]overlay={pos}:enable='between(t,{ov['start']:.2f},{ov['end']:.2f})':eof_action=pass[l{k}]")
         last = f"l{k}"; k += 1
     if spans:
+        from preview_window import filters
         base_pip = A.get("pip") or {}
+        dims = media_dims(OP.resolve(cam) if cam else src)
+        if not all(dims):
+            raise ValueError("无法读取口播小窗的素材尺寸")
         groups = {}
         for z in spans:
-            ovp = z[2] if len(z) >= 3 and isinstance(z[2], dict) else {}
-            cfg = {**base_pip, **ovp}
-            key = (
-                cfg.get("corner") or "br",
-                int(cfg["size_px"]) if cfg.get("size_px") else 0,
-                round(float(cfg["ratio"]), 4) if cfg.get("ratio") else 0.0,
-                int(cfg["margin_px"]) if cfg.get("margin_px") else 0,
-                cfg.get("shape") or "roundrect",
-            )
+            override = z[2] if len(z) >= 3 and isinstance(z[2], dict) else {}
+            key = filters({**base_pip,**override},(Wd,Ht),dims,sc,bool(cam))
             groups.setdefault(key, []).append((z[0], z[1]))
         glist = list(groups.items())
         if len(glist) > 1:
             fc.append(f"[pipsrc]split={len(glist)}" + "".join(f"[pipin{gi}]" for gi in range(len(glist))))
-        for gi, ((corner, size_px, ratio, margin_px, shape), gspans) in enumerate(glist):
+        for gi, ((chain,ppos), gspans) in enumerate(glist):
             in_lbl = f"pipin{gi}" if len(glist) > 1 else "pipsrc"
             en = "+".join(f"between(t,{a:.2f},{b:.2f})" for a, b in gspans)
-            pwid = max(32, (size_px // sc // 2 * 2) if size_px else (int(pw * (0.36 if Ht > Wd else 0.24)) // 2 * 2))
-            m = max(4, margin_px // sc) if margin_px else 12
-            ppos = {"bl": f"x={m}:y=H-h-{m}", "tr": f"x=W-w-{m}:y={m}", "tl": f"x={m}:y={m}", "bc": f"x=(W-w)/2:y=H-h-{m}"}.get(corner, f"x=W-w-{m}:y=H-h-{m}")
-            if shape == "circle":
-                chain = f"crop=min(iw\\,ih):min(iw\\,ih),scale={pwid}:{pwid},format=rgba,geq=r='r(X,Y)':g='g(X,Y)':b='b(X,Y)':a='if(lte(pow(X-W/2,2)+pow(Y-H/2,2),pow(min(W,H)/2,2)),255,0)'"
-            elif ratio:
-                chain = f"scale={pwid}:-2,crop=iw:min(ih\\,trunc(iw*{ratio:.4f}/2)*2)"
-            else:
-                chain = f"scale={pwid}:-2"
             fc.append(f"[{in_lbl}]{chain}[pip{gi}]")
             fc.append(f"[{last}][pip{gi}]overlay={ppos}:enable='{en}'[lp{gi}]"); last = f"lp{gi}"
     # 字幕（ASS：按 timeline.captions 套用包装里的颜色、描边、底框、字号、关键词高亮）
     cap_cfg = tl.get("captions") or {}
-    caps = jload(OP.resolve(cap_cfg["src"]), {}).get("captions", [])
+    caps = jload(OP.resolve(cap_cfg["src"]), {}).get("captions", []) if cap_cfg.get("src") else []
     ass = W(pid) / "preview.ass"; dflt_font = {"darwin": "PingFang SC", "win32": "Microsoft YaHei"}.get(sys.platform, "Noto Sans CJK SC")
     font = cap_cfg.get("font") if cap_cfg.get("font") and cap_cfg.get("font") != "系统" else dflt_font
     def _ass_col(hx, alpha=1.0):
@@ -2071,7 +2233,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         has_subs = False
     no_caps = not has_subs
     sub_i = len(fc)   # 字幕链的下标：万一字幕滤镜报错，回退分支要替换它（它后面还有混音链，不能用 fc[-1]）
-    if has_subs:
+    if has_subs and body:
         fc.append(f"[{last}]subtitles='{str(ass).replace(chr(39), chr(92) + chr(39)).replace(':', chr(92) + ':')}'[vout]")
     else:
         fc.append(f"[{last}]null[vout]")
@@ -2157,13 +2319,26 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             fc[sub_i] = f"[{last}]null[vout]"; no_caps = True; cmd[cmd.index("-filter_complex") + 1] = ";".join(fc); sh(cmd)
         else:
             raise
-    return f"{media_dur(out):.1f} 秒低清预览" + (f"；混音 {'、'.join(mix_notes)}（转场 / 人物特效等只在剪映成片有）" if mix_notes else "")
+    duration = media_dur(out)
+    if abs(duration-tl["duration"]) > .18:
+        raise ValueError("预览时长与时间线不一致，请检查源视频和剪点")
+    delivery.record_preview(sys.modules[__name__],pid,tl)
+    st.pop("tracks_dirty",None)
+    st.pop("switch_dirty",None)
+    st["preview_warning"] = "预览未显示字幕，请检查 FFmpeg 字幕滤镜。剪映字幕仍会单独写入。" if no_caps and body else ""
+    return f"{duration:.1f} 秒低清预览 {st['preview_warning']}" + (f"；混音 {'、'.join(mix_notes)}（转场 / 人物特效等只在剪映成片有）" if mix_notes else "")
 
 
 def stage_push(pid, st):
+    if st.get("switch_dirty"):
+        raise ValueError("轨道开关已改变，请先重新生成预览")
     p = load(pid)
+    tl = jload(W(pid)/"timeline.json")
+    TE.require_current(sys.modules[__name__],pid,p,tl)
+    delivery.check_preview(sys.modules[__name__],pid,tl)
     r = sh([PY, str(ROOT / "engine/compile.py"), str(W(pid) / "timeline.json"), "--name", f"OC_{p['title']}"])
-    name = next((ln.split("：", 1)[1].strip() for ln in r.splitlines() if ln.startswith("草稿")), "")
+    name = delivery.receipt(r,tl)
+    delivery.check_preview(sys.modules[__name__],pid,tl)
     st["draft"] = name; jsave(pdir(pid) / "status.json", st)
     msg = f"剪映草稿：{name}"
     try:
@@ -2195,7 +2370,17 @@ def write_publish_copy(pid, p):
         txt = f"# 发布文案 · {p['title']}\n\n（文案 Skill 没写发布文案，这里只有章节时间）\n"
     if ct:
         txt += "\n\n## 章节时间（按本次剪辑，B站简介 / 视频号章节可直接用）\n\n```\n" + "\n".join(f"{mmss(t0)} {n}" for _, n, t0 in ct) + "\n```\n"
-    out = pdir(pid) / "发布文案.md"; out.write_text(txt, encoding="utf-8")
+    from draft_integrity import atomic_text
+    out = pdir(pid) / "发布文案.md"
+    marker = W(pid) / "publish_copy.json"
+    last = (jload(marker,{}) or {}).get("digest")
+    if out.exists() and TE._digest(out.read_text(encoding="utf-8")) != last:
+        out = pdir(pid) / "发布文案-按剪辑更新.md"
+        if out.exists():
+            out = out.with_name(f"发布文案-按剪辑更新-{time.time_ns()}.md")
+    atomic_text(out,txt)
+    if out.name=="发布文案.md":
+        TE._atomic(marker,{"digest":TE._digest(txt)})
     return OP.rel(out)
 
 
@@ -2254,6 +2439,8 @@ def draft_script(pid, p=None):
 def sync_visuals(src_lines, dst_file, ids):
     """把几句的画面（visual）从一份导演稿抄到另一份；句子文字对不上的不抄。"""
     d = jload(dst_file, None)
+    if TP.active(d):
+        return 0
     if not d: return 0
     by = {l["id"]: l for l in src_lines}; n = 0
     for l in d.get("lines", []):
@@ -2285,7 +2472,7 @@ def broll_auto(pid, p, sc, S):
     cand = [l for i, l in enumerate(ls) if ((l.get("visual") or {}).get("type") or "aroll") == "aroll" and i > 0 and i < len(ls) - 1 and l.get("role") not in ("hook", "cta", "outro")]
     if not cand: raise ValueError("导演稿里没有可以改成素材的出镜句（第一句、结尾和已经有版式 / 录屏的句子不改）")
     txt = "\n".join(f"{l['id']}（{l.get('role') or ''}）：{l['text']}" for l in cand)
-    r = ai.chat_json("director", "你是短视频导演，给口播视频配素材站空镜。只输出 JSON。",
+    r = ai.chat_json("broll_plan", "你是短视频导演，给口播视频配素材站空镜。只输出 JSON。",
                      f"下面是一条口播视频里还只有出镜画面的句子。挑出最适合配真实拍摄空镜（B-roll）的 {n} 句以内：痛点、场景描述、讲概念、情绪、转折类优先；"
                      f"要真实操作演示的、金句、需要观众看着人说的不选；不要连着 3 句都选。每句写 Pexels 英文搜索词（1–3 个词，写镜头里能拍到的具体东西，不要品牌、名人）、一个备用词、一句中文画面意思、一句为什么选它。\n"
                      f"输出 {{\"picks\": [{{\"id\": \"L3\", \"query\": \"...\", \"alt\": [\"...\"], \"zh\": \"...\", \"why\": \"...\"}}]}}\n\n{txt}")
@@ -2308,6 +2495,8 @@ def broll_auto(pid, p, sc, S):
 def broll_act(pid, b):
     import media as MD
     p = load(pid); S = jload(W(pid) / "broll.json", {}) or {}; lid = b.get("id"); act = b.get("act")
+    if TP.active(_script(pid,p)):
+        raise ValueError("请在独立素材或动效轨道编辑片段")
     e = S.setdefault(lid, {})
     changed = []
     if act == "auto":   # 名字冲突：老的「重新挑」叫 repick
@@ -2395,7 +2584,7 @@ def broll_act(pid, b):
             + (f"用户当前草稿/关键词：{cur_p or e.get('zh') or e.get('query') or ''}\n" if (cur_p or e.get("zh") or e.get("query")) else "")
             + "请直接输出一条画面感强、可直接用于 AI 生图的完整提示词。"
         )
-        r = ai.chat_json("director", sys_p, user_p)
+        r = ai.chat_json("image_prompt", sys_p, user_p)
         gen_p = (r.get("prompt") or "").strip() if isinstance(r, dict) else ""
         if not gen_p:
             raise ValueError("AI 未生成有效提示词，请重试")
@@ -2485,6 +2674,8 @@ def screen_plan(pid, keys=None):
         v = l.get("visual") or {}
         if v.get("type") == "screen":
             k = screen_key(l); slots.setdefault(k, v.get("need") or "")
+    if TP.active(sc):
+        slots = {TP.slot(c):c.get("need","") for c in sc.get("screen_shots",[]) if not c.get("source")}
     if keys: slots = {k: n for k, n in slots.items() if k in keys}
     use = {}
     for k, need in slots.items():
@@ -2545,6 +2736,9 @@ def motion_fill(pid, keys=None):
     empty = [k for k in screen_needs(sc) if not screen_slots((p.get("screens") or {}).get(k))]
     todo = [k for k in (keys or empty) if k in empty] if keys else empty
     if not todo: raise ValueError("没有需要补的录屏位（都有文件了，或在「常用设置」里选中要补的位）")
+    if TP.active(sc):
+        import writer as WR
+        return TE.fill_slots(sys.modules[__name__],pid,f,sc,todo,ai,WR)
     lines = [l for l in sc.get("lines", []) if (l.get("visual") or {}).get("type") == "screen" and screen_key(l) in todo]
     if not lines: raise ValueError("这些位上没有录屏句")
     import writer as WR
@@ -2552,7 +2746,7 @@ def motion_fill(pid, keys=None):
            for x in (OP.layout_catalog() or {}).get("layouts", [])}
     asks = "\n".join(f"- 位「{screen_key(l)}」｜句子 {l['id']}：「{l.get('text', '')}」（画面要求：{(l.get('visual') or {}).get('need', '')}）" for l in lines)
     r = ai.chat_json("motion", "你是短视频导演，只输出 JSON。",
-                     "下面这些句子原本要配录屏，但录屏素材没有。请给每句选一个版式，把句子的真实内容填进版式变量，做成动态图文画面"
+                     "下面这些句子原本要配录屏，但录屏素材没有。同一录屏位优先延续同一版式和标题，只用稿中真实信息做说明，禁止伪造操作结果"
                      "（数字、对比、步骤、清单、金句优先做成版式；纯情绪句用大字标题类；这句如果是演示操作类、实在没有合适的版式，可选 layout 里最接近的说明版式）。\n"
                      "可用版式和变量：\n" + WR.layouts_text()[:16000] + "\n【要补的句子】\n" + asks +
                      '\n只输出 JSON：{"fills": [{"id": "L3", "layout": "版式名", "data": {按该版式变量填这句的真实内容}}]}，每句一条。')
@@ -2606,17 +2800,19 @@ def _motion_decision_lib():
             "slot": u.get("s") or x.get("slot") or "",
             "when": u.get("w") or x.get("when") or "",
             "example": u.get("x") or x.get("example") or "",
+            "capabilities": x.get("capabilities") or {},
             "previewable": nm not in ("screen-annotate", "vertical-frame"),
         }
     return {"intents": intents, "by_intent": by_intent, "iname": iname, "by_layout": by_layout}
 
 
-def _rank_motion_candidates(lib, intent_id, secondary_id="", tones=(), avoid=(), ai_picks=(), limit=5):
-    """按决策库意图、包装偏好调性、AI 点评与相邻避重，对可用版式排序并返回前 limit 个推荐。"""
+def _rank_motion_candidates(lib, intent_id, secondary_id="", tones=(), avoid=(), ai_picks=(), limit=5, preferred=()):
+    """按决策库意图、包装偏好调性、AI 点评与同意图复用，对可用版式排序并返回前 limit 个推荐。"""
     by_layout = lib["by_layout"]
     by_intent = lib["by_intent"]
     tone_set = set(tones or ())
     avoid_set = set(avoid or ())
+    reused = set(preferred or ()) - avoid_set
     ai_map = {}
     for idx, x in enumerate(ai_picks or ()):
         if isinstance(x, dict):
@@ -2658,6 +2854,7 @@ def _rank_motion_candidates(lib, intent_id, secondary_id="", tones=(), avoid=(),
         if secondary_id and nm in sec_picks: sc += 12 - min(6, sec_picks.index(nm)) * 1.5
         if secondary_id and secondary_id in info["intents"]: sc += 8
         if tone_set and info.get("tone") in tone_set: sc += 9
+        if nm in reused and (nm in prim_picks or intent_id in info["intents"]): sc += 7
         if nm in avoid_set: sc -= 22
         return sc
 
@@ -2695,12 +2892,12 @@ def motion_analyze(pid, b):
     lib = _motion_decision_lib()
     if not lib["intents"]: raise ValueError("决策库 layout_usage.json 为空或不存在")
 
-    # 相邻句子已用版式（用于避重）
-    avoid = []
+    # 相邻句子已用版式（同意图优先沿用）
+    neighbors = []
     for j in (idx - 1, idx + 1):
         if 0 <= j < len(lines):
             lv = lines[j].get("visual") or {}
-            if lv.get("layout"): avoid.append(lv["layout"])
+            if lv.get("layout"): neighbors.append(lv["layout"])
     pkg = packaging_of(p, sc) or {}
     tones = list(pkg.get("layout_tones") or [])
     chs = sc.get("chapters") or []
@@ -2722,7 +2919,7 @@ def motion_analyze(pid, b):
         + (f"\n【导演稿原画面要求】{v.get('need')}" if v.get("need") else "")
         + (f"\n【用户补充要求】{user_note}" if user_note else "")
         + (f"\n【当前包装偏好调性】{'、'.join(tones)}" if tones else "")
-        + (f"\n【相邻已用版式（尽量避开）】{'、'.join(avoid)}" if avoid else "")
+        + (f"\n【相邻已用版式（同一表达任务可复用）】{'、'.join(neighbors)}" if neighbors else "")
         + f"\n【画幅】{p.get('aspect', '9x16')}｜【风格】{style_name(p)}"
         + "\n\n【动效匹配决策库（24 类意图）】\n" + intents_brief
         + "\n\n请完成三件事：\n"
@@ -2731,6 +2928,14 @@ def motion_analyze(pid, b):
         + "3. picks：从主意图（及次要意图）的代表版式里挑 3 个最贴合这句口播的版式英文名，每条附一句 15 字以内的推荐理由 why。\n"
         + '只输出 JSON：{"intent": "意图id", "secondary_intent": "", "reason": "一句话说明为什么判到这类意图", "prompt": "动效提示词", "picks": [{"layout": "版式英文名", "why": "推荐理由"}]}'
     )
+    import director
+    kind = p.get("video_type") or sc.get("video_type")
+    profile = director.profile_for(kind, pkg.get("id")) if kind in director.PROFILES else {}
+    accents = profile.get("layouts", ())
+    if profile:
+        user_msg += "\n" + profile["guide"] + " 复用相邻镜头的构图和主题。"
+        if accents:
+            user_msg += "\n" + profile["example"]
     r = ai.chat_json("motion", sys_msg, user_msg)
     intent_id = (r.get("intent") or "").strip()
     if intent_id not in lib["by_intent"]:
@@ -2742,7 +2947,10 @@ def motion_analyze(pid, b):
         rev = {it["name"]: it["id"] for it in lib["intents"]}
         sec_id = rev.get(sec_id, "")
         if sec_id == intent_id: sec_id = ""
-    recs = _rank_motion_candidates(lib, intent_id, sec_id, tones=tones, avoid=avoid, ai_picks=r.get("picks") or [], limit=5)
+    recs = _rank_motion_candidates(lib, intent_id, sec_id, tones=tones, preferred=(*neighbors, *accents),
+                                   ai_picks=r.get("picks") or [], limit=10 if accents else 5)
+    if profile:
+        recs = director.rank(recs, kind, False, pkg.get("id"))[:5]
     it_obj = lib["by_intent"][intent_id]
     return {
         "ok": True,
@@ -2767,6 +2975,8 @@ def line_layout_act(pid, b):
     p = load(pid)
     if not p.get("script"): raise ValueError("这个项目没有文案")
     f = pdir(pid) / p["script"]; sc = jload(f)
+    if TP.active(sc):
+        raise ValueError("跨句导演稿请点击动效分镜编辑")
     if not sc: raise ValueError("读不到项目的导演稿")
     lid = (b.get("id") or "").strip(); act = (b.get("act") or "").strip()
     l = next((x for x in sc.get("lines", []) if x.get("id") == lid), None)
@@ -3002,7 +3212,7 @@ def captions_polish(pid):
         batch = caps[start:start + chunk_size]
         lines = [f"{start + idx}: {c.get('text', '')}" for idx, c in enumerate(batch)]
         user_msg = (f"口播原稿参考：\n{ref_text}\n\n" if ref_text else "") + "待校对字幕：\n" + "\n".join(lines)
-        res = ai.chat_json("captions_polish", system, user_msg, temperature=0.1)
+        res = ai.chat_json("captions_polish", system, user_msg, batch=start//chunk_size+1, temperature=0.1)
         items = (res or {}).get("items") if isinstance(res, dict) else []
         for it in (items or []):
             if not isinstance(it, dict): continue
@@ -3138,7 +3348,7 @@ def _translate_caption_pairs(pid, p, lang, pairs):
         batch = pairs[start:start + chunk_size]
         lines = [f"{idx}: {txt}" for idx, txt in batch]
         user_msg = f"目标语言：{lang}\n待翻译字幕：\n" + "\n".join(lines)
-        res = ai.chat_json("caption_translate", system, user_msg, temperature=0.2)
+        res = ai.chat_json("caption_translate", system, user_msg, batch=start//chunk_size+1, temperature=0.2)
         items = (res or {}).get("items") if isinstance(res, dict) else []
         for it in (items or []):
             if not isinstance(it, dict): continue

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 452" id="speaking" aria-label="插画讲者">
+<style>
+#speaking:target #mouth {transform-origin:180px 237px; animation:talk .31s ease-in-out infinite alternate}
+#speaking:target #head {transform-origin:180px 256px; animation:nod 2.8s ease-in-out infinite alternate}
+@keyframes talk {0%,100%{transform:scaleY(.55)} 38% {transform:scaleY(1.95)} 75%{transform:scaleY(.9)}}
+@keyframes nod {to {transform:rotate(3deg) translateY(4px)}}
+</style><defs><linearGradient id="wall" x2=".83" y2="1"><stop stop-color="#f6e5c2"/><stop offset="1" stop-color="#d69661"/></linearGradient><linearGradient id="face" x2="0" y2="1"><stop stop-color="#ffcdab"/><stop offset="1" stop-color="#ffb695"/></linearGradient></defs>
+<rect width="360" height="452" fill="url(#wall)"/>
+<path fill="#fdf1cf" opacity=".6" d="M0 50L130 0H240L0 109ZM0 129L360 9V90L0 225Z"/>
+<circle cx="280" cy="120" r="47" fill="#f6da86"/>
+<g fill="#45635b"><path d="M337 376Q299 286 350 223Q366 279 337 376M332 370Q318 288 280 297Q281 331 332 370M317 308Q265 240 304 204Q335 260 317 308"/><path stroke="#45635b" fill="none" stroke-width="5" d="M300 238L334 384"/></g>
+<path fill="#362838" d="M60 367Q77 277 70 191C37 6 321-10 285 206Q277 310 316 336L224 393Z"/>
+<path fill="#f19e81" d="M147 238L212 238 221 322 266 344 178 405 92 348 137 316Z"/>
+<path fill="#d5735f" d="M145 266Q169 304 216 298L212 244Z"/>
+<path fill="#185747" d="M-6 464Q-2 341 138 316L180 375 219 316Q344 329 368 460Z"/>
+<path d="M136 307L111 320 129 390 179 374 229 391 250 320 219 308 180 372Z" fill="#fff3d8"/>
+<path d="M54 448L61 392 78 448M306 448L300 396 281 448" fill="#0c3f36"/><path d="M180 375L180 452" stroke="#337563" stroke-width="3"/><circle cx="188" cy="406" r="4" fill="#eec768"/><circle cx="188" cy="436" r="4" fill="#eec768"/>
+<g id="head">
+<ellipse cx="175" cy="84" rx="69" ry="57" fill="#322538"/><path d="M78 209C13 1 350 2 275 217Z" fill="#342638"/>
+<g fill="#f3a480"><ellipse cx="88" cy="198" rx="19" ry="25"/><ellipse cx="272" cy="198" rx="19" ry="25"/></g>
+<path d="M89 159C91 68 262 60 272 167L264 221Q255 262 205 282Q180 293 154 281Q103 259 96 222Z" fill="url(#face)"/>
+<path d="M82 190Q60 90 169 77Q285 66 280 198Q264 132 219 119Q191 144 137 141L155 118Q97 150 82 190" fill="#352838"/>
+<path d="M103 104Q125 75 176 77M122 73Q165 36 205 62" stroke="#61404a" stroke-width="5" stroke-linecap="round" fill="none"/>
+<g stroke="#584049" fill="none" stroke-width="6" stroke-linecap="round"><path d="M114 160Q131 152 151 160M207 160Q224 152 244 160"/></g>
+<g id="eyes" fill="#33273a"><ellipse cx="136" cy="189" rx="8" ry="11"/><ellipse cx="223" cy="189" rx="8" ry="11"/><g fill="white"><circle cx="138" cy="185" r="2.6"/><circle cx="225" cy="185" r="2.6"/></g></g>
+<g opacity=".6" fill="#ef876f"><ellipse cx="124" cy="218" rx="18" ry="8"/><ellipse cx="236" cy="218" rx="18" ry="8"/></g>
+<g stroke="#443548" fill="none" stroke-width="4"><circle cx="134" cy="192" r="34"/><circle cx="225" cy="192" r="34"/><path d="M169 187Q181 181 191 187M100 185L85 178M259 185L274 178"/></g>
+<path d="M179 196L173 214L183 217" fill="none" stroke="#d77b67" stroke-width="4" stroke-linecap="round"/>
+<path id="mouth" d="M162 237Q180 244 198 237Q180 249 162 237" fill="#85393c" stroke="#85393c" stroke-linejoin="round" stroke-width="3"/>
+<g fill="#ffe28d"><circle cx="84" cy="223" r="7"/><circle cx="276" cy="223" r="7"/></g>
+</g></svg>

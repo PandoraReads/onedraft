@@ -1,0 +1,115 @@
+{
+  "id": "od-variety",
+  "order": 19,
+  "name": "反转综艺",
+  "desc": "解说 · 黄底黑边，粉色花字弹出反转。适合吐槽和趣味实测。",
+  "style_pack": "neo-brutal-yellow",
+  "layout_tones": [
+    "趣味",
+    "纸感"
+  ],
+  "titles": {
+    "preset": "综艺描边",
+    "anim_out": "渐隐",
+    "sfx": "啵1"
+  },
+  "layouts": {
+    "anim_in": "动感放大",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "screens": {
+    "anim_in": "动感缩小"
+  },
+  "chapter": {
+    "style": "none",
+    "transition": "弹跳",
+    "transition_dur": 0.32
+  },
+  "pip": {
+    "shape": "circle",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "mid"
+  },
+  "bgm": {
+    "volume": 0.2
+  },
+  "stickers": {
+    "density": "low",
+    "flavor": "综艺"
+  },
+  "caption_variants": [
+    {
+      "id": "pop",
+      "name": "综艺白字 · 亮粉重点",
+      "captions": {
+        "font": "得意黑",
+        "size": 12.5,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#141414",
+          "width": 36
+        },
+        "shadow": {
+          "color": "#000000",
+          "alpha": 0.58,
+          "diffuse": 14,
+          "distance": 6,
+          "angle": -45
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#FF5DA2",
+          "scale": 1.16
+        },
+        "anim_in": "弹入",
+        "anim_dur": 0.25,
+        "karaoke": false,
+        "landscape": {
+          "size": 9.5,
+          "y_ui": -760
+        }
+      }
+    },
+    {
+      "id": "yellow",
+      "name": "明黄胶囊 · 朱红重点",
+      "captions": {
+        "font": "得意黑",
+        "size": 11,
+        "color": "#141414",
+        "stroke": null,
+        "shadow": null,
+        "bg": {
+          "color": "#FFD83D",
+          "alpha": 0.98,
+          "round": 0.35,
+          "height": 0.18,
+          "width": 0.22
+        },
+        "keywords": {
+          "color": "#E53935",
+          "scale": 1.12
+        },
+        "anim_in": "弹入",
+        "anim_dur": 0.25,
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "aroll_fx": {
+    "max": 1,
+    "only": [
+      "灵机一动",
+      "星星拖尾"
+    ]
+  },
+  "from": []
+}

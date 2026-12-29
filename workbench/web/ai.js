@@ -28,7 +28,7 @@ function jobBanner(j, opts = {}) {
     return `<div class="banner run big aijob"><div class="row" style="gap:10px;align-items:center"><span class="spin"></span><b>${esc(j.name)}</b><span>${esc(j.progress || '')}</span></div>${live}</div>`;
   }
   if (j.status === 'error') return `<div class="banner err big aijob"><b>${esc(j.name)}没成功：</b>${esc(j.error)}</div>`;
-  if (j.status === 'done' && opts.showDone) return `<div class="banner ok big aijob">✓ ${esc(j.name)}完成${opts.doneText ? '：' + esc(opts.doneText) : ''}</div>`;
+  if (j.status === 'done' && opts.showDone) return `<div class="banner ok big aijob">✓ ${esc(j.name)}完成${j.planning_warning?' · '+esc(j.planning_warning):''}${opts.doneText ? '：' + esc(opts.doneText) : ''}</div>`;
   return '';
 }
 
@@ -46,16 +46,15 @@ function jobBanner(j, opts = {}) {
   }).observe(host, { childList: true, subtree: true });
 })();
 
-async function renderAISettings(sec) {
+async function renderAISettings(sec, pending) {
   let C;
   try { C = await api('/api/ai/config'); } catch (e) { sec.innerHTML = `<header><h2>AI 模型</h2></header><div class="banner err big">读不到 AI 设置：${esc(e.message)}。工作台后台可能还是旧版本，关掉终端窗口重新双击「启动 OneDraft」。</div>`; return; }
-  const P = C.providers, T = C.tasks, names = C.task_names, U = C.usage || {};
+  const P = C.providers;
   const pids = Object.keys(P);
-  const tk = Object.keys(T), half = Math.ceil(tk.length / 2), taskCols = [tk.slice(0, half), tk.slice(half)];   // 任务分两栏排：前一半在左、后一半在右
-  const use = (t) => (U[t] ? `已调用 ${U[t].calls} 次 · 输入 ${U[t].in} / 输出 ${U[t].out} tokens` : '还没用过');   // 用量在每一行的第二层，只占一行；太长被省略时靠 title 看全文
+  if (!C.routing) {sec.innerHTML='<p>请重启工作台服务以加载新版模型设置。</p>';return;}
   const groupOrder = [
-    ['cli', '🖥️ 本地 Agent 订阅（免 API Key，直接吃会员 / Coding 订阅）'],
-    ['coding_plan', '🎟️ Coding / Token 套餐（专属包月通道，不扣普通按量余额）'],
+    ['cli', '🖥️ 本地 Agent 订阅（按本机登录配置使用）'],
+    ['coding_plan', '🎟️ Coding / Token 套餐（请确认套餐端点与凭据）'],
     ['api', '🔌 常规按量 API'],
   ];
   const presets = C.presets || [];
@@ -72,8 +71,7 @@ async function renderAISettings(sec) {
       }).join('');
   }).join('');
 
-  sec.innerHTML = `<header><h2>AI 模型与 Agent 套餐</h2></header>
-    <p class="k">支持三种接入方式：<b>本地 Agent CLI 订阅</b>（Claude Code / Codex / Gemini CLI 等，免 API Key）、<b>Coding / Token 套餐</b>（智谱/百炼/方舟/Kimi/MiniMax 专属通道）以及常规 API。配置只存在本机 ~/.opencut/ai_config.json。</p>
+  sec.innerHTML = `<header><h2>AI 模型与 Agent 套餐</h2><button type="button" class="btn sm" id="aiJump">按功能分配模型</button></header>
     ${pids.map((k) => {
       const p = P[k];
       const isCli = p.kind === 'cli';
@@ -82,7 +80,7 @@ async function renderAISettings(sec) {
         ? `<span class="aikey ${p.cli_found ? 'ok' : 'no'}">${p.cli_found ? `✓ 已检测到命令（${esc(p.cli_path)}）` : `✗ 未检测到命令（${esc(p.cli_path || p.cli || '未配置')}）`}</span>`
         : `<span class="aikey ${p.has_key ? 'ok' : 'no'}">${p.has_key ? `✓ 有 Key（…${esc(p.key_tail)}，来自${esc(p.key_src)}）` : '✗ 还没有 Key'}</span>`;
       const kindTag = isCli
-        ? ' <span class="chip mode-chip">本地订阅 · 免 API</span>'
+        ? ' <span class="chip mode-chip">本地 CLI</span>'
         : isPlan ? ' <span class="chip mode-chip">Coding 套餐</span>' : '';
       const fieldsHtml = isCli
         ? `<div class="aigrid">
@@ -92,35 +90,32 @@ async function renderAISettings(sec) {
         : `<div class="aigrid"><label>接口地址<input type="text" data-f="base_url" value="${esc(p.base_url || '')}" placeholder="https://…/chat/completions"></label>
             <label>模型名<input type="text" data-f="model" value="${esc(p.model || '')}" placeholder="填控制台里的模型名"></label>
             <label>API Key / 套餐 Key<input type="password" data-f="key" autocomplete="new-password" spellcheck="false" placeholder="${p.has_key ? '已有，留空不改；粘贴新的会替换' : '粘贴 Key，粘完自动保存'}"></label></div>`;
-      return `<div class="aiprov" data-p="${k}" data-kind="${isCli ? 'cli' : 'http'}">
+      return `<div class="aiprov" data-p="${esc(k)}" data-kind="${isCli ? 'cli' : 'http'}">
         <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(p.name || k)}${kindTag}${p.vision ? ' <span class="chip">能看图</span>' : ''}</h3>
-          <div class="row" style="gap:8px">${badgeHtml}<button class="btn sm" data-aitest="${k}">测试连接</button></div></div>
+          <div class="row" style="gap:8px">${badgeHtml}<button class="btn sm" data-aitest="${esc(k)}">测试连接</button></div></div>
         ${p.builtin === false ? `<div class="aiextra"><label>名称<input type="text" data-f="name" value="${esc(p.name || '')}"></label>
           ${isCli ? '' : `<label class="aichk"><input type="checkbox" data-f="vision" ${p.vision ? 'checked' : ''}> 能看图（可以用在深度拆解、AI 挑片）</label>`}
-          <button class="btn sm ghost" data-aidel="${k}">删掉这个项</button></div>` : ''}
+          <button class="btn sm ghost" data-aidel="${esc(k)}">删掉这个项</button></div>` : ''}
         ${fieldsHtml}
-        <div class="aitest" id="aitest-${k}"></div></div>`;
+        <div class="aitest" id="aitest-${esc(k)}"></div></div>`;
     }).join('')}
     <div class="aiaddbox"><button class="btn" id="aiAddBtn">＋ 添加 Agent 订阅 / Coding 套餐 / API 模型</button>
       <div class="aiadd" id="aiAdd" hidden>${addGroupsHtml}</div></div>
-    <div class="aitaskcard"><h3>每个任务用哪个模型 / 订阅</h3>
-    <div class="aitasks2">${taskCols.map((tasks) => {
-      const defPid = C.default_provider || 'deepseek';
-      const defName = (P[defPid] && P[defPid].name) || defPid;
-      return `<table class="aitasks"><tbody>${tasks.map((t) => {
-        const allowDefault = t === 'caption_translate' || t === 'motion_html';
-        const defOpt = allowDefault ? `<option value="" ${!T[t] ? 'selected' : ''}>跟随默认模型（${esc(defName)}）</option>` : '';
-        return `<tr><td>${esc(names[t] || t)}</td><td><select data-task="${t}">${defOpt}${pids.map((k) => `<option value="${k}" ${T[t] === k ? 'selected' : ''}>${esc(P[k].name || k)}</option>`).join('')}</select></td>
-      <td class="k" title="${use(t)}">${use(t)}</td></tr>`;
-      }).join('')}</tbody></table>`;
-    }).join('')}</div></div>
+    <div id="modelRoutes"></div>
     <div class="row" style="margin-top:12px;align-items:center;gap:12px"><button class="btn primary" id="aiSave">保存 AI 设置</button></div>
-    <div id="aiSaveMsg"></div>`;
+    <div id="aiSaveMsg" role="status"></div>`;
+  $('#aiJump',sec).onclick=()=>$('#modelRoutes',sec).scrollIntoView({block:'start'});
+  let assignments = modelAssignments($('#modelRoutes',sec), pending ? {...C,routing:pending} : C);
+  if (pending) assignments.refresh();
+  const refreshProviders = saved => {
+    assignments = modelAssignments($('#modelRoutes',sec), {...saved,routing:assignments.value()});
+    assignments.refresh();
+    syncAgentModels();
+  };
   const syncAgentModels = () => { if (window.OD_AGENT && typeof window.OD_AGENT.reloadModels === 'function') window.OD_AGENT.reloadModels(); if (typeof homeLoadProviders === 'function') homeLoadProviders(); };
   $('#aiSave', sec).onclick = async () => {
-    const body = { providers: {}, tasks: {} };
+    const body = { providers: {}, routing: assignments.value() };
     $$('.aiprov', sec).forEach((x) => { const o = {}; $$('[data-f]', x).forEach((i) => { o[i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value.trim(); }); body.providers[x.dataset.p] = o; });
-    $$('[data-task]', sec).forEach((s) => { body.tasks[s.dataset.task] = s.value; });
     try { await api('/api/ai/config', body); await renderAISettings(sec); syncAgentModels(); $('#aiSaveMsg', sec).innerHTML = '<div class="banner ok big">AI 设置已保存</div>'; }
     catch (e) { $('#aiSaveMsg', sec).innerHTML = `<div class="banner err big">没保存成功：${esc(e.message)}</div>`; }
   };
@@ -145,33 +140,40 @@ async function renderAISettings(sec) {
     }
     try {
       await api('/api/ai/config', { providers: { [id]: payload } });
-      await renderAISettings(sec);
+      await renderAISettings(sec,assignments.value());
       syncAgentModels();
       const card = $(`.aiprov[data-p="${id}"]`, sec); if (!card) return;
       card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       const msg = x.kind === 'cli'
-        ? `已添加「${esc(x.name)}」：免 API Key，直接走本机订阅。可直接点「测试连接」验证登录状态。`
+        ? `已添加「${esc(x.name)}」：请确认本机 CLI 的账号与计费方式。可直接点「测试连接」验证登录状态。`
         : `已添加「${esc(x.name)}」。${x.model ? '' : '先填模型名，'}再粘贴套餐/API Key（粘完自动保存），然后点「测试连接」。`;
       $('#aitest-' + id, sec).innerHTML = `<div class="banner ok big">${msg}</div>`;
       const f = $(x.kind === 'cli' ? '[data-f="model"]' : (x.model ? '[data-f="key"]' : '[data-f="model"]'), card); if (f) f.focus();
     } catch (e) { $('#aiSaveMsg', sec).innerHTML = `<div class="banner err big">没添加成功：${esc(e.message)}</div>`; }
   });
   $$('[data-aidel]', sec).forEach((b) => b.onclick = async () => {
-    const k = b.dataset.aidel; if (!confirm(`删掉「${P[k].name || k}」？用到它的任务会改回默认模型。`)) return;
-    try { await api('/api/ai/config', { remove: [k] }); await renderAISettings(sec); syncAgentModels(); $('#aiSaveMsg', sec).innerHTML = `<div class="banner ok big">删掉了「${esc(P[k].name || k)}」</div>`; }
+    const k = b.dataset.aidel;
+    const r = assignments.value();
+    if ([r.text,r.vision,...Object.values(r.tasks),...Object.values(r.groups)].includes(k)) {
+      toast('该连接仍在使用，请先更改模型分配并保存',true);
+      return;
+    }
+    if (!await odConfirm('删除模型连接？', `将从本机移除「${P[k].name || k}」。仍在使用的连接需先解除分配。`, '删除连接', {danger:true})) return;
+    try { await api('/api/ai/config', { remove: [k] }); await renderAISettings(sec,assignments.value()); syncAgentModels(); $('#aiSaveMsg', sec).innerHTML = `<div class="banner ok big">删掉了「${esc(P[k].name || k)}」</div>`; }
     catch (e) { $('#aiSaveMsg', sec).innerHTML = `<div class="banner err big">${esc(e.message)}</div>`; }
   });
   $$('.aiprov [data-f="model"], .aiprov [data-f="base_url"], .aiprov [data-f="name"], .aiprov [data-f="vision"], .aiprov [data-f="cli_cmd"]', sec).forEach((i) => i.onchange = async () => {
     const k = i.closest('.aiprov').dataset.p;
-    try { await aiSaveOne(sec, k); syncAgentModels(); $('#aitest-' + k, sec).innerHTML = '<div class="banner ok big">已保存</div>'; } catch (e) { $('#aitest-' + k, sec).innerHTML = `<div class="banner err big">没保存成功：${esc(e.message)}</div>`; }
+    try { refreshProviders(await aiSaveOne(sec, k)); $('#aitest-' + k, sec).innerHTML = '<div class="banner ok big">已保存</div>'; } catch (e) { $('#aitest-' + k, sec).innerHTML = `<div class="banner err big">没保存成功：${esc(e.message)}</div>`; }
   });
   $$('.aiprov [data-f="key"]', sec).forEach((i) => i.onchange = async () => {
     const k = i.closest('.aiprov').dataset.p, box = $('#aitest-' + k, sec); if (!i.value.trim()) return;
-    try { await aiSaveOne(sec, k); syncAgentModels(); box.innerHTML = `<div class="banner ok big">Key 已保存，可以点「测试连接」试一下</div>`;
+    try { refreshProviders(await aiSaveOne(sec, k)); box.innerHTML = `<div class="banner ok big">Key 已保存，可以点「测试连接」试一下</div>`;
       const tag = $('.aikey', i.closest('.aiprov')); if (tag) { tag.className = 'aikey ok'; tag.textContent = `✓ 有 Key（…${i.value.trim().slice(-4)}，来自设置页填写）`; } i.value = ''; i.placeholder = '已有，留空不改；粘贴新的会替换'; }
     catch (e) { box.innerHTML = `<div class="banner err big">Key 没保存成功：${esc(e.message)}</div>`; }
   });
   $$('[data-aitest]', sec).forEach((b) => b.onclick = async () => {
+    if (!await odConfirm('测试模型连接？', `将向「${P[b.dataset.aitest]?.name || b.dataset.aitest}」发送一次文字测试请求。`, '发送测试', {note:'会消耗所选连接的额度，按量 API 可能产生费用。'})) return;
     const box = $('#aitest-' + b.dataset.aitest, sec); b.disabled = true; b.textContent = '测试中…';
     try { await aiSaveOne(sec, b.dataset.aitest); } catch (e) { box.innerHTML = `<div class="banner err big">保存失败：${esc(e.message)}</div>`; b.disabled = false; b.textContent = '测试连接'; return; }
     try { const r = await api('/api/ai/test', { provider: b.dataset.aitest }); box.innerHTML = `<div class="banner ok big">✓ 连通了（${r.secs} 秒），模型回复：${esc(r.reply)}</div>`; }

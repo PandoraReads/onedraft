@@ -1,0 +1,66 @@
+{
+  "id": "od-column",
+  "name": "墨绿专栏",
+  "style_pack": "editorial-serif",
+  "layout_tones": [
+    "高级",
+    "纸感",
+    "复古"
+  ],
+  "desc": "解说 · 适合读书分享和观点分析。墨绿底托起金色标题，米白字幕用金色标出关键概念。",
+  "titles": {
+    "preset": "墨绿金签"
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": true
+  },
+  "bgm": {
+    "volume": 0.1
+  },
+  "caption_variants": [
+    {
+      "id": "main",
+      "name": "米白浮金",
+      "captions": {
+        "font": "思源中宋",
+        "size": 10,
+        "color": "#F3E9D6",
+        "stroke": {
+          "color": "#10261E",
+          "width": 32
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#F4C45A",
+          "scale": 1.08
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 8,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "order": 6,
+  "from": [],
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "none"
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off"
+}

@@ -1,0 +1,102 @@
+{
+  "id": "od-typewriter",
+  "order": 20,
+  "name": "黑金打字",
+  "desc": "解说 · 黑底金字逐句打出，让上一句退到暗处。适合短片预告和观点独白。",
+  "style_pack": "line-art",
+  "layout_tones": [
+    "高级",
+    "科技"
+  ],
+  "titles": {
+    "preset": "黑金字幕",
+    "anim_out": "渐隐",
+    "sfx": "打字声"
+  },
+  "layouts": {
+    "anim_in": "渐显",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "screens": {
+    "anim_in": "渐显"
+  },
+  "chapter": {
+    "style": "none",
+    "transition": "叠化",
+    "transition_dur": 0.32
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": false
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "bgm": {
+    "volume": 0.12
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "caption_variants": [
+    {
+      "id": "gold",
+      "name": "香槟金字 · 逐字打出",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 10.5,
+        "color": "#E9D7A5",
+        "stroke": {
+          "color": "#100F0D",
+          "width": 23
+        },
+        "shadow": null,
+        "bg": null,
+        "keywords": {
+          "color": "#FFFFFF",
+          "scale": 1.06
+        },
+        "anim_in": "居中打字",
+        "anim_dur": 0.42,
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
+      }
+    },
+    {
+      "id": "ivory",
+      "name": "黑底白字 · 金色重点",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 10.5,
+        "color": "#FAF8F2",
+        "stroke": null,
+        "shadow": null,
+        "bg": {
+          "color": "#0D0D0C",
+          "alpha": 0.9,
+          "round": 0.1,
+          "height": 0.18,
+          "width": 0.2
+        },
+        "keywords": {
+          "color": "#E9D7A5",
+          "scale": 1.06
+        },
+        "anim_in": "渐显",
+        "anim_dur": 0.22,
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "aroll_fx": "off",
+  "from": []
+}

@@ -1,0 +1,114 @@
+{
+  "id": "od-watercolor",
+  "order": 16,
+  "name": "水彩读书",
+  "desc": "解说 · 水彩晕染配文楷字幕，给摘句、朗读和个人感悟留出停顿。",
+  "style_pack": "watercolor",
+  "layout_tones": [
+    "纸感",
+    "高级"
+  ],
+  "titles": {
+    "preset": "水彩文楷",
+    "anim_out": "晕开",
+    "sfx": null
+  },
+  "layouts": {
+    "anim_in": "渐显",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "screens": {
+    "anim_in": "渐显"
+  },
+  "chapter": {
+    "style": "top-bar",
+    "transition": "水墨",
+    "transition_dur": 0.8
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "bgm": {
+    "volume": 0.3
+  },
+  "stickers": {
+    "density": "low",
+    "flavor": "温柔"
+  },
+  "caption_variants": [
+    {
+      "id": "kai",
+      "name": "清雅文楷 · 淡墨柔影",
+      "captions": {
+        "font": "LXGWWenKai_Bold",
+        "size": 11.5,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#2B3A4A",
+          "width": 20
+        },
+        "shadow": {
+          "color": "#1A2633",
+          "alpha": 0.45,
+          "diffuse": 18,
+          "distance": 5,
+          "angle": -45
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#8FD3FF",
+          "scale": 1.1
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 9,
+          "y_ui": -760
+        }
+      }
+    },
+    {
+      "id": "white",
+      "name": "墨色文楷 · 宣纸半透条",
+      "captions": {
+        "font": "LXGWWenKai_Bold",
+        "size": 10.5,
+        "color": "#263038",
+        "stroke": null,
+        "shadow": null,
+        "bg": {
+          "color": "#F7F9FA",
+          "alpha": 0.88,
+          "round": 0.25,
+          "height": 0.18,
+          "width": 0.22
+        },
+        "keywords": {
+          "color": "#2E7BB8",
+          "scale": 1.08
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "from": [],
+  "aroll_fx": {
+    "max": 1,
+    "only": [
+      "弥散流光",
+      "梦境",
+      "萤火"
+    ]
+  }
+}

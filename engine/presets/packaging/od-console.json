@@ -1,0 +1,68 @@
+{
+  "id": "od-console",
+  "name": "暗场任务台",
+  "style_pack": "console-grid",
+  "layout_tones": [
+    "科技",
+    "数据"
+  ],
+  "desc": "教程 · 项目实操和多步教学。荧光绿标当前步骤，观看成品时撤下导航。",
+  "titles": {
+    "preset": "青柠进度"
+  },
+  "pip": {
+    "shape": "circle",
+    "corner": "bl",
+    "on_broll": true
+  },
+  "bgm": {
+    "volume": 0.065
+  },
+  "caption_variants": [
+    {
+      "id": "main",
+      "name": "深底青柠",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 9,
+        "color": "#FFFFFF",
+        "stroke": null,
+        "bg": {
+          "color": "#111617",
+          "alpha": 0.93,
+          "round": 0.22,
+          "height": 0.17,
+          "width": 0.2
+        },
+        "keywords": {
+          "color": "#C2F75A",
+          "scale": 1.05
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 7.5,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "order": 11,
+  "from": [],
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "none"
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off"
+}

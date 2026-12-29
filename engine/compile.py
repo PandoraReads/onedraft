@@ -225,8 +225,16 @@ def compile_timeline(tl, name=None):
             sp = c.get("speed", 1.0)
             ss = us(c["src_start"]); sdur = min(us(c["src_end"]), m.duration) - ss
             dur = round(sdur / sp)
+            if "cut_end" in b and len(cuts_) == 1:
+                # Quantize absolute boundaries together so repeated cuts stay contiguous.
+                dur = us(b["cut_end"]) - cur
+                if dur <= 0 or sdur <= 0:
+                    raise ValueError("画面区间不足，请检查原片")
+                sp = sdur / dur
             if dur <= 0: continue
             cs = place(W, H, m.width, m.height, b.get("window"), b.get("fit", "contain"))
+            if b.get("hide_video"):
+                cs.alpha = 0.0
             mid_t = (cur + dur / 2) / US
             cam_sp = next((x for x in cams if float(x["start"]) <= mid_t <= float(x["end"])), None)
             if cam_sp and cam_sp.get("mode") == "punch_in":
@@ -345,6 +353,15 @@ def compile_timeline(tl, name=None):
         elif bl == "chroma": seg.add_chroma(ov.get("key", "#00FF00FF"), intensity=50, edge_smooth=10, spill=50)
         PK.overlay_anim(seg, ov)
         s.add_segment(seg, tk)
+
+    # Each independent sound can bridge picture cuts without changing the source video.
+    for audio in tl.get("location_audio", []):
+        source = d.AudioMaterial(resolve(audio["src"]))
+        start = us(audio["start"])
+        length = min(us(audio["end"])-start, source.duration, TOTAL-start)
+        if length>0:
+            s.add_segment(d.AudioSegment(source,TR(start,length),volume=audio["volume"]),
+                          track("audio",audio["track"]))
 
     # ---------- 口播小窗 ----------
     for ps in deferred_pip:

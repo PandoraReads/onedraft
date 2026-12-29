@@ -39,52 +39,69 @@
 ## 剪映里已下载的人物特效（aroll_fx 只能用这些）
 {{fx}}
 
-## 逐句意图判定与推荐候选版式（由动效决策库按 24 类意图与包装调性推理生成）
-下面已经由 AI 按 24 类表达意图、当前包装调性与防撞版式规则，为每一句推演好了语义意图和优先候选版式。给句子配 `visual.type == "layout"` 时，**优先从该句的推荐候选版式里挑选**（再结合句长、变量是否放得下微调；属于 `screen` / `broll` / `plain_lines` / `brand-outro` 的句子仍照各自规则执行），让整条片子的版式既贴合文案表达、又自然多变，不要反复退回同一两个通用版式：
+## 建议分镜和候选版式
+先按全文确定镜头，逐句保留契约。以下是可调整的建议，同组共享所列时长，只有确实共用一页时才能合计。指定素材、真实演示、重点句和留素句优先。全片不设最低版式数。
 {{layout_plan}}
 
-## 范例（认可的导演稿，学它的画面密度和写法）
+## 格式示例（只学习字段和同页承接，用本篇的事实、风格和素材）
 {{sample}}
 
-## 先写剪辑设计，再逐句配画面
+## 先写剪辑设计，再规划整片镜头
 这篇的剪辑设计：{{edit_design}}
 
 输出里加一个顶层字段 edit_design：
-{"key_line": "L15", "why": "一句话说明为什么是它", "arc": "好奇 → 紧张 → 释然", "plain_lines": ["L14", "L16"]}
+{"key_line": "L15", "why": "一句话说明为什么是它", "arc": "好奇 → 紧张 → 释然", "plain_lines": ["L14", "L16"], "hold_layouts": true}
 - key_line：全片唯一一句重点句（写句子的 id），一定是希望观众记住的那一句；它拿全片最强的一个画面。
 - plain_lines：它前后保持素的句子（一般是紧邻的一句；重点句在开头或结尾就只写一个）。
 - arc：这条片子的情绪走向，一句话。
 - 工作台会照它执行：重点句前留半拍静音、音乐先收；plain_lines 上的自动贴纸 / 人物特效 / 章节转场会被去掉。
+## 拍摄前的建议
+
+录屏需求写清任务、必须看见的操作和结果，允许整段录制、分次完成或自由演示。不要要求演示严格卡在某几句话的秒数内。录制前分镜作为预案。若已提供实录，应核实事实、漏句和新增内容，关键证据缺失要明确说明。
+
+## 先定整片镜头，再写镜头内事件
+
+按完整口播的对象和论证顺序规划。先确定核心结论和证据，再找必须换场的地方。每个镜头解决一个观看任务。相邻几句在解释同一张图、同一段原文、同一界面的连续操作或一个列表时，保留构图和主体，新增条目、转移焦点或暂停给人阅读。只在对象、证据或观看任务改变时换页。风格包贯穿全片，同类解释复用同版式与位置。短句不强制配新画面。不同轨道可以从不同句子开始和结束。
+
+顶层写 "track_version":2 和四个数组，没用到的留 []。每个片段写全片唯一 id、from、to，起止均为真实句子 id 且包含结束句。单轨不重叠，动效按 layer 分层。不得猜测本地文件名、按钮坐标和口播秒数。
+- materials 只放图片或视频。有真实文件时用 {"id":"M1","from":"L2","to":"L5","type":"image","source":"已有图片.png"}。没有文件需要实拍空镜时用 type=video，省略 source，填 query（1 至 3 个具体英文词）、alt（数组）、zh（画面说明）。搜索密度按独立片段计。{{broll_rule}}
+- screen_shots 独立录屏示例 {"id":"R1","from":"L3","to":"L6","need":"录屏 A：查词并查看例句"}。连续操作用同一段。口播稿的 screen_need 需覆盖，materials_needed 与录屏位一致。screencast 默认主画面即录屏，免写重复录屏位。
+- aroll_shots 只管出镜画面。talking 默认显示主口播，原声不断。用 {"id":"A1","from":"L3","to":"L6","mode":"pip","corner":"bl"} 在演示或全屏图表旁保留讲述者，位置选 tl/tr/bl/br。base 恢复主画面。tts 不安排出镜和运镜，每句均须有素材、录屏或全屏图文覆盖。留素句保留基础画面或与重点句共享的讲解页，不额外起新版式或叠装饰。
+- motion_shots 每个页面只写一次，data 填完整最终内容。选库里声明的模式。full 独占画面，overlay 透明叠加，inset 角落卡片可写 corner。后两种可用 target 填覆盖整段的素材、录屏、口播画面片段 id，或主口播 aroll、主录屏 screen。layer 从 1 到 4，高层在上，避免互挡。已有内容不重复入场。
+- 随口播变化用 events，依次写 at（句子 id）、可选 word（该句中的原词）、action 和参数。reveal 的 index 从 1 递增，指向目录里的数组条目或固定区块。numbered-list 可用 focus 转移强调。没有事件能力的版式只入场一次，自然停留。screen-annotate 用 overlay 和真实目标，圈注动作需要 x,y,w,h（相对于成片的百分比，左上角和宽高）及可选 label。没有可靠位置时不编造圈注。无需变化时让画面停留。
+- 把同一对象的多句讲解放在一个 from 到 to 范围，允许停留。开头展示问题或结果，正文按理解和阅读进度推进。只有需要新证据、实操或换任务时才换镜。
+- 跨镜头回到原页时，首镜头写完整 data。后续镜头用新的 id 和起止句，layout 保持相同，resume 填首镜头的动效 id，省略 data、style。仅选目录里可接续的版式。resume 是镜头字段。不要把规划用的 page 写入镜头。
+- 接续镜头在时间上依次排列，不能重叠。跨段保持已展示的内容和焦点，不重播入场。逐项出现须从首镜头开始安排 reveal，序号在整组内递增。只用 focus 时先展示总览再换焦点。focus 的 0 表示取消。不要对未展示的条目聚焦。实操时导航与人像小窗避开当前控件，结果需要完整观看时隐藏导航和人像。
+- lesson-board 的 items 是 1–7 个 {text,sub}。full 显示目录联动正文，overlay 叠加为步骤导航，可用 corner 选择 tl/tr/bl/br。transfer-board 使用 object 和 1–5 项 items，用 focus 移动对象。evidence-focus 使用 unit 和 1–7 项 {text,value,sub}，value 是非负数，必须来自原稿，focus 提取证据。三者的 reveal 同步切换焦点，单独用 focus 会显示所有条目。无可靠数值时保留原始材料。
+- 示例。已有覆盖 L3–L4 的录屏 R1，下面三个动效镜头属于一页。L5 让观众直接看结果，L6 再回到此页。
+```json
+[{"id":"P1","layout":"lesson-board","from":"L1","to":"L2","mode":"full","data":{"title":"交付前检查","items":[{"text":"导入","sub":"打开文件"},{"text":"核对","sub":"检查格式"},{"text":"交付","sub":"确认输出"}]},"events":[{"at":"L1","action":"focus","index":1}]},
+ {"id":"P2","resume":"P1","layout":"lesson-board","from":"L3","to":"L4","mode":"overlay","corner":"tl","target":"R1","events":[{"at":"L3","action":"focus","index":2}]},
+ {"id":"P3","resume":"P1","layout":"lesson-board","from":"L6","to":"L7","mode":"full","events":[{"at":"L7","action":"focus","index":3}]}]
+```
+- 复核每个动作是否跟随原句，尤其避免提前揭晓结论。长讲解优先选择支持 reveal 的版式，不需要重复填写整页数据。
+
 
 ## 剪辑规则（每条片子都适用）
 {{editing}}
 
 ## 每句怎么写
-- visual.type：aroll 出镜 / screen 录屏 / layout 讲解版式 / broll 素材站空镜 / title 纯标题卡。
-  - **当录制方式为 `tts`（配音 + 素材）时**：不出镜，**禁止写 `aroll` 和 `aroll_fx`**！钩子、痛点、情绪、过渡和留素句全部改用 `broll`（素材空镜，需要大字强调时在 `broll` 里加 `title`），与 `layout`、`screen` 交替形成节奏；全片 `broll` 建议占 25%–45%。
-  - layout：{"type":"layout","layout":"版式英文名","data":{按该版式变量填，用作者的真实内容，不留示例文字}}，可选 "style" 单独换这一句的风格。
-  - screen：{"type":"screen","need":"录屏 A：要录什么","annotate":"redpen|marker|sticky|tape|badge|scribble|bracket|spotlight"}；同一段录屏连续几句用同一个字母。口播稿里 screen_need 不为空的句子用 screen。
-  - broll：工作台会按 query 去 Pexels / Pixabay（或 AI 视频）搜真实拍摄的空镜视频铺满画面。写法：{"type":"broll","query":"英文 1–3 个词，写镜头里能拍到的具体东西","alt":["备用英文词","再一个"],"zh":"这句想要的画面（中文一句）"}，也可按需加 `"title":{"text":"≤14 字","preset":"与包装匹配的标题样式"}`。
-    - 适合：痛点、场景描述、讲概念、情绪、转折的句子（如「收藏了 50 个教程」→ query "bookmarks scrolling phone"）；`tts` 模式下也承担钩子和留素句。
-    - 不适合：要真实操作的举例 / 演示（用 screen）；有数字、对比、步骤、清单的句子（优先 layout）。
-    - query 写具体画面而不是抽象概念（写 "person typing laptop night"，不写 "productivity"）；不要品牌、名人、具体产品界面。
-    - {{broll_rule}}
-  - aroll（仅 talking / screencast 模式使用）：可以加大字 {"type":"aroll","title":{"text":"≤14 字","preset":"与包装匹配的标题样式"}}。
-- **大字标题 (`visual.title`)**：全片 **2–5 处**（必须覆盖开场钩子、1–2 处核心转折或金句、结尾互动，**不要整篇只写 1 处**）；`preset` 优先选用当前包装套装默认的标题样式，再按该句情绪从「可用的大字标题样式」里挑选适配款，不要整篇全写死「撞色描边」。
-- **重点词动效 (`kw_fx`)**：根据文案里的 `marks`（作者亲手划的重点）和核心 `keywords`（关键数字、反常识词、核心概念），全片挑选 **4–6 句** 配 `kw_fx`，说到这个词时屏幕弹出花字/动效大字。
+- lines 按原文逐句保留。visual 默认省略，仅需要大字时写 {"title":{"text":"标题","preset":"标题样式"}}。所有素材、出镜、录屏和版式只由四条轨道决定。旧指南里逐句的画面类型只作选材参考。
+- 大字标题 visual.title 只在需要一句话定位问题或概括结论时用，preset 优先沿用同一包装的标题样式。
+- 重点词动效 kw_fx 只用来引导视线，优先 marks 里需要单独强调的词。
   - 写法：`"kw_fx": {"关键词": {"huazi": "花字名", "anim_in": "入场动画", "anim_out": "出场动画"}}`（`huazi`/`anim_in`/`anim_out` 按需填写，至少填 1 项；关键词必须逐字出现在这句 `text` 里）。
-  - **动效多样性**：全片 `kw_fx` 至少混用 **3 种不同**的 `anim_in` / `anim_out` 组合（例如 `弹入/弹出`、`向上滑动/向上溶解`、`复古打字机/向左擦除`、`弹性伸缩/向右缓出`），不要整篇清一色 `弹入/弹出`。
+
   - 优先给 `marks` 里的词和有冲击力的短词（2–6 字）；如果该句已经加了 `visual.title` 大字或属于 `plain_lines`，一般不再叠 `kw_fx`，保持画面清爽。
 - **作者划的重点（lines 里的 marks）**：这是作者亲手标的重点词，这句一定要让它出现在屏幕上——通过 `kw_fx` 弹花字、或 `title` 大字、或选能放关键词的版式放进 `data`；字幕也会自动高亮它。marks 不要改字。
-- 画面要丰富：60–90 秒至少 6 种不同版式；同一版式全片最多 2 次（chapter-bar、brand-outro、叠加类除外），不连用 3 句；纯口播（aroll 无版式无大字）全片不超过 35%，最多连续 2 句；有数字、对比、步骤、清单、原因的句子优先给版式。重点句前后要留素，见上面的剪辑规则。
-- **时长与字数硬约束（杜绝动画截断）**：每句后面和版式后面都标了估算秒数（`约 Xs`）。**选版式时，版式动画时长原则上不超过该句估算口播时长 + 1 秒**；短句（≤22 字、约 3–4 秒）优先选 2–4 秒短版式，且 `data` 里的列表条目控制在 2–3 条、尽量不填冗长 `sub` 副标题；小格子每格 2–8 字；标题竖版 ≤14 字、横版 ≤18 字。
-- 钩子第一句、引导关注：出镜模式用 `aroll + title`，`tts` 模式用 `broll + title`；最后一句 `brand-outro`（text 「—」）。
-- **人物特效 (`aroll_fx`)**：仅 `talking`/`screencast` 模式的出镜句使用，从上面精选列表里按情绪与包装气质挑，全片 **1–3 次**（间隔至少 3 句，同一个最多 2 次，不连用，严肃句/录屏句/`plain_lines` 不用）；`tts` 模式不要写 `aroll_fx`。
-- **出镜运镜 (`camera`)**：仅 `talking` 模式的出镜句（`visual.type == "aroll"`）使用，制造景别与视觉变化留住观众。可选 3 种：`"punch_in"`（硬切放大 1.15x，最常用，适合钩子、反转、重点结论、连续出镜切景别）、`"push_in"`（缓慢推近 1.0→1.12x，适合情绪递进或金句）、`"pull_out"`（缓慢拉远 1.12→1.0x，适合情绪释放或段落收束）。全片 **3–6 次**；只要出现连续 2 句及以上 `aroll`，建议给其中 1 句加 `camera`（相邻两句不要连用同一种 `punch_in`）；`tts`/`screencast` 模式、`plain_lines` 及非 `aroll` 句不要写。
-- **转场 (`transition`)**：写在需要转场那一段的第一句（如章节开头、情绪反转、高潮切入、收尾总结），全片 **3–6 个**，且**至少使用 2–3 种不同语义的转场**（例如并列步骤用滑动/擦除、章节推进用翻页、反转/高潮用模糊/撕纸、收尾用叠化），不要整篇只用同一个转场。第一句和 `key_line` 不写。
-- **贴纸 (`sticker`)**：吐槽、反转、共鸣、避坑句按需加 1–3 处，名字取指南里的贴纸表；严肃结论句和 `plain_lines` 不贴。
-- **音效 (`sfx`)**：**必须是 JSON 字符串数组**（如 `["叮"]`，禁止写成字符串 `"叮"`），全片 **3–6 处**，与明确的视觉事件联动（大字弹出、重点词花字、贴纸吐槽、录屏操作、重点句落定），同时写 `sfx_reason` 说明为什么响；相邻两句不要连着响，同一个音效全片最多 2 次。
+- 逐镜复核：拿掉这次切换会漏掉什么？如果答案不变，保留上一个镜头。检查同一对象是否突然换色、跳位置或重复入场。
+- 动画应在这个镜头的口播结束前完成，给结果留阅读时间。短句先删副标题、精简条目，也可延续同页。小格 2 到 8 字，标题竖版最多 14 字、横版最多 18 字。
+- 开场优先让人看到问题或结果。引导互动回到讲述者、真实操作结果或自然空镜。已有片尾占位句「—」用 brand-outro，禁止新增台词或句子。
+- 人物特效 aroll_fx 只给出镜情绪变化使用。保持严肃结论、演示和留素画面干净。
+- camera 仅给 talking 模式的 aroll。反转可用 punch_in，思路递进可用 push_in，收尾可用 pull_out。同一构图持续讲解时避免反复推拉。
+- transition 只写在确实换场的第一句。同类换场沿用同一种。首句和 key_line 不写。
+- sticker 只在能补充语义时从贴纸表选择，避免遮挡画面信息。
+- sfx 必须为字符串数组，事件明确才加，并写 sfx_reason。不要相邻连响，同一个音效最多两次。
 
 ## 只输出一个 JSON 对象（完整的 script.json）
-顶层字段：mode、topic、topic_type、aspect、platform、target_duration、record_mode、structure、opening_pattern、packaging_preset、style_pack、library_used、edit_design、voice（写 "rae"）、facts_checked、title_options、cover、opening、chapters、lines、materials_needed。
-lines 里每句：id、role、text（原样）、chapter（原样）、keywords、emotion、visual，按需加 kw_fx、aroll_fx、camera、transition、sticker、sfx、sfx_reason、index。
+顶层字段：mode、topic、topic_type、aspect、platform、target_duration、record_mode、structure、opening_pattern、packaging_preset、style_pack、library_used、edit_design、voice（写 "rae"）、facts_checked、title_options、cover、opening、chapters、lines、track_version、materials、aroll_shots、screen_shots、motion_shots、materials_needed。
+lines 里每句：id、role、text（原样）、chapter（原样）、keywords、emotion，按需加 visual.title、 kw_fx、aroll_fx、camera、transition、sticker、sfx、sfx_reason、index。

@@ -258,7 +258,7 @@ def fit(job, bid):
     job["progress"] = "AI 正在做对标检测" + ("（看评论截图）" if imgs else "")
     if imgs:
         content = [{"type": "text", "text": prompt}] + [ai.image_part(p) for p in imgs[:6]]
-        r = ai.chat_json_msgs("deep", [{"role": "user", "content": content}], on_text=lambda t: job.__setitem__("text", t))   # 12-15：解析失败带上下文重试一次
+        r = ai.chat_json_msgs("fit_image", [{"role": "user", "content": content}], on_text=lambda t: job.__setitem__("text", t))   # 12-15：解析失败带上下文重试一次
     else:
         r = ai.chat_json("fit", "你是增长分析师，只输出 JSON。", prompt, on_text=lambda t: job.__setitem__("text", t))
     r["checked_at"] = time.strftime("%Y-%m-%d %H:%M"); r.setdefault("inputs", {})["comments"] = [f"comments/{p.name}" for p in imgs]

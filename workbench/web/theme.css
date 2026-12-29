@@ -994,7 +994,7 @@ button:disabled > .ict { filter: grayscale(1); opacity: .55; }
 @media (max-width: 640px) { .hm-bub { max-width: 94%; } }
 /* 对话发生在输入框里 */
 .hm-cbtn, .hm-sp { display: none; }
-.hm-hero.chatting #hmDetect, .hm-hero.chatting #hmActs, .hm-hero.chatting #hmPlan, .hm-hero.chatting .hm-opt, .hm-hero.chatting #hmDeep { display: none !important; }
+.hm-hero.chatting #hmDetect, .hm-hero.chatting #hmActs, .hm-hero.chatting #hmPlan, .hm-hero.chatting .hm-opt { display: none !important; }
 .hm-hero.chatting .hm-cbtn { display: inline-flex; }
 .hm-hero.chatting .hm-sp { display: block; flex: 1; }
 .hm-hero.chatting #hmSend { border-radius: 999px; padding: 0 18px; }

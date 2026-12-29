@@ -1,0 +1,69 @@
+{
+  "id": "od-shapes",
+  "name": "几何拆解",
+  "style_pack": "bauhaus",
+  "layout_tones": [
+    "数据",
+    "趣味",
+    "高级"
+  ],
+  "desc": "解说 · 用红黄蓝色块区分要素，适合框架梳理、方案对比和因果分析。",
+  "titles": {
+    "preset": "几何蓝标"
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": false
+  },
+  "bgm": {
+    "volume": 0.11
+  },
+  "caption_variants": [
+    {
+      "id": "main",
+      "name": "黑底明黄",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 9.5,
+        "color": "#FFFDF7",
+        "stroke": null,
+        "bg": {
+          "color": "#151515",
+          "alpha": 0.96,
+          "round": 0.03,
+          "height": 0.16,
+          "width": 0.19
+        },
+        "keywords": {
+          "color": "#FFCF36",
+          "scale": 1.05
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 7.5,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "order": 9,
+  "from": [],
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "none"
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off"
+}

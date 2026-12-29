@@ -1,57 +1,59 @@
-"""AI 封面：调 OpenAI 兼容的图片生成接口（/images/generations），每条提示词出一张图。
-
-配置：配置目录里 media_config.json 的 "image"（设置页「素材与配音 → AI 封面」里填）：
-  {"key": "...", "base_url": "https://api.openai.com/v1", "model": "gpt-image-1"}
-任务：<配置目录>/covers/jobs/<任务名>.json   {"items": [{"id": "v1", "size": "1024x1536", "prompt": "…"}, …]}
-产出：<配置目录>/covers/out/<任务名>/<序号>_<id>.png（已存在的图不重做）+ log_<时间>.json
-"""
-import base64, json, os, sys, time, urllib.request, urllib.error
+"""Run an explicitly approved image batch on the configured workbench connection."""
+import base64
+import json
 from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-if str(Path(__file__).resolve().parent) not in sys.path: sys.path.insert(0, str(Path(__file__).resolve().parent))
-import od_paths as OP
-
-COVERS = OP.CONF_DIR / "covers"
-
-
-def cfg():
-    try: c = (json.loads((OP.CONF_DIR / "media_config.json").read_text(encoding="utf-8")) or {}).get("image") or {}
-    except Exception: c = {}
-    c.setdefault("base_url", "https://api.openai.com/v1"); c.setdefault("model", "gpt-image-1")
-    return c, c.get("key") or os.environ.get("OPENAI_API_KEY") or ""
+import cover_batch
 
 
-def run_job(job_path, on_progress=None):
-    """跑一个封面任务。没配 Key 时报错，告诉用户去哪里填。返回 (生成的图, 每条的结果)。"""
-    c, key = cfg()
-    if not key: raise RuntimeError("还没配置生图接口：到「常用设置 → 素材与配音 → AI 封面」填 Key（OpenAI 兼容的图片接口）")
-    jp = Path(job_path); job = json.loads(jp.read_text(encoding="utf-8"))
-    out = jp.parent.parent / "out" / jp.stem; out.mkdir(parents=True, exist_ok=True)
-    model = job.get("model") or c["model"]
-    items = [x for x in (job.get("items") or []) if x.get("prompt")]
-    log = []
-    for i, it in enumerate(items, 1):
-        f = out / f"{i}_{it['id']}.png"
-        if f.exists(): continue
-        if on_progress: on_progress(f"AI 正在画封面 {i}/{len(items)}")
-        body = json.dumps({"model": it.get("model") or model, "prompt": it["prompt"], "n": 1, "size": it.get("size") or "1024x1536"}).encode()
-        req = urllib.request.Request(f"{c['base_url'].rstrip('/')}/images/generations", data=body, method="POST",
-                                     headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
-        t = time.time()
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):
+        raise ValueError("生图连接返回了重定向，请核对设置中的接口地址")
+
+
+def connection():
+    import media
+    cfg = media.config().get("ai_image") or {}
+    base = str(cfg.get("base_url") or "").strip().rstrip("/")
+    model = str(cfg.get("model") or "").strip()
+    key = str(cfg.get("key") or "").strip()
+    url = urlsplit(base)
+    if not (key and model and url.hostname and url.scheme in ("http","https")) or url.username or url.password or url.query or url.fragment:
+        raise ValueError("请在素材与配音中配置生图连接、模型和密钥，或直接导入封面")
+    if url.scheme!="https" and url.hostname not in ("localhost","127.0.0.1","::1"):
+        raise ValueError("请为远程生图连接配置 HTTPS 地址")
+    return {"connection":base,"model":model},key
+
+
+def run_job(job_path,approved,on_progress=None):
+    path = Path(job_path)
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    rows = cover_batch.items(doc["items"],approved["sizes"])
+    out = path.parent.parent/"out"/path.stem
+    out.mkdir(parents=True,exist_ok=True)
+    for index,item in enumerate(rows,1):
+        current,key = connection()
+        if any(approved.get(k)!=v for k,v in current.items()):
+            raise ValueError("生图连接已变，请重新确认")
+        if on_progress:
+            on_progress(f"正在生成第 {index}/{len(rows)} 张封面")
+        endpoint = current["connection"]
+        if not endpoint.endswith("/images/generations"):
+            endpoint += "/images/generations"
+        payload = {"model":current["model"],"n":1,"size":item["size"],"prompt":item["prompt"]}
+        req = Request(endpoint,data=json.dumps(payload).encode(),method="POST",
+                      headers={"Authorization":"Bearer "+key,"Content-Type":"application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=300) as r: resp = json.loads(r.read())
-            d = (resp.get("data") or [{}])[0]
-            if d.get("b64_json"): f.write_bytes(base64.b64decode(d["b64_json"]))
-            else:
-                with urllib.request.urlopen(d["url"], timeout=120) as r: f.write_bytes(r.read())
-            log.append({"id": it["id"], "ok": True, "sec": round(time.time() - t, 1), "file": f.name})
-        except urllib.error.HTTPError as e:
-            log.append({"id": it["id"], "ok": False, "code": e.code, "error": e.read().decode("utf-8", "replace")[:300]})
-        except Exception as e:
-            log.append({"id": it["id"], "ok": False, "error": str(e)[:300]})
-    (out / f"log_{time.strftime('%m%d-%H%M%S')}.json").write_text(json.dumps(log, ensure_ascii=False, indent=1), encoding="utf-8")
-    return sorted(out.glob("*.png")), log
-
-
-if __name__ == "__main__":
-    print(json.dumps(run_job(sys.argv[1])[1], ensure_ascii=False, indent=1))
+            with build_opener(NoRedirect()).open(req,timeout=300) as response:
+                result = json.loads(response.read(24*1024*1024))
+            data = result["data"][0].get("b64_json")
+            if not data:
+                raise ValueError("生图接口需返回内嵌图片 b64_json")
+            im = cover_batch.image(base64.b64decode(data,validate=True))
+            if im.size!=tuple(map(int,item["size"].split("x"))):
+                raise ValueError("生图服务返回的画幅与确认值不符")
+            im.save(out/(item["id"]+".png"))
+        except (KeyError,TypeError,IndexError,OSError,ValueError) as exc:
+            raise ValueError(f"第 {index} 张封面未完成，已停止后续请求。请检查连接、额度、画幅及 b64_json 返回格式") from exc

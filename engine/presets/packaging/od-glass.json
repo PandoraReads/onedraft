@@ -1,0 +1,109 @@
+{
+  "id": "od-glass",
+  "order": 18,
+  "name": "雾光发布",
+  "desc": "解说 · 磨砂白卡柔焦入场，推近功能细节，再回看完整效果。",
+  "style_pack": "glass-gradient",
+  "layout_tones": [
+    "科技",
+    "高级",
+    "数据"
+  ],
+  "titles": {
+    "preset": "玻璃白卡",
+    "anim_out": "渐隐",
+    "sfx": "滴，提示音"
+  },
+  "layouts": {
+    "anim_in": "模糊聚焦",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "screens": {
+    "anim_in": "轻微放大"
+  },
+  "chapter": {
+    "style": "none",
+    "transition": "模糊",
+    "transition_dur": 0.45
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": false
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "bgm": {
+    "volume": 0.16
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "caption_variants": [
+    {
+      "id": "card",
+      "name": "磨砂白胶囊 · 科技蓝重点",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 10.5,
+        "color": "#1A1F3D",
+        "stroke": null,
+        "shadow": null,
+        "bg": {
+          "color": "#FFFFFF",
+          "alpha": 0.86,
+          "round": 0.45,
+          "height": 0.18,
+          "width": 0.22
+        },
+        "keywords": {
+          "color": "#4F6BFF",
+          "scale": 1.1
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
+      }
+    },
+    {
+      "id": "white",
+      "name": "通透白字 · 靛蓝柔影",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 11.5,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#2A335C",
+          "width": 24
+        },
+        "shadow": {
+          "color": "#1A2040",
+          "alpha": 0.5,
+          "diffuse": 18,
+          "distance": 5,
+          "angle": -45
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#7CE8FF",
+          "scale": 1.12
+        },
+        "anim_in": null,
+        "anim_dur": 0.25,
+        "karaoke": false,
+        "landscape": {
+          "size": 9,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "aroll_fx": "off",
+  "from": []
+}

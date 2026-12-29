@@ -1,0 +1,111 @@
+.tr-tools,#trForm header,#trForm footer { display:flex;align-items:center;gap:10px }
+.pool-card h3,.tl-card .tl-cap-tools {flex-wrap:wrap}
+.tr-picker {display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;cursor:pointer}
+.tr-picker input {margin:0;width:14px;height:14px;cursor:inherit}
+/* Keep the switch visible. Hovering or tabbing to a track name reveals its add action. */
+.tl-row .tl-lab .tl-add {
+  position:absolute;left:4px;top:50%;transform:translateY(-50%);z-index:1;
+  width:0;height:0;overflow:hidden;padding:0;border:0;pointer-events:none;
+  color:var(--ink);background:var(--panel);border-radius:6px;font:600 16px/1 system-ui;
+}
+.tl-row .tl-lab:hover .tl-add:not(:disabled),.tl-row .tl-lab .tl-add:focus-visible {
+  width:23px;height:23px;border:1px solid var(--line);cursor:pointer;pointer-events:auto;
+}
+.tl-row .tl-lab .tl-add:hover {color:var(--accent)}
+.tl-sw input:focus-visible + span {outline:2px solid var(--accent);outline-offset:2px}
+.tl-sw:has(input:disabled) {cursor:default;opacity:.6}
+.tl-row:has(.tl-add:enabled) .tl-lane {cursor:copy}
+
+.tr-row {--tr-c:#674198;--tr-bg:#f1eaff}
+.tr-row[data-tr-lane=materials] {--tr-c:#8b5919;--tr-bg:#fff1d6}
+.tr-row[data-tr-lane=aroll_shots] {--tr-c:#196354;--tr-bg:#daf1ea}
+.tr-row[data-tr-lane=screen_shots] {--tr-c:#225283;--tr-bg:#e0edff}
+.tr-clip.tr-muted {opacity:.45;filter:grayscale(1)}
+.tr-row .tl-lane .tr-clip {touch-action:none;cursor:grab;white-space:nowrap;overflow:hidden;text-align:left;align-items:flex-start;background:var(--tr-bg);color:var(--tr-c);border:1px solid color-mix(in srgb,var(--tr-c) 48%,white);padding:3px 9px;gap:1px;line-height:1.36;font-size:11px;min-width:0}
+.tr-clip span {text-overflow:ellipsis;max-width:100%;overflow:hidden}
+.tr-clip em {position:absolute;inset:0 auto 0 0;width:min(7px,25%);cursor:ew-resize;background:currentColor;opacity:.17}
+.tr-clip em:last-child {right:0;left:auto}
+.tr-clip i {position:absolute;top:0;bottom:0;width:1px;background:currentColor;opacity:.4;pointer-events:none}
+.tr-clip i:before {content:"";position:absolute;left:-3px;border:4px solid transparent;border-top-color:currentColor}
+.tr-row .tr-clip:hover,.tr-row .tr-clip:focus-visible {box-shadow:inset 0 0 0 1px currentColor;z-index:3}
+.mbox.tr-box {width:min(790px,94vw)}
+#trForm header {margin-bottom:16px}
+#trForm header span,#trForm p {font-size:12px;color:var(--muted);line-height:1.6}
+#trForm h2 {font-size:18px;margin:0}
+#trClose,#trSave {margin-left:auto}
+#trForm footer {position:sticky;bottom:-22px;background:var(--panel);border-top:1px solid var(--line);padding:14px 0}
+.tr-grid,.tr-event {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.tr-wide {grid-column:1/-1}
+#trForm [hidden] {display:none}
+#trForm label {display:flex;flex-flow:column;gap:5px;font-size:12px;min-width:0}
+#trForm :is(select,input,textarea) {width:100%;font-size:13px;min-width:0;border:1px solid var(--line);border-radius:7px;padding:8px;background:var(--panel);color:inherit}
+#trForm textarea {font-family:monospace;resize:vertical}
+.tr-event {grid-template-columns:1.5fr 1fr 1fr .85fr auto;align-items:end;background:var(--sunk,#f6f5f1);border-radius:10px;padding:10px}
+.tr-event button {height:35px}
+#trForm #trError,#trDelete {color:#b13f28}
+@media(max-width:640px){.tr-grid,.tr-event {grid-template-columns:repeat(2,minmax(0,1fr))}.tr-tools {flex-wrap:wrap}}
+
+#trEasy:empty {display:none}
+#trForm summary {cursor:pointer;font-size:12px}
+.tr-box .tr-tools b {margin-right:auto}
+
+/* Both editors share the same motion fields, including page continuations. */
+#mbox.tr-motion {
+  width:min(1160px,95vw);max-height:92dvh;padding:0;overflow:hidden;
+  --tr-tint:color-mix(in srgb,var(--accent-2) 10%,transparent);
+  background:radial-gradient(ellipse at 0 0,var(--tr-tint),transparent 65%),
+    radial-gradient(ellipse at 100% 18%,#faab761a,transparent 55%),
+    color-mix(in srgb,var(--panel-2) 89%,transparent);
+  backdrop-filter:blur(24px);color:var(--ink)
+}
+.tr-motion #trForm {max-height:calc(92dvh - 2px);display:flex;flex-direction:column;gap:0}
+.tr-motion #trForm :is(header,footer) {flex:none;margin:0;padding:14px 22px;position:static;background:transparent}
+.tr-motion #trForm header span {background:var(--tr-tint);border-radius:7px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.tr-motion #trForm header span:empty,.tr-motion #trForm p:empty {display:none}
+.tr-motion #trForm header .btn,.tr-motion #trForm footer .primary {margin-left:auto}
+.tr-motion #trForm footer {border-color:var(--line);background:color-mix(in srgb,var(--panel) 34%,transparent)}
+.tr-workspace {
+  display:grid;grid-template-columns:minmax(0, .86fr) minmax(0, 1.14fr);align-items:start;
+  min-height:0;gap:14px;overflow:auto;overscroll-behavior:contain;padding:2px 18px 16px
+}
+.tr-content {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.tr-card {
+  padding:16px;border:1px solid color-mix(in srgb,var(--panel) 52%,var(--line));border-radius:18px;
+  background:color-mix(in srgb,var(--panel) 62%,transparent);box-shadow:0 3px 12px #22264306,inset 0 1px #ffffff1a
+}
+.tr-motion #trForm h3 {margin:0 auto 0 0;display:flex;align-items:center;gap:8px;font-size:14px;line-height:22px}
+.tr-motion #trForm h3::before {content:"";width:4px;height:14px;background:var(--accent-2);border-radius:4px}
+.tr-motion #trForm .tr-copy h3::before {background:#418c86}
+.tr-motion #trForm #trCueBox h3::before {background:#cd8044}
+.tr-motion #trForm .tr-grid {gap:10px 12px;margin-top:10px}
+.tr-motion #trForm .tr-tools {flex-wrap:wrap;gap:6px}
+.tr-motion #trForm label {color:color-mix(in srgb,var(--ink) 70%,var(--soft));gap:4px;overflow-wrap:anywhere}
+.tr-motion #trForm :is(select,input,textarea) {
+  background:color-mix(in srgb,var(--panel) 78%,transparent);border-radius:9px;
+  padding:7px 9px;color:var(--ink);text-overflow:ellipsis;max-width:100%
+}
+.tr-motion #trForm :is(select,input,textarea):focus-visible {outline:2px solid var(--accent-2);outline-offset:1px}
+.tr-motion #trForm :is(p,details) {margin:9px 0 0;color:var(--soft);overflow-wrap:anywhere}
+.tr-motion #trForm #trPageInfo {margin:0}
+.tr-motion #trForm :is(#trError,#cutError) {margin:0;padding:6px 22px;color:var(--err-ink,#b13f28);max-height:16dvh;overflow:auto}
+.tr-motion #trForm .tr-event {
+  background:color-mix(in srgb,var(--sunk) 56%,transparent);gap:8px;padding:9px;margin-top:8px;
+  grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.75fr) auto
+}
+.tr-motion #trForm .tr-event:has([name=offset],[name=x]) {grid-template-columns:repeat(3,minmax(0,1fr))}
+.tr-motion #trForm .tr-event button {height:32px;justify-self:end}
+@media(min-width:960px) and (min-height:800px) {
+  .tr-settings {position:sticky;top:0}
+}
+@media(max-width:959px) {
+  .tr-workspace {grid-template-columns:minmax(0,1fr);padding:2px 12px 12px;gap:12px}
+  .tr-card {padding:12px}
+  .tr-motion #trForm :is(header,footer) {padding:10px 14px}
+}
+@media(max-width:600px) {
+  .tr-motion #trForm .tr-event,.tr-motion #trForm .tr-event:has([name=offset],[name=x]) {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .tr-motion #trForm header span {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tr-motion #trForm header :is(h2,button) {flex:none}
+}

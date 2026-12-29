@@ -145,11 +145,11 @@ async function bdAIPanel(b) {
       <div class="bdai">
         <div class="bdai-row"><div><b>① 原视频</b><span class="k">${hasVideo ? '已下载，在 _inbox/对标视频/' : (b.media || 'video') === 'video' ? '还没下载（小红书要带 xsec_token 的分享链接）' : '图文笔记，不用下载'}</span></div>
           <div>${hasVideo ? `<button class="btn sm" data-bdvideo2="1">▶ 看视频</button>` : (b.media || 'video') === 'video' ? `<button class="btn sm primary" data-a="download">⬇ 下载视频</button>` : ''}</div></div>
-        <div class="bdai-row"><div><b>② AI 拆解报告</b><span class="k">DeepSeek 读字幕 / 转写 + 切镜、语速等硬指标，出 9 章节报告。${b.ai_lead ? '<br>结论：' + esc(b.ai_lead) : ''}</span></div>
+        <div class="bdai-row"><div><b>② AI 拆解报告</b><span class="k">所选模型读字幕 / 转写 + 切镜、语速等硬指标，出 9 章节报告。${b.ai_lead ? '<br>结论：' + esc(b.ai_lead) : ''}</span></div>
           <div>${b.ai_report ? `<a class="btn sm" href="${b.ai_report}" target="_blank">打开报告</a> <button class="btn sm ghost" data-a="teardown">重新生成</button>` : `<button class="btn sm primary" data-a="teardown">生成报告</button>`}</div></div>
         <div class="bdai-row"><div><b>③ 对标检测</b><span class="k">按 products.md 判断适不适合对标、最适合哪个产品。${b.fit ? `<br>结论：<b>${esc(b.fit.verdict || '')}</b>${b.fit.best ? '，最适合 ' + esc(b.fit.best) : ''}` : ''}<br>想更准：把评论区截图放进 breakdown/${esc(b.id)}/comments/ 再检测（会用能看图的模型）。${b.has_comments ? ' ✓ 已有评论截图' : ''}</span></div>
           <div><button class="btn sm ${b.fit ? 'ghost' : 'primary'}" data-a="fit">${b.fit ? '重新检测' : '开始检测'}</button></div></div>
-        <div class="bdai-row"><div><b>④ 深度拆解（看图）</b><span class="k">${b.deep_ai ? '已完成。勾选要入素材库的候选：' : b.kind === 'imported' ? '用能看图的模型（智谱 GLM）看封面、开头逐帧和镜头总览，拆标题 / 封面 / 开头 / 结构 / 动效，新建一条 dbs 拆解。需要先下载视频，耗时几分钟。' : '这条是以前在 Claude 对话里拆的，已经是深度拆解。'}</span></div>
+        <div class="bdai-row"><div><b>④ 深度拆解（看图）</b><span class="k">${b.deep_ai ? '已完成。勾选要入素材库的候选：' : b.kind === 'imported' ? '用能看图的模型看封面、开头逐帧和镜头总览，拆标题 / 封面 / 开头 / 结构 / 动效，新建一条 dbs 拆解。需要先下载视频，耗时几分钟。' : '这条是以前在 Claude 对话里拆的，已经是深度拆解。'}</span></div>
           <div>${b.kind === 'imported' && !b.deep_ai ? `<button class="btn sm primary" data-a="deep" ${hasVideo ? '' : 'disabled title="先下载视频"'}>开始深度拆解</button>` : ''}</div></div>
         ${b.deep_ai && cKeys.length ? `<div class="bdai-cand">${(b.library_applied || []).length ? `<div class="banner ok big">✓ 已入素材库：${esc(b.library_applied.join('、'))}</div>` : ''}
           ${cKeys.map(([k, n]) => `<label class="ck"><input type="checkbox" data-ck="${k}" ${(b.library_applied || []).length ? '' : 'checked'}> <b>${n}</b> <span class="k">${esc(JSON.stringify(cand[k]).slice(0, 160))}</span></label>`).join('')}
@@ -170,24 +170,63 @@ async function bdAIPanel(b) {
 }
 
 // ---------- 右下角任务中心：所有在跑的 AI / 下载任务 ----------
-let _dockT = null;
+let _dockT = null, dockRequest = 0, dockWasActive = false;
+let dismissedJobs = new Set();
+
+function dockTaskName(job) {
+  const platform = {bili:'B站', wx:'视频号', xhs:'小红书', douyin:'抖音'}[job.target?.split(':')[1]];
+  if (job.kind === 'acc-install') return '安装浏览器组件';
+  if (platform && job.kind === 'acc-bind') return '绑定' + platform + '账号';
+  if (platform && job.kind === 'acc-fetch') return '读取' + platform + '数据';
+  return job.name;
+}
+
 async function jobDock() {
   clearTimeout(_dockT);
-  let r; try { r = await api('/api/jobs'); } catch (e) { return; }
+  const request = ++dockRequest;
+  let r;
+  try { r = await api('/api/jobs'); }
+  catch (e) {
+    if (request === dockRequest) _dockT = setTimeout(jobDock, 3000);
+    return;
+  }
+  if (request !== dockRequest) return;
   const jobs = r.jobs || [];
   let el = $('#jobDock');
   if (!jobs.length) {
-    if (el && !el.dataset.done) {   // 刚跑完：刷新数据，提示一下
-      el.dataset.done = '1'; el.innerHTML = '<b>✓ 任务都完成了</b>'; el.className = 'jobdock done';
-      try { LIB = await api('/api/library'); if (state.tab === 'breakdowns') renderBreakdowns(); if (state.tab === 'drafts' && typeof renderDrafts === 'function') renderDrafts(); } catch (e) { }
-      setTimeout(() => { const x = $('#jobDock'); if (x && x.dataset.done) x.remove(); }, 4000);
-    }
+    el?.remove();
+    dismissedJobs = new Set();
+    if (!dockWasActive) return;
+    dockWasActive = false;
+    try {
+      LIB = await api('/api/library');
+      if (state.tab === 'breakdowns') renderBreakdowns();
+      if (state.tab === 'drafts' && typeof renderDrafts === 'function') renderDrafts();
+    } catch (e) { /* 下一次打开页面时重新读取。 */ }
     return;
   }
-  if (!el) { el = document.createElement('div'); el.id = 'jobDock'; document.body.appendChild(el); }
-  delete el.dataset.done; el.className = 'jobdock';
-  el.innerHTML = `<b>正在处理 ${jobs.length} 个任务</b>${jobs.slice(0, 6).map((j) => `<div class="jd"><span class="spin"></span><span>${esc(j.name)}</span><span class="k">${esc(j.target.replace(/^ingest:.*/, '新链接'))} · ${esc(j.progress || '')}</span></div>`).join('')}`;
+  dockWasActive = true;
   _dockT = setTimeout(jobDock, 2500);
+  const visible = jobs.filter(j => !dismissedJobs.has(j.id));
+  if (!visible.length) { el?.remove(); return; }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'jobDock';
+    el.className = 'jobdock';
+    el.innerHTML = '<div class="jd-head"><b></b><button class="btn sm" type="button" aria-label="关闭任务提示" title="关闭提示，任务继续运行">关闭</button></div><div class="jd-items"></div>';
+    document.body.appendChild(el);
+  }
+  $('.jd-head b', el).textContent = '正在处理 ' + visible.length + ' 个任务';
+  $('.jd-head button', el).onclick = () => {
+    dismissedJobs = new Set(jobs.map(j => j.id));
+    el.remove();
+  };
+  $('.jd-items', el).innerHTML = visible.slice(0, 6).map(j => {
+    const target = j.target?.startsWith('acc:') ? '' : (j.target || '').replace(/^ingest:.*/, '新链接');
+    const message = [target, j.progress].filter(Boolean).join(' · ');
+    return `<div class="jd"><span class="spin"></span><span>${esc(dockTaskName(j))}</span><span class="k" title="${esc(message)}">${esc(message)}</span></div>`;
+  }).join('');
 }
-document.addEventListener('DOMContentLoaded', () => setTimeout(jobDock, 1500));
-setTimeout(jobDock, 2000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) jobDock(); });
+window.addEventListener('focus', () => { if (dockWasActive) jobDock(); });
+_dockT = setTimeout(jobDock, 1500);

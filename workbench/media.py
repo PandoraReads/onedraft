@@ -440,11 +440,13 @@ def ai_pick(text, cands, zh="", work=None):
     """返回 (候选, 理由)；模型不可用时返回第一个可用的。"""
     import ai
     if not cands: return None, "没有候选"
+    if not ai.config()["tasks"]["asset_pick"]:
+        return cands[0], "看帧挑素材未开启，采用排序第一的候选"
     use = cands[:6]
     img, order = sheet(use, Path(work or (CACHE / "sheets")) / f"pick_{hashlib.md5(text.encode()).hexdigest()[:10]}.jpg")
     if not img: return cands[0], "预览图取不到，用了排第一的素材"
     try:
-        r = ai.chat_json_msgs("deep", [{"role": "user", "content": [ai.image_part(img), {"type": "text", "text": PICK_PROMPT.format(text=text, zh=f"（意思：{zh}）" if zh else "", n=len(order))}]}], retries=1, max_tokens=1500, timeout=120)   # 12-15：解析失败重试一次
+        r = ai.chat_json_msgs("asset_pick", [{"role": "user", "content": [ai.image_part(img), {"type": "text", "text": PICK_PROMPT.format(text=text, zh=f"（意思：{zh}）" if zh else "", n=len(order))}]}], retries=1, max_tokens=1500, timeout=120)   # 12-15：解析失败重试一次
         k = int(r.get("pick") or 0)
         if 1 <= k <= len(order): return order[k - 1], (r.get("why") or "AI 挑的")
         bad = {int(x) for x in r.get("bad") or [] if str(x).isdigit()}
@@ -460,7 +462,7 @@ def to_query(s):
     if not s or all(ord(ch) < 128 for ch in s): return s
     try:
         import ai
-        r = ai.chat_json("intake", "你给短视频找素材站空镜，只输出 JSON。",
+        r = ai.chat_json("material_query", "你给短视频找素材站空镜，只输出 JSON。",
                          f"把下面这句话要的画面改写成 Pexels 英文搜索词：1–3 个英文词，写镜头里能拍到的具体东西，不要品牌、名人。输出 {{\"q\": \"...\"}}\n{s}")
         q = (r.get("q") or "").strip()
         if q: return q

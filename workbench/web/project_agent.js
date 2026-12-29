@@ -6,6 +6,7 @@
    ========================================================= */
 (function () {
   const OP_TAG = {
+    cut_edit: ['片段', ''],
     // 项目页操作
     set_camera: ['运镜', ''],
     set_line_text: ['文案', ''],
@@ -61,6 +62,13 @@
     { label: '🎯 优化前 3 句节奏', tpl: () => '帮我看一下前 3 句口播，给合适的句子加上运镜变化或 B-Roll 视觉锚点' },
     { label: '🎬 重新剪辑预览', tpl: () => '请触发重新剪辑并重新渲染预览视频（包含版式、B-Roll、时间线和预览）' },
     { label: '➕ 新建项目 / 草稿', fill: '帮我新建一个竖版项目，标题叫：' },
+  ];
+
+  const QUICK_FOOTAGE = [
+    { label:'下一步怎么剪', fill:'结合当前素材和时间线，告诉我下一步怎么做。' },
+    { label:'粗剪怎么选', fill:'我适合用本地粗剪还是 AI 粗剪？还需要先转写或描述画面吗？' },
+    { label:'检查节奏', fill:'帮我检查这些片段的节奏，哪些地方适合缩短或留长？' },
+    { label:'调整选段', fill:'把选中的片段调整为 ' },
   ];
 
   const QUICK_DRAFT_OPEN = [
@@ -134,7 +142,6 @@
   try {
     const savedDock = localStorage.getItem('od-agent-dock');
     if (savedDock === 'capsule' || savedDock === 'expanded' || savedDock === 'corner') S.dockMode = savedDock;
-    S.provider = localStorage.getItem('od-agent-provider') || '';
   } catch (e) {}
 
   function escHtml(s) {
@@ -174,7 +181,14 @@
     }
 
     const st = getAppState();
-    if (!st) return { visible: false, scope: '', targetId: '', subTab: '', selBlock: null, selKey: '' };
+    const desk = document.getElementById('cutDesk');
+    if (st?.tab === 'projects' && desk?.dataset.pid && desk.dataset.pid === st.pid) {
+      const ids = Footage.selection();
+      return {visible:true,scope:'footage',targetId:st.pid,subTab:'',selBlock:{ids},
+        selKey:desk.dataset.revision + ':' + ids.join(',')};
+    }
+    if (!st || (st.tab === 'projects' && desk))
+      return { visible: false, scope: '', targetId: '', subTab: '', selBlock: null, selKey: '' };
 
     // 用户拖拽卡片锁定了目标（草稿 / 对标 / 采集笔记）：优先锚定该卡片
     if (S.pinnedCard && S.pinnedCard.id && st.tab !== 'home') {
@@ -317,6 +331,7 @@
   }
 
   function activeQuickList() {
+    if (S.scope === 'footage') return QUICK_FOOTAGE;
     if (S.scope === 'project') return QUICK_PROJECT;
     if (S.scope === 'draft') return S.targetId ? QUICK_DRAFT_OPEN : QUICK_DRAFT_LIST;
     if (S.scope === 'review') return QUICK_REVIEW;
@@ -330,6 +345,12 @@
   }
 
   function scopeMeta() {
+    if (S.scope === 'footage') return {
+      title:'OneDraft 素材剪辑 Agent',fab:'呼出素材剪辑 Agent',
+      placeholder:'询问剪辑步骤，或让助手调整选中片段的速度、音量和文字…',
+      empty:'发消息时，助手会收到已勾选素材的描述、剪辑要求和片段信息，不发送视频。<br>可先选一段，再输入「把这段调到 1.2 倍速」。采纳前不会改动时间线。',
+      applyBtn:'查看调整方案',diffTitle:'建议修改'
+    };
     if (S.scope === 'project') {
       return {
         title: '✦ OneDraft 导演 Agent',
@@ -400,6 +421,7 @@
       return `📌 ${kCn} · ${S.pinnedCard.title || S.pinnedCard.id}`;
     }
 
+    if (sc === 'footage') return sb?.ids?.length ? `已选 ${sb.ids.length} 个片段` : '素材剪辑 · 全片';
     if (sc === 'draft') {
       if (!tid) return '草稿箱';
       const ids = sb && Array.isArray(sb.ids) ? sb.ids : [];
@@ -542,7 +564,7 @@
       return;
     }
     const groups = [
-      ['cli', '🖥️ 本地 Agent 订阅（免 API）', (p) => p.kind === 'cli'],
+      ['cli', '🖥️ 本地 Agent 订阅', (p) => p.kind === 'cli'],
       ['coding_plan', '🎟️ Coding / Token 套餐', (p) => p.kind !== 'cli' && p.group === 'coding_plan'],
       ['api', '🔌 API 模型', (p) => p.kind !== 'cli' && p.group !== 'coding_plan'],
     ];
@@ -550,10 +572,10 @@
       const flag = p.kind === 'cli'
         ? (p.cli_found ? '' : '（未检测到命令）')
         : (p.has_key ? '' : '（未配 Key）');
-      const label = `${p.name || p.id}${p.model ? ' · ' + p.model : ''}${flag}`;
+      const label = `仅本次 · ${p.name || p.id}${p.model ? ' · ' + p.model : ''}${flag}`;
       return `<option value="${escHtml(p.id)}" ${p.id === S.provider ? 'selected' : ''}>${escHtml(label)}</option>`;
     };
-    sel.innerHTML = groups.map(([, title, fn]) => {
+    sel.innerHTML = `<option value="">跟随助手 · ${escHtml(S.defaultModel)}</option>` + groups.map(([, title, fn]) => {
       const arr = S.providers.filter(fn);
       return arr.length ? `<optgroup label="${escHtml(title)}">${arr.map(mkOpt).join('')}</optgroup>` : '';
     }).join('');
@@ -634,15 +656,11 @@
   // ---------------- 网络请求 ----------------
   async function loadProviders() {
     try {
-      try {
-        const saved = localStorage.getItem('od-agent-provider');
-        if (saved) S.provider = saved;
-      } catch (e) {}
       const r = await api('/api/ai/config');
       const map = (r && r.providers) || {};
       S.providers = Object.keys(map).map((k) => ({ id: k, ...map[k] }));
-      const def = (r && r.tasks && r.tasks.project_agent) || 'deepseek';
-      if (!S.provider || !map[S.provider]) S.provider = map[def] ? def : (S.providers[0] ? S.providers[0].id : '');
+      S.defaultModel = map[r.tasks?.project_agent]?.name || r.tasks?.project_agent || '未配置';
+      S.provider = '';
       renderModels();
     } catch (e) {}
   }
@@ -651,7 +669,7 @@
     const reqKey = `${scope}:${targetId}`;
     try {
       const q = `scope=${encodeURIComponent(scope)}&id=${encodeURIComponent(targetId || '')}`;
-      const r = await api(`/api/agent/history?${q}`);
+      const r = scope === 'footage' ? await Footage.agent(targetId,'history') : await api(`/api/agent/history?${q}`);
       if (S.scopeKey === reqKey) {
         S.messages = (r && r.messages) || [];
         renderMessages();
@@ -665,6 +683,7 @@
   }
 
   async function sendMessage(rawText) {
+    syncFromHost();
     const text = (rawText || '').trim();
     if (!text || !S.visible || !S.scope || S.busy) return;
     // 如果当前在草稿编辑器且有未保存改动，先落盘再让后端读取最新内容
@@ -678,7 +697,9 @@
     S.messages.push({ id: tempId, role: 'user', text, sel_block: S.selBlock });
     renderMessages();
     try {
-      const r = await api('/api/agent/chat', {
+      const r = S.scope === 'footage'
+        ? await Footage.agent(S.targetId,'chat',{message:text,provider:S.provider||''})
+        : await api('/api/agent/chat', {
         scope: S.scope,
         id: S.targetId || '',
         message: text,
@@ -699,6 +720,7 @@
       notify(ex.message || 'Agent 调用失败', true);
     } finally {
       S.busy = false;
+      S.provider = ''; renderModels();
       renderMessages();
     }
   }
@@ -711,6 +733,12 @@
     S.applyingId = msgId;
     renderMessages();
     try {
+      if (S.scope === 'footage') {
+        const key=S.scopeKey;
+        await Footage.agent(S.targetId,'review',{msg_id:msgId});
+        if (key === S.scopeKey) setDockMode('capsule');
+        return;
+      }
       const r = await api('/api/agent/apply', {
         scope: S.scope,
         id: S.targetId || '',
@@ -750,7 +778,10 @@
   async function clearChat() {
     if (!S.scope) return;
     try {
-      await api('/api/agent/clear', { scope: S.scope, id: S.targetId || '' });
+      const key=S.scopeKey;
+      if (S.scope === 'footage') await Footage.agent(S.targetId,'clear');
+      else await api('/api/agent/clear', { scope: S.scope, id: S.targetId || '' });
+      if (key !== S.scopeKey) return;
       S.messages = [];
       renderMessages();
     } catch (ex) {
@@ -784,6 +815,9 @@
     const selChanged = d.selKey !== S.selKey;
 
     if (scopeChanged) {
+      if (S.scope === 'footage' || d.scope === 'footage') {
+        document.getElementById('odAgInput').value = '';
+      }
       S.scope = d.scope;
       S.targetId = d.targetId;
       S.subTab = d.subTab;
@@ -835,7 +869,7 @@
       }
       if (t.closest('#odAgAddQuick')) {
         if (window.OD_CUSTOM_QUICK) {
-          const scopeCn = { project: '项目页', draft: '草稿页', review: '复盘页', collect: '对标/素材库', home: '首页' }[S.scope] || '当前页';
+          const scopeCn = { footage: '素材剪辑', project: '项目页', draft: '草稿页', review: '复盘页', collect: '对标/素材库', home: '首页' }[S.scope] || '当前页';
           window.OD_CUSTOM_QUICK.openAddModal(S.scope || 'home', scopeCn, () => renderMessages());
         }
         return;
@@ -911,7 +945,6 @@
     layer.addEventListener('change', (e) => {
       if (e.target && e.target.id === 'odAgModel') {
         S.provider = e.target.value;
-        try { localStorage.setItem('od-agent-provider', S.provider); } catch (err) {}
       }
     });
 

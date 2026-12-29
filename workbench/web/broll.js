@@ -41,7 +41,6 @@ async function renderMediaSettings(sec, activeTab) {
     <input type="password" data-mk="${k}" placeholder="${has ? '已有，留空不改；填 - 清掉' : '粘贴 ' + site + ' API Key'}"><div class="mdres" id="mdt-${site}"></div></div>`;
   const hasAnyKey = (id) => id === 'edge' || !!((C[id] || {}).key);
   sec.innerHTML = `<header><h2>素材与配音</h2></header>
-    <p class="k">导演稿里标了「素材」的句子，剪辑时会按下方勾选的视频素材站（Pexels / Pixabay）搜空镜铺满画面，也可以在项目里用 Pexafy 搜免费高清图片。Key 只存在这台电脑的 ~/.opencut/media_config.json。</p>
     <div class="mdgrid">
       <div class="mdcard"><h3>素材站</h3>
         ${keyRow('Pexels', 'pexels_key', 'https://www.pexels.com/api/', C.pexels, { chkKey: 'pexels_enabled', checked: C.pexels_enabled !== false, tag: '视频' })}
@@ -49,9 +48,9 @@ async function renderMediaSettings(sec, activeTab) {
         ${keyRow('Pexafy', 'pexafy_key', 'https://pexafy.com/', C.pexafy, { tag: '免费图片' })}
         <div class="row" style="gap:12px;margin-top:10px">
           <label class="f">素材密度（写导演稿时配几句）<select id="mdDensity">${(C.densities || ['少', '中', '多']).map((d) => `<option ${d === C.density ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
-          <label class="f">挑片方式<select id="mdPick"><option value="1" ${C.ai_pick ? 'selected' : ''}>AI 看预览帧挑最贴合的</option><option value="0" ${C.ai_pick ? '' : 'selected'}>用素材站排第一的</option></select></label>
+          <label class="f">素材站挑片方式<select id="mdPick"><option value="1" ${C.ai_pick ? 'selected' : ''}>AI 看预览帧挑最贴合的</option><option value="0" ${C.ai_pick ? '' : 'selected'}>用素材站排第一的</option></select></label>
         </div>
-        <p class="k">勾选 Pexels / Pixabay 决定项目里「搜一批」调用哪家视频站（都勾选则两家合并交替展示）；Pexafy 用于项目里的「搜免费图片」。搜索结果缓存 24 小时。</p>
+        <p class="k">看帧挑片需在 AI 模型中开启，四轨还需在项目中勾选。勾选 Pexels / Pixabay 决定项目里「搜一批」调用哪家视频站（都勾选则两家合并交替展示）；Pexafy 用于项目里的「搜免费图片」。搜索结果缓存 24 小时。</p>
         ${(() => {
           const AVP = C.ai_video_providers || [
             { id: 'openai', name: 'OpenAI 兼容', default_url: 'https://api.openai.com/v1', default_model: 'sora-2', key_url: 'https://platform.openai.com/api-keys' },
@@ -293,7 +292,7 @@ window.openCraft = function (pid, row, running) {
     const layoutVal = ($('#crLayout', box)?.value || '').trim();
     btn.disabled = true;
     $('#crApply', box).disabled = true;
-    setStatus(mode === 'custom_html' ? 'AI 正在写 HTML 动画并渲染预览（含 3 帧视觉自检，约 15–35 秒）…' : '正在渲染动效预览…');
+    setStatus(mode === 'custom_html' ? 'AI 正在写 HTML 动画并渲染预览（按设置执行三帧自检）…' : '正在渲染动效预览…');
     try {
       const payload = mode === 'custom_html'
         ? { id: lid, mode: 'custom_html', prompt: promptTxt }
@@ -302,7 +301,7 @@ window.openCraft = function (pid, row, running) {
       lastDraft = r;
       const chk = r.check;
       const chkBadge = chk
-        ? (chk.ok ? '<span class="craft-chk ok">✓ 3 帧视觉自检通过</span>' : `<span class="craft-chk warn">⚠ 自检提示：${esc((chk.issues || []).join('；') || '建议微调提示词重试')}</span>`)
+        ? (chk.ok == null ? `<span class="craft-chk">${esc((chk.issues || []).join(' · ') || '未检查')}</span>` : chk.ok ? '<span class="craft-chk ok">✓ 3 帧视觉自检通过</span>' : `<span class="craft-chk warn">⚠ 自检提示：${esc((chk.issues || []).join('；') || '建议微调提示词重试')}</span>`)
         : '';
       const vUrl = r.preview + (r.preview.includes('?') ? '&' : '?') + 't=' + Date.now();
       $('#crPrev', box).innerHTML = `
@@ -345,10 +344,12 @@ window.openCraft = function (pid, row, running) {
 
   $('#crSaveLib', box).onclick = async () => {
     if (!lastDraft || !lastDraft.html) return;
-    const label = prompt('给这个新动效版式起个中文名（存入素材库后，其他项目也能直接复用）：', `AI 动效·${lid}`);
-    if (label === null) return;
-    const slug = prompt('版式英文 ID（小写字母/数字/连字符，留空自动生成）：', '');
-    if (slug === null) return;
+    const fields = await odForm('存为动效版式', '保存后，其他项目也能从素材库选用这个版式。', '存入素材库', [
+      {key:'label', label:'中文名称', value:`AI 动效·${lid}`},
+      {key:'slug', label:'英文 ID（可选）', placeholder:'小写字母、数字或连字符，留空自动生成'}
+    ]);
+    if (!fields) return;
+    const {label, slug} = fields;
     const btn = $('#crSaveLib', box);
     btn.disabled = true;
     try {

@@ -127,6 +127,10 @@ def _build_context(pid, sel_block=None, sel_blocks=None):
         "available_layouts": _available_layouts(),
         "lines": lines_summary,
     }
+    if P.TP.active(sc):
+        return {**ctx, "independent_tracks":P.TP.lanes(sc),
+                "editing_rules":"独立轨道用 id 和 to 表示起止句。已有跨句镜头请指定完整范围及 clip_id。"
+                                "素材用 broll_local、broll_add、broll_remove，动效用 set_layout，不使用 broll_ai_image。"}
     return ctx
 
 
@@ -378,6 +382,12 @@ def _exec_single_op(pid, o):
         val = (o.get("value") or "").strip()
         P.line_fx_act(pid, {"id": lid, "kind": "transition", "act": "set" if val else "delete", "name": val})
         return f"{lid} 转场已更新"
+
+    if op in ("broll_add","broll_remove","broll_local","broll_ai_image","set_layout"):
+        script = P._script(pid,P.load(pid)) or {}
+        if P.TP.active(script):
+            from assistant_tracks import edit
+            return edit(P,pid,o)
 
     if op == "broll_add":
         P.broll_act(pid, {"id": lid, "act": "add", "query": o.get("query") or ""})
@@ -1487,14 +1497,15 @@ def _exec_scoped_op(scope, tid, o):
                 "director": ("director", WR.gen_director, (tid,)),
                 "titles": ("titles", WR.regen_titles, (tid,)),
                 "publish": ("publish", WR.gen_publish, (tid,)),
-                "cover": ("cover", WR.gen_cover, (tid,)),
             }
+            if act=="cover":
+                raise ValueError("请在草稿的封面面板确认生图连接、张数及费用后生成")
             if act not in fn_map:
                 raise ValueError(f"不支持的草稿 AI 任务：{act}")
             if act == "director":
                 v = WR.get_voice(tid)
-                if v and not v.get("confirmed_at"):
-                    WR.confirm_voice(tid)
+                if not v or not v.get("confirmed_at"):
+                    raise ValueError("请先在草稿页确认口播稿")
             kind, fn, args = fn_map[act]
             JOBS.submit(kind, tid, fn, *args, lane="ai")
             return f"已启动后台 AI 任务（{act}），可在顶栏查看实时进度"

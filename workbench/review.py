@@ -110,6 +110,8 @@ def engage(s):
 
 
 def _pk_name(pid):
+    import director
+    pid = director.pack_id(pid)
     if not pid: return None
     return (D.jl(OP.packaging_preset_path(pid), {}) or {}).get("name") or pid
 
@@ -126,6 +128,9 @@ def review():
         tf = (t0_.get("formula") or "").split(" ")[0] if isinstance(t0_, dict) else None
         st = load(c["id"])
         plats = sorted(set(k for k, v in (c["links"] or {}).items() if v) | set(st.keys()), key=lambda p: D.PLATS.index(p) if p in D.PLATS else 99)
+        if not plats and c["stage"]=="已发布":
+            declared = c.get("platform") or []
+            plats = ([declared] if isinstance(declared,str) else list(declared)) or ["未指定"]
         for pl in plats:
             snaps = st.get(pl) or []
             pub = (meta.get("published_at") or {}).get(pl)
@@ -169,7 +174,6 @@ from datetime import timedelta
 import od_paths as OP
 
 ROOT = D.SCRIPTS.parent
-ACCOUNTS = OP.DATA / "accounts.json"
 CR_KEYS = [("collect", "对标入库"), ("teardown", "AI 拆解"), ("deep", "深度拆解"), ("draft", "新建草稿"), ("voice", "口播稿"),
            ("director", "导演稿"), ("project", "建项目"), ("cut", "剪辑出片"), ("push", "推送剪映"), ("publish", "发布")]
 
@@ -205,11 +209,13 @@ def creation(days=30):
         if v: ev["voice"].append(_day(v.get("generated_at")) or _day(_born(d / "voice.json")))
         elif (d / "script.json").exists(): ev["voice"].append(_day(_born(d / "script.json")))
         if (d / "script.json").exists(): ev["director"].append(_day(_born(d / "script.json")))
-        for pl, t in (m.get("published_at") or {}).items(): ev["publish"].append(_day(t))
+        for pl, t in (m.get("published_at") or {}).items():
+            if (m.get("links") or {}).get(pl) or m.get("stage")=="已发布":
+                ev["publish"].append(_day(t))
     pj = OP.PROJECTS
     for d in pj.iterdir() if pj.exists() else []:
         p = D.jl(d / "project.json")
-        if not p or p.get("test"): continue
+        if not p or p.get("test") or p.get("demo") or d.name.startswith("demo-"): continue
         ev["project"].append(_day(p.get("created")) or _day(_born(d)))
         st = (D.jl(d / "status.json", {}) or {}).get("stages") or {}
         if (st.get("preview") or {}).get("state") == "done": ev["cut"].append(_day(st["preview"].get("ended")) or _day(_born(d / "status.json")))
@@ -251,7 +257,7 @@ def _mock_rows():
             eng = round(sum(last[k] for k in ("点赞", "收藏", "评论", "分享")) / play * 100, 2)
             rows.append({"card": f"mock{i}", "title": t, "cover": None, "aspect": "9x16", "platform": pl, "link": "", "published_at": f"2026-12-0{i + 1} 20:00",
                          "days": 9 - i, "last": last, "d1": {"播放": int(play * .45)}, "d7": {"播放": int(play * .9)}, "engage": eng, "n_snaps": 3,
-                         "tags": {"题材": tt, "开头": op, "包装": rnd.choice(["swiss-dry", "collage-stack", "default"])}, "mock": True})
+                         "tags": {"题材": tt, "开头": op, "包装": rnd.choice(["瑞士干货", "周末拼贴", "纸上讲解"])}, "mock": True})
     return rows
 
 
@@ -269,22 +275,6 @@ def _mock_compare(rows):
 
 
 def accounts():
-    """账号数据：粉丝曲线 + 收入。真实数据放在 _data/accounts.json；没有就给示例。"""
+    """复盘只呈现实际绑定的账号和手动录入的收入。"""
     import accounts as ACC
-    real = ACC.view()
-    if real: return real
-    rnd = random.Random(11); today = datetime.now().date()
-    dates = [(today - timedelta(days=i)).isoformat() for i in range(89, -1, -1)]
-    accs = []
-    for pl, name, start, grow in (("小红书", "示例账号", 12000, 38), ("抖音", "示例账号", 5000, 22), ("B站", "示例账号", 3000, 9), ("视频号", "示例账号", 800, 4)):
-        n = start; fol = []
-        for i, d in enumerate(dates):
-            spike = rnd.random() < .06
-            n += int(grow * rnd.uniform(.2, 1.8) * (6 if spike else 1)) - (rnd.randint(0, 6) if rnd.random() < .2 else 0)
-            fol.append({"date": d, "n": n})
-        months = [(today.replace(day=1) - timedelta(days=30 * k)).strftime("%Y-%m") for k in (2, 1, 0)]
-        inc = [{"month": m, "items": [{"src": "商单", "amount": rnd.choice([0, 0, 3000, 6000, 8800]) if pl in ("小红书", "抖音") else 0},
-                                      {"src": "平台激励", "amount": int(grow * rnd.uniform(8, 20))},
-                                      {"src": "带货 / 课程", "amount": rnd.choice([0, 500, 1200, 2600])}]} for m in months]
-        accs.append({"platform": pl, "name": name, "followers": fol, "income": inc})
-    return {"accounts": accs, "mock": True, "file": OP.rel(ACCOUNTS)}
+    return ACC.view()

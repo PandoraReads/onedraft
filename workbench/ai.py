@@ -1,16 +1,22 @@
 """OneDraft · AI 模型层（12-10）：工作台直接调模型，写稿、拆解、检测都在这里走。
 
 - 接口：OpenAI 兼容的 /chat/completions（DeepSeek、智谱 GLM、Kimi、通义、豆包、OpenAI 都是这种）。
-- 12-15：DeepSeek 默认换 deepseek-flash（deepseek-chat 是旧名，官方计划 2026-07-24 停用），默认关思考、支持看图，输出上限 65536。
+- 默认模型、七个功能和独立任务分配由 model_routes 统一解析。
 - 配置：<配置目录>/ai_config.json（不在项目文件夹里，Key 不会跟着项目走；配置目录见 od_paths.py，设置页「关于」里能看到）。
-  {"providers": {"deepseek": {"base_url", "model", "key", "key_env"}, "glm": {...}},
-   "tasks": {"voice": "deepseek", "director": "deepseek", ...}}
+  连接保存在 providers，分配保存在 routing，旧版 tasks 在首次保存时迁移。
 - Key：先读配置里填的；没填就读环境变量（如 DEEPSEEK_API_KEY）。
   （可选）config.json 里把 scan_shell_keys 设为 true，才会去 ~/.zshrc 等文件里找 export 那一行；默认关闭。
 - 每次调用记到 <配置目录>/ai_usage.jsonl（任务、模型、token、耗时），设置页能看累计。
 """
 import base64, glob, json, os, re, shlex, shutil, subprocess, sys, time, urllib.request, urllib.error
 from pathlib import Path
+import tempfile
+import threading
+if __package__:
+    from . import model_routes as routes, model_usage as usage_log
+else:
+    import model_routes as routes
+    import model_usage as usage_log
 
 if str(Path(__file__).resolve().parent) not in sys.path: sys.path.insert(0, str(Path(__file__).resolve().parent))
 import od_paths as OP
@@ -78,70 +84,142 @@ PRESETS = [
     {"id": "custom", "name": "自定义（OpenAI 兼容）", "kind": "http", "group": "api", "base_url": "", "model": "", "key_env": "", "vision": False, "note": "其他兼容 OpenAI 接口的服务"},
 ]
 
-TASKS = {   # 任务 → 中文名、默认服务商
-    "voice": ("口播稿", "deepseek"), "director": ("导演稿", "deepseek"), "publish": ("发布文案", "deepseek"),
-    "cover": ("封面提示词", "deepseek"), "teardown": ("AI 拆解报告", "deepseek"), "fit": ("对标检测", "deepseek"),
-    "deep": ("深度拆解（看图）", "glm"), "review": ("复盘结论", "deepseek"), "intake": ("首页理解输入", "deepseek"),
-    "learn": ("学偏好", "deepseek"), "revise": ("按要求改稿", "deepseek"),   # 12-15：从 voice 拆出来，日志和设置页能分开看、分开调
-    "screen": ("找录屏起点", "deepseek"), "motion": ("默认动效（版式匹配）", "deepseek"), "rework": ("成片重剪方案", "deepseek"),   # 12-15 项目模块：素材驱动
-    "motion_html": ("AI 动效（自由 HTML）", ""),   # 自由编写 HTML/SVG/GSAP 动效；留空则跟随默认模型
-    "titles": ("重起标题", "deepseek"),   # 12-17：口播稿的标题没过程序自检时，只重起标题和封面大字
-    "project_agent": ("项目导演 Agent", "deepseek"),   # 项目页底部悬浮 Agent，支持自然语言改时间线/运镜/配图/版式
-    "caption_translate": ("字幕翻译", ""),   # 双语字幕翻译模型；留空则自动跟随默认模型
-}
+TASKS = routes.TASKS
+_save_lock = threading.Lock()
 
 
 class AIError(RuntimeError):
     pass
 
 
-def _read(p, d):
-    try: return json.loads(Path(p).read_text(encoding="utf-8"))
-    except Exception: return d
+def _raw_config():
+    if not CONF.exists():
+        return {}
+    raw = json.loads(CONF.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("模型配置文件无法解析，原文件已保留")
+    return raw
+
+
+def _providers(raw):
+    return {
+        **PROVIDERS_DEFAULT,
+        **{k: {**PROVIDERS_DEFAULT.get(k, {}), **v} for k, v in raw.get("providers", {}).items()},
+    }
 
 
 def config():
-    c = _read(CONF, {}) or {}
-    prov = {k: dict(v) for k, v in PROVIDERS_DEFAULT.items()}
-    for k, v in (c.get("providers") or {}).items():
-        prov[k] = {**prov.get(k, {}), **v}
-    raw_tasks = c.get("tasks") or {}
-    tasks = {k: (raw_tasks[k] if k in raw_tasks and raw_tasks[k] is not None else d) for k, (_, d) in TASKS.items()}
-    for k, (_, d) in TASKS.items():
-        if d and not tasks.get(k):
-            tasks[k] = d
-    return {"providers": prov, "tasks": tasks}
+    raw = _raw_config()
+    routing = routes.read(raw)
+    return {
+        "providers": _providers(raw),
+        "routing": routing,
+        "legacy": bool(raw and "routing" not in raw),
+        "tasks": {k: routes.resolve(routing, k)[0] for k in TASKS},
+    }
+
+
+def preview(routing):
+    c = config()
+    routes.validate(routing, c["providers"], c["routing"])
+    return routes.describe(routing, _public_providers(c))
+
+
+def _provider_update(cur, fields):
+    if not isinstance(fields, dict):
+        raise ValueError("请检查模型连接")
+    allowed = (
+        "name",
+        "base_url",
+        "key_env",
+        "vision",
+        "max_tokens",
+        "thinking",
+        "json_object",
+        "kind",
+        "group",
+        "cli",
+        "model",
+        "cli_cmd",
+        "key",
+    )
+    selected = {
+        k: v for k, v in fields.items() if k in allowed and (v not in (None, "") or k in ("model", "cli_cmd"))
+    }
+    for k, v in selected.items():
+        if k in ("vision", "json_object"):
+            if not isinstance(v, bool):
+                raise ValueError("请检查连接能力")
+        elif k == "max_tokens":
+            if not isinstance(v, int) or v <= 0:
+                raise ValueError("请检查输出长度")
+        elif not isinstance(v, str):
+            raise ValueError("连接信息必须是文字")
+    updated = {**cur, **selected}
+    if selected.get("key") == "-":
+        return {k: v for k, v in updated.items() if k != "key"}
+    return updated
+
+
+def _save_config(b):
+    if (
+        not isinstance(b, dict)
+        or not isinstance(b.get("providers", {}), dict)
+        or not isinstance(b.get("remove", []), list)
+    ):
+        raise ValueError("请检查模型设置")
+    raw = _raw_config()
+    prior = routes.read(raw)
+    if "tasks" in b:
+        known = {v[2] for v in TASKS.values()}
+        if not isinstance(b["tasks"], dict) or b["tasks"].keys() - known:
+            raise ValueError("未知的旧版任务")
+        for pid in b["tasks"].values():
+            if not isinstance(pid, str) or (
+                pid and pid not in _providers(raw) and pid not in b.get("providers", {})
+            ):
+                raise ValueError("旧版任务的连接无效")
+        if "routing" in raw or "routing" in b:
+            raise ValueError("设置页已更新，请刷新")
+        prior = routes.read({**raw, "tasks": {**raw.get("tasks", {}), **b["tasks"]}})
+    routing = b.get("routing", prior)
+    previous = raw.get("providers", {})
+    changed = b.get("providers", {})
+    if any(
+        not isinstance(k, str)
+        or not re.fullmatch(r"[a-zA-Z0-9_.-]{1,100}", k)
+        or k in ("__proto__", "constructor", "prototype")
+        for k in [*changed, *b.get("remove", [])]
+    ):
+        raise ValueError("连接编号无效")
+    providers = {**previous, **{k: _provider_update(previous.get(k, {}), v) for k, v in changed.items()}}
+    removed = set(b.get("remove", [])) - PROVIDERS_DEFAULT.keys()
+    keep = {k: v for k, v in providers.items() if k not in removed}
+    routes.validate(routing, _providers({"providers": keep}), prior)
+    used = {routing["text"], routing["vision"], *routing["tasks"].values(), *routing["groups"].values()}
+    if removed & used:
+        raise ValueError("该连接仍在使用，请先更改默认模型或功能分配并保存")
+    updated = {**raw, "providers": keep, "routing": routing}
+    CONF_DIR.mkdir(parents=True, exist_ok=True)
+    if raw and "routing" not in raw:
+        backup = CONF.with_name(f"{CONF.name}.{time.time_ns()}.bak")
+        with os.fdopen(os.open(backup, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as f:
+            f.write(CONF.read_bytes())
+    fd, name = tempfile.mkstemp(dir=CONF_DIR)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(updated, f, ensure_ascii=False, indent=1)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(name, CONF)
+    finally:
+        Path(name).unlink(missing_ok=True)
 
 
 def save_config(b):
-    """设置页保存：只改传进来的字段。key 传空字符串 = 不改；传 "-" = 清掉。"""
-    c = _read(CONF, {}) or {}
-    c.setdefault("providers", {}); c.setdefault("tasks", {})
-    for k, v in (b.get("providers") or {}).items():
-        cur = c["providers"].setdefault(k, {})
-        for f in ("name", "base_url", "key_env", "vision", "max_tokens", "thinking", "json_object", "kind", "group", "cli"):
-            if f in v and v[f] not in (None, ""): cur[f] = v[f]
-        # model 和 cli_cmd 允许显式清空（比如 CLI 留空用默认模型/自动查找路径）
-        for f in ("model", "cli_cmd"):
-            if f in v and v[f] is not None: cur[f] = str(v[f]).strip()
-        if v.get("key") == "-": cur.pop("key", None)
-        elif v.get("key"): cur["key"] = v["key"].strip()
-    for k, v in (b.get("tasks") or {}).items():
-        if k not in TASKS: continue
-        if v == "" and TASKS[k][1] == "":
-            c["tasks"][k] = ""
-        elif v:
-            c["tasks"][k] = v
-    for k in b.get("remove") or []:   # 删掉自己加的服务商（内置的 DeepSeek / GLM 不能删）；用到它的任务改回默认
-        if k in PROVIDERS_DEFAULT: continue
-        c["providers"].pop(k, None)
-        for t, pv in list(c["tasks"].items()):
-            if pv == k: c["tasks"].pop(t)
-    CONF_DIR.mkdir(parents=True, exist_ok=True)
-    CONF.write_text(json.dumps(c, ensure_ascii=False, indent=1), encoding="utf-8")
-    try: os.chmod(CONF, 0o600)
-    except Exception: pass
-    return public_config()
+    with _save_lock:
+        _save_config(b)
+        return public_config()
 
 
 def _key_from_shell(name):
@@ -241,28 +319,71 @@ def resolve_cli(p):
     return False, ""
 
 
-def public_config():
-    """给设置页看：Key 只露后 4 位；CLI 模式同时返回本机命令探测结果。"""
-    c = config()
-    def_pid = c["tasks"].get("voice") or "deepseek"
-    out = {"providers": {}, "tasks": c["tasks"], "task_names": {k: n for k, (n, _) in TASKS.items()}, "default_provider": def_pid}
+def _public_providers(c):
+    out = {"providers": {}}
     for k, p in c["providers"].items():
         is_cli = p.get("kind") == "cli"
         if is_cli:
             found, cpath = resolve_cli(p)
             out["providers"][k] = {
-                **{f: p.get(f) for f in ("name", "base_url", "model", "key_env", "vision", "max_tokens", "kind", "group", "cli", "cli_cmd")},
+                **{
+                    f: p.get(f)
+                    for f in (
+                        "name",
+                        "base_url",
+                        "model",
+                        "key_env",
+                        "vision",
+                        "max_tokens",
+                        "kind",
+                        "group",
+                        "cli",
+                        "cli_cmd",
+                    )
+                },
                 "builtin": k in PROVIDERS_DEFAULT,
-                "has_key": found, "key_tail": "", "key_src": cpath if found else "",
-                "cli_found": found, "cli_path": cpath,
+                "has_key": found,
+                "key_tail": "",
+                "key_src": cpath if found else "",
+                "cli_found": found,
+                "cli_path": cpath,
             }
         else:
             key, src = key_of(k, p)
             out["providers"][k] = {
-                **{f: p.get(f) for f in ("name", "base_url", "model", "key_env", "vision", "max_tokens", "kind", "group", "cli", "cli_cmd")},
+                **{
+                    f: p.get(f)
+                    for f in (
+                        "name",
+                        "base_url",
+                        "model",
+                        "key_env",
+                        "vision",
+                        "max_tokens",
+                        "kind",
+                        "group",
+                        "cli",
+                        "cli_cmd",
+                    )
+                },
                 "builtin": k in PROVIDERS_DEFAULT,
-                "has_key": bool(key), "key_tail": key[-4:] if key else "", "key_src": src,
+                "has_key": bool(key),
+                "key_tail": key[-4:] if key else "",
+                "key_src": src,
             }
+    return out["providers"]
+
+
+def public_config():
+    c = config()
+    out = {
+        **c,
+        "providers": _public_providers(c),
+        "default_provider": c["routing"]["text"],
+        "groups": routes.GROUPS,
+        "task_names": {t: v[1] for t, v in TASKS.items()},
+    }
+    out["routes"] = routes.describe(c["routing"], out["providers"])
     presets_out = []
     for x in PRESETS:
         item = dict(x)
@@ -271,26 +392,17 @@ def public_config():
             item["cli_found"] = found
             item["cli_path"] = cpath
         presets_out.append(item)
-    out["usage"] = usage_summary(); out["presets"] = presets_out
+    out["usage"], out["recent"] = usage_log.history(USAGE)
+    out["presets"] = presets_out
     return out
 
 
 def usage_summary():
-    tot = {}
-    try:
-        for ln in USAGE.read_text(encoding="utf-8").splitlines()[-5000:]:
-            r = json.loads(ln); k = r.get("task", "?")
-            t = tot.setdefault(k, {"calls": 0, "in": 0, "out": 0})
-            t["calls"] += 1; t["in"] += r.get("in", 0); t["out"] += r.get("out", 0)
-    except Exception: pass
-    return tot
+    return usage_log.history(USAGE)[0]
 
 
-def _log(task, model, u, secs, ok, err=""):
-    CONF_DIR.mkdir(parents=True, exist_ok=True)
-    with USAGE.open("a", encoding="utf-8") as f:
-        f.write(json.dumps({"at": time.strftime("%Y-%m-%d %H:%M:%S"), "task": task, "model": model, "in": (u or {}).get("prompt_tokens", 0),
-                            "out": (u or {}).get("completion_tokens", 0), "secs": round(secs, 1), "ok": ok, "err": err[:200]}, ensure_ascii=False) + "\n")
+def _log(task, model, u, secs, ok, err="", continuation=0):
+    usage_log.log(USAGE, task, model, u or {}, secs, ok, continuation)
 
 
 def image_part(path, max_side=1280):
@@ -343,6 +455,7 @@ def _chat_cli(task, pid, p, messages, json_mode=False, on_text=None, timeout=240
     custom = (p.get("cli_cmd") or "").strip()
     model = (p.get("model") or "").strip()
     if not found:
+        usage_log.log(USAGE, task, model, {}, 0, False, skipped="未检测到本地命令")
         hint = f"未检测到本地命令「{exe or cli or 'CLI'}」：请先在本机终端安装并登录，或在「常用设置 → AI 模型」填写完整可执行路径。"
         raise AIError(hint)
     prompt = _flatten_messages_for_cli(messages, json_mode=json_mode)
@@ -459,18 +572,75 @@ def _chat_cli(task, pid, p, messages, json_mode=False, on_text=None, timeout=240
     return cleaned
 
 
-def chat(task, messages, json_mode=False, on_text=None, max_tokens=None, temperature=0.4, timeout=300, provider=None, max_rounds=3):
-    """调一次模型，返回完整文本。on_text(累计文本) 用于流式显示。输出被截断时自动「接着写」最多 max_rounds 轮。"""
-    c = config(); pid = provider or c["tasks"].get(task) or (c["tasks"].get("motion") if task == "motion_html" else "") or c["tasks"].get("voice") or "deepseek"
-    p = c["providers"].get(pid)
-    if not p: raise AIError(f"没有配置服务商「{pid}」")
+def chat(
+    task,
+    messages,
+    json_mode=False,
+    on_text=None,
+    max_tokens=None,
+    temperature=0.4,
+    timeout=300,
+    provider=None,
+    max_rounds=3,
+    confirmed=False,
+    retry=0,
+    batch=0,
+):
+    c = config()
+    if provider is not None and not isinstance(provider, str):
+        raise AIError("请选择有效的连接")
+    if task == "test" and provider:
+        pid, source = provider, "测试连接"
+    elif task in TASKS:
+        pid, source = routes.resolve(c["routing"], task)
+        if provider:
+            if task != "project_agent":
+                raise AIError("该任务不支持临时切换模型")
+            pid, source = provider, "本次指定"
+    else:
+        raise AIError("未注册的模型任务")
+    with usage_log.request(pid, source, retry, batch):
+        p = c["providers"].get(pid)
+
+        def stop(message):
+            usage_log.log(USAGE, task, "", {}, 0, False, skipped=message)
+            raise AIError(message)
+
+        if task in routes.CONFIRM and confirmed is not True:
+            stop("请确认本次审片")
+        if not pid:
+            stop("该功能已关闭" if source == "已关闭" else "请先在常用设置中指定模型")
+        if not p:
+            stop("指定的连接已不存在，请重新选择")
+        images = any(
+            isinstance(m.get("content"), list)
+            and any(
+                isinstance(v, dict) and v.get("type") in ("image_url", "image", "input_image") for v in m["content"]
+            )
+            for m in messages
+        )
+        if (task in routes.VISION or images) and not routes.supports_images(p):
+            stop("所选连接不能传图，请指定支持图片的模型")
+        if task in routes.VISION and not images:
+            stop("没有可供分析的图片")
+        key = None
+        if p.get("kind") != "cli":
+            key, _ = key_of(pid, p)
+            if not key or not p.get("model") or not p.get("base_url"):
+                stop("连接未就绪，请检查密钥、地址和模型名")
+        with usage_log.operation():
+            return _send(
+                task, pid, p, key, messages, json_mode, on_text, max_tokens, temperature, timeout, max_rounds
+            )
+
+
+def _send(task, pid, p, key, messages, json_mode, on_text, max_tokens, temperature, timeout, max_rounds):
+
     if p.get("kind") == "cli":
         return _chat_cli(task, pid, p, messages, json_mode=json_mode, on_text=on_text, timeout=timeout)
-    key, _ = key_of(pid, p)
-    if not key: raise AIError(f"「{p.get('name', pid)}」还没有 API Key：到「常用设置 → AI 模型」里填，或设置环境变量 {p.get('key_env')}")
-    if not p.get("base_url") or not p.get("model"): raise AIError(f"「{p.get('name', pid)}」还没填{'接口地址' if not p.get('base_url') else '模型名'}：到「常用设置 → AI 模型」里补上")
-    msgs = list(messages); full = ""; t0 = time.time(); usage = {}
+    msgs, full = list(messages), ""
     for rnd in range(max_rounds):
+        t0, usage = time.time(), {}
         body = {"model": p["model"], "messages": msgs, "stream": True, "temperature": temperature,
                 "max_tokens": min(int(max_tokens or 10**6), int(p.get("max_tokens") or 8192))}   # 不超过这个模型允许的上限；写不完靠下面「接着写」
         if p.get("thinking") in ("disabled", "enabled"): body["thinking"] = {"type": p["thinking"]}   # 12-15：DeepSeek flash 默认开思考，这里按服务商配置关 / 开
@@ -494,14 +664,16 @@ def chat(task, messages, json_mode=False, on_text=None, max_tokens=None, tempera
                         piece += delta
                         if on_text: on_text(full + piece)
                     finish = ch.get("finish_reason") or finish
-        except AIError as e:
-            _log(task, p["model"], usage, time.time() - t0, False, str(e)); raise
+        except AIError:
+            _log(task, p["model"], usage, time.time() - t0, False, continuation=rnd)
+            raise
         except Exception as e:
-            _log(task, p["model"], usage, time.time() - t0, False, str(e)); raise AIError(f"模型调用中断：{e}")
+            _log(task, p["model"], usage, time.time() - t0, False, continuation=rnd)
+            raise AIError(f"模型调用中断：{e}")
+        _log(task, p["model"], usage, time.time() - t0, True, continuation=rnd)
         full += piece
         if finish != "length": break
         msgs = msgs + [{"role": "assistant", "content": piece}, {"role": "user", "content": "输出被截断了。请从断开的地方原样接着往下写，不要重复已经写过的内容，不要加任何解释。"}]
-    _log(task, p["model"], usage, time.time() - t0, True)
     return strip_think(full)
 
 
@@ -554,11 +726,16 @@ def parse_json(t):
 
 
 def chat_json_msgs(task, messages, on_text=None, retries=1, **kw):
+    with usage_log.operation():
+        return _json_request(task,messages,on_text,retries,**kw)
+
+
+def _json_request(task, messages, on_text, retries, **kw):
     """12-15：messages 已经拼好时用的 JSON 版本（带图的多模态调用走这里）；解析失败会把输出带回去重试。
     全部重试仍失败时，把最后一次原始输出存到 ~/.opencut/last_parse_fail_<task>.txt 方便诊断。"""
     msgs = list(messages); last = None
-    for _ in range(retries + 1):
-        txt = chat(task, msgs, json_mode=True, on_text=on_text, **kw)
+    for retry in range(retries + 1):
+        txt = chat(task, msgs, json_mode=True, on_text=on_text, retry=retry, **kw)
         try: return parse_json(txt)
         except AIError as e:
             last = e; msgs = msgs + [{"role": "assistant", "content": txt[-4000:]}, {"role": "user", "content": "上面的输出不是合法 JSON。请只输出一个完整、合法的 JSON 对象，不要任何其它文字。"}]
@@ -575,6 +752,8 @@ def chat_json(task, system, user, on_text=None, retries=1, **kw):
 
 def test(pid):
     """设置页「测试连接」。"""
+    if not isinstance(pid,str) or not pid:
+        raise ValueError("请指定测试连接")
     t0 = time.time()
     txt = chat("test", [{"role": "user", "content": "只回复两个字：收到"}], provider=pid, max_tokens=400, timeout=90, max_rounds=1)
     return {"ok": True, "reply": txt[:50], "secs": round(time.time() - t0, 1)}

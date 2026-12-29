@@ -27,7 +27,7 @@ function psState(p, PK) {
   const over = p.pkg_over || {}, cs = p.caption_style || {};
   const pkgs = LIB.packaging || [];
   const capV = p.caption_variant || (PK.caption_variants || [])[0]?.id;
-  const basePk = cs.pkg ? pkgs.find((k) => k.id === cs.pkg) || PK : PK;
+  const basePk = cs.pkg ? pkgs.find((k) => k.id === DirectorUI.packId(cs.pkg)) || PK : PK;
   const bvs = basePk.caption_variants || [{ id: '', name: basePk.name, captions: basePk.captions || {} }];
   const baseV = bvs.find((v) => v.id === (cs.pkg ? cs.variant : capV)) || bvs[0] || { captions: {} };
   const baseCap = baseV.captions || {};
@@ -61,7 +61,7 @@ function psState(p, PK) {
 function pkgSettingsHTML(p, PK, o) {
   const S = psState(p, PK), SCM = p.mode === 'screencast', TTSM = p.mode === 'tts';
   const mods = [S.capMod && '字幕样式', S.capFontMod && '字幕字体', S.capSizeMod && '字幕大小', S.capAnimMod && '字幕动画',
-    S.titleMod && '标题样式', S.styleMod && '版式风格', S.stickersMod && '贴纸', S.sfxMod && '音效', S.chMod && '章节', S.fxMod && '口播特效'].filter(Boolean);
+    S.titleMod && '标题样式', S.stickersMod && '贴纸', S.sfxMod && '音效', S.chMod && '章节', S.fxMod && '口播特效'].filter(Boolean);
   const pkgs = (LIB.packaging || []).slice().sort((a, b) => (a.id === 'none' ? -1 : b.id === 'none' ? 1 : 0));
   const chip = (k) => { const c = ((k.caption_variants || [])[0] || {}).captions || k.captions || {};
     return `<button type="button" class="pspk ${k.id === PK.id ? 'on' : ''} ${k.id === 'none' ? 'none' : ''}" data-pk="${esc(k.id)}" title="${esc(k.desc || '')}">
@@ -72,7 +72,7 @@ function pkgSettingsHTML(p, PK, o) {
   const cs = S.cs, T = S.T;
   const demoCap = { ...S.baseCap, ...(cs.font ? { font: cs.font } : {}) };
   const capBody = `<span class="psdemo ${psLight(demoCap) ? 'psdk' : ''}">${psCapDemo(demoCap)}</span>
-    <span class="psname">${esc(S.baseV.name || '')}${cs.pkg && cs.pkg !== PK.id ? `<small>（来自「${esc(S.basePk.name)}」）</small>` : ''}</span>
+    <span class="psname">${esc(S.baseV.name || '')}${cs.pkg && DirectorUI.packId(cs.pkg) !== PK.id ? `<small>（来自「${esc(S.basePk.name)}」）</small>` : ''}</span>
     ${cs.huazi ? `<span class="pstag hz">花字：${esc(cs.huazi)}</span>` : ''}${cs.bubble ? `<span class="pstag bb">气泡：${esc(cs.bubble)}</span>` : ''}
     <button type="button" class="btn sm" data-pick="caption">换一个</button>`;
   const copts = (LIB && LIB.caption_opts) || {};
@@ -95,17 +95,14 @@ function pkgSettingsHTML(p, PK, o) {
     ${T.huazi ? `<span class="pstag hz">花字：${esc(T.huazi)}</span>` : ''}${T.bubble ? `<span class="pstag bb">气泡：${esc(T.bubble)}</span>` : ''}
     <button type="button" class="btn sm" data-pick="title">换一个</button>`;
   const trOpts = [['', '不加转场'], ...PS_TRS.map((x) => [x, x])]; if (S.chTr && !PS_TRS.includes(S.chTr)) trOpts.splice(1, 0, [S.chTr, S.chTr]);
-  if (o.part === 'pick') return `
-    <div class="pspks">${pkgs.map(chip).join('')}</div>
-    ${PK.id !== 'none' && PK.desc ? `<p class="psdesc">${esc(PK.desc)}</p>` : ''}
-`;
+  if (o.part === 'pick') return DirectorUI.picker(p,PK,chip);
   const bi = (p.bilingual && typeof p.bilingual === 'object') ? p.bilingual : {};
   const biOn = !!bi.enabled;
   const biTab = biOn ? PS_CAP_TAB : 'main';
   const biSt = bi.style || {};
   const mainEffSize = S.capSizeMod ? Number(cs.size) : Number(S.defSize || 9);
   const autoBiSize = Math.round(Math.max(4, mainEffSize * 0.72) * 10) / 10;
-  const biBasePk = biSt.pkg ? pkgs.find((k) => k.id === biSt.pkg) || S.basePk : S.basePk;
+  const biBasePk = biSt.pkg ? pkgs.find((k) => k.id === DirectorUI.packId(biSt.pkg)) || S.basePk : S.basePk;
   const biBvs = biBasePk.caption_variants || [{ id: '', name: biBasePk.name, captions: biBasePk.captions || {} }];
   const biBaseV = biSt.pkg ? (biBvs.find((v) => v.id === (biSt.variant || '')) || biBvs[0] || { captions: {} }) : S.baseV;
   const demoBiCap = {
@@ -184,7 +181,6 @@ function pkgSettingsHTML(p, PK, o) {
     </div>
     <div class="psother">
       <div class="pslist pslist-right">
-        ${row('版式风格', 'style', S.styleMod, `<select id="styleSel"><option value="" ${p.style_custom ? '' : 'selected'}>跟随包装（${esc(styleLabel(PK.style_pack))}）</option>${styleOptions(p.style_custom ? p.style : '')}</select>`)}
         ${row('贴纸', 'stickers', S.stickersMod, sel('stickers', 'density', S.stickers, Object.entries(PS_DENS)))}
         ${row('音效', 'sfx', S.sfxMod, sel('sfx', 'density', S.sfx, Object.entries(PS_DENS).filter(([k]) => k !== 'off')))}
         ${SCM ? '' : row('章节', 'chapter', S.chMod, `${sel('chapter', 'style', S.chBar, [['top-bar', '顶部章节条'], ['none', '不显示章节条']])}${sel('chapter', 'transition', S.chTr, trOpts)}`)}
@@ -202,14 +198,14 @@ function pkgSettingsBind(pid, p, PK, rerender) {
   $$('.pspk').forEach((b) => b.onclick = async () => {
     const id = b.dataset.pk; if (id === PK.id) return;
     const S = psState(p, PK);
-    const n = [S.capMod, S.capFontMod, S.capSizeMod, S.capAnimMod, S.titleMod, S.styleMod, S.stickersMod, S.sfxMod, S.chMod, S.fxMod].filter(Boolean).length;
+    const n = [S.capMod, S.capFontMod, S.capSizeMod, S.capAnimMod, S.titleMod, S.stickersMod, S.sfxMod, S.chMod, S.fxMod].filter(Boolean).length;
     if (!n) return up({ packaging: id, caption_variant: '' });
     const nm = (LIB.packaging.find((k) => k.id === id) || {}).name || id;
     const m = modal(`<h2>换成「${esc(id === 'none' ? '无' : nm)}」</h2>
       <p>你在这个项目里单独改过 ${n} 项。换包装之后这几项怎么办？</p>
       <div class="row" style="gap:10px;margin-top:14px"><button class="btn primary" id="psKeep">保留我改的</button><button class="btn" id="psDrop">全部用新包装的</button><button class="btn ghost" id="psCancel">先不换</button></div>`, true);
     m.querySelector('#psKeep').onclick = () => { closeModal(); up({ packaging: id, caption_variant: '' }); };
-    m.querySelector('#psDrop').onclick = () => { closeModal(); up({ packaging: id, caption_variant: '', pkg_over: {}, caption_style: {}, style_custom: false }); };
+    m.querySelector('#psDrop').onclick = () => { closeModal(); up({ packaging: id, caption_variant: '', pkg_over: {}, caption_style: {} }); };
     m.querySelector('#psCancel').onclick = closeModal;
   });
   $$('select[data-over]').forEach((s) => s.onchange = () => {
@@ -242,7 +238,7 @@ function pkgSettingsBind(pid, p, PK, rerender) {
   });
   $$('[data-reset]').forEach((b) => b.onclick = () => {
     const k = b.dataset.reset;
-    if (k === 'all') return up({ pkg_over: {}, caption_style: {}, style_custom: false });
+    if (k === 'all') return up({ pkg_over: {}, caption_style: {} });
     if (k === 'caption') {
       const cs = capStyle(); delete cs.pkg; delete cs.variant; delete cs.huazi; delete cs.bubble;
       return up({ caption_style: cs });
@@ -305,7 +301,7 @@ async function psPicker(what, pid, p, PK, up) {
     let body = '';
     if (st.tab === 'base') {
       if (isCap) {
-        const isCur = (c) => (cs.pkg ? cs.pkg === c.pkg && (cs.variant || '') === c.variant : (!isBi && c.pkg === PK.id && c.variant === (S.baseV.id || '')));
+        const isCur = (c) => (cs.pkg ? DirectorUI.packId(cs.pkg) === c.pkg && (cs.variant || '') === c.variant : (!isBi && c.pkg === PK.id && c.variant === (S.baseV.id || '')));
         const xs = STYOPT.captions.filter((c) => !q || (c.name + c.pkg_name).includes(q));
         body = `<div class="psgrid base">${xs.map((c, i) => `<button type="button" class="psit ${isCur(c) ? 'on' : ''}" data-cap="${STYOPT.captions.indexOf(c)}">
           <span class="psdemo ${psLight(c.captions) ? 'psdk' : ''}">${psCapDemo(c.captions)}</span><b>${esc(c.name)}</b><small>${esc(c.pkg_name || '')}</small></button>`).join('')}</div>`;
@@ -328,7 +324,7 @@ async function psPicker(what, pid, p, PK, up) {
     }
     m.innerHTML = `<div class="pspick">
       <div class="pspick-h"><h2>${titleText}</h2><span style="flex:1"></span><button class="btn" id="psClose">完成</button></div>
-      <div class="pspick-now">现在：${isBi ? `<b>${esc(cs.pkg ? (STYOPT.captions.find((x) => x.pkg === cs.pkg && (x.variant || '') === (cs.variant || ''))?.name || cs.pkg) : '跟随主字幕')}</b>` : (what === 'caption' ? `<b>${esc(S.baseV.name || '')}</b>` : `<b>${esc(T.preset || '—')}</b>`)}${curHz ? `　+ 花字 <b>${esc(curHz)}</b>` : ''}${curBb ? `　+ 气泡 <b>${esc(curBb)}</b>` : ''}</div>
+      <div class="pspick-now">现在：${isBi ? `<b>${esc(cs.pkg ? (STYOPT.captions.find((x) => x.pkg === DirectorUI.packId(cs.pkg) && (x.variant || '') === (cs.variant || ''))?.name || DirectorUI.packId(cs.pkg)) : '跟随主字幕')}</b>` : (what === 'caption' ? `<b>${esc(S.baseV.name || '')}</b>` : `<b>${esc(T.preset || '—')}</b>`)}${curHz ? `　+ 花字 <b>${esc(curHz)}</b>` : ''}${curBb ? `　+ 气泡 <b>${esc(curBb)}</b>` : ''}</div>
       <div class="pspick-bar"><div class="pstabs">${tabs.map(([k, n]) => `<button type="button" class="${k === st.tab ? 'on' : ''}" data-tab="${k}">${n}</button>`).join('')}</div>
         <input type="search" id="psQ" placeholder="搜名字" value="${esc(st.q)}"></div>
       ${body}</div>`;

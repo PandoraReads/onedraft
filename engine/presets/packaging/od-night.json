@@ -1,0 +1,65 @@
+{
+  "id": "od-night",
+  "name": "夜行胶片",
+  "style_pack": "film-noir",
+  "layout_tones": [
+    "复古",
+    "高级"
+  ],
+  "desc": "Vlog · 适合城市夜拍和旅行独白。白色宋体片名渐显，珊瑚红只点亮地名和关键词。",
+  "titles": {
+    "preset": "夜幕白宋"
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": false
+  },
+  "bgm": {
+    "volume": 0.14
+  },
+  "caption_variants": [
+    {
+      "id": "main",
+      "name": "银白绯红",
+      "captions": {
+        "font": "思源中宋",
+        "size": 9.5,
+        "color": "#FAFAF7",
+        "stroke": {
+          "color": "#131316",
+          "width": 28
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#FF887C",
+          "scale": 1.04
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 7.5,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "order": 4,
+  "from": [],
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "none"
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off"
+}

@@ -1,0 +1,68 @@
+{
+  "id": "od-sandbox",
+  "name": "浅底推演",
+  "style_pack": "sandbox",
+  "layout_tones": [
+    "纸感",
+    "数据"
+  ],
+  "desc": "解说 · 原理分解和过程推演。蓝黄绿固定区域，跟着同一对象看变化。",
+  "titles": {
+    "preset": "蓝墨分区"
+  },
+  "pip": {
+    "shape": "circle",
+    "corner": "bl",
+    "on_broll": true
+  },
+  "bgm": {
+    "volume": 0.07
+  },
+  "caption_variants": [
+    {
+      "id": "main",
+      "name": "深蓝底浅黄",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 9,
+        "color": "#FFFFFF",
+        "stroke": null,
+        "bg": {
+          "color": "#172A43",
+          "alpha": 0.93,
+          "round": 0.22,
+          "height": 0.17,
+          "width": 0.2
+        },
+        "keywords": {
+          "color": "#FFE18C",
+          "scale": 1.05
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 7.5,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "order": 10,
+  "from": [],
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "none"
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off"
+}

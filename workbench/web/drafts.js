@@ -8,7 +8,7 @@ async function renderDrafts() {
   const body = $('#draftBody');
   try { DRAFTS = await api('/api/drafts'); } catch (e) { body.innerHTML = `<div class="banner err big">草稿读不出来：${esc(e.message)}。如果刚更新过工作台，请关掉「启动 OneDraft」的终端窗口再双击打开。</div>`; return; }
   if (!LIB) { try { LIB = await api('/api/library'); } catch (e) { } }
-  const pkName = (id) => ((LIB && LIB.packaging) || []).find((p) => p.id === id)?.name || id;
+  const pkName = (id) => ((LIB && LIB.packaging) || []).find((p) => p.id === DirectorUI.packId(id))?.name || id;
   const cards = DRAFTS.cards, live = cards.filter((c) => !c.archived), arch = cards.filter((c) => c.archived);
   const cnt = (s) => live.filter((c) => c.stage === s).length;
   const shown = DSTATE.stage === '已归档' ? arch.slice() : DSTATE.stage === '全部' ? live.slice() : live.filter((c) => c.stage === DSTATE.stage);
@@ -194,6 +194,7 @@ function newTopicDialog() {
     <label class="f" style="margin-top:12px">补充说明（想讲的点、参考的对标、手上有的素材，可不填）<textarea id="ntN" rows="4"></textarea></label>
     <div class="f" style="margin-top:12px">平台<div class="row" id="ntP">${DRAFTS.platforms.map((p) => `<label class="ck"><input type="checkbox" value="${p}" ${['小红书', '抖音', 'B站'].includes(p) ? 'checked' : ''}> ${p}</label>`).join('')}</div></div>
     <div class="f" style="margin-top:12px">画幅<div class="seg" id="ntA"><button data-a="9x16" class="on">竖版 9:16</button><button data-a="16x9">横版 16:9</button></div></div>
+    <label class="f">视频类型<select id="ntKind">${DirectorUI.types('auto')}</select></label>
     <div id="ntE"></div>
     <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" id="ntOk">添加</button></div>`, true);
   let asp = '9x16';
@@ -203,7 +204,7 @@ function newTopicDialog() {
     const topic = $('#ntT', box).value.trim();
     if (!topic) { $('#ntE', box).innerHTML = '<div class="banner err big">请先写一句选题</div>'; return; }
     try {
-      await api('/api/drafts', { topic, note: $('#ntN', box).value, aspect: asp, platform: $$('#ntP input:checked', box).map((i) => i.value) });
+      await api('/api/drafts', { topic, video_type: $('#ntKind', box).value, note: $('#ntN', box).value, aspect: asp, platform: $$('#ntP input:checked', box).map((i) => i.value) });
       closeModal(); DSTATE.stage = '选题'; renderDrafts(); toast('选题已添加，等文案 Skill 领取');
     } catch (e) { $('#ntE', box).innerHTML = `<div class="banner err big">${esc(e.message)}</div>`; }
   };

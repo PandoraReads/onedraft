@@ -1,0 +1,119 @@
+{
+  "id": "od-story",
+  "order": 14,
+  "name": "暖纸故事",
+  "desc": "Vlog · 用暖色点阵纸、宋体和翻页转场，讲述一次经历中的转折。",
+  "style_pack": "warm-notebook",
+  "layout_tones": [
+    "复古",
+    "纸感",
+    "高级"
+  ],
+  "titles": {
+    "preset": "暖纸宋体",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "layouts": {
+    "anim_in": "渐显",
+    "anim_out": "渐隐",
+    "sfx": null
+  },
+  "screens": {
+    "anim_in": "渐显"
+  },
+  "chapter": {
+    "style": "top-bar",
+    "transition": [
+      "翻页",
+      "旋转翻页",
+      "斜线翻页"
+    ],
+    "transition_dur": 0.6
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "bgm": {
+    "volume": 0.28
+  },
+  "stickers": {
+    "density": "low",
+    "flavor": "温柔"
+  },
+  "caption_variants": [
+    {
+      "id": "serif",
+      "name": "象牙白宋体 · 柔咖投影",
+      "captions": {
+        "font": "思源中宋",
+        "size": 11,
+        "color": "#FFFDF7",
+        "stroke": {
+          "color": "#4A3728",
+          "width": 20
+        },
+        "shadow": {
+          "color": "#2B1D12",
+          "alpha": 0.5,
+          "diffuse": 18,
+          "distance": 5,
+          "angle": -45
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#F6C87A",
+          "scale": 1.1
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
+      }
+    },
+    {
+      "id": "white",
+      "name": "深棕宋体 · 暖纸半透条",
+      "captions": {
+        "font": "思源中宋",
+        "size": 10.5,
+        "color": "#3A2B20",
+        "stroke": null,
+        "shadow": null,
+        "bg": {
+          "color": "#FFF7EA",
+          "alpha": 0.88,
+          "round": 0.25,
+          "height": 0.18,
+          "width": 0.22
+        },
+        "keywords": {
+          "color": "#C45526",
+          "scale": 1.08
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 8.5,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "from": [],
+  "aroll_fx": {
+    "max": 2,
+    "only": [
+      "阳光",
+      "萤火",
+      "弥散流光"
+    ]
+  }
+}

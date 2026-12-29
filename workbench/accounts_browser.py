@@ -7,6 +7,7 @@
 """
 import json, sys, time
 from pathlib import Path
+from urllib.parse import urlsplit
 
 if str(Path(__file__).resolve().parent) not in sys.path: sys.path.insert(0, str(Path(__file__).resolve().parent))
 import od_paths as OP
@@ -33,12 +34,58 @@ def out(o):
     print(json.dumps(o, ensure_ascii=False)); sys.stdout.flush()
 
 
+def _site(page, cfg):
+    url = urlsplit(page.url or "")
+    host = url.hostname or ""
+    return url.scheme == "https" and (host == cfg["host"] or host.endswith("." + cfg["host"]))
+
+
+def _session(ctx, cfg):
+    """只检测创作者后台可用的登录标记，不把凭据带出浏览器进程。"""
+    name = cfg.get("cookie")
+    return bool(name) and any(c["name"] == name and c.get("value")
+                              for c in ctx.cookies([cfg["pages"][0]]))
+
+
 def logged_in(ctx, page, cfg):
-    url = page.url or ""
-    if any(b in url for b in cfg["bad"]): return False
-    if cfg.get("need") and cfg["need"] not in url: return False
-    if cfg.get("cookie"): return any(c["name"] == cfg["cookie"] for c in ctx.cookies())
-    return cfg["host"] in url
+    if page.is_closed() or not _site(page, cfg):
+        return False
+    url = urlsplit(page.url)
+    location = (url.hostname or "") + url.path
+    if any(b in location for b in cfg["bad"]):
+        return False
+    if cfg.get("need") and cfg["need"] not in url.path:
+        return False
+    return not cfg.get("cookie") or _session(ctx, cfg)
+
+
+def wait_for_login(ctx, plat, had_session, timeout=300):
+    """用浏览器事件循环等待跳转，原标签页关闭时继续检查新开的登录页。"""
+    from playwright.sync_api import Error
+    cfg = PLAT[plat]
+    deadline = time.monotonic() + timeout
+    closed = {"ok": False, "msg": "登录窗口已关闭，可重新扫码绑定"}
+    while time.monotonic() < deadline:
+        pages = [p for p in ctx.pages if not p.is_closed()]
+        if not pages:
+            return closed
+        try:
+            # Python 的 sleep 会阻塞同步版 Playwright 派发导航和关窗事件。
+            pages[0].wait_for_timeout(min(500, max(1, (deadline - time.monotonic()) * 1000)))
+            active = [p for p in ctx.pages if not p.is_closed() and _site(p, cfg)]
+            if any(logged_in(ctx, p, cfg) for p in active):
+                return {"ok": True}
+            # B 站扫码有时只更新登录态，原页仍停留在 passport。
+            if plat == "bili" and not had_session and _session(ctx, cfg) and any(
+                    urlsplit(p.url).hostname == "passport.bilibili.com" for p in active):
+                return {"ok": True}
+        except Error as exc:
+            if pages[0].is_closed():
+                continue
+            if "closed" in str(exc).lower():
+                return closed
+            raise
+    return {"ok": False, "msg": "登录超时，请重新扫码绑定"}
 
 
 def login(plat, prof):
@@ -46,20 +93,14 @@ def login(plat, prof):
     cfg = PLAT[plat]
     with sync_playwright() as p:
         ctx = p.chromium.launch_persistent_context(prof, headless=False, args=ARGS, viewport={"width": 1200, "height": 820}, locale="zh-CN", **BROWSER)
-        page = ctx.pages[0] if ctx.pages else ctx.new_page()
-        page.goto(cfg["login"], wait_until="domcontentloaded", timeout=60000)
-        t0 = time.time(); seen_bad = False
-        while time.time() - t0 < 300:
-            time.sleep(2)
-            try:
-                if page.is_closed(): return out({"ok": False, "msg": "登录窗口被关掉了"})
-                url = page.url or ""
-                if any(b in url for b in cfg["bad"]) or (cfg.get("need") and cfg["need"] not in url): seen_bad = True
-                if (seen_bad or plat == "bili") and logged_in(ctx, page, cfg):
-                    time.sleep(3); ctx.close(); return out({"ok": True, "url": url})
-            except Exception as e:
-                if "closed" in str(e).lower(): return out({"ok": False, "msg": "登录窗口被关掉了"})
-        ctx.close(); return out({"ok": False, "msg": "5 分钟内没有登录成功"})
+        try:
+            page = ctx.pages[0] if ctx.pages else ctx.new_page()
+            had_session = _session(ctx, cfg)
+            page.goto(cfg["login"], wait_until="domcontentloaded", timeout=45000)
+            result = wait_for_login(ctx, plat, had_session)
+        finally:
+            ctx.close()
+        out(result)
 
 
 def fetch(plat, prof, raw):
@@ -86,7 +127,7 @@ def fetch(plat, prof, raw):
                 page.goto(u, wait_until="domcontentloaded", timeout=45000)
                 try: page.wait_for_load_state("networkidle", timeout=15000)
                 except Exception: pass
-                time.sleep(3)
+                page.wait_for_timeout(3000)
                 if not logged_in(ctx, page, cfg): expired = True; break
             except Exception: pass
         ctx.close()

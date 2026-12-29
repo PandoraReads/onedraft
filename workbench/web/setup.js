@@ -159,10 +159,10 @@ async function renderAbout(sec) {
     busy = true;
     try {
       const [A, C] = [await api('/api/ai/config'), window.APP_CFG || await api('/api/config')];
-      const hasKey = Object.values(A.providers || {}).some((p) => p.has_key);
+      const hasKey = A.providers?.[A.tasks?.voice]?.has_key;
       if (hasKey || dismissed || !document.getElementById('homeBody') || home.querySelector('.od-setup')) return;
       home.querySelector('.hm-hero').insertAdjacentHTML('beforebegin', `<div class="banner info big od-setup" style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-        <span style="flex:1;min-width:260px"><b>开始之前：</b>写稿和 AI 拆解要先填一个大模型的 API Key（转写、版式、剪辑都在本机跑，不需要）。${C.jianying_installed ? '' : ' 这台电脑还没找到剪映专业版，装好后才能用「推送剪映」。'}</span>
+        <span style="flex:1;min-width:260px"><b>开始之前：</b>请添加订阅或 API 连接，并指定默认文本模型（转写、版式、剪辑都在本机跑，不需要）。${C.jianying_installed ? '' : ' 这台电脑还没找到剪映专业版，装好后才能用「推送剪映」。'}</span>
         <button class="btn primary" data-odsetup="go">去设置</button><button class="btn ghost" data-odsetup="x">先随便看看</button></div>`);
       $$('[data-odsetup]', home).forEach((b) => b.onclick = () => { if (b.dataset.odsetup === 'x') { dismissed = true; sessionStorage.setItem('od_setup_dismissed', '1'); } const n = home.querySelector('.od-setup'); if (n) n.remove(); if (b.dataset.odsetup === 'go') odGoCreator('ai'); });
     } catch (e) { } finally { busy = false; }

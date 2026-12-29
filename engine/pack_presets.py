@@ -33,8 +33,8 @@ def list_presets():
     return sorted(out, key=lambda p: (p.get("order", 99), p["id"]))
 
 
-# 12-04 合并：P01 / P02 并进「手绘知识口播」(default)，变成套内字幕样式
-ALIAS = {"p01-series": ("default", "series"), "p02-steps": ("default", "steps")}
+# 旧项目只保留编号映射，选择器和素材库只枚举当前文件。
+REDIRECTS = json.loads((PDIR.parent / "packaging_redirects.json").read_text(encoding="utf-8"))
 
 
 def _preset_path(pid):
@@ -46,7 +46,9 @@ def _preset_path(pid):
 
 
 def load(pid):
-    pid = ALIAS.get(pid, (pid, None))[0]
+    if not isinstance(pid, str) or not re.fullmatch(r"[\w-]{1,96}", pid):
+        return None
+    pid = REDIRECTS.get(pid, pid)
     f = _preset_path(pid)
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
 

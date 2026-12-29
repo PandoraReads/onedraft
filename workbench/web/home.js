@@ -99,11 +99,10 @@ window.OD_CUSTOM_QUICK = (function () {
 })();
 
 const HOME = {
-  parse: null, sel: '', deep: false, timer: null, ptimer: null, rendered: false, boardAll: false,
+  parse: null, sel: '', timer: null, ptimer: null, rendered: false, boardAll: false,
   provider: '', providers: [], agentMsgs: [], agentBusy: false, agentApplyingId: '', agentLoaded: false,
   nokey: null,   // null 还没读到 | true 一个可用的模型都没配（本地 Agent CLI 也没检测到）| false 有
 };
-try { HOME.provider = localStorage.getItem('od-agent-provider') || ''; } catch (e) {}
 
 const HOME_SAY = {
   morning: ['开工了', '早，先做最难的那条', '今天也写一条好片子'],
@@ -179,6 +178,7 @@ function renderHome() {
         <div class="hm-foot">
           <span class="hm-opt">画幅 <select id="hmAspect"><option value="9x16">竖版 9:16</option><option value="16x9">横版 16:9</option></select></span>
           <span class="hm-opt">时长 <select id="hmDur"><option value="auto" selected>不限</option><option value="60–90">60–90 秒</option><option value="30–60">30–60 秒</option><option value="120–180">2–3 分钟</option><option value="custom">自定义</option></select><span id="hmDurCustomWrap" class="hm-dur-custom" hidden><input id="hmDurCustom" type="number" min="10" max="1800" step="10" value="90" placeholder="秒"> 秒</span></span>
+          <span class="hm-opt">类型 <select id="hmType">${DirectorUI.types('auto')}</select></span>
           <span class="hm-opt">录制 <select id="hmRec"><option value="talking">口播（+ 录屏）</option><option value="screencast">纯录屏</option><option value="tts">配音 + 素材</option></select></span>
           <button class="btn ghost hm-cbtn" id="hmBack">返回修改</button>
           <div class="hm-foot-r">
@@ -235,29 +235,22 @@ function renderHome() {
     $('#hmGo').onclick = () => (HOME.u ? homeStart() : homeSubmit(false));
     $('#hmModelSel').onchange = (e) => {
       HOME.provider = e.target.value;
-      e.target.classList.toggle('unset', !HOME.provider);
-      try { localStorage.setItem('od-agent-provider', HOME.provider); } catch (err) {}
+      e.target.classList.toggle('unset', !HOME.provider && HOME.defaultModel==='未配置');
     };
     const renderHomeQuick = () => {
       const boxQ = $('#hmQuick'); if (!boxQ) return;
       const customs = window.OD_CUSTOM_QUICK ? window.OD_CUSTOM_QUICK.list('home') : [];
       boxQ.innerHTML =
         `<button type="button" class="hm-qchip hm-qadd" id="hmAddQuick" title="添加首页自定义快捷指令">+ 快捷指令</button>` +
+        `<button type="button" class="hm-qchip" id="hmFootage" title="直接剪视频、图片或录屏，也可稍后配音">从素材开始</button>` +
         HOME_QUICK.map((q, i) => `<button type="button" class="hm-qchip" data-hq="${i}">${esc(q.label)}</button>`).join('') +
-        customs.map((c) => `<span class="hm-qchip custom" data-hcq="${esc(c.id)}" title="${esc(c.prompt)}"><span class="hm-qtxt">${esc(c.label)}</span><button type="button" class="hm-qdel" data-hcq-del="${esc(c.id)}" title="删除这条快捷指令">×</button></span>`).join('') +
-        `<button type="button" class="hm-qchip hm-qdeep${HOME.deep ? ' on' : ''}" id="hmDeep" title="用 GLM 看封面和开头逐帧，复刻出来的画面和动效更像，多几分钟">🔍 深度拆解（看画面）</button>`;
+        customs.map((c) => `<span class="hm-qchip custom" data-hcq="${esc(c.id)}" title="${esc(c.prompt)}"><span class="hm-qtxt">${esc(c.label)}</span><button type="button" class="hm-qdel" data-hcq-del="${esc(c.id)}" title="删除这条快捷指令">×</button></span>`).join('');
     };
     renderHomeQuick();
     $('#hmQuick').addEventListener('click', (e) => {
+      if (e.target.closest('#hmFootage')) return openNewProjectDialog('footage');
       if (e.target.closest('#hmAddQuick')) {
         window.OD_CUSTOM_QUICK.openAddModal('home', '首页', renderHomeQuick);
-        return;
-      }
-      if (e.target.closest('#hmDeep')) {
-        HOME.deep = !HOME.deep;
-        const dbtn = $('#hmDeep');
-        if (dbtn) dbtn.classList.toggle('on', HOME.deep);
-        homeDrawActs();
         return;
       }
       const del = e.target.closest('[data-hcq-del]');
@@ -333,22 +326,11 @@ function homeProviderReady(p) {
 
 async function homeLoadProviders() {
   try {
-    try {
-      const saved = localStorage.getItem('od-agent-provider');
-      if (saved) HOME.provider = saved;
-    } catch (e) {}
     const r = await api('/api/ai/config');
     const map = (r && r.providers) || {};
     HOME.providers = Object.keys(map).map((k) => ({ id: k, ...map[k] }));
-    const def = (r && r.tasks && r.tasks.project_agent) || (r && r.default_provider) || 'deepseek';
-    if (!HOME.provider || !map[HOME.provider] || !homeProviderReady(map[HOME.provider])) {
-      if (map[def] && homeProviderReady(map[def])) {
-        HOME.provider = def;
-      } else {
-        const firstReady = HOME.providers.find(homeProviderReady);
-        HOME.provider = firstReady ? firstReady.id : '';
-      }
-    }
+    HOME.defaultModel = map[r.tasks?.project_agent]?.name || r.tasks?.project_agent || '未配置';
+    HOME.provider = '';
     homeRenderModels();
   } catch (e) {
     homeRenderModels();
@@ -365,7 +347,7 @@ function homeRenderModels() {
     return;
   }
   const groups = [
-    ['cli', '🖥️ 本地 Agent 订阅（免 API）', (p) => p.kind === 'cli'],
+    ['cli', '🖥️ 本地 Agent 订阅', (p) => p.kind === 'cli'],
     ['coding_plan', '🎟️ Coding / Token 套餐', (p) => p.kind !== 'cli' && p.group === 'coding_plan'],
     ['api', '🔌 API 模型', (p) => p.kind !== 'cli' && p.group !== 'coding_plan'],
   ];
@@ -373,15 +355,15 @@ function homeRenderModels() {
     const flag = p.kind === 'cli'
       ? (p.cli_found ? '' : '（未检测到命令）')
       : (p.has_key ? '' : '（未配 Key）');
-    const label = `${p.name || p.id}${p.model ? ' · ' + p.model : ''}${flag}`;
+    const label = `仅本次 · ${p.name || p.id}${p.model ? ' · ' + p.model : ''}${flag}`;
     return `<option value="${esc(p.id)}" ${p.id === HOME.provider ? 'selected' : ''}>${esc(label)}</option>`;
   };
-  const unsetOpt = !HOME.provider ? '<option value="" selected>未设置模型</option>' : '';
+  const unsetOpt = `<option value="">跟随助手 · ${esc(HOME.defaultModel)}</option>`;
   sel.innerHTML = unsetOpt + groups.map(([, title, fn]) => {
     const arr = HOME.providers.filter(fn);
     return arr.length ? `<optgroup label="${esc(title)}">${arr.map(mkOpt).join('')}</optgroup>` : '';
   }).join('');
-  sel.classList.toggle('unset', !HOME.provider);
+  sel.classList.toggle('unset', !HOME.provider && HOME.defaultModel==='未配置');
 }
 
 async function homeAgentLoadHistory() {
@@ -469,6 +451,7 @@ async function homeAgentSend(rawText) {
     homeMsg('err', esc(ex.message || 'Agent 调用失败'));
   } finally {
     HOME.agentBusy = false;
+    HOME.provider = ''; homeRenderModels();
     homeRenderAgentConv();
     homeUpdateButtons();
   }
@@ -596,7 +579,7 @@ async function homeStart() {
   const own = HOME.sel === 'own', asp = HOME.u.aspect || $('#hmAspect').value, rec = HOME.u.record_mode || $('#hmRec').value;
   const plan = { ...HOME.u, aspect: asp, record_mode: rec }; if (own) plan.outline = []; delete plan.say; delete plan.ask;
   try {
-    await api('/api/flows', { text: HOME.orig, action: HOME.sel, aspect: asp, duration: plan.duration ? String(plan.duration) : homeDurValue(), record_mode: rec, deep: HOME.deep, plan });
+    await api('/api/flows', { text: HOME.orig, video_type: $('#hmType').value, action: HOME.sel, aspect: asp, duration: plan.duration ? String(plan.duration) : homeDurValue(), record_mode: rec, plan });
     HOME.orig = ''; homeEndChat(false);
     HOME.parse = null; HOME.sel = ''; homeDrawActs();
     await homeRefresh(); const f = $('#hmFlows .hm-flow'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -688,7 +671,7 @@ async function homeRefresh() {
   } catch (e) { const el = $('#hmBoard'); if (el) el.innerHTML = `<div class="banner err big">首页数据读不出来：${esc(e.message)}（工作台后台可能是旧版本，重启一次「启动 OneDraft」）</div>`; }
 }
 
-const HM_DOT = (s, title) => `<i class="hm-dot ${s}" ${title ? `title="${esc(title)}"` : ''}></i>`;
+const HM_DOT = (s, title) => s === 'na' ? '<span title="此流程不需要这一步">—</span>' : `<i class="hm-dot ${s}" ${title ? `title="${esc(title)}"` : ''}></i>`;
 function homeDrawBoard(bd) {
   const el = $('#hmBoard'); if (!el) return;
   const bsig = JSON.stringify(bd);

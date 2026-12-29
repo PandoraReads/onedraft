@@ -15,6 +15,10 @@ ROOT = OP.CODE_ROOT   # 只读程序资源根目录（engine/、motion/、workbe
 OP.ensure_dirs()
 sys.path.insert(0, str(ROOT / "engine")); sys.path.insert(0, str(ROOT / "motion" / "tools"))
 import pipeline as P
+import track_engine as TE
+import director
+import skill_library as SK
+from track_motion import capabilities
 import drafts as D
 import review as RV
 import collect as CL
@@ -175,7 +179,19 @@ BATCH.update({n: 20 for n in ("scale-zoom", "shape-morph", "silhouette-beat", "h
 BATCH.update({n: 21 for n in ("collage-card", "ransom-title")})
 BATCH.update({n: 31 for n in ('bo-title', 'bo-chapter', 'bo-window', 'bo-evidence', 'bo-branch', 'bo-sticky', 'bo-badge', 'bo-flow', 'bo-compare', 'bo-checklist', 'bo-fan', 'bo-phone', 'bo-timeline', 'bo-cycle', 'bo-quote', 'bo-outro')})
 SEMANTIC.update({"bo-title": "BO·片头", "bo-chapter": "BO·章节页", "bo-window": "BO·窗口卡群聊", "bo-evidence": "BO·证据墙", "bo-branch": "BO·分支图", "bo-sticky": "BO·便签批注", "bo-badge": "BO·员工工牌", "bo-flow": "BO·流水线", "bo-compare": "BO·前后对比", "bo-checklist": "BO·清单打勾", "bo-fan": "BO·工具卡扇形", "bo-phone": "BO·手机通知", "bo-timeline": "BO·时间线", "bo-cycle": "BO·循环图", "bo-quote": "BO·金句卡", "bo-outro": "BO·片尾"})
-BATCH_NAME = {99: "自定义上传", 31: "新增 · BotOffice 风格", 21: "新增 · 拼贴包装", 20: "新增 · 平面屏幕胶片", 19: "新增 · 像素仪器印刷", 18: "新增 · 速写板书", 17: "新增 · 工艺与绘画", 16: "新增 · 立体与发光", 15: "新增 · 卡通动画", 30: "新增 · 对标拆解", 14: "新增 · 调查简报", 13: "新增 · 数据地图", 12: "新增 · 演示讲解", 11: "新增 · 片头包装", 10: "新增 · 讲解图表", 9: "更早新增", 8: "更早新增", 7: "更早新增", 6: "更早新增", 5: "更早新增", 4: "更早新增"}
+BATCH.update({n:32 for n in ("lesson-board","transfer-board","evidence-focus")})
+BATCH.update({n: 33 for n in (
+    "attention-grid", "balance-scale", "band-gauges", "bookmark-turn", "budget-jars", "cache-reuse",
+    "candle-volume", "context-meter", "cost-lifetime", "critical-path", "deal-agenda",
+    "delay-caliper", "dot-bridge", "editing-tracks", "file-gather", "flight-ticket", "focus-garden",
+    "focus-shift", "globe-route", "growth-race", "inline-revision", "iris-mode", "key-chord-demo",
+    "knowledge-links", "name-plaque", "nested-calls", "phrase-gloss", "prism-fan", "queue-buffer",
+    "rank-ribbons", "reader-mail", "scatter-relation", "semantic-rerank", "sentence-segments",
+    "setting-effect", "signal-superposition", "source-extract", "spine-shelf", "ticket-invite",
+    "transfer-stream", "trial-chance", "weekly-timeblocks", "weighted-decision", "word-assembly",
+    "zone-pair",
+)})
+BATCH_NAME = {33: "新增 · 讲解与演示", 32: "新增 · 持续讲解", 99: "自定义上传", 31: "新增 · BotOffice 风格", 21: "新增 · 拼贴包装", 20: "新增 · 平面屏幕胶片", 19: "新增 · 像素仪器印刷", 18: "新增 · 速写板书", 17: "新增 · 工艺与绘画", 16: "新增 · 立体与发光", 15: "新增 · 卡通动画", 30: "新增 · 对标拆解", 14: "新增 · 调查简报", 13: "新增 · 数据地图", 12: "新增 · 演示讲解", 11: "新增 · 片头包装", 10: "新增 · 讲解图表", 9: "更早新增", 8: "更早新增", 7: "更早新增", 6: "更早新增", 5: "更早新增", 4: "更早新增"}
 PREVIEWABLE = lambda n: n not in ("screen-annotate", "vertical-frame")
 
 
@@ -213,6 +229,8 @@ def library():
                         "intents": its, "intent_names": [iname.get(i, i) for i in its],
                         "tone": u.get("t") or meta.get("tone", ""), "slot": u.get("s") or meta.get("slot", ""),
                         "when": u.get("w") or meta.get("when", ""), "example": u.get("x") or meta.get("example", "")})
+    caps = {row["name"]:row.get("capabilities") for row in TE.catalog(P)["layouts"]}
+    layouts = [{**l,"capabilities":caps.get(l["name"]) or capabilities(l)} for l in layouts]
     layouts.sort(key=lambda l: (-l["batch"], l["name"]))   # 新加的排前面
     def _lab(f):
         m_ = re.search(r"风格包：(.+?)\s*\(([\w-]+)\)。?(.*?)(?:\*/|\n)", f.read_text(encoding="utf-8"))
@@ -258,7 +276,7 @@ def library():
         s = jl(f, {}); dm = jl(f.parent / "draft.json", {}) or {}
         scripts.append({"path": OP.rel(f), "topic": s.get("topic"), "mode": s.get("mode"), "aspect": s.get("aspect"), "record_mode": dm.get("record_mode") or s.get("record_mode") or "talking", "lines": len(s.get("lines", []))})
     bg_mod = P._bg_card_mod()
-    return {"brand": CFG_BRAND(), "layouts": layouts, "intents": u_intents, "styles": styles, "audio": audio, "effects": _aroll_fx_options(), "kw_opts": _kw_fx_options(), "library": lib, "packaging": _pk_list(),
+    return {"brand": CFG_BRAND(), "layouts": layouts, "intents": u_intents, "styles": styles, "audio": audio, "effects": _aroll_fx_options(), "kw_opts": _kw_fx_options(), "library": lib, "packaging": _pk_list(), "packaging_redirects": director.PACK_REDIRECTS, "video_profiles": director.PROFILES, "private_preferences": False,
             "bg_cards": bg_mod.list_all_templates(), "bg_card_bezels": bg_mod.BEZEL_STYLES,
             "caption_opts": _caption_custom_options(), "breakdowns": bds, "presets": presets, "scripts": scripts}
 
@@ -373,6 +391,7 @@ def _bd_videos():
 
 
 def preview_page(name, style, aspect, data):
+    style = P.available_style(style) or "handdrawn-notes"
     sig = hashlib.md5(json.dumps([name, style, aspect, data], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
     work = PREVIEW / f"{name}_{sig}"
     css = ROOT / "motion/styles" / f"{style}.css"
@@ -492,7 +511,7 @@ class H(BaseHTTPRequestHandler):
         try:
             if path in ("/", "/index.html"):   # 给 css / js 加版本号，改了文件浏览器一定会重新取
                 h = (WEB / "index.html").read_text(encoding="utf-8")
-                for f in ("app.css", "app.js", "drafts.css", "drafts.js", "review.css", "review.js", "fit.css", "ai.css", "ai.js", "writer.js", "bdai.js", "home.css", "home.js", "review2.js", "theme.css", "icons.js", "broll.js", "pkgset.js", "setup.js", "project_agent.css", "project_agent.js"): h = h.replace(f"/web/{f}\"", f"/web/{f}?v={int((WEB / f).stat().st_mtime)}\"")
+                for f in ("app.css", "app.js", "dialogs.js", "dialogs.css", "surfaces.css", "timeline-ui.js", "tracks.js", "tracks.css", "cut-studio.js", "assembly.js", "assembly.css", "direction.js", "direction.css", "skills.js", "skills.css", "drafts.css", "drafts.js", "review.css", "review.js", "fit.css", "ai.css", "model-routes.css", "model-routes.js", "ai.js", "writer.js", "bdai.js", "home.css", "home.js", "review2.js", "theme.css", "icons.js", "broll.js", "pkgset.js", "setup.js", "project_agent.css", "project_agent.js"): h = h.replace(f"/web/{f}\"", f"/web/{f}?v={int((WEB / f).stat().st_mtime)}\"")
                 b = h.encode(); self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(b))); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(b); return
             if path.startswith("/web/"): return self.send_file(WEB / path[5:])
@@ -537,7 +556,7 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/drafts": return self.send_json(D.list_drafts())
             if path == "/api/review": return self.send_json(RV.review())
             if path == "/api/review/creation": return self.send_json(RV.creation())
-            if path == "/api/review/accounts": return self.send_json(RV.accounts())
+            if path == "/api/review/accounts": return self.send_json(ACC.review_snapshot())
             if path == "/api/accounts/status": return self.send_json(ACC.status())
             if path == "/api/collect/candidates": return self.send_json(CL.candidates())
             if path == "/api/collect/getnote/status": return self.send_json(CL.getnote_status())
@@ -574,6 +593,11 @@ class H(BaseHTTPRequestHandler):
                 except Exception: return self.send_error(404)
             if path == "/api/update/check":
                 return self.send_json(_check_github_update(force=(q.get("force") == "1")))
+            if path == "/api/director-skills":
+                try:
+                    return self.send_json(SK.library())
+                except (OSError,ValueError) as ex:
+                    return self.send_json({"error":str(ex)},400)
             if path == "/api/library": return self.send_json(library())
             if path == "/api/bgcards":
                 bm = P._bg_card_mod()
@@ -616,6 +640,14 @@ class H(BaseHTTPRequestHandler):
                         {"preview": "preview.mp4", "timeline": "timeline.json", "captions": "captions.json", "align": "align.json", "roughcut": "roughcut.json",
                          "listen": "rework_listen.m4a"}.items() if (W / v).exists()}
                 lays = sorted(f.name for f in (W / "layouts").glob("*.mp4")) if (W / "layouts").exists() else []
+                alignment = jl(W / "align.json") or []
+                aligned = {a["id"]: a for a in alignment}
+                tracks = TE.view(P, pid)
+                shots = P.layout_runs(sc or {}, aligned or None)
+                if tracks["active"]:
+                    lays = []
+                continued = {lid for ids in shots.values() for lid in ids[1:]}
+                lays = [name for name in lays if Path(name).stem not in continued]
                 rc = jl(W / "roughcut.json")
                 draft_id = None
                 try:
@@ -623,8 +655,8 @@ class H(BaseHTTPRequestHandler):
                     if _df: draft_id = _df.parent.name
                 except Exception:
                     pass
-                return self.send_json({"project": p, "status": st, "script": sc, "draft_id": draft_id, "files": files, "artifacts": arts, "layouts": lays,
-                                       "align": jl(W / "align.json", []), "roughcut": {"removed": rc.get("removed", []), "takes": rc.get("takes", []), "report": rc.get("report")} if rc else None,
+                return self.send_json({"project": p, "status": st, "script": sc, "layout_runs": shots, "track_lines": P.TP.project(sc)["lines"] if tracks["active"] else None, "tracks": tracks, "draft_id": draft_id, "files": files, "artifacts": arts, "layouts": lays,
+                                       "align": alignment, "roughcut": {"removed": rc.get("removed", []), "takes": rc.get("takes", []), "report": rc.get("report")} if rc else None,
                                        "captions": (jl(W / "captions.json", {}) or {}).get("captions", []), "bilingual": P.bilingual_view(pid, p),
                                        "needs": P.screen_needs(sc) if sc and p.get("mode") != "screencast" else [],
                                        "src": P.src_view(pid, p),   # 12-21 原片时间轴（主素材时长 / 转写分段 / 粗剪的保留·加速·剪掉区间）：时间线画布给没有逐句时间的项目用
@@ -635,11 +667,35 @@ class H(BaseHTTPRequestHandler):
             return self.send_json({"error": str(e)}, 500)
 
     def do_POST(self):
+        route = urllib.parse.unquote(urllib.parse.urlparse(self.path).path)
+        match = re.match(r"^/api/(?:projects|drafts|scripts)/([^/]+)/",route)
+        with AI.usage_log.operation(target=match.group(1) if match else ""):
+            return self._post_action()
+
+    def _post_action(self):
         u = urllib.parse.urlparse(self.path); path = urllib.parse.unquote(u.path); q = dict(urllib.parse.parse_qsl(u.query))
         try:
+            if path == "/api/director-skills":
+                origin = self.headers.get("Origin")
+                host = self.headers.get("Host","")
+                if ((origin and origin not in ("http://"+host,"https://"+host))
+                        or self.headers.get_content_type()!="application/json"
+                        or self.headers.get("Sec-Fetch-Site")=="cross-site"):
+                    return self.send_json({"error":"请从工作台操作"},403)
+                try:
+                    if not 0 < int(self.headers.get("Content-Length","0")) <= 320000:
+                        raise ValueError("请检查技能文件大小")
+                    request = self.body()
+                    if isinstance(request,dict) and request.get("action")=="preview":
+                        return self.send_json(SK.preview(request))
+                    return self.send_json(SK.update(request))
+                except (OSError, ValueError, RecursionError) as ex:
+                    return self.send_json({"error":str(ex)},400)
             if path == "/api/agent/chat":
                 b = self.body() or {}
-                try: return self.send_json(PA.chat_scoped(b.get("scope", "project"), b.get("id", ""), b))
+                try:
+                    with AI.usage_log.operation(target=b.get("id","")):
+                        return self.send_json(PA.chat_scoped(b.get("scope", "project"), b.get("id", ""), b))
                 except (ValueError, AI.AIError) as ex: return self.send_json({"error": str(ex)}, 400)
             if path == "/api/agent/apply":
                 b = self.body() or {}
@@ -713,7 +769,7 @@ class H(BaseHTTPRequestHandler):
                 try: return self.send_json(_delete_custom_audio(b.get("id", "")))
                 except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
             if path == "/api/projects":
-                b = self.body(); pid = P.create(b["title"], b.get("aspect", "9x16"), b.get("style") or "", b.get("script") or None, b.get("mode", "talking"))
+                b = self.body(); pid = P.create(b["title"], b.get("aspect", "9x16"), b.get("style") or "", b.get("script") or None, b.get("mode", "talking"), b.get("video_type","auto"))
                 return self.send_json({"id": pid})
             if path == "/api/home/file":   # 首页拖入文稿：txt / md / html / docx 读出正文
                 name = Path(q.get("name") or "未命名").name
@@ -730,6 +786,22 @@ class H(BaseHTTPRequestHandler):
             m = re.match(r"^/api/projects/([^/]+)/([\w-]+)$", path)
             if m:
                 pid, act = m.groups()
+                if act in ("tracks","direction","assembly"):
+                    origin = self.headers.get("Origin")
+                    if ((origin and origin not in ("http://" + self.headers.get("Host",""), "https://" + self.headers.get("Host","")))
+                            or self.headers.get_content_type() != "application/json"
+                            or self.headers.get("Sec-Fetch-Site") == "cross-site"):
+                        return self.send_json({"error":"请从工作台页面操作"},403)
+                    try:
+                        if act == "assembly":
+                            import assembly
+                            return self.send_json(assembly.handle(P,pid,self.body()))
+                        if act == "direction":
+                            import director_review
+                            return self.send_json(director_review.handle(P,pid,self.body()))
+                        return self.send_json(TE.update(P,pid,self.body()))
+                    except (ValueError, TypeError, KeyError, OSError) as ex:
+                        return self.send_json({"error":str(ex)},400)
                 if act == "screen-plan":   # 12-15 AI 找录屏起点（转写是本机重活，走 dl 队列）
                     return self.send_json(JOBS.submit("screen-plan", pid, P.screen_plan, pid, (self.body() or {}).get("keys"), lane="dl"))
                 if act == "motion-fill":   # 12-15 空录屏位 AI 动效补位
@@ -772,7 +844,9 @@ class H(BaseHTTPRequestHandler):
                     ok = P.run(pid, ["transcribe", "plan", "captions", "align", "layouts", "broll", "timeline", "preview"])
                     return self.send_json({"ok": ok, "msg": "" if ok else "这个项目正在运行"})
                 if act == "update":
-                    p = P.load(pid); p.update(self.body()); P.save(pid, p); return self.send_json({"ok": True})
+                    TE._assert_project(P,pid)
+                    P.delivery.update(P,pid,self.body())
+                    return self.send_json({"ok":True})
                 if act == "broll":
                     try: return self.send_json(P.broll_act(pid, self.body()))
                     except (ValueError, MD.MediaError) as e: return self.send_json({"error": str(e)}, 400)
@@ -792,12 +866,30 @@ class H(BaseHTTPRequestHandler):
                     return self.send_json({"ok": True, "path": str(target)})
                 if act == "upload":
                     name = Path(q["name"]).name; n = int(self.headers.get("Content-Length") or 0)
+                    TE._assert_project(P,pid)
+                    origin = self.headers.get("Origin")
+                    if self.headers.get("Sec-Fetch-Site")=="cross-site" or (origin and origin not in
+                            ("http://"+self.headers.get("Host",""), "https://"+self.headers.get("Host",""))):
+                        return self.send_json({"error":"请从工作台导入"},403)
+                    if q.get("new") and (n<=0 or Path(name).suffix.lower() not in P.RAW_EXTENSIONS):
+                        return self.send_json({"error":"请导入工作台支持的视频、图片或声音文件"},400)
                     dst = P.pdir(pid) / "raw" / name; left = n
-                    with open(dst, "wb") as fh:
-                        while left > 0:
-                            chunk = self.rfile.read(min(1 << 20, left))
-                            if not chunk: break
-                            fh.write(chunk); left -= len(chunk)
+                    if dst.is_symlink() or dst.resolve().parent!=(P.pdir(pid)/"raw").resolve():
+                        return self.send_json({"error":"素材路径无效"},400)
+                    if q.get("new") and dst.exists():
+                        return self.send_json({"error":"素材已存在，请使用不同文件名"},409)
+                    replacing = dst.exists()
+                    if replacing and P.status(pid).get("running"):
+                        return self.send_json({"error":"正在剪辑，请稍后替换素材"},409)
+                    try:
+                        P.delivery.receive(dst,self.rfile,n,exclusive=bool(q.get("new")))
+                        project = P.load(pid)
+                        if replacing and project.get("mode")!="footage":
+                            P.delivery.invalidate(P,pid,name in (project.get("aroll"),project.get("voice_audio")))
+                    except FileExistsError:
+                        return self.send_json({"error":"素材已存在，请使用不同文件名"},409)
+                    except ValueError as exc:
+                        return self.send_json({"error":str(exc)},400)
                     return self.send_json({"ok": True, "name": name})
             m2 = re.match(r"^/api/presets/(\w+)$", path)
             if m2 and m2.group(1) in PRESET_FILES:
@@ -843,7 +935,25 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/monitor/accounts": return self.send_json(MON.add_account(self.body()))
             if path == "/api/monitor/run": return self.send_json(MON.run_async(self.body().get("id")))
             # ---- 12-10 AI：模型设置 ----
-            if path == "/api/ai/config": return self.send_json(AI.save_config(self.body()))
+            if path in ("/api/ai/config","/api/ai/preview","/api/ai/test"):
+                origin, host = self.headers.get("Origin"), self.headers.get("Host","")
+                if ((origin and origin not in ("http://"+host,"https://"+host))
+                        or self.headers.get_content_type()!="application/json"
+                        or self.headers.get("Sec-Fetch-Site")=="cross-site"):
+                    return self.send_json({"error":"请从工作台操作"},403)
+                try:
+                    if not 0<int(self.headers.get("Content-Length","0"))<=500000:
+                        raise ValueError("模型设置大小无效")
+                    body=self.body()
+                    if not isinstance(body,dict):
+                        raise ValueError("模型设置格式错误")
+                    if path=="/api/ai/preview":
+                        return self.send_json(AI.preview(body.get("routing")))
+                    if path=="/api/ai/test":
+                        return self.send_json(AI.test(body.get("provider")))
+                    return self.send_json(AI.save_config(body))
+                except (ValueError,AI.AIError) as exc:
+                    return self.send_json({"error":str(exc)},400)
             if path == "/api/media/config": return self.send_json(MD.save_config(self.body()))
             if path == "/api/director/fav":
                 b = self.body(); F = jl(DFAV, {}) or {}; xs = F.setdefault(b.get("kind", ""), [])
@@ -864,11 +974,25 @@ class H(BaseHTTPRequestHandler):
                 try: TT.synthesize(b.get("text") or TT.SAMPLE_TEXT, b.get("voice"), str(out), provider=prov)
                 except Exception as e: return self.send_json({"error": str(e)}, 400)
                 return self.send_json({"url": f"/files/_work/voice_samples/{out.name}?v={int(out.stat().st_mtime)}"})
-            if path == "/api/ai/test": return self.send_json(AI.test(self.body().get("provider") or "deepseek"))
             # ---- 12-10 AI：草稿页写稿 ----
             mwa = re.match(r"^/api/drafts/([^/]+)/ai/([\w-]+)$", path)
             if mwa:
-                cid, act = mwa.groups(); bb = self.body()
+                cid, act = mwa.groups()
+                if act in ("cover-info","cover","cover-upload","linked","linked-apply","linked-undo"):
+                    origin = self.headers.get("Origin")
+                    if self.headers.get("Sec-Fetch-Site")=="cross-site" or (origin and origin not in
+                            ("http://"+self.headers.get("Host",""),"https://"+self.headers.get("Host",""))):
+                        return self.send_json({"error":"请从工作台操作封面"},403)
+                if act=="cover-upload":
+                    import cover_batch
+                    n = int(self.headers.get("Content-Length") or 0)
+                    if n<=0 or n>cover_batch.MAX_UPLOAD:
+                        return self.send_json({"error":"封面图片应小于 16 MB"},400)
+                    raw = self.rfile.read(n)
+                    if len(raw)!=n:
+                        return self.send_json({"error":"上传中断，请重试"},400)
+                    return self.send_json(cover_batch.upload(WR.cdir(cid),raw))
+                bb = self.body()
                 if act == "voice": return self.send_json(JOBS.submit("voice", cid, WR.gen_voice, cid, bb.get("extra", "")))
                 if act == "revise": return self.send_json(JOBS.submit("revise", cid, WR.revise_voice, cid, bb.get("instruction", ""), bb.get("ids")))
                 if act == "voice-save": return self.send_json(WR.save_voice(cid, bb))
@@ -880,7 +1004,17 @@ class H(BaseHTTPRequestHandler):
                 if act == "line-visual": return self.send_json(WR.save_line_visual(cid, bb))
                 if act == "line-broll": return self.send_json(WR.line_broll(cid, bb))
                 if act == "publish": return self.send_json(JOBS.submit("publish", cid, WR.gen_publish, cid))
-                if act == "cover": return self.send_json(JOBS.submit("cover-plan", cid, WR.gen_cover, cid))   # 12-15：只写提示词；收图任务由 gen_cover 转投 slow 队列（kind 还是 cover）
+                if act in ("linked","linked-apply","linked-undo"):
+                    import linked_edits
+                    if act=="linked":
+                        return self.send_json({"rows":linked_edits.preview(cid)})
+                    return self.send_json((linked_edits.apply if act=="linked-apply" else linked_edits.undo)(cid,bb))
+                if act == "cover-info":
+                    return self.send_json(WR.cover_info(cid))
+                if act == "cover":
+                    if bb.get("confirmed") is not True or bb.get("approved")!=WR.cover_info(cid):
+                        return self.send_json({"error":"请重新确认封面张数、连接和费用"},400)
+                    return self.send_json(JOBS.submit("cover-plan",cid,WR.gen_cover,cid,bb["approved"]))
                 if act == "learn": return self.send_json(JOBS.submit("revise", "learn", WR.learn, cid if cid != "_all" else None))
                 if act == "review": return self.send_json(JOBS.submit("review", cid, AN.review, cid))
                 raise ValueError("不认识的操作")
@@ -1374,9 +1508,9 @@ html, body { width: 100%; height: 100%; overflow: hidden; background: transparen
 
 def build_packaging_sample_json():
     """生成可下载的包装预设 JSON 模板（含字段说明，可直接修改后上传）。"""
-    base = jl(ROOT / "engine/presets/packaging/default.json", {}) or {}
+    base = jl(ROOT / "engine/presets/packaging/od-explain.json", {}) or {}
     sample = {
-        "_说明": "修改下面的 id（英文小写/数字/连字符）与 name（中文名）后，可在「常用设置 → 包装预设 → 自定义上传」直接导入。上传时会自动忽略 _说明 字段。",
+        "_说明": "修改下面的 id（英文小写/数字/连字符）与 name（中文名）后，可在「素材库 → 整片包装 → 自定义上传」直接导入。上传时会自动忽略 _说明 字段。",
         "id": "custom-clean",
         "name": "我的自定义包装",
         "desc": "简洁清晰的个人口播包装预设，按需修改字幕、标题、人像小窗和音效密度。",
@@ -1399,7 +1533,7 @@ def build_packaging_sample_json():
         "sfx": base.get("sfx") or {"density": "mid"},
         "bgm": base.get("bgm") or {"volume": 0.22},
         "stickers": base.get("stickers") or {"density": "off", "flavor": "手绘"},
-        "aroll_fx": base.get("aroll_fx") or {},
+        "aroll_fx": base["aroll_fx"] if isinstance(base.get("aroll_fx"), dict) else {},
         "layout_tones": base.get("layout_tones") or ["清爽", "通用"],
     }
     return json.dumps(sample, ensure_ascii=False, indent=2).encode("utf-8")
@@ -1600,7 +1734,7 @@ def upload_packaging_preset(body):
     if "layout_tones" in preset and not isinstance(preset["layout_tones"], list):
         raise ValueError("字段 layout_tones 必须是数组")
 
-    if (OP.CODE_ROOT / "engine/presets/packaging" / f"{pid}.json").is_file() or pid in ("p01-series", "p02-steps"):   # 后两个是内置预设的旧名字
+    if (OP.CODE_ROOT / "engine/presets/packaging" / f"{pid}.json").is_file() or pid in director.PACK_REDIRECTS:
         raise ValueError(f"「{pid}」是系统内置包装预设，不能覆盖，请换一个自定义 ID")
     pk_dir = OP.custom_packaging_dir()   # 自定义预设放配置目录（应用版的程序目录只读，升级也不会丢）
     pk_dir.mkdir(parents=True, exist_ok=True)

@@ -5,7 +5,10 @@
 - 数据：<数据目录>/_data/accounts.json，粉丝每天一个点；收入按月，分「平台读到的」和「手动补录的平台外收入」。
 """
 import importlib.util, json, re, shutil, subprocess, sys, threading, time
+from contextlib import contextmanager
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 
 if str(Path(__file__).resolve().parent) not in sys.path: sys.path.insert(0, str(Path(__file__).resolve().parent))
 import od_paths as OP
@@ -36,7 +39,11 @@ def load():
 
 def save(d):
     DATA.parent.mkdir(parents=True, exist_ok=True)
-    DATA.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+    # 复盘页可以在归档期间读取。写完后再替换，避免读到半份数据。
+    with TemporaryDirectory(dir=DATA.parent) as folder:
+        pending = Path(folder) / DATA.name
+        pending.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
+        pending.replace(DATA)
 
 
 # ---------------- 浏览器组件 ----------------
@@ -76,33 +83,45 @@ def _run(args, timeout):
 
 
 # ---------------- 绑定 / 读取 ----------------
+@contextmanager
+def _busy(plat, stage):
+    # 读取任务包括解析和落盘。只有此时之后，复盘页才可以停止自动刷新。
+    with _lock:
+        BUSY[plat] = stage
+        try:
+            yield
+        finally:
+            BUSY.pop(plat, None)
+
+
 def bind(job, plat):
     if plat not in PLATS: raise ValueError("不认识的平台")
     if not browser_ready(): raise RuntimeError("还没装浏览器组件，先点「安装浏览器组件」")
-    BUSY[plat] = "等你扫码登录"
-    job["progress"] = f"已经弹出浏览器窗口，请在窗口里登录{PLATS[plat]}创作者后台（5 分钟内）"
-    try:
+    with _busy(plat, "等你扫码登录"):
+        job["progress"] = f"已经弹出浏览器窗口，请在窗口里登录{PLATS[plat]}创作者后台（5 分钟内）"
         r = _run(["login", plat, str(PROF / plat)], 360)
-    finally: BUSY.pop(plat, None)
-    if not r.get("ok"): raise RuntimeError(r.get("msg") or "登录没成功")
-    d = load(); a = d["accounts"].setdefault(plat, {"platform": PLATS[plat], "followers": [], "income": []})
-    a.update(bound_at=now(), status="ok", msg=""); save(d)
-    job["progress"] = "登录成功，正在读取数据"
-    return fetch(job, plat)
+        if not r.get("ok"): raise RuntimeError(r.get("msg") or "登录没成功")
+        BUSY[plat] = "读取中"
+        d = load()
+        account = d["accounts"].get(plat, {"platform": PLATS[plat], "followers": [], "income": []})
+        bound = {**account, "bound_at": now(), "status": "ok", "msg": ""}
+        save({**d, "accounts": {**d["accounts"], plat: bound}})
+        return _read_data(job, plat)
 
 
 def fetch(job, plat):
     d = load(); a = d["accounts"].get(plat)
     if not a or not a.get("bound_at"): raise ValueError(f"{PLATS.get(plat, plat)}还没绑定")
     if not browser_ready(): raise RuntimeError("还没装浏览器组件")
-    with _lock:
-        BUSY[plat] = "读取中"
-        day = time.strftime("%Y-%m-%d"); raw = RAW / plat / day
-        if raw.exists(): shutil.rmtree(raw, ignore_errors=True)
-        try:
-            job["progress"] = f"打开{PLATS[plat]}创作者后台读数据（窗口在屏幕外，不会挡你）"
-            r = _run(["fetch", plat, str(PROF / plat), str(raw)], 300)
-        finally: BUSY.pop(plat, None)
+    with _busy(plat, "读取中"):
+        return _read_data(job, plat)
+
+
+def _read_data(job, plat):
+    day = time.strftime("%Y-%m-%d"); raw = RAW / plat / day
+    if raw.exists(): shutil.rmtree(raw, ignore_errors=True)
+    job["progress"] = f"正在读取{PLATS[plat]}账号数据"
+    r = _run(["fetch", plat, str(PROF / plat), str(raw)], 300)
     d = load(); a = d["accounts"][plat]; a["last_fetch"] = now()
     if not r.get("ok"):
         a["status"] = "expired" if r.get("expired") else "error"; a["msg"] = r.get("msg", ""); save(d)
@@ -128,15 +147,56 @@ def _walk(o, path=""):
         for i, v in enumerate(o[:200]): yield from _walk(v, f"{path}[{i}]")
 
 
+def _bili_followers(url, body):
+    """只读创作经营概览的粉丝总计。单稿 real_stat.fans 和指标 incr 不能当成账号粉丝数。"""
+    try:
+        source = urlsplit(url)
+    except ValueError:
+        return None
+    if (source.scheme != "https" or source.hostname != "member.bilibili.com"
+            or source.path.rstrip("/") != "/x/web/index/v2/home"):
+        return None
+    if not isinstance(body, dict) or body.get("code") != 0:
+        return None
+    data = body.get("data")
+    if not isinstance(data, dict) or not isinstance(data.get("modules"), list):
+        return None
+    for module in data["modules"]:
+        # type 1 是创作经营概览。首页也会同时返回粉丝排行等模块。
+        if not isinstance(module, dict) or module.get("type") != 1 or module.get("code", 0) != 0:
+            continue
+        block = module.get("data")
+        video = block.get("video") if isinstance(block, dict) else None
+        if not isinstance(video, dict) or not isinstance(video.get("metrics"), list):
+            continue
+        for metric in video["metrics"]:
+            if not isinstance(metric, dict) or metric.get("key") != "fans":
+                continue
+            total = metric.get("total")
+            if isinstance(total, int) and not isinstance(total, bool) and total >= 0:
+                return total
+            if isinstance(total, str) and re.fullmatch(r"[0-9]{1,18}", total.strip()):
+                return int(total)
+    return None
+
+
 def parse_raw(plat, raw):
-    """从后台接口返回里找：粉丝数（取最可信的那个字段）、昵称、疑似收入字段（先存下来，等对接）。"""
+    """提取账号粉丝数、昵称和收入字段，B 站缺少概览时不猜测总数。"""
     best, name, income = None, None, []
+    keys = () if plat == "bili" else FANS_KEYS
+    fans = None
     for f in sorted(Path(raw).glob("*.json")):
         try: j = json.loads(f.read_text(encoding="utf-8"))
         except Exception: continue
+        if not isinstance(j, dict) or not isinstance(j.get("url", ""), str):
+            continue
         url, body = j.get("url", ""), j.get("body")
+        if plat == "bili":
+            total = _bili_followers(url, body)
+            if total is not None:
+                fans = total
         for path, dct in _walk(body):
-            for rank, k in enumerate(FANS_KEYS):
+            for rank, k in enumerate(keys):
                 v = dct.get(k)
                 if isinstance(v, str) and v.isdigit(): v = int(v)
                 if isinstance(v, int) and v >= 0 and not isinstance(v, bool):
@@ -146,9 +206,10 @@ def parse_raw(plat, raw):
                 if INCOME_KEYS.search(k) and isinstance(v, (int, float, str)) and str(v).replace(".", "", 1).isdigit():
                     income.append({"url": url.split("?")[0], "key": f"{path}.{k}", "value": v})
     if best:
+        fans = best[1]
         for k in NAME_KEYS:
             if isinstance(best[2].get(k), str) and best[2][k].strip(): name = best[2][k].strip(); break
-    return {"fans": best[1] if best else None, "name": name, "income": income}
+    return {"fans": fans, "name": name, "income": income}
 
 
 def unbind(plat):
@@ -158,13 +219,24 @@ def unbind(plat):
 
 
 def status():
-    d = load()
+    busy = BUSY.copy()
+    return _status(load(), busy)
+
+
+def review_snapshot():
+    """绑定卡片和统计图使用同一次读取。先取任务状态，以免旧数据被标记为已完成。"""
+    busy = BUSY.copy()
+    data = load()
+    return {**_view(data), "binding": _status(data, busy)}
+
+
+def _status(d, busy):
     out = {"browser": browser_ready(), "installed_pkg": importlib.util.find_spec("playwright") is not None, "platforms": []}
     for k, n in PLATS.items():
         a = d["accounts"].get(k) or {}
         f = a.get("followers") or []
         out["platforms"].append({"key": k, "name": n, "bound": bool(a.get("bound_at")), "nick": a.get("name", ""), "status": a.get("status", ""), "msg": a.get("msg", ""),
-                                 "last_fetch": a.get("last_fetch", ""), "fans": f[-1]["n"] if f else None, "busy": BUSY.get(k, "")})
+                                 "last_fetch": a.get("last_fetch", ""), "fans": f[-1]["n"] if f else None, "busy": busy.get(k, "")})
     return out
 
 
@@ -187,12 +259,16 @@ def del_income(iid):
 
 # ---------------- 给复盘页 ----------------
 def view():
-    """有绑定数据就给真实数据；一个都没有就返回 None（复盘页用示例数据）。"""
-    d = load()
+    return _view(load())
+
+
+def _view(d):
+    """只汇总真实数据，未绑定平台也可以有手动收入。"""
     accs = []
     for k, n in PLATS.items():
-        a = d["accounts"].get(k)
-        if not a or not a.get("bound_at"): continue
+        a = d["accounts"].get(k) or {}
+        if not a.get("bound_at") and not any(x["platform"] == n for x in d["manual_income"]):
+            continue
         inc = {}
         for x in a.get("income") or []: inc.setdefault(x["month"], []).extend(x.get("items") or [])
         for x in d["manual_income"]:
@@ -203,7 +279,6 @@ def view():
     for x in d["manual_income"]:
         if x["platform"] not in PLATS.values(): other.setdefault(x["month"], []).append({"src": x["src"], "amount": x["amount"], "manual": True, "id": x["id"], "note": x.get("note", "")})
     if other: accs.append({"platform": "平台外", "key": "other", "name": "私单 / 课程等", "followers": [], "income": [{"month": m, "items": v} for m, v in sorted(other.items())]})
-    if not accs and not d["manual_income"]: return None
     return {"accounts": accs, "manual": d["manual_income"], "mock": False, "file": OP.rel(DATA)}
 
 

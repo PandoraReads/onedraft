@@ -3,6 +3,14 @@ title_segment(text, timerange, preset, center_y_px, canvas=(1080,1920))"""
 import pyJianYingDraft as d
 H = lambda hexs: tuple(int(hexs[i:i+2], 16) / 255 for i in (1, 3, 5))
 PRESETS = {
+  "砖红批注": dict(font="字语叙黑体_粗体",color="#FFFFFF",size=14,border=None,shadow=None,
+             bg=dict(color="#AC3D24",style=1,alpha=1.0,round_radius=.18,height=.18,width=.2),intro=None),
+  "青玉结论": dict(font="字语叙黑体_粗体",color="#FFFFFF",size=14,border=None,shadow=None,
+             bg=dict(color="#007960",style=1,alpha=1.0,round_radius=.18,height=.18,width=.2),intro=None),
+  "青柠进度": dict(font="字语叙黑体_粗体",color="#132017",size=14,border=None,shadow=None,
+             bg=dict(color="#C2F75A",style=1,alpha=1.0,round_radius=.18,height=.18,width=.2),intro=None),
+  "蓝墨分区": dict(font="字语叙黑体_粗体",color="#FFFFFF",size=14,border=None,shadow=None,
+             bg=dict(color="#235FB4",style=1,alpha=1.0,round_radius=.18,height=.18,width=.2),intro=None),
   "荧光便签": dict(font="得意黑", color="#1E1E1E", size=15, border=None, shadow=None,
                  bg=dict(color="#FFD84D", style=1, alpha=1.0, round_radius=0.35, height=0.20, width=0.16), intro="弹入"),
   "综艺描边": dict(font="优设标题黑", color="#FFFFFF", size=16, border=("#111111", 75), shadow=("#000000", 0.55, 4, 8), bg=None, intro="放大震动"),
@@ -64,3 +72,35 @@ PRESETS.update({
 # 12-11 导演稿「重点词」弹字：白字黑描边打底，外观交给拖进来的花字，入场 / 循环动画交给拖进来的文字动画
 PRESETS["重点词"] = dict(font="抖音美好体", color="#FFFFFF", size=20, border=("#111111", 70), shadow=("#000000", 0.45, 3, 6), bg=None, intro="弹入")
 PRESETS["重点词·无动画"] = dict(PRESETS["重点词"], intro=None)
+
+PRESETS = {
+  "砖红批注": dict(font="字语叙黑体_粗体",color="#FFFFFF",size=14,border=None,shadow=None,
+             bg=dict(color="#AC3D24",style=1,alpha=1.0,round_radius=.18,height=.18,width=.2),intro=None),
+  "青玉结论": dict(font="字语叙黑体_粗体",color="#FFFFFF",size=14,border=None,shadow=None,
+             bg=dict(color="#007960",style=1,alpha=1.0,round_radius=.18,height=.18,width=.2),intro=None),
+  "青柠进度": dict(font="字语叙黑体_粗体",color="#132017",size=14,border=None,shadow=None,
+             bg=dict(color="#C2F75A",style=1,alpha=1.0,round_radius=.18,height=.18,width=.2),intro=None),
+  "蓝墨分区": dict(font="字语叙黑体_粗体",color="#FFFFFF",size=14,border=None,shadow=None,
+             bg=dict(color="#235FB4",style=1,alpha=1.0,round_radius=.18,height=.18,width=.2),intro=None),
+    **PRESETS,
+    "夜幕白宋": dict(font="思源粗宋", color="#FAFAF7", size=15, border=("#131316", 24),
+                  shadow=("#000000", 0.5, 5, 5), bg=None, intro="渐显"),
+    "蓝光选区": dict(font="字语叙黑体_粗体", color="#FFFFFF", size=14, border=None, shadow=None,
+                  bg=dict(color="#195FD1", style=1, alpha=1.0, round_radius=0.16, height=0.18, width=0.18),
+                  intro="向右擦除"),
+    "墨绿金签": dict(font="思源粗宋", color="#F4C45A", size=15, border=None, shadow=None,
+                  bg=dict(color="#13261E", style=1, alpha=0.96, round_radius=0.04, height=0.2, width=0.18),
+                  intro="逐字显影"),
+    "剪贴黄签": dict(font="得意黑", color="#161616", size=16, border=None, shadow=None,
+                  bg=dict(color="#FFDE58", style=1, alpha=1.0, round_radius=0.03, height=0.2, width=0.2),
+                  intro="弹入"),
+    "薄荷题签": dict(font="仓耳舒圆体W02", color="#F6FFF9", size=14, border=None, shadow=None,
+                  bg=dict(color="#116653", style=1, alpha=1.0, round_radius=0.32, height=0.2, width=0.18),
+                  intro="向上滑动"),
+    "黑金字幕": dict(font="字语叙黑体_粗体", color="#E9D7A5", size=15, border=None, shadow=None,
+                 bg=dict(color="#0D0D0C", style=1, alpha=0.94, round_radius=0.04, height=0.18, width=0.18),
+                 intro="居中打字"),
+    "几何蓝标": dict(font="优设标题黑", color="#FFFFFF", size=15, border=None, shadow=None,
+                  bg=dict(color="#1E4FA3", style=1, alpha=1.0, round_radius=0, height=0.2, width=0.2),
+                  intro="向上擦除"),
+}

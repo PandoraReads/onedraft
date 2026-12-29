@@ -9,12 +9,12 @@ def pip(seg, canvas, material, corner="br", shape="circle", size_px=320, margin_
     """corner：tl/tr/bl/br 四角，bc/tc 下方 / 上方居中；ratio：圆角矩形窗口的宽高比（默认 3:4 竖向）。"""
     W, H = canvas; w, h = material
     f = min(W / w, H / h)                       # 剪映"适应画布"时的缩放
+    from preview_window import mask
+    mask_h, rect_w = mask(material,shape,ratio,mask_h)
     if shape == "circle":
-        mask_h = min(mask_h, w / h * 0.98)      # 圆的直径不能超过素材宽度
         seg.add_mask(d.MaskType.圆形, size=mask_h, center_y=face_dy, feather=0)
         win_w = win_h = size_px
     else:
-        rect_w = min(0.98, mask_h * h * ratio / w)   # 窗口宽高比 ratio（默认 3:4 竖向）
         seg.add_mask(d.MaskType.矩形, size=mask_h, rect_width=rect_w, round_corner=round_corner, center_y=face_dy)
         win_h = size_px; win_w = size_px * rect_w * w / (mask_h * h)
     s = size_px / (mask_h * h * f)

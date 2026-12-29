@@ -1,0 +1,73 @@
+{
+  "id": "od-explain",
+  "order": 3,
+  "name": "纸上讲解",
+  "desc": "解说 · 深色描边与浅黄关键词，标题划出重点，延续同一张讲解页。",
+  "from": [],
+  "style_pack": "handdrawn-notes",
+  "titles": {
+    "preset": "荧光便签"
+  },
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "none"
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": true
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "bgm": {
+    "volume": 0.12
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off",
+  "caption_variants": [
+    {
+      "id": "main",
+      "name": "白字黄标",
+      "captions": {
+        "font": "抖音美好体",
+        "size": 10.5,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#3A2B20",
+          "width": 26
+        },
+        "shadow": {
+          "color": "#1F140E",
+          "alpha": 0.48,
+          "diffuse": 16,
+          "distance": 5,
+          "angle": -45
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#FFE276",
+          "scale": 1.08
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 8,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "notes": "12-11 项目页包装选「无」时用。",
+  "layout_tones": [
+    "纸感",
+    "趣味"
+  ]
+}
