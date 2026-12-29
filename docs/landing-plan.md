@@ -75,7 +75,7 @@ OpenFilm 的页面是「定位 → 是什么 → 能做什么 → 常见问题 �
 | 界面截图 ×12（2 倍 WebP） | 用 Playwright 在「首次启动载入示例」后的工作台里截取（`docs/assets/img/`） | 首屏、工作流、场景卡、能做什么、界面 tabs |
 | 演示视频 1:13 | Playwright 逐帧录制：首页 → 打开示例项目 → 一键剪辑 → 看预览 → 素材库预览版式（`docs/assets/video/demo.mp4`，1.9 MB） | 首屏「看演示」弹窗 |
 | 版式动效片段 ×9 | 用版式渲染器按 16:9 渲染的样片（`docs/assets/video/layouts/*.mp4`） | 界面与版式 |
-| 示例成片 | `examples/projects/demo-first-video/work/preview.mp4`（系统语音合成口播） | 界面与版式 |
+| 示例成片 | `examples/projects/demo-04-lesson/work/preview.mp4`（系统语音合成口播） | 界面与版式 |
 
 ## 7. 技术方案
 
