@@ -1,0 +1,144 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "title",
+    "label": "标题",
+    "default": "月付和买断，怎么算？"
+  },
+  {
+    "id": "months",
+    "label": "月数，1–120",
+    "default": 18
+  },
+  {
+    "id": "unit",
+    "label": "金额单位",
+    "default": "元"
+  },
+  {
+    "id": "plans",
+    "label": "两项，name 名称、initial 一次投入、monthly 月费、resale 回收额，均非负",
+    "default": [
+      {
+        "name": "按月订阅",
+        "initial": 0,
+        "monthly": 20,
+        "resale": 0
+      },
+      {
+        "name": "一次买断",
+        "initial": 240,
+        "monthly": 0,
+        "resale": 0
+      }
+    ]
+  },
+  {
+    "id": "bg",
+    "label": "背景由工作台指定",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+
+  .canvas {
+    --accent: var(--accent-fill, var(--ink));
+    --reverse: var(--on-accent, var(--card));
+    --rule: var(--card-stroke, color-mix(in srgb, var(--ink) 32%, var(--card)));
+    --tint: color-mix(in srgb, var(--ink) 6%, var(--card));
+    inset: 9% 8% 13%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 36px;
+    color: var(--title-ink, var(--ink));
+    overflow-wrap: anywhere;
+    line-height: 1.23;
+  }
+  .canvas.portrait { bottom: 18%; gap: 52px; }
+  .canvas * { box-sizing: border-box; min-width: 0; }
+  .heading { font-weight: var(--title-weight, 800); font-size: 76px; letter-spacing: -.03em; }
+  .panel { position: relative; padding: 52px; border: 2px solid var(--rule);
+    border-radius: 22px; color: var(--ink); background: var(--card); font-size: 42px; }
+  .caption { font-size: 34px; line-height: 1.36; }
+  .tag { display: inline-block; background: var(--accent); color: var(--reverse);
+    border-radius: 8px; font-size: 32px; font-weight: 750; padding: 10px 22px; }
+  #root:not(.bg-paper) .canvas > :is(.heading,.caption) {
+    justify-self: start; background: var(--card); color: var(--ink);
+    border-radius: 12px; padding: 8px 22px;
+  }
+
+  .ledger {display:grid;grid-template-columns:1fr 1fr;gap:36px}
+  .invoice {display:grid;gap:19px}
+  .entry {display:flex;justify-content:space-between;gap:12px;font-size:36px}
+  .net {font-weight:800;border-top:2px solid var(--rule);padding-top:16px;font-size:54px}
+  .portrait .ledger {grid-template-columns:1fr;gap:26px}
+  .portrait .invoice {padding:30px 44px;gap:12px}
+  .difference {justify-self:center;font-size:42px}
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const { V, el } = K;
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    const enter = (target, at, extra = {}) => {
+      tl.from(target, { autoAlpha: 0, y: 24, duration: .34, ease: 'power2.out', ...extra }, at);
+    };
+    const line = value => typeof value === 'string' ? value.trim() : '';
+    function list(value, limit) {
+      try {
+        const values = K.parse(value);
+        return Array.isArray(values) ? values.slice(0, limit) : [];
+      } catch { return []; }
+    }
+    const number = (value, low, high) => {
+      const n = Number(value);
+      return Number.isFinite(n) ? Math.min(high, Math.max(low, n)) : low;
+    };
+    enter(el('heading', line(V.title), null, canvas), 0);
+    const months=Math.round(number(V.months,1,120)), unit=line(V.unit);
+    const plans=list(V.plans,2);
+    const ledger=el('ledger',null,null,canvas);
+    const money=cents=>(cents/100).toLocaleString('zh-CN',{maximumFractionDigits:2})+unit;
+    const amounts=p=>[p.initial,p.monthly,p.resale];
+    if(plans.length===2 && plans.every(p=>p&&line(p.name)&&amounts(p).every(x=>typeof x==='number'&&x>=0&&x<=1e9))){
+      const totals=plans.map((p,i)=>{
+        const [start,monthly,resale]=amounts(p).map(v=>Math.round((v+Number.EPSILON)*100));
+        const net=start+monthly*months-resale;
+        const card=el('panel invoice',null,null,ledger);
+        el('plan',line(p.name),null,card);
+        enter(card,.1+.15*i);
+        [['一次投入',start],['月费 × '+months,monthly*months],['扣除回收额',resale]].forEach(([key,n],j)=>{
+          const row=el('entry',key,null,card);
+          el('amount',money(n),null,row);
+          enter(row,.48+.36*j);
+        });
+        enter(el('net',money(net),null,card),1.54);
+        return net;
+      });
+      enter(el('tag difference',months+' 个月相差 '+money(Math.abs(totals[0]-totals[1])),null,canvas),1.96);
+    } else el('panel caption','请填写两组完整的非负金额',null,ledger);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

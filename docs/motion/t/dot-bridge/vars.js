@@ -1,0 +1,1 @@
+window.__OC_VARS = {"previous": "怎么选书", "next": "怎么读完", "bg": "paper"};

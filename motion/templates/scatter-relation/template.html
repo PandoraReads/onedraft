@@ -1,0 +1,113 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"title","label":"短标题，建议 14 字以内","default":"练得越多，读得越快吗？"},{"id":"xLabel","label":"横轴名称和单位","default":"练习次数"},{"id":"yLabel","label":"纵轴名称和单位","default":"词 / 分钟"},{"id":"points","label":"3–12 个点。每项 x、y 填数值，可给一个点写 label 标注","default":[{"x":2,"y":72},{"x":4,"y":86},{"x":5,"y":103},{"x":7,"y":81,"label":"例外"},{"x":9,"y":114}]},{"id":"note","label":"图注，演示时请说明数据为示意","default":"示意数据，不代表因果关系。"},{"id":"bg","label":"背景（通常由工作台指定）","default":"paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .canvas { inset: 9% 8% 11%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: calc(16 * var(--u)); }
+  .heading { color: var(--title-ink); font-size: calc(64 * var(--u)); font-weight: var(--title-weight); line-height: 1.10; overflow-wrap: anywhere; }
+  .chart { display: block; box-sizing: border-box; width: 100%; height: 100%; background: var(--card); border: 2px solid var(--card-stroke); border-radius: calc(12 * var(--u)); color: var(--ink); }
+  .chart text { fill: currentColor; }
+  .axis-title, .point-caption { font-weight: 750; }
+  .point-caption { paint-order: stroke; stroke: var(--card); stroke-width: 6; stroke-linejoin: round; }
+  .note { color: var(--title-ink); font-size: calc(28 * var(--u)); overflow-wrap: anywhere; }
+  #root:is(.bg-transparent, .bg-green, .bg-white) :is(.heading, .note, .rule, .age) {
+    justify-self: start; padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(5 * var(--u)); background: var(--card); color: var(--ink);
+  }
+  #root:is(.bg-transparent, .bg-green, .bg-white) .age { gap: calc(24 * var(--u)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const { V, el, parse } = K;
+    const bounded = (value, max) => typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '';
+    const numeric = value => (typeof value === 'number' || (typeof value === 'string' && value.trim())) ? Number(value) : NaN;
+    let parsed;
+    try { parsed = parse(V.points); } catch { parsed = null; }
+    const points = (Array.isArray(parsed) ? parsed : []).slice(0, 12)
+      .map(point => ({ x: numeric(point?.x), y: numeric(point?.y), label: bounded(point?.label, 8) }))
+      .filter(point => [point.x, point.y].every(n => Number.isFinite(n) && Math.abs(n) <= 1e12));
+    const canvas = el('canvas');
+    canvas.style.setProperty('--u', `${S}px`);
+    if (portrait) canvas.style.bottom = '18%';
+    const heading = el('heading', bounded(V.title, 23), null, canvas);
+    const NS = 'http://www.w3.org/2000/svg';
+    const node = (tag, attrs, parent, text) => {
+      const element = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+      if (text != null) element.textContent = text;
+      parent.append(element);
+      return element;
+    };
+    const w = portrait ? 880 : 1300, h = portrait ? 940 : 545;
+    const chart = node('svg', { class: 'chart', viewBox: `0 0 ${w} ${h}` }, canvas);
+    const note = el('note', bounded(V.note, 54), null, canvas);
+    const left = 154, right = w - 66, top = 99, bottom = h - 115;
+    const axis = key => {
+      if (!points.length) return { min: 0, max: 1, step: 0.25, count: 4 };
+      const values = points.map(point => point[key]);
+      const min = Math.min(...values), max = Math.max(...values);
+      const pad = (max - min) * 0.10 || Math.abs(min) * 0.1 || 1;
+      const approx = Math.max(1e-300, (max - min + 2 * pad) / 4);
+      const order = 10 ** Math.floor(Math.log10(approx));
+      const normalized = approx / order;
+      const step = Math.max(values.every(Number.isInteger) ? 1 : 0, order * ([1, 2, 5, 10].find(n => n >= normalized) || 10));
+      const first = Math.floor((min - pad) / step), last = Math.ceil((max + pad) / step);
+      return { min: first * step, max: last * step, step, count: last - first };
+    };
+    const xAxis = axis('x'), yAxis = axis('y');
+    const fraction = (value, scale) => (value - scale.min) / (scale.max - scale.min);
+    const xPos = value => left + fraction(value, xAxis) * (right - left);
+    const yPos = value => bottom - fraction(value, yAxis) * (bottom - top);
+    const tick = new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumSignificantDigits: 3 });
+    const line = (x1, y1, x2, y2, stroke, width) => node('line', { x1, y1, x2, y2, stroke, 'stroke-width': width }, chart);
+    const ticks = scale => Array.from({ length: scale.count + 1 }, (_, index) => scale.min + index * scale.step);
+    ticks(xAxis).forEach(value => {
+      const x = xPos(value);
+      line(x, top, x, bottom, 'var(--card-stroke)', 1);
+      node('text', { x, y: bottom + 40, 'text-anchor': 'middle', 'font-size': 24 }, chart, tick.format(value));
+    });
+    ticks(yAxis).forEach(value => {
+      const y = yPos(value);
+      line(left, y, right, y, 'var(--card-stroke)', 1);
+      node('text', { x: left - 15, y: y + 8, 'text-anchor': 'end', 'font-size': 24 }, chart, tick.format(value));
+    });
+    line(left, top, left, bottom, 'var(--ink)', 2);
+    line(left, bottom, right, bottom, 'var(--ink)', 2);
+    node('text', { x: left, y: top - 24, class: 'axis-title', 'font-size': 28 }, chart, bounded(V.yLabel, 14));
+    node('text', { x: right, y: h - 22, class: 'axis-title', 'text-anchor': 'end', 'font-size': 28 }, chart, bounded(V.xLabel, 14));
+    const pace = Math.min(1, __DUR__ / 3);
+    tl.from([heading, chart], { autoAlpha: 0, duration: 0.30 * pace, stagger: 0.1 * pace }, 0);
+    points.forEach((point, index) => {
+      const x = xPos(point.x), y = yPos(point.y);
+      const item = node('g', { class: 'point-label' }, chart);
+      node('circle', { cx: x, cy: y, r: point.label ? 17 : 12, fill: point.label ? 'var(--pen-red)' : 'var(--pen-blue)',
+        stroke: 'var(--card)', 'stroke-width': 3 }, item);
+      if (point.label) {
+        const isRight = x > (right + left) / 2;
+        node('text', { x: x + (isRight ? -23 : 23), y: y - 20, 'text-anchor': isRight ? 'end' : 'start',
+          class: 'point-caption', 'font-size': 25 }, item, point.label);
+      }
+      tl.from(item, { autoAlpha: 0, duration: 0.23 * pace }, (0.40 + index * 0.12) * pace);
+    });
+    tl.from(note, { autoAlpha: 0, duration: 0.25 * pace }, (0.55 + points.length * 0.12) * pace);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

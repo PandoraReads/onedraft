@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "把一句话读成意群", "pairs": [{"original": "I ran into", "gloss": "我偶然碰见了"}, {"original": "an old friend", "gloss": "一位老朋友"}, {"original": "on my way home.", "gloss": "在我回家的路上"}], "focus": 1, "note": "run into somebody = 偶然遇见某人", "bg": "paper"};

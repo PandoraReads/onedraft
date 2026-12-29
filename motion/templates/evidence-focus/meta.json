@@ -1,0 +1,13 @@
+{
+  "label": "数据提取卡",
+  "intents": [
+    "evidence",
+    "trend",
+    "options",
+    "compare"
+  ],
+  "tone": "数据",
+  "slot": "body",
+  "when": "先展示可核实的数据，再提取一行给出判断。",
+  "example": "对照三次练习，第二次改进最明显。"
+}

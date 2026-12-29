@@ -1,0 +1,14 @@
+{
+ "id": "dot-bridge",
+ "label": "圆点接力转场",
+ "source": "https://x.com/uxmiles/status/2104618175803609305",
+ "duration": 2.55,
+ "intents": [
+  "turn",
+  "fun"
+ ],
+ "slot": "turn",
+ "tone": "趣味",
+ "when": "用一个圆点扩散成点阵，再收进下一段标题。适合两个短概念之间的节奏切换",
+ "example": "说完怎么选书，再说怎么读。"
+}

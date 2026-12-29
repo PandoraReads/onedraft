@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN" data-composition-variables='[
+  {
+    "id": "title",
+    "type": "string",
+    "label": "标题",
+    "default": "三轮练习，各用了多久"
+  },
+  {
+    "id": "unit",
+    "type": "string",
+    "label": "单位",
+    "default": "分钟"
+  },
+  {
+    "id": "items",
+    "type": "string",
+    "label": "条目 JSON，[{text, value 数值, sub?}]，1–7 条",
+    "default": "[{\"text\": \"第一次\", \"value\": 18, \"sub\": \"先通读，再逐个查词。\"}, {\"text\": \"第二次\", \"value\": 12, \"sub\": \"只查影响理解的词。\"}, {\"text\": \"第三次\", \"value\": 10, \"sub\": \"复读时先回忆语境。\"}]"
+  },
+  {
+    "id": "bg",
+    "type": "string",
+    "label": "背景",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<div id="root" data-board="evidence-focus" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__SHOT_DURATION__"></div>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<!--OD_BOARD-->
+</body>
+</html>

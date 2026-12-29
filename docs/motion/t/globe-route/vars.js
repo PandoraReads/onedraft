@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "从北京到伦敦有多远？", "origin": {"name": "北京", "lat": 39.9, "lon": 116.4}, "destination": {"name": "伦敦", "lat": 51.51, "lon": -0.13}, "bg": "paper"};

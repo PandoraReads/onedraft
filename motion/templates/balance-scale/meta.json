@@ -1,0 +1,14 @@
+{
+ "id": "balance-scale",
+ "label": "权衡天平",
+ "source": "https://motiongit.com/@73345/emotion-balance-monologue",
+ "duration": 4.0,
+ "intents": [
+  "compare",
+  "quote"
+ ],
+ "slot": "body",
+ "tone": "高级",
+ "when": "两端先平衡再向更重要的一侧倾斜。用于价值取舍和主观权衡，不用倾斜角度表示精确数值",
+ "example": "我愿意少刷几篇文章，把更多时间留给真正读懂。"
+}

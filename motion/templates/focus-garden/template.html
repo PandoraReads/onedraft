@@ -1,0 +1,122 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "title",
+    "label": "短标题",
+    "default": "今天认真读了多久？"
+  },
+  {
+    "id": "goal",
+    "label": "计划轮数，1–6",
+    "default": 4
+  },
+  {
+    "id": "done",
+    "label": "完成轮数，不超过计划",
+    "default": 3
+  },
+  {
+    "id": "minutes",
+    "label": "每轮分钟数，1–180",
+    "default": 25
+  },
+  {
+    "id": "bg",
+    "label": "背景由工作台指定",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+
+  .canvas {
+    --accent: var(--accent-fill, var(--ink));
+    --reverse: var(--on-accent, var(--card));
+    --rule: var(--card-stroke, color-mix(in srgb, var(--ink) 32%, var(--card)));
+    --tint: color-mix(in srgb, var(--ink) 6%, var(--card));
+    inset: 9% 8% 13%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 36px;
+    color: var(--title-ink, var(--ink));
+    overflow-wrap: anywhere;
+    line-height: 1.23;
+  }
+  .canvas.portrait { bottom: 18%; gap: 52px; }
+  .canvas * { box-sizing: border-box; min-width: 0; }
+  .heading { font-weight: var(--title-weight, 800); font-size: 76px; letter-spacing: -.03em; }
+  .panel { position: relative; padding: 52px; border: 2px solid var(--rule);
+    border-radius: 22px; color: var(--ink); background: var(--card); font-size: 42px; }
+  .caption { font-size: 34px; line-height: 1.36; }
+  .tag { display: inline-block; background: var(--accent); color: var(--reverse);
+    border-radius: 8px; font-size: 32px; font-weight: 750; padding: 10px 22px; }
+  #root:not(.bg-paper) .canvas > :is(.heading,.caption) {
+    justify-self: start; background: var(--card); color: var(--ink);
+    border-radius: 12px; padding: 8px 22px;
+  }
+
+  .garden { display: flex; align-items: end; justify-content: space-around; gap: 14px; height: 350px; }
+  .sprout { display: grid; justify-items: center; flex: 1; max-width: 235px; }
+  .pot { width: 73%; height: 95px; background: var(--accent); clip-path: polygon(0 0,100% 0,85% 100%,15% 100%); }
+  .plant { width: 100%; height: 185px; position: relative; transform-origin: bottom; }
+  .stem { position: absolute; inset: 12% 48% 0; background: var(--ink); }
+  .leaf { position: absolute; background: var(--pen-blue); width: 47%; height: 42%; top: 24%; border-radius: 0 100%; left: 3%; }
+  .leaf.right { background: var(--pen-red); transform: scaleX(-1); left: 50%; top: 2%; }
+  .unfilled .plant { visibility: hidden; }
+  .unfilled .pot { background: var(--rule); }
+  .harvest { margin-top: 46px; border-top: 2px solid var(--rule); padding-top: 28px; text-align: center; font-size: 54px; font-weight: 800; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const { V, el } = K;
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    const enter = (target, at, extra = {}) => {
+      tl.from(target, { autoAlpha: 0, y: 24, duration: .34, ease: 'power2.out', ...extra }, at);
+    };
+    const line = value => typeof value === 'string' ? value.trim() : '';
+    const number = (value, low, high) => {
+      const n = Number(value);
+      return Number.isFinite(n) ? Math.min(high, Math.max(low, n)) : low;
+    };
+    enter(el('heading', line(V.title), null, canvas), 0);
+    const goal = Math.round(number(V.goal, 1, 6));
+    const done = Math.round(number(V.done, 0, goal));
+    const minutes = Math.round(number(V.minutes, 1, 180));
+    const panel = el('panel', null, null, canvas);
+    const row = el('garden', null, null, panel);
+    enter(panel, .12);
+    for (let i = 0; i < goal; i++) {
+      const plant = el(i < done ? 'sprout' : 'sprout unfilled', null, null, row);
+      const top = el('plant', null, null, plant);
+      el('stem', null, null, top);
+      el('leaf', null, null, top);
+      el('leaf right', null, null, top);
+      const pot = el('pot', null, null, plant);
+      enter(pot, .26 + .06 * i);
+      if (i < done) tl.from(top, { scaleY: 0, duration: .46, ease: 'back.out(1.55)' }, .61 + .21 * i);
+    }
+    enter(el('harvest', done + ' / ' + goal + ' 轮 · ' + done * minutes + ' 分钟', null, panel), 1 + done * .21);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

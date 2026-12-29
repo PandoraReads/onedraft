@@ -76,8 +76,9 @@
     const line = K.drawable(K.path(portrait ? `M ${ax} ${top} L ${ax} ${bot}` : `M ${W * .04} ${ay} L ${W * .96} ${ay}`, C('--ink'), K.SW)); tl.to(line, { strokeDashoffset: 0, duration: .6 }, .3);
     const pts = ev.map((e, i) => portrait ? [ax, top + (bot - top) * (i + .5) / n] : [W * .04 + W * .92 * (i + .5) / n, ay]);
     const cw = portrait ? W * .7 : W * .92 / n - 20 * S, chh = portrait ? (bot - top) / n - 24 * S : (bot - top) / 2 - 50 * S;
+    const cues = K.parse(K.V._item_times) || [];
     ev.forEach((e, i) => {
-      const [px, py] = pts[i], t = .8 + i * .55, col = colOf(e.source || '');
+      const [px, py] = pts[i], t = cues[i] ?? (.8 + i * .55), col = colOf(e.source || '');
       const dot = K.path(K.roughEllipse(px, py, 11 * S, 11 * S, 0), null, 0, col); tl.fromTo(dot, { scale: 0, svgOrigin: `${px} ${py}` }, { scale: 1, duration: .25, ease: 'back.out(3)' }, t);
       const tm = K.el('ev-t', e.time || '', { fontSize: fs * .8 + 'px' });
       const cx = portrait ? ax + 40 * S : px - cw / 2, cy = portrait ? py - chh / 2 : (i % 2 ? py + 50 * S : py - 50 * S - chh);
@@ -89,7 +90,7 @@
       tl.fromTo([tm, c, lk], { opacity: 0, y: (portrait ? 0 : i % 2 ? 20 : -20) * S, x: portrait ? 20 * S : 0 }, { opacity: 1, y: 0, x: 0, duration: .35 }, t + .1);
     });
     // 所有卡片连线汇到焦点
-    const tf = .8 + n * .55 + .3, [fx, fy] = pts[fc];
+    const tf = cues.length ? cues[n-1] + .85 : .8 + n * .55 + .3, [fx, fy] = pts[fc];
     ev.forEach((e, i) => { if (i === fc) return; const [px, py] = pts[i]; const q = K.drawable(K.path(`M ${px} ${py} Q ${(px + fx) / 2} ${(py + fy) / 2 + (portrait ? 0 : -120 * S)} ${fx} ${fy}`, C('--pen-red'), K.SW * .6)); tl.to(q, { strokeDashoffset: 0, duration: .5 }, tf + i * .08); });
     const ring = K.drawable(K.path(K.roughEllipse(fx, fy, 34 * S, 34 * S, 3 * S), C('--pen-red'), K.SW * 1.2)); tl.to(ring, { strokeDashoffset: 0, duration: .4 }, tf + .5);
     if (K.V.conclusion) { const cc = K.el('d-note', K.V.conclusion, { top: H * .88 + 'px', fontSize: (portrait ? 46 : 40) * S + 'px', color: C('--pen-red') }); tl.fromTo(cc, { opacity: 0, y: 14 * S }, { opacity: 1, y: 0, duration: .4 }, tf + .9); }

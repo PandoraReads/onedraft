@@ -1,0 +1,14 @@
+{
+ "id": "setting-effect",
+ "label": "开关与即时效果",
+ "source": "https://x.com/kevin_t_ngo/status/2111974919353544757",
+ "duration": 3.3,
+ "intents": [
+  "demo",
+  "compare"
+ ],
+ "slot": "body",
+ "tone": "科技",
+ "when": "拨动一项设置，同时展示受它影响的具体内容。适合开关字幕、隐藏译文或切换阅读模式的操作示意",
+ "example": "把显示译文关掉，就可以先自己读一遍原文。"
+}

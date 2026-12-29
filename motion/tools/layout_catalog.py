@@ -8,6 +8,7 @@ import json, re, pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 T = ROOT / "motion/templates"
 sys.path.insert(0, str(ROOT / "workbench"))
+from track_motion import capabilities
 
 
 def labels():
@@ -59,23 +60,22 @@ def load_usage():
 def write_guide(lays):
     lab = {l["name"]: l["label"] for l in lays}
     G = ["# 版式选用指南（自动生成，勿手改；数据在 `motion/catalog/layout_usage.json`）", "",
-         "写导演稿配画面时用：**先判断这句话在干什么（意图），再从该意图的候选里挑**。版式变量看 `layouts.md`。", "",
+         "写导演稿配画面时用：**先确定镜头的讲解任务，再按表达意图挑选版式**。版式变量看 `layouts.md`。", "",
          "## 配画面的规矩", "",
-         "1. 每句先定意图（下表左列），再挑版式；同一意图在片中第二次出现时，换一个候选，别重复上一次的。",
-         "2. 同一个版式全片最多用 2 次（`chapter-bar`、`brand-outro`、叠加类除外）。",
-         "3. 60–90 秒的片子至少用 6 种不同版式；3 分钟以上至少 10 种。",
-         "4. 没有录屏的句子，纯口播（aroll 无版式）最多连续 2 句；全片纯口播句不超过 35%。",
-         "5. 一句里有**数字、对比、步骤、清单、原因**的，优先给版式，不要只上字幕。",
-         "6. 调性搭配：同一片以 1–2 种调性为主（比如纸感 + 数据），趣味 / 复古类当点缀，每片 1–3 次，放在情绪起伏处。",
-         "7. 候选按推荐顺序排，前几个最稳；后面的更有记忆点，适合想让画面更丰富时用。",
-         "8. 图标 / 玻璃块 / 站点这类小格子里的字要短（2–6 字），解释放到口播里，别塞进格子。",
-         "9. 有真实画面（录屏、出镜）的句子优先保留真实画面；钩子第一句、引导关注最好是出镜。", "",
+         "1. 按讲解任务安排镜头，全片不设最低版式数，也不限定同一版式的复用次数。",
+         "2. 同一对象连续讲解时先延续画面，需要新增信息时尽量在原页展开。",
+         "3. 换对象、换证据、换任务或回到讲述者时才切镜。纯口播可以连续保留。",
+         "4. 优先沿用全片的风格包、标题层级和动画节奏。相同表达任务优先复用已建立的构图。",
+         "5. 真实操作优先录屏。需要观众看懂数字、对比、步骤或因果关系时再用图形。",
+         "6. 候选按意图和调性选择，检查镜头时长是否能容纳信息入场和阅读。",
+         "7. 小格文字精简到关键词，详细解释交给口播，给字幕和人脸留空间。",
+         "",
          "## 意图 → 候选版式", "", "| 意图 | 怎么认出这句话 | 候选版式（推荐顺序） |", "|---|---|---|"]
     for it in INTENTS:
         G.append(f"| {it['name']} | {it['signal']} | {'、'.join(f'`{n}` {lab.get(n, n)}' for n in it['picks'])} |")
     SC = json.loads((ROOT / "motion/catalog/layout_usage.json").read_text(encoding="utf-8")).get("scenarios", [])
     if SC:
-        G += ["", f"## 按题材找：{len(SC)} 个常见场景 → 版式", "", "先找题材，再找最像的场景；候选按推荐顺序，同一片里尽量别重复用。", ""]
+        G += ["", f"## 按题材找：{len(SC)} 个常见场景 → 版式", "", "先找题材，再找最像的场景；同类内容可沿用同一构图。", ""]
         for tp in dict.fromkeys(x["topic"] for x in SC):
             G += [f"### {tp}", "", "| 场景 | 口播样例 | 候选版式 |", "|---|---|---|"]
             for x in SC:
@@ -115,7 +115,7 @@ def write_guide(lays):
     AF = json.loads((ROOT / "motion/catalog/layout_usage.json").read_text(encoding="utf-8")).get("aroll_fx", [])
     if AF:
         G += ["## 人物特效（出镜句加剪映人物特效）", "",
-              "出镜（aroll）的句子可以写 `\"aroll_fx\": \"特效名\"`（或 `{\"name\": \"…\", \"dur\": 秒}`），工作台在这句的时间段加剪映人物特效。一条片子 2–4 次就够，别每句都加。", "",
+              "出镜（aroll）的句子可以写 `\"aroll_fx\": \"特效名\"`（或 `{\"name\": \"…\", \"dur\": 秒}`），工作台在这句的时间段加剪映人物特效。只在情绪变化处按需添加。", "",
               "| 特效 | 什么时候用 | 备注 |", "|---|---|---|"] + [f"| {x['name']} | {x['when']} | {x.get('note', '')} |" for x in AF] + [""]
     G += ["", "## 每个版式什么时候用", "", "格式：`英文名` 中文名 · 调性 · 位置 — 什么时候用。例句。", ""]
     for l in lays:
@@ -135,7 +135,7 @@ def entry(d, lab=None, u=None):
     ex = sorted(str(p.relative_to(ROOT)) if ROOT in p.parents else str(p) for p in (d / "examples").glob("*.json")) if (d / "examples").exists() else []
     vs = vars_of(d); declared = {v["id"] for v in vs}
     html = (d / "template.html").read_text(encoding="utf-8")
-    hidden = sorted({m for m in re.findall(r"\bV\.(\w+)", html) if m not in declared and m not in ("lines",)} - {"bg"})
+    hidden = sorted({m for m in re.findall(r"\bV\.(\w+)", html) if not m.startswith("_") and m not in declared and m not in ("lines",)} - {"bg"})
     meta = {}
     if (d / "meta.json").exists():
         try:
@@ -145,11 +145,12 @@ def entry(d, lab=None, u=None):
     if u is None:
         u = {"i": meta.get("intents") or [], "t": meta.get("tone", ""), "s": meta.get("slot", ""), "w": meta.get("when", ""), "x": meta.get("example", "")}
     its = list(u.get("i") or meta.get("intents") or [])
-    return {"name": d.name, "label": (lab.get(d.name) if lab else None) or meta.get("label") or d.name,
+    result = {"name": d.name, "label": (lab.get(d.name) if lab else None) or meta.get("label") or d.name,
             "vars": [{"id": v["id"], "label": v.get("label", ""), "default": v.get("default")} for v in vs],
             "hidden_vars": hidden, "examples": ex,
             "intents": its, "intent_names": [INAME.get(i, i) for i in its],
             "tone": u.get("t", ""), "slot": u.get("s", ""), "when": u.get("w", ""), "example": u.get("x", "")}
+    return {**result, "capabilities": capabilities(result, html)}
 
 
 def custom_entries():

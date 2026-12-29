@@ -1,0 +1,14 @@
+{
+ "id": "growth-race",
+ "label": "固定增量与比例增长",
+ "source": "https://motiongit.com/@adunext/knowledge-explainer-riso",
+ "duration": 4.3,
+ "intents": [
+  "growth",
+  "trend"
+ ],
+ "slot": "body",
+ "tone": "数据",
+ "when": "同一起点每轮加固定值或按固定比例增长，两行同步推进并给出末轮值。适合比较两种增长机制的累计差异",
+ "example": "从一百开始，每轮多十个和每轮多百分之十，六轮以后差多少？"
+}

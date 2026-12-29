@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "模型怎么切开一句话", "segments": ["Read", " the", " text", " in", " context."], "unit": "块", "note": "切分仅作示意，实际边界取决于分词器。", "bg": "paper"};

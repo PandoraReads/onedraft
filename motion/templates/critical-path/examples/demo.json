@@ -1,0 +1,29 @@
+{
+  "title": "哪一步决定交付时间",
+  "tasks": [
+    {
+      "label": "写稿",
+      "start": 0,
+      "end": 1,
+      "critical": true
+    },
+    {
+      "label": "字幕校对",
+      "start": 1,
+      "end": 4,
+      "critical": true
+    },
+    {
+      "label": "封面出稿",
+      "start": 1,
+      "end": 3
+    },
+    {
+      "label": "交付",
+      "start": 4,
+      "end": 5,
+      "critical": true
+    }
+  ],
+  "unit": "天"
+}

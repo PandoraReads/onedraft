@@ -1,0 +1,19 @@
+{
+  "title": "哪份文件挤满了上下文？",
+  "capacity": 8000,
+  "unit": "tokens",
+  "parts": [
+    {
+      "label": "原文",
+      "size": 4000
+    },
+    {
+      "label": "批注",
+      "size": 2000
+    },
+    {
+      "label": "历史对话",
+      "size": 3000
+    }
+  ]
+}

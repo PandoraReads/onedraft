@@ -1,0 +1,124 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "title",
+    "label": "短标题",
+    "default": "一句话能读出什么？"
+  },
+  {
+    "id": "input",
+    "label": "输入，6 字内",
+    "default": "原文"
+  },
+  {
+    "id": "outputs",
+    "label": "2–5 个维度，每项 5 字内",
+    "default": [
+      "发音",
+      "搭配",
+      "语法",
+      "语境"
+    ]
+  },
+  {
+    "id": "bg",
+    "label": "背景由工作台指定",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+
+  .canvas {
+    --accent: var(--accent-fill, var(--ink));
+    --reverse: var(--on-accent, var(--card));
+    --rule: var(--card-stroke, color-mix(in srgb, var(--ink) 32%, var(--card)));
+    --tint: color-mix(in srgb, var(--ink) 6%, var(--card));
+    inset: 9% 8% 13%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 36px;
+    color: var(--title-ink, var(--ink));
+    overflow-wrap: anywhere;
+    line-height: 1.23;
+  }
+  .canvas.portrait { bottom: 18%; gap: 52px; }
+  .canvas * { box-sizing: border-box; min-width: 0; }
+  .heading { font-weight: var(--title-weight, 800); font-size: 76px; letter-spacing: -.03em; }
+  .panel { position: relative; padding: 52px; border: 2px solid var(--rule);
+    border-radius: 22px; color: var(--ink); background: var(--card); font-size: 42px; }
+  .caption { font-size: 34px; line-height: 1.36; }
+  .tag { display: inline-block; background: var(--accent); color: var(--reverse);
+    border-radius: 8px; font-size: 32px; font-weight: 750; padding: 10px 22px; }
+  #root:not(.bg-paper) .canvas > :is(.heading,.caption) {
+    justify-self: start; background: var(--card); color: var(--ink);
+    border-radius: 12px; padding: 8px 22px;
+  }
+
+  .optics { display: block; width: 100%; height: 550px; padding: 12px; }
+  .optics text { fill: var(--ink); font-size: 39px; font-weight: 750; }
+  .beam { stroke-width: 10; stroke-linecap: round; fill: none; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.0">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/prism-fan/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.0);
+    const { V, el } = K;
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    const enter = (target, at, extra = {}) => {
+      tl.from(target, { autoAlpha: 0, y: 24, duration: .34, ease: 'power2.out', ...extra }, at);
+    };
+    const line = value => typeof value === 'string' ? value.trim() : '';
+    function list(value, limit) {
+      try {
+        const values = K.parse(value);
+        return Array.isArray(values) ? values.slice(0, limit) : [];
+      } catch { return []; }
+    }
+    function svg(parent, tag, attrs) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      parent.append(node);
+      return node;
+    }
+    enter(el('heading', line(V.title), null, canvas), 0);
+    const panel = svg(canvas, 'svg', { class: 'panel optics', viewBox: '0 0 1100 540' });
+    const labels = list(V.outputs, 5).map(line).filter(Boolean);
+    const colors = ['#db634e','#d5a311','#379c84','#4385d1','#8d70ce'];
+    const prism = svg(panel, 'polygon', { points: '415,70 215,432 615,432', fill: 'var(--tint)', stroke: 'var(--rule)', 'stroke-width': 6 });
+    const incoming = svg(panel, 'path', { d: 'M40 270 L305 270 L500 250', stroke: 'var(--ink)', 'stroke-width': 8,
+      pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1, fill: 'none' });
+    svg(panel, 'text', { x: 38, y: 225 }).textContent = Array.from(line(V.input)).slice(0,6).join('');
+    enter(prism, .05);
+    tl.to(incoming, { attr: { 'stroke-dashoffset': 0 }, duration: .62 }, .22);
+    labels.forEach((label, i) => {
+      const y = 82 + 378 * i / Math.max(1, labels.length - 1);
+      const beam = svg(panel, 'path', { class: 'beam', d: 'M500 250 L810 ' + y, stroke: colors[i],
+        pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1 });
+      const tag = svg(panel, 'text', { x: 850, y: y + 12 });
+      tag.textContent = Array.from(label).slice(0,5).join('');
+      tl.to(beam, { attr: { 'stroke-dashoffset': 0 }, duration: .47 }, .8 + i * .17);
+      enter(tag, 1.12 + i * .17);
+    });
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

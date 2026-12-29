@@ -1,0 +1,14 @@
+{
+ "id": "transfer-stream",
+ "label": "文件传输进度",
+ "source": "https://x.com/manuelogomigo/status/2103614667038052364",
+ "duration": 4.0,
+ "intents": [
+  "demo",
+  "growth"
+ ],
+ "slot": "body",
+ "tone": "科技",
+ "when": "单个文件从来源传到目标，粒子流和进度同步推进。可停在任意百分比，只用于传输过程示意",
+ "example": "这一页笔记已经上传了百分之八十，还在同步。"
+}

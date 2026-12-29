@@ -1,0 +1,14 @@
+{
+  "label": "联动讲解页",
+  "intents": [
+    "process",
+    "agenda",
+    "list",
+    "demo",
+    "over"
+  ],
+  "tone": "科技",
+  "slot": "body",
+  "when": "目录移焦带动正文变化。叠加在录屏上时自动缩成步骤导航。",
+  "example": "先看原文，再听一遍，最后自己复述。"
+}

@@ -1,0 +1,105 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "sender",
+    "label": "投稿人或示例标识",
+    "default": "读者来信 · 示例"
+  },
+  {
+    "id": "question",
+    "label": "一个问题，32 字内",
+    "default": "单词都认识，为什么连起来就听不懂？"
+  },
+  {
+    "id": "reply",
+    "label": "接下来的回应，16 字内",
+    "default": "先听一听词和词的连接"
+  },
+  {
+    "id": "bg",
+    "label": "背景由工作台指定",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+
+  .canvas {
+    --accent: var(--accent-fill, var(--ink));
+    --reverse: var(--on-accent, var(--card));
+    --rule: var(--card-stroke, color-mix(in srgb, var(--ink) 32%, var(--card)));
+    --tint: color-mix(in srgb, var(--ink) 6%, var(--card));
+    inset: 9% 8% 13%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 36px;
+    color: var(--title-ink, var(--ink));
+    overflow-wrap: anywhere;
+    line-height: 1.23;
+  }
+  .canvas.portrait { bottom: 18%; gap: 52px; }
+  .canvas * { box-sizing: border-box; min-width: 0; }
+  .heading { font-weight: var(--title-weight, 800); font-size: 76px; letter-spacing: -.03em; }
+  .panel { position: relative; padding: 52px; border: 2px solid var(--rule);
+    border-radius: 22px; color: var(--ink); background: var(--card); font-size: 42px; }
+  .caption { font-size: 34px; line-height: 1.36; }
+  .tag { display: inline-block; background: var(--accent); color: var(--reverse);
+    border-radius: 8px; font-size: 32px; font-weight: 750; padding: 10px 22px; }
+  #root:not(.bg-paper) .canvas > :is(.heading,.caption) {
+    justify-self: start; background: var(--card); color: var(--ink);
+    border-radius: 12px; padding: 8px 22px;
+  }
+
+  .envelope {width:min(100%,1210px); margin:220px auto 0;height:385px;background:var(--rule);position:relative;border-radius:18px;perspective:1600px}
+  .flap,.front {position:absolute;inset:0;background:var(--accent);clip-path:polygon(0 0,50% 57%,100% 0);transform-origin:top}
+  .front {clip-path:polygon(0 0,50% 60%,100% 0,100% 100%,0 100%);border-radius:16px;display:flex;align-items:end;justify-content:center;padding-bottom:46px;color:var(--reverse);font-size:42px}
+  .letter {position:absolute;left:5%;width:90%;height:380px;top:12px;padding:40px 52px}
+  .query {font-size:54px;font-weight:750;margin-top:24px}
+  .portrait .letter {height:490px}
+  .portrait .query {font-size:50px}
+  .portrait .envelope {margin-top:345px}
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.0">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/reader-mail/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.0);
+    const { V, el } = K;
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    const enter = (target, at, extra = {}) => {
+      tl.from(target, { autoAlpha: 0, y: 24, duration: .34, ease: 'power2.out', ...extra }, at);
+    };
+    const line = value => typeof value === 'string' ? value.trim() : '';
+    const box=el('envelope',null,null,canvas);
+    const flap=el('flap',null,null,box);
+    const card=el('panel letter',null,null,box);
+    el('caption',line(V.sender),null,card);
+    const q=el('query',line(V.question),null,card);
+    const front=el('front',null,null,box);
+    const reply=el('answer',line(V.reply),null,front);
+    enter(box,0);
+    tl.fromTo(flap,{rotationX:0},{rotationX:180,duration:.45},.24);
+    tl.fromTo(card,{scaleY:.65,transformOrigin:'top',autoAlpha:0},{scaleY:1,y:portrait?-405:-284,autoAlpha:1,duration:.65,ease:'power3.out'},.62);
+    enter(q,.95); enter(reply,1.5);
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

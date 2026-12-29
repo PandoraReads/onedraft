@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "试一百次，就一定成功吗？", "rate": 1, "trials": 100, "bg": "paper"};

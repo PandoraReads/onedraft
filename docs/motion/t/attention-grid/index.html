@@ -1,0 +1,88 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"title","label":"短标题","default":"「它」更关注哪个词"},{"id":"rows","label":"行标签，最多 5 项","default":["小猫","睡着了","它"]},{"id":"cols","label":"列标签，最多 5 项","default":["小猫","睡着了","它","安静"]},{"id":"weights","label":"行列二维数组，填 0–1","default":[[0.7,0.15,0.1,0.05],[0.3,0.5,0.15,0.05],[0.65,0.1,0.15,0.1]]},{"id":"focusRow","label":"高亮行，序号从 1 起，0 表示无","default":3},{"id":"note","label":"可选图注","default":"示意权重，不是模型实测值。"},{"id":"bg","label":"背景（通常由工作台指定）","default":"paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+
+  .canvas { inset: 8% 8% 12%; display: grid; align-content: center; gap: calc(24 * var(--u)); }
+  .canvas.portrait { bottom: 18%; }
+  .heading { color: var(--title-ink); font-size: calc(66 * var(--u)); font-weight: var(--title-weight); line-height: 1.15; overflow-wrap: anywhere; }
+  .note { color: var(--title-ink); font-size: calc(29 * var(--u)); line-height: 1.34; overflow-wrap: anywhere; }
+  .panel, .tile { box-sizing: border-box; background: var(--card); color: var(--ink); border: 2px solid var(--card-stroke); border-radius: calc(10 * var(--u)); min-width: 0; }
+  .panel { padding: calc(24 * var(--u)); }
+  .headline { font-size: calc(36 * var(--u)); font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; }
+  .small { font-size: calc(26 * var(--u)); line-height: 1.18; overflow-wrap: anywhere; }
+  .accent { background: var(--accent-fill); color: var(--on-accent); }
+  .canvas > [hidden] { display: none; }
+  #root:is(.bg-transparent, .bg-green, .bg-white) :is(.heading, .note) {
+    justify-self: start; padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(5 * var(--u)); background: var(--card); color: var(--ink);
+  }
+  .matrix { display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--columns), minmax(0, 1fr)); gap: calc(6 * var(--u)); text-align: center; }
+  .axis { display: grid; place-items: center; min-height: calc(57 * var(--u)); font-weight: 700; }
+  .cell { display: grid; place-items: center; min-height: calc(77 * var(--u)); border-radius: calc(4 * var(--u)); font-weight: 750; font-variant-numeric: tabular-nums; background: var(--accent-fill); color: var(--on-accent); }
+  .cell.light { color: var(--ink); background: color-mix(in srgb, var(--accent-fill) var(--level), var(--card)); }
+  .cell.dark { background: color-mix(in srgb, var(--accent-fill) var(--level), var(--ink)); }
+  .cell.focus { outline: calc(3 * var(--u)) solid var(--pen-red); outline-offset: calc(-5 * var(--u)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.2">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/attention-grid/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.2);
+
+    const { V, el, parse } = K;
+    const pace = Math.min(1, 4.2 / 3);
+    const text = (value, max) => typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '';
+    const array = (value, max) => {
+      try { const data = parse(value); return Array.isArray(data) ? data.slice(0, max) : []; }
+      catch { return []; }
+    };
+    const num = (value, fallback) => value != null && String(value).trim() && Number.isFinite(Number(value)) ? Number(value) : fallback;
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    canvas.style.setProperty('--u', `${S}px`);
+    const heading = el('heading', text(V.title, 24), null, canvas);
+    heading.hidden = !heading.textContent;
+    const reveal = (targets, at, options = {}) => tl.from(targets, { autoAlpha: 0, y: 14 * S, duration: 0.25 * pace, ...options }, at * pace);
+    reveal(heading, 0);
+    const rows = array(V.rows, 5).map(value => text(value, 8)), cols = array(V.cols, 5).map(value => text(value, 8));
+    const weights = array(V.weights, 5), focus = Math.trunc(num(V.focusRow, 0)) - 1;
+    const grid = el('panel matrix', null, null, canvas);
+    grid.style.setProperty('--columns', Math.max(1, cols.length));
+    el('axis small', '权重', null, grid);
+    cols.forEach(label => el('axis small', label, null, grid));
+    rows.forEach((label, index) => {
+      el('axis small', label, null, grid);
+      const cells = cols.map((_, j) => {
+        const data = Array.isArray(weights[index]) ? weights[index][j] : null;
+        const n = clamp(num(data, 0), 0, 1);
+        const cell = el(n >= 0.62 ? 'cell small dark' : 'cell small light', data == null ? '—' : `${Math.round(n * 100)}%`, null, grid);
+        cell.style.setProperty('--level', `${Math.round(n * (n >= 0.62 ? 100 : 53))}%`);
+        return cell;
+      });
+      reveal(cells, 0.52 + index * 0.21, { stagger: 0.055 * pace });
+      if (index === focus) tl.set(cells, { className: (i, cell) => cell.className + ' focus' }, 1.75 * pace);
+    });
+    const note = el('note', text(V.note, 46), null, canvas);
+    note.hidden = !note.textContent;
+    reveal(grid, 0.16);
+    reveal(note, 1.73);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

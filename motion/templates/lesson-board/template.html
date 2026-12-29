@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN" data-composition-variables='[
+  {
+    "id": "title",
+    "type": "string",
+    "label": "标题",
+    "default": "同一段采访，听三遍"
+  },
+  {
+    "id": "items",
+    "type": "string",
+    "label": "条目 JSON，[{text, sub?}]，1–7 条",
+    "default": "[{\"text\": \"先盲听\", \"sub\": \"第一遍不看文字，听出谁在说话。\"}, {\"text\": \"对照原文\", \"sub\": \"标出没有听清的词，找一找连读的位置。\"}, {\"text\": \"独立复述\", \"sub\": \"合上原文，用自己的话讲一遍。\"}]"
+  },
+  {
+    "id": "bg",
+    "type": "string",
+    "label": "背景",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<div id="root" data-board="lesson-board" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__SHOT_DURATION__"></div>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<!--OD_BOARD-->
+</body>
+</html>

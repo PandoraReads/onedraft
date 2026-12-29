@@ -60,7 +60,8 @@ else:
         say("留素句上不该有、重点句上强调只留一种：" + "、".join(on_plain + on_key), warn=True)
 
 # ---- 节奏：画面事件（版式 / 录屏 / 素材 / 标题 / 贴纸 / 特效 / 转场 开始的那一刻）----
-ev = sorted({round(x["start"], 2) for x in tl.get("overlays", []) if x.get("track") in ("版式", "录屏", "B-roll", "叠加版式")}
+ev = sorted({round(x["start"], 2) for x in tl.get("overlays", []) if x.get("clip_id") or x.get("track") in ("版式", "录屏", "B-roll", "叠加版式")}
+            | {round(e["time"],2) for x in tl.get("overlays",[]) for e in x.get("events",[]) if "time" in e}
             | {round(x["start"], 2) for x in tl.get("titles", [])} | {round(x["start"], 2) for x in tl.get("effects", [])}
             | {round(x["at"], 2) for x in tl.get("stickers", [])} | {round(x["at"], 2) for x in tl.get("transitions", [])})
 pts = [0.0] + ev + [total]

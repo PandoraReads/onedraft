@@ -1,0 +1,87 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"title","label":"短标题","default":"把焦点从前景拉到后景"},{"id":"planes","label":"三个景深层，由近到远","default":["书页","台灯","窗边的人"]},{"id":"fromPlane","label":"起始对焦层，1–3","default":1},{"id":"toPlane","label":"目标对焦层，1–3","default":3},{"id":"note","label":"可选图注","default":"固定构图，只改变焦点。"},{"id":"bg","label":"背景（通常由工作台指定）","default":"paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+
+  .canvas { inset: 8% 8% 12%; display: grid; align-content: center; gap: calc(24 * var(--u)); }
+  .canvas.portrait { bottom: 18%; }
+  .heading { color: var(--title-ink); font-size: calc(66 * var(--u)); font-weight: var(--title-weight); line-height: 1.15; overflow-wrap: anywhere; }
+  .note { color: var(--title-ink); font-size: calc(29 * var(--u)); line-height: 1.34; overflow-wrap: anywhere; }
+  .panel, .tile { box-sizing: border-box; background: var(--card); color: var(--ink); border: 2px solid var(--card-stroke); border-radius: calc(10 * var(--u)); min-width: 0; }
+  .panel { padding: calc(24 * var(--u)); }
+  .headline { font-size: calc(36 * var(--u)); font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; }
+  .small { font-size: calc(26 * var(--u)); line-height: 1.18; overflow-wrap: anywhere; }
+  .accent { background: var(--accent-fill); color: var(--on-accent); }
+  .canvas > [hidden] { display: none; }
+  #root:is(.bg-transparent, .bg-green, .bg-white) :is(.heading, .note) {
+    justify-self: start; padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(5 * var(--u)); background: var(--card); color: var(--ink);
+  }
+  .viewfinder { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: calc(12 * var(--u)); align-items: end; min-height: calc(430 * var(--u)); }
+  .plane { min-width: 0; display: grid; grid-template-rows: calc(270 * var(--u)) auto auto; align-items: end; gap: calc(9 * var(--u)); text-align: center; }
+  .target { justify-self: center; align-self: center; width: var(--size); aspect-ratio: .78; border-radius: 18%; background: var(--accent-fill); color: var(--on-accent); display: grid; place-items: center; }
+  .reticle { width: 52%; aspect-ratio: 1; border: calc(4 * var(--u)) solid currentColor; border-radius: 50%; }
+  .plane-label { color: var(--ink-soft); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.2">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/focus-shift/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.2);
+
+    const { V, el, parse } = K;
+    const pace = Math.min(1, 4.2 / 3);
+    const text = (value, max) => typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '';
+    const array = (value, max) => {
+      try { const data = parse(value); return Array.isArray(data) ? data.slice(0, max) : []; }
+      catch { return []; }
+    };
+    const num = (value, fallback) => value != null && String(value).trim() && Number.isFinite(Number(value)) ? Number(value) : fallback;
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    canvas.style.setProperty('--u', `${S}px`);
+    const heading = el('heading', text(V.title, 24), null, canvas);
+    heading.hidden = !heading.textContent;
+    const reveal = (targets, at, options = {}) => tl.from(targets, { autoAlpha: 0, y: 14 * S, duration: 0.25 * pace, ...options }, at * pace);
+    reveal(heading, 0);
+    const labels = array(V.planes, 3);
+    const start = clamp(Math.trunc(num(V.fromPlane, 1)), 1, 3) - 1;
+    const end = clamp(Math.trunc(num(V.toPlane, 3)), 1, 3) - 1;
+    const view = el('panel viewfinder', null, null, canvas);
+    const figures = ['前景','中景','后景'].map((plane, index) => {
+      const column = el('plane', null, null, view);
+      const target = el('target', null, null, column);
+      target.style.setProperty('--size', `${Math.min((portrait ? 182 : 235) - index * 37, Math.round(W * 0.19)) * S}px`);
+      el('reticle', null, null, target);
+      el('small plane-label', plane, null, column);
+      el('headline', text(labels[index], 10) || plane, null, column);
+      tl.set(target, { filter: index === start ? 'blur(0px)' : 'blur(10px)', opacity: index === start ? 1 : 0.58 }, 0);
+      return target;
+    });
+    figures.forEach((target, index) => {
+      tl.to(target, { filter: index === end ? 'blur(0px)' : 'blur(10px)', opacity: index === end ? 1 : 0.58,
+        duration: 0.69 * pace, ease: 'power2.inOut' }, 0.96 * pace);
+    });
+    const note = el('note', text(V.note, 45), null, canvas);
+    note.hidden = !note.textContent;
+    reveal(view, 0.18);
+    reveal(note, 1.52);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

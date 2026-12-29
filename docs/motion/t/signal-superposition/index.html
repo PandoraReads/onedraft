@@ -1,0 +1,95 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"title","label":"短标题，建议 14 字以内","default":"反向的声音怎么抵消"},{"id":"labels","label":"三条轨的短标题，依次是信号 A、信号 B、叠加结果","default":["外界噪声","反向信号","叠加结果"]},{"id":"amplitudes","label":"两个信号相对振幅，取值 0–1","default":[0.85,0.85]},{"id":"phase","label":"信号 B 相位差（角度），180 度为反相","default":180},{"id":"note","label":"图注，提示画面为原理示意","default":"示意：两路同频信号逐点相加。"},{"id":"bg","label":"背景（通常由工作台指定）","default":"paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .canvas { inset: 9% 8% 11%; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: calc(15 * var(--u)); }
+  .heading { color: var(--title-ink); font-size: calc(67 * var(--u)); font-weight: var(--title-weight); line-height: 1.10; overflow-wrap: anywhere; }
+  .scope { display: block; width: 100%; height: 100%; box-sizing: border-box; border: 2px solid var(--card-stroke); border-radius: calc(12 * var(--u)); background: var(--card); color: var(--ink); }
+  .scope text { fill: currentColor; font-weight: 750; }
+  .note { color: var(--title-ink); font-size: calc(30 * var(--u)); line-height: 1.35; overflow-wrap: anywhere; }
+  #root:is(.bg-transparent, .bg-green, .bg-white) :is(.heading, .note, .rule, .age) {
+    justify-self: start; padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(5 * var(--u)); background: var(--card); color: var(--ink);
+  }
+  #root:is(.bg-transparent, .bg-green, .bg-white) .age { gap: calc(24 * var(--u)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.2">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/signal-superposition/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.2);
+    const { V, el, parse } = K;
+    const bounded = (value, max) => typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '';
+    const array = value => {
+      try {
+        const parsed = parse(value);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch { return []; }
+    };
+    const magnitude = value => value != null && Number.isFinite(Number(value)) ? Math.max(0, Math.min(1, Number(value))) : 0.85;
+    const amps = array(V.amplitudes);
+    const shift = (Number.isFinite(Number(V.phase)) ? Number(V.phase) % 360 : 180) * Math.PI / 180;
+    const a = t => magnitude(amps[0]) * Math.sin(4 * Math.PI * t);
+    const b = t => magnitude(amps[1]) * Math.sin(4 * Math.PI * t + shift);
+    const traces = [a, b, t => a(t) + b(t)];
+    const customLabels = array(V.labels);
+    const labels = ['信号 A', '信号 B', '叠加'].map((label, index) => bounded(customLabels[index], 12) || label);
+    const canvas = el('canvas');
+    canvas.style.setProperty('--u', `${S}px`);
+    if (portrait) canvas.style.bottom = '18%';
+    const heading = el('heading', bounded(V.title, 23), null, canvas);
+    const NS = 'http://www.w3.org/2000/svg';
+    const node = (tag, attrs, parent, text) => {
+      const element = document.createElementNS(NS, tag);
+      Object.entries(attrs).forEach(([key, value]) => element.setAttribute(key, value));
+      if (text != null) element.textContent = text;
+      parent.append(element);
+      return element;
+    };
+    const w = portrait ? 880 : 1250, h = portrait ? 880 : 540;
+    const plot = node('svg', { class: 'scope', viewBox: `0 0 ${w} ${h}` }, canvas);
+    const note = el('note', bounded(V.note, 58), null, canvas);
+    const left = 55, right = w - 55, step = h / 3, top = 26, bottom = h - 24;
+    const sampleX = t => left + (right - left) * t;
+    const sampleY = (index, value) => (index + 0.61) * step - value * step * 0.15;
+    [0, 0.25, 0.5, 0.75, 1].forEach(t => {
+      const x = sampleX(t);
+      node('line', { x1: x, x2: x, y1: top, y2: bottom, stroke: 'var(--card-stroke)' }, plot);
+    });
+    const colors = ['var(--pen-blue)', 'var(--pen-red)', 'var(--ink)'];
+    const waves = traces.map((trace, index) => {
+      const y = sampleY(index, 0);
+      node('line', { x1: left, x2: right, y1: y, y2: y, stroke: 'var(--card-stroke)', 'stroke-width': 2 }, plot);
+      node('text', { x: left, y: index * step + step * 0.25, 'font-size': 30 }, plot, labels[index]);
+      const d = Array.from({ length: 101 }, (_, i) => {
+        const t = i / 100;
+        return `${i ? 'L' : 'M'}${sampleX(t).toFixed(2)},${sampleY(index, trace(t)).toFixed(2)}`;
+      }).join(' ');
+      return node('path', { class: 'wave-trace', d, fill: 'none', stroke: colors[index], 'stroke-width': 5,
+        'stroke-linecap': 'round', pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1 }, plot);
+    });
+    const pace = Math.min(1, 4.2 / 3);
+    tl.from([heading, plot], { autoAlpha: 0, duration: 0.24 * pace, stagger: 0.08 * pace }, 0);
+    waves.forEach((wave, index) => {
+      tl.to(wave, { attr: { 'stroke-dashoffset': 0 }, ease: 'power1.inOut', duration: 0.72 * pace }, (0.36 + index * 0.43) * pace);
+    });
+    tl.from(note, { autoAlpha: 0, duration: 0.26 * pace }, 1.8 * pace);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

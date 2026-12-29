@@ -86,9 +86,14 @@
     ST.innerHTML = H2('t', K.V.title) + `<div class="ab" style="left:150px;top:230px;width:1100px;display:grid;gap:${m > 5 ? 18 : 26}px">${it.map((s, i) => `<div class="box ci" style="display:flex;align-items:center;gap:30px;height:${rh}px;padding:0 34px;border-radius:20px"><span class="mono" style="font-weight:700;font-size:44px;width:70px">0${i + 1}</span><span style="flex:1;font-weight:900;font-size:50px;white-space:nowrap;overflow:hidden">${esc(s)}</span><span class="cc disp" style="width:70px;height:70px;border:5px solid var(--k);border-radius:14px;background:#2FA884;color:#fff;font-weight:900;font-size:52px;line-height:60px;text-align:center">✓</span></div>`).join('')}</div>`
       + (K.V.stamp ? `<div class="ab box" id="sp" style="left:1380px;top:430px;width:380px;height:380px;border-radius:50%;background:#FFD84D;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:76px;line-height:1.15;transform:rotate(-12deg)">${String(K.V.stamp).split(/\\n|\n/).map(esc).join('<br>')}</div>` : '');
     tl.from($('#t'), slideL, .05);
-    tl.from($$('.ci'), { x: -120, opacity: 0, stagger: .18, duration: .4, ease: 'back.out(2)' }, .3);
-    tl.from($$('.cc'), { scale: 0, rotation: -90, stagger: .3, duration: .3, ease: 'back.out(3)' }, .5 + m * .18);
-    if ($('#sp')) tl.from($('#sp'), { scale: 2.5, opacity: 0, rotation: 20, duration: .35, ease: 'power4.in' }, .7 + m * .48);
+    const cues = P(K.V._item_times);
+    $$('.ci').forEach((row, i) => {
+      tl.from(row, { x: -120, opacity: 0, duration: .4, ease: 'back.out(2)' }, cues[i] ?? (.3 + i * .18));
+      tl.from(row.querySelector('.cc'), { scale: 0, rotation: -90, duration: .3, ease: 'back.out(3)' },
+        cues[i] == null ? .5 + m * .18 + i * .3 : cues[i] + .25);
+    });
+    const finish = cues.length ? cues[m-1] + .6 : .7 + m * .48;
+    if ($('#sp')) tl.from($('#sp'), { scale: 2.5, opacity: 0, rotation: 20, duration: .35, ease: 'power4.in' }, finish);
     window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
   })();
   </script>

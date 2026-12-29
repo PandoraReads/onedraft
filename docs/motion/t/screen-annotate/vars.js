@@ -1,1 +1,1 @@
-window.__OC_VARS = {"annotations": "[]", "preset": "redpen", "bg": "white"};
+window.__OC_VARS = {"annotations": "[{\"type\": \"circle\", \"x\": 470, \"y\": 390, \"w\": 355, \"h\": 245, \"in\": 0.25, \"out\": 4.8, \"label\": \"录屏圈注示例\", \"lx\": 1040, \"ly\": 375}]", "preset": "redpen", "bg": "white", "duration": 5};

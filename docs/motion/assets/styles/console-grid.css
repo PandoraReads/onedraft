@@ -1,0 +1,31 @@
+/* 风格包：暗场任务台 (console-grid)。项目实操和多步教学。荧光绿标当前步骤，观看成品时撤下导航。 */
+/* 分类：平面排版 */
+:root {
+  --paper: #111617;
+  --paper-dot: #293032;
+  --ink: #F4F5EA;
+  --ink-soft: #B1BABC;
+  --title-ink: #F4F5EA;
+  --marker: #352F08;
+  --marker-alpha: .72;
+  --kw: #352F08;
+  --pen-red: #FFDC61;
+  --pen-blue: #6DCBD5;
+  --card: #1D2425;
+  --card-stroke: #293032;
+  --accent-fill: #C2F75A;
+  --on-accent: #132017;
+  --font-hand: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',sans-serif;
+  --title-weight: 800;
+  --stroke: 3px;
+  --roughness: 0;
+  --radius: 5;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: linear-gradient(90deg,#ffffff08 1px,transparent 1px),linear-gradient(#ffffff08 1px,transparent 1px);
+  --paper-size: 60px 60px;
+  --paper-pos: 0 0;
+}
+#root .kicker {color:#C2F75A}
+#root .lesson .panel {border-color:#65735C}

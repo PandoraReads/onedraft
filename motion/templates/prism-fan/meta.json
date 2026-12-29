@@ -1,0 +1,14 @@
+{
+ "id": "prism-fan",
+ "label": "棱镜分色",
+ "source": "https://x.com/_goaltracker_/status/2109201684622913822",
+ "duration": 4.0,
+ "intents": [
+  "structure",
+  "concept"
+ ],
+ "slot": "body",
+ "tone": "科技",
+ "when": "让一束光折射成多束带标签的光线。适合从同一输入拆出多个维度，作为分解原理的视觉比喻",
+ "example": "同一句原文，可以从发音、搭配、语法和语境四个角度读。"
+}

@@ -1,0 +1,116 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "title",
+    "label": "短标题",
+    "default": "试一百次，就一定成功吗？"
+  },
+  {
+    "id": "rate",
+    "label": "单次成功率百分数，0–100",
+    "default": 1
+  },
+  {
+    "id": "trials",
+    "label": "独立尝试次数，1–100",
+    "default": 100
+  },
+  {
+    "id": "bg",
+    "label": "背景由工作台指定",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+
+  .canvas {
+    --accent: var(--accent-fill, var(--ink));
+    --reverse: var(--on-accent, var(--card));
+    --rule: var(--card-stroke, color-mix(in srgb, var(--ink) 32%, var(--card)));
+    --tint: color-mix(in srgb, var(--ink) 6%, var(--card));
+    inset: 9% 8% 13%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 36px;
+    color: var(--title-ink, var(--ink));
+    overflow-wrap: anywhere;
+    line-height: 1.23;
+  }
+  .canvas.portrait { bottom: 18%; gap: 52px; }
+  .canvas * { box-sizing: border-box; min-width: 0; }
+  .heading { font-weight: var(--title-weight, 800); font-size: 76px; letter-spacing: -.03em; }
+  .panel { position: relative; padding: 52px; border: 2px solid var(--rule);
+    border-radius: 22px; color: var(--ink); background: var(--card); font-size: 42px; }
+  .caption { font-size: 34px; line-height: 1.36; }
+  .tag { display: inline-block; background: var(--accent); color: var(--reverse);
+    border-radius: 8px; font-size: 32px; font-weight: 750; padding: 10px 22px; }
+  #root:not(.bg-paper) .canvas > :is(.heading,.caption) {
+    justify-self: start; background: var(--card); color: var(--ink);
+    border-radius: 12px; padding: 8px 22px;
+  }
+
+  .experiment { display: flex; align-items: center; justify-content: space-evenly; gap: 42px; }
+  .portrait .experiment { flex-direction: column; }
+  .trials { display: grid; grid-template-columns: repeat(10, 32px); gap: 10px; }
+  .trial { height: 32px; border-radius: 50%; background: var(--accent); }
+  .probability { font-size: 130px; font-weight: 850; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
+  .stats { text-align: center; min-width: 510px; }
+  .assumption { font-size: 34px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.0">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/trial-chance/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.0);
+    const { V, el } = K;
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    const enter = (target, at, extra = {}) => {
+      tl.from(target, { autoAlpha: 0, y: 24, duration: .34, ease: 'power2.out', ...extra }, at);
+    };
+    const line = value => typeof value === 'string' ? value.trim() : '';
+    const number = (value, low, high) => {
+      const n = Number(value);
+      return Number.isFinite(n) ? Math.min(high, Math.max(low, n)) : low;
+    };
+    enter(el('heading', line(V.title), null, canvas), 0);
+    const rate = number(V.rate, 0, 100), count = Math.round(number(V.trials, 1, 100));
+    const card = el('panel experiment', null, null, canvas);
+    const grid = el('trials', null, null, card);
+    const stats = el('stats', null, null, card);
+    const dots = Array.from({ length: count }, () => el('trial', null, null, grid));
+    const caption = el('assumption', null, null, stats);
+    const probability = el('probability', null, null, stats);
+    el('caption', '至少成功一次', null, stats);
+    const model = { attempts: 0 };
+    function update() {
+      const n = Math.round(model.attempts);
+      const p = n === 0 ? 0 : -Math.expm1(n * Math.log1p(-rate / 100));
+      caption.textContent = '独立尝试 ' + n + ' 次，单次 ' + rate + '%';
+      probability.textContent = p > .9995 && rate < 100 ? '>99.9%' : (p * 100).toFixed(1) + '%';
+    }
+    update();
+    enter(card, .13);
+    tl.from(dots, { scale: 0, duration: .12, stagger: { amount: 1.68 }, ease: 'none' }, .4);
+    tl.to(model, { attempts: count, duration: 1.8, ease: 'none', onUpdate: update }, .4);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

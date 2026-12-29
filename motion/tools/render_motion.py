@@ -29,6 +29,9 @@ def duration_for(template: str, data: dict, tdir=None) -> float:
             return _m["dur"]({k: json.loads(v) if isinstance(v, str) and v.strip()[:1] in ("[", "{") else v for k, v in data.items()})
     except ImportError:
         pass
+    if template in ("lesson-board", "transfer-board", "evidence-focus"):
+        rows = data.get("items", [])
+        return max(5, 1.6 * len(json.loads(rows) if isinstance(rows,str) else rows) + 1.0)
     if template == "workflow-flow":
         nodes = data["nodes"] if isinstance(data["nodes"], list) else json.loads(data["nodes"])
         return round(1.2 + len(nodes) * 1.0 + 0.2 + 0.6 + 1.2, 2)
@@ -120,6 +123,60 @@ def _normalize_html_assets(html: str) -> str:
     return html
 
 
+def page_html(html, data, duration):
+    shared = ROOT / "templates/_shared"
+    span = data.get("_page_seconds", duration)
+    if type(span) not in (int, float) or not 0 < span < float("inf"):
+        raise ValueError("讲解页时长无效")
+    if "<!--OD_BOARD-->" in html:
+        html = html.replace("<!--OD_BOARD-->", (shared/"lesson.html").read_text(encoding="utf-8"))
+    elif data.get("_page_seconds"):
+        if data.get("_shot_cues"):
+            timing = (shared/"shot-cues.js").read_text(encoding="utf-8")
+            html = html.replace("</body>", "<script>"+timing+"</script></body>")
+        js = (shared/"page-window.js").read_text(encoding="utf-8")
+        html = html.replace("</body>", "<script>"+js+"</script></body>")
+    return html.replace("__DUR__", str(span)).replace("__SHOT_DURATION__",str(duration))
+
+
+# 这些版式按素材坐标、画面边缘或整屏转场设计，必须使用原始画布。
+FULL_CANVAS = frozenset({
+    "screen-annotate", "vertical-frame", "chapter-bar", "side-tags", "telestrator",
+    "name-plaque", "ab-split", "color-wipe", "iris-mode", "dot-bridge", "agenda-flash",
+})
+
+
+def composition_html(tdir, aspect, width, height, data, duration):
+    """缩略图、详情和逐帧渲染使用同一套坐标。只改变内置版式的内容区域。"""
+    source = (tdir / "template.html").read_text(encoding="utf-8")
+    html = page_html(source, data, duration)
+    native = tdir.resolve().parent == (ROOT / "templates").resolve()
+    content_height = height
+    if (aspect == "9x16" and native and tdir.name not in FULL_CANVAS and not data.get("_rail")
+            and 'data-height="__H__"' in html):
+        # 保留根节点的真实输出高度，模板内部使用与 3:4 卡片相同的布局高度。
+        content_height = SIZES["3x4"][1]
+        # 主体中心放在画面高度的 45%，下方留给字幕和平台控件。
+        top = round(height * .45 - content_height / 2)
+        bottom = height - content_height - top
+        html = html.replace('data-height="__H__"',
+                            f'data-height="{height}" data-core-height="{content_height}"', 1)
+        stage = f"""<style>
+#root[data-core-height] {{
+  height: {height}px; --od-core-top: {top}px; --od-core-bottom: {bottom}px;
+}}
+#root[data-core-height] > :is(#ink, #layer, .lesson-stage) {{
+  position: absolute; inset: var(--od-core-top) 0 var(--od-core-bottom);
+}}
+</style>"""
+        html = html.replace("</head>", stage + "</head>", 1)
+    html = _normalize_html_assets(html.replace("__W__", str(width)).replace("__H__", str(content_height)))
+    if data.get("_shot_cues") and not data.get("_page_seconds"):
+        timing = (ROOT / "templates/_shared/shot-cues.js").read_text(encoding="utf-8")
+        html = html.replace("</body>", "<script>" + timing + "</script></body>")
+    return html
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("template_dir"); ap.add_argument("style_css"); ap.add_argument("aspect")
@@ -147,10 +204,12 @@ def main():
     for k in ("highlight", "current", "hold"):
         if k in data: data[k] = str(data[k])
     dur = duration_for(name, data, tdir=tdir)
+    span = data.pop("_shot_seconds", None)
+    if isinstance(span, (float, int)) and 0 < span < float("inf"):
+        dur = max(.5, span)
 
     work = pathlib.Path(tempfile.mkdtemp(prefix=f"mo-{name}-"))
-    html = (tdir / "template.html").read_text(encoding="utf-8")
-    html = _normalize_html_assets(html.replace("__W__", str(W)).replace("__H__", str(H)).replace("__DUR__", str(dur)))
+    html = composition_html(tdir, a.aspect, W, H, data, dur)
     (work / "index.html").write_text(html, encoding="utf-8")
     shutil.copy(ROOT / "vendor/gsap.min.js", work / "gsap.min.js")
     shutil.copytree(ROOT / "vendor/fonts", work / "fonts")
@@ -204,10 +263,12 @@ def build_page(template_dir, style_css, aspect, data, workdir=None):
         elif isinstance(v, (int, float)) and k in ("highlight", "current", "hold"):
             data[k] = str(v)
     dur = duration_for(name, data, tdir=tdir)
+    span = data.pop("_shot_seconds", None)
+    if isinstance(span, (float, int)) and 0 < span < float("inf"):
+        dur = max(.5, span)
     work = pathlib.Path(workdir) if workdir else pathlib.Path(tempfile.mkdtemp(prefix=f"mo-{name}-"))
     work.mkdir(parents=True, exist_ok=True)
-    html = (tdir / "template.html").read_text(encoding="utf-8")
-    html = _normalize_html_assets(html.replace("__W__", str(W)).replace("__H__", str(H)).replace("__DUR__", str(dur)))
+    html = composition_html(tdir, aspect, W, H, data, dur)
     (work / "index.html").write_text(html, encoding="utf-8")
     shutil.copy(ROOT / "vendor/gsap.min.js", work / "gsap.min.js")
     if not (work / "fonts").exists():

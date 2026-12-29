@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "今天认真读了多久？", "goal": 4, "done": 3, "minutes": 25, "bg": "paper"};

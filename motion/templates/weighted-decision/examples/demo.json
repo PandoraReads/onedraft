@@ -1,0 +1,20 @@
+{
+  "title": "我的评分怎么算出来",
+  "criteria": [
+    {
+      "label": "准确率",
+      "score": 90,
+      "weight": 60
+    },
+    {
+      "label": "速度",
+      "score": 80,
+      "weight": 25
+    },
+    {
+      "label": "价格",
+      "score": 70,
+      "weight": 15
+    }
+  ]
+}

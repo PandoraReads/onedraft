@@ -1,0 +1,14 @@
+{
+ "id": "zone-pair",
+ "label": "双城时差换算",
+ "source": "https://x.com/LiveTranscriber/status/2106659260683948113",
+ "duration": 4.0,
+ "intents": [
+  "time",
+  "compare"
+ ],
+ "slot": "body",
+ "tone": "高级",
+ "when": "把同一时刻换算到另一城市并显示是否跨日。按当天已确认的时差分钟数计算，适合跨时区会议、直播或出行",
+ "example": "北京时间早上八点半，洛杉矶冬令时还是前一天下午四点半。"
+}

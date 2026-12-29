@@ -1,0 +1,14 @@
+{
+ "id": "reader-mail",
+ "label": "读者来信开场",
+ "source": "https://motiongit.com/@reedphase-5e9a42/douyin-talk-02-letter",
+ "duration": 4.0,
+ "intents": [
+  "hook",
+  "story"
+ ],
+ "slot": "open",
+ "tone": "纸感",
+ "when": "信封展开，抽出署名和一个具体问题。适合以读者投稿、评论区提问开场，只有真实投稿才填读者姓名",
+ "example": "有个问题我自己也遇到过，单词都认识，为什么连起来就听不懂？"
+}

@@ -1,0 +1,13 @@
+{
+ "id": "iris-mode",
+ "label": "相机光圈换章",
+ "source": "https://motiongit.com/@adunext/camera-mode",
+ "duration": 2.8,
+ "intents": [
+  "turn"
+ ],
+ "slot": "turn",
+ "tone": "科技",
+ "when": "快门叶片闭合再打开，把上一节切换成下一节。适合从全景概述切入细节，只切换两段标题",
+ "example": "刚才是全局流程，接下来放大看一句话。"
+}

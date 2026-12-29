@@ -1,0 +1,14 @@
+{
+ "id": "semantic-rerank",
+ "label": "按语义重排搜索结果",
+ "duration": 4.2,
+ "intents": [
+  "compare",
+  "demo"
+ ],
+ "tone": "科技",
+ "slot": "body",
+ "when": "同一批结果先按词面分、再按语义分重排。适合介绍语义检索、RAG 或搜索排序差异；填写两列真实分值或注明示意",
+ "example": "它们没写完全一样的词，但最符合我想找的内容那条排到了第一。",
+ "source": "https://x.com/antonioleivag/status/2107833536669532671"
+}

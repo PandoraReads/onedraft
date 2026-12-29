@@ -1,0 +1,13 @@
+{
+ "id": "key-chord-demo",
+ "label": "快捷键操作",
+ "duration": 4.2,
+ "intents": [
+  "demo"
+ ],
+ "tone": "科技",
+ "slot": "body",
+ "when": "用 1–4 枚键帽表示需要同时按下的组合键；按下后给出动作反馈。适合剪辑和写作软件快捷键说明",
+ "example": "按住 Command 和 Shift，再按 K，就能打开快捷命令。",
+ "source": "https://x.com/nikhilbhima/status/2109019765134213540"
+}

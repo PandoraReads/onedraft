@@ -1,0 +1,14 @@
+{
+ "id": "flight-ticket",
+ "label": "中转行程票",
+ "source": "https://x.com/priyansh0327/status/2102472633057206409",
+ "duration": 4.0,
+ "intents": [
+  "story",
+  "time"
+ ],
+ "slot": "body",
+ "tone": "复古",
+ "when": "用登机牌串起出发地、可选中转地和目的地。适合讲一次出行的时间、路线或中途停留",
+ "example": "那次我从上海出发，先到新加坡，中转后再去悉尼。"
+}

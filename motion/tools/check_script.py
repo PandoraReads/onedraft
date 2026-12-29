@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """检查导演稿 script.json 能不能被工作台直接用，并（可选）生成提词稿.md。
 - 错误（必须改）：版式名不存在、data 里有版式没有的变量、音效 / 风格 / 标题样式 / 圈注名不在库里、章节编号越界、缺必填字段。
-- 提醒（建议看）：估算时长和目标差太多、单句过长、同一版式连用、录屏没写进素材清单；
+- 提醒（建议看）：估算时长和目标差太多、单句过长、风格突变、录屏没写进素材清单；
   开场没有真实画面（全是动画版式）、音效没写理由 / 太密 / 同一个反复响、错误示范写得太短（容易误伤）。
-- 画面丰富度和适配：版式种类、同一版式重复、纯口播占比、可以配版式的句子；小格子字太长；动画时长比这句话长（会被截掉）；贴纸名、包装名。
+- 镜头连续性和适配：装饰叠加、同页推进；小格子字太长；动画时长比镜头长（会被截掉）；贴纸名、包装名。
 用法：python3 motion/tools/check_script.py scripts/<id>/script.json [--prompter] [--preview [输出.png]]
   --prompter  检查没有错误时，在同目录写 提词稿.md（从导演稿抽出来，两边逐句对应）
   --preview   把每个版式的最后一帧渲染出来拼成一张图（默认写在稿子旁边的 画面预览.png；需要 playwright）
@@ -12,6 +12,7 @@
 import json, os, re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+PACK_REDIRECTS = json.loads((ROOT / "engine/presets/packaging_redirects.json").read_text(encoding="utf-8"))
 _WB = ROOT / "workbench"
 if _WB.is_dir() and str(_WB) not in sys.path: sys.path.insert(0, str(_WB))   # 目录文件的位置在 workbench/od_paths.py（应用版有一份这台机器扫出来的）
 
@@ -65,6 +66,9 @@ def usage():
 
 def pk_file(pid):
     """包装预设文件：用户上传的在配置目录，内置的在程序里。"""
+    if not isinstance(pid, str) or not re.fullmatch(r"[\w-]{1,96}", pid):
+        return ROOT / "engine/presets/packaging/_invalid"
+    pid = PACK_REDIRECTS.get(pid, pid)
     op = _op()
     if op:
         try: return op.packaging_preset_path(pid)
@@ -88,11 +92,10 @@ def spoken_len(t):
 
 USAGE_F = pathlib.Path(__file__).resolve().parents[1] / "catalog/layout_usage.json"
 FREE = {"chapter-bar", "brand-outro", "vertical-frame", "screen-annotate", "side-tags", "color-wipe"}
-SIGNALS = [("number", r"\d+(\.\d+)?\s*(%|倍|万|千|百|小时|分钟|秒|天|个月|年|元|块|条|个|次|粉)"),
-           ("compare", r"(vs|VS|对比|比起|相比|还是|之前.{0,8}之后|以前.{0,10}现在)"),
-           ("process", r"(第一步|首先.{0,30}然后|步骤|流程|先.{0,12}再.{0,12}(最后|然后))"),
-           ("list", r"([一二三四五六七八九十两\d]+\s*(个|种|条|件|招|点)(工具|方法|技巧|习惯|原因|坑|App|步))"),
-           ("cause", r"(为什么|因为.{0,30}所以|原因|问题出在)")]
+if str(ROOT / "workbench") not in sys.path:
+    sys.path.insert(0, str(ROOT / "workbench"))
+from shot_plan import layout_runs
+import track_plan as TP
 
 
 SHORT_KEYS = {"label", "name", "icon_label", "tag", "k"}
@@ -115,8 +118,14 @@ def fit_check(sc, W):
         sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent)); import render_motion as RM
     except Exception:
         RM = None
+    group = sc.get("_track_range")
+    runs = {group[0]:group} if group else layout_runs(sc)
+    continued = {lid for ids in runs.values() for lid in ids[1:]}
     for i, l in enumerate(lines):
-        v = l.get("visual") or {}
+        if l.get("id") in continued:
+            continue
+        size = len(runs.get(l.get("id"), ())) or 1
+        v = lines[i + size - 1].get("visual") or {}
         if v.get("type") != "layout" or not v.get("layout"): continue
         data = v.get("data") or {}; lid = l.get("id")
         long_ = [f"{k}「{t}」" for key, val in data.items() for k, t in _cells(val, key) if spoken_len(t) > 8]
@@ -125,16 +134,36 @@ def fit_check(sc, W):
             t = data.get(key)
             if isinstance(t, str) and spoken_len(t) > (18 if sc.get("aspect") == "16x9" else 14):
                 W.append(f"{lid}：{v['layout']} 的 {key}「{t}」偏长，竖版建议 ≤14 字、横版 ≤18 字")
-        if RM:
+        if RM and not sc.get("_timed"):
             try: need = float(RM.duration_for(v["layout"], data))
             except Exception: need = None
             if need:
-                have = 0.0
-                for j in range(i, len(lines)):
-                    if j > i and (lines[j].get("visual") or {}).get("type") in ("layout", "screen"): break
-                    have += max(1.6, spoken_len(lines[j].get("text") or "") / CPS) + 0.35
+                # Same-page additions use aligned entry times, independent of the template's default stagger.
+                if size > 1 and l.get("visual") != v:
+                    continue
+                have = sum(max(1.5, spoken_len(row.get("text") or "") / CPS) for row in lines[i:i+size])
                 if need > have + 1.0 and v["layout"] not in ("brand-outro", "chapter-bar") and data.get("bg") != "green":
-                    W.append(f"{lid}：{v['layout']} 动画约 {need:.0f} 秒，这里只有约 {have:.0f} 秒就切到下一个画面，后半段会被截掉（减少条目、拆成两句，或换个短的版式）")
+                    W.append(f"{lid}：{v['layout']} 动画约 {need:.0f} 秒，这里只有约 {have:.0f} 秒就切到下一个画面，后半段会被截掉（先精简条目，或让同一说明跨句承接）")
+
+
+def preview_jobs(sc):
+    if not TP.active(sc):
+        return [(l["id"], l["visual"]["layout"], l["visual"].get("data") or {}, l["visual"].get("style"))
+                for l in sc.get("lines") or [] if (l.get("visual") or {}).get("type") == "layout"
+                and l["visual"].get("layout") not in (None, "brand-outro")]
+    # Before recording, use estimated narration lengths. Actual renders use aligned word times.
+    from page_state import page_payloads, pages_by_id
+    canvas = (1080,1920) if sc.get("aspect")=="9x16" else (1920,1080)
+    clock, times = 0, {}
+    for line in sc["lines"]:
+        end = clock + max(1.5, spoken_len(line.get("text","")) / CPS)
+        times[line["id"]] = {"start":clock, "span_end":end}
+        clock = end
+    inputs = page_payloads(sc,times,[],canvas)
+    pages = pages_by_id(sc)
+    shots = sorted(pages.values(), key=lambda c:times[c["from"]]["start"])
+    return [(c["id"], c["layout"], inputs[c["id"]], pages[c.get("resume") or c["id"]].get("style"))
+            for c in shots if c["id"] in inputs and c["layout"]!="brand-outro"]
 
 
 def preview(sc, script_path, out):
@@ -150,15 +179,15 @@ def preview(sc, script_path, out):
         if f.exists() and not st: st = json.loads(f.read_text(encoding="utf-8")).get("style_pack") or st   # 导演稿写了 style_pack 就以它为准（和工作台新建项目一致）
     css = ROOT / "motion/styles" / f"{st or 'handdrawn-notes'}.css"
     if not css.exists(): css = ROOT / "motion/styles/handdrawn-notes.css"
-    jobs = [(l["id"], l["visual"]["layout"], l["visual"].get("data") or {}) for l in sc.get("lines") or []
-            if (l.get("visual") or {}).get("type") == "layout" and l["visual"].get("layout") not in (None, "brand-outro")]
+    jobs = preview_jobs(sc)
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="preview-"))
     def go(j):
-        lid, name, data = j
-        try: t = max(.5, float(RM.duration_for(name, data)) - .3)
+        lid, name, data, style = j
+        sheet = ROOT / "motion/styles" / f"{style}.css" if style and re.fullmatch(r"[\w-]+", style) else css
+        try: t = max(.1, float(data.get("_shot_seconds") or RM.duration_for(name, data)) - .3)
         except Exception: t = 4
         df = tmp / f"{lid}.json"; df.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8"); o = tmp / lid
-        r = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / "render_motion.py"), str(tpl_dir(name)), str(css), asp, str(df), str(o), "--snapshot", str(round(t, 2))], capture_output=True, text=True)
+        r = subprocess.run([sys.executable, str(pathlib.Path(__file__).resolve().parent / "render_motion.py"), str(tpl_dir(name)), str(sheet if sheet.is_file() else css), asp, str(df), str(o), "--snapshot", str(round(t, 2))], capture_output=True, text=True)
         pngs = sorted(o.glob("*.png")) if o.exists() else []
         return lid, name, (pngs[0] if pngs else None), (r.stderr[-200:] if r.returncode else "")
     with ThreadPoolExecutor(2) as ex: res = list(ex.map(go, jobs))
@@ -177,40 +206,27 @@ def preview(sc, script_path, out):
 
 
 def variety(sc, est, W):
-    """B-roll 丰富度：版式重复、种类、纯口播占比、该配画面没配的句子。"""
+    """检查突兀的风格插入和同句叠加，允许复用与有意留白。"""
+    lines = sc.get("lines") or []
+    base = sc.get("style_pack")
+    for i, line in enumerate(lines):
+        visual = line.get("visual") or {}
+        decor = [k for k in ("sticker", "kw_fx", "aroll_fx") if line.get(k)]
+        if len(decor) + bool(visual.get("title")) > 2:
+            W.append(f"{line.get('id')}：同句叠加多种装饰，保留最能表达重点的一种")
+        if not 0 < i < len(lines) - 1 or not visual.get("style") or line.get("transition"):
+            continue
+        sequence = lines[i-1:i+2]
+        if any(row.get("chapter") != line.get("chapter") for row in sequence):
+            continue
+        views = [row.get("visual") or {} for row in sequence]
+        left, middle, right = (v.get("style") or base for v in views)
+        if left and left == right != middle and all(v.get("type") == "layout" for v in views):
+            W.append(f"{line.get('id')}：中间镜头单独切换风格到 {middle}，检查是否应沿用 {left}")
     try:
         U = usage()
     except Exception:
         return
-    picks = {i["id"]: i["picks"] for i in U.get("intents", [])}; names = {i["id"]: i["name"] for i in U.get("intents", [])}
-    lines = sc.get("lines") or []
-    used = {}; plain = 0; run = 0; worst = 0
-    for l in lines:
-        v = l.get("visual") or {}
-        if v.get("type") == "layout" and v.get("layout"):
-            used[v["layout"]] = used.get(v["layout"], 0) + 1
-        if v.get("type") == "aroll" and not v.get("layout") and not v.get("title"):
-            plain += 1; run += 1; worst = max(worst, run)
-        else:
-            run = 0
-    rep = [f"{k}×{n}" for k, n in used.items() if n > 2 and k not in FREE]
-    if rep: W.append(f"同一个版式用了 3 次以上：{', '.join(rep)}，换成同意图的其他候选（见 layout_guide.md）")
-    kinds = len([k for k in used if k not in FREE])
-    need = 10 if est >= 180 else 6 if est >= 50 else 4
-    if kinds < need: W.append(f"全片只用了 {kinds} 种版式，约 {est} 秒的片子建议至少 {need} 种（B-roll 太单调）")
-    if lines and plain / len(lines) > .35: W.append(f"纯口播（没配版式、没大字标题）{plain}/{len(lines)} 句，超过 35%，挑有数字 / 对比 / 步骤的句子补版式")
-    if worst >= 3: W.append(f"纯口播最多连续 {worst} 句，超过 2 句观众容易划走")
-    tips = []
-    bare_by_design = {str(x) for x in ((sc.get("edit_design") or {}).get("plain_lines") or [])}   # 12-17 剪辑设计里留素的句子：素是故意的，不劝配版式
-    for l in lines:
-        v = l.get("visual") or {}
-        if v.get("type") != "aroll" or v.get("layout") or l.get("id") in bare_by_design:
-            continue
-        for k, rx in SIGNALS:
-            if re.search(rx, l.get("text") or ""):
-                cand = [c for c in picks.get(k, []) if c not in used][:4]
-                tips.append(f"{l.get('id')}（{names.get(k, k)}）→ 可用 {' / '.join(cand)}"); break
-    if tips: W.append("这些纯口播句可以配版式：" + "；".join(tips[:8]))
     hard = [l.get("visual", {}).get("layout") for l in lines if (l.get("visual") or {}).get("type") == "layout"]
     unk = sorted({h for h in hard if h and h not in U.get("layouts", {})})
     if unk: W.append(f"这些版式在 layout_usage.json 里还没写用途：{', '.join(unk)}")
@@ -258,8 +274,10 @@ def picks_check(sc, p, W):
 
 
 def _plain(l, rm=None):
-    """这句是不是「素」的：出镜模式只有出镜（至多大字）；录屏即口播不带 need 的 screen 算素；配音素材模式（tts）纯 broll 算素。"""
+    """这句是不是「素」的：出镜模式只有出镜（至多大字）；录屏即口播无圈注的 screen 算素；配音素材模式（tts）纯 broll 算素。"""
     v = l.get("visual") or {}; t = v.get("type") or "aroll"
+    if rm == "screencast" and t == "screen":
+        return not v.get("annotate")
     if rm == "tts":
         return t == "broll" or (t == "aroll" and not v.get("layout"))
     return (t == "aroll" and not v.get("layout")) or (t == "screen" and not v.get("need"))
@@ -285,17 +303,23 @@ def edit_check(sc, E, W):
     if _plain(kl, rm) and not v.get("title"):
         W.append(f"重点句 {k} 画面太素：给它全片最强的一个画面（版式，或叠大字）")
     if kl.get("transition"): W.append(f"重点句 {k} 写了转场：重点句自己不写转场")
-    acc = [n for n, x in (("人物特效", kl.get("aroll_fx")), ("音效", kl.get("sfx")), ("贴纸", kl.get("sticker"))) if x]
-    if len(acc) > 1: W.append(f"重点句 {k} 叠了 {'+'.join(acc)}：强调只选一种（人物特效 或 音效），叠多了等于没重点")
+    acc = [n for n, x in (("人物特效", kl.get("aroll_fx")), ("音效", kl.get("sfx")), ("贴纸", kl.get("sticker")), ("重点词花字", kl.get("kw_fx"))) if x]
+    if len(acc) > 1: W.append(f"重点句 {k} 叠了 {'+'.join(acc)}：强调只选一种，叠多了等于没重点")
+    # A continued page can stay in place while the key idea is explained.
+    def page_ids(lid):
+        return {c.get("resume") or c["id"] for c in sc.get("motion_shots", [])
+                if not c.get("legacy") and by[c["from"]] <= by[lid] <= by[c["to"]]}
+    key_pages = page_ids(k)
     for j, pos in ((i - 1, "前"), (i + 1, "后")):
         if not 0 <= j < len(lines): continue
         nb = lines[j]; nv = nb.get("visual") or {}
         lay_ = nv.get("layout") if nv.get("type") == "layout" else None
-        if lay_ and lay_ not in FREE:
+        same_page = len(key_pages)==1 and page_ids(nb["id"])==key_pages
+        if not same_page and lay_ and lay_ not in FREE:
             W.append(f"重点句 {k} 的{pos}一句 {nb.get('id')} 配了版式 {lay_}{'（和重点句同一个版式）' if lay_ == v.get('layout') else ''}：重点句前后各一句保持素（只出镜或纯空镜，至多一句大字）")
-        elif not _plain(nb, rm):
+        elif not same_page and not _plain(nb, rm):
             W.append(f"重点句 {k} 的{pos}一句 {nb.get('id')} 配了 {nv.get('type')} 画面：重点句前后各一句保持素（只出镜或纯空镜，至多一句大字）")
-        on = [n for n, x in (("贴纸", nb.get("sticker")), ("人物特效", nb.get("aroll_fx")), ("转场", nb.get("transition")), ("音效", nb.get("sfx"))) if x]
+        on = [n for n, x in (("贴纸", nb.get("sticker")), ("人物特效", nb.get("aroll_fx")), ("转场", nb.get("transition")), ("音效", nb.get("sfx")), ("重点词花字", nb.get("kw_fx"))) if x]
         if on: W.append(f"重点句 {k} 的{pos}一句 {nb.get('id')} 带了 {'+'.join(on)}：留素的句子不加这些")
     pl = "、".join(str(x) for x in (ed.get("plain_lines") or [])) or "（没写）"
     arc = str(ed.get("arc") or "").strip()[:30] or "（没写）"
@@ -320,6 +344,14 @@ def main():
     p = pathlib.Path(sys.argv[1]).resolve(); prompter = "--prompter" in sys.argv
     sc = json.loads(p.read_text(encoding="utf-8"))
     cat = catalog()
+    tracked = TP.active(sc)
+    if tracked:
+        try:
+            TP.check_director(sc,cat)
+            sc = TP.project(sc)
+        except (TypeError, KeyError, ValueError, AttributeError) as exc:
+            print("✗ 错误：独立轨道 " + str(exc))
+            sys.exit(1)
     lays = {l["name"]: {v["id"] for v in l["vars"]} | set(l.get("hidden_vars", [])) for l in cat["layouts"]}
     styles = {s["name"] for s in cat["styles"]}; sfx = set(cat["sfx"]); tps = set(cat["title_presets"]); ann = set(cat["annotate_presets"])
     E, W = [], []
@@ -341,10 +373,10 @@ def main():
     elif rm == "talking" and sc.get("aspect") == "9x16" and not any((l.get("visual") or {}).get("type") == "screen" for l in sc.get("lines") or []):
         pass
     pk = sc.get("packaging_preset")
-    if pk and not pk_file(pk).exists() and pk not in ("p01-series", "p02-steps"):
+    if pk and not pk_file(pk).exists():
         E.append(f"packaging_preset `{pk}` 不存在（看 layout_guide.md 的「包装套装」表）")
 
-    ids, prev_layout, streak, total = set(), None, 0, 0
+    ids, total = set(), 0
     hook_real, hook_n, sfx_lines, sfx_count, prev_sfx = False, 0, 0, {}, None
     for i, l in enumerate(sc.get("lines") or []):
         lid = l.get("id") or f"第{i + 1}句"
@@ -370,15 +402,11 @@ def main():
             else:
                 bad = [k for k in (v.get("data") or {}) if k not in lays[name]]
                 if bad: E.append(f"{lid}：版式 {name} 没有这些变量：{', '.join(bad)}（可用：{', '.join(sorted(lays[name] - {'bg'}))}）")
-                if not v.get("data"): W.append(f"{lid}：版式 {name} 没填 data，会用默认示例文字")
+                if not v.get("data") and name!="screen-annotate": W.append(f"{lid}：版式 {name} 没填 data，会用默认示例文字")
             if v.get("style") and v["style"] not in styles: E.append(f"{lid}：风格 `{v['style']}` 不存在")
-            streak = streak + 1 if name == prev_layout else 1; prev_layout = name
-            if streak == 3: W.append(f"{lid}：同一个版式 {name} 连用 3 句以上，画面会单调")
-        else:
-            prev_layout, streak = None, 0
         if t == "broll" and not (v.get("query") or "").strip(): E.append(f"{lid}：素材句（broll）要写 visual.query（英文搜索词，比如 \"person typing laptop night\"）")
         if t == "screen":
-            if not v.get("need"): E.append(f"{lid}：录屏句要写 visual.need（录屏 A：要录什么）")
+            if rm != "screencast" and not v.get("need"): E.append(f"{lid}：录屏句要写 visual.need（录屏 A：要录什么）")
             if v.get("annotate") and v["annotate"] not in ann: E.append(f"{lid}：圈注 `{v['annotate']}` 不在 {', '.join(sorted(ann))} 里")
         if v.get("title"):
             if not (v["title"].get("text") or "").strip(): E.append(f"{lid}：visual.title 缺 text")
@@ -416,7 +444,15 @@ def main():
     summary = edit_check(sc, E, W)
     picks_check(sc, p, W)
     variety(sc, est, W)
-    fit_check(sc, W)
+    if tracked:
+        by_id = {l["id"]:l for l in sc["lines"]}
+        for clip in sc.get("motion_shots", []):
+            span = TP.extent(sc,clip)
+            lines = [{**by_id[lid],"visual":{"type":"layout","layout":clip["layout"],"data":clip.get("data",{})}} for lid in span]
+            fit_check({**sc,"lines":lines,"edit_design":{"hold_layouts":True},"_track_range":span,
+                       "_timed":bool(clip.get("events") or clip.get("resume"))}, W)
+    else:
+        fit_check(sc, W)
     if hook_n and not hook_real: W.append("开场（hook）全是动画版式，没有口播出镜或录屏，前几秒最好有一句真实画面")
     cap = max(3, est // 20)
     if sfx_lines > cap: W.append(f"全片 {sfx_lines} 处音效，约 {est} 秒建议不超过 {cap} 处（默认不加，有明确视觉事件才响）")
@@ -431,6 +467,8 @@ def main():
         if v.get("type") == "screen" and v.get("need"):
             k = re.split(r"[：:]", v["need"])[0].strip(); k = re.sub(r"\s*后半$", "", k)
             if k not in needs: needs.append(k)
+    if tracked:
+        needs = list(dict.fromkeys(TP.slot(c) for c in sc.get("screen_shots",[]) if not c.get("source")))
     miss = [k for k in needs if k not in mats]
     if miss: W.append(f"materials_needed 里没提到：{', '.join(miss)}")
     ns = lambda s: re.sub(r"\s+", "", s)   # 12-17 反方向：素材清单里列了、句子却没用的录屏（白录）

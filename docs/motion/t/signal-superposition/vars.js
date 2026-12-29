@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "反向的声音怎么抵消", "labels": ["外界噪声", "反向信号", "叠加结果"], "amplitudes": [0.85, 0.85], "phase": 180, "note": "示意：两路同频信号逐点相加。", "bg": "paper"};

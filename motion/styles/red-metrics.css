@@ -1,0 +1,32 @@
+/* 风格包：朱红数据板 (red-metrics)。暗朱红底、浅色表格和两档对比色，适合评分、进度、选型及交付复盘。 */
+/* 分类：数据地图 */
+:root {
+  --paper: #902C30;
+  --paper-dot: #902C30;
+  --ink: #351F27;
+  --ink-soft: #6C4D54;
+  --title-ink: #FFF4EA;
+  --marker: #FFB58D;
+  --marker-alpha: 0.2;
+  --hl-radius: 0;
+  --kw: #F6D2BF;
+  --pen-red: #9E2934;
+  --pen-blue: #536477;
+  --card: #FFFAF4;
+  --card-stroke: #CC9D96;
+  --shadow-color: #441619;
+  --accent-fill: #8A2431;
+  --on-accent: #FFFFFF;
+  --font-hand: 'PingFang SC', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
+  --title-weight: 800;
+  --stroke: 2px;
+  --roughness: 0;
+  --radius: 4;
+  --title-stroke: 0;
+  --shadow-offset: 3;
+  --shadow-alpha: 0.16;
+  --paper-pattern: linear-gradient(90deg, #712329 0 4%, transparent 4% 96%, #712329 96%),
+    linear-gradient(180deg, #A53B3F 0 1%, transparent 1% 89%, #75272D 89%);
+  --paper-size: 100% 100%;
+  --paper-pos: 0 0;
+}

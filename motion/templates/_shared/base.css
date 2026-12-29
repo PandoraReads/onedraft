@@ -10,6 +10,12 @@ html.bg-transparent, html.bg-transparent body, #root.bg-transparent { background
 #ink { position: absolute; inset: 0; overflow: visible; }
 #layer { position: absolute; inset: 0; }
 #layer > * { position: absolute; }
+/* 竖版中只让铺底的色块和纹理延伸到画布边缘，文字与图形仍按内容区排版。 */
+#root[data-core-height] > #layer > :is(.rs-bg, .ts-bg, .gh-bg, .pq-bg, .nr-bg, .nr-sc,
+    .fc-inv, .si-bg, .pp-bg, .rl-bg, .ib-bg, .lp-bg, .ad-sky, .tc-bg, .mg-bg) {
+  top: calc(-1 * var(--od-core-top));
+  height: calc(100% + var(--od-core-top) + var(--od-core-bottom));
+}
 .title { font-weight: var(--title-weight, 700); white-space: nowrap; }
 .qmark { display: flex; align-items: center; justify-content: center; color: var(--ink-soft); opacity: .45; font-weight: 700; }
 .title .hl { position: absolute; left: -12px; right: -12px; bottom: 6%; height: 42%;

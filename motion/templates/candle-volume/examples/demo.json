@@ -1,0 +1,53 @@
+{
+  "title": "六期量价变化 · 示例",
+  "bars": [
+    {
+      "label": "T1",
+      "open": 10,
+      "high": 13,
+      "low": 9,
+      "close": 12,
+      "volume": 30
+    },
+    {
+      "label": "T2",
+      "open": 12,
+      "high": 13,
+      "low": 9,
+      "close": 10,
+      "volume": 24
+    },
+    {
+      "label": "T3",
+      "open": 10,
+      "high": 14,
+      "low": 9,
+      "close": 13,
+      "volume": 42
+    },
+    {
+      "label": "T4",
+      "open": 13,
+      "high": 16,
+      "low": 12,
+      "close": 15,
+      "volume": 46
+    },
+    {
+      "label": "T5",
+      "open": 15,
+      "high": 16,
+      "low": 11,
+      "close": 13,
+      "volume": 32
+    },
+    {
+      "label": "T6",
+      "open": 13,
+      "high": 18,
+      "low": 12,
+      "close": 17,
+      "volume": 74
+    }
+  ]
+}

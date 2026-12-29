@@ -1,0 +1,14 @@
+{
+ "id": "inline-revision",
+ "label": "句内修订回放",
+ "source": "https://x.com/galangaulia_/status/2106223957506658698",
+ "duration": 4.0,
+ "intents": [
+  "compare",
+  "demo"
+ ],
+ "slot": "body",
+ "tone": "纸感",
+ "when": "在原句里划掉一个词组，再把修订嵌回原处。适合纠错、语气调整和文案精修，前后文照原句保留空格",
+ "example": "把 make a research 中的 make a 换成 do，就有了 do research。"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "focus-shift",
+ "label": "前中后景拉焦",
+ "duration": 4.2,
+ "intents": [
+  "concept",
+  "demo"
+ ],
+ "tone": "科技",
+ "slot": "body",
+ "when": "保持镜头构图，用清晰度与大小区分前、中、后景，再把清晰区域移到目标景深层。适合拍摄教学和分镜说明",
+ "example": "先看手里的书，再把焦点拉到后景的人。",
+ "source": "https://x.com/RyanSael/status/2102591147927654847"
+}

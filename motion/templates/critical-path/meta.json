@@ -1,0 +1,14 @@
+{
+ "id": "critical-path",
+ "label": "并行任务甘特图",
+ "duration": 4.2,
+ "intents": [
+  "process",
+  "time"
+ ],
+ "tone": "数据",
+ "slot": "body",
+ "when": "在共同工期轴上排列 2–5 个任务，标出并行、重叠和已经确认的关键任务。适合安排交付与解释延期原因",
+ "example": "字幕校对和封面出稿可以并行，最终交付要等字幕校对完成。",
+ "source": "https://x.com/marc_bara/status/2104166304177336520"
+}

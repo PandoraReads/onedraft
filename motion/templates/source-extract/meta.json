@@ -1,0 +1,14 @@
+{
+ "id": "source-extract",
+ "label": "原文摘引与出处",
+ "source": "https://x.com/X7mdNet/status/2105177788043157811",
+ "duration": 4.0,
+ "intents": [
+  "evidence",
+  "quote"
+ ],
+ "slot": "body",
+ "tone": "纸感",
+ "when": "从一段原文抽出连续引文并保留出处。quote 须逐字包含在 passage 中，缺少匹配时只展示原段",
+ "example": "这段话里有个容易漏读的限定，作者说的是第一遍阅读。"
+}

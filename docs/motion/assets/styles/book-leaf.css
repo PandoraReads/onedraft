@@ -1,0 +1,32 @@
+/* 风格包：书脊衬线 (book-leaf)。薄荷灰书页、深青衬线字和窄书脊。适合文献、读书笔记和原文精读。 */
+/* 分类：平面排版 */
+:root {
+  --paper: #E4EDE3;
+  --paper-dot: #94B3A2;
+  --ink: #173A32;
+  --ink-soft: #3D6358;
+  --title-ink: #173A32;
+  --marker: #E4BC5F;
+  --marker-alpha: .45;
+  --kw: color-mix(in srgb, #E4BC5F 42%, transparent);
+  --hl-radius: 0;
+  --pen-red: #AC4028;
+  --pen-blue: #146259;
+  --card: #FBFEF7;
+  --card-stroke: #94B3A2;
+  --shadow-color: #173A32;
+  --accent-fill: #175847;
+  --on-accent: #FFFFFF;
+  --font-hand: Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+  --title-weight: 800;
+  --stroke: 2px;
+  --roughness: 0;
+  --radius: 8;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: linear-gradient(90deg, #184C40 3%, #A8BDAD 3% 3.2%, transparent 3.2% 96%, #BDCEBF 96% 96.15%, transparent 96.15%);
+  --paper-pos: 0 0;
+  --paper-size: 100% 100%;
+}
+html #root.bg-paper :is(.title, .heading) { text-decoration: underline; text-decoration-thickness: .045em; text-underline-offset: .14em; }

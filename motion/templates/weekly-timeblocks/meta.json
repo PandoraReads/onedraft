@@ -1,0 +1,14 @@
+{
+ "id": "weekly-timeblocks",
+ "label": "周计划时间块",
+ "duration": 4.2,
+ "intents": [
+  "time",
+  "growth"
+ ],
+ "tone": "纸感",
+ "slot": "body",
+ "when": "给出 2–5 个工作日与各自安排，用同一周里的留白和占位表现频率或间隔。适合学习习惯、发布排期或一周回顾",
+ "example": "周一精读、周三回顾、周五整理，把输入时间固定下来。",
+ "source": "https://x.com/LexnLin/status/2104148233106723099"
+}

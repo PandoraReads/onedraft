@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "同一问题，结果为什么换位", "query": "给初学者的英文阅读练习", "results": [{"label": "英文阅读网站合集", "lexical": 93, "semantic": 67}, {"label": "从短篇读到原版书", "lexical": 58, "semantic": 95}, {"label": "分级跟读练习", "lexical": 74, "semantic": 88}], "note": "示意分数。", "bg": "paper"};

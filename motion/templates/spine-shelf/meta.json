@@ -1,0 +1,14 @@
+{
+ "id": "spine-shelf",
+ "label": "书脊上架选读",
+ "source": "https://motiongit.com/@nxxxxxx/one-floor-axonometric",
+ "duration": 4.0,
+ "intents": [
+  "list",
+  "recap"
+ ],
+ "slot": "body",
+ "tone": "高级",
+ "when": "一本本竖排书脊落在书架上，抽出其中一本并说明选读理由。用于书单、栏目或分册推荐",
+ "example": "这五类读物里，想先练日常表达，可以从访谈开始。"
+}

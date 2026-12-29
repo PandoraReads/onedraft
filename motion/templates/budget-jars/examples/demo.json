@@ -1,0 +1,19 @@
+{
+  "title": "每周五小时怎么分",
+  "budget": 5,
+  "unit": "小时",
+  "allocations": [
+    {
+      "label": "精读",
+      "amount": 3
+    },
+    {
+      "label": "听力",
+      "amount": 1
+    },
+    {
+      "label": "复盘",
+      "amount": 0.5
+    }
+  ]
+}

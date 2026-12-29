@@ -1,0 +1,14 @@
+{
+ "id": "scatter-relation",
+ "label": "散点关系图",
+ "duration": 4.2,
+ "intents": [
+  "trend",
+  "evidence"
+ ],
+ "tone": "数据",
+ "slot": "body",
+ "when": "同一批样本每项有两个数值时，用散点展示关联、离群样本或分布。至少给出 3 个真实数据点，可标一处；示意数据请明确写明",
+ "example": "练习次数越多，通常读得越快，但这组数据里也有例外。",
+ "source": "https://x.com/doodlestein/status/2107806362621149433"
+}

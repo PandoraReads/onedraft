@@ -1,0 +1,33 @@
+/* 风格包：棱彩边框 (prism-trim)。深墨紫面、青紫双色边线和克制的冷色光带。适合技术图解、剪辑示意和产品机制说明。 */
+/* 分类：平面排版 */
+:root {
+  --paper: #151625;
+  --paper-dot: #151625;
+  --ink: #E8EEFF;
+  --ink-soft: #BDC5D9;
+  --title-ink: #F3F1FF;
+  --marker: #AA91FF;
+  --marker-alpha: 0.31;
+  --hl-radius: 4px;
+  --kw: #6C5997;
+  --pen-red: #FFC181;
+  --pen-blue: #69D4DC;
+  --card: #24263B;
+  --card-stroke: #555D82;
+  --shadow-color: #100F20;
+  --accent-fill: #5761AE;
+  --on-accent: #FFFFFF;
+  --font-hand: 'PingFang SC', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
+  --title-weight: 780;
+  --stroke: 2px;
+  --roughness: 0;
+  --radius: 10;
+  --title-stroke: 0;
+  --shadow-offset: 4;
+  --shadow-alpha: 0.16;
+  --paper-pattern: linear-gradient(108deg, #70C9D1, #7664BC 52%, #DA9BBD),
+    linear-gradient(108deg, #2B2842, transparent 18% 82%, #2A253B);
+  --paper-size: 100% 7px, 100% 100%;
+  --paper-pos: 0 0, 0 0;
+}
+html #root.bg-paper { background-repeat: no-repeat; }

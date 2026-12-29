@@ -1,0 +1,14 @@
+{
+ "id": "budget-jars",
+ "label": "预算分配罐",
+ "duration": 4.2,
+ "intents": [
+  "trend",
+  "number"
+ ],
+ "tone": "数据",
+ "slot": "body",
+ "when": "将同一个预算拆给 2–4 个用途，用罐内填充、量值与剩余共同说明分配。适合预算、时间和资源配置；各项使用同一单位",
+ "example": "这周总共能腾出五小时，阅读三小时，听力一小时，还留半小时机动。",
+ "source": "https://x.com/Issayaui/status/2107499606494126235"
+}

@@ -1,0 +1,100 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"title","label":"短标题","default":"把词组和场景连起来"},{"id":"nodes","label":"3–5 个节点短名","default":["上文","目标搭配","例句","发音","使用场景"]},{"id":"links","label":"每项 [起点,终点]，节点序号从 1 开始","default":[[1,2],[2,3],[2,4],[2,5],[3,5]]},{"id":"note","label":"可选图注","default":"从不同入口都能找回这个搭配。"},{"id":"bg","label":"背景（通常由工作台指定）","default":"paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+
+  .canvas { inset: 8% 8% 12%; display: grid; align-content: center; gap: calc(24 * var(--u)); }
+  .canvas.portrait { bottom: 18%; }
+  .heading { color: var(--title-ink); font-size: calc(66 * var(--u)); font-weight: var(--title-weight); line-height: 1.15; overflow-wrap: anywhere; }
+  .note { color: var(--title-ink); font-size: calc(29 * var(--u)); line-height: 1.34; overflow-wrap: anywhere; }
+  .panel, .tile { box-sizing: border-box; background: var(--card); color: var(--ink); border: 2px solid var(--card-stroke); border-radius: calc(10 * var(--u)); min-width: 0; }
+  .panel { padding: calc(24 * var(--u)); }
+  .headline { font-size: calc(36 * var(--u)); font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; }
+  .small { font-size: calc(26 * var(--u)); line-height: 1.18; overflow-wrap: anywhere; }
+  .accent { background: var(--accent-fill); color: var(--on-accent); }
+  .canvas > [hidden] { display: none; }
+  #root:is(.bg-transparent, .bg-green, .bg-white) :is(.heading, .note) {
+    justify-self: start; padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(5 * var(--u)); background: var(--card); color: var(--ink);
+  }
+  .network { padding: 0; width: 100%; height: calc(540 * var(--u)); }
+  .portrait .network { height: calc(640 * var(--u)); }
+  .network text { font-weight: 750; fill: var(--ink); font-size: 37px; }
+  .network .primary text { fill: var(--on-accent); }
+  .link { stroke: var(--pen-blue); stroke-width: 5; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const { V, el, parse } = K;
+    const pace = Math.min(1, __DUR__ / 3);
+    const text = (value, max) => typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '';
+    const array = (value, max) => {
+      try { const data = parse(value); return Array.isArray(data) ? data.slice(0, max) : []; }
+      catch { return []; }
+    };
+    const num = (value, fallback) => value != null && String(value).trim() && Number.isFinite(Number(value)) ? Number(value) : fallback;
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    canvas.style.setProperty('--u', `${S}px`);
+    const heading = el('heading', text(V.title, 24), null, canvas);
+    heading.hidden = !heading.textContent;
+    const reveal = (targets, at, options = {}) => tl.from(targets, { autoAlpha: 0, y: 14 * S, duration: 0.25 * pace, ...options }, at * pace);
+    reveal(heading, 0);
+    const nodes = array(V.nodes, 5).map(value => text(value, 7));
+    const points = portrait ? [[244,130],[470,320],[245,510],[682,130],[690,510]] : [[244,166],[540,300],[253,475],[833,143],[852,462]];
+    const seen = new Set();
+    const links = array(V.links, 12).flatMap(link => {
+      if (!Array.isArray(link)) return [];
+      const [a,b] = link.map(value => Math.trunc(num(value, 0)) - 1).sort((x,y) => x-y);
+      const key = `${a}/${b}`;
+      if (a === b || !nodes[a] || !nodes[b] || seen.has(key)) return [];
+      seen.add(key);
+      return [[a,b]];
+    });
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = (name, attributes, parent, label) => {
+      const element = document.createElementNS(ns,name);
+      Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key,value));
+      if (label != null) element.textContent = label;
+      parent.append(element);
+      return element;
+    };
+    const chart = svg('svg',{class:'panel network',viewBox:portrait ? '0 0 940 650' : '0 0 1100 620'},canvas);
+    const connections = links.map(([a,b]) => svg('line',{class:'link',x1:points[a][0],y1:points[a][1],x2:points[b][0],y2:points[b][1],pathLength:1,'stroke-dasharray':1,'stroke-dashoffset':1},chart));
+    const cards = nodes.map((label,i) => {
+      const [x,y] = points[i];
+      const group = svg('g',{class:i === 1 ? 'graph-node primary' : 'graph-node'},chart);
+      const width = Math.max(156, Array.from(label).length * 37 + 30);
+      svg('rect',{x:x-width/2,y:y-38,width,height:76,rx:14,fill:i === 1 ? 'var(--accent-fill)' : 'var(--card)',stroke:'var(--card-stroke)','stroke-width':3},group);
+      svg('text',{x,y:y+13,'text-anchor':'middle'},group,label);
+      return group;
+    });
+    const note = el('note', text(V.note, 48), null, canvas);
+    note.hidden = !note.textContent;
+    reveal(chart, 0.13);
+    reveal(cards, 0.38, { stagger: 0.09 * pace });
+    tl.to(connections,{attr:{'stroke-dashoffset':0},duration:0.34*pace,stagger:0.08*pace},0.85*pace);
+    reveal(note,1.67);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

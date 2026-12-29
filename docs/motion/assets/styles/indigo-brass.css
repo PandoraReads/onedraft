@@ -1,0 +1,32 @@
+/* 风格包：靛蓝黄铜 (indigo-brass)。深靛底、黄铜金线与报刊衬线标题。适合档案、人物和历史叙述。 */
+/* 分类：平面排版 */
+:root {
+  --paper: #151830;
+  --paper-dot: #9A8253;
+  --ink: #FAEFD4;
+  --ink-soft: #BCC2DF;
+  --title-ink: #FAEFD4;
+  --marker: #F3B95E;
+  --marker-alpha: .45;
+  --kw: color-mix(in srgb, #F3B95E 42%, transparent);
+  --hl-radius: 0;
+  --pen-red: #FF9971;
+  --pen-blue: #9EE2E3;
+  --card: #202642;
+  --card-stroke: #9A8253;
+  --shadow-color: #FAEFD4;
+  --accent-fill: #EAC17C;
+  --on-accent: #171C32;
+  --font-hand: Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+  --title-weight: 800;
+  --stroke: 2px;
+  --roughness: 0;
+  --radius: 8;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: linear-gradient(90deg,transparent 4%,#D7AF6D66 4% 4.13%,transparent 4.13% 95.87%,#D7AF6D66 95.87% 96%,transparent 96%),radial-gradient(ellipse at center,#272E55,transparent 70%);
+  --paper-pos: 0 0;
+  --paper-size: 100% 100%;
+}
+html #root.bg-paper .heading {color:#F2CB84;letter-spacing:.04em} html #root.bg-paper .panel {border:6px double #B09B6F}

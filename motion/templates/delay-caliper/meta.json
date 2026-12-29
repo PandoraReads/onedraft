@@ -1,0 +1,14 @@
+{
+ "id": "delay-caliper",
+ "label": "双轨延迟校准",
+ "source": "https://motiongit.com/@nxxxxxx/two-clocks",
+ "duration": 4.2,
+ "intents": [
+  "time",
+  "cause"
+ ],
+ "slot": "body",
+ "tone": "数据",
+ "when": "两条毫秒刻度上的脉冲先错开再对齐，标出偏移方向和补偿量。适合解释字幕提前、声音滞后或设备反馈延迟",
+ "example": "字幕比声音晚了两百毫秒，整轨向前移两百毫秒就对齐了。"
+}

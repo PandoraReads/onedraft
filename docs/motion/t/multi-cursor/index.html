@@ -50,7 +50,7 @@
   .mc-line { position: absolute; text-align: left; font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Source Han Sans SC', sans-serif; font-weight: 800; white-space: nowrap; color: #FFFFFF; }
   #root.bg-paper .mc-line, #root.bg-white .mc-line { color: var(--ink); }
   .mc-ch { border-radius: 0; padding: .02em 0; }
-  .mc-cur { display: inline-block; width: .06em; height: 1.05em; margin-left: .05em; vertical-align: -.14em; background: #4C8DFF; }
+  .mc-cur { display: inline-block; width: .06em; height: 1.05em; margin-left: .05em; vertical-align: -.14em; background: var(--mc-caret, #4C8DFF); }
   .mc-ptr { position: absolute; left: 0; top: 0; }
   .mc-name { position: absolute; white-space: nowrap; font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Source Han Sans SC', sans-serif; font-weight: 800; color: #fff; border-radius: .3em; padding: .12em .45em; }
   .mc-status { position: absolute; white-space: nowrap; font-family: 'Noto Sans CJK SC', 'PingFang SC', 'Source Han Sans SC', sans-serif; font-weight: 700; color: #fff; border-radius: .3em; padding: .12em .45em; }
@@ -69,15 +69,21 @@
     const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 7.8);
 
     const lines = (K.parse(K.V.lines) || []).map(String), marks = (K.parse(K.V.marks) || []).map(String);
-    const curs = (K.parse(K.V.cursors) || [{ name: 'AI' }]).slice(0, 5), status = (K.parse(K.V.status) || ['打字中']).map(String);
+    const names = K.parse(K.V.cursors);
+    const status = (K.parse(K.V.status) || ['打字中']).map(String);
     const pal = ['#3D7BFF', '#E8673A', '#7B5CFF', '#19A974', '#E0A100'];
     const bg = K.V.bg || 'dark', dark = bg === 'dark' || bg === 'green';
-    const selCol = dark ? '#5A5A62' : '#D6D3CC', oldCol = dark ? '#8C8C94' : '#A09A90';
+    const selected = bg === 'paper' && C('--mc-selection');
+    // 空列表只保留打字光标。黑金字幕默认不展示示例协作者，仍支持显式指定名字。
+    const showNames = Array.isArray(names) && names.length > 0 && (!selected || window.__OC_VARS?.cursors);
+    const curs = showNames ? names.slice(0, 5) : [{name: ''}];
+    const selCol = selected || (dark ? '#5A5A62' : '#D6D3CC'), oldCol = dark ? '#8C8C94' : '#A09A90';
     const fs = (portrait ? 84 : 72) * S, lh = fs * 1.45, cy = H * (portrait ? .42 : .45);
     // ---- 光标：SVG 箭头 + 名字牌；第一个是打字的
     const ptrs = curs.map((c, i) => {
       const col = c.color || pal[i % pal.length], sz = (portrait ? 46 : 40) * S;
       const box = K.el('mc-ptr', null, { width: sz + 'px', height: sz + 'px' });
+      if (!showNames) box.hidden = true;
       box.innerHTML = `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}"><path d="M3 2 L21 11 L12.5 13 L9 21 Z" fill="${col}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
       const nm = K.el('mc-name', c.name || '', { fontSize: sz * .42 + 'px', background: col }); box.appendChild(nm); nm.style.left = sz * .75 + 'px'; nm.style.top = sz * .7 + 'px';
       return { box, col, sz };

@@ -1,0 +1,89 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"title","label":"短标题，建议 14 字以内","default":"缓存满了，谁腾位置？"},{"id":"capacity","label":"缓存容量，2–4 格","default":3},{"id":"initial","label":"初始内容，从最近使用到最久未用","default":["A","B","C"]},{"id":"requests","label":"1–3 次读取请求，按发生顺序填写","default":["B","D"]},{"id":"bg","label":"背景（通常由工作台指定）","default":"paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .canvas { inset: 10% 8% 12%; display: grid; align-content: center; gap: calc(26 * var(--u)); }
+  .heading { color: var(--title-ink); font-size: calc(73 * var(--u)); font-weight: var(--title-weight); line-height: 1.10; overflow-wrap: anywhere; }
+  .states { display: grid; min-height: calc(70 * var(--u)); }
+  .status-beat { grid-area: 1 / 1; display: flex; gap: calc(12 * var(--u)); align-items: center; }
+  .request, .outcome { overflow-wrap: anywhere; border-radius: calc(6 * var(--u)); padding: calc(12 * var(--u)); font-size: calc(29 * var(--u)); line-height: 1.16; }
+  .request { color: var(--on-accent); background: var(--accent-fill); font-weight: 800; }
+  .outcome { color: var(--ink); background: var(--card); border: 2px solid var(--card-stroke); }
+  .rack { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: calc(12 * var(--u)); }
+  .cache-cell { display: grid; box-sizing: border-box; height: calc(170 * var(--u)); min-width: 0; border: 2px solid var(--card-stroke); border-radius: calc(10 * var(--u)); overflow: hidden; background: var(--card); color: var(--ink); }
+  .cache-cell:first-child { border-top: calc(5 * var(--u)) solid var(--pen-blue); }
+  .cache-cell:last-child { border-top: calc(5 * var(--u)) solid var(--pen-red); }
+  .entry { grid-area: 1 / 1; display: grid; place-content: center; text-align: center; min-width: 0; overflow-wrap: anywhere; padding: calc(10 * var(--u)); font-size: calc(42 * var(--u)); font-weight: 750; line-height: 1.12; }
+  .age { color: var(--title-ink); font-size: calc(27 * var(--u)); display: flex; justify-content: space-between; }
+  #root:is(.bg-transparent, .bg-green, .bg-white) :is(.heading, .note, .rule, .age) {
+    justify-self: start; padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(5 * var(--u)); background: var(--card); color: var(--ink);
+  }
+  #root:is(.bg-transparent, .bg-green, .bg-white) .age { gap: calc(24 * var(--u)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const { V, el, parse } = K;
+    const bounded = (value, max) => typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '';
+    const array = value => {
+      try {
+        const result = parse(value);
+        return Array.isArray(result) ? result : [];
+      } catch { return []; }
+    };
+    const capacity = Math.max(2, Math.min(4, Math.trunc(Number(V.capacity)) || 3));
+    const initial = [...new Set(array(V.initial).slice(0, 4).map(item => bounded(item, 11)).filter(Boolean))].slice(0, capacity);
+    const requests = array(V.requests).slice(0, 3).map(item => bounded(item, 11)).filter(Boolean);
+    const states = requests.reduce((history, key) => {
+      const previous = history.at(-1).entries;
+      const hit = previous.includes(key);
+      const evicted = !hit && previous.length === capacity ? previous.at(-1) : '';
+      return [...history, { entries: [key, ...previous.filter(item => item !== key)].slice(0, capacity),
+        title: `读取 ${key}`, outcome: hit ? '命中，移到最近使用' : evicted ? `未命中，淘汰 ${evicted}` : '未命中，写入空位' }];
+    }, [{ entries: initial, title: '初始状态', outcome: `${capacity} 个缓存位` }]);
+    const canvas = el('canvas');
+    canvas.style.setProperty('--u', `${S}px`);
+    if (portrait) canvas.style.bottom = '18%';
+    const heading = el('heading', bounded(V.title, 23), null, canvas);
+    const status = el('states', null, null, canvas);
+    const rack = el('rack', null, null, canvas);
+    rack.style.setProperty('--count', capacity);
+    const slots = Array.from({ length: capacity }, () => el('cache-cell', null, null, rack));
+    const age = el('age', null, null, canvas);
+    el('recent', '最近使用', null, age);
+    el('oldest', '最久未用', null, age);
+    const pace = Math.min(1, __DUR__ / 3);
+    tl.from([heading, rack, age], { autoAlpha: 0, duration: 0.24 * pace, stagger: 0.06 * pace }, 0);
+    const beats = states.map(state => {
+      const beat = el('status-beat', null, null, status);
+      el('request', state.title, null, beat);
+      el('outcome', state.outcome, null, beat);
+      return [beat, ...slots.map((slot, index) => el('entry', state.entries[index] || '空位', null, slot))];
+    });
+    beats.forEach((targets, index) => {
+      const at = (0.28 + index * 0.70) * pace;
+      if (index > 0) tl.to(beats[index - 1], { autoAlpha: 0, duration: 0.12 * pace }, at);
+      tl.from(targets, { autoAlpha: 0, y: 12 * S, duration: 0.19 * pace }, at + 0.12 * pace);
+    });
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

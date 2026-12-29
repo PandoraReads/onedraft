@@ -55,3 +55,89 @@ MIT 许可全文见原仓库 `skills/code-animation-prompts/assets/library/第�
 
 ## 第 19–20 批版式（2026-12-04）
 由已退役的动效类风格改做：像素游戏、仪器实证、印刷版画、平面（尺度漫游/形变几何/剪影律动）、屏幕（赛博界面/1-bit 点阵/办公助手）、胶片（录像带/双重曝光/胶片直刻）。只参考了 Lemo（MIT 代码部分）与 motion-prompt（MIT）里的名称与一句话描述，模板代码全部为 OneDraft 自写；「办公小助手」为原创便利贴角色，不使用任何既有吉祥物形象。
+
+## awesome-ai-motion 案例参考
+
+来源为 [Awesome AI Motion 画廊索引（8c6f51d）](https://github.com/guanmo-ai/awesome-ai-motion/blob/8c6f51d9a4d3ee7be573cc2bcfc065bdd33ae7df/data/cases.json)。模板和风格 CSS 为 OneDraft 原创，只参考下表的表现手法。第三方视频、音轨、提示词、源码和素材的权利范围见[来源与复用说明](https://github.com/guanmo-ai/awesome-ai-motion/blob/main/THIRD_PARTY.md)。
+
+| 入库素材 | 本地实现参考 | 作者原帖 |
+|---|---|---|
+| 双语词组对照 `phrase-gloss` | 用高亮强调词组，改成原文与释义一一对应 | [@vinceflibustier](https://x.com/vinceflibustier/status/2103590659852751268) |
+| 原句拆块 `sentence-segments` | 把连续文本拆成边界可见、可数的片段 | [@ALSK_ai](https://x.com/ALSK_ai/status/2108026744968298654) |
+| 散点关系图 `scatter-relation` | 用散点位置表达两变量关系，允许标记离群点 | [@doodlestein](https://x.com/doodlestein/status/2107806362621149433) |
+| 队列缓冲演示 `queue-buffer` | 任务经过提交、等待队列、处理端 | [@FahimFaisaal](https://x.com/FahimFaisaal/status/2109631569182982524) |
+| 缓存命中与淘汰 `cache-reuse` | 把重复读取、缓存命中和腾出空间做成连续状态 | [@dstartupkid](https://x.com/dstartupkid/status/2109225733382086866) |
+| 双波形叠加 `signal-superposition` | 用共用坐标尺度的三条波形展示叠加和抵消 | [@0x_kaero](https://x.com/0x_kaero/status/2113610053609464279) |
+| 钴蓝信息板 `cobalt-panel` | 蓝白图表和大面积页边色 | [@baptistelcx](https://x.com/baptistelcx/status/2103437700783038710) |
+| 横线批注纸 `ruled-margin` | 带页边线的横线笔记纸和蓝墨字 | [@youssef_aymanc](https://x.com/youssef_aymanc/status/2107466191178711054) |
+
+### awesome-ai-motion 扩充参考
+
+沿用同一画廊索引。交互案例只保留有明确叙事用途的表现手法，再实现为可逐帧渲染的本地动效。
+
+| 入库素材 | 本地实现参考 | 作者原帖 |
+|---|---|---|
+| 快捷键操作 `key-chord-demo` | 键帽与操作反馈同屏出现 | [@nikhilbhima](https://x.com/nikhilbhima/status/2109019765134213540) |
+| 周计划时间块 `weekly-timeblocks` | 日历格和时段卡片组织一周安排 | [@LexnLin](https://x.com/LexnLin/status/2104148233106723099) |
+| 并行任务甘特图 `critical-path` | 按共用工期展示任务并行与关键项 | [@marc_bara](https://x.com/marc_bara/status/2104166304177336520) |
+| 剪辑多轨对齐 `editing-tracks` | 共用播放头扫过剪辑轨道 | [@NFT_Chen](https://x.com/NFT_Chen/status/2102681172367323300) |
+| 注意力权重矩阵 `attention-grid` | 用受关注的词与权重解释注意力 | [@dotey](https://x.com/dotey/status/2103683057689522564) |
+| 按语义重排搜索结果 `semantic-rerank` | 用搜索结果卡片解释词面和语义排位 | [@antonioleivag](https://x.com/antonioleivag/status/2107833536669532671) |
+| 加权评分拆解 `weighted-decision` | 分别展示各项权重与相加结果 | [@dotey](https://x.com/dotey/status/2111097422810169575) |
+| 递归调用栈 `nested-calls` | 逐层进入嵌套，在停止条件处返回 | [@emollick](https://x.com/emollick/status/2103688362960019567) |
+| 前中后景拉焦 `focus-shift` | 以清晰度变化说明焦点移动 | [@RyanSael](https://x.com/RyanSael/status/2102591147927654847) |
+| 预算分配罐 `budget-jars` | 用计量容器展示预算的分配量与余额 | [@Issayaui](https://x.com/Issayaui/status/2107499606494126235) |
+| 知识关联图 `knowledge-links` | 用点线图表示可交叉的概念关联 | [@momoflilbit](https://x.com/momoflilbit/status/2105276821214532096) |
+| 朱红数据板 `red-metrics` | 朱红主视觉配数据面板 | [@Gregoirechp](https://x.com/Gregoirechp/status/2103977724796649763) |
+| 黑白大版 `mono-editorial` | 黑白高对比面积与字体层级 | [@Gdgtify](https://x.com/Gdgtify/status/2109859673742659812) |
+| 棱彩边框 `prism-trim` | 在深色面板上用双色边线组织信息 | [@basit_designs](https://x.com/basit_designs/status/2117933307585499192) |
+
+### awesome-ai-motion 第三批参考
+
+沿用上方记录的画廊索引。以下条目按案例简介中的表现手法重新设计，使用本地模板、示例文案和 CSS。
+
+| 入库素材 | 参考方向 | 作者原帖 |
+|---|---|---|
+| 句内修订回放 `inline-revision` | 在原句里划掉一个词组，再把修订嵌回原处 | [@galangaulia_](https://x.com/galangaulia_/status/2106223957506658698) |
+| 原文摘引与出处 `source-extract` | 从一段原文抽出连续引文并保留出处 | [@X7mdNet](https://x.com/X7mdNet/status/2105177788043157811) |
+| 书签翻页转章 `bookmark-turn` | 读书或教程跨章时翻走上一页，让书签落在新章 | [@BuildFastWithAI](https://x.com/BuildFastWithAI/status/2108055549200003356) |
+| 圆点接力转场 `dot-bridge` | 用一个圆点扩散成点阵，再收进下一段标题 | [@uxmiles](https://x.com/uxmiles/status/2104618175803609305) |
+| 文件传输进度 `transfer-stream` | 单个文件从来源传到目标，粒子流和进度同步推进 | [@manuelogomigo](https://x.com/manuelogomigo/status/2103614667038052364) |
+| 上下文容量与超限 `context-meter` | 逐个加入文档并标出超过容量的部分 | [@mablesjoseph](https://x.com/mablesjoseph/status/2105472483054735781) |
+| 名次交叉图 `rank-ribbons` | 把两期榜单按名次连线，展示谁上升、谁被反超 | [@kapishagarwal_](https://x.com/kapishagarwal_/status/2110370341050523999) |
+| 词根词缀合成 `word-assembly` | 把词根和词缀从分散的释义卡合入完整单词 | [@Peache0e](https://x.com/Peache0e/status/2109077256643477816) |
+| 开关与即时效果 `setting-effect` | 拨动一项设置，同时展示受它影响的具体内容 | [@kevin_t_ngo](https://x.com/kevin_t_ngo/status/2111974919353544757) |
+| 重复尝试概率 `trial-chance` | 单次概率固定、各次独立时，演示尝试多次至少成功一次的概率 | [@Lattice_Node](https://x.com/Lattice_Node/status/2106313749846249487) |
+| 棱镜分色 `prism-fan` | 让一束光折射成多束带标签的光线 | [@_goaltracker_](https://x.com/_goaltracker_/status/2109201684622913822) |
+| 双城时差换算 `zone-pair` | 把同一时刻换算到另一城市并显示是否跨日 | [@LiveTranscriber](https://x.com/LiveTranscriber/status/2106659260683948113) |
+| 卡片归档入夹 `file-gather` | 将几张分散的卡片收纳进同一文件夹 | [@wozu_co](https://x.com/wozu_co/status/2105662660779893062) |
+| 专注时段种植园 `focus-garden` | 每完成一段专注时间长出一株苗，空盆保留未完成的时段 | [@ayhankorkmaz_](https://x.com/ayhankorkmaz_/status/2106684612822896770) |
+| 中转行程票 `flight-ticket` | 用登机牌串起出发地、可选中转地和目的地 | [@priyansh0327](https://x.com/priyansh0327/status/2102472633057206409) |
+| 书脊衬线 `book-leaf` | 衬线字与下划线 | [@lochan_twt](https://x.com/lochan_twt/status/2107796331561730439) |
+| 粉黄网印 `ink-pop` | 黑白粉黄对比与网点 | [@aichrislee](https://x.com/aichrislee/status/2103878567540961335) |
+| 橙黑裁切版 `citrus-register` | 橙黄排版与裁切线 | [@karanb192](https://x.com/karanb192/status/2103690266633032177) |
+
+## MotionGit 模板合集
+
+参考 [MotionGit 目录](https://motiontemplates.github.io/all/) 的公开简介，按 OneDraft 的文稿意图拆成独立镜头与配色。以下为本地重新实现的 HTML、动画和 CSS，未引入原工程、配音、音乐、素材或服务。编号采用目录中的 repositoryId。
+
+| 本地条目 | 用途 | 参考条目 |
+|---|---|---|
+| 可可奶油线稿 `cream-etch` | 可可底手写知识笔记 | [124205 暖棕奶油线稿知识讲解](https://motiongit.com/@skgaga/warm-cream-line-knowledge) |
+| 黏土实验台 `soft-clay` | 立体压边和柔和色块 | [517652 黏土实验台 · 知识讲解模板](https://motiongit.com/@adunext/knowledge-explainer-clay) |
+| 靛蓝黄铜 `indigo-brass` | 靛蓝底与黄铜色双栏线 | [119278 同一张报纸 · 深靛黄铜知识讲解动画](https://motiongit.com/@qhx-hx/same-newspaper) |
+| 墨绿粉笔 `chalk-green` | 粉笔板书与擦拭纹理 | [173723 粉笔黑板 · 知识讲解模板](https://motiongit.com/@adunext/knowledge-explainer-chalkboard) |
+| 青柠演播室 `lime-studio` | 青柠色与深绿演播背景 | [776256 青柠口播版 46场景动效模板](https://motiongit.com/@erictan88315/green-ecosystem-presenter) |
+| 读者来信开场 `reader-mail` | 信封展开，抽出署名和一个具体问题 | [483591 一封读者来信](https://motiongit.com/@reedphase-5e9a42/douyin-talk-02-letter) |
+| 洗牌发章节 `deal-agenda` | 把要讲的议题从一副牌中依次发出，再突出当前一张 | [912092 牌桌洗牌](https://motiongit.com/@adunext/card-table-shuffle) |
+| 书脊上架选读 `spine-shelf` | 一本本竖排书脊落在书架上，抽出其中一本并说明选读理由 | [992 ONE FLOOR · 一层（图书馆轴测）](https://motiongit.com/@nxxxxxx/one-floor-axonometric) |
+| 相机光圈换章 `iris-mode` | 快门叶片闭合再打开，把上一节切换成下一节 | [172909 相机模式](https://motiongit.com/@adunext/camera-mode) |
+| 竖排名签落印 `name-plaque` | 在人物侧边竖排写入姓名、身份并落下方印 | [395313 竖排姓名身份卡](https://motiongit.com/@fangcs/name-plaque-card) |
+| 活动票根撕取 `ticket-invite` | 票根沿虚线撕开，将活动场次和参与方式分开呈现 | [416365 周末演出入场券](https://motiongit.com/@reedphase-5e9a42/dy-weekend-ticket) |
+| 权衡天平 `balance-scale` | 两端先平衡再向更重要的一侧倾斜 | [1317 失衡天平 · 情绪独白口播](https://motiongit.com/@73345/emotion-balance-monologue) |
+| 双轨延迟校准 `delay-caliper` | 两条毫秒刻度上的脉冲先错开再对齐，标出偏移方向和补偿量 | [560835 左右不在一个钟上 · 纸白时基](https://motiongit.com/@nxxxxxx/two-clocks) |
+| 球面航程估算 `globe-route` | 在经纬球上连接两组坐标，估算两地大圆距离 | [286972 经纬路线简报](https://motiongit.com/@route-studio-56a39b/route-world-brief) |
+| 固定增量与比例增长 `growth-race` | 同一起点每轮加固定值或按固定比例增长，两行同步推进并给出末轮值 | [808349 双色孔版 · 知识讲解模板](https://motiongit.com/@adunext/knowledge-explainer-riso) |
+| 长期使用成本对算 `cost-lifetime` | 并排拆出一次投入、持续月费和期末回收，算出同一时长下两种方案的净成本 | [479134 汽车 · 四笔账](https://motiongit.com/@adunext/industry-cars-ownership-costs) |
+| 区间巡检仪表 `band-gauges` | 逐项核对测量值有没有落在各自的目标区间，指针停在实测位置并给出偏高或偏低标记 | [502405 设备巡检读数台](https://motiongit.com/@workshop-studio-25158b/workshop-gauge-log) |
+| 量价双层图 `candle-volume` | 用开高低收四个值画每期蜡烛线，下层成交量逐期同步出现 | [287792 量价图表：K线突破与分时动画](https://motiongit.com/@oubaba95128/volume-price-kline-charts) |

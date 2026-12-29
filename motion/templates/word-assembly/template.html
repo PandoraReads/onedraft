@@ -1,0 +1,132 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "title",
+    "label": "短标题",
+    "default": "这个词是怎么长出来的？"
+  },
+  {
+    "id": "parts",
+    "label": "2–3 项，part 和 meaning",
+    "default": [
+      {
+        "part": "re",
+        "meaning": "再次"
+      },
+      {
+        "part": "read",
+        "meaning": "读"
+      },
+      {
+        "part": "ing",
+        "meaning": "动作名词"
+      }
+    ]
+  },
+  {
+    "id": "word",
+    "label": "完整拼写",
+    "default": "rereading"
+  },
+  {
+    "id": "meaning",
+    "label": "成词释义",
+    "default": "重读，重新阅读"
+  },
+  {
+    "id": "bg",
+    "label": "背景由工作台指定",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+
+  .canvas {
+    --accent: var(--accent-fill, var(--ink));
+    --reverse: var(--on-accent, var(--card));
+    --rule: var(--card-stroke, color-mix(in srgb, var(--ink) 32%, var(--card)));
+    --tint: color-mix(in srgb, var(--ink) 6%, var(--card));
+    inset: 9% 8% 13%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 36px;
+    color: var(--title-ink, var(--ink));
+    overflow-wrap: anywhere;
+    line-height: 1.23;
+  }
+  .canvas.portrait { bottom: 18%; gap: 52px; }
+  .canvas * { box-sizing: border-box; min-width: 0; }
+  .heading { font-weight: var(--title-weight, 800); font-size: 76px; letter-spacing: -.03em; }
+  .panel { position: relative; padding: 52px; border: 2px solid var(--rule);
+    border-radius: 22px; color: var(--ink); background: var(--card); font-size: 42px; }
+  .caption { font-size: 34px; line-height: 1.36; }
+  .tag { display: inline-block; background: var(--accent); color: var(--reverse);
+    border-radius: 8px; font-size: 32px; font-weight: 750; padding: 10px 22px; }
+  #root:not(.bg-paper) .canvas > :is(.heading,.caption) {
+    justify-self: start; background: var(--card); color: var(--ink);
+    border-radius: 12px; padding: 8px 22px;
+  }
+
+  .morphology { text-align: center; padding: 65px 36px; }
+  .parts { display: flex; justify-content: center; gap: 20px; }
+  .morpheme { background: var(--tint); flex: 1; font-size: 68px; font-weight: 800; padding: 24px 4px; border-top: 7px solid var(--pen-blue); }
+  .morpheme:nth-child(2) { border-color: var(--pen-red); }
+  .meaning { margin-top: 10px; font-size: 34px; font-weight: 500; }
+  .whole { font: bold 110px/1.2 Georgia, serif; margin: 42px 0 18px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const { V, el } = K;
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    const enter = (target, at, extra = {}) => {
+      tl.from(target, { autoAlpha: 0, y: 24, duration: .34, ease: 'power2.out', ...extra }, at);
+    };
+    const line = value => typeof value === 'string' ? value.trim() : '';
+    function list(value, limit) {
+      try {
+        const values = K.parse(value);
+        return Array.isArray(values) ? values.slice(0, limit) : [];
+      } catch { return []; }
+    }
+    enter(el('heading', line(V.title), null, canvas), 0);
+    const panel = el('panel morphology', null, null, canvas);
+    const row = el('parts', null, null, panel);
+    const parts = list(V.parts, 3);
+    const roots = parts.map(item => {
+      const root = el('morpheme', line(item?.part), null, row);
+      el('meaning', line(item?.meaning), null, root);
+      return root;
+    });
+    const whole = el('whole', line(V.word) || parts.map(p => line(p?.part)).join(''), null, panel);
+    enter(panel, .12);
+    roots.forEach((root, i) => {
+      enter(root, .25 + i * .23);
+      tl.to(root, { x: (i - (roots.length - 1) / 2) * -20, y: 14, duration: .36, yoyo: true, repeat: 1 }, .99);
+    });
+    enter(whole, 1.25, { letterSpacing: '.15em', y: -28, duration: .5 });
+    enter(el('tag', line(V.meaning), null, panel), 1.78);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

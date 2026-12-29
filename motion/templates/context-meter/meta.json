@@ -1,0 +1,14 @@
+{
+ "id": "context-meter",
+ "label": "上下文容量与超限",
+ "source": "https://x.com/mablesjoseph/status/2105472483054735781",
+ "duration": 4.0,
+ "intents": [
+  "pain",
+  "number"
+ ],
+ "slot": "body",
+ "tone": "数据",
+ "when": "逐个加入文档并标出超过容量的部分。使用同一单位的实际数值，适合解释上下文限制、磁盘或配额不足",
+ "example": "前两份材料已经占了六千，第三份加进去就超出一千。"
+}

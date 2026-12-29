@@ -1,0 +1,150 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "title",
+    "label": "短标题",
+    "default": "哪门课反超了？"
+  },
+  {
+    "id": "periods",
+    "label": "两个时期",
+    "default": [
+      "上周",
+      "本周"
+    ]
+  },
+  {
+    "id": "before",
+    "label": "前期排名，2–5 项，不重名",
+    "default": [
+      "听力课",
+      "语法课",
+      "精读课",
+      "口语课"
+    ]
+  },
+  {
+    "id": "after",
+    "label": "后期排名，名称与前期一致",
+    "default": [
+      "精读课",
+      "听力课",
+      "口语课",
+      "语法课"
+    ]
+  },
+  {
+    "id": "bg",
+    "label": "背景由工作台指定",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+
+  .canvas {
+    --accent: var(--accent-fill, var(--ink));
+    --reverse: var(--on-accent, var(--card));
+    --rule: var(--card-stroke, color-mix(in srgb, var(--ink) 32%, var(--card)));
+    --tint: color-mix(in srgb, var(--ink) 6%, var(--card));
+    inset: 9% 8% 13%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 36px;
+    color: var(--title-ink, var(--ink));
+    overflow-wrap: anywhere;
+    line-height: 1.23;
+  }
+  .canvas.portrait { bottom: 18%; gap: 52px; }
+  .canvas * { box-sizing: border-box; min-width: 0; }
+  .heading { font-weight: var(--title-weight, 800); font-size: 76px; letter-spacing: -.03em; }
+  .panel { position: relative; padding: 52px; border: 2px solid var(--rule);
+    border-radius: 22px; color: var(--ink); background: var(--card); font-size: 42px; }
+  .caption { font-size: 34px; line-height: 1.36; }
+  .tag { display: inline-block; background: var(--accent); color: var(--reverse);
+    border-radius: 8px; font-size: 32px; font-weight: 750; padding: 10px 22px; }
+  #root:not(.bg-paper) .canvas > :is(.heading,.caption) {
+    justify-self: start; background: var(--card); color: var(--ink);
+    border-radius: 12px; padding: 8px 22px;
+  }
+
+  .periods,.sides { display: flex; justify-content: space-between; }
+  .periods { border-bottom: 2px solid var(--rule); padding-bottom: 20px; }
+  .rank { position: relative; }
+  .side { width: 31%; }
+  .entry { display: flex; align-items: center; font-weight: 750; font-size: 38px; height: 96px; }
+  .right .entry { justify-content: end; }
+  .plot { position: absolute; left: 31%; top: 0; width: 38%; height: 100%; overflow: visible; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const { V, el } = K;
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    const enter = (target, at, extra = {}) => {
+      tl.from(target, { autoAlpha: 0, y: 24, duration: .34, ease: 'power2.out', ...extra }, at);
+    };
+    const line = value => typeof value === 'string' ? value.trim() : '';
+    function list(value, limit) {
+      try {
+        const values = K.parse(value);
+        return Array.isArray(values) ? values.slice(0, limit) : [];
+      } catch { return []; }
+    }
+    function svg(parent, tag, attrs) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
+      parent.append(node);
+      return node;
+    }
+    enter(el('heading', line(V.title), null, canvas), 0);
+    const panel = el('panel', null, null, canvas);
+    const before = list(V.before, 5).map(line);
+    const after = list(V.after, 5).map(line);
+    const periods = list(V.periods, 2);
+    const headers = el('periods caption', null, null, panel);
+    periods.forEach(label => el('period', line(label), null, headers));
+    const rank = el('rank sides', null, null, panel);
+    const valid = before.length >= 2 && before.length === after.length &&
+      new Set(before).size === before.length && before.every(item => item && after.includes(item));
+    enter(panel, .1);
+    if (valid) {
+      const left = el('side', null, null, rank);
+      const right = el('side right', null, null, rank);
+      const plot = svg(rank, 'svg', { class: 'plot', viewBox: '0 0 400 ' + before.length * 96, preserveAspectRatio: 'none' });
+      before.forEach((name, i) => {
+        const j = after.indexOf(name);
+        const from = 48 + i * 96, to = 48 + j * 96;
+        const edge = svg(plot, 'path', { class: 'ribbon', d: 'M0 ' + from + ' C190 ' + from + ' 210 ' + to + ' 400 ' + to,
+          stroke: j === 0 ? 'var(--pen-red)' : 'var(--pen-blue)', fill: 'none', 'stroke-width': j === 0 ? 14 : 6,
+          pathLength: 1, 'stroke-dasharray': 1, 'stroke-dashoffset': 1 });
+        enter(el('entry', (i + 1) + '  ' + name, null, left), .28 + .09 * i);
+        tl.to(edge, { attr: { 'stroke-dashoffset': 0 }, duration: .78 }, .68 + .1 * i);
+      });
+      after.forEach((name, i) => enter(el('entry', name + '  ' + (i + 1), null, right), 1.49 + .09 * i));
+    } else {
+      el('caption', '请填写两份名称相同、各项唯一的排名。', null, rank);
+    }
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

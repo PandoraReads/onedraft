@@ -1,0 +1,33 @@
+/* 风格包：浅底推演 (sandbox)。原理分解和过程推演。蓝黄绿固定区域，跟着同一对象看变化。 */
+/* 分类：平面排版 */
+:root {
+  --paper: #F5F1E7;
+  --paper-dot: #D5D8D5;
+  --ink: #172A43;
+  --ink-soft: #4F6379;
+  --title-ink: #172A43;
+  --marker: #CBE2FF;
+  --marker-alpha: .72;
+  --kw: #CBE2FF;
+  --pen-red: #E6A528;
+  --pen-blue: #2C8976;
+  --card: #FFFDF5;
+  --card-stroke: #D5D8D5;
+  --accent-fill: #235FB4;
+  --on-accent: #FFFFFF;
+  --font-hand: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',sans-serif;
+  --title-weight: 800;
+  --stroke: 3px;
+  --roughness: 0;
+  --radius: 12;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: radial-gradient(var(--paper-dot) 1.6px,transparent 1.8px);
+  --paper-size: 36px 36px;
+  --paper-pos: 0 0;
+}
+.station:nth-child(1) {background:#D9E9FF}
+.station:nth-child(2) {background:#FFE9AD}
+.station:nth-child(3) {background:#C4EDDC}
+#root.journey .station:not(.on) {border-color:#23395940}

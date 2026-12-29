@@ -51,14 +51,16 @@
   (function () {
     const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
     const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.95);
+    const cues = K.parse(K.V._item_times) || [];
 
     const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
     const bs = (K.parse(K.V.blocks) || []).slice(0, 7), n = bs.length, cols = ['#E5372B', '#2F6FE0', '#F5C518', '#2BA84A', '#F28C28', '#8E44AD'];
     const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
     const top = (K.V.title ? T.bottom : H * .06) + 80 * S, bot = H * .9, bh = Math.min((bot - top) / (n + .6), 110 * S), stud = bh * .22;
     const bwMax = W * (portrait ? .8 : .5), fs = Math.min(bh * .4, (portrait ? 46 : 40) * S);
-    let t = .5;
+    const t = (cues[n - 1] ?? (.5 + (n - 1) * .45)) + .45;
     bs.forEach((b, i) => {
+      const t = cues[i] ?? (.5 + i * .45);
       const w = bwMax * (1 - i * .07), x = (W - w) / 2 + (i % 2 ? 1 : -1) * W * .015, y = bot - (i + 1) * bh, col = cols[i % cols.length];
       const g = SV('g'); document.getElementById('ink').appendChild(g);
       K.path(K.shape(x, y, w, bh, 6 * S), '#1A1A1A', 3 * S, col, g);
@@ -68,7 +70,6 @@
       const lb = K.el('bk-l', b, { left: x + 'px', top: y + 'px', width: w + 'px', height: bh + 'px', fontSize: fs + 'px' });
       tl.fromTo([g, lb], { y: -H * .9, opacity: 1 }, { y: 0, duration: .45, ease: 'bounce.out' }, t);
       tl.set([g, lb], { opacity: 0 }, 0); tl.set([g, lb], { opacity: 1 }, t);
-      t += .45;
     });
     if (K.V.top) { const f = K.el('f-lab', K.V.top, { fontSize: (portrait ? 54 : 48) * S + 'px' }); f.style.left = W / 2 - f.offsetWidth / 2 + 'px'; f.style.top = bot - n * bh - stud - f.offsetHeight - 10 * S + 'px';
       tl.fromTo(f, { opacity: 0, y: 30 * S, scale: .6 }, { opacity: 1, y: 0, scale: 1, duration: .4, ease: 'back.out(2.5)' }, t + .2); }

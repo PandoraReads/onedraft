@@ -1,0 +1,14 @@
+{
+ "id": "candle-volume",
+ "label": "量价双层图",
+ "source": "https://motiongit.com/@oubaba95128/volume-price-kline-charts",
+ "duration": 4.3,
+ "intents": [
+  "trend",
+  "news"
+ ],
+ "slot": "body",
+ "tone": "数据",
+ "when": "用开高低收四个值画每期蜡烛线，下层成交量逐期同步出现。仅用于明确提供完整数据的复盘，红涨绿跌",
+ "example": "这组示例里，最后一期收盘价上升，成交量也超过了前五期。"
+}

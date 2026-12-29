@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "任务是怎么排队的", "input": "提交", "buffer": "等待队列", "output": "取走处理", "items": ["片头素材", "讲解录屏", "字幕文件"], "bg": "paper"};

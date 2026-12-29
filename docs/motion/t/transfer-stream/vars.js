@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "这份笔记传到哪了？", "file": "Reading notes.pdf", "sender": "本机", "receiver": "资料库", "progress": 80, "bg": "paper"};
