@@ -1,0 +1,126 @@
+{
+ "files": {
+  "01 出站.mp4": {
+   "kind": "video",
+   "audio": false,
+   "width": 960,
+   "height": 540,
+   "duration": 3.0,
+   "created": "",
+   "stamp": "9cf2ca64d15aea4fbddfa4b2",
+   "name": "01 出站.mp4",
+   "shots": [
+    {
+     "start": 0,
+     "end": 2,
+     "tag": "keep",
+     "label": "车门拉开，南街站",
+     "fingerprint": "",
+     "frame": "9cf2ca64d15aea4fbddfa4b2_1000.jpg"
+    }
+   ],
+   "words": []
+  },
+  "02 雨中街口.mp4": {
+   "kind": "video",
+   "audio": false,
+   "width": 960,
+   "height": 540,
+   "duration": 4.0,
+   "created": "",
+   "stamp": "b2a167ef43adf8085d30084b",
+   "name": "02 雨中街口.mp4",
+   "shots": [
+    {
+     "start": 0.4,
+     "end": 3.4,
+     "tag": "keep",
+     "label": "下雨，行人经过书店",
+     "fingerprint": "",
+     "frame": "b2a167ef43adf8085d30084b_1900.jpg"
+    }
+   ],
+   "words": []
+  },
+  "03 书店.mp4": {
+   "kind": "video",
+   "audio": false,
+   "width": 960,
+   "height": 540,
+   "duration": 4.0,
+   "created": "",
+   "stamp": "b2f9f944d7e05271d6a215aa",
+   "name": "03 书店.mp4",
+   "shots": [
+    {
+     "start": 0.3,
+     "end": 3.3,
+     "tag": "star",
+     "label": "店门挂出打烊牌",
+     "fingerprint": "",
+     "frame": "b2f9f944d7e05271d6a215aa_1800.jpg"
+    }
+   ],
+   "words": []
+  },
+  "04 屋檐下.mp4": {
+   "kind": "video",
+   "audio": false,
+   "width": 960,
+   "height": 540,
+   "duration": 5.0,
+   "created": "",
+   "stamp": "a4f920c91e75cd656b6311e7",
+   "name": "04 屋檐下.mp4",
+   "shots": [
+    {
+     "start": 0.1,
+     "end": 4.1,
+     "tag": "keep",
+     "label": "在屋檐下翻书",
+     "fingerprint": "",
+     "frame": "a4f920c91e75cd656b6311e7_2100.jpg"
+    }
+   ],
+   "words": []
+  },
+  "翻页.wav": {
+   "kind": "audio",
+   "audio": true,
+   "width": 0,
+   "height": 0,
+   "duration": 1.1,
+   "created": "",
+   "stamp": "ebbbca1d997d2486a9f8beea",
+   "name": "翻页.wav",
+   "shots": [],
+   "words": []
+  },
+  "车门.wav": {
+   "kind": "audio",
+   "audio": true,
+   "width": 0,
+   "height": 0,
+   "duration": 1.7,
+   "created": "",
+   "stamp": "269c1b99db99fd18b8b5fafb",
+   "name": "车门.wav",
+   "shots": [],
+   "words": []
+  },
+  "雨声.wav": {
+   "kind": "audio",
+   "audio": true,
+   "width": 0,
+   "height": 0,
+   "duration": 13.0,
+   "created": "",
+   "stamp": "29dd1fb63430abe939577231",
+   "name": "雨声.wav",
+   "shots": [],
+   "words": []
+  }
+ },
+ "captions": [],
+ "warnings": []
+}

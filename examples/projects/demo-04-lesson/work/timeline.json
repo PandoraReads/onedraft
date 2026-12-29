@@ -1,0 +1,164 @@
+{
+ "name": "04 读懂一句话 · 口播与录屏讲解",
+ "canvas": "16x9",
+ "duration": 26.03,
+ "aroll": {
+  "src": "projects/demo-04-lesson/raw/口播.mp4",
+  "roughcut": "projects/demo-04-lesson/work/roughcut.json",
+  "pip": {
+   "shape": "circle",
+   "corner": "bl"
+  },
+  "pip_spans": [],
+  "camera_spans": []
+ },
+ "captions": {
+  "src": "projects/demo-04-lesson/work/captions.json",
+  "font": "字语叙黑体_粗体",
+  "size": 9,
+  "color": "#FFFFFF",
+  "stroke": null,
+  "bg": {
+   "color": "#111617",
+   "alpha": 0.93,
+   "round": 0.22,
+   "height": 0.17,
+   "width": 0.2
+  },
+  "keywords": {
+   "color": "#C2F75A",
+   "scale": 1.05
+  },
+  "anim_in": null,
+  "karaoke": false,
+  "landscape": {
+   "size": 7.5,
+   "y_ui": -760
+  },
+  "keyword_list": [
+   "两个词",
+   "场地",
+   "旅行",
+   "泡汤",
+   "自己的经历",
+   "航班",
+   "计划",
+   "词典",
+   "预订"
+  ]
+ },
+ "narration": {
+  "transcript": "projects/demo-04-lesson/work/transcript_cut.json"
+ },
+ "overlays": [
+  {
+   "clip_id": "SC",
+   "src": "projects/demo-04-lesson/work/tracks/media-ae76973bd0359e945328.mp4",
+   "start": 8.47,
+   "end": 14.74,
+   "track": "录屏"
+  },
+  {
+   "clip_id": "P",
+   "src": "projects/demo-04-lesson/work/tracks/motion-P.mp4",
+   "start": 0.12,
+   "end": 8.47,
+   "track": "动效 1",
+   "events": [
+    {
+     "at": "L3",
+     "action": "focus",
+     "index": 1,
+     "time": 5.23
+    }
+   ]
+  },
+  {
+   "clip_id": "R",
+   "src": "projects/demo-04-lesson/work/tracks/motion-R.mov",
+   "start": 8.47,
+   "end": 14.74,
+   "track": "动效 1",
+   "resume": "P",
+   "blend": "alpha",
+   "events": [
+    {
+     "at": "L4",
+     "action": "focus",
+     "index": 2,
+     "time": 8.47
+    }
+   ],
+   "target": "SC"
+  },
+  {
+   "clip_id": "Q",
+   "src": "projects/demo-04-lesson/work/tracks/motion-Q.mp4",
+   "start": 14.74,
+   "end": 25.88,
+   "track": "动效 1",
+   "resume": "P",
+   "events": [
+    {
+     "at": "L6",
+     "action": "focus",
+     "index": 2,
+     "time": 14.74
+    },
+    {
+     "at": "L8",
+     "action": "focus",
+     "index": 3,
+     "time": 20.07
+    }
+   ]
+  }
+ ],
+ "titles": [],
+ "sfx": [],
+ "sfx_auto": {
+  "titles": false,
+  "min_gap": 3.0,
+  "same_sound_gap": 8.0,
+  "skip": [
+   [
+    14.74,
+    17.72
+   ],
+   [
+    11.3,
+    14.74
+   ],
+   [
+    17.72,
+    20.07
+   ]
+  ]
+ },
+ "packaging": "od-console",
+ "track_revision": "0e3a866ca7ab64a991aeeeaef4f90a2904ef524aaf4067097465e474ff84b200",
+ "visual_audit": [],
+ "edit": {
+  "key_line": "L6",
+  "key_at": 14.74,
+  "plain": [
+   [
+    14.74,
+    17.72,
+    "L6"
+   ],
+   [
+    11.3,
+    14.74,
+    "L5"
+   ],
+   [
+    17.72,
+    20.07,
+    "L7"
+   ]
+  ],
+  "quiet": null,
+  "pause": 0.51
+ }
+}

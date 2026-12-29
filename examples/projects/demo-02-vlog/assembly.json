@@ -1,0 +1,77 @@
+{
+ "version": 1,
+ "plan": {
+  "clips": [
+   {
+    "id": "c15f7338601c9",
+    "source": "01 出站.mp4",
+    "in": 0,
+    "out": 2,
+    "basis": "scene",
+    "note": "车门拉开，南街站",
+    "volume": 0
+   },
+   {
+    "id": "cbf0c60a9479f",
+    "source": "02 雨中街口.mp4",
+    "in": 0.4,
+    "out": 3.4,
+    "basis": "scene",
+    "note": "下雨，行人经过书店",
+    "volume": 0
+   },
+   {
+    "id": "c7f37863f1687",
+    "source": "03 书店.mp4",
+    "in": 0.3,
+    "out": 3.3,
+    "basis": "scene",
+    "note": "店门挂出打烊牌",
+    "volume": 0
+   },
+   {
+    "id": "c173973c9dc12",
+    "source": "04 屋檐下.mp4",
+    "in": 0.1,
+    "out": 4.1,
+    "basis": "scene",
+    "note": "在屋檐下翻书",
+    "volume": 0
+   }
+  ],
+  "sounds": [
+   {
+    "id": "S0",
+    "anchor": "c15f7338601c9",
+    "source": "车门.wav",
+    "in": 0,
+    "out": 1.69,
+    "offset": 0,
+    "role": "effect",
+    "volume": 0.72
+   },
+   {
+    "id": "S1",
+    "anchor": "cbf0c60a9479f",
+    "source": "雨声.wav",
+    "in": 0,
+    "out": 10.5,
+    "offset": -0.5,
+    "role": "ambient",
+    "volume": 0.7
+   },
+   {
+    "id": "S3",
+    "anchor": "c173973c9dc12",
+    "source": "翻页.wav",
+    "in": 0,
+    "out": 1.1,
+    "offset": 1.17,
+    "role": "effect",
+    "volume": 0.72
+   }
+  ]
+ },
+ "history": [],
+ "redo": []
+}

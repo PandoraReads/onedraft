@@ -1,0 +1,23 @@
+{
+ "id": "demo-03-mix",
+ "title": "03 实录对稿与局部混剪",
+ "aspect": "16x9",
+ "style": "handdrawn-notes",
+ "style_custom": false,
+ "mode": "footage",
+ "aroll": "",
+ "camera": "",
+ "camera_offset": 0,
+ "screens": {},
+ "script": "script.json",
+ "gap_keep": 1.5,
+ "bgm": "",
+ "bgm_volume": 0.22,
+ "look": "",
+ "pip_on_broll": true,
+ "motion_transparent": false,
+ "created": "2026-12-29 17:35",
+ "video_type": "explainer",
+ "packaging": "od-console",
+ "demo": true
+}

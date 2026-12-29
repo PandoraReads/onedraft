@@ -263,7 +263,7 @@ def main():
     try:
         import pymediainfo
         loc = OP.ensure_utf8_locale()
-        raw = os.path.join(res, "examples", "projects", "demo-first-video", "raw")
+        raw = os.path.join(res, "examples", "projects", "demo-04-lesson", "raw")
         cjk = next((os.path.join(raw, f) for f in sorted(os.listdir(raw)) if not f.isascii()), None)
         info = pymediainfo.MediaInfo.parse(cjk, mediainfo_options={"File_TestContinuousFileNames": "0"}) if cjk else None
         read_ok = bool(info and info.tracks)

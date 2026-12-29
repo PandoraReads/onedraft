@@ -18,7 +18,7 @@ import od_paths as OP   # noqa: E402
 import examples as EX   # noqa: E402
 import pipeline as P    # noqa: E402
 
-PID = "demo-first-video"
+PID = "demo-04-lesson"
 
 
 def wait(pid):
@@ -32,6 +32,18 @@ def main():
     made = EX.auto_first_run()   # 和第一次打开窗口时一样：数据目录是空的就载入示例
     if PID not in (made.get("projects") or []) and not (OP.PROJECTS / PID).exists():
         sys.exit("示例项目没有载入")
+    import assembly
+    intern = "demo-01-intern"
+    settings = P.load(intern)
+    timeline = P.jload(P.W(intern)/"timeline.json")
+    P.TE.require_current(P, intern, settings, timeline)
+    P.delivery.check_preview(P, intern, timeline)
+    if not settings.get("voice_audio") or not (P.pdir(intern)/"raw"/settings["voice_audio"]).is_file():
+        sys.exit("01 示例缺少本地旁白")
+    for pid in ("demo-02-vlog", "demo-03-mix"):
+        view = assembly.handle(P, pid, {"act": "view"})
+        if not view["ready"] or view["plan_issue"] or not view["timeline"]["clips"]:
+            sys.exit(f"{pid} 示例预览或素材索引异常")
     if not P.run(PID, [s for s, _ in P.STAGES if s != "push"]): sys.exit("示例项目已经在运行")
     st = wait(PID)
     ran = [s for s, _ in P.STAGES if s != "push"]
@@ -43,6 +55,7 @@ def main():
     if not prev.exists() or prev.stat().st_size < 100_000: sys.exit("预览成片没有生成")
     caps = json.loads((W(PID) / "captions.json").read_text(encoding="utf-8")).get("captions") if (W(PID) / "captions.json").exists() else []
     if not caps: sys.exit("字幕没有生成")
+    if st.get("preview_warning"): sys.exit(st["preview_warning"])
     os.makedirs(OP.jianying_drafts_dir(), exist_ok=True)   # 草稿目录得先在（用户那边是剪映建的；这里指向测试目录）
     if not P.run(PID, ["push"]): sys.exit("推送阶段已经在运行")
     st = wait(PID)

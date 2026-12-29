@@ -1,0 +1,92 @@
+{
+ "name": "02 下雨的书店 · 无口播 Vlog",
+ "aroll": [
+  {
+   "src": "projects/demo-02-vlog/raw/01 出站.mp4",
+   "track": "现场画面",
+   "start": 0.0,
+   "cut_end": 2.0,
+   "audio_prep": null,
+   "volume": 0,
+   "cuts": [
+    {
+     "src_start": 0,
+     "src_end": 2,
+     "speed": 1.0
+    }
+   ]
+  },
+  {
+   "src": "projects/demo-02-vlog/raw/02 雨中街口.mp4",
+   "track": "现场画面",
+   "start": 2.0,
+   "cut_end": 5.0,
+   "audio_prep": null,
+   "volume": 0,
+   "cuts": [
+    {
+     "src_start": 0.4,
+     "src_end": 3.4,
+     "speed": 1.0
+    }
+   ]
+  },
+  {
+   "src": "projects/demo-02-vlog/raw/03 书店.mp4",
+   "track": "现场画面",
+   "start": 5.0,
+   "cut_end": 8.0,
+   "audio_prep": null,
+   "volume": 0,
+   "cuts": [
+    {
+     "src_start": 0.3,
+     "src_end": 3.3,
+     "speed": 1.0
+    }
+   ]
+  },
+  {
+   "src": "projects/demo-02-vlog/raw/04 屋檐下.mp4",
+   "track": "现场画面",
+   "start": 8.0,
+   "cut_end": 12.0,
+   "audio_prep": null,
+   "volume": 0,
+   "cuts": [
+    {
+     "src_start": 0.1,
+     "src_end": 4.1,
+     "speed": 0.9999999999999999
+    }
+   ]
+  }
+ ],
+ "canvas": "16x9",
+ "duration": 12.0,
+ "location_audio": [
+  {
+   "src": "projects/demo-02-vlog/work/footage/sound-ba15fb48ce615496460937a7.wav",
+   "start": 0.0,
+   "end": 1.69,
+   "volume": 0.72,
+   "track": "音效1"
+  },
+  {
+   "src": "projects/demo-02-vlog/work/footage/sound-04747c36fea7bb0d795c58ee.wav",
+   "start": 1.5,
+   "end": 12.0,
+   "volume": 0.7,
+   "track": "环境声2"
+  },
+  {
+   "src": "projects/demo-02-vlog/work/footage/sound-2233442243ea5f9c04ae940f.wav",
+   "start": 9.17,
+   "end": 10.27,
+   "volume": 0.72,
+   "track": "音效3"
+  }
+ ],
+ "overlays": [],
+ "assembly_revision": "b818e9021dd35215c5292e740778a348179907e603bcd0b7a49b3b3fd56e3c46"
+}
