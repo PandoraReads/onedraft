@@ -173,11 +173,29 @@ try {
                 try { Write-Host "   包里的 Chromium 进程 $($q.Id)：窗口句柄 $($q.MainWindowHandle)，会话 $($q.SessionId)" } catch {}
             }
         } else {
-            $until = (Get-Date).AddSeconds(60)
-            do {
-                Start-Sleep -Seconds 1
-                $w.Refresh()
-            } while ($w.MainWindowTitle -notmatch 'OneDraft' -and (Get-Date) -lt $until -and -not $p.HasExited)
+            foreach ($path in @("/", "/web/app.js", "/web/app.css")) {
+                try {
+                    $resp = Invoke-WebRequest -Uri "http://127.0.0.1:$Port$path" -UseBasicParsing -TimeoutSec 8
+                    Write-Host "HTTP $path $($resp.StatusCode) $($resp.RawContentLength) title=$($resp.Content -match '<title>OneDraft')"
+                } catch { Write-Host "HTTP failed $path $_" }
+            }
+            Start-Sleep -Seconds 10
+            $w.Refresh()
+            Write-Host "Original title $($w.MainWindowTitle)"
+            Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" | ForEach-Object { Write-Host ($_.CommandLine.Substring(0,[math]::Min(130,$_.CommandLine.Length))) }
+            $file = $w.Path
+            $n = 0
+            foreach ($opts in @('--disable-background-mode','--disable-gpu','--disable-extensions','--disable-gpu --disable-extensions')) {
+                $n++
+                $profile = "C:\od\test-profile-$n"
+                $proc = Start-Process $file -ArgumentList "--app=http://127.0.0.1:$Port/ --no-first-run --no-default-browser-check --user-data-dir=$profile --enable-logging --log-file=C:\od\check$n.log $opts" -PassThru
+                Start-Sleep -Seconds 7
+                $proc.Refresh()
+                Write-Host "Probe $opts $($proc.MainWindowTitle)"
+                if (Test-Path "C:\od\check$n.log") { Get-Content "C:\od\check$n.log" -Tail 6 | ForEach-Object { Write-Host $_.Substring(0,[math]::Min(230,$_.Length)) } }
+                if (-not $proc.HasExited) { $null = $proc.CloseMainWindow(); $null = $proc.WaitForExit(3000) }
+            }
+            $w.Refresh()
             if ($w.MainWindowTitle -notmatch 'OneDraft') { $script:failed += "OneDraft page did not load" }
             Start-Sleep -Seconds 10
             $w.Refresh()
