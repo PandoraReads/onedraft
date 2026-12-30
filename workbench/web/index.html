@@ -6,14 +6,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OneDraft · 从选题到成片</title>
 <script>try{var p=localStorage.getItem("od-theme");if(p==="auto")p=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=p==="dark"?"studio":"garden"}catch(e){document.documentElement.dataset.theme="garden"}</script>
+<link rel="stylesheet" href="/web/music-analysis.css">
 <link rel="stylesheet" href="/web/app.css">
 <link rel="stylesheet" href="/web/drafts.css">
 <link rel="stylesheet" href="/web/review.css">
 <link rel="stylesheet" href="/web/fit.css">
 <link rel="stylesheet" href="/web/ai.css">
+<link rel="stylesheet" href="/web/model-routes.css">
 <link rel="stylesheet" href="/web/home.css">
 <link rel="stylesheet" href="/web/theme.css">
 <link rel="stylesheet" href="/web/project_agent.css">
+<link rel="stylesheet" href="/web/talk-preview.css">
+<link rel="stylesheet" href="/web/motion-versions.css">
+<link rel="stylesheet" href="/web/motion-storage.css">
+<link rel="stylesheet" href="/web/tracks.css">
+<link rel="stylesheet" href="/web/assembly.css">
+<link rel="stylesheet" href="/web/presenter.css">
+<link rel="stylesheet" href="/web/direction.css">
+<link rel="stylesheet" href="/web/skills.css">
+<link rel="stylesheet" href="/web/dialogs.css">
+<link rel="stylesheet" href="/web/surfaces.css">
+<link rel="stylesheet" href="/web/pack-controls.css">
 </head>
 <body>
 <header class="top">
@@ -69,10 +82,12 @@
   <!-- 素材库 -->
   <section id="tab-library" class="tab">
     <div class="subnav" id="libNav">
-      <button data-sub="layouts" class="on">Motion 版式 · 风格</button>
+      <button data-sub="layouts" class="on">Motion 版式</button>
+      <button data-sub="packaging">整片包装</button>
       <button data-sub="bgcards">背景卡</button>
       <button data-sub="audio">音乐 · 音效</button>
       <button data-sub="text">剪映素材</button>
+      <button data-sub="motion-storage">动效清理</button>
       <button data-sub="patterns">标题 · 封面 · 开头 · 结构</button>
     </div>
     <div class="libbody" id="libBody"></div>
@@ -90,23 +105,41 @@
 </main>
 
 <div class="modal" id="modal" hidden><div class="mbox" id="mbox"></div></div>
-<div class="toast" id="toast" hidden></div>
+<div class="toast" id="toast" role="status" aria-atomic="true" hidden></div>
 <script>/* 12-11 样式表没加载上（比如刚好碰上后台重启）就自动再取一次，不用手动刷新 */
 (function(){function chk(n){document.querySelectorAll('link[rel="stylesheet"]').forEach(function(l){var ok=false;try{ok=!!(l.sheet&&l.sheet.cssRules.length)}catch(e){ok=true}
 if(!ok){var u=l.href.split('?')[0]+'?retry='+Date.now();var nl=l.cloneNode();nl.href=u;l.parentNode.insertBefore(nl,l);l.remove();}});if(n<3)setTimeout(function(){chk(n+1)},2500);}
 window.addEventListener('load',function(){setTimeout(function(){chk(0)},800)});})();</script>
 <script src="/web/icons.js"></script>
+<script src="/web/dialogs.js"></script>
+<script src="/web/presenter.js"></script>
+<script src="/web/pack-controls.js"></script>
 <script src="/web/pkgset.js"></script>
+<script src="/web/talk-player.js"></script>
+<script src="/web/talk-preview.js"></script>
+<script src="/web/timeline-ui.js"></script>
+<script src="/web/motion-versions.js"></script>
+<script src="/web/motion-storage.js"></script>
+<script src="/web/clip-media.js"></script>
+<script src="/web/music-analysis.js"></script>
+<script src="/web/tracks.js"></script>
+<script src="/web/cut-studio.js"></script>
+<script src="/web/assembly.js"></script>
+<script src="/web/direction.js"></script>
+<script src="/web/skills.js"></script>
+<script src="/web/project-voice.js"></script>
 <script src="/web/app.js"></script>
 <script src="/web/drafts.js"></script>
 <script src="/web/review.js"></script>
 <script src="/web/review2.js"></script>
+<script src="/web/model-routes.js"></script>
 <script src="/web/ai.js"></script>
 <script src="/web/writer.js"></script>
   <script src="/web/broll.js"></script>
 <script src="/web/bdai.js"></script>
 <script src="/web/home.js"></script>
 <script src="/web/setup.js"></script>
+<script src="/web/studio.js"></script>
 <script src="/web/project_agent.js"></script>
 </body>
 </html>

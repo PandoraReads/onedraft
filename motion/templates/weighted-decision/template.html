@@ -1,0 +1,85 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"title","label":"短标题","default":"我的评分怎么算出来"},{"id":"criteria","label":"2–5 项。label、score（0–100）、weight（非负相对权重）","default":[{"label":"准确率","score":90,"weight":60},{"label":"速度","score":80,"weight":25},{"label":"价格","score":70,"weight":15}]},{"id":"bg","label":"背景（通常由工作台指定）","default":"paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+
+  .canvas { inset: 8% 8% 12%; display: grid; align-content: center; gap: calc(24 * var(--u)); }
+  .canvas.portrait { bottom: 18%; }
+  .heading { color: var(--title-ink); font-size: calc(66 * var(--u)); font-weight: var(--title-weight); line-height: 1.15; overflow-wrap: anywhere; }
+  .note { color: var(--title-ink); font-size: calc(29 * var(--u)); line-height: 1.34; overflow-wrap: anywhere; }
+  .panel, .tile { box-sizing: border-box; background: var(--card); color: var(--ink); border: 2px solid var(--card-stroke); border-radius: calc(10 * var(--u)); min-width: 0; }
+  .panel { padding: calc(24 * var(--u)); }
+  .headline { font-size: calc(36 * var(--u)); font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; }
+  .small { font-size: calc(26 * var(--u)); line-height: 1.18; overflow-wrap: anywhere; }
+  .accent { background: var(--accent-fill); color: var(--on-accent); }
+  .canvas > [hidden] { display: none; }
+  #root:is(.bg-transparent, .bg-green, .bg-white) :is(.heading, .note) {
+    justify-self: start; padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(5 * var(--u)); background: var(--card); color: var(--ink);
+  }
+  .formula { display: grid; gap: calc(10 * var(--u)); }
+  .table-head, .term { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3,minmax(0,.72fr)); gap: calc(5 * var(--u)); align-items: center; }
+  .table-head { color: var(--ink-soft); }
+  .term { padding: calc(10 * var(--u)) calc(12 * var(--u)); }
+  .metric { text-align: center; font-variant-numeric: tabular-nums; }
+  .total { justify-self: end; padding: calc(12 * var(--u)) calc(25 * var(--u)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const { V, el, parse } = K;
+    const pace = Math.min(1, __DUR__ / 3);
+    const text = (value, max) => typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '';
+    const array = (value, max) => {
+      try { const data = parse(value); return Array.isArray(data) ? data.slice(0, max) : []; }
+      catch { return []; }
+    };
+    const num = (value, fallback) => value != null && String(value).trim() && Number.isFinite(Number(value)) ? Number(value) : fallback;
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    canvas.style.setProperty('--u', `${S}px`);
+    const heading = el('heading', text(V.title, 24), null, canvas);
+    heading.hidden = !heading.textContent;
+    const reveal = (targets, at, options = {}) => tl.from(targets, { autoAlpha: 0, y: 14 * S, duration: 0.25 * pace, ...options }, at * pace);
+    reveal(heading, 0);
+    const values = array(V.criteria, 5).map(row => ({ label: text(row?.label, 11), score: clamp(num(row?.score, 0), 0, 100), weight: clamp(num(row?.weight, 0), 0, 100000) })).filter(row => row.label);
+    const weight = values.reduce((sum, row) => sum + row.weight, 0);
+    const panel = el('panel formula', null, null, canvas);
+    const head = el('table-head small', null, null, panel);
+    ['指标','得分','权重','贡献分'].forEach((label, i) => el(i ? 'metric' : 'metric-name', label, null, head));
+    const score = row => weight > 0 ? row.score * row.weight / weight : 0;
+    const format = value => new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 1 }).format(value);
+    const terms = values.map(row => {
+      const term = el('tile term small', null, null, panel);
+      el('metric-name', row.label, null, term);
+      el('metric', format(row.score), null, term);
+      el('metric', weight > 0 ? `${format(row.weight / weight * 100)}%` : '—', null, term);
+      el('metric', weight > 0 ? format(score(row)) : '—', null, term);
+      return term;
+    });
+    const total = el('tile total headline accent', weight > 0 ? `总分 ${format(values.reduce((sum, row) => sum + score(row), 0))}` : '请给至少一项填写权重', null, panel);
+    reveal(panel, 0.14);
+    reveal(terms, 0.48, { stagger: 0.17 * pace });
+    reveal(total, 0.75 + 0.17 * terms.length);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+/* 风格包：墨绿粉笔 (chalk-green)。绿黑板、灰白粉笔字和黄色重点，带擦拭纹理。适合公式和课堂推演。 */
+/* 分类：速写板书 */
+:root {
+  --paper: #123D35;
+  --paper-dot: #91B5A4;
+  --ink: #F5F6E2;
+  --ink-soft: #C1D6CD;
+  --title-ink: #F5F6E2;
+  --marker: #E8DB76;
+  --marker-alpha: .45;
+  --kw: color-mix(in srgb, #E8DB76 42%, transparent);
+  --hl-radius: 0;
+  --pen-red: #FFAE94;
+  --pen-blue: #96E7EF;
+  --card: #1B493E;
+  --card-stroke: #91B5A4;
+  --shadow-color: #F5F6E2;
+  --accent-fill: #FFE47F;
+  --on-accent: #12332D;
+  --font-hand: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', serif;
+  --title-weight: 800;
+  --stroke: 2px;
+  --roughness: 0;
+  --radius: 8;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: repeating-linear-gradient(172deg,transparent 0 5px,#EFEDD607 6px 7px,transparent 8px 12px),radial-gradient(ellipse at 25% 20%,#5D948344, transparent 80%);
+  --paper-pos: 0 0;
+  --paper-size: 100% 100%;
+}
+html #root.bg-paper .heading {text-shadow:1px 1px 2px #FFEBC877} html #root.bg-paper .panel {border:3px dashed #B4C8B999}

@@ -1,0 +1,14 @@
+{
+ "id": "file-gather",
+ "label": "卡片归档入夹",
+ "source": "https://x.com/wozu_co/status/2105662660779893062",
+ "duration": 4.0,
+ "intents": [
+  "recap",
+  "demo"
+ ],
+ "slot": "body",
+ "tone": "科技",
+ "when": "将几张分散的卡片收纳进同一文件夹。适合讲收藏归类、资料沉淀或完成整理的动作",
+ "example": "把例句、批注和录音放在同一个文件夹里，下次直接从原文回看。"
+}

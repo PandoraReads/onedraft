@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "字幕慢了多少？", "reference": "声音", "target": "字幕", "delay": 200, "bg": "paper"};

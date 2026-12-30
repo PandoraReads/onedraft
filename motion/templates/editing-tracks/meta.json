@@ -1,0 +1,14 @@
+{
+ "id": "editing-tracks",
+ "label": "剪辑多轨对齐",
+ "duration": 4.2,
+ "intents": [
+  "demo",
+  "over"
+ ],
+ "tone": "科技",
+ "slot": "body",
+ "when": "用示意时间轴讲口播、字幕和画面片段的入点。播放头沿统一时间尺扫过 2–4 条轨；适合复盘剪辑决策",
+ "example": "这一刻先落字幕，再从下一拍切到录屏。",
+ "source": "https://x.com/NFT_Chen/status/2102681172367323300"
+}

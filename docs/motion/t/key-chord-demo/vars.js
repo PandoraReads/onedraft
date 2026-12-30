@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "在编辑器打开命令菜单", "keys": ["Cmd", "Shift", "K"], "action": "打开命令菜单", "hint": "示意快捷键 · macOS", "bg": "paper"};

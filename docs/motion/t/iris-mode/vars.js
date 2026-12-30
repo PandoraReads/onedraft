@@ -1,0 +1,1 @@
+window.__OC_VARS = {"before": "阅读全流程", "after": "精读一句话", "mode": "特写", "bg": "paper"};

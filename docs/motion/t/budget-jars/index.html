@@ -1,0 +1,86 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"title","label":"短标题","default":"每周五小时怎么分"},{"id":"budget","label":"总量","default":5},{"id":"unit","label":"统一单位","default":"小时"},{"id":"allocations","label":"2–4 个用途，每项 label、amount","default":[{"label":"精读","amount":3},{"label":"听力","amount":1},{"label":"复盘","amount":0.5}]},{"id":"bg","label":"背景（通常由工作台指定）","default":"paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+
+  .canvas { inset: 8% 8% 12%; display: grid; align-content: center; gap: calc(24 * var(--u)); }
+  .canvas.portrait { bottom: 18%; }
+  .heading { color: var(--title-ink); font-size: calc(66 * var(--u)); font-weight: var(--title-weight); line-height: 1.15; overflow-wrap: anywhere; }
+  .note { color: var(--title-ink); font-size: calc(29 * var(--u)); line-height: 1.34; overflow-wrap: anywhere; }
+  .panel, .tile { box-sizing: border-box; background: var(--card); color: var(--ink); border: 2px solid var(--card-stroke); border-radius: calc(10 * var(--u)); min-width: 0; }
+  .panel { padding: calc(24 * var(--u)); }
+  .headline { font-size: calc(36 * var(--u)); font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; }
+  .small { font-size: calc(26 * var(--u)); line-height: 1.18; overflow-wrap: anywhere; }
+  .accent { background: var(--accent-fill); color: var(--on-accent); }
+  .canvas > [hidden] { display: none; }
+  #root:is(.bg-transparent, .bg-green, .bg-white) :is(.heading, .note) {
+    justify-self: start; padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(5 * var(--u)); background: var(--card); color: var(--ink);
+  }
+  .jars { display: grid; grid-template-columns: repeat(var(--count),minmax(0,1fr)); gap: calc(10 * var(--u)); align-items: end; }
+  .jar { min-width: 0; display: grid; justify-items: center; text-align: center; gap: calc(9 * var(--u)); }
+  .gauge { width: 80%; height: calc(270 * var(--u)); position: relative; overflow: hidden; border-radius: calc(12 * var(--u)) calc(12 * var(--u)) calc(20 * var(--u)) calc(20 * var(--u)); border: 2px solid var(--card-stroke); background: repeating-linear-gradient(0deg,var(--card-stroke) 0 1px,transparent 1px 25%); }
+  .fill { position: absolute; inset: auto 0 0; background: var(--accent-fill); transform-origin: bottom; }
+  .jar:nth-child(even) .fill { background: var(--pen-red); opacity: 0.85; }
+  .jar-value { font-weight: 800; font-size: calc(36 * var(--u)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.2">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/budget-jars/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.2);
+
+    const { V, el, parse } = K;
+    const pace = Math.min(1, 4.2 / 3);
+    const text = (value, max) => typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '';
+    const array = (value, max) => {
+      try { const data = parse(value); return Array.isArray(data) ? data.slice(0, max) : []; }
+      catch { return []; }
+    };
+    const num = (value, fallback) => value != null && String(value).trim() && Number.isFinite(Number(value)) ? Number(value) : fallback;
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    canvas.style.setProperty('--u', `${S}px`);
+    const heading = el('heading', text(V.title, 24), null, canvas);
+    heading.hidden = !heading.textContent;
+    const reveal = (targets, at, options = {}) => tl.from(targets, { autoAlpha: 0, y: 14 * S, duration: 0.25 * pace, ...options }, at * pace);
+    reveal(heading, 0);
+    const total = clamp(num(V.budget, 0), 0, 1e9);
+    const unit = text(V.unit, 6);
+    const data = array(V.allocations, 4).map(value => ({ label: text(value?.label, 8), amount: clamp(num(value?.amount, 0), 0, 1e9) })).filter(value => value.label);
+    const remainder = total - data.reduce((sum, value) => sum + value.amount, 0);
+    const reference = Math.max(total, ...data.map(value => value.amount)) || 1;
+    const format = value => new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 2 }).format(value);
+    const panel = el('panel jars', null, null, canvas);
+    panel.style.setProperty('--count', Math.max(1, data.length));
+    const fills = data.map(value => {
+      const jar = el('jar', null, null, panel);
+      const gauge = el('gauge', null, null, jar);
+      const fill = el('fill', null, { height: `${value.amount / reference * 100}%` }, gauge);
+      el('jar-value small', `${format(value.amount)}${unit}`, null, jar);
+      el('jar-name small', value.label, null, jar);
+      return fill;
+    });
+    const note = el('note', `总量 ${format(total)}${unit}，${remainder < 0 ? '超出' : '剩余'} ${format(Math.abs(remainder))}${unit}`, null, canvas);
+    reveal(panel, 0.16);
+    tl.from(fills, { scaleY: 0, duration: 0.60 * pace, stagger: 0.16 * pace }, 0.51 * pace);
+    reveal(note, 1.57);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

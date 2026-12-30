@@ -1,0 +1,14 @@
+{
+ "id": "knowledge-links",
+ "label": "知识关联图",
+ "duration": 4.2,
+ "intents": [
+  "recap",
+  "structure"
+ ],
+ "tone": "科技",
+ "slot": "body",
+ "when": "将 3–5 个概念画成多向关系网，可连回起点或跨节点连边。适合复盘知识关联和记忆结构；按实际关系连边",
+ "example": "记例句能帮我们理解搭配，搭配又能和发音、语境一起记。",
+ "source": "https://x.com/momoflilbit/status/2105276821214532096"
+}

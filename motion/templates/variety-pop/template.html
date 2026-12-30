@@ -46,7 +46,9 @@
 
     const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
     const ws = (K.parse(K.V.words) || []).slice(0, 4), n = ws.length;
-    const sets = [['#FFE14D', '#E8341C', '#2A1A0E'], ['#FFFFFF', '#2F7BFF', '#0E1A3A'], ['#7CFF8A', '#1C9E52', '#0E2A16'], ['#FFB5E8', '#E8318F', '#3A0E26']];
+    const accent = K.V.bg === 'paper' && C('--vp-alt');
+    const sets = accent ? [[C('--card'), C('--ink'), C('--ink')], [accent, C('--ink'), C('--ink')]]
+        : [['#FFE14D', '#E8341C', '#2A1A0E'], ['#FFFFFF', '#2F7BFF', '#0E1A3A'], ['#7CFF8A', '#1C9E52', '#0E2A16'], ['#FFB5E8', '#E8318F', '#3A0E26']];
     let t = .2;
     ws.forEach((w, i) => {
       const [fill, s1, s2] = sets[i % sets.length], fs = Math.min(W * .84 / Math.max(2, [...w].length), (portrait ? 190 : 170) * S);

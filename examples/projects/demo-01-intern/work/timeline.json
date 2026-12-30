@@ -1,0 +1,242 @@
+{
+ "name": "01 AI 实习生三步法 · 包装增强版",
+ "canvas": "16x9",
+ "duration": 66.98,
+ "aroll": {
+  "src": "projects/demo-01-intern/raw/配音口播-fe73a5ba932f.mp4",
+  "roughcut": "projects/demo-01-intern/work/roughcut.json",
+  "pip": {
+   "shape": "circle",
+   "corner": "bl"
+  },
+  "pip_spans": [],
+  "camera_spans": []
+ },
+ "captions": {
+  "src": "projects/demo-01-intern/work/captions.json",
+  "font": "字语叙黑体_粗体",
+  "size": 7.1,
+  "color": "#FFFFFF",
+  "stroke": {
+   "color": "#151C27",
+   "width": 33
+  },
+  "bg": null,
+  "keywords": {
+   "color": "#76F5CE",
+   "scale": 1.05
+  },
+  "anim_in": null,
+  "karaoke": false,
+  "landscape": {
+   "size": 7.1,
+   "y_ui": -830
+  },
+  "y_ui": -830,
+  "keyword_list": [
+   "3 个动作",
+   "3 版",
+   "具体例子",
+   "写个文案",
+   "写给谁",
+   "判断力",
+   "哪一步",
+   "基本功",
+   "实习生",
+   "把关",
+   "收藏",
+   "给背景",
+   "自己验收",
+   "要草稿",
+   "跑一遍",
+   "验房",
+   "验收"
+  ]
+ },
+ "narration": {
+  "transcript": "projects/demo-01-intern/work/transcript_cut.json"
+ },
+ "overlays": [
+  {
+   "clip_id": "question",
+   "src": "projects/demo-01-intern/work/tracks/media-94106c57c51645c053dd.mp4",
+   "start": 0,
+   "end": 6.6,
+   "track": "素材"
+  },
+  {
+   "clip_id": "context",
+   "src": "projects/demo-01-intern/work/tracks/media-70bd3d79468954c4595c.mp4",
+   "start": 14.46,
+   "end": 30.05,
+   "track": "素材"
+  },
+  {
+   "clip_id": "choices",
+   "src": "projects/demo-01-intern/work/tracks/media-6663c7a7d98112a25f20.mp4",
+   "start": 30.05,
+   "end": 41.89,
+   "track": "素材"
+  },
+  {
+   "clip_id": "check",
+   "src": "projects/demo-01-intern/work/tracks/media-5496c639c8c4d20308ae.mp4",
+   "start": 41.89,
+   "end": 52.82,
+   "track": "素材"
+  },
+  {
+   "clip_id": "save",
+   "src": "projects/demo-01-intern/work/tracks/media-5b116f097f1551534b2f.mp4",
+   "start": 58.34,
+   "end": 66.98,
+   "track": "素材"
+  },
+  {
+   "clip_id": "brief",
+   "src": "projects/demo-01-intern/work/tracks/motion-brief.mp4",
+   "start": 6.6,
+   "end": 14.46,
+   "track": "动效 1",
+   "events": [
+    {
+     "action": "reveal",
+     "index": 1,
+     "at": "L3",
+     "time": 6.6
+    },
+    {
+     "action": "reveal",
+     "index": 2,
+     "at": "L4",
+     "time": 9.96
+    },
+    {
+     "action": "reveal",
+     "index": 3,
+     "at": "L4",
+     "word": "验收",
+     "time": 13.8
+    }
+   ]
+  },
+  {
+   "clip_id": "judge",
+   "src": "projects/demo-01-intern/work/tracks/motion-judge.mp4",
+   "start": 52.82,
+   "end": 58.34,
+   "track": "动效 1",
+   "events": [
+    {
+     "action": "reveal",
+     "index": 1,
+     "at": "L14",
+     "time": 52.82
+    },
+    {
+     "action": "reveal",
+     "index": 2,
+     "at": "L14",
+     "word": "知道",
+     "time": 55.4
+    }
+   ]
+  }
+ ],
+ "titles": [],
+ "sfx": [],
+ "sfx_auto": {
+  "titles": false,
+  "min_gap": 1.5,
+  "same_sound_gap": 4.0,
+  "skip": [
+   [
+    52.82,
+    58.34
+   ],
+   [
+    47.78,
+    52.82
+   ],
+   [
+    58.34,
+    60.79
+   ]
+  ]
+ },
+ "chapter_times": [
+  [
+   1,
+   "把活讲清楚",
+   0
+  ],
+  [
+   2,
+   "给背景",
+   14.46
+  ],
+  [
+   3,
+   "挑草稿",
+   30.05
+  ],
+  [
+   4,
+   "自己验收",
+   41.89
+  ]
+ ],
+ "transitions": [
+  {
+   "at": 6.6,
+   "name": "叠化",
+   "dur": 0.18,
+   "why": "导演稿 L3"
+  },
+  {
+   "at": 14.46,
+   "name": "叠化",
+   "dur": 0.18,
+   "why": "导演稿 L5"
+  },
+  {
+   "at": 30.05,
+   "name": "叠化",
+   "dur": 0.18,
+   "why": "导演稿 L8"
+  },
+  {
+   "at": 41.89,
+   "name": "叠化",
+   "dur": 0.18,
+   "why": "导演稿 L11"
+  }
+ ],
+ "packaging": "od-verdict",
+ "track_revision": "f5309f0a5f18702aec81d6bf53e2ad81fb0087ff397411c29ff41b4db92a1949",
+ "visual_audit": [],
+ "edit": {
+  "key_line": "L14",
+  "key_at": 52.82,
+  "plain": [
+   [
+    52.82,
+    58.34,
+    "L14"
+   ],
+   [
+    47.78,
+    52.82,
+    "L13"
+   ],
+   [
+    58.34,
+    60.79,
+    "L15"
+   ]
+  ],
+  "quiet": null,
+  "pause": 0.33,
+  "natural": 1
+ }
+}

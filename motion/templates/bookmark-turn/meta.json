@@ -1,0 +1,14 @@
+{
+ "id": "bookmark-turn",
+ "label": "书签翻页转章",
+ "source": "https://x.com/BuildFastWithAI/status/2108055549200003356",
+ "duration": 2.5,
+ "intents": [
+  "turn",
+  "time"
+ ],
+ "slot": "turn",
+ "tone": "纸感",
+ "when": "读书或教程跨章时翻走上一页，让书签落在新章。填写相邻两章的短标题",
+ "example": "读完这一章，接下来我们看看怎么复习。"
+}

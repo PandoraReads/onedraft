@@ -1,0 +1,26 @@
+{
+  "title": "三项录音自检 · 示例",
+  "readings": [
+    {
+      "label": "延迟",
+      "value": 96,
+      "unit": "ms",
+      "min": 20,
+      "max": 80
+    },
+    {
+      "label": "底噪",
+      "value": -58,
+      "unit": "dB",
+      "min": -70,
+      "max": -50
+    },
+    {
+      "label": "语速",
+      "value": 165,
+      "unit": "字/分",
+      "min": 150,
+      "max": 190
+    }
+  ]
+}

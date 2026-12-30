@@ -1,0 +1,88 @@
+{
+  "id": "od-vlog",
+  "order": 1,
+  "name": "随行手记",
+  "desc": "Vlog · 暖白字幕与宋体标题，留出环境和动作，不加章节条。",
+  "from": [],
+  "style_pack": "warm-notebook",
+  "titles": {
+    "preset": "暖纸宋体"
+  },
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "none"
+  },
+  "pip": {
+    "shape": "roundrect",
+    "corner": "br",
+    "on_broll": true,
+    "portrait_corner": "bc",
+    "size_px": 380,
+    "round_corner": 34,
+    "border_px": 2,
+    "border_color": "#FFFDF6",
+    "shadow_color": "#30372B",
+    "shadow_opacity": 16,
+    "shadow_blur": 28,
+    "shadow_y": 9,
+    "anim_in": "fade",
+    "in_ms": 560,
+    "anim_out": "fade",
+    "out_ms": 360,
+    "margin_px": 48
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "bgm": {
+    "volume": 0.16
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off",
+  "caption_variants": [
+    {
+      "id": "main",
+      "name": "暖白轻影",
+      "captions": {
+        "font": "抖音美好体",
+        "size": 9,
+        "color": "#FFF8E8",
+        "stroke": {
+          "color": "#302B26",
+          "width": 16
+        },
+        "shadow": {
+          "color": "#1F140E",
+          "alpha": 0.48,
+          "diffuse": 16,
+          "distance": 5,
+          "angle": -45
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#FFE3A3",
+          "scale": 1
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 7.5,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "notes": "12-11 项目页包装选「无」时用。",
+  "layout_tones": [
+    "复古",
+    "纸感",
+    "高级"
+  ]
+}

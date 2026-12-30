@@ -14,6 +14,10 @@ def name():
     return n or "作者"
 
 
+def handle():
+    return (OP.cfg().get("brand_handle") or "").strip()
+
+
 def persona():
     return (OP.cfg().get("persona") or "").strip() or DEFAULT_PERSONA
 

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN" data-composition-variables='[
+  {
+    "id": "title",
+    "type": "string",
+    "label": "标题",
+    "default": "一篇文章怎样发布"
+  },
+  {
+    "id": "object",
+    "type": "string",
+    "label": "移动对象",
+    "default": "周刊初稿"
+  },
+  {
+    "id": "items",
+    "type": "string",
+    "label": "条目 JSON，[{text, sub?}]，1–5 条",
+    "default": "[{\"text\": \"写作\", \"sub\": \"完成第一版\"}, {\"text\": \"校对\", \"sub\": \"核对事实与出处\"}, {\"text\": \"发布\", \"sub\": \"发送给读者\"}]"
+  },
+  {
+    "id": "bg",
+    "type": "string",
+    "label": "背景",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+</head>
+<body>
+<div id="root" data-board="transfer-board" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__SHOT_DURATION__"></div>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<!--OD_BOARD-->
+</body>
+</html>

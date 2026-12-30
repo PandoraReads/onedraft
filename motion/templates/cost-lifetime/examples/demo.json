@@ -1,0 +1,19 @@
+{
+  "title": "月付和买断，怎么算？",
+  "months": 18,
+  "unit": "元",
+  "plans": [
+    {
+      "name": "按月订阅",
+      "initial": 0,
+      "monthly": 20,
+      "resale": 0
+    },
+    {
+      "name": "一次买断",
+      "initial": 240,
+      "monthly": 0,
+      "resale": 0
+    }
+  ]
+}

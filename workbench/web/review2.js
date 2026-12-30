@@ -64,14 +64,37 @@ function rvHover(root) {
 }
 
 // ---------------- 账号数据 ----------------
+let rvAccountTimer, rvAccountRequest = 0;
+const rvAccountVisible = () => state.tab === 'review' && RV2.view === 'account' && !document.hidden;
+function refreshAccountOnReturn() {
+  if (rvAccountVisible()) rvAccount();
+}
+window.addEventListener('focus', refreshAccountOnReturn);
+document.addEventListener('visibilitychange', refreshAccountOnReturn);
+
 async function rvAccount() {
+  if (!rvAccountVisible()) return;
+  clearTimeout(rvAccountTimer);
+  const request = ++rvAccountRequest;
   const pane = $('#rvPane');
-  let A, S; try { [A, S] = await Promise.all([api('/api/review/accounts'), api('/api/accounts/status')]); } catch (e) { pane.innerHTML = `<div class="banner err big">账号数据读不出来：${esc(e.message)}（重启一次「启动 OneDraft」）</div>`; return; }
-  const accs = A.accounts, withF = accs.filter((a) => (a.followers || []).length);
+  const current = () => request === rvAccountRequest && pane?.isConnected && rvAccountVisible();
+  let A, S;
+  try {
+    A = await api('/api/review/accounts');
+    S = A.binding || await api('/api/accounts/status');
+  } catch (e) {
+    if (!current()) return;
+    pane.innerHTML = `<div class="banner err big">账号数据暂时无法读取，正在重试。${esc(e.message)}</div>`;
+    rvAccountTimer = setTimeout(rvAccount, 3000);
+    return;
+  }
+  if (!current()) return;
+  if (S.platforms.some(p => p.busy)) rvAccountTimer = setTimeout(rvAccount, 1000);
+  const accs = A.mock ? [] : A.accounts, withF = accs.filter((a) => (a.followers || []).length);
   const sumInc = (m) => m.items.reduce((s, x) => s + (x.amount || 0), 0);
   const days = RV2.range;
   const bindCards = S.platforms.map((p) => {
-    const st = p.busy ? ['run', p.busy] : !p.bound ? ['', '未绑定'] : p.status === 'expired' ? ['err', '登录过期'] : p.status === 'error' ? ['err', '读取出错'] : p.status === 'partial' ? ['warn', '已登录，粉丝数待对接'] : ['ok', '已绑定'];
+    const st = p.busy ? ['run', p.bound && p.busy === '读取中' ? '已绑定 · 读取中' : p.busy] : !p.bound ? ['', '未绑定'] : p.status === 'expired' ? ['err', '登录过期'] : p.status === 'error' ? ['err', '读取出错'] : p.status === 'partial' ? ['warn', '已登录，粉丝数待对接'] : ['ok', '已绑定'];
     return `<div class="rv-bind ${st[0]}"><div class="rv-bindh"><i style="background:${PLAT_COLOR[p.name] || 'var(--soft)'}"></i><b>${esc(p.name)}</b><span class="rv-bst ${st[0]}">${esc(st[1])}</span></div>
       <div class="rv-bindm">${p.bound ? `${[p.nick, p.fans != null ? '粉丝 ' + rvN(p.fans) : ''].filter(Boolean).map(esc).join(' · ') || '已登录'}<br><span class="k">${p.last_fetch ? '上次读取 ' + esc(p.last_fetch.slice(5, 16)) : '还没读取'}</span>` : '<span class="k">扫码登录创作者后台后，每天自动读粉丝和收入</span>'}</div>
       ${p.msg ? `<div class="rv-bmsg">${esc(p.msg)}</div>` : ''}
@@ -93,7 +116,6 @@ async function rvAccount() {
   const manual = A.manual || [];
   pane.innerHTML = `${!S.browser ? `<div class="banner warn big rv-inst">绑定账号要先装一次浏览器组件（Playwright + Chromium，约 150MB，只装一次）。<button class="btn primary" id="rvInstall">安装浏览器组件</button></div>` : ''}
     <div class="rv-binds">${bindCards}</div>
-    ${A.mock ? `<div class="banner warn big">示例数据：还没有绑定账号，下面的粉丝和收入是假数据，只用来看效果。</div>` : ''}
     ${kpis ? `<div class="rv-accs-grid">${kpis}</div>` : ''}
     ${withF.length ? `<div class="rv-card"><div class="rv-cardh"><h3>粉丝数</h3><div class="seg rv-range">${[30, 90].map((d) => `<button data-d="${d}" class="${days === d ? 'on' : ''}">${d} 天</button>`).join('')}</div></div>
       ${withF.length > 1 ? `<div class="rv-legend">${withF.map((a) => `<span><i style="background:${PLAT_COLOR[a.platform] || 'var(--soft)'}"></i>${esc(a.platform)}</span>`).join('')}</div>` : ''}
@@ -108,20 +130,39 @@ async function rvAccount() {
       ${manual.slice().reverse().map((x) => `<tr><td>${esc(x.month)}</td><td>${esc(x.platform)}</td><td>${esc(x.src)}</td><td class="num">${rvY(x.amount)}</td><td class="k">${esc(x.note || '')}</td><td><button class="btn sm ghost" data-delinc="${esc(x.id)}">删除</button></td></tr>`).join('')}</tbody></table></div>` : ''}`;
   $$('.rv-range button', pane).forEach((b) => b.onclick = () => { RV2.range = +b.dataset.d; rvAccount(); });
   if ($('#rvLine')) rvLine($('#rvLine'), withF.filter((a) => a.followers.length > 1), days);
-  const ins = $('#rvInstall'); if (ins) ins.onclick = async () => { ins.disabled = true; ins.textContent = '安装中…（几分钟，进度看右下角）'; try { await aiSubmit('/api/accounts/install', {}); jobDock(); rvWatchAcc('acc:install'); } catch (e) { toast(e.message, true); ins.disabled = false; } };
+  const ins = $('#rvInstall'); if (ins) ins.onclick = async () => { ins.disabled = true; ins.textContent = '安装中…（几分钟，进度看右下角）'; try { const job = await aiSubmit('/api/accounts/install', {}); jobDock(); rvWatchAcc(job); } catch (e) { toast(e.message, true); ins.disabled = false; } };
   $$('[data-acc]', pane).forEach((b) => b.onclick = async () => {
     const act = b.dataset.acc, pl = b.dataset.p, nm = (S.platforms.find((x) => x.key === pl) || {}).name;
-    if (act === 'unbind') { if (!confirm(`解绑${nm}？会删掉本机保存的登录状态，已经记下的粉丝数据保留。`)) return; await api(`/api/accounts/${pl}/unbind`, {}); return rvAccount(); }
+    if (act === 'unbind') { if (!await odConfirm('解绑账号？', `将清除${nm}在本机的登录状态。已记录的粉丝数据会保留。`, '解绑账号', {danger:true})) return; await api(`/api/accounts/${pl}/unbind`, {}); return rvAccount(); }
     b.disabled = true;
-    try { await aiSubmit(`/api/accounts/${pl}/${act}`, {}); toast(act === 'bind' ? `已弹出浏览器窗口，请在窗口里登录${nm}创作者后台` : `正在读取${nm}数据`); jobDock(); rvWatchAcc('acc:' + pl); setTimeout(rvAccount, 800); }
+    try {
+      const job = await aiSubmit(`/api/accounts/${pl}/${act}`, {});
+      toast(job.status === 'queued' ? `${nm}任务已排队` : act === 'bind' ? `请在登录窗口完成${nm}绑定` : `正在读取${nm}数据`);
+      jobDock();
+      rvWatchAcc(job);
+      if (current()) rvAccountTimer = setTimeout(rvAccount, 500);
+    }
     catch (e) { toast(e.message, true); b.disabled = false; }
   });
   $('#rvAddInc').onclick = () => rvIncomeModal(S.platforms.map((p) => p.name));
-  $$('[data-delinc]', pane).forEach((b) => b.onclick = async () => { if (!confirm('删掉这条收入记录？')) return; await api('/api/accounts/income/delete', { id: b.dataset.delinc }); rvAccount(); });
+  $$('[data-delinc]', pane).forEach((b) => b.onclick = async () => { if (!await odConfirm('删除收入记录？', '这条记录将从收入明细中移除。', '删除记录', {danger:true})) return; await api('/api/accounts/income/delete', { id: b.dataset.delinc }); rvAccount(); });
 }
 
-function rvWatchAcc(target) {
-  watchJobs(target, () => {}, (jobs) => { const j = jobs[jobs.length - 1] || jobs[0]; if (j && j.status === 'error') toast(j.error, true); else toast('完成'); if (state.tab === 'review' && RV2.view === 'account') rvAccount(); });
+function rvWatchAcc(job) {
+  let progress = null;
+  watchJobs(job.target, (jobs) => {
+    const latest = jobs.find(j => j.id === job.id);
+    if (latest?.status === 'running' && progress !== latest.progress) {
+      progress = latest.progress;
+      refreshAccountOnReturn();
+    }
+  }, (jobs) => {
+    const latest = jobs.find(j => j.id === job.id);
+    if (latest?.status === 'error') toast(latest.error, true);
+    if (latest?.status === 'done') toast(job.kind === 'acc-bind' ? '账号绑定成功' : '已完成');
+    jobDock();
+    refreshAccountOnReturn();
+  });
 }
 
 function rvIncomeModal(plats) {

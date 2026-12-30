@@ -10,6 +10,7 @@ async function openWriter(cid, tab) {
   if (!el) { document.body.insertAdjacentHTML('beforeend', '<div id="wrFull" class="wrfull"></div>'); el = $('#wrFull'); }
   el.innerHTML = '<div id="wrBody"><div class="wf-loading"><div class="banner run big">读取中…</div></div></div>';
   document.body.classList.add('wr-open'); closeModal();
+  if (!LIB) await refreshLib(false);
   await wrLoad();
   let hadRun = !!wrRunning();
   watchJobs(cid, (jobs) => {
@@ -20,7 +21,7 @@ async function openWriter(cid, tab) {
 }
 
 async function wrClose() {
-  if (WRS.dirty.size) await wrSave();
+  if (!await wrSave()) return;
   stopWatch(WRS.cid); const el = $('#wrFull'); if (el) el.remove(); document.body.classList.remove('wr-open');
   WRS.cid = null; WRS.sel = new Set();
   if (window.OD_AGENT && typeof window.OD_AGENT.sync === 'function') window.OD_AGENT.sync();
@@ -34,10 +35,15 @@ document.addEventListener('keydown', (e) => {
 });
 
 async function wrLoad() {
-  try { WRS.st = await api(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai`); }
+  if (!await wrSave() || !WRS.cid) return;
+  const cid = WRS.cid;
+  let incoming;
+  try { incoming = await api(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai`); }
   catch (e) { $('#wrBody').innerHTML = `<div class="wf-loading"><div class="banner err big">${esc(e.message)}。如果刚更新过工作台，关掉终端窗口重新双击「启动 OneDraft」。</div><button class="btn" onclick="wrClose()">返回</button></div>`; return; }
   try { WRS.jobs = (await api('/api/jobs?target=' + encodeURIComponent(WRS.cid))).jobs || []; } catch (e) { WRS.jobs = []; }
-  WRS.dirty = new Set(); wrDraw();
+  if (cid !== WRS.cid || WRS.dirty.size || WRS.saving) return;
+  WRS.st = incoming;
+  wrDraw();
 }
 
 const wrRunning = () => WRS.jobs.find((j) => j.status === 'queued' || j.status === 'running');
@@ -80,9 +86,9 @@ function wrTitleCheck(V) {   // 12-17 标题自检（workbench/titlecheck.py，�
 
 function wrDraw() {
   const S = WRS.st || {}, V = S.voice, Dd = S.director, M = S.meta || {};
-  const steps = [['voice', '口播稿', V ? (V.confirmed_at ? 'ok' : 'todo') : ''], ['director', '导演稿', Dd ? 'ok' : ''], ['publish', '发布文案 · 封面', S.has_publish ? 'ok' : '']];
+  const steps = [['voice', '口播稿', V ? (V.confirmed_at ? 'ok' : 'todo') : ''], ['director', S.director_stale ? '导演稿待更新' : '导演稿', Dd && !S.director_stale ? 'ok' : ''], ['publish', '发布文案 · 封面', S.has_publish ? 'ok' : '']];
   const plat = Array.isArray(M.platform) ? M.platform.join(' / ') : M.platform || '';
-  const meta = [M.aspect === '16x9' ? '横版 16:9' : M.aspect ? '竖版 9:16' : '', plat, V && V.packaging_preset ? '包装 ' + V.packaging_preset : '', (S.picks || []).length ? `指定素材 ${S.picks.length} 个` : ''].filter(Boolean).join(' · ');
+  const meta = [M.aspect === '16x9' ? '横版 16:9' : M.aspect ? '竖版 9:16' : '', plat, (S.picks || []).length ? `指定素材 ${S.picks.length} 个` : ''].filter(Boolean).join(' · ');
   let go = '';
   if (WRS.tab === 'voice' && V) {
     if (!V.confirmed_at && Dd) go = `<button class="wf-go" data-act="confirm-rewrite" data-busy="0">↻ 确认并重写导演稿</button>`;
@@ -96,15 +102,14 @@ function wrDraw() {
       <nav class="wf-steps">${steps.map(([k, n, s]) => `<button class="${WRS.tab === k ? 'on' : ''}" data-wtab="${k}"><i class="${s}"></i>${n}</button>`).join('')}</nav>
       <span class="wf-saved" id="wfSaved">${WRS.tab === 'voice' && V ? '已自动保存' : ''}</span>${go}
     </header>
+    ${WRS.tab==='publish'?'':DirectorUI.draft(M,Dd,V)}
     <div class="wf-strip"><div id="wrNote"></div><div id="wrJobs"></div></div>
     <div id="wrPane" class="wf-pane"></div>`;
-  $$('[data-wtab]').forEach((b) => b.onclick = async () => { if (WRS.dirty.size) await wrSave(); WRS.tab = b.dataset.wtab; WRS.sel = new Set(); wrDraw(); });
-  $$('[data-go]').forEach((b) => b.onclick = () => { WRS.tab = b.dataset.go; WRS.sel = new Set(); wrDraw(); });
+  if (WRS.tab!=='publish') DirectorUI.bindDraft(M,Dd,V);
+  $$('[data-wtab]').forEach((b) => b.onclick = async () => { if (!await wrSave()) return; WRS.tab = b.dataset.wtab; WRS.sel = new Set(); wrDraw(); });
+  $$('[data-go]').forEach((b) => b.onclick = async () => { if (!await wrSave()) return; WRS.tab = b.dataset.go; WRS.sel = new Set(); wrDraw(); });
   const cf = $('.wf-top [data-act="confirm"]');
-  if (cf) cf.onclick = async () => {
-    await wrSave();
-    try { await api(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai/confirm`, {}); WRS.tab = 'director'; await wrLoad(); wrNote('ok', '口播稿已确认，接下来生成导演稿配画面'); } catch (e) { wrNote('err', esc(e.message)); }
-  };
+  if (cf) cf.onclick = wrConfirmVoice;
   const cfr = $('.wf-top [data-act="confirm-rewrite"]');
   if (cfr) cfr.onclick = () => wrConfirmAndRewriteDirector(false);
   const rwd = $('.wf-top [data-act="rewrite-director"]');
@@ -241,7 +246,7 @@ function wrVoiceBind(facts) {
   const V = WRS.st.voice, doc = $('#wfDoc'), desk = $('#wfDesk'), pane = $('#wrPane');   // pane：标题区的「重起标题」按钮和自检结果在这一层里找
   const lineOf = (n) => { while (n && n !== doc) { if (n.classList && n.classList.contains('ln')) return n; n = n.parentNode; } return null; };
   const byId = (id) => V.lines.find((l) => l.id === id);
-  const rerender = (p) => { if (!p) return; const l = byId(p.dataset.id); if (!l) return; l.text = wrLineText(p) || l.text; p.innerHTML = wrLineHTML(l, facts); };
+  const rerender = (p) => { if (!p) return; const l = byId(p.dataset.id); if (!l) return; if (WRS.dirty.has(l.id) || WRS.saving) return; p.innerHTML = wrLineHTML(l, facts); };
   const touched = (p) => { const l = byId(p.dataset.id); if (!l) return; if (wrLineText(p) !== l.text) { WRS.dirty.add(l.id); wrSavedState('dirty'); clearTimeout(WRS.timer); WRS.timer = setTimeout(wrSave, 1200); } };
   doc.addEventListener('input', () => { const p = lineOf(getSelection().anchorNode); if (p) touched(p); wrLiveStats(); });
   doc.addEventListener('beforeinput', (e) => {
@@ -254,12 +259,13 @@ function wrVoiceBind(facts) {
     const p = lineOf(getSelection().anchorNode); if (!p) return;
     if (e.key === 'Enter' && !e.isComposing) {
       e.preventDefault(); const t = wrLineText(p), k = wrCaret(p), before = t.slice(0, k).trim(), after = t.slice(k).trim();
-      await wrSave(); WRS.focusAfter = p.dataset.id;
+      if (!await wrSave()) return; WRS.focusAfter = p.dataset.id;
       await wrStruct({ changes: before && before !== byId(p.dataset.id).text ? [{ id: p.dataset.id, after: before }] : [], insert_after: p.dataset.id, text: before ? (after || '（新句子）') : '（新句子）', role: byId(p.dataset.id).role });
     } else if (e.key === 'Backspace' && getSelection().isCollapsed && wrCaret(p) === 0) {
       e.preventDefault(); const t = wrLineText(p), prev = p.previousElementSibling && p.previousElementSibling.classList.contains('ln') ? p.previousElementSibling : (p.previousElementSibling && p.previousElementSibling.previousElementSibling);
       if (!prev || !prev.classList.contains('ln')) return;
-      await wrSave(); WRS.focusEnd = prev.dataset.id;
+      if (!t) WRS.dirty.delete(p.dataset.id);
+      if (!await wrSave()) return; WRS.focusEnd = prev.dataset.id;
       await wrStruct({ changes: t ? [{ id: prev.dataset.id, after: wrLineText(prev) + t }] : [], delete: [p.dataset.id] });
     } else if (e.key === 'Delete' && getSelection().isCollapsed && wrCaret(p) >= wrLineText(p).length) e.preventDefault();
   });
@@ -288,7 +294,7 @@ function wrVoiceBind(facts) {
   };
   $('#wfPop [data-mark]').onmousedown = async (e) => {   // 12-11 划重点：选中的词变成重点词（字幕高亮，导演稿放上屏幕）
     e.preventDefault(); e.stopPropagation(); const m = WRS.markSel; if (!m) return;
-    await wrSave(); const l = byId(m.id); const has = (l.marks || []).includes(m.t);
+    if (!await wrSave()) return; const l = byId(m.id); const has = (l.marks || []).includes(m.t);
     const next = has ? (l.marks || []).filter((x) => x !== m.t) : [...(l.marks || []), m.t];
     try {
       const r = await api(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai/voice-save`, { marks: { [m.id]: next } });
@@ -304,7 +310,7 @@ function wrVoiceBind(facts) {
       if (window.OD_AGENT && typeof window.OD_AGENT.focusInput === 'function') window.OD_AGENT.focusInput();
       return;
     }
-    await wrSave();
+    if (!await wrSave()) return;
     if (window.OD_AGENT && typeof window.OD_AGENT.send === 'function') {
       window.OD_AGENT.sync();
       window.OD_AGENT.send(b.dataset.q);
@@ -317,7 +323,7 @@ function wrVoiceBind(facts) {
       const tc = $('#wfTCheck', pane), tcHtml = wrTitleCheck(V); if (tc) tc.outerHTML = tcHtml; else if (tcHtml) $('.wf-rail [data-act="titles"]', pane).insertAdjacentHTML('afterend', tcHtml);   // 以前没有问题、现在有了：补上那一块
       $$('.wf-titles label').forEach((l) => l.classList.toggle('on', l.contains(r))); $('#wfTitle').textContent = $('#wfH1').textContent = wrTitle(); wrSavedState('ok'); } catch (e) { wrNote('err', esc(e.message)); } });
   $('.wf-rail [data-act="titles"]', pane).onclick = async () => {   // 12-17 重起标题：先存稿纸上的改动（标题要按最新的口播稿起），再让模型只换标题和封面大字
-    await wrSave();
+    if (!await wrSave()) return;
     await wrDo('titles', {}, null, () => {
       const j = wrLast('titles'), c = (WRS.st.voice || {}).title_check || {};
       if (j && j.status === 'error') return;   // 出错：横幅已经在说
@@ -335,9 +341,19 @@ function wrVoiceBind(facts) {
   if (cfi) cfi.onclick = () => wrConfirmAndRewriteDirector(false);
 }
 
+async function wrConfirmVoice() {
+  if (!await wrSave()) return;
+  try {
+    await api(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai/confirm`, {});
+    WRS.tab = 'director';
+    await wrLoad();
+    wrNote('ok', '口播稿已确认，接下来生成导演稿配画面');
+  } catch (e) { wrNote('err', esc(e.message)); }
+}
+
 async function wrConfirmAndRewriteDirector(askConfirm) {
-  if (askConfirm && !confirm('按当前口播稿整篇重写导演稿（旧导演稿会自动备份）。继续？')) return;
-  await wrSave();
+  if (askConfirm && !await odConfirm('重写整篇导演稿？', '将按当前口播稿重新生成完整导演稿。旧稿会自动备份。', '重写导演稿')) return;
+  if (!await wrSave()) return;
   try {
     if (WRS.st && WRS.st.voice && !WRS.st.voice.confirmed_at) {
       await api(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai/confirm`, {});
@@ -355,7 +371,7 @@ async function wrRevise(q) {
     if (window.OD_AGENT && typeof window.OD_AGENT.focusInput === 'function') window.OD_AGENT.focusInput();
     return;
   }
-  await wrSave(); const pop = $('#wfPop'); if (pop) pop.hidden = true;
+  if (!await wrSave()) return; const pop = $('#wfPop'); if (pop) pop.hidden = true;
   if (window.OD_AGENT && typeof window.OD_AGENT.send === 'function') {
     window.OD_AGENT.sync();
     window.OD_AGENT.send(ins);
@@ -369,19 +385,53 @@ function wrSavedState(s) {
 }
 async function wrSave() {
   clearTimeout(WRS.timer);
-  const doc = $('#wfDoc'); if (!doc || !WRS.dirty.size || WRS.saving) return;
-  const V = WRS.st.voice, ch = [];
-  WRS.dirty.forEach((id) => { const p = $(`.ln[data-id="${id}"]`, doc), l = V.lines.find((x) => x.id === id); if (!p || !l) return; const t = wrLineText(p); if (t && t !== l.text) ch.push({ id, after: t }); });
-  WRS.dirty = new Set(); if (!ch.length) return wrSavedState('ok');
-  WRS.saving = true; wrSavedState('saving');
-  try {
-    const r = await api(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai/voice-save`, { changes: ch });
-    ch.forEach((c) => { const l = V.lines.find((x) => x.id === c.id); if (l) l.text = c.after; });
-    const was = V.confirmed_at; V.confirmed_at = r.voice.confirmed_at; wrSavedState('ok');
-    if (was && !V.confirmed_at) wrDraw();   // 改了已确认的稿：按钮变回「确认口播稿」
-  } catch (e) { ch.forEach((c) => WRS.dirty.add(c.id)); wrSavedState('err'); wrNote('err', esc(e.message)); }
-  WRS.saving = false;
+  if (WRS.saving) return WRS.saving;
+  if (!WRS.dirty.size) return true;
+  WRS.saving = wrFlush();
+  try { return await WRS.saving; }
+  finally { WRS.saving = false; }
 }
+
+async function wrFlush() {
+  const doc = $('#wfDoc'), cid = WRS.cid, voice = WRS.st.voice;
+  if (!doc || !cid) return false;
+  try {
+    while (WRS.dirty.size) {
+      const edits = [...WRS.dirty].map(id => {
+        const node = $(`.ln[data-id="${CSS.escape(id)}"]`, doc);
+        const row = voice.lines.find(item => item.id === id);
+        if (!node || !row) throw Error('无法定位修改的句子，请保留原文再重试');
+        const after = wrLineText(node);
+        if (!after) throw Error('空行请按退格键合并，或填入文字后再保存');
+        return {id, before: row.text, after};
+      }).filter(edit => edit.before !== edit.after);
+      if (!edits.length) { WRS.dirty.clear(); break; }
+      wrSavedState('saving');
+      const result = await api(`/api/drafts/${encodeURIComponent(cid)}/ai/voice-save`, {changes: edits});
+      if (cid !== WRS.cid) return false;
+      const committed = new Map(edits.map(e => [e.id, e.after]));
+      voice.lines = voice.lines.map(row => committed.has(row.id) ? {...row, text: committed.get(row.id)} : row);
+      voice.confirmed_at = result.voice.confirmed_at;
+      WRS.st.director_stale = !!WRS.st.director;
+      for (const edit of edits) {
+        const node = $(`.ln[data-id="${CSS.escape(edit.id)}"]`, doc);
+        if (node && wrLineText(node) === edit.after) WRS.dirty.delete(edit.id);
+      }
+    }
+    wrSavedState('ok');
+    const go = $('.wf-top [data-go="director"]');
+    if (go && !voice.confirmed_at) {
+      go.textContent = WRS.st.director ? '确认并重写导演稿' : '确认口播稿';
+      go.onclick = WRS.st.director ? () => wrConfirmAndRewriteDirector(false) : wrConfirmVoice;
+    }
+    return true;
+  } catch (err) {
+    wrSavedState('err');
+    wrNote('err', esc(err.message));
+    return false;
+  }
+}
+
 async function wrStruct(b) {   // 分句 / 合并：结构改动直接存，然后整页重画
   try { await api(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai/voice-save`, b); const keep = $('#wfDesk') ? $('#wfDesk').scrollTop : 0; await wrLoad(); if ($('#wfDesk')) $('#wfDesk').scrollTop = keep; }
   catch (e) { wrNote('err', esc(e.message)); }
@@ -406,7 +456,7 @@ function wrDirector() {
   const last = (S.log || []).filter((x) => x.task === 'director').slice(-1)[0];
   const errs = (last && last.errors) || [], warns = (last && last.warnings) || [];
   const picks = S.picks || [];
-  if (!Dd) {
+  if (!Dd || S.director_stale) {
     pane.innerHTML = `${picks.length ? `<div class="banner info big">会用上你指定的 ${picks.length} 个素材：${picks.map((x) => esc(x.kind + '「' + (x.label || x.title) + '」')).join('、')}</div>` : ''}
       <button class="btn primary big" data-act="director">🎬 AI 生成导演稿</button><p class="k">按确认的口播稿配画面、版式、转场、人物特效；生成后自动检查，有错自动返修。大约 1–3 分钟。</p>`;
     $('[data-act="director"]', pane).onclick = () => wrDo('director', {});
@@ -424,7 +474,7 @@ function wrDirector() {
     return `🙂 出镜${l.title ? `<div class="k">大字：${esc(typeof l.title === 'string' ? l.title : l.title.text || '')}</div>` : ''}`;
   };
   const chipX = (lid, kind, name, lab) => `<span class="chip wd-chip k-${kind}"><i>${lab}</i>${esc(name)}<button data-rm="${kind}" data-lid="${esc(lid)}" data-name="${esc(name)}" title="去掉">×</button></span>`;
-  const camLab = (c) => ({ punch_in: '放大 1.15x', push_in: '缓推 1.12x', pull_out: '缓拉 1.0x' }[typeof c === 'string' ? c : (c && c.mode) || ''] || nm(c));
+  const camLab = TimelineUI.cameraLabel;
   const extra = (l) => [l.transition ? chipX(l.id, 'transition', nm(l.transition), '转场') : '', l.aroll_fx ? chipX(l.id, 'fx', nm(l.aroll_fx), '特效') : '', l.camera ? chipX(l.id, 'camera', camLab(l.camera), '运镜') : '',
     l.sticker ? chipX(l.id, 'sticker', nm(l.sticker), '贴纸') : '', ...(l.sfx || []).map((x) => chipX(l.id, 'sfx', x, '音效'))].join('');
   const kwcell = (l) => {   // 12-11 重点词：你划的（实心）+ AI 标的（浅色）；拖花字 / 文字动画到词上，说到这个词时屏幕弹出大字
@@ -446,13 +496,32 @@ function wrDirector() {
       <input type="text" id="wrIns2" placeholder="重配要求（可空）：比如「换成更有趣的版式」「这里用录屏」">
       <button class="btn" data-act="regen">重配选中句子</button>
       <button class="btn ghost" data-act="director">整篇重新生成</button>
+      <button class="btn ghost" data-act="linked" ${S.has_linked ? '' : 'hidden'}>核对关联项目</button>
       <span style="flex:1"></span>
       <button class="btn primary" data-wtab2="publish">下一步：发布文案 →</button>
     </div></div>
     <aside class="wd-lib" id="wdLib"><div class="banner run big">读取素材库…</div></aside></div>`;
   $$('[data-sel]', pane).forEach((c) => c.onchange = () => { c.checked ? WRS.sel.add(c.dataset.sel) : WRS.sel.delete(c.dataset.sel); c.closest('tr').classList.toggle('sel', c.checked); wdHint(); });
+  $('[data-act="linked"]', pane).onclick = async () => {
+    const cid = WRS.cid;
+    const base = `/api/drafts/${encodeURIComponent(cid)}/ai/linked`;
+    try {
+      const {rows} = await api(base, {});
+      if (!rows.length) return wrNote('warn', '没有关联的独立轨道项目');
+      for (const row of rows) {
+        if (cid !== WRS.cid) return;
+        const skipped = row.skipped.length ? `保留项目中已有修改或素材不匹配的部分，${row.skipped.join('、')}。` : '';
+        const description = row.changes.length ? `将更新以下轨道或句子的关键词动画，${row.changes.join('、')}。` : '没有可直接同步的改动。';
+        const ok = await odConfirm(row.title, description, row.changes.length ? '应用更新' : '知道了', {note:skipped});
+        if (!ok || !row.changes.length || cid !== WRS.cid) continue;
+        const receipt = await api(base + '-apply', {pid:row.pid, revision:row.revision});
+        if (await odConfirm('已更新关联项目', '重新生成预览后生效，可立即撤销这次更新。', '撤销本次更新'))
+          await api(base + '-undo', receipt);
+      }
+    } catch (err) { wrNote('err',esc(err.message)); }
+  };
   $('[data-act="regen"]', pane).onclick = () => { if (!WRS.sel.size) return wrNote('warn', '先勾选要重配的句子'); wrDo('regen-lines', { ids: [...WRS.sel], instruction: $('#wrIns2').value.trim() }); };
-  $('[data-act="director"]', pane).onclick = () => { if (confirm('整篇重新生成会覆盖现在的导演稿（旧的会备份）。继续？')) wrDo('director', {}); };
+  $('[data-act="director"]', pane).onclick = async () => { if (await odConfirm('重新生成导演稿？', '当前导演稿会先备份，再整篇替换。', '重新生成')) wrDo('director', {}); };
   $('[data-wtab2]', pane).onclick = () => { WRS.tab = 'publish'; wrDraw(); };
   $$('[data-edit]', pane).forEach((b) => b.onclick = () => wrEditLine(b.dataset.edit));
   $$('[data-rm]', pane).forEach((b) => b.onclick = () => wdRemove(b.dataset.lid, b.dataset.rm, b.dataset.name));
@@ -481,7 +550,7 @@ function wrDirector() {
         return `<label class="f">${label}<select id="${id}">${opts}</select></label>`;
       };
       const b = modal(`<h2>关键词动画 · ${esc(lid)}「${esc(word)}」</h2>
-        <p class="k" style="margin:0 0 10px">说到这个词时弹出大字/花字或文字动画，保存后会同步到关联项目。</p>
+        <p class="k" style="margin:0 0 10px">说到这个词时显示花字或文字动画。已有项目的独立轨道保留原剪辑。</p>
         <div class="row" style="gap:10px;flex-wrap:wrap">
           ${mkSel('wdkHz', '花字', val.huazi || '', ko.huazi)}
           ${mkSel('wdkIn', '入场动画', val.anim_in || '', ko.anim_in)}
@@ -663,15 +732,41 @@ function wrPublish() {
         ${S.has_publish ? `<div class="banner ok big">✓ 发布文案已生成。关掉这个窗口，在草稿卡片上就能看到各平台的标题、正文、话题，每块都能改、能复制。</div>` : `<p class="k">按小红书 / 抖音 / B站各写一版：标题、正文、话题、置顶评论。</p>`}
         <button class="btn ${S.has_publish ? 'ghost' : 'primary big'}" data-act="publish">${S.has_publish ? '重新生成发布文案' : '✨ AI 写发布文案'}</button></div>
       <div class="wrcol"><h3>封面</h3>
-        <p class="k">AI 写 3 款封面提示词，放进你的生图队列（gpt-image），出图后自动放到这张卡片上。</p>
+        <p class="k">每种画幅生成 3 款。可直接导入自己的图片。</p>
         ${lastCover && lastCover.status === 'done' ? `<div class="banner ok big">✓ 出了 ${lastCover.result.images} 张图（${esc(lastCover.result.job)}），关掉窗口在卡片上看。</div>` : ''}
-        <button class="btn primary" data-act="cover">🖼 AI 生成封面</button></div>
+        <button class="btn primary" data-act="cover">AI 生成封面</button>
+        <button class="btn" data-act="cover-import">导入封面</button>
+        <input type="file" accept="image/png,image/jpeg,image/webp" hidden id="wrCoverFile"></div>
     </div>
     <div class="wrcol" style="margin-top:12px"><h3>让 AI 学你的修改</h3>
       <p class="k">你在工作台里改过的口播稿、发布文案都记下来了。点一下，AI 会总结成规律写进「修改记录」，以后每次写稿都会照做。</p>
       <button class="btn" data-act="learn">🧠 学习我的修改</button></div>`;
   $('[data-act="publish"]', pane).onclick = () => wrDo('publish', {});
-  $('[data-act="cover"]', pane).onclick = () => wrDo('cover', {});
+  const cid = WRS.cid;
+  const endpoint = `/api/drafts/${encodeURIComponent(cid)}/ai/cover`;
+  const fileInput = $('#wrCoverFile', pane);
+  $('[data-act="cover-import"]', pane).onclick = () => fileInput.click();
+  fileInput.onchange = async () => {
+    const file = fileInput.files[0];
+    if (!file || cid !== WRS.cid) return;
+    try {
+      const res = await fetch(endpoint + '-upload', {method: 'POST', body: file});
+      const info = await res.json();
+      if (!res.ok || !info.ok) throw Error(info.error || '导入失败');
+      toast('封面已导入草稿卡片');
+    } catch (err) { wrNote('err',esc(err.message)); }
+    finally { fileInput.value = ''; }
+  };
+  $('[data-act="cover"]', pane).onclick = async () => {
+    if (!await wrSave() || cid !== WRS.cid) return;
+    try {
+      const info = await api(endpoint + '-info', {});
+      if (cid !== WRS.cid) return;
+      const detail = `${info.connection} · ${info.model}\n${info.sizes.join('、')}，每种画幅 3 张，共 ${info.count} 张。\n将发送封面文案并调用提示词模型和生图服务，可能产生费用。`;
+      if (await odConfirm('确认生成封面？', detail, '确认生成') && cid === WRS.cid)
+        await wrDo('cover', {confirmed:true,approved:info});
+    } catch (err) { wrNote('err',esc(err.message)); }
+  };
   $('[data-act="learn"]', pane).onclick = async () => {
     try { const j = await aiSubmit(`/api/drafts/${encodeURIComponent(WRS.cid)}/ai/learn`, {});
       toast('AI 正在学你的修改…'); watchJobs('learn', () => {}, (jobs) => { const x = jobs[0]; if (x && x.status === 'done') toast(`学到 ${x.result.rules} 条：${x.result.summary || ''}`); else if (x && x.status === 'error') toast(x.error, true); }); } catch (e) { toast(e.message, true); } };

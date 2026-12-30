@@ -1,0 +1,71 @@
+{
+ "id": "demo-01-intern",
+ "title": "01 AI 实习生三步法 · 包装增强版",
+ "aspect": "16x9",
+ "style": "evidence-sheet",
+ "style_custom": false,
+ "mode": "tts",
+ "aroll": "配音口播-fe73a5ba932f.mp4",
+ "camera": "",
+ "camera_offset": 0,
+ "screens": {},
+ "script": "script.json",
+ "gap_keep": 1.5,
+ "bgm": "",
+ "bgm_volume": 0.176,
+ "look": "",
+ "pip_on_broll": false,
+ "motion_transparent": false,
+ "created": "2026-12-29 22:54",
+ "aroll_fx_off": true,
+ "video_type": "explainer",
+ "packaging": "od-verdict",
+ "pkg_over": {
+  "caption_variants": [
+   {
+    "id": "main",
+    "name": "成片字幕",
+    "captions": {
+     "font": "字语叙黑体_粗体",
+     "size": 7.1,
+     "color": "#FFFFFF",
+     "stroke": {
+      "color": "#151C27",
+      "width": 33
+     },
+     "bg": null,
+     "keywords": {
+      "color": "#76F5CE",
+      "scale": 1.05
+     },
+     "anim_in": null,
+     "karaoke": false,
+     "landscape": {
+      "size": 7.1,
+      "y_ui": -830
+     },
+     "y_ui": -830
+    }
+   }
+  ],
+  "sfx": {
+   "density": "off"
+  },
+  "titles": {
+   "sfx": null
+  },
+  "layouts": {
+   "sfx": null
+  },
+  "stickers": {
+   "density": "off"
+  }
+ },
+ "voice_audio": "示例旁白.wav",
+ "key_pause": 0.42,
+ "tts_bg": "black",
+ "script_src": "scripts/demo-01-intern/script.json",
+ "demo": true,
+ "note": "配音解说示例。贴纸和图形转场已合入画面素材，提示音已合入旁白。可以修改分镜、素材时长和字幕。",
+ "tts_hash": "009602d7b76a"
+}

@@ -1,0 +1,177 @@
+{
+ "topic": "把 AI 当实习生，三步改好一篇文案",
+ "platform": [
+  "小红书",
+  "抖音",
+  "B站"
+ ],
+ "aspect": "16x9",
+ "record_mode": "tts",
+ "video_type": "explainer",
+ "topic_type": "经验拆解",
+ "title_options": [
+  {
+   "text": "把 AI 当实习生，三步改好一篇文案",
+   "why": "直接给出行动"
+  }
+ ],
+ "opening": {
+  "text": "AI 用了一年，还是只会问「帮我写个文案」？",
+  "technique": "从实际使用问题切入"
+ },
+ "cover": {
+  "text": "把 AI 当实习生",
+  "layout": "三步讲解卡"
+ },
+ "lines": [
+  {
+   "id": "L1",
+   "text": "AI 用了一年，还是只会问「帮我写个文案」？",
+   "role": "hook",
+   "chapter": 1,
+   "keywords": [
+    "写个文案"
+   ]
+  },
+  {
+   "id": "L2",
+   "text": "问题不在工具，在你没练基本功。",
+   "role": "hook",
+   "keywords": [
+    "基本功"
+   ]
+  },
+  {
+   "id": "L3",
+   "text": "我自己的练法就一句：把 AI 当实习生。",
+   "role": "concept",
+   "keywords": [
+    "实习生"
+   ]
+  },
+  {
+   "id": "L4",
+   "text": "实习生不会读心，你得把活说清楚，还得验收。",
+   "role": "concept",
+   "keywords": [
+    "验收"
+   ]
+  },
+  {
+   "id": "L5",
+   "text": "第一个动作，给背景。",
+   "role": "point",
+   "chapter": 2,
+   "keywords": [
+    "给背景"
+   ]
+  },
+  {
+   "id": "L6",
+   "text": "别只丢一句「写个文案」，先说你是谁、写给谁、要什么结果。",
+   "role": "point",
+   "keywords": [
+    "写给谁"
+   ]
+  },
+  {
+   "id": "L7",
+   "text": "比如我写小红书，会先告诉它：账号做 AI 自媒体，读者是刚入门的新手，这条要让人收藏。",
+   "role": "demo",
+   "keywords": [
+    "收藏"
+   ]
+  },
+  {
+   "id": "L8",
+   "text": "第二个动作，要草稿。",
+   "role": "point",
+   "chapter": 3,
+   "keywords": [
+    "要草稿"
+   ]
+  },
+  {
+   "id": "L9",
+   "text": "别让它一次给终稿，先要 3 版不同方向的草稿。",
+   "role": "point",
+   "keywords": [
+    "3 版"
+   ]
+  },
+  {
+   "id": "L10",
+   "text": "你挑一版，再说「这版太干，加点具体例子」，它改起来比从零写快得多。",
+   "role": "demo",
+   "keywords": [
+    "具体例子"
+   ]
+  },
+  {
+   "id": "L11",
+   "text": "第三个动作，自己验收。",
+   "role": "point",
+   "chapter": 4,
+   "keywords": [
+    "自己验收"
+   ]
+  },
+  {
+   "id": "L12",
+   "text": "AI 说做完了你就信，就是装修不验房。",
+   "role": "pitfall",
+   "keywords": [
+    "验房"
+   ]
+  },
+  {
+   "id": "L13",
+   "text": "它给的步骤、链接、数字，你至少自己跑一遍、点一遍。",
+   "role": "point",
+   "keywords": [
+    "跑一遍"
+   ]
+  },
+  {
+   "id": "L14",
+   "text": "练的不是提示词，是判断力：知道哪里不对，知道怎么改。",
+   "role": "summary",
+   "keywords": [
+    "判断力"
+   ]
+  },
+  {
+   "id": "L15",
+   "text": "AI 负责执行，你要负责把关。",
+   "role": "summary",
+   "keywords": [
+    "把关"
+   ]
+  },
+  {
+   "id": "L16",
+   "text": "先收藏，下次用 AI 前照着这 3 个动作过一遍。",
+   "role": "cta",
+   "keywords": [
+    "3 个动作"
+   ]
+  },
+  {
+   "id": "L17",
+   "text": "评论区说说，你卡在哪一步？",
+   "role": "cta",
+   "keywords": [
+    "哪一步"
+   ]
+  }
+ ],
+ "generated_at": "2026-12-29 22:54",
+ "confirmed_at": "2026-12-29 22:54",
+ "chapters": [
+  "把活讲清楚",
+  "给背景",
+  "挑草稿",
+  "自己验收"
+ ],
+ "mode": "own"
+}

@@ -1,0 +1,31 @@
+/* 风格包：黑白大版 (mono-editorial)。暖白底、石墨压边、黑白反相面板和粗黑标题。适合操作演示、观点页和高对比知识讲解。 */
+/* 分类：平面排版 */
+:root {
+  --paper: #F6F4EF;
+  --paper-dot: #F6F4EF;
+  --ink: #1A1A1B;
+  --ink-soft: #494745;
+  --title-ink: #171717;
+  --marker: #6F6E6C;
+  --marker-alpha: 0.18;
+  --hl-radius: 0;
+  --kw: #D8D5CD;
+  --pen-red: #55514D;
+  --pen-blue: #272625;
+  --card: #FFFFFF;
+  --card-stroke: #A3A09A;
+  --shadow-color: #262523;
+  --accent-fill: #1A1A1B;
+  --on-accent: #FFFFFF;
+  --font-hand: 'PingFang SC', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
+  --title-weight: 900;
+  --stroke: 2px;
+  --roughness: 0;
+  --radius: 1;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: linear-gradient(180deg, #1A1A1B 0 3%, transparent 3% 96.8%, #1A1A1B 96.8% 97%, transparent 97%);
+  --paper-size: 100% 100%;
+  --paper-pos: 0 0;
+}

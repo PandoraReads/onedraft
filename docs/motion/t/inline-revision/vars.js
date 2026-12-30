@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "这个搭配怎么改？", "prefix": "We need to ", "old": "make a", "replacement": "do", "suffix": " research.", "reason": "这里的 research 作不可数名词，用 do research。", "bg": "paper"};

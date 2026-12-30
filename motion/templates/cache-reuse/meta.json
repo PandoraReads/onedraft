@@ -1,0 +1,14 @@
+{
+ "id": "cache-reuse",
+ "label": "缓存命中与淘汰",
+ "duration": 4.4,
+ "intents": [
+  "structure",
+  "cause"
+ ],
+ "tone": "科技",
+ "slot": "body",
+ "when": "讲容量有限、重复读取命中，以及最近最少使用（LRU）的替换规则。给出初始缓存和 1–3 次请求，缓存内容按从最近到最久排列",
+ "example": "B 刚用过所以留下，D 进来的时候，最久没被用过的 C 就腾出位置。",
+ "source": "https://x.com/dstartupkid/status/2109225733382086866"
+}

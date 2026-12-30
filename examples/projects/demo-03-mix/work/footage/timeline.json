@@ -1,0 +1,97 @@
+{
+ "name": "03 实录对稿与局部混剪",
+ "aroll": [
+  {
+   "src": "projects/demo-03-mix/raw/翻书.mp4",
+   "track": "现场画面",
+   "start": 0.0,
+   "cut_end": 3.866667,
+   "audio_prep": null,
+   "volume": 0,
+   "cuts": [
+    {
+     "src_start": 0,
+     "src_end": 3.866667,
+     "speed": 1.0000000862068965
+    }
+   ]
+  },
+  {
+   "src": "projects/demo-03-mix/raw/例句.mp4",
+   "track": "现场画面",
+   "start": 3.866667,
+   "cut_end": 9.1,
+   "audio_prep": null,
+   "volume": 0,
+   "cuts": [
+    {
+     "src_start": 0,
+     "src_end": 5.233333,
+     "speed": 0.9999999363057325
+    }
+   ]
+  },
+  {
+   "src": "projects/demo-03-mix/raw/口播.mp4",
+   "track": "现场画面",
+   "start": 9.1,
+   "cut_end": 12.8,
+   "audio_prep": null,
+   "volume": 0,
+   "cuts": [
+    {
+     "src_start": 9.1,
+     "src_end": 12.8,
+     "speed": 1.0000000000000002
+    }
+   ]
+  }
+ ],
+ "canvas": "16x9",
+ "duration": 12.8,
+ "location_audio": [
+  {
+   "src": "projects/demo-03-mix/work/footage/sound-230ce69490e18ef0046e9a01.wav",
+   "start": 0.0,
+   "end": 12.8,
+   "volume": 1,
+   "track": "旁白1"
+  }
+ ],
+ "overlays": [
+  {
+   "src": "projects/demo-03-mix/work/footage/motion-655cdcd8c7b766a083c4.mp4",
+   "clip_id": "P",
+   "start": 9.1,
+   "end": 12.8,
+   "track": "动效 1",
+   "blend": "normal",
+   "window": null
+  }
+ ],
+ "assembly_revision": "ba50022fd972a9b56fe19ca1db71839eb33847bccfb3fc37f0fee9d70f58151c",
+ "captions": {
+  "font": "字语叙黑体_粗体",
+  "size": 9,
+  "color": "#FFFFFF",
+  "stroke": null,
+  "bg": {
+   "color": "#111617",
+   "alpha": 0.93,
+   "round": 0.22,
+   "height": 0.17,
+   "width": 0.2
+  },
+  "keywords": {
+   "color": "#C2F75A",
+   "scale": 1.05
+  },
+  "anim_in": null,
+  "karaoke": false,
+  "landscape": {
+   "size": 7.5,
+   "y_ui": -760
+  },
+  "src": "projects/demo-03-mix/work/footage/captions.json"
+ }
+}

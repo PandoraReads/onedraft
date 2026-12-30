@@ -1,0 +1,130 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "title",
+    "label": "短标题",
+    "default": "这份笔记传到哪了？"
+  },
+  {
+    "id": "file",
+    "label": "文件名",
+    "default": "Reading notes.pdf"
+  },
+  {
+    "id": "sender",
+    "label": "来源，6 字内",
+    "default": "本机"
+  },
+  {
+    "id": "receiver",
+    "label": "目标，6 字内",
+    "default": "资料库"
+  },
+  {
+    "id": "progress",
+    "label": "百分数，0–100",
+    "default": 80
+  },
+  {
+    "id": "bg",
+    "label": "背景由工作台指定",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+
+  .canvas {
+    --accent: var(--accent-fill, var(--ink));
+    --reverse: var(--on-accent, var(--card));
+    --rule: var(--card-stroke, color-mix(in srgb, var(--ink) 32%, var(--card)));
+    --tint: color-mix(in srgb, var(--ink) 6%, var(--card));
+    inset: 9% 8% 13%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 36px;
+    color: var(--title-ink, var(--ink));
+    overflow-wrap: anywhere;
+    line-height: 1.23;
+  }
+  .canvas.portrait { bottom: 18%; gap: 52px; }
+  .canvas * { box-sizing: border-box; min-width: 0; }
+  .heading { font-weight: var(--title-weight, 800); font-size: 76px; letter-spacing: -.03em; }
+  .panel { position: relative; padding: 52px; border: 2px solid var(--rule);
+    border-radius: 22px; color: var(--ink); background: var(--card); font-size: 42px; }
+  .caption { font-size: 34px; line-height: 1.36; }
+  .tag { display: inline-block; background: var(--accent); color: var(--reverse);
+    border-radius: 8px; font-size: 32px; font-weight: 750; padding: 10px 22px; }
+  #root:not(.bg-paper) .canvas > :is(.heading,.caption) {
+    justify-self: start; background: var(--card); color: var(--ink);
+    border-radius: 12px; padding: 8px 22px;
+  }
+
+  .channel { display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: center; gap: 25px; margin: 54px 0; }
+  .port { padding: 32px 6px; text-align: center; font-weight: 750; background: var(--tint); border-radius: 20px; }
+  .pipe { height: 100px; position: relative; overflow: hidden; }
+  .packet { position: absolute; width: 17px; height: 17px; border-radius: 50%; background: var(--pen-blue); }
+  .progress { height: 20px; background: var(--tint); border-radius: 20px; overflow: hidden; }
+  .fill { height: 100%; background: var(--accent); transform-origin: left; }
+  .readout { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .amount { flex-shrink: 0; font-size: 64px; font-weight: 850; font-variant-numeric: tabular-nums; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const { V, el } = K;
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    const enter = (target, at, extra = {}) => {
+      tl.from(target, { autoAlpha: 0, y: 24, duration: .34, ease: 'power2.out', ...extra }, at);
+    };
+    const line = value => typeof value === 'string' ? value.trim() : '';
+    const number = (value, low, high) => {
+      const n = Number(value);
+      return Number.isFinite(n) ? Math.min(high, Math.max(low, n)) : low;
+    };
+    enter(el('heading', line(V.title), null, canvas), 0);
+    const card = el('panel', null, null, canvas);
+    const readout = el('readout', null, null, card);
+    el('filename', line(V.file), null, readout);
+    const amount = el('amount', '0%', null, readout);
+    const channel = el('channel', null, null, card);
+    el('port', line(V.sender), null, channel);
+    const pipe = el('pipe', null, null, channel);
+    el('port', line(V.receiver), null, channel);
+    const progress = el('progress', null, null, card);
+    const value = number(V.progress, 0, 100);
+    const fill = el('fill', null, { width: value + '%' }, progress);
+    enter(card, .1);
+    for (let i = 0; i < 18; i++) {
+      const top = (i * 37) % 82;
+      const packet = el('packet', null, { left: '-20px', top: top + 'px' }, pipe);
+      if (value > 0) tl.to(packet, { left: '100%', top: 41, duration: .67, ease: 'none' }, .32 + i * .074);
+    }
+    tl.from(fill, { scaleX: 0, duration: 1.94, ease: 'none' }, .32);
+    const counter = { percent: 0 };
+    tl.to(counter, { percent: value, duration: 1.94, ease: 'none',
+      onUpdate: () => { amount.textContent = Math.round(counter.percent) + '%'; }
+    }, .32);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

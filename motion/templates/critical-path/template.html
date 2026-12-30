@@ -1,0 +1,93 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"title","label":"短标题","default":"哪一步决定交付时间"},{"id":"tasks","label":"每项 label、start、end、critical（关键任务填 true），同一时间单位","default":[{"label":"写稿","start":0,"end":1,"critical":true},{"label":"字幕校对","start":1,"end":4,"critical":true},{"label":"封面出稿","start":1,"end":3},{"label":"交付","start":4,"end":5,"critical":true}]},{"id":"unit","label":"工期单位","default":"天"},{"id":"bg","label":"背景（通常由工作台指定）","default":"paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+
+  .canvas { inset: 8% 8% 12%; display: grid; align-content: center; gap: calc(24 * var(--u)); }
+  .canvas.portrait { bottom: 18%; }
+  .heading { color: var(--title-ink); font-size: calc(66 * var(--u)); font-weight: var(--title-weight); line-height: 1.15; overflow-wrap: anywhere; }
+  .note { color: var(--title-ink); font-size: calc(29 * var(--u)); line-height: 1.34; overflow-wrap: anywhere; }
+  .panel, .tile { box-sizing: border-box; background: var(--card); color: var(--ink); border: 2px solid var(--card-stroke); border-radius: calc(10 * var(--u)); min-width: 0; }
+  .panel { padding: calc(24 * var(--u)); }
+  .headline { font-size: calc(36 * var(--u)); font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; }
+  .small { font-size: calc(26 * var(--u)); line-height: 1.18; overflow-wrap: anywhere; }
+  .accent { background: var(--accent-fill); color: var(--on-accent); }
+  .canvas > [hidden] { display: none; }
+  #root:is(.bg-transparent, .bg-green, .bg-white) :is(.heading, .note) {
+    justify-self: start; padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(5 * var(--u)); background: var(--card); color: var(--ink);
+  }
+  .gantt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 3.8fr); gap: calc(13 * var(--u)); }
+  .ticks { display: flex; justify-content: space-between; }
+  .task-name { align-self: center; }
+  .task-row { position: relative; min-height: calc(55 * var(--u)); background: repeating-linear-gradient(90deg,var(--card-stroke) 0 1px,transparent 1px var(--grid-step)); }
+  .task-bar { position: absolute; inset-block: 14%; background: var(--pen-blue); border-radius: calc(6 * var(--u)); transform-origin: left; }
+  .critical { background: var(--pen-red); }
+  .legend { display: flex; align-items: center; gap: calc(10 * var(--u)); }
+  .swatch { width: calc(22 * var(--u)); height: calc(15 * var(--u)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+
+    const { V, el, parse } = K;
+    const pace = Math.min(1, __DUR__ / 3);
+    const text = (value, max) => typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '';
+    const array = (value, max) => {
+      try { const data = parse(value); return Array.isArray(data) ? data.slice(0, max) : []; }
+      catch { return []; }
+    };
+    const num = (value, fallback) => value != null && String(value).trim() && Number.isFinite(Number(value)) ? Number(value) : fallback;
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    canvas.style.setProperty('--u', `${S}px`);
+    const heading = el('heading', text(V.title, 24), null, canvas);
+    heading.hidden = !heading.textContent;
+    const reveal = (targets, at, options = {}) => tl.from(targets, { autoAlpha: 0, y: 14 * S, duration: 0.25 * pace, ...options }, at * pace);
+    reveal(heading, 0);
+    const tasks = array(V.tasks, 5).map(value => ({ label: text(value?.label, 9), start: num(value?.start, 0),
+      end: num(value?.end, 0), critical: value?.critical === true })).filter(task => task.label && task.end > task.start);
+    const start = Math.min(0, ...tasks.map(task => task.start));
+    const end = Math.max(start + 1, ...tasks.map(task => task.end));
+    const pct = n => ((n - start) / (end - start) * 100) + '%';
+    const grid = el('panel gantt', null, null, canvas);
+    el('small', text(V.unit, 6) || '单位', null, grid);
+    const ticks = el('ticks small', null, null, grid);
+    const steps = Number.isInteger(end - start) && end - start <= 6 ? end - start : 4;
+    grid.style.setProperty('--grid-step', `${100 / steps}%`);
+    for (let i = 0; i <= steps; i++) {
+      const tick = start + (end - start) * i / steps;
+      el('tick', new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 }).format(tick), null, ticks);
+    }
+    const bars = tasks.map(task => {
+      el('task-name small', task.label, null, grid);
+      const row = el('task-row', null, null, grid);
+      return el(task.critical ? 'task-bar critical' : 'task-bar', null, { left: pct(task.start), right: (100 - parseFloat(pct(task.end))) + '%' }, row);
+    });
+    const legend = el('legend note', null, null, canvas);
+    el('swatch critical', null, null, legend);
+    el('legend-text', '标出影响交付的关键任务', null, legend);
+    reveal(grid, 0.16);
+    tl.from(bars, { scaleX: 0, duration: 0.42 * pace, stagger: 0.18 * pace, ease: 'power2.out' }, 0.53 * pace);
+    reveal(legend, 1.52);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

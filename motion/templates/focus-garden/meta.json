@@ -1,0 +1,14 @@
+{
+ "id": "focus-garden",
+ "label": "专注时段种植园",
+ "source": "https://x.com/ayhankorkmaz_/status/2106684612822896770",
+ "duration": 4.0,
+ "intents": [
+  "growth",
+  "recap"
+ ],
+ "slot": "body",
+ "tone": "趣味",
+ "when": "每完成一段专注时间长出一株苗，空盆保留未完成的时段。适合展示当日进度和已投入的分钟数",
+ "example": "今天计划读四轮，完成三轮，已经专注了七十五分钟。"
+}

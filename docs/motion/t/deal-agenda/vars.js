@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "听力卡在哪一步？", "topics": ["词汇", "连读", "语速"], "focus": 2, "bg": "paper"};

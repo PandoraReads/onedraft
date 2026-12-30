@@ -11,6 +11,7 @@
     "collage-title",
     "frame-question",
     "variety-pop",
+    "reader-mail",
     "ransom-title",
     "text-flash-cuts",
     "spy-titles",
@@ -32,10 +33,12 @@
    "signal": "「今天讲 3 件事」「这期分几步」",
    "picks": [
     "agenda-flash",
+    "lesson-board",
     "news-package",
     "game-show",
     "sketchnote-map",
     "stained-window",
+    "deal-agenda",
     "soft-icons"
    ]
   },
@@ -49,6 +52,7 @@
     "silhouette-beat",
     "vhs-tape",
     "countdown",
+    "context-meter",
     "thermal-camera",
     "comic-panels",
     "manga-moment",
@@ -63,6 +67,10 @@
    "picks": [
     "definition-card",
     "term-chain",
+    "focus-shift",
+    "phrase-gloss",
+    "word-assembly",
+    "sentence-segments",
     "retro-lesson",
     "chalk-board",
     "stick-teacher",
@@ -73,7 +81,9 @@
     "ink-bloom",
     "shape-morph",
     "liquid-morph",
-    "prompt-form"
+    "prompt-form",
+    "attention-grid",
+    "prism-fan"
    ]
   },
   {
@@ -82,10 +92,12 @@
    "signal": "「5 个工具」「三个方法」「第一…第二…」",
    "picks": [
     "numbered-list",
+    "lesson-board",
     "term-chain",
     "boil-list",
     "pastel-picks",
     "receipt",
+    "spine-shelf",
     "quest-list",
     "sticker-slap",
     "brick-stack",
@@ -93,7 +105,8 @@
     "stained-window",
     "pop-wall",
     "museum-exhibit",
-    "tool-card"
+    "tool-card",
+    "deal-agenda"
    ]
   },
   {
@@ -102,15 +115,24 @@
    "signal": "「A vs B」「用之前 / 用之后」「错误 vs 正确」",
    "picks": [
     "compare-card",
+    "evidence-focus",
     "before-after",
     "ab-split",
+    "semantic-rerank",
+    "inline-revision",
+    "balance-scale",
     "satellite-briefing",
     "scoreboard",
     "score-gauge",
     "sticker-swap",
     "venn",
     "scope-wave",
-    "sketch-to-real"
+    "sketch-to-real",
+    "phrase-gloss",
+    "rank-ribbons",
+    "setting-effect",
+    "zone-pair",
+    "cost-lifetime"
    ]
   },
   {
@@ -119,9 +141,12 @@
    "signal": "「这几个怎么选」「先做哪个」",
    "picks": [
     "option-wall",
+    "evidence-focus",
     "briefing-board",
     "quadrant",
+    "weighted-decision",
     "radar",
+    "cost-lifetime",
     "spreadsheet",
     "pixel-rpg",
     "pop-wall"
@@ -137,10 +162,15 @@
     "firefly-text",
     "split-flap",
     "microscope-zoom",
+    "trial-chance",
     "map-explainer",
     "kino-montage",
     "score-gauge",
-    "hud-lock"
+    "hud-lock",
+    "budget-jars",
+    "context-meter",
+    "globe-route",
+    "band-gauges"
    ]
   },
   {
@@ -149,7 +179,12 @@
    "signal": "多个数字、「从 X 涨到 Y」「每 10 个人里有 3 个」「谁反超」",
    "picks": [
     "data-story",
+    "evidence-focus",
     "data-bar",
+    "budget-jars",
+    "scatter-relation",
+    "rank-ribbons",
+    "candle-volume",
     "pen-plotter",
     "pictogram-count",
     "pictogram-beats",
@@ -160,7 +195,8 @@
     "funnel",
     "transit-map",
     "scale-zoom",
-    "iso-crowd"
+    "iso-crowd",
+    "growth-race"
    ]
   },
   {
@@ -169,8 +205,12 @@
    "signal": "「第一步…然后…最后」「整个流程是」",
    "picks": [
     "workflow-flow",
+    "transfer-board",
+    "lesson-board",
     "whiteboard-flow",
     "assembly-steps",
+    "critical-path",
+    "queue-buffer",
     "assembly-line",
     "instruction-manual",
     "route-map",
@@ -181,7 +221,8 @@
     "origami-fold",
     "pixel-quest",
     "desktop-flythrough",
-    "multi-cursor"
+    "multi-cursor",
+    "nested-calls"
    ]
   },
   {
@@ -190,8 +231,13 @@
    "signal": "「由几部分组成」「底层是」「背后其实是」",
    "picks": [
     "framework",
+    "transfer-board",
     "isometric-stack",
     "exploded",
+    "attention-grid",
+    "nested-calls",
+    "prism-fan",
+    "cache-reuse",
     "teardown",
     "cutaway",
     "xray-reveal",
@@ -201,7 +247,10 @@
     "popup-book",
     "sketchnote-map",
     "riso-layers",
-    "lidar-survey"
+    "lidar-survey",
+    "sentence-segments",
+    "signal-superposition",
+    "knowledge-links"
    ]
   },
   {
@@ -210,13 +259,19 @@
    "signal": "「为什么」「因为…所以…」「问题出在」",
    "picks": [
     "proof-steps",
+    "transfer-board",
     "math-derive",
     "fishbone",
+    "signal-superposition",
     "logic-tree",
+    "cache-reuse",
     "detective-board",
     "flow-field",
     "precise-mechanism",
-    "telestrator"
+    "telestrator",
+    "weighted-decision",
+    "trial-chance",
+    "delay-caliper"
    ]
   },
   {
@@ -225,14 +280,18 @@
    "signal": "「网上都说…其实」「我查了原文」「真相是」",
    "picks": [
     "archive-lighttable",
+    "evidence-focus",
     "evidence-timeline",
     "case-file",
     "security-xray",
+    "source-extract",
+    "band-gauges",
     "xray-reveal",
     "lidar-survey",
     "radar-scan",
     "hud-lock",
-    "thermal-camera"
+    "thermal-camera",
+    "scatter-relation"
    ]
   },
   {
@@ -241,13 +300,23 @@
    "signal": "讲怎么点、怎么用，但这句没安排录屏",
    "picks": [
     "browser-demo",
+    "lesson-board",
     "terminal",
     "chat-thread",
+    "key-chord-demo",
+    "transfer-stream",
+    "setting-effect",
+    "editing-tracks",
     "ui-morph",
     "living-screencast",
     "desktop-flythrough",
     "office-helper",
-    "tablet-sketch"
+    "tablet-sketch",
+    "queue-buffer",
+    "semantic-rerank",
+    "focus-shift",
+    "inline-revision",
+    "file-gather"
    ]
   },
   {
@@ -259,6 +328,8 @@
     "manga-moment",
     "crayon-page",
     "shadow-play",
+    "flight-ticket",
+    "globe-route",
     "pen-wash",
     "ukiyo-scroll",
     "travel-poster",
@@ -268,7 +339,9 @@
     "iso-crowd",
     "dither-print",
     "vhs-tape",
-    "newsreel"
+    "newsreel",
+    "reader-mail",
+    "name-plaque"
    ]
   },
   {
@@ -288,7 +361,9 @@
     "gilded-initial",
     "marker-words",
     "tape-title",
-    "ransom-title"
+    "ransom-title",
+    "source-extract",
+    "balance-scale"
    ]
   },
   {
@@ -301,7 +376,9 @@
     "caption-news",
     "news-package",
     "newsreel",
-    "radar-scan"
+    "radar-scan",
+    "ticket-invite",
+    "candle-volume"
    ]
   },
   {
@@ -313,12 +390,17 @@
     "pixel-quest",
     "quest-list",
     "brick-stack",
+    "focus-garden",
+    "growth-race",
     "score-gauge",
     "agent-sim",
     "data-blocks",
     "timeline",
     "station-path",
-    "mood-forecast"
+    "mood-forecast",
+    "weekly-timeblocks",
+    "transfer-stream",
+    "word-assembly"
    ]
   },
   {
@@ -329,10 +411,16 @@
     "timeline",
     "evidence-timeline",
     "transit-map",
+    "weekly-timeblocks",
+    "zone-pair",
+    "delay-caliper",
     "long-pan",
     "ukiyo-scroll",
     "city-symphony",
-    "station-path"
+    "station-path",
+    "critical-path",
+    "bookmark-turn",
+    "flight-ticket"
    ]
   },
   {
@@ -348,7 +436,8 @@
     "portal-worlds",
     "office-helper",
     "silhouette-beat",
-    "text-flash-cuts"
+    "text-flash-cuts",
+    "dot-bridge"
    ]
   },
   {
@@ -359,6 +448,9 @@
     "chapter-bar",
     "color-wipe",
     "station-path",
+    "bookmark-turn",
+    "dot-bridge",
+    "iris-mode",
     "camera-journey",
     "text-flash-cuts",
     "shape-morph",
@@ -373,10 +465,14 @@
     "recap",
     "sketchnote-map",
     "stained-window",
+    "knowledge-links",
     "chalk-board",
+    "file-gather",
     "case-file",
     "receipt",
-    "ransom-title"
+    "ransom-title",
+    "focus-garden",
+    "spine-shelf"
    ]
   },
   {
@@ -386,7 +482,8 @@
    "picks": [
     "guide-card",
     "trailer",
-    "brand-outro"
+    "brand-outro",
+    "ticket-invite"
    ]
   },
   {
@@ -395,9 +492,12 @@
    "signal": "这句是 screen 或 aroll，但想加一层信息",
    "picks": [
     "collage-card",
+    "lesson-board",
     "side-tags",
     "screen-annotate",
     "telestrator",
+    "editing-tracks",
+    "name-plaque",
     "vertical-frame",
     "ab-split",
     "agenda-flash",
@@ -2131,6 +2231,490 @@
    "s": "end",
    "w": "收尾 / 下期见：方块机器人 + 一句标语 + 账号胶囊；配 botoffice-night 是夜景版",
    "x": "人下班了，办公室还亮着，我们下期见。"
+  },
+  "lesson-board": {
+   "i": [
+    "process",
+    "agenda",
+    "list",
+    "demo",
+    "over"
+   ],
+   "w": "目录移焦带动正文变化。叠加在录屏上时自动缩成步骤导航。",
+   "x": "先看原文，再听一遍，最后自己复述。",
+   "t": "科技",
+   "s": "body"
+  },
+  "transfer-board": {
+   "i": [
+    "process",
+    "structure",
+    "cause"
+   ],
+   "w": "沿固定路径移动同一个对象，保留走过的节点。",
+   "x": "草稿先送到编辑手里，核对后再发布。",
+   "t": "纸感",
+   "s": "body"
+  },
+  "evidence-focus": {
+   "i": [
+    "evidence",
+    "trend",
+    "options",
+    "compare"
+   ],
+   "w": "先展示可核实的数据，再提取一行给出判断。",
+   "x": "对照三次练习，第二次改进最明显。",
+   "t": "数据",
+   "s": "body"
+  },
+  "phrase-gloss": {
+   "i": [
+    "concept",
+    "compare"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "讲一句外语里的 2–3 个词组或搭配时，同步点亮原文和对应释义。适合解释口语语块或译法差别；原文按意群切分，释义用短语",
+   "x": "I ran into an old friend on my way home，重点是 ran into，意思是偶然碰见。"
+  },
+  "sentence-segments": {
+   "i": [
+    "concept",
+    "structure"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "把一整句拆成 2–8 个可数的最小片段，展示同一串文本切开后的边界。适合解释分词、Token 或断句原则；片段需按原顺序连续填写",
+   "x": "这一句怎么切，决定了模型会看到多少个片段。"
+  },
+  "scatter-relation": {
+   "i": [
+    "trend",
+    "evidence"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "同一批样本每项有两个数值时，用散点展示关联、离群样本或分布。至少给出 3 个真实数据点，可标一处；示意数据请明确写明",
+   "x": "练习次数越多，通常读得越快，但这组数据里也有例外。"
+  },
+  "queue-buffer": {
+   "i": [
+    "process",
+    "demo"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "当任务先到、处理稍后发生时，按先进先出的顺序展示入队、等待、逐项取走。适合后台任务、批处理、生产与消费速度不同的场景",
+   "x": "素材先进入队列，剪辑台每次取走一条，下一条继续等。"
+  },
+  "cache-reuse": {
+   "i": [
+    "structure",
+    "cause"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "讲容量有限、重复读取命中，以及最近最少使用（LRU）的替换规则。给出初始缓存和 1–3 次请求，缓存内容按从最近到最久排列",
+   "x": "B 刚用过所以留下，D 进来的时候，最久没被用过的 C 就腾出位置。"
+  },
+  "signal-superposition": {
+   "i": [
+    "cause",
+    "structure"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "解释两个同周期信号逐点相加后如何增强或抵消。上下三轨共享尺度并按同一位置推进；适合降噪和波形干涉的原理示意",
+   "x": "两个等大的波反向叠加，峰顶刚好抵掉谷底。"
+  },
+  "key-chord-demo": {
+   "i": [
+    "demo"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "用 1–4 枚键帽表示需要同时按下的组合键；按下后给出动作反馈。适合剪辑和写作软件快捷键说明",
+   "x": "按住 Command 和 Shift，再按 K，就能打开快捷命令。"
+  },
+  "weekly-timeblocks": {
+   "i": [
+    "time",
+    "growth"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "给出 2–5 个工作日与各自安排，用同一周里的留白和占位表现频率或间隔。适合学习习惯、发布排期或一周回顾",
+   "x": "周一精读、周三回顾、周五整理，把输入时间固定下来。"
+  },
+  "critical-path": {
+   "i": [
+    "process",
+    "time"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "在共同工期轴上排列 2–5 个任务，标出并行、重叠和已经确认的关键任务。适合安排交付与解释延期原因",
+   "x": "字幕校对和封面出稿可以并行，最终交付要等字幕校对完成。"
+  },
+  "editing-tracks": {
+   "i": [
+    "demo",
+    "over"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "用示意时间轴讲口播、字幕和画面片段的入点。播放头沿统一时间尺扫过 2–4 条轨；适合复盘剪辑决策",
+   "x": "这一刻先落字幕，再从下一拍切到录屏。"
+  },
+  "attention-grid": {
+   "i": [
+    "structure",
+    "concept"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "用二维矩阵同时呈现多个输入的关联权重，颜色深浅对应数值。适合注意力、特征图和相关性；制作示意图时明确标注",
+   "x": "模型读到「它」时，对「小猫」的关注更高。"
+  },
+  "semantic-rerank": {
+   "i": [
+    "compare",
+    "demo"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "同一批结果先按词面分、再按语义分重排。适合介绍语义检索、RAG 或搜索排序差异；填写两列真实分值或注明示意",
+   "x": "它们没写完全一样的词，但最符合我想找的内容那条排到了第一。"
+  },
+  "weighted-decision": {
+   "i": [
+    "options",
+    "cause"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "按「指标分 × 权重占比＝贡献分」拆解加权决策。适合工具测评、选型和评分解释；指标分须使用同一尺度",
+   "x": "我把准确率权重设得最高，再合并速度和价格，就有一个可复核的总分。"
+  },
+  "nested-calls": {
+   "i": [
+    "structure",
+    "process"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "把 2–5 层调用放进同心的嵌套窗口，先向内进入，再从停止条件逐层返回。适合解释递归、任务嵌套或文件目录遍历",
+   "x": "遇到停止条件后，答案从最里面一层层交回去。"
+  },
+  "focus-shift": {
+   "i": [
+    "concept",
+    "demo"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "保持镜头构图，用清晰度与大小区分前、中、后景，再把清晰区域移到目标景深层。适合拍摄教学和分镜说明",
+   "x": "先看手里的书，再把焦点拉到后景的人。"
+  },
+  "budget-jars": {
+   "i": [
+    "trend",
+    "number"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "将同一个预算拆给 2–4 个用途，用罐内填充、量值与剩余共同说明分配。适合预算、时间和资源配置；各项使用同一单位",
+   "x": "这周总共能腾出五小时，阅读三小时，听力一小时，还留半小时机动。"
+  },
+  "knowledge-links": {
+   "i": [
+    "recap",
+    "structure"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "将 3–5 个概念画成多向关系网，可连回起点或跨节点连边。适合复盘知识关联和记忆结构；按实际关系连边",
+   "x": "记例句能帮我们理解搭配，搭配又能和发音、语境一起记。"
+  },
+  "inline-revision": {
+   "i": [
+    "compare",
+    "demo"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "在原句里划掉一个词组，再把修订嵌回原处。适合纠错、语气调整和文案精修，前后文照原句保留空格",
+   "x": "把 make a research 中的 make a 换成 do，就有了 do research。"
+  },
+  "source-extract": {
+   "i": [
+    "evidence",
+    "quote"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "从一段原文抽出连续引文并保留出处。quote 须逐字包含在 passage 中，缺少匹配时只展示原段",
+   "x": "这段话里有个容易漏读的限定，作者说的是第一遍阅读。"
+  },
+  "bookmark-turn": {
+   "i": [
+    "turn",
+    "time"
+   ],
+   "t": "纸感",
+   "s": "turn",
+   "w": "读书或教程跨章时翻走上一页，让书签落在新章。填写相邻两章的短标题",
+   "x": "读完这一章，接下来我们看看怎么复习。"
+  },
+  "dot-bridge": {
+   "i": [
+    "turn",
+    "fun"
+   ],
+   "t": "趣味",
+   "s": "turn",
+   "w": "用一个圆点扩散成点阵，再收进下一段标题。适合两个短概念之间的节奏切换",
+   "x": "说完怎么选书，再说怎么读。"
+  },
+  "transfer-stream": {
+   "i": [
+    "demo",
+    "growth"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "单个文件从来源传到目标，粒子流和进度同步推进。可停在任意百分比，只用于传输过程示意",
+   "x": "这一页笔记已经上传了百分之八十，还在同步。"
+  },
+  "context-meter": {
+   "i": [
+    "pain",
+    "number"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "逐个加入文档并标出超过容量的部分。使用同一单位的实际数值，适合解释上下文限制、磁盘或配额不足",
+   "x": "前两份材料已经占了六千，第三份加进去就超出一千。"
+  },
+  "rank-ribbons": {
+   "i": [
+    "trend",
+    "compare"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "把两期榜单按名次连线，展示谁上升、谁被反超。输入同一批对象的两份有序名单，第一项排第一",
+   "x": "上周排第三的精读课，这周超过了听力课，升到第一。"
+  },
+  "word-assembly": {
+   "i": [
+    "concept",
+    "growth"
+   ],
+   "t": "纸感",
+   "s": "body",
+   "w": "把词根和词缀从分散的释义卡合入完整单词。使用两个或三个构词成分，成词时可单独指定拼写",
+   "x": "re 表示再次，read 是读，合上 ing 就成了 rereading。"
+  },
+  "setting-effect": {
+   "i": [
+    "demo",
+    "compare"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "拨动一项设置，同时展示受它影响的具体内容。适合开关字幕、隐藏译文或切换阅读模式的操作示意",
+   "x": "把显示译文关掉，就可以先自己读一遍原文。"
+  },
+  "trial-chance": {
+   "i": [
+    "number",
+    "cause"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "单次概率固定、各次独立时，演示尝试多次至少成功一次的概率。只用于符合前提的概率例题",
+   "x": "每次独立尝试成功率百分之一，试一百次，至少成功一次的概率约为百分之六十三。"
+  },
+  "prism-fan": {
+   "i": [
+    "structure",
+    "concept"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "让一束光折射成多束带标签的光线。适合从同一输入拆出多个维度，作为分解原理的视觉比喻",
+   "x": "同一句原文，可以从发音、搭配、语法和语境四个角度读。"
+  },
+  "zone-pair": {
+   "i": [
+    "time",
+    "compare"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "把同一时刻换算到另一城市并显示是否跨日。按当天已确认的时差分钟数计算，适合跨时区会议、直播或出行",
+   "x": "北京时间早上八点半，洛杉矶冬令时还是前一天下午四点半。"
+  },
+  "file-gather": {
+   "i": [
+    "recap",
+    "demo"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "将几张分散的卡片收纳进同一文件夹。适合讲收藏归类、资料沉淀或完成整理的动作",
+   "x": "把例句、批注和录音放在同一个文件夹里，下次直接从原文回看。"
+  },
+  "focus-garden": {
+   "i": [
+    "growth",
+    "recap"
+   ],
+   "t": "趣味",
+   "s": "body",
+   "w": "每完成一段专注时间长出一株苗，空盆保留未完成的时段。适合展示当日进度和已投入的分钟数",
+   "x": "今天计划读四轮，完成三轮，已经专注了七十五分钟。"
+  },
+  "flight-ticket": {
+   "i": [
+    "story",
+    "time"
+   ],
+   "t": "复古",
+   "s": "body",
+   "w": "用登机牌串起出发地、可选中转地和目的地。适合讲一次出行的时间、路线或中途停留",
+   "x": "那次我从上海出发，先到新加坡，中转后再去悉尼。"
+  },
+  "reader-mail": {
+   "i": [
+    "hook",
+    "story"
+   ],
+   "t": "纸感",
+   "s": "open",
+   "w": "信封展开，抽出署名和一个具体问题。适合以读者投稿、评论区提问开场，只有真实投稿才填读者姓名",
+   "x": "有个问题我自己也遇到过，单词都认识，为什么连起来就听不懂？"
+  },
+  "deal-agenda": {
+   "i": [
+    "agenda",
+    "list"
+   ],
+   "t": "趣味",
+   "s": "open",
+   "w": "把要讲的议题从一副牌中依次发出，再突出当前一张。适合预告多个问题或抽题讲解",
+   "x": "三个常见的听力难点，今天先抽出第二个，连读。"
+  },
+  "spine-shelf": {
+   "i": [
+    "list",
+    "recap"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "一本本竖排书脊落在书架上，抽出其中一本并说明选读理由。用于书单、栏目或分册推荐",
+   "x": "这五类读物里，想先练日常表达，可以从访谈开始。"
+  },
+  "iris-mode": {
+   "i": [
+    "turn"
+   ],
+   "t": "科技",
+   "s": "turn",
+   "w": "快门叶片闭合再打开，把上一节切换成下一节。适合从全景概述切入细节，只切换两段标题",
+   "x": "刚才是全局流程，接下来放大看一句话。"
+  },
+  "name-plaque": {
+   "i": [
+    "over",
+    "story"
+   ],
+   "t": "复古",
+   "s": "over",
+   "w": "在人物侧边竖排写入姓名、身份并落下方印。适合中文讲者出场，叠人物时选择透明背景，按站位选左右",
+   "x": "今天请来一位做双语阅读的编辑，聊聊她怎么选文章。"
+  },
+  "ticket-invite": {
+   "i": [
+    "cta",
+    "news"
+   ],
+   "t": "趣味",
+   "s": "end",
+   "w": "票根沿虚线撕开，将活动场次和参与方式分开呈现。适合直播预告、公开课邀请，时间地点按文稿填写",
+   "x": "周六晚八点，一起读一篇英文短文，记得提前预约。"
+  },
+  "balance-scale": {
+   "i": [
+    "compare",
+    "quote"
+   ],
+   "t": "高级",
+   "s": "body",
+   "w": "两端先平衡再向更重要的一侧倾斜。用于价值取舍和主观权衡，不用倾斜角度表示精确数值",
+   "x": "我愿意少刷几篇文章，把更多时间留给真正读懂。"
+  },
+  "delay-caliper": {
+   "i": [
+    "time",
+    "cause"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "两条毫秒刻度上的脉冲先错开再对齐，标出偏移方向和补偿量。适合解释字幕提前、声音滞后或设备反馈延迟",
+   "x": "字幕比声音晚了两百毫秒，整轨向前移两百毫秒就对齐了。"
+  },
+  "globe-route": {
+   "i": [
+    "story",
+    "number"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "在经纬球上连接两组坐标，估算两地大圆距离。适合旅行开场和地理科普，使用已知经纬度，不代表实际航路",
+   "x": "从北京到伦敦，沿地球表面的最短距离大约有八千一百公里。"
+  },
+  "growth-race": {
+   "i": [
+    "growth",
+    "trend"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "同一起点每轮加固定值或按固定比例增长，两行同步推进并给出末轮值。适合比较两种增长机制的累计差异",
+   "x": "从一百开始，每轮多十个和每轮多百分之十，六轮以后差多少？"
+  },
+  "cost-lifetime": {
+   "i": [
+    "options",
+    "compare"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "并排拆出一次投入、持续月费和期末回收，算出同一时长下两种方案的净成本。适合订阅与买断比较，统一金额单位",
+   "x": "月付二十和买断两百四，算到第十八个月，两者差了一百二十。"
+  },
+  "band-gauges": {
+   "i": [
+    "evidence",
+    "number"
+   ],
+   "t": "科技",
+   "s": "body",
+   "w": "逐项核对测量值有没有落在各自的目标区间，指针停在实测位置并给出偏高或偏低标记。适合产品实测与参数验收",
+   "x": "这一轮录音检查，延迟偏高，另外两项都在目标范围里。"
+  },
+  "candle-volume": {
+   "i": [
+    "trend",
+    "news"
+   ],
+   "t": "数据",
+   "s": "body",
+   "w": "用开高低收四个值画每期蜡烛线，下层成交量逐期同步出现。仅用于明确提供完整数据的复盘，红涨绿跌",
+   "x": "这组示例里，最后一期收盘价上升，成交量也超过了前五期。"
   }
  },
  "scenarios": [
@@ -3472,6 +4056,366 @@
     "ransom-title",
     "sticker-slap",
     "tape-title"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "外语例句里原文词组与中文释义逐块对应",
+   "eg": "I ran into an old friend on my way home，重点是 ran into，意思是偶然碰见。",
+   "picks": [
+    "phrase-gloss"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "演示同一串原文被切成哪些词、短语或 Token",
+   "eg": "这一句怎么切，决定了模型会看到多少个片段。",
+   "picks": [
+    "sentence-segments"
+   ]
+  },
+  {
+   "topic": "数据 / 报告解读",
+   "scene": "查看一批样本的两个变量是否有关联或有离群点",
+   "eg": "练习次数越多，通常读得越快，但这组数据里也有例外。",
+   "picks": [
+    "scatter-relation"
+   ]
+  },
+  {
+   "topic": "自动化 / Bot",
+   "scene": "多个任务依次到达、等待并被取走",
+   "eg": "素材先进入队列，剪辑台每次取走一条，下一条继续等。",
+   "picks": [
+    "queue-buffer"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "有限容量下的缓存命中与 LRU 淘汰",
+   "eg": "B 刚用过所以留下，D 进来的时候，最久没被用过的 C 就腾出位置。",
+   "picks": [
+    "cache-reuse"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "用两路同频波形展示相加、增强或抵消",
+   "eg": "两个等大的波反向叠加，峰顶刚好抵掉谷底。",
+   "picks": [
+    "signal-superposition"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "展示要一起按下的快捷键和触发的操作",
+   "eg": "按住 Command 和 Shift，再按 K，就能打开快捷命令。",
+   "picks": [
+    "key-chord-demo"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "把习惯或任务安排到不同工作日",
+   "eg": "周一精读、周三回顾、周五整理，把输入时间固定下来。",
+   "picks": [
+    "weekly-timeblocks"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "演示哪些任务可并行、哪些任务卡住交付",
+   "eg": "字幕校对和封面出稿可以并行，最终交付要等字幕校对完成。",
+   "picks": [
+    "critical-path"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "在剪辑示意里对齐多个轨道的同一时刻",
+   "eg": "这一刻先落字幕，再从下一拍切到录屏。",
+   "picks": [
+    "editing-tracks"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "展示哪些输入词彼此相关以及权重差异",
+   "eg": "模型读到「它」时，对「小猫」的关注更高。",
+   "picks": [
+    "attention-grid"
+   ]
+  },
+  {
+   "topic": "测评 / 对比",
+   "scene": "展示关键词匹配和语义匹配可以给出不同排序",
+   "eg": "它们没写完全一样的词，但最符合我想找的内容那条排到了第一。",
+   "picks": [
+    "semantic-rerank"
+   ]
+  },
+  {
+   "topic": "测评 / 对比",
+   "scene": "拆解选择工具时每项指标怎样贡献总分",
+   "eg": "我把准确率权重设得最高，再合并速度和价格，就有一个可复核的总分。",
+   "picks": [
+    "weighted-decision"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "表现一次调用继续进入下一层以及如何逐层返回",
+   "eg": "遇到停止条件后，答案从最里面一层层交回去。",
+   "picks": [
+    "nested-calls"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "在同一镜头里把观众注意力从近处移向远处",
+   "eg": "先看手里的书，再把焦点拉到后景的人。",
+   "picks": [
+    "focus-shift"
+   ]
+  },
+  {
+   "topic": "数据 / 报告解读",
+   "scene": "把一个总额度分到几个去向并显示剩余",
+   "eg": "这周总共能腾出五小时，阅读三小时，听力一小时，还留半小时机动。",
+   "picks": [
+    "budget-jars"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "串联几个认识的新概念并补充跨节点关联",
+   "eg": "记例句能帮我们理解搭配，搭配又能和发音、语境一起记。",
+   "picks": [
+    "knowledge-links"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "在原句里划掉一个词组，再把修订嵌回原处",
+   "eg": "把 make a research 中的 make a 换成 do，就有了 do research。",
+   "picks": [
+    "inline-revision"
+   ]
+  },
+  {
+   "topic": "观点 / 评论",
+   "scene": "从一段原文抽出连续引文并保留出处",
+   "eg": "这段话里有个容易漏读的限定，作者说的是第一遍阅读。",
+   "picks": [
+    "source-extract"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "读书或教程跨章时翻走上一页，让书签落在新章",
+   "eg": "读完这一章，接下来我们看看怎么复习。",
+   "picks": [
+    "bookmark-turn"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "用一个圆点扩散成点阵，再收进下一段标题",
+   "eg": "说完怎么选书，再说怎么读。",
+   "picks": [
+    "dot-bridge"
+   ]
+  },
+  {
+   "topic": "工具 / 产品介绍",
+   "scene": "单个文件从来源传到目标，粒子流和进度同步推进",
+   "eg": "这一页笔记已经上传了百分之八十，还在同步。",
+   "picks": [
+    "transfer-stream"
+   ]
+  },
+  {
+   "topic": "避坑 / 误区",
+   "scene": "逐个加入文档并标出超过容量的部分",
+   "eg": "前两份材料已经占了六千，第三份加进去就超出一千。",
+   "picks": [
+    "context-meter"
+   ]
+  },
+  {
+   "topic": "数据 / 报告解读",
+   "scene": "把两期榜单按名次连线，展示谁上升、谁被反超",
+   "eg": "上周排第三的精读课，这周超过了听力课，升到第一。",
+   "picks": [
+    "rank-ribbons"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "把词根和词缀从分散的释义卡合入完整单词",
+   "eg": "re 表示再次，read 是读，合上 ing 就成了 rereading。",
+   "picks": [
+    "word-assembly"
+   ]
+  },
+  {
+   "topic": "工具 / 产品介绍",
+   "scene": "拨动一项设置，同时展示受它影响的具体内容",
+   "eg": "把显示译文关掉，就可以先自己读一遍原文。",
+   "picks": [
+    "setting-effect"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "单次概率固定、各次独立时，演示尝试多次至少成功一次的概率",
+   "eg": "每次独立尝试成功率百分之一，试一百次，至少成功一次的概率约为百分之六十三。",
+   "picks": [
+    "trial-chance"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "让一束光折射成多束带标签的光线",
+   "eg": "同一句原文，可以从发音、搭配、语法和语境四个角度读。",
+   "picks": [
+    "prism-fan"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "把同一时刻换算到另一城市并显示是否跨日",
+   "eg": "北京时间早上八点半，洛杉矶冬令时还是前一天下午四点半。",
+   "picks": [
+    "zone-pair"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "将几张分散的卡片收纳进同一文件夹",
+   "eg": "把例句、批注和录音放在同一个文件夹里，下次直接从原文回看。",
+   "picks": [
+    "file-gather"
+   ]
+  },
+  {
+   "topic": "学习 / 效率方法",
+   "scene": "每完成一段专注时间长出一株苗，空盆保留未完成的时段",
+   "eg": "今天计划读四轮，完成三轮，已经专注了七十五分钟。",
+   "picks": [
+    "focus-garden"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "用登机牌串起出发地、可选中转地和目的地",
+   "eg": "那次我从上海出发，先到新加坡，中转后再去悉尼。",
+   "picks": [
+    "flight-ticket"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "信封展开，抽出署名和一个具体问题",
+   "eg": "有个问题我自己也遇到过，单词都认识，为什么连起来就听不懂？",
+   "picks": [
+    "reader-mail"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "把要讲的议题从一副牌中依次发出，再突出当前一张",
+   "eg": "三个常见的听力难点，今天先抽出第二个，连读。",
+   "picks": [
+    "deal-agenda"
+   ]
+  },
+  {
+   "topic": "清单盘点",
+   "scene": "一本本竖排书脊落在书架上，抽出其中一本并说明选读理由",
+   "eg": "这五类读物里，想先练日常表达，可以从访谈开始。",
+   "picks": [
+    "spine-shelf"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "快门叶片闭合再打开，把上一节切换成下一节",
+   "eg": "刚才是全局流程，接下来放大看一句话。",
+   "picks": [
+    "iris-mode"
+   ]
+  },
+  {
+   "topic": "叠在录屏 / 出镜上（通用）",
+   "scene": "在人物侧边竖排写入姓名、身份并落下方印",
+   "eg": "今天请来一位做双语阅读的编辑，聊聊她怎么选文章。",
+   "picks": [
+    "name-plaque"
+   ]
+  },
+  {
+   "topic": "片头 / 片尾 / 转场（通用）",
+   "scene": "票根沿虚线撕开，将活动场次和参与方式分开呈现",
+   "eg": "周六晚八点，一起读一篇英文短文，记得提前预约。",
+   "picks": [
+    "ticket-invite"
+   ]
+  },
+  {
+   "topic": "观点 / 评论",
+   "scene": "两端先平衡再向更重要的一侧倾斜",
+   "eg": "我愿意少刷几篇文章，把更多时间留给真正读懂。",
+   "picks": [
+    "balance-scale"
+   ]
+  },
+  {
+   "topic": "实操教程 / 工作流",
+   "scene": "两条毫秒刻度上的脉冲先错开再对齐，标出偏移方向和补偿量",
+   "eg": "字幕比声音晚了两百毫秒，整轨向前移两百毫秒就对齐了。",
+   "picks": [
+    "delay-caliper"
+   ]
+  },
+  {
+   "topic": "故事 / 场景",
+   "scene": "在经纬球上连接两组坐标，估算两地大圆距离",
+   "eg": "从北京到伦敦，沿地球表面的最短距离大约有八千一百公里。",
+   "picks": [
+    "globe-route"
+   ]
+  },
+  {
+   "topic": "概念科普 / 原理",
+   "scene": "同一起点每轮加固定值或按固定比例增长，两行同步推进并给出末轮值",
+   "eg": "从一百开始，每轮多十个和每轮多百分之十，六轮以后差多少？",
+   "picks": [
+    "growth-race"
+   ]
+  },
+  {
+   "topic": "测评 / 对比",
+   "scene": "并排拆出一次投入、持续月费和期末回收，算出同一时长下两种方案的净成本",
+   "eg": "月付二十和买断两百四，算到第十八个月，两者差了一百二十。",
+   "picks": [
+    "cost-lifetime"
+   ]
+  },
+  {
+   "topic": "数据 / 报告解读",
+   "scene": "逐项核对测量值有没有落在各自的目标区间，指针停在实测位置并给出偏高或偏低标记",
+   "eg": "这一轮录音检查，延迟偏高，另外两项都在目标范围里。",
+   "picks": [
+    "band-gauges"
+   ]
+  },
+  {
+   "topic": "数据 / 报告解读",
+   "scene": "用开高低收四个值画每期蜡烛线，下层成交量逐期同步出现",
+   "eg": "这组示例里，最后一期收盘价上升，成交量也超过了前五期。",
+   "picks": [
+    "candle-volume"
    ]
   }
  ],

@@ -34,7 +34,21 @@ def _script(pid, p=None):
     return P.jload(P.pdir(pid) / p["script"]) if p.get("script") else None
 
 
+def _footage(pid,p):
+    if p.get("mode")=="footage":
+        import assembly
+        return assembly.handle(P,pid,{"act":"view"})
+
+
+def _preview(pid,footage):
+    if footage is not None:
+        return P.W(pid)/"footage"/"preview.mp4" if footage["ready"] else None
+    return P.W(pid)/"preview.mp4"
+
+
 def _missing(p, sc):
+    if p.get("mode")=="footage":
+        return []
     miss = []
     if not p.get("aroll") and p.get("mode") != "tts": miss.append("讲解录屏" if p.get("mode") == "screencast" else "口播/原片视频")
     for k in (P.screen_needs(sc) if sc else []):
@@ -59,7 +73,9 @@ def _wait(pid, poll=3):
 def _report(st, as_json):
     rows = [{"stage": s, "name": st["stages"][s]["name"], "state": st["stages"][s]["state"], "msg": st["stages"][s].get("msg", "")} for s in st["order"]]
     bad = [r for r in rows if r["state"] == "error"]
-    if as_json: _emit(rows, True)
+    if as_json:
+        _emit(rows, True)
+        if bad: sys.exit(1)
     else:
         for r in rows: print(f"  {r['state']:<8} {r['name']}  {str(r['msg'])[:60]}")
         if bad: sys.exit(f"✗ 「{bad[0]['name']}」出错：{str(bad[0]['msg'])[:300]}")
@@ -184,12 +200,19 @@ def main():
     pid = getattr(a, "pid", None)
     if a.cmd == "show":
         p = _p(pid); sc = _script(pid, p); st = P.status(pid); plan = P.jload(P.W(pid) / "plan.json")
+        footage = _footage(pid,p)
+        if footage is not None:
+            plan = footage["plan"]
+        preview = _preview(pid,footage)
         out = {"id": pid, "project": {k: p.get(k) for k in ("title", "mode", "aspect", "style", "aroll", "camera", "screens", "script", "bgm", "packaging", "rework_note", "script_src")},
-               "stages": {s: st["stages"][s]["state"] for s in st["order"]},
+               "stages": ({"preview":"done" if footage["ready"] else "todo",
+                            "push":"done" if footage["draft"] else "todo"} if footage is not None else
+                          {s: st["stages"][s]["state"] for s in st["order"]}),
                "raw_files": P.raw_files(pid), "missing": _missing(p, sc),
+               "tracks": footage if footage is not None else P.TE.view(P,pid),
                "lines": [{"id": l.get("id"), "role": l.get("role"), "text": l.get("text"), "chapter": l.get("chapter"),
                           "visual": l.get("visual"), "keywords": l.get("keywords")} for l in (sc or {}).get("lines", [])] if sc else None,
-               "plan": plan, "preview": str(P.W(pid) / "preview.mp4") if (P.W(pid) / "preview.mp4").exists() else ""}
+               "plan": plan, "preview": str(preview) if preview and preview.is_file() else ""}
         _emit(out, True) if J else print(json.dumps(out, ensure_ascii=False, indent=1))
         return
     if a.cmd == "script":
@@ -203,10 +226,16 @@ def main():
         try: sc = json.loads(raw)
         except Exception as e: sys.exit(f"不是合法 JSON：{e}")
         if not isinstance(sc.get("lines"), list): sys.exit("script.json 要有 lines 数组")
+        if P.TP.active(sc):
+            try:
+                P.TP.check_director(sc,P.TE.catalog(P))
+            except (ValueError,TypeError,KeyError) as exc:
+                sys.exit(str(exc))
         dst = P.pdir(pid) / p["script"]
         if dst.exists():
             bak = dst.with_name(f"script.{time.strftime('%m%d-%H%M%S')}.json"); P.shutil.copy2(dst, bak); print(f"已备份旧稿 → {bak.name}")
         P.jsave(dst, sc); P.save(pid, p)
+        if P.TP.active(sc): P.TE.mark_changed(P,pid)
         print(f"✓ 已写入 {p['script']}（{len(sc['lines'])} 句）。改完跑：onedraft.py run {pid}"); return
     if a.cmd == "line-set":
         p = _p(pid)
@@ -219,12 +248,23 @@ def main():
         old = l.get("visual")
         if visual in (None, {}, ""): l.pop("visual", None)
         else: l["visual"] = visual
+        if P.TP.active(sc):
+            try:
+                changed=P.TP.replace_range(sc,{a.lid},{"lines":[l]})
+                P.TE.store_script(P,pid,f,changed)
+            except (ValueError,KeyError,TypeError) as exc:
+                sys.exit(str(exc))
+            print("已更新项目画面，重新运行 layouts broll timeline preview")
+            return
         P.jsave(f, sc)
         print(f"✓ {a.lid} 画面已改：{json.dumps(old, ensure_ascii=False)[:60]} → {json.dumps(visual, ensure_ascii=False)[:80]}")
         print("  生效：onedraft.py run " + pid + " layouts timeline preview"); return
     if a.cmd in ("transcript", "align", "timeline"):
         fn = {"transcript": "transcript.json", "align": "align.json", "timeline": "timeline.json"}[a.cmd]
-        o = P.jload(P.W(pid) / fn)
+        footage = _footage(pid,_p(pid)) if a.cmd=="timeline" else None
+        if footage is not None and not footage["ready"]:
+            sys.exit("请先生成最新素材预览")
+        o = P.jload((P.W(pid)/"footage" if footage is not None else P.W(pid)) / fn)
         if o is None: sys.exit(f"还没有 {fn}：先 run")
         print(json.dumps(o, ensure_ascii=False, indent=1)); return
     if a.cmd == "status":
@@ -261,10 +301,13 @@ def main():
         _p(pid)
         if not P.run(pid, ["push"]): sys.exit("这个项目正在运行")
         st = _wait(pid); _report(st, J)
-        print("已推送剪映草稿：" + str(st.get("draft") or "（看 status.json）")); return
+        if st["stages"]["push"]["state"]!="done" or not st.get("draft"):
+            sys.exit("未确认剪映草稿，请查看推送阶段记录")
+        if not J: print("已推送剪映草稿：" + st["draft"])
+        return
     if a.cmd == "preview":
-        _p(pid); f = P.W(pid) / "preview.mp4"
-        if not f.exists(): sys.exit("还没有预览：先 run")
+        f = _preview(pid,_footage(pid,_p(pid)))
+        if not f or not f.exists(): sys.exit("还没有预览：先 run")
         print(str(f) if not J else json.dumps({"preview": str(f)}, ensure_ascii=False)); return
 
 

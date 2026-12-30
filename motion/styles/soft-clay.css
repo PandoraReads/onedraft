@@ -1,0 +1,32 @@
+/* 风格包：黏土实验台 (soft-clay)。浅紫工作台、珊瑚色与柔软的立体压边。适合实物类比和趣味学习。 */
+/* 分类：平面排版 */
+:root {
+  --paper: #E8E1FA;
+  --paper-dot: #AB99C3;
+  --ink: #352E50;
+  --ink-soft: #625875;
+  --title-ink: #352E50;
+  --marker: #FFAB89;
+  --marker-alpha: .45;
+  --kw: color-mix(in srgb, #FFAB89 42%, transparent);
+  --hl-radius: 0;
+  --pen-red: #B83153;
+  --pen-blue: #4643A5;
+  --card: #FFF9F2;
+  --card-stroke: #AB99C3;
+  --shadow-color: #352E50;
+  --accent-fill: #F9977E;
+  --on-accent: #411C24;
+  --font-hand: 'PingFang SC', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
+  --title-weight: 800;
+  --stroke: 2px;
+  --roughness: 0;
+  --radius: 8;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: radial-gradient(ellipse at 10% 0%, #FFEEE1, transparent 66%),radial-gradient(ellipse at 95% 95%, #BFB1EE, transparent 72%);
+  --paper-pos: 0 0;
+  --paper-size: 100% 100%;
+}
+html #root.bg-paper .panel {border-radius:48px; box-shadow:inset 7px 8px 8px #FFFFFFCC, inset -7px -10px 12px #B4847D35, 0 17px 28px #58487A38}

@@ -1,0 +1,14 @@
+{
+ "id": "globe-route",
+ "label": "球面航程估算",
+ "source": "https://motiongit.com/@route-studio-56a39b/route-world-brief",
+ "duration": 4.0,
+ "intents": [
+  "story",
+  "number"
+ ],
+ "slot": "body",
+ "tone": "数据",
+ "when": "在经纬球上连接两组坐标，估算两地大圆距离。适合旅行开场和地理科普，使用已知经纬度，不代表实际航路",
+ "example": "从北京到伦敦，沿地球表面的最短距离大约有八千一百公里。"
+}

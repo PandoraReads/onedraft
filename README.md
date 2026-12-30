@@ -8,7 +8,7 @@
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/macOS%20%C2%B7%20Windows-black)](../../releases)
-[![Download](https://img.shields.io/badge/Download-v0.5.2-004AEF)](../../releases)
+[![Download](https://img.shields.io/badge/Download-v0.6.0-004AEF)](../../releases)
 
 [🍎 下载 macOS 版](../../releases) · [🪟 下载 Windows 版](../../releases) · [📖 使用教程](https://onedraft.app/tutorial/) · [🛠️ 从源码运行](#-从源码运行) · [🤖 给 Agent 用](#-给-agent-用cli--http)
 
@@ -22,24 +22,29 @@ OneDraft 是一个一站式 AI视频剪辑工作台：从选题、写草稿、�
 
 ## 🎯 它解决什么问题
 
-做一条讲解视频，最磨人的不是按按钮，而是**每一句话该配什么画面**，以及把写好的稿子变成一版能剪的时间线。
+有口播稿，可以从稿子规划镜头。手上只有自由录屏、实拍片段或环境声，也可以在首页点 **从素材开始**，先看素材，再决定剪什么。
 
-OneDraft 的做法是把这件事前置成一份契约——**导演稿**：逐句写出口播原句、画面类型（出镜 / 录屏 / 讲解版式 / 空镜）、字幕高亮词、音效、转场和剪辑设计。剩下的交给一条**确定性流水线**：ffmpeg 粗剪、无头浏览器逐帧渲染 GSAP 版式动画、pyJianYingDraft 生成剪映草稿。同样一份导演稿，每次跑出来都一样；想换画面，改契约里的那一行重跑就行。
+- **从稿子开始**。导演稿把连续几句话组织成一个镜头。素材、口播、录屏和动效可以跨句编排。同一张讲解页能逐步突出内容，在切回录屏时保留讲到哪一步。
+- **从素材开始**。在素材池里选片段，做本地粗剪或让 AI 提出剪辑方案。可以配对录屏与旁白，也可以只重剪选中的部分。
+- **检查和交付**。在时间线上调整范围、查看预览，满意后推送到剪映继续精修。
 
-```
-选题 ─→ 对标拆解 ─→ 口播稿 ─→ 导演稿（逐句契约） ─→ 转写 · 粗剪 · 字幕 · 对齐 · 版式 · 时间线 ─→ 预览成片 ─→ 推送剪映精修
-```
+首次打开时，建议从 [四个内置示例](examples/README.md) 中选一个试剪。想看配音配合素材和动效，打开 **01 AI 实习生三步法**。想看口播配合录屏，打开 **04 读懂一句话**。
 
 ## ✨ 功能一览
 
 - ⚙️ **一条流水线**：转写（本机 SenseVoice，离线）→ 粗剪 → 字幕 → 对齐文案 → 渲染版式 → 配素材 → 生成时间线 → 合成预览 → 推送剪映。
-- 🎬 **4 种项目模式**：口播 + 录屏（出镜讲解配操作演示）、录屏即口播（边操作边讲）、配音 + 素材（TTS + 空镜）、成片重剪（给一条成片，按自然语言要求重剪）。
-- 🎨 **180 个动态版式、18 套风格包**：数据卡、对比卡、编号清单、四象限、终端打字、聊天对话、章节条、品牌片尾……手绘笔记、瑞士排版、霓虹灯牌、BotOffice 纸感等风格一键切换。全部是 HTML + GSAP 写的，可以自己加。
+- 🎬 **5 种项目模式**：口播 + 录屏（出镜讲解配操作演示）、录屏即口播（边操作边讲）、配音 + 素材（TTS + 空镜）、成片重剪（给一条成片，按自然语言要求重剪）、从素材开始（自由录屏、现场片段与无口播 Vlog）。
+- **20 套整片包装**。在「素材库 → 整片包装」点击卡片预览，统一字幕、标题、章节与转场。单个镜头的动态内容可以在动效轨道里调整。
+- 🎨 **228 个动态版式、33 套风格包**：数据卡、对比卡、编号清单、四象限、终端打字、聊天对话、章节条、品牌片尾……手绘笔记、瑞士排版、霓虹灯牌、BotOffice 纸感等风格一键切换。全部是 HTML + GSAP 写的，可以自己加。
 - ✂️ **剪辑设计**：全片选一句重点句，工作台在它前面留半拍静音、前后句保持素；成片自检（节奏、转场密度、字幕长度、音效密度）。
 - 🔍 **对标拆解库**：贴链接入库 → Agent 拆解 → 结构模板 / 标题公式 / 封面模板 / 开头模式入库，写新稿时直接套用。只拆结构、重做画面。
-- 🎵 **素材库内置**：音乐音效目录、剪映文字模板 / 花字 / 转场 / 贴纸，以及 Pexels / Pixabay 空镜自动匹配、AI 封面生图、AI 视频生成当空镜（都可选，自带 Key；AI 生图和视频按你的接口计费）。
-- 🧠 **模型任选**：大模型 API（DeepSeek、智谱 GLM、Kimi、通义、OpenAI 等任何 OpenAI 兼容接口）+ 本地 Agent CLI 订阅（Claude Code、Codex、Gemini CLI 等 20 多家，走你自己的订阅免 API Key）+ 包月 Coding/Token 套餐通道；写稿、拆解、导演稿、项目页 Agent 都用它。
-- 🎙️ **项目页 Agent 浮窗**：项目页底部悬浮一个 Agent，用自然语言说「把这句版式换成数据卡」「运镜再快一点」，它给出结构化变更提案，你确认后执行、可撤销。
+- 🎵 **多种素材来源与 AI 动效**：
+  - **免费视频与图库**：内置 **Pexels / Pixabay** 空镜视频检索（支持合并检索、AI 看预览帧挑片与一键批量去重配素材），以及 **Pexafy** 免费高清图片检索。
+  - **本地与剪映资源**：支持本地视频/图片直接导入，内置音乐音效目录与剪映文字模板 / 花字 / 转场 / 贴纸。
+  - **AI 画面与动效**：支持 AI 封面与配图、**AI 视频生成**（OpenAI / Sora、火山方舟 Seedance、MiniMax 海螺及自定义接口）、**默认动效**与**AI 自由 HTML 动效**（支持单句或批量生成、实时进度浮窗与收藏复用；付费接口均可选、自带 Key）。
+- 🌐 **时间线双语字幕**：时间线一键开启双语字幕轨，支持 AI 自动翻译主字幕（按项目术语保持一致）、自定义目标语言与逐条编辑同步，预览成片与推送剪映均自动生效。
+- 🧠 **模型任选**：大模型 API（DeepSeek、智谱 GLM、Kimi、通义、OpenAI 等任何 OpenAI 兼容接口）+ 本地 Agent CLI 订阅（Claude Code、Codex、Gemini CLI 等 20 多家，走你自己的订阅免 API Key）+ 包月 Coding/Token 套餐通道；可在设置页按场景（写稿、拆解、字幕翻译、默认动效、AI HTML 动效等）独立指定模型。
+- 🎙️ **全页面 Agent 浮窗**：首页、草稿箱/写稿器、项目页底部常驻上下文感知 Agent，自动锚定当前项目、草稿及时间线上多选的块；支持把**对标库、素材库、草稿卡片直接拖进浮窗**作为参考或编辑对象。用自然语言下指令（改口播、换版式/AI 动效、调运镜/音效/转场、精修或翻译双语字幕、一键重剪与推送剪映），先出结构化变更提案，确认后执行、支持撤销。
 - 🤖 **Agent 原生**：完整的 CLI 和本地 HTTP API，外部 agent（Codex、Claude 等）可以读项目、改导演稿、跑流水线；仓库里的 `AGENTS.md` 就是给 agent 看的接入说明。
 - 🔒 **本地优先**：素材、转写、版式渲染全在本机；API Key 只存在你用户目录的配置文件里，不进项目文件夹、不上传。
 
@@ -141,7 +146,7 @@ $OD preview <pid>
 请在本机部署 OneDraft：git clone https://github.com/PandoraReads/onedraft.git 并进入目录。
 Windows 执行 powershell -ExecutionPolicy Bypass -File workbench/setup.ps1；macOS / Linux 执行 bash workbench/setup.sh。
 缺 Python（3.10+）或 ffmpeg 就自行安装（Windows 可用 winget）。装完启动：.venv 的 python onedraft.py serve（Windows 是 .venv\Scripts\python），
-浏览器打开 http://127.0.0.1:8766，先用示例项目跑一遍「一键剪辑」确认能用。报错了自己排查处理。
+浏览器打开 http://127.0.0.1:8766，先用示例项目 04 跑一遍「一键剪辑」确认能用。报错了自己排查处理。
 ```
 
 服务运行时还有同构的本地 HTTP API（`GET /api/projects/<pid>`、`POST .../update`、`/run`、`/push` 等，只监听 127.0.0.1）。完整的字段、规则和现成 runbook 见 [AGENTS.md](AGENTS.md)。
@@ -152,13 +157,13 @@ Windows 执行 powershell -ExecutionPolicy Bypass -File workbench/setup.ps1；ma
 onedraft.py          命令行入口（serve / doctor / 剪辑网关）
 workbench/           工作台：本地 HTTP 服务 + 前端（原生 JS）+ 写稿 / 拆解 / 流水线
 engine/              剪辑引擎：时间线编译成剪映草稿（pyJianYingDraft）、美颜、包装、标题
-motion/              版式与动效：180 个 HTML/GSAP 模板、风格包、目录、逐帧渲染器
+motion/              版式与动效：228 个 HTML/GSAP 模板、风格包、目录、逐帧渲染器
 covers/              封面生成（HTML 模板 + 无头浏览器出图）
 wbpipe/              WorkBuddy 链接解析与报告（可选）
 examples/            首次启动载入的示例项目、草稿、对标条目
 desktop/             应用版（macOS / Windows）：启动器 + 打包脚本
 docs/                介绍页（GitHub Pages）
-tools/               转写模型下载、示例素材生成
+tools/               转写模型下载、示例项目导出
 AGENTS.md            给 agent 看的接入说明
 ```
 
@@ -214,7 +219,7 @@ powershell -ExecutionPolicy Bypass -File desktop\build_windows.ps1 -SkipInstalle
 
 - 提 Issue 请带上：系统版本（macOS / Windows）、应用版还是源码运行、复现步骤、`workbench` 终端里的报错。
 - 新版式：在 `motion/templates/` 里加一个目录（`template.html` + `examples/*.json`），工作台启动时会自动收进版式目录；参考 `motion/catalog/layout_guide.md` 和现有的 `_gen_batch*.py`。
-- 提 PR 前跑一遍示例项目：`python3 onedraft.py run demo-first-video transcribe roughcut captions align layouts broll timeline preview`。
+- 提 PR 前跑一遍示例项目：`python3 onedraft.py run demo-04-lesson transcribe roughcut captions align layouts broll timeline preview`。
 
 ## ✍️ 作者
 

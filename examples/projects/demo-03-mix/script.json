@@ -1,0 +1,57 @@
+{
+ "topic": "03 实录对稿与局部混剪",
+ "mode": "own",
+ "record_mode": "talking",
+ "video_type": "explainer",
+ "aspect": "16x9",
+ "lines": [
+  {
+   "id": "L1",
+   "text": "先把这句话完整读一遍。",
+   "role": "point",
+   "visual": {
+    "type": "aroll"
+   }
+  },
+  {
+   "id": "L2",
+   "text": "注意开头这个短语。",
+   "role": "point",
+   "visual": {
+    "type": "aroll"
+   }
+  },
+  {
+   "id": "L3",
+   "text": "再读下一句，找一找线索。",
+   "role": "point",
+   "visual": {
+    "type": "aroll"
+   }
+  },
+  {
+   "id": "L4",
+   "text": "场地取消了，计划自然就泡汤了。",
+   "role": "point",
+   "visual": {
+    "type": "aroll"
+   }
+  },
+  {
+   "id": "L5",
+   "text": "回到刚才的语境。",
+   "role": "point",
+   "visual": {
+    "type": "aroll"
+   }
+  },
+  {
+   "id": "L6",
+   "text": "我们下期见。",
+   "role": "point",
+   "visual": {
+    "type": "aroll"
+   }
+  }
+ ]
+}

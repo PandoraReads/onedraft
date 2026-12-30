@@ -1,0 +1,79 @@
+{
+  "id": "od-dispatch",
+  "name": "调度图解",
+  "style_pack": "dispatch",
+  "layout_tones": [
+    "纸感",
+    "科技"
+  ],
+  "desc": "教程 · 角色分工和协作流程。暖白底配砖红批注，操作结束后回看分工。",
+  "titles": {
+    "preset": "砖红批注"
+  },
+  "pip": {
+    "shape": "circle",
+    "corner": "bl",
+    "on_broll": true,
+    "portrait_corner": "tr",
+    "size_px": 364,
+    "round_corner": 30,
+    "border_px": 6,
+    "border_color": "#E76243",
+    "shadow_color": "#431E16",
+    "shadow_opacity": 28,
+    "shadow_blur": 12,
+    "shadow_y": 8,
+    "anim_in": "slide",
+    "in_ms": 360,
+    "anim_out": "slide",
+    "out_ms": 230,
+    "margin_px": 48
+  },
+  "bgm": {
+    "volume": 0.075
+  },
+  "caption_variants": [
+    {
+      "id": "main",
+      "name": "白字杏橙",
+      "captions": {
+        "font": "字语叙黑体_粗体",
+        "size": 9,
+        "color": "#FFFFFF",
+        "stroke": {
+          "color": "#151C27",
+          "width": 33
+        },
+        "bg": null,
+        "keywords": {
+          "color": "#FFB99F",
+          "scale": 1.05
+        },
+        "anim_in": null,
+        "karaoke": false,
+        "landscape": {
+          "size": 7.5,
+          "y_ui": -760
+        }
+      }
+    }
+  ],
+  "order": 13,
+  "from": [],
+  "layouts": {
+    "anim_in": null,
+    "anim_out": null,
+    "sfx": null
+  },
+  "screens": {},
+  "chapter": {
+    "style": "none"
+  },
+  "sfx": {
+    "density": "low"
+  },
+  "stickers": {
+    "density": "off"
+  },
+  "aroll_fx": "off"
+}

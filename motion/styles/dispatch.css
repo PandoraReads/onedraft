@@ -1,0 +1,30 @@
+/* 风格包：调度图解 (dispatch)。角色分工和协作流程。暖白底配砖红批注，操作结束后回看分工。 */
+/* 分类：平面排版 */
+:root {
+  --paper: #F6EFE4;
+  --paper-dot: #DDCDBB;
+  --ink: #242A38;
+  --ink-soft: #635F61;
+  --title-ink: #242A38;
+  --marker: #FFE1AC;
+  --marker-alpha: .72;
+  --kw: #FFE1AC;
+  --pen-red: #AC3D24;
+  --pen-blue: #18726B;
+  --card: #FFFBF4;
+  --card-stroke: #DDCDBB;
+  --accent-fill: #AC3D24;
+  --on-accent: #FFFFFF;
+  --font-hand: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',sans-serif;
+  --title-weight: 800;
+  --stroke: 3px;
+  --roughness: 0;
+  --radius: 5;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: linear-gradient(90deg,#76310b0a 1px,transparent 1px);
+  --paper-size: 8.333% 100%;
+  --paper-pos: 0 0;
+}
+#root .lesson .panel {border-radius:2px;border-left:12px solid #AC3D24}

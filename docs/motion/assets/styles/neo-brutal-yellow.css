@@ -1,6 +1,7 @@
 /* 风格包：黑黄粗描边 (neo-brutal-yellow)。整屏荧光黄底、黑粗描边白卡 + 硬投影、粉色荧光笔。来源：对标拆解 01（只取风格特征，重新实现）。
  * 与 handdrawn-notes 用同一套变量，版式无需改动即可切换。 */
 :root {
+  --vp-alt: var(--marker);
   --paper: #FFD60A;
   --paper-dot: #E6BE00;
   --ink: #111111;

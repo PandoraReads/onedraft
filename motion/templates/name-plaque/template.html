@@ -1,0 +1,106 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "person",
+    "label": "中文姓名，2–5 字",
+    "default": "林知夏"
+  },
+  {
+    "id": "role",
+    "label": "身份，8 字内",
+    "default": "双语阅读编辑"
+  },
+  {
+    "id": "stamp",
+    "label": "印文，1–2 字",
+    "default": "访谈"
+  },
+  {
+    "id": "side",
+    "label": "left 或 right",
+    "default": "left"
+  },
+  {
+    "id": "bg",
+    "label": "背景由工作台指定",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+
+  .canvas {
+    --accent: var(--accent-fill, var(--ink));
+    --reverse: var(--on-accent, var(--card));
+    --rule: var(--card-stroke, color-mix(in srgb, var(--ink) 32%, var(--card)));
+    --tint: color-mix(in srgb, var(--ink) 6%, var(--card));
+    inset: 9% 8% 13%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 36px;
+    color: var(--title-ink, var(--ink));
+    overflow-wrap: anywhere;
+    line-height: 1.23;
+  }
+  .canvas.portrait { bottom: 18%; gap: 52px; }
+  .canvas * { box-sizing: border-box; min-width: 0; }
+  .heading { font-weight: var(--title-weight, 800); font-size: 76px; letter-spacing: -.03em; }
+  .panel { position: relative; padding: 52px; border: 2px solid var(--rule);
+    border-radius: 22px; color: var(--ink); background: var(--card); font-size: 42px; }
+  .caption { font-size: 34px; line-height: 1.36; }
+  .tag { display: inline-block; background: var(--accent); color: var(--reverse);
+    border-radius: 8px; font-size: 32px; font-weight: 750; padding: 10px 22px; }
+  #root:not(.bg-paper) .canvas > :is(.heading,.caption) {
+    justify-self: start; background: var(--card); color: var(--ink);
+    border-radius: 12px; padding: 8px 22px;
+  }
+
+  .plaque {display:flex;gap:18px;align-items:start;justify-self:start;padding:30px 23px;background:var(--card);color:var(--ink);border:8px double var(--ink);box-shadow:8px 8px 0 var(--rule)}
+  .who,.job {writing-mode:vertical-rl;letter-spacing:.12em}
+  .who {font:700 75px 'Songti SC',serif}
+  .job {font-size:35px}
+  .seal {font:700 30px 'Songti SC',serif;margin-top:28px;color:#FFF8E7;background:#AC3123;border:4px double #FFF8E7;padding:8px;transform:rotate(-6deg)}
+  .portrait .plaque {gap:10px;padding:23px 15px}
+  .portrait .who {font-size:61px}
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const { V, el } = K;
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    const enter = (target, at, extra = {}) => {
+      tl.from(target, { autoAlpha: 0, y: 24, duration: .34, ease: 'power2.out', ...extra }, at);
+    };
+    const line = value => typeof value === 'string' ? value.trim() : '';
+    const plaque=el('plaque',null,{justifySelf:line(V.side)==='right'?'end':'start'},canvas);
+    const col=el('column',null,null,plaque);
+    const role=el('job',line(V.role),null,col);
+    const seal=el('seal',line(V.stamp),null,col);
+    const who=el('who',null,null,plaque);
+    enter(plaque,0,{clipPath:'inset(0 0 100% 0)',duration:.46});
+    Array.from(line(V.person)).slice(0,5).forEach((ch,i)=>enter(el('glyph',ch,{display:'inline-block'},who),.3+i*.13));
+    enter(role,.83); enter(seal,1.25,{scale:2.3,rotation:8,duration:.2});
+
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

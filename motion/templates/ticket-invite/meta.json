@@ -1,0 +1,14 @@
+{
+ "id": "ticket-invite",
+ "label": "活动票根撕取",
+ "source": "https://motiongit.com/@reedphase-5e9a42/dy-weekend-ticket",
+ "duration": 4.0,
+ "intents": [
+  "cta",
+  "news"
+ ],
+ "slot": "end",
+ "tone": "趣味",
+ "when": "票根沿虚线撕开，将活动场次和参与方式分开呈现。适合直播预告、公开课邀请，时间地点按文稿填写",
+ "example": "周六晚八点，一起读一篇英文短文，记得提前预约。"
+}

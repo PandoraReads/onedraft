@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "把精读排进这一周", "days": ["周一", "周二", "周三", "周四", "周五"], "events": [{"day": 1, "slot": 1, "label": "精读"}, {"day": 3, "slot": 2, "label": "回顾"}, {"day": 4, "slot": 3, "label": "听读"}, {"day": 5, "slot": 2, "label": "整理"}], "note": "每格对应一天内的一个时间段。", "bg": "paper"};

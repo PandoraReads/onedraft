@@ -1,0 +1,14 @@
+{
+ "id": "phrase-gloss",
+ "label": "双语词组对照",
+ "duration": 4.1,
+ "intents": [
+  "concept",
+  "compare"
+ ],
+ "tone": "纸感",
+ "slot": "body",
+ "when": "讲一句外语里的 2–3 个词组或搭配时，同步点亮原文和对应释义。适合解释口语语块或译法差别；原文按意群切分，释义用短语",
+ "example": "I ran into an old friend on my way home，重点是 ran into，意思是偶然碰见。",
+ "source": "https://x.com/vinceflibustier/status/2103590659852751268"
+}

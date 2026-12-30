@@ -1,0 +1,32 @@
+/* 风格包：可可奶油线稿 (cream-etch)。深可可底与奶油墨线，金色双框和书写标题。适合读书手记和答疑。 */
+/* 分类：速写板书 */
+:root {
+  --paper: #452C24;
+  --paper-dot: #C89D73;
+  --ink: #FFF1D6;
+  --ink-soft: #DEC5A8;
+  --title-ink: #FFF1D6;
+  --marker: #EFAB53;
+  --marker-alpha: .45;
+  --kw: color-mix(in srgb, #EFAB53 42%, transparent);
+  --hl-radius: 0;
+  --pen-red: #FFAA92;
+  --pen-blue: #FFE6AC;
+  --card: #543930;
+  --card-stroke: #C89D73;
+  --shadow-color: #FFF1D6;
+  --accent-fill: #F4C377;
+  --on-accent: #362216;
+  --font-hand: 'LXGW WenKai', 'Kaiti SC', 'STKaiti', serif;
+  --title-weight: 800;
+  --stroke: 2px;
+  --roughness: 0;
+  --radius: 8;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: radial-gradient(ellipse at 45% 25%, #78483655, transparent 66%);
+  --paper-pos: 0 0;
+  --paper-size: 100% 100%;
+}
+html #root.bg-paper::after {content:"";position:absolute;inset:3%;border:6px double #E6BE894D;pointer-events:none}

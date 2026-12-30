@@ -295,7 +295,7 @@ def _pexafy(q, aspect, key, n=18):
     return out
 
 
-def search_pexafy(q, aspect="9x16", n=18):
+def search_pexafy(q, aspect="9x16", n=18, *, translate=True):
     """通过 Pexafy 搜索免费高清图片（带 24 小时缓存）。"""
     raw_q = (q or "").strip()
     if not raw_q: return []
@@ -304,7 +304,7 @@ def search_pexafy(q, aspect="9x16", n=18):
     if not key:
         raise MediaError("还没填 Pexafy API Key：到「常用设置 → 素材与配音 → 素材站」里填 Pexafy 的 Key")
     try:
-        sq = to_query(raw_q)
+        sq = to_query(raw_q) if translate else raw_q
     except MediaError:
         sq = raw_q
     cf = CACHE / "search" / (hashlib.md5(f"Pexafy|{sq.lower()}|{aspect}|{n}".encode()).hexdigest() + ".json")
@@ -327,7 +327,15 @@ def download_image(url, out):
     return out
 
 
+def _require_network():
+    import sys
+    ctx=getattr(sys.modules.get("studio"),"ACTIVE",None)
+    if ctx and (ctx.get() or {}).get("policy")=="local":
+        raise ValueError("仅本地模式不能联网搜索或下载素材")
+
+
 def search(q, aspect="9x16", min_dur=0, sites=None):
+    _require_network()
     """搜一个关键词，返回候选列表（按已勾选的素材站合并，按时长够不够、站内顺序排）。结果缓存 24 小时。"""
     q = (q or "").strip()
     if not q: return []
@@ -383,6 +391,7 @@ def test_key(site):
 
 # ---------------- 下载 ----------------
 def fetch(cand):
+    _require_network()
     """下载候选到共享缓存，返回本地路径；来源写进 index.json。"""
     f = CACHE / "media" / f"{cand['id']}.mp4"
     if not f.exists() or f.stat().st_size < 1000: _download(cand["url"], f)
@@ -440,11 +449,13 @@ def ai_pick(text, cands, zh="", work=None):
     """返回 (候选, 理由)；模型不可用时返回第一个可用的。"""
     import ai
     if not cands: return None, "没有候选"
+    if not ai.config()["tasks"]["asset_pick"]:
+        return cands[0], "看帧挑素材未开启，采用排序第一的候选"
     use = cands[:6]
     img, order = sheet(use, Path(work or (CACHE / "sheets")) / f"pick_{hashlib.md5(text.encode()).hexdigest()[:10]}.jpg")
     if not img: return cands[0], "预览图取不到，用了排第一的素材"
     try:
-        r = ai.chat_json_msgs("deep", [{"role": "user", "content": [ai.image_part(img), {"type": "text", "text": PICK_PROMPT.format(text=text, zh=f"（意思：{zh}）" if zh else "", n=len(order))}]}], retries=1, max_tokens=1500, timeout=120)   # 12-15：解析失败重试一次
+        r = ai.chat_json_msgs("asset_pick", [{"role": "user", "content": [ai.image_part(img), {"type": "text", "text": PICK_PROMPT.format(text=text, zh=f"（意思：{zh}）" if zh else "", n=len(order))}]}], retries=1, max_tokens=1500, timeout=120)   # 12-15：解析失败重试一次
         k = int(r.get("pick") or 0)
         if 1 <= k <= len(order): return order[k - 1], (r.get("why") or "AI 挑的")
         bad = {int(x) for x in r.get("bad") or [] if str(x).isdigit()}
@@ -460,7 +471,7 @@ def to_query(s):
     if not s or all(ord(ch) < 128 for ch in s): return s
     try:
         import ai
-        r = ai.chat_json("intake", "你给短视频找素材站空镜，只输出 JSON。",
+        r = ai.chat_json("material_query", "你给短视频找素材站空镜，只输出 JSON。",
                          f"把下面这句话要的画面改写成 Pexels 英文搜索词：1–3 个英文词，写镜头里能拍到的具体东西，不要品牌、名人。输出 {{\"q\": \"...\"}}\n{s}")
         q = (r.get("q") or "").strip()
         if q: return q

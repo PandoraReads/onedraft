@@ -1,0 +1,14 @@
+{
+ "id": "band-gauges",
+ "label": "区间巡检仪表",
+ "source": "https://motiongit.com/@workshop-studio-25158b/workshop-gauge-log",
+ "duration": 4.0,
+ "intents": [
+  "evidence",
+  "number"
+ ],
+ "slot": "body",
+ "tone": "科技",
+ "when": "逐项核对测量值有没有落在各自的目标区间，指针停在实测位置并给出偏高或偏低标记。适合产品实测与参数验收",
+ "example": "这一轮录音检查，延迟偏高，另外两项都在目标范围里。"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "sentence-segments",
+ "label": "原句拆块",
+ "duration": 3.8,
+ "intents": [
+  "concept",
+  "structure"
+ ],
+ "tone": "纸感",
+ "slot": "body",
+ "when": "把一整句拆成 2–8 个可数的最小片段，展示同一串文本切开后的边界。适合解释分词、Token 或断句原则；片段需按原顺序连续填写",
+ "example": "这一句怎么切，决定了模型会看到多少个片段。",
+ "source": "https://x.com/ALSK_ai/status/2108026744968298654"
+}

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "每轮加 10，还是加 10%？", "start": 100, "increment": 10, "rate": 10, "rounds": 6, "bg": "paper"};

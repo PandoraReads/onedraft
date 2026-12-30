@@ -1,0 +1,14 @@
+{
+ "id": "cost-lifetime",
+ "label": "长期使用成本对算",
+ "source": "https://motiongit.com/@adunext/industry-cars-ownership-costs",
+ "duration": 4.0,
+ "intents": [
+  "options",
+  "compare"
+ ],
+ "slot": "body",
+ "tone": "数据",
+ "when": "并排拆出一次投入、持续月费和期末回收，算出同一时长下两种方案的净成本。适合订阅与买断比较，统一金额单位",
+ "example": "月付二十和买断两百四，算到第十八个月，两者差了一百二十。"
+}

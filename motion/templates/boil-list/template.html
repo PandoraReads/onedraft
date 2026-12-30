@@ -49,6 +49,7 @@
   (function () {
     const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
     const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const cues = K.parse(K.V._item_times) || [];
 
     const SV = (t) => document.createElementNS('http://www.w3.org/2000/svg', t);
     const it = (K.parse(K.V.items) || []).slice(0, 6), n = it.length, hl = parseInt(K.V.hl) || 0;
@@ -63,14 +64,14 @@
     const ul = (y) => () => `M ${jit(x0)} ${jit(y)} Q ${jit(W * .5)} ${jit(y + 6 * S)} ${jit(W * .9)} ${jit(y)}`;
     boil(() => `M ${jit(W * .3)} ${jit(H * (portrait ? .1 : .08) + (portrait ? 100 : 90) * S)} L ${jit(W * .7)} ${jit(H * (portrait ? .1 : .08) + (portrait ? 100 : 90) * S)}`, .3, ink, 5 * S);
     it.forEach((s, i) => {
-      const y = top + i * rh, t = .6 + i * .4;
+      const y = top + i * rh, t = cues[i] ?? (.6 + i * .4);
       const bx = () => { const cx = x0 + fs * .45, cy = y + rh * .45, r = fs * .42; return `M ${jit(cx - r)} ${jit(cy - r)} L ${jit(cx + r)} ${jit(cy - r)} L ${jit(cx + r)} ${jit(cy + r)} L ${jit(cx - r)} ${jit(cy + r)} Z`; };
       boil(bx, t, ink, 4 * S);
       const e = K.el('bl-i', s, { left: x0 + fs * 1.4 + 'px', top: y + rh * .45 - fs * .65 + 'px', fontSize: fs + 'px' });
       tl.fromTo(e, { opacity: 0, x: -10 * S }, { opacity: 1, x: 0, duration: .25 }, t);
       // 打勾也在抖
       boil(() => { const cx = x0 + fs * .45, cy = y + rh * .45; return `M ${jit(cx - fs * .3)} ${jit(cy)} L ${jit(cx - fs * .05)} ${jit(cy + fs * .28)} L ${jit(cx + fs * .4)} ${jit(cy - fs * .35)}`; }, t + .25, C('--pen-blue') || ink, 6 * S);
-      if (i + 1 === hl) boil(() => { const cx = x0 + fs * 1.4 + e.offsetWidth / 2, cy = y + rh * .45, rx = e.offsetWidth * .65, ry = fs * .9; let d = ''; for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 2.1; d += (k ? ' L ' : 'M ') + jit(cx + Math.cos(a) * rx) + ' ' + jit(cy + Math.sin(a) * ry); } return d; }, .6 + n * .4 + .3, red, 6 * S);
+      if (i + 1 === hl) boil(() => { const cx = x0 + fs * 1.4 + e.offsetWidth / 2, cy = y + rh * .45, rx = e.offsetWidth * .65, ry = fs * .9; let d = ''; for (let k = 0; k <= 24; k++) { const a = k / 24 * Math.PI * 2.1; d += (k ? ' L ' : 'M ') + jit(cx + Math.cos(a) * rx) + ' ' + jit(cy + Math.sin(a) * ry); } return d; }, cues.length ? cues[n - 1] + .4 : .6 + n * .4 + .3, red, 6 * S);
     });
 
     window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;

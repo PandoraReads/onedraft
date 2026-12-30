@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "一句话能读出什么？", "input": "原文", "outputs": ["发音", "搭配", "语法", "语境"], "bg": "paper"};

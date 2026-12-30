@@ -1,0 +1,14 @@
+{
+ "id": "nested-calls",
+ "label": "递归调用栈",
+ "duration": 4.2,
+ "intents": [
+  "structure",
+  "process"
+ ],
+ "tone": "科技",
+ "slot": "body",
+ "when": "把 2–5 层调用放进同心的嵌套窗口，先向内进入，再从停止条件逐层返回。适合解释递归、任务嵌套或文件目录遍历",
+ "example": "遇到停止条件后，答案从最里面一层层交回去。",
+ "source": "https://x.com/emollick/status/2103688362960019567"
+}

@@ -1,0 +1,14 @@
+{
+ "id": "attention-grid",
+ "label": "注意力权重矩阵",
+ "duration": 4.2,
+ "intents": [
+  "structure",
+  "concept"
+ ],
+ "tone": "数据",
+ "slot": "body",
+ "when": "用二维矩阵同时呈现多个输入的关联权重，颜色深浅对应数值。适合注意力、特征图和相关性；制作示意图时明确标注",
+ "example": "模型读到「它」时，对「小猫」的关注更高。",
+ "source": "https://x.com/dotey/status/2103683057689522564"
+}

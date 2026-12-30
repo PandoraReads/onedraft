@@ -1,0 +1,14 @@
+{
+ "id": "weighted-decision",
+ "label": "加权评分拆解",
+ "duration": 4.2,
+ "intents": [
+  "options",
+  "cause"
+ ],
+ "tone": "数据",
+ "slot": "body",
+ "when": "按「指标分 × 权重占比＝贡献分」拆解加权决策。适合工具测评、选型和评分解释；指标分须使用同一尺度",
+ "example": "我把准确率权重设得最高，再合并速度和价格，就有一个可复核的总分。",
+ "source": "https://x.com/dotey/status/2111097422810169575"
+}

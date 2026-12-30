@@ -11,7 +11,7 @@ docs/motion/
   index.html      动效库页面（读 catalog.json 渲染）
   motion.css / motion.js
   catalog.json    [生成] 页面数据：版式元信息、风格包、用途
-  assets/         [生成] 预览共享资产：gsap、字体、ink.js/base.css、18 个风格包
+  assets/         [生成] 预览共享资产：gsap、字体、ink.js/base.css、33 个风格包
   t/<name>/       [生成] 每个版式的预览页（画布占位符已替换，浏览器直接跑 GSAP）
   packs/<name>.zip [生成] 可导入工作台的模板包（template.html + meta.json + 示例数据）
 ```

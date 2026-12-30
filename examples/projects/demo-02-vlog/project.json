@@ -1,0 +1,23 @@
+{
+ "id": "demo-02-vlog",
+ "title": "02 下雨的书店 · 无口播 Vlog",
+ "aspect": "16x9",
+ "style": "warm-notebook",
+ "style_custom": false,
+ "mode": "footage",
+ "aroll": "",
+ "camera": "",
+ "camera_offset": 0,
+ "screens": {},
+ "script": "",
+ "gap_keep": 1.5,
+ "bgm": "",
+ "bgm_volume": 0.22,
+ "look": "",
+ "pip_on_broll": true,
+ "motion_transparent": false,
+ "created": "2026-12-29 17:35",
+ "video_type": "vlog",
+ "packaging": "od-vlog",
+ "demo": true
+}

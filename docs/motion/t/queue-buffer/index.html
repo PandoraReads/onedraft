@@ -1,0 +1,74 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"title","label":"短标题，建议 14 字以内","default":"任务是怎么排队的"},{"id":"input","label":"左栏，来源名称","default":"提交"},{"id":"buffer","label":"中栏，队列名称","default":"等待队列"},{"id":"output","label":"右栏，处理端名称","default":"取走处理"},{"id":"items","label":"2–5 个任务名，按到达顺序填写","default":["片头素材","讲解录屏","字幕文件"]},{"id":"bg","label":"背景（通常由工作台指定）","default":"paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+  .canvas { inset: 10% 8% 12%; display: grid; align-content: center; gap: calc(28 * var(--u)); }
+  .heading { color: var(--title-ink); font-size: calc(72 * var(--u)); font-weight: var(--title-weight); line-height: 1.10; overflow-wrap: anywhere; }
+  .panel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(8 * var(--u)); }
+  .zone { min-width: 0; grid-row: 1; padding: calc(14 * var(--u)); background: var(--card); color: var(--ink); border: 2px solid var(--card-stroke); border-radius: calc(10 * var(--u)); }
+  .zone:nth-child(2) { border-top: calc(5 * var(--u)) solid var(--pen-blue); }
+  .zone:nth-child(3) { border-top: calc(5 * var(--u)) solid var(--pen-red); }
+  .zone-label { display: grid; align-content: center; height: calc(78 * var(--u)); text-align: center; overflow-wrap: anywhere; font-size: calc(34 * var(--u)); font-weight: 750; line-height: 1.12; margin-bottom: calc(14 * var(--u)); }
+  .lane { position: relative; display: grid; height: calc(66 * var(--u)); margin-top: calc(8 * var(--u)); border: 1px dashed var(--card-stroke); border-radius: calc(5 * var(--u)); }
+  .queue-token { position: relative; z-index: 1; display: grid; align-items: center; justify-items: center; overflow-wrap: anywhere; min-width: 0; padding: 0 calc(6 * var(--u)); text-align: center; background: var(--accent-fill); color: var(--on-accent); border-radius: calc(5 * var(--u)); font-size: calc(26 * var(--u)); font-weight: 750; line-height: 1.06; }
+  .rule { color: var(--title-ink); font-size: calc(30 * var(--u)); line-height: 1.14; }
+  #root:is(.bg-transparent, .bg-green, .bg-white) :is(.heading, .note, .rule, .age) {
+    justify-self: start; padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(5 * var(--u)); background: var(--card); color: var(--ink);
+  }
+  #root:is(.bg-transparent, .bg-green, .bg-white) .age { gap: calc(24 * var(--u)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.0">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/queue-buffer/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.0);
+    const { V, el, parse } = K;
+    const bounded = (value, max) => typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '';
+    let parsed;
+    try { parsed = parse(V.items); } catch { parsed = null; }
+    const items = (Array.isArray(parsed) ? parsed : []).slice(0, 5).map(value => bounded(value, 12)).filter(Boolean);
+    const canvas = el('canvas');
+    canvas.style.setProperty('--u', `${S}px`);
+    if (portrait) canvas.style.bottom = '18%';
+    const heading = el('heading', bounded(V.title, 22), null, canvas);
+    const panel = el('panel', null, null, canvas);
+    const zones = [bounded(V.input, 8) || '输入', bounded(V.buffer, 8) || '队列', bounded(V.output, 8) || '处理'];
+    const lanes = zones.map(name => {
+      const zone = el('zone', null, null, panel);
+      el('zone-label', name, null, zone);
+      return items.map(() => el('lane', null, null, zone));
+    });
+    const rule = el('rule', '先进先出', null, canvas);
+    const pace = Math.min(1, 4.0 / 3);
+    tl.from([heading, panel], { autoAlpha: 0, duration: 0.24 * pace, stagger: 0.07 * pace }, 0);
+    items.forEach((item, index) => {
+      const start = lanes[0][index], buffer = lanes[1][index], end = lanes[2][index];
+      const held = el('queue-token', item, null, start);
+      const offset = (target) => target.getBoundingClientRect().left - start.getBoundingClientRect().left;
+      const arrival = (0.40 + index * 0.13) * pace;
+      const dispatch = (1.36 + index * 0.23) * pace;
+      tl.from(held, { autoAlpha: 0, scale: 0.92, duration: 0.18 * pace }, arrival);
+      tl.to(held, { x: offset(buffer), duration: 0.29 * pace, ease: 'power2.inOut' }, arrival + 0.16 * pace);
+      tl.to(held, { x: offset(end), duration: 0.27 * pace, ease: 'power2.inOut' }, dispatch);
+    });
+    tl.from(rule, { autoAlpha: 0, duration: 0.25 * pace }, (1.42 + items.length * 0.23) * pace);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

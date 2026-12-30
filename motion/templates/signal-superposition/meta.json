@@ -1,0 +1,14 @@
+{
+ "id": "signal-superposition",
+ "label": "双波形叠加",
+ "duration": 4.2,
+ "intents": [
+  "cause",
+  "structure"
+ ],
+ "tone": "数据",
+ "slot": "body",
+ "when": "解释两个同周期信号逐点相加后如何增强或抵消。上下三轨共享尺度并按同一位置推进；适合降噪和波形干涉的原理示意",
+ "example": "两个等大的波反向叠加，峰顶刚好抵掉谷底。",
+ "source": "https://x.com/0x_kaero/status/2113610053609464279"
+}

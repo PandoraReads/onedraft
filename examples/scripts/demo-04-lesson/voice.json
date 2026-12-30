@@ -1,0 +1,100 @@
+{
+ "topic": "从上下文猜词：计划后来怎么样了？",
+ "topic_type": "英语阅读",
+ "platform": [
+  "B站"
+ ],
+ "aspect": "16x9",
+ "record_mode": "talking",
+ "video_type": "tutorial",
+ "title_options": [
+  {
+   "text": "从上下文猜词：计划后来怎么样了？",
+   "formula": "提问"
+  }
+ ],
+ "opening": {
+  "text": "读到这句话，你能猜出计划后来怎么样了吗？",
+  "technique": "先猜结局，再给线索"
+ },
+ "cover": {
+  "text": "计划泡汤了？",
+  "layout": "阅读手记"
+ },
+ "lines": [
+  {
+   "id": "L1",
+   "text": "读到这句话，你能猜出计划后来怎么样了吗？",
+   "keywords": [
+    "计划"
+   ],
+   "role": "hook"
+  },
+  {
+   "id": "L2",
+   "text": "先别急着查词典。",
+   "keywords": [
+    "词典"
+   ],
+   "role": "point"
+  },
+  {
+   "id": "L3",
+   "text": "把最后两个词圈出来，往下读一句。",
+   "keywords": [
+    "两个词"
+   ],
+   "role": "point"
+  },
+  {
+   "id": "L4",
+   "text": "看这里，场地方取消了我们的预订。",
+   "keywords": [
+    "预订"
+   ],
+   "role": "point"
+  },
+  {
+   "id": "L5",
+   "text": "场地都没了，原来的计划还能照常进行吗？",
+   "keywords": [
+    "场地"
+   ],
+   "role": "point"
+  },
+  {
+   "id": "L6",
+   "text": "所以这句话的意思是，计划泡汤了。",
+   "keywords": [
+    "泡汤"
+   ],
+   "role": "point"
+  },
+  {
+   "id": "L7",
+   "text": "现在，把计划换成旅行。",
+   "keywords": [
+    "旅行"
+   ],
+   "role": "point"
+  },
+  {
+   "id": "L8",
+   "text": "如果航班取消了，你会怎么说？",
+   "keywords": [
+    "航班"
+   ],
+   "role": "point"
+  },
+  {
+   "id": "L9",
+   "text": "试着用屏幕上的句子，讲一次自己的经历。",
+   "keywords": [
+    "自己的经历"
+   ],
+   "role": "point"
+  }
+ ],
+ "confirmed_at": "2026-12-29 17:36",
+ "generated_at": "2026-12-29 17:36"
+}

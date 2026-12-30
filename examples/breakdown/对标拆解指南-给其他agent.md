@@ -11,7 +11,7 @@
   - `dbsN/`：已经拆好的
   - `mon-<平台>-<帖子ID>/`（对标账号监控抓来的）、`col-<笔记ID>/`（贴链接收进来的）：**只有元数据、还没拆**，这就是要拆的对象
 - 数据格式：`ROOT/breakdown/SCHEMA.md`（第 1 节 + 第 1b 节深度字段），动手写之前先读
-- 样例：`ROOT/breakdown/demo-first-video/breakdown.json`（OneDraft 自带的示例成片的拆解），对应报告 `report.html`
+- 样例：`ROOT/breakdown/demo-04-lesson/breakdown.json`（OneDraft 自带的示例成片的拆解），对应报告 `report.html`
 - 待拆视频：`ROOT/_inbox/对标视频/`
 
 ## 步骤

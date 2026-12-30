@@ -12,6 +12,7 @@ from pathlib import Path
 import ai
 import od_paths as OP
 import pipeline as P
+import project_controls as controls
 
 MAX_HISTORY = 40
 MAX_UNDO = 15
@@ -59,7 +60,7 @@ def _available_layouts():
         name = x.get("name")
         if name:
             out.append(f"{name}({x.get('label', '')})")
-    return out[:30]
+    return out
 
 
 def _build_context(pid, sel_block=None, sel_blocks=None):
@@ -94,6 +95,11 @@ def _build_context(pid, sel_block=None, sel_blocks=None):
             item["broll_motion"] = True
         if br.get("off"):
             item["broll_off"] = True
+        for key in ("keywords","marks","sticker","chapter"):
+            if ln.get(key):
+                item[key]=ln[key]
+        if vis.get("title"):
+            item["title"]=vis["title"]
         if ln.get("camera"):
             item["camera"] = ln["camera"]
         if ln.get("sfx"):
@@ -104,6 +110,8 @@ def _build_context(pid, sel_block=None, sel_blocks=None):
             item["transition"] = ln["transition"]
         lines_summary.append(item)
 
+    import edit_accents
+    import drafts
     bi_v = P.bilingual_view(pid, p)
     ctx = {
         "project": {
@@ -113,6 +121,7 @@ def _build_context(pid, sel_block=None, sel_blocks=None):
             "style": p.get("style", ""),
             "mode": p.get("mode", ""),
             "has_script": bool(sc),
+            "editor": controls.context(P,pid,p,sc),
             "bilingual": {
                 "enabled": bi_v.get("enabled", False),
                 "lang": bi_v.get("lang", "English"),
@@ -126,7 +135,18 @@ def _build_context(pid, sel_block=None, sel_blocks=None):
         "raw_files": raw_files[:40],
         "available_layouts": _available_layouts(),
         "lines": lines_summary,
+        "available_transitions": list(edit_accents.TRANSITIONS),
+        "available_aroll_fx": [*edit_accents.LOCAL,*[x["title"] for x in drafts.downloaded_assets("人物特效") if not x["vip"]]]
+                              if p.get("mode","talking")=="talking" else [],
     }
+    if P.TP.active(sc):
+        from track_motion import capabilities
+        used = {s.get("layout") for s in sc.get("motion_shots",[])}
+        modes = {l["name"]:(l.get("capabilities") or capabilities(l))["modes"]
+                 for l in P.TE.catalog(P).get("layouts",[]) if l.get("name") in used}
+        return {**ctx, "independent_tracks":P.TP.lanes(sc), "motion_modes":modes,
+                "editing_rules":"独立轨道用 id 和 to 表示起止句。已有跨句镜头请指定完整范围及 clip_id。"
+                                "素材用 broll_local、broll_add、broll_remove，动效用 set_layout，不使用 broll_ai_image。"}
     return ctx
 
 
@@ -149,7 +169,7 @@ SYSTEM_PROMPT = """你是 OneDraft 视频剪辑工作台的项目级导演 Agent
 1. set_camera：设置或清除 A-Roll 运镜
    - id: 句号（如 "L2"）
    - value: "punch_in"（切近放大 1.15x） | "push_in"（缓推放大 1.12x） | "pull_out"（缓拉远） | ""（清除运镜）
-2. set_line_text：修改某句口播/字幕文案
+2. set_line_text：修改导演稿中的口播文案。单改字幕使用 set_caption
    - id: 句号
    - text: 修改后的新文案
 3. set_sfx：添加或删除音效
@@ -158,10 +178,10 @@ SYSTEM_PROMPT = """你是 OneDraft 视频剪辑工作台的项目级导演 Agent
    - name: 音效名称（如 "叮"、"划过"、"重音"）
 4. set_aroll_fx：设置或清除出镜画面特效
    - id: 句号
-   - value: 特效名，或 "" 清除
+   - value: 从 available_aroll_fx 选取，只用于全屏口播，或 "" 清除
 5. set_transition：设置或清除转场
    - id: 句号
-   - value: 转场名，或 "" 清除
+   - value: 从 available_transitions 选取，或 "" 清除
 6. broll_add：把某句设为 B-Roll 素材画面
    - id: 句号
    - query: 想要的画面描述（中文或英文）
@@ -179,7 +199,7 @@ SYSTEM_PROMPT = """你是 OneDraft 视频剪辑工作台的项目级导演 Agent
    - act: "save" | "remove"
    - layout: 版式名（act=="save" 时必填，须来自 available_layouts）
    - data: 版式所需字段 dict（可选；data.bg 可设 "transparent" 透明叠加口播 / "paper" 或 "white" 实底）
-   - pip: true 时强制实底 + 口播缩小屏（不透明叠加）
+   - 独立轨道的实底配口播小窗，分别用 mode=full 的 set_layout 和 set_presenter，旧稿的单句布局可用 pip=true。
 11. polish_captions：对全片字幕执行一次 AI 精修（只修错字不改时间戳）
 12. update_project：修改项目级参数
    - style / aspect / title / motion_transparent（布尔值，口播动效默认透明叠加或实底缩小屏）/ look（外观预设名）/ bgm（背景音乐名，空字符串关闭）/ bgm_volume（0~1 浮点）/ pip_on_broll（布尔值，B-roll 时口播是否画中画）
@@ -223,6 +243,7 @@ def chat(pid, body):
     sel_block = body.get("sel_block") or None
     sel_blocks = body.get("sel_blocks") if isinstance(body.get("sel_blocks"), list) else []
 
+    revision = P.TE._digest(_snapshot_project(pid))
     ctx = _build_context(pid, sel_block=sel_block, sel_blocks=sel_blocks)
     hist = _load_hist(pid)
 
@@ -245,7 +266,7 @@ def chat(pid, body):
         f"【用户指令】\n{msg}"
     )
 
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}] + recent + [
+    messages = [{"role": "system", "content": SYSTEM_PROMPT+controls.PROMPT}] + recent + [
         {"role": "user", "content": user_payload}
     ]
 
@@ -272,6 +293,7 @@ def chat(pid, body):
         "at": time.strftime("%H:%M"),
     }
     a_entry = {
+        "editor_revision":revision,
         "id": f"a_{now + 1}",
         "role": "agent",
         "text": reply,
@@ -313,6 +335,11 @@ def _restore_snapshot(pid, snap):
     sc_rel = snap.get("script_rel") or ""
     if sc_rel and snap.get("script") is not None:
         P.jsave(P.pdir(pid) / sc_rel, snap["script"])
+    if snap.get("linked_script"):
+        import text_effects
+        linked=text_effects._source(P,snap["project"])
+        if linked:
+            P.TE._atomic(linked,snap["linked_script"])
     w = P.W(pid)
     for fn, key in (("broll.json", "broll"), ("captions.json", "captions"), ("captions_bi.json", "captions_bi")):
         if key not in snap:
@@ -331,6 +358,8 @@ def _exec_single_op(pid, o):
     op = (o.get("op") or "").strip()
     lid = (o.get("id") or "").strip()
 
+    if op in controls.LOCAL and (op!="set_layout" or o.get("clip_id") or "mode" in o or P.TP.active(P._script(pid,P.load(pid)))):
+        return controls.execute(P,pid,o)
     if op == "set_camera":
         val = (o.get("value") or "").strip()
         P.line_fx_act(pid, {"id": lid, "kind": "camera", "act": "set" if val else "delete", "name": val})
@@ -378,6 +407,12 @@ def _exec_single_op(pid, o):
         val = (o.get("value") or "").strip()
         P.line_fx_act(pid, {"id": lid, "kind": "transition", "act": "set" if val else "delete", "name": val})
         return f"{lid} 转场已更新"
+
+    if op in ("broll_add","broll_remove","broll_local","broll_ai_image","set_layout"):
+        script = P._script(pid,P.load(pid)) or {}
+        if P.TP.active(script):
+            from assistant_tracks import edit
+            return edit(P,pid,o)
 
     if op == "broll_add":
         P.broll_act(pid, {"id": lid, "act": "add", "query": o.get("query") or ""})
@@ -430,27 +465,6 @@ def _exec_single_op(pid, o):
     if op == "polish_captions":
         P.captions_polish(pid)
         return "全片字幕已完成 AI 精修"
-
-    if op == "update_project":
-        p = P.load(pid)
-        for k in ("style", "aspect", "title"):
-            if o.get(k):
-                p[k] = str(o[k]).strip()
-        for k in ("look", "bgm"):
-            if k in o and o.get(k) is not None:
-                p[k] = str(o[k]).strip()
-        if "bgm_volume" in o and o.get("bgm_volume") is not None:
-            try:
-                p["bgm_volume"] = max(0.0, min(1.0, float(o["bgm_volume"])))
-            except Exception:
-                pass
-        if "pip_on_broll" in o and o.get("pip_on_broll") is not None:
-            p["pip_on_broll"] = bool(o["pip_on_broll"])
-            p["pip_on_broll_forced"] = True
-        if "motion_transparent" in o and o.get("motion_transparent") is not None:
-            p["motion_transparent"] = bool(o["motion_transparent"])
-        P.save(pid, p)
-        return "项目配置已更新"
 
     if op == "trigger_recut":
         stages = o.get("stages") or ["layouts", "broll", "timeline", "preview"]
@@ -537,7 +551,17 @@ def apply_ops(pid, body):
     if not ops:
         raise ValueError("没有可执行的变更项")
 
+    if P.status(pid).get("running"):
+        raise ValueError("请等本轮剪辑结束后再应用修改")
+    local = all(isinstance(item,dict) and item.get("op") in controls.LOCAL for item in ops)
     snap = _snapshot_project(pid)
+    if local and msg and msg.get("editor_revision") and msg["editor_revision"]!=P.TE._digest(snap):
+        raise ValueError("项目在提议后有变化，请按当前时间线重新提问")
+    if any(item.get("op")=="remove_keyword" or (item.get("op")=="text_fx" and item.get("track")=="kw") for item in ops):
+        import text_effects
+        linked=text_effects._source(P,snap["project"])
+        if linked:
+            snap={**snap,"linked_script":P.jload(linked,None)}
     results = []
     links = []
     errors = []
@@ -554,10 +578,18 @@ def apply_ops(pid, body):
         except Exception as ex:
             errors.append(f"{o.get('summary') or o.get('op')}：{ex}")
 
+    if local and errors and results:
+        _restore_snapshot(pid,snap)
+        P.delivery.invalidate(P,pid)
+        raise ValueError("本组调整已撤回，请检查参数。" + "、".join(errors))
     if not results and errors:
         raise ValueError("执行失败：" + "；".join(errors))
 
     undo_id = f"snap_{int(time.time() * 1000)}"
+    if local:
+        snap={**snap,"after_revision":P.TE._digest(_snapshot_project(pid))}
+        if snap.get("linked_script"):
+            snap={**snap,"linked_revision":P.TE._digest(P.jload(linked,None))}
     hist["snapshots"][undo_id] = snap
     if msg:
         msg["applied"] = True
@@ -586,7 +618,17 @@ def undo(pid, body):
     snap = (hist.get("snapshots") or {}).get(undo_id)
     if not snap:
         raise ValueError("没有找到可撤销的历史快照")
+    if P.status(pid).get("running"):
+        raise ValueError("请等本轮剪辑结束后再撤销")
+    if snap.get("after_revision") and snap["after_revision"]!=P.TE._digest(_snapshot_project(pid)):
+        raise ValueError("项目在本次调整后已改动，撤销会覆盖后续编辑")
+    if snap.get("linked_revision"):
+        import text_effects
+        linked=text_effects._source(P,snap["project"])
+        if not linked or snap["linked_revision"]!=P.TE._digest(P.jload(linked,None)):
+            raise ValueError("关联导演稿已有新修改，已保留后续编辑")
     _restore_snapshot(pid, snap)
+    P.delivery.invalidate(P,pid)
     if msg:
         msg["applied"] = False
         msg["undone"] = True
@@ -1382,8 +1424,11 @@ def _exec_scoped_op(scope, tid, o):
         rec = (o.get("record_mode") or "talking").strip()
         parsed = FLW.parse(text) or {}
         act = parsed.get("rec") or "topic"
-        FLW.start({"text": text, "action": act, "aspect": aspect, "duration": "auto", "record_mode": rec, "deep": False})
-        return "已启动首页 AI 创作任务，可在下方「AI 任务」查看进度"
+        import studio
+        brief=studio.intent(text[:2000])
+        task=FLW.start({"text":text,"action":act,"aspect":o.get("aspect") or brief["aspect"],
+                        "duration":str(brief["duration"] or "auto"),"video_type":brief["kind"],"record_mode":rec,"deep":False})
+        return "已启动首页 AI 创作任务 "+task["id"]+"，可在下方「AI 任务」查看进度"
 
     if scope == "draft":
         if not tid:
@@ -1487,14 +1532,15 @@ def _exec_scoped_op(scope, tid, o):
                 "director": ("director", WR.gen_director, (tid,)),
                 "titles": ("titles", WR.regen_titles, (tid,)),
                 "publish": ("publish", WR.gen_publish, (tid,)),
-                "cover": ("cover", WR.gen_cover, (tid,)),
             }
+            if act=="cover":
+                raise ValueError("请在草稿的封面面板确认生图连接、张数及费用后生成")
             if act not in fn_map:
                 raise ValueError(f"不支持的草稿 AI 任务：{act}")
             if act == "director":
                 v = WR.get_voice(tid)
-                if v and not v.get("confirmed_at"):
-                    WR.confirm_voice(tid)
+                if not v or not v.get("confirmed_at"):
+                    raise ValueError("请先在草稿页确认口播稿")
             kind, fn, args = fn_map[act]
             JOBS.submit(kind, tid, fn, *args, lane="ai")
             return f"已启动后台 AI 任务（{act}），可在顶栏查看实时进度"

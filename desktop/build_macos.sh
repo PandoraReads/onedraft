@@ -107,7 +107,7 @@ HID=""; for m in $("$PY" desktop/build_tools.py stdlib-imports .); do HID="$HID 
 "$VENV/bin/pyinstaller" --noconfirm --clean --windowed --onedir --name OneDraft --codesign-identity "" \
   --icon "$BUILD/icon/OneDraft.icns" --osx-bundle-identifier dev.onedraft.app \
   --add-data "$RS_APP:." \
-  --collect-all numpy --collect-all sherpa_onnx --collect-all pyJianYingDraft --collect-all playwright \
+  --collect-all numpy --collect-all sherpa_onnx --collect-all onnxruntime --collect-all pyJianYingDraft --collect-all playwright \
   --collect-all jieba --collect-all pymediainfo --collect-all webview --collect-all PIL \
   --hidden-import PIL.Image --hidden-import PIL.ImageDraw --hidden-import PIL.ImageFont --hidden-import PIL.ImageFilter --hidden-import PIL.features \
   --collect-submodules html --collect-submodules xml --hidden-import netrc --hidden-import mimetypes \

@@ -1,0 +1,239 @@
+{
+ "id": "demo-04-lesson",
+ "kind": "example",
+ "source": {
+  "title": "04 读懂一句话 · 口播与录屏讲解",
+  "creator": "OneDraft",
+  "platform": "示例",
+  "url": "",
+  "aspect": "16x9",
+  "duration": 26.03,
+  "note": "合成语音与演示录屏"
+ },
+ "topic_type": "英语阅读",
+ "stats": {
+  "shots": 3,
+  "avg_shot": 8.7,
+  "captions": 13,
+  "transitions": 0,
+  "sfx": 0
+ },
+ "title": {
+  "text": "04 读懂一句话 · 口播与录屏讲解",
+  "formula": "练习目标和呈现方式",
+  "hooks": [
+   "读懂一句话"
+  ],
+  "length": 18,
+  "why": "标题交代练习的范围，适合跟着做。"
+ },
+ "cover": {
+  "file": "cover.jpg",
+  "text": "The plan fell through.",
+  "layout": "左侧步骤，右侧例句",
+  "face": "无",
+  "colors": [
+   "#111617",
+   "#F7F8F6",
+   "#C2F75A"
+  ],
+  "font_style": "无衬线",
+  "elements": [
+   "短语",
+   "步骤"
+  ],
+  "consistent_with_title": true,
+  "why": "封面直接给出要读的句子。"
+ },
+ "opening": {
+  "first_3s": "读到这句话，你能猜出计划后来怎么样了吗？",
+  "first_8s": "读到这句话，你能猜出计划后来怎么样了吗？先别急着查词典。把最后两个词圈出来，往下读一句。",
+  "technique": "请观众预测结果",
+  "visual": "呈现英文原句",
+  "retention_device": "等下一句给线索",
+  "lines": [
+   {
+    "t": "0:00",
+    "text": "读到这句话，你能猜出计划后来怎么样了吗？",
+    "does": "邀请观众猜结果"
+   }
+  ],
+  "formula": "读到这句话，你能猜出后来发生了什么吗？"
+ },
+ "caption": "先猜计划的结局，读下一句找线索，再把主语换成自己的旅行。",
+ "parsed_text": "读到这句话，你能猜出计划后来怎么样了吗？先别急着查词典。把最后两个词圈出来，往下读一句。看这里，场地方取消了我们的预订。场地都没了，原来的计划还能照常进行吗？所以这句话的意思是，计划泡汤了。现在，把计划换成旅行。如果航班取消了，你会怎么说？试着用屏幕上的句子，讲一次自己的经历。",
+ "structure": [
+  {
+   "role": "hook",
+   "label": "先猜结果",
+   "start": 0,
+   "end": 8.47,
+   "summary": "请观众判断计划的结局，圈出最后两个词。",
+   "technique": "完整例句先出现，动效标出短语。",
+   "deliverable": "先猜结果",
+   "text_pattern": "读到这句话，你能猜出计划后来怎么样了吗？"
+  },
+  {
+   "role": "proof",
+   "label": "读下一句",
+   "start": 8.47,
+   "end": 14.74,
+   "summary": "从取消预订这条线索推断原来的计划难以继续。",
+   "technique": "阅读笔记铺开，步骤缩到左侧并点亮第二项。",
+   "deliverable": "读下一句",
+   "text_pattern": "看这里，场地方取消了我们的预订。"
+  },
+  {
+   "role": "point",
+   "label": "换个主语试一次",
+   "start": 14.74,
+   "end": 26.03,
+   "summary": "揭晓短语的含义，再用旅行和航班举例。",
+   "technique": "回到原讲解页，保留第二项，随后点亮第三项。",
+   "deliverable": "换个主语试一次",
+   "text_pattern": "所以这句话的意思是，计划泡汤了。"
+  }
+ ],
+ "shots": [
+  {
+   "i": 0,
+   "start": 0,
+   "end": 8.47,
+   "type": "layout",
+   "layout": "lesson-board",
+   "motion": {
+    "desc": "完整例句先出现，动效标出短语。",
+    "transition_in": "",
+    "text_anim": "切换高亮"
+   },
+   "packaging": {
+    "title": "先猜结果",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 1,
+   "start": 8.47,
+   "end": 14.74,
+   "type": "screen",
+   "layout": "lesson-board",
+   "motion": {
+    "desc": "阅读笔记铺开，步骤缩到左侧并点亮第二项。",
+    "transition_in": "",
+    "text_anim": "切换高亮"
+   },
+   "packaging": {
+    "title": "读下一句",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  },
+  {
+   "i": 2,
+   "start": 14.74,
+   "end": 26.03,
+   "type": "layout",
+   "layout": "lesson-board",
+   "motion": {
+    "desc": "回到原讲解页，保留第二项，随后点亮第三项。",
+    "transition_in": "",
+    "text_anim": "切换高亮"
+   },
+   "packaging": {
+    "title": "换个主语试一次",
+    "transition": "",
+    "sfx": "",
+    "zoom": "无"
+   }
+  }
+ ],
+ "packaging_style": {
+  "caption": "底部居中，重点词用黄绿色",
+  "colors": [
+   "#111617",
+   "#F7F8F6",
+   "#C2F75A"
+  ],
+  "fonts": "无衬线",
+  "bgm_mood": "无配乐",
+  "sfx_density": "无音效"
+ },
+ "verdict": {
+  "headline": "同一张讲解页串起九句口播",
+  "nature": "录屏展示推理依据，侧栏保留当前步骤。"
+ },
+ "structure_title": "猜测、验证、迁移",
+ "structure_notes": [
+  "录屏只在需要上下文时出现，观众有六秒左右可以阅读。"
+ ],
+ "copy": {
+  "title": "用问题引导阅读",
+  "patterns": [
+   {
+    "name": "预测",
+    "examples": [
+     "读到这句话，你能猜出计划后来怎么样了吗？"
+    ],
+    "effect": "带着问题找线索"
+   }
+  ],
+  "notes": [
+   {
+    "title": "承接",
+    "text": "最后回到观众自己的旅行经历。"
+   }
+  ]
+ },
+ "conversion": {
+  "items": [],
+  "gap": "可在片尾增加跟读停顿。"
+ },
+ "weaknesses": {
+  "title": "给最后一道练习多一点时间",
+  "lead": "例句揭晓得快。",
+  "points": [
+   "换主语后可以留两秒让观众先试说。"
+  ],
+  "note": "适合让观众暂停练习。"
+ },
+ "replicable": [
+  {
+   "action": "录屏时保留步骤侧栏",
+   "verdict": "推荐",
+   "needs": "录屏左侧留白",
+   "pitfall": "避免小窗挡住原句"
+  }
+ ],
+ "script_template": "先让观众猜一个结果。展示上下文里的线索。换个场景，请观众用同一个表达造句。",
+ "candidates": {
+  "structure_template": {
+   "name": "语境猜词",
+   "roles": [
+    "hook",
+    "proof",
+    "point"
+   ],
+   "timing": "猜测 8 秒，验证 6 秒，练习 11 秒"
+  },
+  "style_pack": {
+   "name": "深色讲解",
+   "notes": "亮色标记当前步骤"
+  },
+  "layouts": [
+   {
+    "name": "分步讲解",
+    "semantic": "steps",
+    "exists": "lesson-board",
+    "notes": "在录屏上继续显示步骤"
+   }
+  ],
+  "motion_effects": []
+ },
+ "takeaways": [
+  "同一页可以讲好几句话。",
+  "先留出阅读空间，再呈现结论。"
+ ]
+}

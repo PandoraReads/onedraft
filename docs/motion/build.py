@@ -47,11 +47,24 @@ def demo_data(entry):
     for v in entry.get("vars") or []:
         if isinstance(v, dict) and v.get("id"):
             out[v["id"]] = v.get("default", "")
+    if entry.get("name") == "screen-annotate":
+        cue = {"type": "circle", "x": 470, "y": 390, "w": 355, "h": 245,
+               "in": 0.25, "out": 4.8, "label": "录屏圈注示例", "lx": 1040, "ly": 375}
+        return {**out, "duration": 5, "annotations": json.dumps([cue], ensure_ascii=False)}
     return out
 
 
-def read_preview_html(name, style, dur):
+def standalone_template(name):
+    # 下载包在旧版客户端也需要讲解页的脚本和样式。
     html = (TPL_DIR / name / "template.html").read_text(encoding="utf-8")
+    if "<!--OD_BOARD-->" in html:
+        shared = (TPL_DIR / "_shared/lesson.html").read_text(encoding="utf-8")
+        return html.replace("<!--OD_BOARD-->", shared).replace("__SHOT_DURATION__", "__DUR__")
+    return html
+
+
+def read_preview_html(name, style, dur):
+    html = standalone_template(name)
     W, H, DUR = 1920, 1080, dur
     html = html.replace('href="fonts/', 'href="/motion/assets/fonts/')
     html = html.replace('src="gsap.min.js"', 'src="/motion/assets/gsap.min.js"')
@@ -70,7 +83,7 @@ def copy_extras(name, dst):
         if not f.is_file() or f.is_symlink():
             continue
         rel = f.relative_to(tdir)
-        if rel.parts[0] in ("template.html", "examples") or rel.name == "meta.yaml":
+        if rel.parts[0] in ("template.html", "examples") or rel.as_posix() in ("meta.yaml", "meta.json"):
             continue
         out = dst / rel
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -81,11 +94,14 @@ def build_pack(name, entry, dur, data):
     import io
     bio = io.BytesIO()
     with zipfile.ZipFile(bio, "w", zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr(f"{name}/template.html", (TPL_DIR / name / "template.html").read_bytes())
+        zf.writestr(f"{name}/template.html", standalone_template(name))
         meta = {"id": name, "label": entry.get("label") or name, "duration": dur,
                 "tone": entry.get("tone", ""), "intents": entry.get("intents") or [],
                 "slot": SLOT_ZH.get(entry.get("slot", ""), "主体"),
                 "when": entry.get("when", ""), "example": entry.get("example", "")}
+        local = TPL_DIR / name / "meta.json"
+        if local.is_file():
+            meta = {**json.loads(local.read_text(encoding="utf-8")), **meta}
         zf.writestr(f"{name}/meta.json", json.dumps(meta, ensure_ascii=False, indent=2))
         zf.writestr(f"{name}/examples/demo.json", json.dumps({**data, "duration": dur}, ensure_ascii=False, indent=2))
         zf.writestr(f"{name}/README.txt", PACK_README)
@@ -94,7 +110,7 @@ def build_pack(name, entry, dur, data):
             if not f.is_file() or f.is_symlink():
                 continue
             rel = f.relative_to(tdir)
-            if rel.parts[0] in ("template.html", "examples") or rel.name == "meta.yaml":
+            if rel.parts[0] in ("template.html", "examples") or rel.as_posix() in ("meta.yaml", "meta.json"):
                 continue
             zf.writestr(f"{name}/{rel.as_posix()}", f.read_bytes())
     return bio.getvalue()

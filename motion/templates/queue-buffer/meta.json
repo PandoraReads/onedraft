@@ -1,0 +1,14 @@
+{
+ "id": "queue-buffer",
+ "label": "队列缓冲演示",
+ "duration": 4.0,
+ "intents": [
+  "process",
+  "demo"
+ ],
+ "tone": "科技",
+ "slot": "body",
+ "when": "当任务先到、处理稍后发生时，按先进先出的顺序展示入队、等待、逐项取走。适合后台任务、批处理、生产与消费速度不同的场景",
+ "example": "素材先进入队列，剪辑台每次取走一条，下一条继续等。",
+ "source": "https://x.com/FahimFaisaal/status/2109631569182982524"
+}

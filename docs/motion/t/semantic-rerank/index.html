@@ -1,0 +1,95 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"title","label":"短标题","default":"同一问题，结果为什么换位"},{"id":"query","label":"搜索词或问题","default":"给初学者的英文阅读练习"},{"id":"results","label":"2–4 个结果，各填 label、lexical 词面分、semantic 语义分（0–100）","default":[{"label":"英文阅读网站合集","lexical":93,"semantic":67},{"label":"从短篇读到原版书","lexical":58,"semantic":95},{"label":"分级跟读练习","lexical":74,"semantic":88}]},{"id":"note","label":"可选图注","default":"示意分数。"},{"id":"bg","label":"背景（通常由工作台指定）","default":"paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+
+  .canvas { inset: 8% 8% 12%; display: grid; align-content: center; gap: calc(24 * var(--u)); }
+  .canvas.portrait { bottom: 18%; }
+  .heading { color: var(--title-ink); font-size: calc(66 * var(--u)); font-weight: var(--title-weight); line-height: 1.15; overflow-wrap: anywhere; }
+  .note { color: var(--title-ink); font-size: calc(29 * var(--u)); line-height: 1.34; overflow-wrap: anywhere; }
+  .panel, .tile { box-sizing: border-box; background: var(--card); color: var(--ink); border: 2px solid var(--card-stroke); border-radius: calc(10 * var(--u)); min-width: 0; }
+  .panel { padding: calc(24 * var(--u)); }
+  .headline { font-size: calc(36 * var(--u)); font-weight: 750; line-height: 1.15; overflow-wrap: anywhere; }
+  .small { font-size: calc(26 * var(--u)); line-height: 1.18; overflow-wrap: anywhere; }
+  .accent { background: var(--accent-fill); color: var(--on-accent); }
+  .canvas > [hidden] { display: none; }
+  #root:is(.bg-transparent, .bg-green, .bg-white) :is(.heading, .note) {
+    justify-self: start; padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(5 * var(--u)); background: var(--card); color: var(--ink);
+  }
+  .search { display: grid; gap: calc(13 * var(--u)); }
+  .search-query { padding: calc(16 * var(--u)); border-left: calc(5 * var(--u)) solid var(--pen-blue); background: color-mix(in srgb,var(--card-stroke),var(--card) 82%); }
+  .modes { display: grid; color: var(--ink-soft); }
+  .mode { grid-area: 1 / 1; }
+  .results { position: relative; height: calc(82 * var(--u) * var(--count)); }
+  .result { position: absolute; left: 0; right: 0; top: 0; height: calc(70 * var(--u)); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: calc(10 * var(--u)); padding: calc(8 * var(--u)) calc(15 * var(--u)); }
+  .scores { display: grid; justify-items: end; min-width: calc(63 * var(--u)); font-variant-numeric: tabular-nums; }
+  .score { grid-area: 1 / 1; font-weight: 800; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.2">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/semantic-rerank/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.2);
+
+    const { V, el, parse } = K;
+    const pace = Math.min(1, 4.2 / 3);
+    const text = (value, max) => typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '';
+    const array = (value, max) => {
+      try { const data = parse(value); return Array.isArray(data) ? data.slice(0, max) : []; }
+      catch { return []; }
+    };
+    const num = (value, fallback) => value != null && String(value).trim() && Number.isFinite(Number(value)) ? Number(value) : fallback;
+    const clamp = (value, low, high) => Math.max(low, Math.min(high, value));
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    canvas.style.setProperty('--u', `${S}px`);
+    const heading = el('heading', text(V.title, 24), null, canvas);
+    heading.hidden = !heading.textContent;
+    const reveal = (targets, at, options = {}) => tl.from(targets, { autoAlpha: 0, y: 14 * S, duration: 0.25 * pace, ...options }, at * pace);
+    reveal(heading, 0);
+    const data = array(V.results, 4).map(item => ({ label: text(item?.label, 22), lexical: clamp(num(item?.lexical, 0), 0, 100), semantic: clamp(num(item?.semantic, 0), 0, 100) })).filter(item => item.label);
+    const original = [...data].sort((a, b) => b.lexical - a.lexical);
+    const reranked = [...data].sort((a, b) => b.semantic - a.semantic);
+    const panel = el('panel search', null, null, canvas);
+    el('search-query headline', text(V.query, 38), null, panel);
+    const modes = el('modes small', null, null, panel);
+    const before = el('mode', '词面匹配', null, modes), after = el('mode', '语义匹配', null, modes);
+    const layer = el('results', null, null, panel);
+    layer.style.setProperty('--count', Math.max(1, original.length));
+    original.forEach((value, i) => {
+      const row = el('result tile small', null, null, layer);
+      el('label', value.label, null, row);
+      const scores = el('scores', null, null, row);
+      const a = el('score', String(value.lexical), null, scores), b = el('score', String(value.semantic), null, scores);
+      tl.set(row, { y: i * 82 * S }, 0);
+      reveal(row, 0.45 + i * 0.11, { y: i * 82 * S + 14 * S });
+      tl.to(row, { y: reranked.indexOf(value) * 82 * S, duration: 0.48 * pace, ease: 'power2.inOut' }, 1.38 * pace);
+      tl.to(a, { autoAlpha: 0, duration: 0.12 * pace }, 1.35 * pace);
+      reveal(b, 1.5);
+      if (reranked[0] === value) tl.set(row, { className: 'result tile small accent' }, 1.83 * pace);
+    });
+    const note = el('note', text(V.note, 45), null, canvas);
+    note.hidden = !note.textContent;
+    reveal(panel, 0.16);
+    tl.to(before, { autoAlpha: 0, duration: 0.12 * pace }, 1.35 * pace);
+    reveal(after, 1.5);
+    reveal(note, 1.98);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

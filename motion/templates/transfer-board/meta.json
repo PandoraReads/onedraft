@@ -1,0 +1,12 @@
+{
+  "label": "对象迁移图",
+  "intents": [
+    "process",
+    "structure",
+    "cause"
+  ],
+  "tone": "纸感",
+  "slot": "body",
+  "when": "沿固定路径移动同一个对象，保留走过的节点。",
+  "example": "草稿先送到编辑手里，核对后再发布。"
+}

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"person": "林知夏", "role": "双语阅读编辑", "stamp": "访谈", "side": "left", "bg": "paper"};

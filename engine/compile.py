@@ -7,9 +7,13 @@ import pyJianYingDraft as d
 from pyJianYingDraft import Timerange as TR
 from paths import resolve, to_mac, DRAFTS
 import audio_lib, tts, look, audio_prep
-from titles import title_segment
+import caption_flow
+import caption_effects
+from native_titles import title_segment
 import pack_presets as PK, jy_meta as JM
 from pip import pip
+import window_style
+from window_art import presenter_segment
 
 US = 1_000_000
 CANVAS = {"9x16": (1080, 1920), "16x9": (1920, 1080), "3x4": (1080, 1440), "1x1": (1080, 1080)}
@@ -63,8 +67,9 @@ def plan_sfx(tl, tokens=None, events=None):
     tokens 是剪辑后时间轴的逐字时间戳（关键词音效定位用）；events 是标题弹入时刻 [(t0, ...)]。"""
     sfx = [dict(x) for x in (tl.get("sfx") or [])]
     auto = tl.get("sfx_auto")
+    import rhythm
     if not auto:
-        return sfx
+        return rhythm.timed_effects(tl,sfx)
     rules = load_json(auto.get("rules", "engine/presets/sfx_rules.json"))
     for k_ in ("min_gap", "same_sound_gap", "volume"):   # 包装预设的音效密度覆盖默认规则
         if auto.get(k_) is not None: rules[k_] = auto[k_]
@@ -97,7 +102,7 @@ def plan_sfx(tl, tokens=None, events=None):
         kept.append((t0, pr, snd, why))
     for t0, pr, snd, why in kept:
         sfx.append({"sound": snd, "at": t0, "volume": rules["volume"], "why": why})
-    return sfx
+    return rhythm.timed_effects(tl,sfx)
 
 
 def compile_timeline(tl, name=None):
@@ -197,7 +202,9 @@ def compile_timeline(tl, name=None):
     if tl.get("broll") and tl.get("duration") is None and cur_b / US > total:
         log.append(f"B-roll 总长 {cur_b/US:.1f}s")
 
+    used_transitions = set()
     deferred_pip = []
+    window_assets = os.path.join(DRAFTS,name,"Resources","presenter")
     # ---------- 口播（A-roll）：剪辑点 + 画面处理 + 声音预处理 ----------
     # 录屏即口播：aroll 是讲解录屏（look 为空、可带 fill/window），cuts 可带 speed（操作空隙加速），
     # pip_src 是同步录的摄像头文件，按同样的剪辑点做成小窗。
@@ -206,27 +213,34 @@ def compile_timeline(tl, name=None):
         asrc = audio_prep.prepare(resolve(b["src"]), b["audio_prep"]) if b.get("audio_prep") else None
         amat = d.AudioMaterial(asrc) if asrc else None
         pm = d.VideoMaterial(resolve(b["pip_src"])) if b.get("pip_src") else m
+        presenter_runs = window_style.runs(b.get("pip") or {},b.get("pip_spans",[]))
         pip_dt = us(b.get("pip_offset", 0))   # 摄像头相对录屏的时间差（秒，摄像头晚开始为正）
         # 包装预设的章节转场 + 出镜运镜（camera_spans）：边界落在某段中间时切开，转场和缩放才准确落点
         cuts_, t_ = [], b.get("start", 0)
         cams = b.get("camera_spans") or []
-        split_pts = sorted(set(
-            [x["at"] for x in tl.get("transitions", [])] +
-            [float(x["start"]) for x in cams if x.get("start") is not None] +
-            [float(x["end"]) for x in cams if x.get("end") is not None]
-        ))
+        camera_edges = {float(x[k]) for x in cams for k in ("start","end") if x.get(k) is not None}
+        split_pts = sorted(camera_edges | {x["at"] for x in tl.get("transitions", [])})
         for c in b["_cuts"]:
             sp_ = c.get("speed", 1.0); d_ = (c["src_end"] - c["src_start"]) / sp_; a_ = c["src_start"]
             for at in split_pts:
-                if t_ + 0.3 < at < t_ + d_ - 0.3:
+                guard = 1 / tl.get("fps", 30) if at in camera_edges else .3
+                if t_ + guard < at < t_ + d_ - guard:
                     mid = a_ + (at - t_) * sp_; cuts_.append(dict(c, src_start=a_, src_end=mid)); d_ -= at - t_; t_ = at; a_ = mid
             cuts_.append(dict(c, src_start=a_)); t_ += d_
         for c in cuts_:
             sp = c.get("speed", 1.0)
             ss = us(c["src_start"]); sdur = min(us(c["src_end"]), m.duration) - ss
             dur = round(sdur / sp)
+            if "cut_end" in b and len(cuts_) == 1:
+                # Quantize absolute boundaries together so repeated cuts stay contiguous.
+                dur = us(b["cut_end"]) - cur
+                if dur <= 0 or sdur <= 0:
+                    raise ValueError("画面区间不足，请检查原片")
+                sp = sdur / dur
             if dur <= 0: continue
             cs = place(W, H, m.width, m.height, b.get("window"), b.get("fit", "contain"))
+            if b.get("hide_video"):
+                cs.alpha = 0.0
             mid_t = (cur + dur / 2) / US
             cam_sp = next((x for x in cams if float(x["start"]) <= mid_t <= float(x["end"])), None)
             if cam_sp and cam_sp.get("mode") == "punch_in":
@@ -256,37 +270,32 @@ def compile_timeline(tl, name=None):
             if fill == "blur": seg.add_background_filling("blur", b.get("blur", 0.375))
             elif fill: seg.add_background_filling("color", color=fill if len(fill) == 9 else fill + "FF")
             for tr_ in tl.get("transitions", []):   # 包装预设：章节切换处加转场（加在前一段上）
-                if seg.transition is None and abs((cur + dur) / US - tr_["at"]) < 0.5:
-                    try: JM.transition(seg, tr_["name"], tr_.get("dur")); log.append(f"  转场 {tr_['at']:.1f}s {tr_['name']}")
+                if (seg.transition is None and tr_["name"] not in used_transitions
+                        and abs((cur + dur) / US - tr_["at"]) < 0.31):
+                    try: JM.transition(seg, tr_["name"], tr_.get("dur")); used_transitions.add(tr_["name"]); log.append(f"  转场 {tr_['at']:.1f}s {tr_['name']}")
                     except Exception as e: log.append(f"转场跳过 {tr_['name']}：{e}")
             s.add_segment(seg, tk)
             if amat:
                 # 声音轨常比画面短一点（录制时音轨先停 / 预处理后时长略变）：截到声音实际长度，别越界
                 asdur = min(ss + sdur, amat.duration) - ss
                 while asdur > 0 and round(asdur / sp) > dur: asdur -= 1
-                if asdur >= 100000:
+                if asdur > 0:
                     s.add_segment(d.AudioSegment(amat, TR(cur, round(asdur / sp)), source_timerange=TR(ss, asdur), speed=sp,
                                                  volume=b.get("volume", 1.0)), track("audio", "口播声音"))
-                elif asdur > 0:
-                    log.append(f"  口播声音 {cur/US:.1f}s 只剩 {asdur/US:.2f}s，跳过")
             # 小窗：在指定时段把同一段口播（或同步的摄像头）缩成小窗
-            pp = b.get("pip") or {}
-            for sp_e in b.get("pip_spans", []):
-                a0, a1 = sp_e[0], sp_e[1]; ppx = dict(pp, **(sp_e[2] if len(sp_e) > 2 and isinstance(sp_e[2], dict) else {}))
+            for a0,a1,ppx in presenter_runs:
                 t0, t1 = max(us(a0), cur), min(us(a1), cur + dur)
-                if t1 - t0 < 200000: continue
+                if t1 - t0 < 33333: continue
                 pss = ss + int((t0 - cur) * sp) - (pip_dt if b.get("pip_src") else 0)
                 if pss < 0:   # 摄像头比录屏晚开：从摄像头开头对齐的位置开始
                     t0 += int(-pss / sp); pss = 0
                 pdur = min(int((t1 - t0) * sp), pm.duration - pss)   # 摄像头先停：小窗到此为止
                 while pdur > 0 and round(pdur / sp) > t1 - t0: pdur -= 1
-                if pdur < 200000: continue
-                ps = d.VideoSegment(pm, TR(t0, round(pdur / sp)), source_timerange=TR(pss, pdur), speed=sp, volume=0)
-                pip(ps, (W, H), (pm.width, pm.height), ppx.get("corner", "br"), ppx.get("shape", "roundrect"),
-                    size_px=ppx.get("size_px", 420 if H > W else 360), margin_px=ppx.get("margin_px", 48), face_dy=ppx.get("face_dy", 0),
-                    ratio=ppx.get("ratio", 0.75))
+                if pdur < 33333: continue
+                ps,rim = presenter_segment(pm,ppx,(W,H),TR(pss,pdur),TR(t0,round(pdur/sp)),
+                                       a0,a1,window_assets,sp)
                 look.apply(ps, b.get("pip_look", c.get("look", b.get("look", {"preset": "口播·常用"}))))
-                deferred_pip.append(ps)
+                deferred_pip.append((ps,rim))
             cur += dur
 
     # ---------- 录屏（分段变速） ----------
@@ -336,6 +345,13 @@ def compile_timeline(tl, name=None):
         st = us(ov.get("start", 0)); so = us(ov.get("source_start", 0))
         du = min(m.duration - so, us(ov["end"]) - st if "end" in ov else m.duration, TOTAL - st)
         if du <= 0: continue
+        if ov.get("presenter"):
+            seg,rim = presenter_segment(m,ov["presenter"],(W,H),TR(so,du),TR(st,du),
+                                    st/US,(st+du)/US,window_assets)
+            if rim is not None:
+                s.add_segment(rim,track("video","小窗素材装饰"))
+            s.add_segment(seg,tk)
+            continue
         cs = rec_cs() if ov.get("fit") == "recording" else place(W, H, m.width, m.height, ov.get("window"), ov.get("fit", "contain"))
         seg = d.VideoSegment(m, TR(st, du), source_timerange=TR(so, du) if so else None, volume=0, clip_settings=cs)
         if ov.get("fit") == "recording" and cam: apply_cam(seg, st, du, 1.0, "timeline")
@@ -346,9 +362,20 @@ def compile_timeline(tl, name=None):
         PK.overlay_anim(seg, ov)
         s.add_segment(seg, tk)
 
+    # Each independent sound can bridge picture cuts without changing the source video.
+    for audio in tl.get("location_audio", []):
+        source = d.AudioMaterial(resolve(audio["src"]))
+        start = us(audio["start"])
+        length = min(us(audio["end"])-start, source.duration, TOTAL-start)
+        if length>0:
+            s.add_segment(d.AudioSegment(source,TR(start,length),volume=audio["volume"]),
+                          track("audio",audio["track"]))
+
     # ---------- 口播小窗 ----------
-    for ps in deferred_pip:
-        s.add_segment(ps, track("video", "口播小窗"))
+    for ps,rim in deferred_pip:
+        if rim is not None:
+            s.add_segment(rim,track("video","小窗装饰"))
+        s.add_segment(ps,track("video","口播小窗"))
     p = tl.get("pip")
     if p:
         tk = track("video", "口播小窗"); m = d.VideoMaterial(resolve(p["src"]))
@@ -361,11 +388,13 @@ def compile_timeline(tl, name=None):
     # ---------- 标题（剪映原生文字：预设 / 花字 / 气泡） ----------
     events = []
     for t in tl.get("titles", []):
-        tk = track("text", "标题")
+        tk = track("text", "关键词" if t.get("kw") else "标题")
         st = us(t.get("start", 0)); en = us(t["end"]) if "end" in t else TOTAL
-        seg = title_segment(t["text"], TR(st, en - st), t.get("preset", "撞色描边"), t.get("y", 265), (W, H))
+        seg = title_segment(t["text"], TR(st, en - st), t.get("preset", "撞色描边"), t.get("y", 265), (W, H),settings=t)
         PK.style_title(seg, t, (W, H))
-        s.add_segment(seg, tk); events.append((t.get("start", 0), "title"))
+        s.add_segment(seg, tk)
+        if not t.get("kw"):
+            events.append((t.get("start", 0), "title"))
 
     # ---------- 画面特效（剪映人物 / 画面特效，按时间段放在特效轨上：人物白边描边等） ----------
     for fx in tl.get("effects", []):
@@ -400,13 +429,17 @@ def compile_timeline(tl, name=None):
                     if i < len(cix): cands.append((tokens[cix[i]]["start"], c["pick"].get(fl) or c["pick"]["手绘"], c.get("pos", "tr"), f"口播「{kw}」"))
                     i = text.find(kw, i + len(kw))
         cands.sort(); kept = [x["at"] for x in stk]; used = {}
+        import rhythm
         for t0, nm, pos, why in cands:
+            if any(a - 0.2 <= t0 <= b for a, b in skip): continue
+            t0=rhythm.sticker_at(tl.get("rhythm"),t0,skip)
             if any(a - 0.2 <= t0 <= b for a, b in skip): continue
             if any(abs(t0 - k) < cfg["min_gap"] for k in kept): continue
             if sum(1 for k in kept if abs(t0 - k) < 30) >= cfg["max_per_min"] / 2: continue
             if used.get(nm, -99) > t0 - 30: continue   # 同一张贴纸 30 秒内不重复
             kept.append(t0); used[nm] = t0; stk.append({"name": nm, "at": round(t0, 2), "pos": pos, "why": why})
     if stk and SR:
+        from presenter_clearance import sticker as safe_sticker
         tk = track("sticker", "贴纸"); P_ = SR["positions"]
         last_end = -1
         for x in sorted(stk, key=lambda x: x["at"]):
@@ -414,7 +447,11 @@ def compile_timeline(tl, name=None):
             if us(st_) >= TOTAL: continue
             du = min(du, TOTAL / US - st_)
             if du < 0.4: continue
-            px, py = P_.get(x.get("pos", "tr"), P_["tr"]); sc_ = x.get("scale", SR["scale"])
+            placement = safe_sticker(tl,st_,st_+du,P_.get(x.get("pos","tr"),P_["tr"]),x.get("scale",SR["scale"]))
+            if not placement:
+                log.append(f"贴纸 {x['name']} 无安全位置，已跳过")
+                continue
+            px,py,sc_ = placement
             try:
                 seg = JM.sticker(x["name"], st_, du, d.ClipSettings(transform_x=px, transform_y=py, scale_x=sc_, scale_y=sc_))
                 s.add_segment(seg, tk); last_end = st_ + du
@@ -437,11 +474,11 @@ def compile_timeline(tl, name=None):
         items = load_json(cap["src"])["captions"]
         y = cap.get("y", H - 160 if W > H else 1330)
         for c in items:
-            st = us(c["start"]); du = max(us(c["end"]) - st, 400000)
+            st = us(c["start"]); du = max(us(c["end"]) - st, 1)
             if st >= TOTAL: continue
             du = min(du, TOTAL - st)
             # 字体 / 描边 / 底色 / 重点词颜色 / 入场动画来自包装预设；karaoke = 逐字点亮（对标拆解 dbs4 M15）
-            try: seg = PK.caption_segment(c["text"], TR(st, du), dict(cap, y=y), (W, H), cap.get("keyword_list", []))
+            try: seg = PK.caption_segment(c["text"], TR(st, du), dict(caption_effects.for_segment(cap,c), y=y), (W, H), caption_flow.keywords_for(cap, c))
             except Exception as e:
                 log.append(f"字幕样式跳过「{c['text']}」：{e}")
                 seg = d.TextSegment(c["text"], TR(st, du), style=d.TextStyle(size=cap.get("size", 9), color=H2(cap.get("color", "#2B2622")), bold=True, align=1),
@@ -459,10 +496,10 @@ def compile_timeline(tl, name=None):
         for c in items_bi:
             txt_bi = (c.get("text") or "").strip()
             if not txt_bi: continue
-            st = us(c["start"]); du = max(us(c["end"]) - st, 400000)
+            st = us(c["start"]); du = max(us(c["end"]) - st, 1)
             if st >= TOTAL: continue
             du = min(du, TOTAL - st)
-            try: seg = PK.caption_segment(txt_bi, TR(st, du), dict(cap_bi, y=y_bi), (W, H), [])
+            try: seg = PK.caption_segment(txt_bi, TR(st, du), dict(caption_effects.for_segment(cap_bi,c), y=y_bi), (W, H), [])
             except Exception as e:
                 log.append(f"译文字幕样式跳过「{txt_bi}」：{e}")
                 seg = d.TextSegment(txt_bi, TR(st, du), style=d.TextStyle(size=cap_bi.get("size", 7), color=H2(cap_bi.get("color", "#FFFFFF")), bold=False, align=1),
@@ -484,9 +521,14 @@ def compile_timeline(tl, name=None):
         lo, hi = bgm.get("volume", 0.3), bgm.get("gap_volume", bgm.get("volume", 0.3) * 1.8)
         gap = bgm.get("gap_min", 1.5)
         cur = 0; pieces = []
+        if m.duration <= 0:
+            raise ValueError("配乐文件时长无效")
         while cur < TOTAL:
-            du = min(m.duration, TOTAL - cur)
-            seg = d.AudioSegment(m, TR(cur, du), volume=1.0); pieces.append((cur, du, seg)); cur += du
+            offset = us(bgm.get("offset",0)) % m.duration if not cur else 0
+            du = min(m.duration-offset, TOTAL-cur)
+            seg = d.AudioSegment(m, TR(cur,du), source_timerange=TR(offset,du), volume=1.0)
+            pieces.append((cur,du,seg))
+            cur += du
         # 讲解的停顿 ≥ gap 秒时，音乐抬起来
         gaps = []; prev = 0
         for a, b in speech + [(total, total)]:
@@ -530,6 +572,16 @@ def compile_timeline(tl, name=None):
             except Exception as e:
                 log.append(f"音效跳过 {x['sound']}@{x['at']}：{e}")
 
+    if any(b.get("pip_spans") for b in arolls) or any(ov.get("presenter") for ov in tl.get("overlays",[])):
+        import window_timing
+        window_timing.check(tl,json.loads(s.dumps()))
+    # Keep draft references readable for version cleanup after Jianying takes ownership.
+    refs = [os.path.basename(o["src"]) for o in tl.get("overlays",[])
+            if "motion_versions" in os.path.normpath(o["src"]).split(os.sep)]
+    resources = os.path.join(DRAFTS,name,"Resources")
+    os.makedirs(resources,exist_ok=True)
+    with open(os.path.join(resources,"onedraft-motion.json"),"w",encoding="utf-8") as registry:
+        json.dump(refs,registry)
     s.save()
     n = look.patch_draft(os.path.join(DRAFTS, name, "draft_content.json"))
     if n: log.append(f"美颜素材：{n} 条")

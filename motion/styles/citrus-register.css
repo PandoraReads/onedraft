@@ -1,0 +1,32 @@
+/* 风格包：橙黑裁切版 (citrus-register)。满版橙底、黑色裁切线和暖白信息区，适合快节奏转场和产品演示。 */
+/* 分类：平面排版 */
+:root {
+  --paper: #FF972F;
+  --paper-dot: #735935;
+  --ink: #201F18;
+  --ink-soft: #605646;
+  --title-ink: #201F18;
+  --marker: #FFD949;
+  --marker-alpha: .45;
+  --kw: color-mix(in srgb, #FFD949 42%, transparent);
+  --hl-radius: 0;
+  --pen-red: #BB3821;
+  --pen-blue: #284270;
+  --card: #FFF7DD;
+  --card-stroke: #735935;
+  --shadow-color: #201F18;
+  --accent-fill: #27231C;
+  --on-accent: #FFF6DD;
+  --font-hand: 'PingFang SC', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
+  --title-weight: 800;
+  --stroke: 2px;
+  --roughness: 0;
+  --radius: 8;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: linear-gradient(90deg, transparent 4.9%, #201F18 4.9% 5%, transparent 5% 95%, #201F18 95% 95.1%, transparent 95.1%), linear-gradient(transparent 5.8%, #201F18 5.8% 6%, transparent 6% 94%, #201F18 94% 94.2%, transparent 94.2%);
+  --paper-pos: 0 0;
+  --paper-size: 100% 100%;
+}
+html #root.bg-paper .heading { font-weight: 900; }

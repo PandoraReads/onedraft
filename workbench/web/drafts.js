@@ -4,11 +4,31 @@ let DRAFTS = null;
 const ASPECT_TXT = { '9x16': '竖版 9:16', '16x9': '横版 16:9', '3x4': '竖版 3:4', '1x1': '方版 1:1' };
 const STAGE_CLS = { '选题': 's0', '创作中': 's1', '待发布': 's2', '已发布': 's3' };
 
+function closeDraftStage(except) {
+  const cover = document.querySelector('.dcov.stage-open');
+  if (!cover || (except && cover.contains(except) && except.closest('[data-stage], .draft-stage-options'))) return;
+  cover.classList.remove('stage-open');
+  cover.querySelector('.draft-stage-options').hidden = true;
+  cover.querySelector('[data-stage]').setAttribute('aria-expanded', 'false');
+}
+
+document.addEventListener('pointerdown', event => closeDraftStage(event.target));
+document.addEventListener('focusin', event => closeDraftStage(event.target));
+
+// 按卡片实际高度分配网格行，保留草稿顺序和键盘焦点。
+const draftCardSizes = new ResizeObserver(entries => {
+  for (const entry of entries) {
+    const card = entry.target;
+    const height = entry.borderBoxSize?.[0]?.blockSize ?? card.getBoundingClientRect().height;
+    if (!height || !card.isConnected) continue;
+    card.style.gridRowEnd = 'span ' + Math.ceil((height + 16) / 2);
+    card.parentElement.classList.add('measured');
+  }
+});
+
 async function renderDrafts() {
   const body = $('#draftBody');
-  try { DRAFTS = await api('/api/drafts'); } catch (e) { body.innerHTML = `<div class="banner err big">草稿读不出来：${esc(e.message)}。如果刚更新过工作台，请关掉「启动 OneDraft」的终端窗口再双击打开。</div>`; return; }
-  if (!LIB) { try { LIB = await api('/api/library'); } catch (e) { } }
-  const pkName = (id) => ((LIB && LIB.packaging) || []).find((p) => p.id === id)?.name || id;
+  try { DRAFTS = await api('/api/drafts'); } catch (e) { draftCardSizes.disconnect(); body.innerHTML = `<div class="banner err big">草稿读不出来：${esc(e.message)}。如果刚更新过工作台，请关掉「启动 OneDraft」的终端窗口再双击打开。</div>`; return; }
   const cards = DRAFTS.cards, live = cards.filter((c) => !c.archived), arch = cards.filter((c) => c.archived);
   const cnt = (s) => live.filter((c) => c.stage === s).length;
   const shown = DSTATE.stage === '已归档' ? arch.slice() : DSTATE.stage === '全部' ? live.slice() : live.filter((c) => c.stage === DSTATE.stage);
@@ -45,11 +65,20 @@ async function renderDrafts() {
   };
   const coverBlock = (c) => {
     const ar = (c.aspect || '').startsWith('16') ? 'h' : 'v';
-    if (c.covers.length) return `<div class="dcov ${ar}"><img src="${c.covers[0]}" data-zoom="${c.covers[0]}">${c.covers.length > 1 ? `<span class="covn">${c.covers.length} 张</span>` : ''}</div>`;
+    const actions = `
+      <button type="button" class="stg ${STAGE_CLS[c.stage]}" data-stage="${esc(c.id)}"
+        aria-expanded="false" title="切换草稿状态">${esc(c.stage)}</button>
+      <div class="draft-stage-options" hidden role="group" aria-label="切换草稿状态">
+        ${['', ...DRAFTS.stages].map(stage => `<button type="button" data-value="${esc(stage)}"
+          aria-pressed="${(c.stage_manual || '') === stage}">${stage ? esc(stage) : '自动（' + esc(c.stage_auto) + '）'}</button>`).join('')}
+      </div>
+      <button type="button" class="darch" data-arch="${esc(c.id)}" data-v="${c.archived ? 0 : 1}"
+        title="${c.archived ? '还原草稿' : '归档草稿'}" aria-label="${c.archived ? '还原' : '归档'}">${c.archived ? '还原' : odIcon('archive')}</button>`;
+    if (c.covers.length) return `<div class="dcov ${ar}"><img src="${esc(c.covers[0])}" data-zoom="${esc(c.covers[0])}">${c.covers.length > 1 ? `<span class="covn">${c.covers.length} 张</span>` : ''}${actions}</div>`;
     let t = c.cover_plan.text || c.cover_plan.lines || c.titles[0] || c.topic;
     if (t && typeof t === 'object' && !Array.isArray(t)) t = t.big || t.lines || t.title || Object.values(t).find((x) => typeof x === 'string') || c.topic;
     const lines = Array.isArray(t) ? t : String(t).split(/\n|\/|｜/);
-    return `<div class="dcov ${ar} ph"><div class="phw">${lines.slice(0, 3).map((x) => `<div>${esc(x)}</div>`).join('')}</div><span class="phn">封面待生成</span></div>`;
+    return `<div class="dcov ${ar} ph"><div class="phw">${lines.slice(0, 3).map((x) => `<div>${esc(x)}</div>`).join('')}</div><span class="phn">封面待生成</span>${actions}</div>`;
   };
   const steps = (c) => {
     const real = c.projects.filter((p) => !p.test);
@@ -70,14 +99,8 @@ async function renderDrafts() {
     return `<div class="dfc ${STAGE_CLS[c.stage]}${c.archived ? ' archived' : ''}" data-card="${esc(c.id)}" draggable="true" data-od-drag-kind="draft" data-od-drag-id="${esc(c.id)}" data-od-drag-title="${esc(title)}">
       ${coverBlock(c)}
       <div class="dfb">
-        <div class="dfh">
-          <span class="stg ${STAGE_CLS[c.stage]}">${c.stage}</span>
-          ${c.archived ? `<button class="btn sm primary" data-arch="${esc(c.id)}" data-v="0">↩ 还原</button>` : `<button class="btn sm ghost darch ico" data-arch="${esc(c.id)}" data-v="1" title="归档（收起来，随时能还原）" aria-label="归档">🗂</button>`}
-          <select class="stsel" data-stage="${esc(c.id)}" title="改阶段">
-            <option value="">自动（${c.stage_auto}）</option>${DRAFTS.stages.map((s) => `<option ${c.stage_manual === s ? 'selected' : ''}>${s}</option>`).join('')}</select>
-        </div>
         <h3>${esc(title)}</h3>
-        <div class="chips">${chips.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}${c.packaging ? `<span class="chip">${esc(pkName(c.packaging))}</span>` : ''}${c.duration ? `<span class="chip">约 ${c.duration} 秒</span>` : ''}</div>
+        <div class="chips">${chips.map((x) => `<span class="chip">${esc(x)}</span>`).join('')}</div>
         ${steps(c)}
         ${pickBlock(c)}
         ${c.stage === '选题' ? `
@@ -115,6 +138,7 @@ async function renderDrafts() {
         <td class="nw">${c.archived ? `<button class="btn sm primary" data-arch="${esc(c.id)}" data-v="0">↩ 还原</button>` : `<button class="btn sm ghost ico" data-arch="${esc(c.id)}" data-v="1" title="归档（收起来，随时能还原）" aria-label="归档">🗂</button>`}</td></tr>`; }).join('')}
     </tbody></table></div>`;
 
+  draftCardSizes.disconnect();
   body.innerHTML = `<div class="toolbar">
       <div class="seg" id="dStage">${['全部', ...DRAFTS.stages].map((s) => `<button data-s="${s}" class="${DSTATE.stage === s ? 'on' : ''}">${s} <b>${s === '全部' ? live.length : cnt(s)}</b></button>`).join('')}</div>
       <div class="seg"><button data-s="已归档" class="${DSTATE.stage === '已归档' ? 'on' : ''}" id="dArchTab">🗂 已归档 <b>${arch.length}</b></button></div>
@@ -122,6 +146,7 @@ async function renderDrafts() {
       <span style="flex:1"></span><button class="btn primary" id="newTopic">＋ 添加选题</button></div>
     ${shown.length ? (DSTATE.view === 'list' ? listView(shown) : `<div class="dgrid">${shown.map(card).join('')}</div>`) : `<div class="empty"><h2>${DSTATE.stage === '已归档' ? '没有归档的草稿' : DSTATE.stage === '选题' || !live.length ? '还没有选题，点右上角「＋ 添加选题」' : '这一栏还是空的'}</h2></div>`}`;
 
+  $$('.dgrid > .dfc', body).forEach(card => draftCardSizes.observe(card, {box: 'border-box'}));
   $$('#dStage button, #dArchTab').forEach((b) => b.onclick = () => { DSTATE.stage = b.dataset.s; renderDrafts(); });
   $$('#dView button').forEach((b) => b.onclick = () => { DSTATE.view = b.dataset.v; try { localStorage.setItem('od-drafts-view', DSTATE.view); } catch (e) { } renderDrafts(); });
   $('#newTopic').onclick = newTopicDialog;
@@ -152,7 +177,43 @@ async function renderDrafts() {
       try { await api(`/api/drafts/${encodeURIComponent(b.dataset.unpick)}/picks/remove`, { kind: b.dataset.kind, id: b.dataset.id }); DRAFTS = await api('/api/drafts'); renderDrafts(); } catch (er) { toast(er.message, true); } });
     $$('[data-arch]', root).forEach((b) => b.onclick = async (e) => { e.stopPropagation(); const on = b.dataset.v === '1';
       try { await api(`/api/drafts/${encodeURIComponent(b.dataset.arch)}/meta`, { archived: on }); toast(on ? '已归档，可以在「🗂 已归档」里还原' : '已还原'); if (inModal) closeModal(); renderDrafts(); } catch (er) { toast(er.message, true); } });
-    $$('[data-stage]', root).forEach((s) => s.onchange = async () => { await api(`/api/drafts/${encodeURIComponent(s.dataset.stage)}/meta`, { stage: s.value || null }); toast('阶段已更新'); if (inModal) closeModal(); renderDrafts(); });
+    $$('button[data-stage]', root).forEach((badge) => {
+      const menu = badge.nextElementSibling;
+      badge.onclick = () => {
+        const opening = menu.hidden;
+        closeDraftStage();
+        if (!opening) return;
+        badge.closest('.dcov').classList.add('stage-open');
+        badge.setAttribute('aria-expanded', 'true');
+        menu.hidden = false;
+        const rect = badge.getBoundingClientRect();
+        menu.classList.toggle('above', rect.bottom + menu.offsetHeight + 14 > innerHeight && rect.top > menu.offsetHeight + 14);
+        menu.querySelector('[aria-pressed="true"]')?.focus({preventScroll: true});
+      };
+      menu.onkeydown = (event) => {
+        if (event.key !== 'Escape') return;
+        event.stopPropagation();
+        closeDraftStage();
+        badge.focus();
+      };
+      menu.onclick = async (event) => {
+        const choice = event.target.closest('button[data-value]');
+        if (!choice) return;
+        closeDraftStage();
+        badge.focus({preventScroll: true});
+        if (choice.getAttribute('aria-pressed') === 'true') return;
+        badge.disabled = true;
+        try {
+          await api(`/api/drafts/${encodeURIComponent(badge.dataset.stage)}/meta`, { stage: choice.dataset.value || null });
+          toast('草稿状态已更新');
+          if (inModal) closeModal();
+          await renderDrafts();
+        } catch (error) {
+          badge.disabled = false;
+          toast(error.message, true);
+        }
+      };
+    });
     $$('[data-link]', root).forEach((i) => i.onchange = async () => {
     const c = cards.find((x) => x.id === i.dataset.link); const links = { ...c.links, [i.dataset.pl]: i.value };
     await api(`/api/drafts/${encodeURIComponent(c.id)}/meta`, { links }); toast('发布链接已保存'); if (inModal) closeModal(); renderDrafts(); });
@@ -194,6 +255,7 @@ function newTopicDialog() {
     <label class="f" style="margin-top:12px">补充说明（想讲的点、参考的对标、手上有的素材，可不填）<textarea id="ntN" rows="4"></textarea></label>
     <div class="f" style="margin-top:12px">平台<div class="row" id="ntP">${DRAFTS.platforms.map((p) => `<label class="ck"><input type="checkbox" value="${p}" ${['小红书', '抖音', 'B站'].includes(p) ? 'checked' : ''}> ${p}</label>`).join('')}</div></div>
     <div class="f" style="margin-top:12px">画幅<div class="seg" id="ntA"><button data-a="9x16" class="on">竖版 9:16</button><button data-a="16x9">横版 16:9</button></div></div>
+    <label class="f">视频类型<select id="ntKind">${DirectorUI.types('auto')}</select></label>
     <div id="ntE"></div>
     <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn" onclick="closeModal()">取消</button><button class="btn primary" id="ntOk">添加</button></div>`, true);
   let asp = '9x16';
@@ -203,7 +265,7 @@ function newTopicDialog() {
     const topic = $('#ntT', box).value.trim();
     if (!topic) { $('#ntE', box).innerHTML = '<div class="banner err big">请先写一句选题</div>'; return; }
     try {
-      await api('/api/drafts', { topic, note: $('#ntN', box).value, aspect: asp, platform: $$('#ntP input:checked', box).map((i) => i.value) });
+      await api('/api/drafts', { topic, video_type: $('#ntKind', box).value, note: $('#ntN', box).value, aspect: asp, platform: $$('#ntP input:checked', box).map((i) => i.value) });
       closeModal(); DSTATE.stage = '选题'; renderDrafts(); toast('选题已添加，等文案 Skill 领取');
     } catch (e) { $('#ntE', box).innerHTML = `<div class="banner err big">${esc(e.message)}</div>`; }
   };

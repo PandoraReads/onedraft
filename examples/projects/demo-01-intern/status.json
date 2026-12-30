@@ -1,0 +1,55 @@
+{
+ "stages": {
+  "transcribe": {
+   "state": "done",
+   "ended": 1798559680.478922,
+   "msg": "6 句，1 句开头识别晚了、已按实际出声校正",
+   "name": "转写口播"
+  },
+  "plan": {
+   "state": "todo",
+   "name": "AI 剪辑方案"
+  },
+  "roughcut": {
+   "state": "done",
+   "ended": 1798559680.5050151,
+   "msg": "保留 2 段，成片 67.0 秒",
+   "name": "粗剪"
+  },
+  "captions": {
+   "state": "done",
+   "ended": 1798559825.492577,
+   "msg": "39 条",
+   "name": "字幕"
+  },
+  "align": {
+   "state": "done",
+   "ended": 1798559825.494102,
+   "msg": "17 句，17 句精确对上",
+   "name": "对齐文案"
+  },
+  "layouts": {
+   "state": "done",
+   "ended": 1798559747.742476,
+   "msg": "2 个版式，4 个章节条",
+   "name": "渲染版式"
+  },
+  "broll": {
+   "state": "done",
+   "ended": 1798559751.075339,
+   "msg": "图片与视频 5 段，录屏 0 段，口播画面 0 段",
+   "name": "配素材"
+  },
+  "timeline": {
+   "state": "done",
+   "ended": 1798560044.651228,
+   "msg": "67.0 秒，动效 2、素材 5、录屏 0；自检 1 条提醒"
+  },
+  "preview": {
+   "state": "done",
+   "ended": 1798560046.8858151,
+   "msg": "67.0 秒低清预览 "
+  }
+ },
+ "log": []
+}

@@ -1,0 +1,31 @@
+/* 风格包：侧签实测 (evidence-sheet)。实测和选择建议。浅底横条展示数据，薄荷色提取当前证据。 */
+/* 分类：平面排版 */
+:root {
+  --paper: #FAF8F2;
+  --paper-dot: #E0E2DF;
+  --ink: #1E2635;
+  --ink-soft: #555E6C;
+  --title-ink: #1E2635;
+  --marker: #BBF3DA;
+  --marker-alpha: .72;
+  --kw: #BBF3DA;
+  --pen-red: #C96041;
+  --pen-blue: #415E72;
+  --card: #FFFFFF;
+  --card-stroke: #E0E2DF;
+  --accent-fill: #007960;
+  --on-accent: #FFFFFF;
+  --font-hand: 'PingFang SC','Noto Sans CJK SC','Helvetica Neue',sans-serif;
+  --title-weight: 800;
+  --stroke: 3px;
+  --roughness: 0;
+  --radius: 12;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: none;
+  --paper-size: auto;
+  --paper-pos: 0 0;
+}
+#root .report .bar {border-radius:7px}
+#root .panel {box-shadow:0 12px 35px #17272a18}

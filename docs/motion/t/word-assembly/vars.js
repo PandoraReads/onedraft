@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "这个词是怎么长出来的？", "parts": [{"part": "re", "meaning": "再次"}, {"part": "read", "meaning": "读"}, {"part": "ing", "meaning": "动作名词"}], "word": "rereading", "meaning": "重读，重新阅读", "bg": "paper"};

@@ -1,0 +1,14 @@
+{
+ "id": "name-plaque",
+ "label": "竖排名签落印",
+ "source": "https://motiongit.com/@fangcs/name-plaque-card",
+ "duration": 3.2,
+ "intents": [
+  "over",
+  "story"
+ ],
+ "slot": "over",
+ "tone": "复古",
+ "when": "在人物侧边竖排写入姓名、身份并落下方印。适合中文讲者出场，叠人物时选择透明背景，按站位选左右",
+ "example": "今天请来一位做双语阅读的编辑，聊聊她怎么选文章。"
+}

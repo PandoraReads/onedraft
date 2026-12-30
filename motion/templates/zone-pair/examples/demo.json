@@ -1,0 +1,9 @@
+{
+  "title": "约在同一个时刻",
+  "cities": [
+    "北京",
+    "洛杉矶"
+  ],
+  "startTime": "08:30",
+  "offsetMinutes": -960
+}

@@ -1,0 +1,14 @@
+{
+ "id": "trial-chance",
+ "label": "重复尝试概率",
+ "source": "https://x.com/Lattice_Node/status/2106313749846249487",
+ "duration": 4.0,
+ "intents": [
+  "number",
+  "cause"
+ ],
+ "slot": "body",
+ "tone": "数据",
+ "when": "单次概率固定、各次独立时，演示尝试多次至少成功一次的概率。只用于符合前提的概率例题",
+ "example": "每次独立尝试成功率百分之一，试一百次，至少成功一次的概率约为百分之六十三。"
+}

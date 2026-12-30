@@ -1,0 +1,115 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "title",
+    "label": "短标题",
+    "default": "先自己读一遍"
+  },
+  {
+    "id": "setting",
+    "label": "开关名",
+    "default": "显示译文"
+  },
+  {
+    "id": "content",
+    "label": "常驻内容，50 字内",
+    "default": "The train pulled in just as we arrived."
+  },
+  {
+    "id": "extra",
+    "label": "开启时显示的内容，28 字内",
+    "default": "我们刚到，火车就进站了。"
+  },
+  {
+    "id": "enable",
+    "label": "最后状态，开启 true、关闭 false",
+    "default": false
+  },
+  {
+    "id": "bg",
+    "label": "背景由工作台指定",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+
+  .canvas {
+    --accent: var(--accent-fill, var(--ink));
+    --reverse: var(--on-accent, var(--card));
+    --rule: var(--card-stroke, color-mix(in srgb, var(--ink) 32%, var(--card)));
+    --tint: color-mix(in srgb, var(--ink) 6%, var(--card));
+    inset: 9% 8% 13%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 36px;
+    color: var(--title-ink, var(--ink));
+    overflow-wrap: anywhere;
+    line-height: 1.23;
+  }
+  .canvas.portrait { bottom: 18%; gap: 52px; }
+  .canvas * { box-sizing: border-box; min-width: 0; }
+  .heading { font-weight: var(--title-weight, 800); font-size: 76px; letter-spacing: -.03em; }
+  .panel { position: relative; padding: 52px; border: 2px solid var(--rule);
+    border-radius: 22px; color: var(--ink); background: var(--card); font-size: 42px; }
+  .caption { font-size: 34px; line-height: 1.36; }
+  .tag { display: inline-block; background: var(--accent); color: var(--reverse);
+    border-radius: 8px; font-size: 32px; font-weight: 750; padding: 10px 22px; }
+  #root:not(.bg-paper) .canvas > :is(.heading,.caption) {
+    justify-self: start; background: var(--card); color: var(--ink);
+    border-radius: 12px; padding: 8px 22px;
+  }
+
+  .settings { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--rule); padding-bottom: 32px; }
+  .switch { flex-shrink: 0; width: 145px; height: 80px; padding: 8px; border-radius: 80px; background: var(--rule); position: relative; }
+  .on-fill { position: absolute; inset: 0; background: var(--accent); border-radius: inherit; }
+  .knob { position: relative; width: 64px; height: 64px; background: var(--card); border-radius: 50%; box-shadow: 0 4px 12px #0003; }
+  .sample { margin: 55px 0 28px; font: 64px/1.27 Georgia,serif; }
+  .extra { font-size: 39px; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const { V, el } = K;
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    const enter = (target, at, extra = {}) => {
+      tl.from(target, { autoAlpha: 0, y: 24, duration: .34, ease: 'power2.out', ...extra }, at);
+    };
+    const line = value => typeof value === 'string' ? value.trim() : '';
+    enter(el('heading', line(V.title), null, canvas), 0);
+    const panel = el('panel', null, null, canvas);
+    const bar = el('settings', null, null, panel);
+    el('label', line(V.setting), null, bar);
+    const toggle = el('switch', null, null, bar);
+    const fill = el('on-fill', null, null, toggle);
+    const knob = el('knob', null, null, toggle);
+    el('sample', line(V.content), null, panel);
+    const extra = el('extra', line(V.extra), null, panel);
+    const enable = V.enable === true || V.enable === 'true';
+    enter(panel, .15);
+    tl.fromTo(knob, { x: enable ? 0 : 65 }, { x: enable ? 65 : 0, duration: .35, ease: 'power3.inOut' }, 1);
+    tl.fromTo(fill, { opacity: enable ? 0 : 1 }, { opacity: enable ? 1 : 0, duration: .32 }, 1);
+    tl.fromTo(extra, { autoAlpha: enable ? 0 : 1 }, { autoAlpha: enable ? 1 : 0, duration: .32 }, 1.14);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

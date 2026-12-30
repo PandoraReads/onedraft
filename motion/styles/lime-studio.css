@@ -1,0 +1,32 @@
+/* 风格包：青柠演播室 (lime-studio)。荧光青柠边带、深绿底和强对比圆角信息块。适合产品发布、测评和快节奏口播。 */
+/* 分类：平面排版 */
+:root {
+  --paper: #06382C;
+  --paper-dot: #498D71;
+  --ink: #F4FFE7;
+  --ink-soft: #BDE1C8;
+  --title-ink: #F4FFE7;
+  --marker: #C4FF3B;
+  --marker-alpha: .45;
+  --kw: color-mix(in srgb, #C4FF3B 42%, transparent);
+  --hl-radius: 0;
+  --pen-red: #FFB391;
+  --pen-blue: #9AE6E4;
+  --card: #104B3C;
+  --card-stroke: #498D71;
+  --shadow-color: #F4FFE7;
+  --accent-fill: #C4FF3B;
+  --on-accent: #0A3828;
+  --font-hand: 'PingFang SC', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
+  --title-weight: 800;
+  --stroke: 2px;
+  --roughness: 0;
+  --radius: 8;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: linear-gradient(121deg,#C4FF3B 0 4%,transparent 4% 94%,#C4FF3B 94%),linear-gradient(30deg,#06382C,#082D26);
+  --paper-pos: 0 0;
+  --paper-size: 100% 100%;
+}
+html #root.bg-paper .heading {border-left:16px solid #C4FF3B;padding-left:26px} html #root.bg-paper .tag {border-radius:100px}

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"title": "把焦点从前景拉到后景", "planes": ["书页", "台灯", "窗边的人"], "fromPlane": 1, "toPlane": 3, "note": "固定构图，只改变焦点。", "bg": "paper"};

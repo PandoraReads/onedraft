@@ -1,0 +1,403 @@
+{
+ "files": {
+  "例句.mp4": {
+   "kind": "video",
+   "audio": false,
+   "width": 1920,
+   "height": 1080,
+   "duration": 5.52,
+   "created": "",
+   "stamp": "b3b75319f8dc76a878673b5b",
+   "name": "例句.mp4",
+   "shots": [
+    {
+     "start": 0,
+     "end": 5.233333,
+     "tag": "star",
+     "label": "核对语境与线索",
+     "fingerprint": "",
+     "frame": "b3b75319f8dc76a878673b5b_2617.jpg"
+    }
+   ],
+   "words": []
+  },
+  "口播.mp4": {
+   "kind": "video",
+   "audio": true,
+   "width": 1280,
+   "height": 720,
+   "duration": 12.8,
+   "created": "",
+   "stamp": "db686784e226df3302907f4f",
+   "name": "口播.mp4",
+   "shots": [
+    {
+     "start": 0,
+     "end": 12.8,
+     "tag": "skip",
+     "label": "讲解音轨，无实拍画面",
+     "fingerprint": "",
+     "frame": "db686784e226df3302907f4f_6400.jpg"
+    }
+   ],
+   "words": [
+    {
+     "t": "先",
+     "start": 0.06,
+     "segment": 0
+    },
+    {
+     "t": "把",
+     "start": 0.24,
+     "segment": 0
+    },
+    {
+     "t": "这",
+     "start": 0.36,
+     "segment": 0
+    },
+    {
+     "t": "句",
+     "start": 0.54,
+     "segment": 0
+    },
+    {
+     "t": "话",
+     "start": 0.72,
+     "segment": 0
+    },
+    {
+     "t": "完",
+     "start": 0.9,
+     "segment": 0
+    },
+    {
+     "t": "整",
+     "start": 1.02,
+     "segment": 0
+    },
+    {
+     "t": "读",
+     "start": 1.2,
+     "segment": 0
+    },
+    {
+     "t": "一",
+     "start": 1.38,
+     "segment": 0
+    },
+    {
+     "t": "遍",
+     "start": 1.5,
+     "segment": 0
+    },
+    {
+     "t": "注",
+     "start": 2.2,
+     "segment": 1
+    },
+    {
+     "t": "意",
+     "start": 2.32,
+     "segment": 1
+    },
+    {
+     "t": "最",
+     "start": 2.5,
+     "segment": 1
+    },
+    {
+     "t": "后",
+     "start": 2.62,
+     "segment": 1
+    },
+    {
+     "t": "这",
+     "start": 2.8,
+     "segment": 1
+    },
+    {
+     "t": "个",
+     "start": 2.92,
+     "segment": 1
+    },
+    {
+     "t": "短",
+     "start": 3.04,
+     "segment": 1
+    },
+    {
+     "t": "语",
+     "start": 3.16,
+     "segment": 1
+    },
+    {
+     "t": "再",
+     "start": 3.86,
+     "segment": 2
+    },
+    {
+     "t": "读",
+     "start": 4.04,
+     "segment": 2
+    },
+    {
+     "t": "下",
+     "start": 4.22,
+     "segment": 2
+    },
+    {
+     "t": "一",
+     "start": 4.34,
+     "segment": 2
+    },
+    {
+     "t": "句",
+     "start": 4.46,
+     "segment": 2
+    },
+    {
+     "t": "找",
+     "start": 4.82,
+     "segment": 2
+    },
+    {
+     "t": "一",
+     "start": 5.0,
+     "segment": 2
+    },
+    {
+     "t": "找",
+     "start": 5.18,
+     "segment": 2
+    },
+    {
+     "t": "线",
+     "start": 5.42,
+     "segment": 2
+    },
+    {
+     "t": "索",
+     "start": 5.54,
+     "segment": 2
+    },
+    {
+     "t": "场",
+     "start": 6.33,
+     "segment": 3
+    },
+    {
+     "t": "地",
+     "start": 6.45,
+     "segment": 3
+    },
+    {
+     "t": "取",
+     "start": 6.69,
+     "segment": 3
+    },
+    {
+     "t": "消",
+     "start": 6.81,
+     "segment": 3
+    },
+    {
+     "t": "了",
+     "start": 6.93,
+     "segment": 3
+    },
+    {
+     "t": "计",
+     "start": 7.29,
+     "segment": 3
+    },
+    {
+     "t": "划",
+     "start": 7.41,
+     "segment": 3
+    },
+    {
+     "t": "自",
+     "start": 7.65,
+     "segment": 3
+    },
+    {
+     "t": "然",
+     "start": 7.77,
+     "segment": 3
+    },
+    {
+     "t": "就",
+     "start": 7.95,
+     "segment": 3
+    },
+    {
+     "t": "泡",
+     "start": 8.13,
+     "segment": 3
+    },
+    {
+     "t": "汤",
+     "start": 8.31,
+     "segment": 3
+    },
+    {
+     "t": "了",
+     "start": 8.43,
+     "segment": 3
+    },
+    {
+     "t": "回",
+     "start": 9.11,
+     "segment": 4
+    },
+    {
+     "t": "到",
+     "start": 9.29,
+     "segment": 4
+    },
+    {
+     "t": "刚",
+     "start": 9.47,
+     "segment": 4
+    },
+    {
+     "t": "才",
+     "start": 9.59,
+     "segment": 4
+    },
+    {
+     "t": "的",
+     "start": 9.71,
+     "segment": 4
+    },
+    {
+     "t": "语",
+     "start": 9.89,
+     "segment": 4
+    },
+    {
+     "t": "境",
+     "start": 10.01,
+     "segment": 4
+    },
+    {
+     "t": "换",
+     "start": 10.78,
+     "segment": 5
+    },
+    {
+     "t": "个",
+     "start": 10.96,
+     "segment": 5
+    },
+    {
+     "t": "主",
+     "start": 11.08,
+     "segment": 5
+    },
+    {
+     "t": "语",
+     "start": 11.2,
+     "segment": 5
+    },
+    {
+     "t": "再",
+     "start": 11.5,
+     "segment": 5
+    },
+    {
+     "t": "试",
+     "start": 11.74,
+     "segment": 5
+    },
+    {
+     "t": "一",
+     "start": 11.92,
+     "segment": 5
+    },
+    {
+     "t": "次",
+     "start": 12.04,
+     "segment": 5
+    }
+   ],
+   "transcribed": true
+  },
+  "翻书.mp4": {
+   "kind": "video",
+   "audio": false,
+   "width": 960,
+   "height": 540,
+   "duration": 5.0,
+   "created": "",
+   "stamp": "b6e77b29aa092d9bbd900a56",
+   "name": "翻书.mp4",
+   "shots": [
+    {
+     "start": 0,
+     "end": 3.866667,
+     "tag": "keep",
+     "label": "从翻书进入阅读练习",
+     "fingerprint": "",
+     "frame": "b6e77b29aa092d9bbd900a56_1933.jpg"
+    }
+   ],
+   "words": []
+  },
+  "街角.mp4": {
+   "kind": "video",
+   "audio": false,
+   "width": 960,
+   "height": 540,
+   "duration": 4.0,
+   "created": "",
+   "stamp": "837985da7277dfe5298ef52f",
+   "name": "街角.mp4",
+   "shots": [
+    {
+     "start": 0,
+     "end": 3.866667,
+     "tag": "keep",
+     "label": "另一段开场，雨天的街角",
+     "fingerprint": "",
+     "frame": "837985da7277dfe5298ef52f_1933.jpg"
+    }
+   ],
+   "words": []
+  }
+ },
+ "captions": [
+  {
+   "start": 0.06,
+   "end": 1.95,
+   "text": "先把这句话完整读一遍"
+  },
+  {
+   "start": 2.2,
+   "end": 3.6100000000000003,
+   "text": "注意最后这个短语"
+  },
+  {
+   "start": 3.86,
+   "end": 5.99,
+   "text": "再读下一句找一找线索"
+  },
+  {
+   "start": 6.33,
+   "end": 8.879999999999999,
+   "text": "场地取消了计划自然就泡汤了"
+  },
+  {
+   "start": 9.11,
+   "end": 10.459999999999999,
+   "text": "回到刚才的语境"
+  },
+  {
+   "start": 10.78,
+   "end": 12.489999999999998,
+   "text": "换个主语再试一次"
+  }
+ ],
+ "warnings": []
+}

@@ -1,0 +1,13 @@
+{
+  "title": "缓存满了，谁腾位置？",
+  "capacity": 3,
+  "initial": [
+    "A",
+    "B",
+    "C"
+  ],
+  "requests": [
+    "B",
+    "D"
+  ]
+}

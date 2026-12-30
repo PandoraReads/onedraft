@@ -1,0 +1,119 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "title",
+    "label": "短标题",
+    "default": "把这次精读收好"
+  },
+  {
+    "id": "items",
+    "label": "2–4 张卡，每项 6 字内",
+    "default": [
+      "原文",
+      "批注",
+      "录音"
+    ]
+  },
+  {
+    "id": "folder",
+    "label": "目标文件夹",
+    "default": "本周精读"
+  },
+  {
+    "id": "bg",
+    "label": "背景由工作台指定",
+    "default": "paper"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="/motion/assets/fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="/motion/assets/styles/neo-brutal.css" id="od-style">
+<link rel="stylesheet" href="/motion/assets/base.css">
+<style>
+  #root { width: 1920px; height: 1080px; }
+
+  .canvas {
+    --accent: var(--accent-fill, var(--ink));
+    --reverse: var(--on-accent, var(--card));
+    --rule: var(--card-stroke, color-mix(in srgb, var(--ink) 32%, var(--card)));
+    --tint: color-mix(in srgb, var(--ink) 6%, var(--card));
+    inset: 9% 8% 13%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    gap: 36px;
+    color: var(--title-ink, var(--ink));
+    overflow-wrap: anywhere;
+    line-height: 1.23;
+  }
+  .canvas.portrait { bottom: 18%; gap: 52px; }
+  .canvas * { box-sizing: border-box; min-width: 0; }
+  .heading { font-weight: var(--title-weight, 800); font-size: 76px; letter-spacing: -.03em; }
+  .panel { position: relative; padding: 52px; border: 2px solid var(--rule);
+    border-radius: 22px; color: var(--ink); background: var(--card); font-size: 42px; }
+  .caption { font-size: 34px; line-height: 1.36; }
+  .tag { display: inline-block; background: var(--accent); color: var(--reverse);
+    border-radius: 8px; font-size: 32px; font-weight: 750; padding: 10px 22px; }
+  #root:not(.bg-paper) .canvas > :is(.heading,.caption) {
+    justify-self: start; background: var(--card); color: var(--ink);
+    border-radius: 12px; padding: 8px 22px;
+  }
+
+  .desk { height: 590px; position: relative; }
+  .sheet { position: absolute; top: 15px; width: 22%; height: 205px; padding: 22px 12px; font-size: 35px; font-weight: 750; text-align: center;
+    background: var(--card); border: 3px solid var(--rule); border-radius: 14px; }
+  .sheet::after { content: ''; position: absolute; inset: 54% 13% 14%; background: repeating-linear-gradient(var(--rule) 0 4px, transparent 4px 20px); }
+  .folder { position: absolute; left: 22%; right: 22%; bottom: 15px; height: 220px; display: grid; place-items: center; padding: 25px;
+    background: var(--accent); color: var(--reverse); border-radius: 22px; font-weight: 800; font-size: 52px; text-align: center; }
+  .back { bottom: 60px; background: var(--rule); }
+  .back::before { content: ''; position: absolute; top: -32px; left: 0; width: 43%; height: 55px; border-radius: 16px 32px 0 0; background: inherit; }
+
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="1920" data-height="1080" data-duration="4.0">
+  <svg id="ink" width="1920" height="1080" viewBox="0 0 1920 1080"></svg>
+  <div id="layer"></div>
+  <script src="/motion/t/file-gather/vars.js"></script>
+  <script src="/motion/assets/gsap.min.js"></script>
+  <script src="/motion/assets/ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(1920, 1080), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, 4.0);
+    const { V, el } = K;
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    const enter = (target, at, extra = {}) => {
+      tl.from(target, { autoAlpha: 0, y: 24, duration: .34, ease: 'power2.out', ...extra }, at);
+    };
+    const line = value => typeof value === 'string' ? value.trim() : '';
+    function list(value, limit) {
+      try {
+        const values = K.parse(value);
+        return Array.isArray(values) ? values.slice(0, limit) : [];
+      } catch { return []; }
+    }
+    enter(el('heading', line(V.title), null, canvas), 0);
+    const desk = el('desk', null, null, canvas);
+    const back = el('folder back', null, null, desk);
+    const items = list(V.items, 4).map(line).filter(Boolean);
+    const cards = items.map((label, i) => {
+      const left = (i + .5) / items.length * 100 - 11;
+      return el('sheet', label, { left: left + '%' }, desk);
+    });
+    const folder = el('folder', line(V.folder), null, desk);
+    enter([folder, back], .12);
+    cards.forEach((item, i) => {
+      enter(item, .25 + i * .13);
+      tl.to(item, { left: '39%', y: 353, scale: .73, rotation: (i - 1) * 6,
+        duration: .57, ease: 'power2.inOut' }, .91 + i * .21);
+    });
+    tl.fromTo(folder, { scaleY: 1 }, { scaleY: 1.09, yoyo: true, repeat: 1, duration: .19 }, 2.01);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

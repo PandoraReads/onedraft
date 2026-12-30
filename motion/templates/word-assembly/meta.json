@@ -1,0 +1,14 @@
+{
+ "id": "word-assembly",
+ "label": "词根词缀合成",
+ "source": "https://x.com/Peache0e/status/2109077256643477816",
+ "duration": 4.0,
+ "intents": [
+  "concept",
+  "growth"
+ ],
+ "slot": "body",
+ "tone": "纸感",
+ "when": "把词根和词缀从分散的释义卡合入完整单词。使用两个或三个构词成分，成词时可单独指定拼写",
+ "example": "re 表示再次，read 是读，合上 ing 就成了 rereading。"
+}

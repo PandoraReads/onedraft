@@ -1,0 +1,14 @@
+{
+ "id": "deal-agenda",
+ "label": "洗牌发章节",
+ "source": "https://motiongit.com/@adunext/card-table-shuffle",
+ "duration": 4.0,
+ "intents": [
+  "agenda",
+  "list"
+ ],
+ "slot": "open",
+ "tone": "趣味",
+ "when": "把要讲的议题从一副牌中依次发出，再突出当前一张。适合预告多个问题或抽题讲解",
+ "example": "三个常见的听力难点，今天先抽出第二个，连读。"
+}

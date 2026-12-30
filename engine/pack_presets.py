@@ -33,8 +33,8 @@ def list_presets():
     return sorted(out, key=lambda p: (p.get("order", 99), p["id"]))
 
 
-# 12-04 合并：P01 / P02 并进「手绘知识口播」(default)，变成套内字幕样式
-ALIAS = {"p01-series": ("default", "series"), "p02-steps": ("default", "steps")}
+# 旧项目只保留编号映射，选择器和素材库只枚举当前文件。
+REDIRECTS = json.loads((PDIR.parent / "packaging_redirects.json").read_text(encoding="utf-8"))
 
 
 def _preset_path(pid):
@@ -46,7 +46,9 @@ def _preset_path(pid):
 
 
 def load(pid):
-    pid = ALIAS.get(pid, (pid, None))[0]
+    if not isinstance(pid, str) or not re.fullmatch(r"[\w-]{1,96}", pid):
+        return None
+    pid = REDIRECTS.get(pid, pid)
     f = _preset_path(pid)
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
 
@@ -88,7 +90,8 @@ def caption_segment(text, tr, cap, canvas, keywords=()):
     y = cap.get("y", H - 160 if W > H else 1330)
     size = float(cap.get("size", 11.5)) * (1.0 if (size_custom or not (W > H and not lo)) else cap.get("landscape_scale", 0.78))   # 自定义字号按剪映实际字号直出；未自定义时横版按 landscape_scale 缩小
     ty = cap["y_ui"] / H if cap.get("y_ui") is not None else (H / 2 - y) / (H / 2)   # y_ui = 剪映「位置 Y」的数值
-    sc_ = float(cap.get("scale", 1.0))
+    from caption_flow import fit
+    sc_ = float(cap.get("scale", 1.0)) * fit(text,canvas,cap)
     kw = dict(style=d.TextStyle(size=size, color=H2(cap.get("color", "#2B2622")), bold=cap.get("bold", True), align=1),
               clip_settings=d.ClipSettings(transform_y=ty, scale_x=sc_, scale_y=sc_))
     if cap.get("font") and cap["font"] != "系统":   # 系统 = 剪映默认字体
@@ -117,32 +120,18 @@ def caption_segment(text, tr, cap, canvas, keywords=()):
         seg.kw_ranges = rng; seg.kw_color = kc; seg.kw_scale = (cap.get("keywords") or {}).get("scale", 1.0)
     if cap.get("huazi"): seg.add_effect(J.huazi_id(cap["huazi"]))
     if cap.get("bubble"): b_ = J.bubble_id(cap["bubble"]); seg.add_bubble(b_, b_)   # 12-11 字幕也能套气泡底框
-    if cap.get("karaoke"):
-        seg.add_animation(d.TextIntro.卡拉OK, int(tr.duration * float(cap.get("karaoke_ratio", 0.95))))
-    elif cap.get("anim_in"):
-        try: J.text_anim(seg, cap["anim_in"], "in", cap.get("anim_dur", 0.3))
-        except Exception: pass
-    if cap.get("anim_out"):
-        try: J.text_anim(seg, cap["anim_out"], "out", cap.get("anim_out_dur", 0.3))
-        except Exception: pass
-    return seg
+    return J.text_sequence(seg,cap,float(cap.get("anim_dur") or .3),float(cap.get("anim_out_dur") or .3))
 
 
 def style_title(seg, t, canvas=None):
     """标题追加：花字 / 气泡 / 出场动画（入场动画由标题样式自带）；横版字号缩小。"""
-    if canvas and canvas[0] > canvas[1]: seg.style.size *= t.get("landscape_scale", 0.75)
+    if t.get("size"):
+        seg.style.size = float(t["size"])
+    elif canvas and canvas[0] > canvas[1]:
+        seg.style.size *= t.get("landscape_scale", 0.75)
     if t.get("huazi"): seg.add_effect(J.huazi_id(t["huazi"]))
     if t.get("bubble"): b = J.bubble_id(t["bubble"]); seg.add_bubble(b, b)
-    if t.get("anim_in"):   # 12-11 重点词弹字：导演稿里拖的入场动画
-        try: J.text_anim(seg, t["anim_in"], "in", 0.5)
-        except Exception: pass
-    if t.get("anim_out"):
-        try: J.text_anim(seg, t["anim_out"], "out", 0.4)
-        except Exception: pass
-    if t.get("anim_loop"):   # 循环动画要最后加
-        try: J.text_anim(seg, t["anim_loop"], "loop")
-        except Exception: pass
-    return seg
+    return J.text_sequence(seg,{k:v for k,v in t.items() if v!="none"},.5,.4)
 
 
 def overlay_anim(seg, ov):

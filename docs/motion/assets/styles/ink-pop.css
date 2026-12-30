@@ -1,0 +1,32 @@
+/* 风格包：粉黄网印 (ink-pop)。藕粉网点纸、黑墨字和柠檬黄色版，适合轻快的知识卡、练习和趣味挑战。 */
+/* 分类：印刷版画 */
+:root {
+  --paper: #F9C8DD;
+  --paper-dot: #61445A;
+  --ink: #241928;
+  --ink-soft: #684F60;
+  --title-ink: #241928;
+  --marker: #FFDF37;
+  --marker-alpha: .45;
+  --kw: color-mix(in srgb, #FFDF37 42%, transparent);
+  --hl-radius: 0;
+  --pen-red: #B32359;
+  --pen-blue: #4D326C;
+  --card: #FFFBF4;
+  --card-stroke: #61445A;
+  --shadow-color: #241928;
+  --accent-fill: #FFE151;
+  --on-accent: #231928;
+  --font-hand: 'PingFang SC', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
+  --title-weight: 800;
+  --stroke: 2px;
+  --roughness: 0;
+  --radius: 8;
+  --title-stroke: 0;
+  --shadow-offset: 0;
+  --shadow-alpha: 0;
+  --paper-pattern: radial-gradient(circle at 0 100%, #FFDE49 0 15%, transparent 15.1%), radial-gradient(circle at 100% 0, #2E1B32 0 8%, transparent 8.1%), radial-gradient(#6E28542B 1.6px, transparent 1.8px);
+  --paper-pos: 0 0;
+  --paper-size: 100% 100%;
+}
+html #root.bg-paper { background-size: 100% 100%, 100% 100%, 13px 13px; }

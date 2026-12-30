@@ -1,0 +1,91 @@
+{
+ "version": 1,
+ "plan": {
+  "clips": [
+   {
+    "id": "C1",
+    "source": "翻书.mp4",
+    "in": 0,
+    "out": 3.866667,
+    "basis": "scene",
+    "note": "勾选这一段试局部重剪，可改用街角"
+   },
+   {
+    "id": "C2",
+    "source": "例句.mp4",
+    "in": 0,
+    "out": 5.233333,
+    "basis": "screen",
+    "note": "保留操作结果",
+    "locks": [
+     "video",
+     "order"
+    ]
+   },
+   {
+    "id": "C3",
+    "source": "口播.mp4",
+    "in": 9.1,
+    "out": 12.8,
+    "volume": 0,
+    "basis": "voice",
+    "note": "回到讲解页，随实录移焦",
+    "locks": [
+     "motion"
+    ]
+   }
+  ],
+  "sounds": [
+   {
+    "id": "N",
+    "anchor": "C1",
+    "source": "口播.mp4",
+    "in": 0,
+    "out": 12.8,
+    "role": "voice",
+    "volume": 1
+   }
+  ],
+  "motions": [
+   {
+    "id": "P",
+    "from": "C3",
+    "to": "C3",
+    "mode": "full",
+    "layout": "lesson-board",
+    "data": {
+     "title": "The plan fell through.",
+     "items": [
+      {
+       "text": "找短语",
+       "sub": "fell through"
+      },
+      {
+       "text": "看语境",
+       "sub": "场地预订被取消，原计划没有实现。"
+      },
+      {
+       "text": "换主语",
+       "sub": "Our trip fell through."
+      }
+     ]
+    },
+    "events": [
+     {
+      "at": "C3",
+      "action": "focus",
+      "index": 2
+     },
+     {
+      "at": "C3",
+      "word": "换个主语",
+      "action": "focus",
+      "index": 3
+     }
+    ]
+   }
+  ]
+ },
+ "history": [],
+ "redo": []
+}

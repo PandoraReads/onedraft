@@ -11,7 +11,10 @@
     const rough = parseFloat(C('--roughness') || '1');
     const SW = parseFloat(C('--stroke')) * S;
     const root = document.getElementById('root');
-    root.classList.add('bg-' + (V.bg || 'paper'));
+    const bg = String(V.bg || 'paper').trim();
+    const bgNorm = /^(paper|green|white|transparent)$/.test(bg) ? bg : 'paper';
+    root.classList.add('bg-' + bgNorm);
+    if (bgNorm === 'transparent') document.documentElement.classList.add('bg-transparent');
     const svg = document.getElementById('ink'), layer = document.getElementById('layer');
     const NS = 'http://www.w3.org/2000/svg';
 

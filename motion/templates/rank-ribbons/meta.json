@@ -1,0 +1,14 @@
+{
+ "id": "rank-ribbons",
+ "label": "名次交叉图",
+ "source": "https://x.com/kapishagarwal_/status/2110370341050523999",
+ "duration": 4.0,
+ "intents": [
+  "trend",
+  "compare"
+ ],
+ "slot": "body",
+ "tone": "数据",
+ "when": "把两期榜单按名次连线，展示谁上升、谁被反超。输入同一批对象的两份有序名单，第一项排第一",
+ "example": "上周排第三的精读课，这周超过了听力课，升到第一。"
+}

@@ -1,0 +1,121 @@
+[
+ {
+  "id": "L1",
+  "start": 0.12,
+  "end": 3.65,
+  "match": 0.79,
+  "span_end": 3.78
+ },
+ {
+  "id": "L2",
+  "start": 3.78,
+  "end": 6.47,
+  "match": 1.0,
+  "span_end": 6.6
+ },
+ {
+  "id": "L3",
+  "start": 6.6,
+  "end": 9.71,
+  "match": 0.81,
+  "span_end": 9.96
+ },
+ {
+  "id": "L4",
+  "start": 9.96,
+  "end": 14.33,
+  "match": 0.94,
+  "span_end": 14.46
+ },
+ {
+  "id": "L5",
+  "start": 14.46,
+  "end": 16.01,
+  "match": 1.0,
+  "span_end": 16.14
+ },
+ {
+  "id": "L6",
+  "start": 16.14,
+  "end": 21.29,
+  "match": 0.92,
+  "span_end": 21.48
+ },
+ {
+  "id": "L7",
+  "start": 21.48,
+  "end": 29.86,
+  "match": 0.92,
+  "span_end": 30.05
+ },
+ {
+  "id": "L8",
+  "start": 30.05,
+  "end": 31.78,
+  "match": 1.0,
+  "span_end": 31.85
+ },
+ {
+  "id": "L9",
+  "start": 31.85,
+  "end": 35.74,
+  "match": 0.84,
+  "span_end": 35.99
+ },
+ {
+  "id": "L10",
+  "start": 35.99,
+  "end": 41.76,
+  "match": 0.86,
+  "span_end": 41.89
+ },
+ {
+  "id": "L11",
+  "start": 41.89,
+  "end": 43.92,
+  "match": 1.0,
+  "span_end": 44.35
+ },
+ {
+  "id": "L12",
+  "start": 44.35,
+  "end": 47.28,
+  "match": 0.81,
+  "span_end": 47.78
+ },
+ {
+  "id": "L13",
+  "start": 47.78,
+  "end": 52.45,
+  "match": 0.95,
+  "span_end": 52.82
+ },
+ {
+  "id": "L14",
+  "start": 52.82,
+  "end": 57.79,
+  "match": 0.95,
+  "span_end": 58.34
+ },
+ {
+  "id": "L15",
+  "start": 58.34,
+  "end": 60.49,
+  "match": 0.83,
+  "span_end": 60.79
+ },
+ {
+  "id": "L16",
+  "start": 60.79,
+  "end": 64.44,
+  "match": 0.84,
+  "span_end": 64.51
+ },
+ {
+  "id": "L17",
+  "start": 64.51,
+  "end": 66.78,
+  "match": 1.0,
+  "span_end": 66.83
+ }
+]

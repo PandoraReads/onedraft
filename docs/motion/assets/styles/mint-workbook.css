@@ -1,0 +1,19 @@
+/* 风格包：薄荷方格 (mint-workbook)。薄荷绿方格纸、深绿字、橙色批注和白色练习卡，适合跟读、例题和逐步演示。 */
+/* 分类：速写板书 */
+:root {
+  --paper: #E2F6EC; --paper-dot: #C3E7DA;
+  --ink: #133F38; --ink-soft: #43675F; --title-ink: #104A3F;
+  --marker: #90E3C0; --marker-alpha: .75; --hl-radius: 6px; --kw: #FFE0BE;
+  --pen-red: #BC4013; --pen-blue: #116653;
+  --card: #FCFFFC; --card-stroke: #237661;
+  --accent-fill: #116653; --on-accent: #FFFFFF;
+  --font-hand: 'PingFang SC', 'Noto Sans CJK SC', sans-serif; --title-weight: 800;
+  --stroke: 2.5px; --roughness: .45; --radius: 18; --title-stroke: 0;
+  --shadow-offset: 5; --shadow-alpha: .24; --shadow-color: #338766;
+}
+html #root.bg-paper {
+  background-color: var(--paper);
+  background-image: linear-gradient(#23766114 1px, transparent 1px),
+                    linear-gradient(90deg, #23766114 1px, transparent 1px);
+  background-size: 32px 32px;
+}

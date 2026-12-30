@@ -1,0 +1,82 @@
+<!doctype html>
+<html data-composition-variables='[{"id":"title","label":"短标题，建议 14 字以内","default":"把一句话读成意群"},{"id":"pairs","label":"2–3 个双语意群。每项 original 原文，gloss 释义","default":[{"original":"I ran into","gloss":"我偶然碰见了"},{"original":"an old friend","gloss":"一位老朋友"},{"original":"on my way home.","gloss":"在我回家的路上"}]},{"id":"focus","label":"最后停在哪组重点词，序号从 1 开始","default":1},{"id":"note","label":"可选，底部一句搭配提示","default":"run into somebody = 偶然遇见某人"},{"id":"bg","label":"背景（通常由工作台指定）","default":"paper"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts/lxgwwenkai-bold.css">
+<link rel="stylesheet" href="fonts/lxgwwenkai-regular.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  #root { width: __W__px; height: __H__px; }
+  .canvas { inset: 10% 8% 12%; display: grid; grid-template-rows: auto auto auto; align-content: center; gap: calc(40 * var(--u)); }
+  .heading { color: var(--title-ink); font-size: calc(74 * var(--u)); font-weight: var(--title-weight); line-height: 1.12; overflow-wrap: anywhere; }
+  .pairs { display: grid; grid-template-columns: repeat(var(--count), minmax(0, 1fr)); gap: calc(18 * var(--u)); }
+  .gloss-pair { display: grid; grid-template-rows: subgrid; grid-row: span 2; overflow: hidden; border: 2px solid var(--card-stroke); border-radius: calc(14 * var(--u)); background: var(--card); color: var(--ink); }
+  .original, .gloss { padding: calc(20 * var(--u)); overflow-wrap: anywhere; }
+  .original { color: inherit; font-size: calc(42 * var(--u)); line-height: 1.12; font-weight: 750; }
+  .gloss { border-top: 2px solid var(--card-stroke); font-size: calc(29 * var(--u)); line-height: 1.15; }
+  .note { color: var(--title-ink); font-size: calc(35 * var(--u)); line-height: 1.2; overflow-wrap: anywhere; border-left: calc(5 * var(--u)) solid var(--pen-red); padding-left: calc(15 * var(--u)); }
+  .canvas.portrait { gap: calc(36 * var(--u)); }
+  .portrait .pairs { grid-template-columns: 1fr; }
+  .portrait .gloss-pair { grid-row: auto; grid-template-rows: 1fr; grid-template-columns: 1.25fr 1fr; }
+  .portrait .gloss { border-top: 0; border-left: 2px solid var(--card-stroke); display: grid; align-content: center; }
+  .portrait .original { display: grid; align-content: center; }
+  #root:is(.bg-transparent, .bg-green, .bg-white) :is(.heading, .note, .rule, .age) {
+    justify-self: start; padding: calc(8 * var(--u)) calc(14 * var(--u));
+    border-radius: calc(5 * var(--u)); background: var(--card); color: var(--ink);
+  }
+  #root:is(.bg-transparent, .bg-green, .bg-white) .age { gap: calc(24 * var(--u)); }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+  <svg id="ink" width="__W__" height="__H__" viewBox="0 0 __W__ __H__"></svg>
+  <div id="layer"></div>
+  <script src="vars.js"></script>
+  <script src="gsap.min.js"></script>
+  <script src="ink.js"></script>
+  <script>
+  (function () {
+    const K = OCInk.init(__W__, __H__), { W, H, S, C, portrait } = K;
+    const tl = gsap.timeline({ paused: true }); tl.set({}, {}, __DUR__);
+    const { V, el, parse } = K;
+    const bounded = (value, max) => typeof value === 'string' ? Array.from(value.trim()).slice(0, max).join('') : '';
+    let parsed;
+    try { parsed = parse(V.pairs); } catch { parsed = null; }
+    const pairs = (Array.isArray(parsed) ? parsed : []).slice(0, 3)
+      .map(pair => [bounded(pair?.original, 42), bounded(pair?.gloss, 24)])
+      .filter(([original, gloss]) => original && gloss);
+    const canvas = el(portrait ? 'canvas portrait' : 'canvas');
+    canvas.style.setProperty('--u', `${S}px`);
+    if (portrait) canvas.style.bottom = '18%';
+    const heading = el('heading', bounded(V.title, 24), null, canvas);
+    const grid = el('pairs', null, null, canvas);
+    grid.style.setProperty('--count', Math.max(1, pairs.length));
+    const note = el('note', bounded(V.note, 60), null, canvas);
+    note.hidden = !note.textContent;
+    const focus = Math.min(pairs.length, Math.max(1, Math.trunc(Number(V.focus)) || 1)) - 1;
+    const pace = Math.min(1, __DUR__ / 3);
+    tl.from(heading, { autoAlpha: 0, y: 18 * S, duration: 0.28 * pace }, 0);
+    const highlights = [];
+    pairs.forEach(([original, gloss], index) => {
+      const pair = el('gloss-pair', null, null, grid);
+      const phrase = el('original', original, null, pair);
+      const meaning = el('gloss', gloss, null, pair);
+      const cells = [phrase, meaning];
+      highlights.push(cells);
+      const at = (0.25 + index * 0.44) * pace;
+      tl.from(pair, { autoAlpha: 0, y: 16 * S, duration: 0.25 * pace }, at);
+      tl.to(cells, { backgroundColor: C('--accent-fill'), color: C('--on-accent'), duration: 0.16 * pace }, at + 0.13 * pace);
+      tl.to(cells, { backgroundColor: 'transparent', color: C('--ink'), duration: 0.17 * pace }, at + 0.44 * pace);
+    });
+    const holdAt = (0.42 + pairs.length * 0.44) * pace;
+    if (highlights[focus]) {
+      tl.to(highlights[focus], { backgroundColor: C('--accent-fill'), color: C('--on-accent'), duration: 0.20 * pace }, holdAt);
+    }
+    if (!note.hidden) tl.from(note, { autoAlpha: 0, x: -12 * S, duration: 0.25 * pace }, holdAt);
+    window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;
+  })();
+  </script>
+</div>
+</body>
+</html>

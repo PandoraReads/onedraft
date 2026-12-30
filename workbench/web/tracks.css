@@ -1,0 +1,210 @@
+.tr-tools,#trForm header,#trForm footer { display:flex;align-items:center;gap:10px }
+.pool-card h3,.tl-card .tl-cap-tools {flex-wrap:wrap}
+#trBuild {
+  background:linear-gradient(115deg,#335fd2,#6740c9);
+  border-color:transparent;
+  color:#fff;
+  box-shadow:inset 0 1px #ffffff30,0 3px 9px -3px #4930bf66;
+  white-space:nowrap;
+}
+#trBuild:enabled:hover {
+  background:linear-gradient(115deg,#264fbe,#5732b8);
+  box-shadow:0 4px 12px -3px #4930bf88;
+}
+#trBuild:enabled:active { box-shadow:inset 0 2px 4px #170f624d; }
+#trBuild:focus-visible { outline:2px solid #8692ff; outline-offset:2px; }
+#trBuild:disabled {
+  background:color-mix(in srgb,#797de8 14%,var(--panel));
+  color:var(--soft);
+  border-color:var(--line);
+  box-shadow:none;
+  opacity:.78;
+}
+
+/* Keep the switch visible. Hovering or tabbing to a track name reveals its add action. */
+.tl-row .tl-lab .tl-add {
+  position:absolute;left:4px;top:50%;transform:translateY(-50%);z-index:1;
+  width:0;height:0;overflow:hidden;padding:0;border:0;pointer-events:none;
+  color:var(--ink);background:var(--panel);border-radius:6px;font:600 16px/1 system-ui;
+}
+.tl-row .tl-lab:hover .tl-add:not(:disabled),.tl-row .tl-lab .tl-add:focus-visible {
+  width:23px;height:23px;border:1px solid var(--line);cursor:pointer;pointer-events:auto;
+}
+.tl-row .tl-lab .tl-add:hover {color:var(--accent)}
+.tl-sw input:focus-visible + span {outline:2px solid var(--accent);outline-offset:2px}
+.tl-sw:has(input:disabled) {cursor:default;opacity:.6}
+.tl-row:has(.tl-add:enabled) .tl-lane {cursor:copy}
+
+.tr-row {--tr-c:#674198;--tr-bg:#f1eaff}
+.tr-row[data-tr-lane=materials] {--tr-c:#8b5919;--tr-bg:#fff1d6}
+.tr-row[data-tr-lane=aroll_shots] {--tr-c:#196354;--tr-bg:#daf1ea}
+.tr-row[data-tr-lane=screen_shots] {--tr-c:#225283;--tr-bg:#e0edff}
+.tr-clip.tr-muted {opacity:.45;filter:grayscale(1)}
+.tr-row .tl-lane .tr-clip {touch-action:none;cursor:grab;white-space:nowrap;overflow:hidden;text-align:left;align-items:flex-start;background:var(--tr-bg);color:var(--tr-c);border:1px solid color-mix(in srgb,var(--tr-c) 48%,white);padding:3px 9px;gap:1px;line-height:1.36;font-size:11px;min-width:0}
+.tr-clip span {text-overflow:ellipsis;max-width:100%;overflow:hidden}
+.tr-clip em {position:absolute;inset:0 auto 0 0;width:min(7px,25%);cursor:ew-resize;background:currentColor;opacity:.17}
+.tr-clip em:last-child {right:0;left:auto}
+.tr-clip i {position:absolute;top:0;bottom:0;width:1px;background:currentColor;opacity:.4;pointer-events:none}
+.tr-clip i:before {content:"";position:absolute;left:-3px;border:4px solid transparent;border-top-color:currentColor}
+.tr-row .tr-clip:hover,.tr-row .tr-clip:focus-visible {box-shadow:inset 0 0 0 1px currentColor;z-index:3}
+.mbox.tr-box {width:min(790px,94vw)}
+#trForm header {margin-bottom:16px}
+#trForm header span,#trForm p {font-size:12px;color:var(--muted);line-height:1.6}
+#trForm h2 {font-size:18px;margin:0}
+#trClose,#trSave {margin-left:auto}
+#trForm footer {position:sticky;bottom:-22px;background:var(--panel);border-top:1px solid var(--line);padding:14px 0}
+.tr-grid,.tr-event {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.tr-wide {grid-column:1/-1}
+#trForm [hidden] {display:none}
+#trForm label {display:flex;flex-flow:column;gap:5px;font-size:12px;min-width:0}
+#trForm :is(select,input,textarea) {width:100%;font-size:13px;min-width:0;border:1px solid var(--line);border-radius:7px;padding:8px;background:var(--panel);color:inherit}
+#trForm textarea {font-family:monospace;resize:vertical}
+.tr-event {grid-template-columns:1.5fr 1fr 1fr .85fr auto;align-items:end;background:var(--sunk,#f6f5f1);border-radius:10px;padding:10px}
+.tr-event button {height:35px}
+#trForm #trError,#trDelete {color:#b13f28}
+@media(max-width:640px){.tr-grid,.tr-event {grid-template-columns:repeat(2,minmax(0,1fr))}.tr-tools {flex-wrap:wrap}}
+
+#trEasy:empty {display:none}
+#trForm summary {cursor:pointer;font-size:12px}
+.tr-box .tr-tools b {margin-right:auto}
+
+/* Both editors share the same motion fields, including page continuations. */
+.tr-dock.tr-motion {
+  grid-column:1/-1;min-width:0;width:100%;scroll-margin-block:16px 72px;
+  border:1px solid var(--line);border-radius:18px;
+  --tr-tint:color-mix(in srgb,var(--accent-2) 10%,transparent);
+  background:radial-gradient(ellipse at 0 0,var(--tr-tint),transparent 65%),
+    radial-gradient(ellipse at 100% 18%,#faab761a,transparent 55%),
+    color-mix(in srgb,var(--panel-2) 89%,transparent);
+  backdrop-filter:blur(24px);color:var(--ink)
+}
+.tr-motion #trForm {min-width:0;display:flex;flex-direction:column;gap:0}
+.tr-motion #trForm :is(header,footer) {flex:none;margin:0;padding:14px 22px;position:static;background:transparent}
+.tr-motion #trForm header span {background:var(--tr-tint);border-radius:7px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.tr-motion #trForm header span:empty,.tr-motion #trForm p:empty {display:none}
+.tr-motion #trForm header .btn,.tr-motion #trForm footer .primary {margin-left:auto}
+.tr-motion #trForm footer {border-color:var(--line);background:color-mix(in srgb,var(--panel) 34%,transparent)}
+.tr-workspace {
+  display:grid;grid-template-columns:minmax(0, 3fr) minmax(0, 2fr);align-items:start;
+  min-width:0;gap:14px;padding:2px 18px 16px
+}
+.tr-content {display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.tr-card {
+  padding:16px;border:1px solid color-mix(in srgb,var(--panel) 52%,var(--line));border-radius:18px;
+  background:color-mix(in srgb,var(--panel) 62%,transparent);box-shadow:0 3px 12px #22264306,inset 0 1px #ffffff1a
+}
+.tr-motion #trForm h3 {margin:0 auto 0 0;display:flex;align-items:center;gap:8px;font-size:14px;line-height:22px}
+.tr-motion #trForm h3::before {content:"";width:4px;height:14px;background:var(--accent-2);border-radius:4px}
+.tr-motion #trForm .tr-copy h3::before {background:#418c86}
+.tr-motion #trForm #trCueBox h3::before {background:#cd8044}
+.tr-motion #trForm .tr-grid {gap:10px 12px;margin-top:10px}
+.tr-motion #trForm .tr-tools {flex-wrap:wrap;gap:6px}
+.tr-motion #trForm label {color:color-mix(in srgb,var(--ink) 70%,var(--soft));gap:4px;overflow-wrap:anywhere}
+.tr-motion #trForm :is(select,input,textarea) {
+  background:color-mix(in srgb,var(--panel) 78%,transparent);border-radius:9px;
+  padding:7px 9px;color:var(--ink);text-overflow:ellipsis;max-width:100%
+}
+.tr-motion #trForm :is(select,input,textarea):focus-visible {outline:2px solid var(--accent-2);outline-offset:1px}
+.tr-motion #trForm :is(p,details) {margin:9px 0 0;color:var(--soft);overflow-wrap:anywhere}
+.tr-motion #trForm #trPageInfo {margin:0}
+.tr-motion #trForm :is(#trError,#cutError) {margin:0;padding:6px 22px;color:var(--err-ink,#b13f28);max-height:16dvh;overflow:auto}
+.tr-motion #trForm .tr-event {
+  background:color-mix(in srgb,var(--sunk) 56%,transparent);gap:8px;padding:9px;margin-top:8px;
+  grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.75fr) auto
+}
+.tr-motion #trForm .tr-event:has([name=offset],[name=x]) {grid-template-columns:repeat(3,minmax(0,1fr))}
+.tr-motion #trForm .tr-event button {height:32px;justify-self:end}
+.tr-motion .tr-copy {min-width:0}
+.tr-motion .tr-workspace:has(>.tr-copy[hidden]) {grid-template-columns:minmax(0,1fr)}
+.tr-motion .tr-settings #trBody {grid-template-columns:repeat(3,minmax(0,1fr))}
+.tr-motion .tr-settings #trBody>.tr-wide:first-child {grid-column:auto}
+.tr-motion .tr-settings #trPageInfo:empty {display:none}
+.tr-motion .tr-copy #trEasy {grid-template-columns:repeat(2,minmax(0,1fr))}
+.tr-motion .tr-copy #trEasy:has(>label:only-child) {grid-template-columns:minmax(0,1fr)}
+@media(max-width:1000px) {
+  .tr-motion .tr-settings #trBody,.tr-motion .tr-copy #trEasy {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tr-motion #trForm .tr-event {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:780px) {
+  .tr-workspace {grid-template-columns:minmax(0,1fr);padding:2px 12px 12px;gap:12px}
+  .tr-card {padding:12px}
+  .tr-motion #trForm :is(header,footer) {padding:10px 14px}
+}
+@media(max-width:600px) {
+  .tr-motion #trForm .tr-event,.tr-motion #trForm .tr-event:has([name=offset],[name=x]) {
+    grid-template-columns:repeat(2,minmax(0,1fr))
+  }
+  .tr-motion #trForm header span {min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tr-motion #trForm header :is(h2,button) {flex:none}
+}
+
+/* A compact inspector in the existing right-hand clip pane. */
+.tr-row .tr-clip.editing {box-shadow:inset 0 0 0 2px currentColor;z-index:2}
+#tlInsp .clip-editor {display:grid;gap:8px;min-width:0;grid-template-columns:minmax(0,1fr);color:var(--ink);padding:1px 2px}
+.clip-editor :is(.clip-top,.clip-run,.clip-actions) {display:flex;align-items:center;gap:6px}
+.clip-editor .clip-top b {font-size:13px;flex:none}
+#clipCaption {flex:1;min-width:0;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clip-editor :is(.clip-grid,.clip-tools) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.clip-editor :is(.clip-range,.clip-tools) {grid-template-columns:repeat(3,minmax(0,1fr))}
+.clip-editor label {display:grid;min-width:0;gap:2px;color:var(--soft);font-size:11px}
+#tlInsp .clip-editor :is(select,input,textarea) {
+  min-width:0;width:100%;max-width:100%;box-sizing:border-box;border:1px solid var(--line);
+  background:color-mix(in srgb,var(--panel) 64%,transparent);border-radius:9px;
+  padding:6px 8px;font:inherit;font-size:12px;line-height:1.35;color:var(--ink);text-overflow:ellipsis
+}
+#tlInsp .clip-editor #clipPrompt {line-height:17px;height:48px;min-height:48px;max-height:48px;resize:none;overflow-y:auto;scrollbar-width:thin}
+#tlInsp .clip-tools {
+  container-type:inline-size;grid-template-columns:repeat(6,minmax(0,1fr));
+  height:38px;gap:1px;padding:2px;border-radius:10px;box-sizing:border-box;
+  background:color-mix(in srgb,var(--sunk) 45%,transparent);box-shadow:inset 0 0 0 1px var(--line)
+}
+.clip-tools [data-media-tool] {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:0;
+  min-width:0;color:var(--muted);background:transparent;cursor:pointer;white-space:nowrap;
+  font:inherit;font-size:clamp(9px,3.15cqw,11.5px);font-weight:550;line-height:1.1;
+  padding:0;border-radius:7px;letter-spacing:-.2px;transition:background .15s,color .15s
+}
+.clip-tools svg {flex:none;width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.clip-tools i {font-style:normal}
+.clip-tools [data-media-tool=local] svg {color:#5579dc}
+.clip-tools [data-media-tool=search_image] svg {color:#0d9b82}
+.clip-tools [data-media-tool=search_video] svg {color:#338fd3}
+.clip-tools [data-media-tool=ai_image] svg {color:#db7a31}
+.clip-tools [data-media-tool=ai_video] svg {color:#c94e88}
+.clip-tools [data-media-tool=ai_motion] svg {color:#9260df}
+@container (max-width:280px) {
+  .clip-tools [data-media-tool] {letter-spacing:-.4px}
+}
+.clip-tools button:hover {color:var(--ink);background:color-mix(in srgb,var(--panel) 56%,transparent)}
+.clip-tools button[aria-pressed=true] {color:var(--ink);background:var(--panel);box-shadow:0 1px 3px #20203a18,inset 0 0 0 1px var(--line)}
+.clip-editor :is(#clipOnline,#clipLocal) {display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
+.clip-editor :is(small,#clipProvider) {font-size:11px;color:var(--soft);line-height:1.4}
+.clip-editor :is(small,#trError,#clipResults,.clip-choice):empty {display:none}
+.clip-editor #trError {overflow-wrap:anywhere;font-size:12px;color:var(--err-ink,#b13f28)}
+.clip-editor .clip-run {flex-wrap:wrap;gap:5px;container-type:inline-size}
+@container (max-width:340px) {
+  #tlInsp .clip-editor .clip-run-actions .btn {font-size:11px;padding-inline:5px}
+  #tlInsp .clip-run .clip-run-actions,#tlInsp .clip-run .clip-run-info {gap:3px}
+  #tlInsp .clip-editor .clip-run #clipDuration {width:40px;padding-inline:2px}
+}
+.clip-run-info,.clip-run-actions,.clip-editor .clip-run label {display:flex;align-items:center;gap:5px;white-space:nowrap}
+.clip-run-actions {margin-left:auto}
+.clip-editor .clip-run label {gap:4px}
+#tlInsp .clip-editor #clipDuration {width:44px;padding:4px}
+#tlInsp .clip-run-actions .btn {padding-inline:8px}
+#tlInsp #clipSuggest {color:color-mix(in srgb,#8055d4 80%,var(--ink));background:color-mix(in srgb,#9168e5 9%,var(--panel));border-color:color-mix(in srgb,#9168e5 27%,var(--line));box-shadow:none}
+#tlInsp #clipSuggest:hover:not(:disabled) {background:color-mix(in srgb,#9168e5 17%,var(--panel))}
+.clip-editor .clip-options {display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:thin}
+.clip-options button {flex:none;max-width:128px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:3px;cursor:pointer;color:inherit}
+.clip-options [aria-pressed=true] {border-color:var(--accent-2);box-shadow:inset 0 0 0 1px var(--accent-2)}
+.clip-options button img {display:block;object-fit:cover;height:54px;width:95px;border-radius:7px}
+.clip-options button span {display:block;max-width:106px;font-size:11px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;padding:1px 4px}
+.clip-choice :is(img,video) {display:block;width:100%;max-height:165px;object-fit:contain;border-radius:10px;background:#11141a;margin-top:6px}
+.clip-actions {position:sticky;bottom:0;z-index:1;padding:6px 0;border-top:1px solid var(--line);background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(14px)}
+.clip-editor #trSave {margin-left:auto}
+
+.clip-editor #trLensDetails {grid-column:1/-1;font-size:12px}
+.clip-editor #trLensDetails summary {cursor:pointer;color:#684990}
+.clip-editor .od-lens {display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;background:#b6bbeb1e;border-radius:10px}
+.clip-editor .od-lens label {display:grid;gap:4px;min-width:0}
+.clip-editor .od-lens input {width:100%;min-width:0}
