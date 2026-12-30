@@ -82,9 +82,9 @@
 <!-- 首屏 -->
 <section class="tut">
   <div class="container">
-    <span class="tag">新手教程 · 全 4 步</span>
+    <span class="tag">新手教程 · 全 5 步</span>
     <h1>从零到第一条成片</h1>
-    <p class="sub">四集视频，跟着做就能跑通：基础配置 → 创建项目 → 采集对标视频 → 上传自定义动效剪辑版。</p>
+    <p class="sub">五集视频，跟着做就能跑通：基础配置 → 创建项目 → 采集对标视频 → 上传自定义动效剪辑版 → 一句话让 OneDraft 助手直出视频。</p>
   </div>
 </section>
 
@@ -98,7 +98,7 @@
         <button class="pv-play" id="tutPlay" type="button" aria-label="播放 / 暂停"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 6.2l10 5.8-10 5.8z"/></svg></button>
       </div>
       <div class="chapters" id="tutChapters">
-        <h3>课程目录 · 全 4 步</h3>
+        <h3>课程目录 · 全 5 步</h3>
       </div>
     </div>
   </div>
@@ -188,12 +188,13 @@
   navLinks.addEventListener('click', (e) => { if (e.target.tagName === 'A') close(); });
   addEventListener('resize', close);
 
-  // 教程视频：4 集，点章节切换播放器
+  // 教程视频：5 集，点章节切换播放器
   const EPISODES = [
     { src: '../assets/video/tutorial/tutorial-01-basics.mp4', title: '第一步 · 基础配置' },
     { src: '../assets/video/tutorial/tutorial-02-create-project.mp4', title: '第二步 · 创建项目' },
     { src: '../assets/video/tutorial/tutorial-03-breakdown.mp4', title: '第三步 · 采集对标视频' },
     { src: '../assets/video/tutorial/tutorial-04-motion-pack.mp4', title: '第四步 · 上传自定义动效剪辑版' },
+    { src: '../assets/video/tutorial/tutorial-05-assistant.mp4', title: '第五步 · 一句话让 OneDraft 助手直出视频' },
   ];
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.round(s) % 60).padStart(2, '0')}`;
   const video = document.getElementById('tutVideo'), cap = document.getElementById('tutCap');
