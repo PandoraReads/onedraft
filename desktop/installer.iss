@@ -85,3 +85,19 @@ Name: "{autodesktop}\OneDraft"; Filename: "{app}\OneDraft.exe"; Tasks: desktopic
 
 [Run]
 Filename: "{app}\OneDraft.exe"; Description: "{cm:RunApp}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ChromiumDir: String;
+  ResultCode: Integer;
+begin
+  if CurStep <> ssPostInstall then Exit;
+  // Chromium 的受限进程需要读取并执行浏览器文件。仅授权安装包的浏览器目录。
+  ChromiumDir := ExpandConstant('{app}\_internal\chromium');
+  if not Exec(ExpandConstant('{sys}\icacls.exe'),
+      '"' + ChromiumDir + '" /grant *S-1-15-2-2:(OI)(CI)(RX)',
+      ExpandConstant('{sys}'), SW_HIDE, ewWaitUntilTerminated, ResultCode)
+      or (ResultCode <> 0) then
+    RaiseException(Format('Cannot set Chromium sandbox permissions (error %d).', [ResultCode]));
+end;
