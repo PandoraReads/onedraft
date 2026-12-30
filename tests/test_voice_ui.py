@@ -2,7 +2,6 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import threading
-from http.server import ThreadingHTTPServer
 from unittest.mock import patch
 from urllib.parse import quote
 
@@ -18,7 +17,7 @@ def main():
     with TemporaryDirectory() as tmp, patch.object(P,"PROJECTS",Path(tmp)), \
             patch.object(tts,"active_provider",return_value="minimax"), patch.object(tts,"cfg",return_value=cfg), \
             patch.object(tts,"synthesize",side_effect=AssertionError("Unexpected synthesis")) as service, \
-            ThreadingHTTPServer(("127.0.0.1",0),server.H) as httpd, sync_playwright() as pw:
+            server.Server(("127.0.0.1",0),server.H) as httpd, sync_playwright() as pw:
         pid=P.create("音色重选",mode="tts")
         name="本机配音-1234567890ab.wav"
         src=P.pdir(pid)/"raw"/name

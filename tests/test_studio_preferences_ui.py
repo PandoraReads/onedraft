@@ -1,5 +1,4 @@
 """Exercise the production card across reloads with isolated task and model state."""
-from http.server import ThreadingHTTPServer
 import os
 from pathlib import Path
 import sys
@@ -26,7 +25,7 @@ def main():
                 patch.object(flows,"_kick"),patch.object(studio,"routes",return_value=models), \
                 patch.object(tts,"active_provider",return_value="minimax"), \
                 patch.object(tts,"cfg",return_value={"default_voice":"Test","key":"fixture"}), \
-                ThreadingHTTPServer(("127.0.0.1",0),server.H) as httpd,sync_playwright() as pw:
+                server.Server(("127.0.0.1",0),server.H) as httpd,sync_playwright() as pw:
             threading.Thread(target=httpd.serve_forever,daemon=True).start()
             browser=pw.chromium.launch(executable_path=find_chrome())
             try:

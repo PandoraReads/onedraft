@@ -247,8 +247,14 @@ def exercise(page, url):
     page.set_default_timeout(6000)
     page.route("**/api/update/check*", lambda route: route.fulfill(json={}))
     page.route("**/api/projects*", lambda route: route.fulfill(json=[]))
-    page.on("request", lambda r: uploads.append(r.url) if r.method == "POST"
-            and not r.url.endswith("/api/preview-layout") else None)
+    def record_upload(request):
+        if request.method != "POST" or request.url.endswith("/api/preview-layout"):
+            return
+        if request.url == url.rstrip("/") + "/api/agent/studio" and request.post_data_json == {"act": "list"}:
+            return
+        uploads.append(request.url)
+
+    page.on("request", record_upload)
     page.add_init_script("""localStorage.setItem('od-tab','library');
         localStorage.setItem('od-ui', JSON.stringify({tab:'library',sub:'layouts'}));""")
     page.goto(url)
