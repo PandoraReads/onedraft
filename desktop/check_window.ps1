@@ -173,7 +173,13 @@ try {
                 try { Write-Host "   包里的 Chromium 进程 $($q.Id)：窗口句柄 $($q.MainWindowHandle)，会话 $($q.SessionId)" } catch {}
             }
         } else {
-            Start-Sleep -Seconds 3
+            $until = (Get-Date).AddSeconds(60)
+            do {
+                Start-Sleep -Seconds 1
+                $w.Refresh()
+            } while ($w.MainWindowTitle -notmatch 'OneDraft' -and (Get-Date) -lt $until -and -not $p.HasExited)
+            if ($w.MainWindowTitle -notmatch 'OneDraft') { $script:failed += "OneDraft page did not load" }
+            Start-Sleep -Seconds 10
             $w.Refresh()
             Write-Host "   窗口：$($w.Path)"
             Write-Host "   窗口标题：「$($w.MainWindowTitle)」"
