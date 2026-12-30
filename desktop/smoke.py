@@ -8,6 +8,7 @@
 import os
 import sys
 import time
+import traceback
 
 if not getattr(sys, "frozen", False):   # 应用包里 desktop/launcher.py 已经把程序目录里的 workbench/ 加进 sys.path；直接用 python 跑时用仓库里的源码
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "workbench"))
@@ -22,13 +23,19 @@ PID = "demo-04-lesson"
 
 
 def wait(pid):
+    last = None
     while True:
         st = P.status(pid)
         if not (st.get("running") or st.get("queued")): return st
+        latest = st["log"][-1:] or ["starting"]
+        if latest != last:
+            print(latest[0][:280], flush=True)
+            last = latest
         time.sleep(2)
 
 
 def main():
+    print("Loading examples", flush=True)
     made = EX.auto_first_run()   # 和第一次打开窗口时一样：数据目录是空的就载入示例
     if PID not in (made.get("projects") or []) and not (OP.PROJECTS / PID).exists():
         sys.exit("示例项目没有载入")
@@ -36,14 +43,17 @@ def main():
     intern = "demo-01-intern"
     settings = P.load(intern)
     timeline = P.jload(P.W(intern)/"timeline.json")
+    print("Checking demo 01", flush=True)
     P.TE.require_current(P, intern, settings, timeline)
     P.delivery.check_preview(P, intern, timeline)
     if not settings.get("voice_audio") or not (P.pdir(intern)/"raw"/settings["voice_audio"]).is_file():
         sys.exit("01 示例缺少本地旁白")
     for pid in ("demo-02-vlog", "demo-03-mix"):
+        print("Checking", pid, flush=True)
         view = assembly.handle(P, pid, {"act": "view"})
         if not view["ready"] or view["plan_issue"] or not view["timeline"]["clips"]:
             sys.exit(f"{pid} 示例预览或素材索引异常")
+    print("Running demo 04", flush=True)
     if not P.run(PID, [s for s, _ in P.STAGES if s != "push"]): sys.exit("示例项目已经在运行")
     st = wait(PID)
     ran = [s for s, _ in P.STAGES if s != "push"]
@@ -69,5 +79,25 @@ def main():
 
 W = P.W
 
+def diagnose_wait():
+    import threading
+    for thread in threading.enumerate():
+        print("Waiting thread", thread.name, file=sys.stderr, flush=True)
+        if thread.ident in sys._current_frames():
+            traceback.print_stack(sys._current_frames()[thread.ident], file=sys.stderr)
+    sys.stderr.flush()
+    os._exit(1)
+
+
 if __name__ == "__main__":
-    main()
+    import threading
+    watchdog = threading.Timer(300, diagnose_wait)
+    watchdog.daemon = True
+    watchdog.start()
+    try:
+        main()
+    except Exception:
+        traceback.print_exc()
+        sys.exit(1)
+    finally:
+        watchdog.cancel()
