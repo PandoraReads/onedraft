@@ -79,25 +79,10 @@ def main():
 
 W = P.W
 
-def diagnose_wait():
-    import threading
-    for thread in threading.enumerate():
-        print("Waiting thread", thread.name, file=sys.stderr, flush=True)
-        if thread.ident in sys._current_frames():
-            traceback.print_stack(sys._current_frames()[thread.ident], file=sys.stderr)
-    sys.stderr.flush()
-    os._exit(1)
-
-
 if __name__ == "__main__":
-    import threading
-    watchdog = threading.Timer(300, diagnose_wait)
-    watchdog.daemon = True
-    watchdog.start()
+    # PyInstaller windowed builds can open an invisible error dialog on CI.
     try:
         main()
     except Exception:
         traceback.print_exc()
         sys.exit(1)
-    finally:
-        watchdog.cancel()
