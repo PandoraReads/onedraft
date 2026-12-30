@@ -73,6 +73,11 @@ jobs:
             "OneDraft.exe 的文件版本：$((Get-Item $exe).VersionInfo.ProductVersion)"
             "开始菜单里的快捷方式：$(Test-Path (Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\OneDraft\OneDraft.lnk'))"
 
+            $chrome = Join-Path $app '_internal\chromium'
+            icacls.exe $chrome
+            icacls.exe $chrome /grant '*S-1-15-2-2:(OI)(CI)(RX)'
+            if ($LASTEXITCODE -ne 0) { throw 'ACL update failed' }
+            icacls.exe $chrome
             # 起起来：服务应答、窗口是包里的 Chromium 开的、关窗后退出干净
             $a = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'desktop\check_window.ps1', '-AppDir', $app,
                    '-Shot', (Join-Path $env:RUNNER_TEMP 'od-shot\window.png'), '-Port', '8899')
