@@ -1,4 +1,7 @@
 """FFmpeg presenter layers, using the draft's window shapes and motion samples."""
+from pathlib import Path
+import subprocess
+import sys
 import tempfile
 
 from preview_window import filters, geometry
@@ -10,17 +13,25 @@ def render(run, command, folder):
     """Keep large filter graphs below the host's command-line length limit."""
     pos = command.index("-filter_complex")
     graph = command[pos+1]
-    if len(graph.encode())<65536:
+    if sys.platform == "win32":
+        # CreateProcessW counts UTF-16 code units, including the terminating null.
+        inline = len(subprocess.list2cmdline(command).encode("utf-16-le")) < 32767 * 2
+    else:
+        inline = len(graph.encode()) < 65536
+    if inline:
         return run(command)
-    with tempfile.NamedTemporaryFile(mode="w",encoding="utf-8",dir=folder,suffix=".ffgraph") as file:
-        file.write(graph)
-        file.flush()
+    stream = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=folder, suffix=".ffgraph", delete=False)
+    try:
+        with stream:
+            stream.write(graph)
         try:
-            return run([*command[:pos],"-/filter_complex",file.name,*command[pos+2:]])
+            return run([*command[:pos], "-/filter_complex", stream.name, *command[pos+2:]])
         except RuntimeError as error:
             if "Unrecognized option" not in str(error):
                 raise
-            return run([*command[:pos],"-filter_complex_script",file.name,*command[pos+2:]])
+            return run([*command[:pos], "-filter_complex_script", stream.name, *command[pos+2:]])
+    finally:
+        Path(stream.name).unlink(missing_ok=True)
 
 
 def expression(points,index,base):
