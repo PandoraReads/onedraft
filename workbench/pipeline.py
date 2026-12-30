@@ -2385,7 +2385,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         last="trapprox"
     sub_i = len(fc)   # 字幕链的下标：万一字幕滤镜报错，回退分支要替换它（它后面还有混音链，不能用 fc[-1]）
     if has_subs and body:
-        fc.append(f"[{last}]subtitles='{str(ass).replace(chr(39), chr(92) + chr(39)).replace(':', chr(92) + ':')}'[vout]")
+        fc.append(f"[{last}]subtitles='{OP.ffmpeg_filter_path(ass)}'[vout]")
     else:
         fc.append(f"[{last}]null[vout]")
     # ---- 混音：BGM（说话压低 / 口播停顿抬高 / 重点句前先收）+ 音效，规则与 engine/compile.py 推剪映时一致 ----

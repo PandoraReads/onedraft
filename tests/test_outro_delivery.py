@@ -9,7 +9,7 @@ from test_cut_delivery import P, compiler
 
 class OutroDelivery(unittest.TestCase):
     def test_spoken_base_is_not_stretched(self):
-        with tempfile.TemporaryDirectory() as tmp,patch.object(P,"PROJECTS",Path(tmp).resolve()/"projects"),patch.object(compiler,"DRAFTS",tmp):
+        with tempfile.TemporaryDirectory(prefix="OneDraft test's ") as tmp,patch.object(P,"PROJECTS",Path(tmp).resolve()/"projects"),patch.object(compiler,"DRAFTS",tmp):
             self.enterContext(patch.object(P.OP,"DATA_ROOT",Path(tmp).resolve()))
             pid=P.create("片尾测试",mode="talking",aspect="16x9")
             project=P.pdir(pid)
@@ -32,6 +32,7 @@ class OutroDelivery(unittest.TestCase):
             st=P.status(pid)
             for stage in (P.stage_align,P.stage_layouts,P.stage_broll,P.stage_timeline,P.stage_preview):
                 stage(pid,st)
+            self.assertFalse(st.get("preview_warning"), st.get("preview_warning"))
             tl=P.jload(work/"timeline.json")
             self.assertEqual((work/"roughcut.json").read_bytes(),cuts)
             outro=next(o for o in tl["overlays"] if o.get("clip_id")=="S2")
