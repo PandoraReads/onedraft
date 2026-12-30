@@ -1,0 +1,9 @@
+{
+  "props": {
+    "speed": 1,
+    "softness": 0.5,
+    "intensity": 0.45,
+    "noise": 0.25,
+    "colorBack": "#0d0221"
+  }
+}

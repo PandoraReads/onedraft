@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"cols\": 48, \"density\": 0.24, \"framesPerGeneration\": 5, \"gap\": 0.16, \"seed\": 7, \"background\": \"#111111\", \"color\": \"#FFFFFF\", \"accent\": \"#E5322D\"}"};

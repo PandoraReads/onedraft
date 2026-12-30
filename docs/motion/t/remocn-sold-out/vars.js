@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"unit\": \"LEFT\", \"warning\": \"LOW STOCK\", \"stamp\": \"SOLD OUT\", \"lead\": \"Restocking:\", \"tail\": \"every launch.\", \"stock\": 128, \"hold\": 6, \"angle\": -11}"};

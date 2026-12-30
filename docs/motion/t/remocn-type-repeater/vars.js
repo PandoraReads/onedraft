@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"text\": \"Repeat\", \"mode\": \"tunnel\", \"accent\": \"#fafafa\", \"copies\": 12, \"fontSize\": 110}"};

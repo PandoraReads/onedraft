@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"eyebrow\": \"The all-new\", \"tagline\": \"Launch-video scenes, ready to render.\", \"sweep\": 40, \"glow\": 6, \"accent\": \"#3B5BFD\", \"lightColor\": \"#e0202e\"}"};

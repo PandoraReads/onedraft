@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"unit\": \"tiles\", \"zoom\": 2.8, \"accent\": \"#3B5BFD\"}"};

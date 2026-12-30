@@ -29,7 +29,7 @@ order: 7
 
 ## 工作台
 
-从可用目录选 data-bar、data-blocks、compare-card、workflow-flow 等。填数据前核对变量和单位，缺失数字不要补造。
+从可用目录选 data-bar、compare-card、workflow-flow 等。填数据前核对变量和单位，缺失数字不要补造。
 
 
 ## 验收

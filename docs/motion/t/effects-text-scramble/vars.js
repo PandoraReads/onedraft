@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"text\": \"READ\", \"subtitle\": \"替换字符后还原原字\"}"};

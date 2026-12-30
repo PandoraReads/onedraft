@@ -1,0 +1,27 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "source", "type": "string", "label": "图解数据 (EDD)", "default": "viz impact \"Faster Releases\" {\n  cause \"Weekly ship cadence\" { icon: rocket }\n  item \"Happier customers\" \"Fixes land in days, not months\" { icon: heart }\n  item \"Tighter feedback\" \"Real usage guides the roadmap\" { icon: chat }\n  item \"Team momentum\" \"Small wins compound\" { icon: trend-up }\n}"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+#root {width: __W__px; height: __H__px; background: #f6f5f2}
+#viz-host {position:absolute; inset:0; color:#582f2c; font-family:system-ui,sans-serif}
+#viz-host[data-error] {display:grid; place-items:center; font-size:32px}
+#viz-host text {font-family:system-ui, "PingFang SC", "Microsoft YaHei", sans-serif !important}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+<div id="layer"><div id="viz-host" data-type="impact"></div></div>
+</div>
+<script type="text/plain" id="viz-default">viz impact "Faster Releases" {
+  cause "Weekly ship cadence" { icon: rocket }
+  item "Happier customers" "Fixes land in days, not months" { icon: heart }
+  item "Tighter feedback" "Real usage guides the roadmap" { icon: chat }
+  item "Team momentum" "Small wins compound" { icon: trend-up }
+}</script>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<!--OD_VIZ_GALLERY-->
+</body>
+</html>

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"count\": 30, \"gravity\": 1, \"seed\": 7, \"accentColor\": \"#E5322D\", \"backgroundColor\": \"#111111\"}"};

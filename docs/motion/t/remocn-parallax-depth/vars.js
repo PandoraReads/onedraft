@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"distance\": 0.5, \"push\": 0.16, \"seed\": 3, \"skyColor\": \"#111111\", \"sunColor\": \"#E5322D\"}"};

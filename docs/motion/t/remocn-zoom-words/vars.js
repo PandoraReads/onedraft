@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"fontSize\": 64, \"wordGap\": 12, \"zoom\": 2.2, \"anchor\": 0.5, \"blur\": 0.04, \"color\": \"#cfc2ff\", \"text\": \"Words in motion\"}"};

@@ -49,49 +49,6 @@ L["breaking-news"] = dict(
 )
 
 # ---------------------------------------------------------------- 2 博物馆展览
-L["museum-exhibit"] = dict(
-    label="展品陈列", ref="X20 博物馆展览",
-    vars=V(("title", "标题", "我用过的 3 代笔记工具"),
-           ("items", "展品 JSON：[{icon, name, year?, note?}]，2–4 件", [
-               {"icon": "📓", "name": "纸质笔记本", "year": "2015", "note": "写完就找不到"},
-               {"icon": "🟩", "name": "Evernote", "year": "2018", "note": "越用越乱"},
-               {"icon": "💎", "name": "Obsidian", "year": "2022", "note": "双链 + 本地"}]),
-           ("bg", "背景：paper / green / white", "paper")),
-    css="""  .mx-ic { position: absolute; display: flex; align-items: center; justify-content: center; }
-  .mx-pl { position: absolute; text-align: center; line-height: 1.25; }
-  .mx-pl b { display: block; font-weight: 900; }
-  .mx-pl i { font-style: normal; color: var(--ink-soft); display: block; }
-  .mx-spot { position: absolute; pointer-events: none; background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.55), transparent 70%); mix-blend-mode: soft-light; }""",
-    js="""
-    const it = K.parse(K.V.items), n = it.length;
-    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
-    const top = T.bottom + 40 * S, bottom = H * .93;
-    const cols = portrait ? 1 : n, rows = portrait ? n : 1;
-    const cw = portrait ? W * .8 : W * .86 / n, ch = (bottom - top) / rows;
-    it.forEach((m, i) => {
-      const cx = portrait ? W / 2 : W * .07 + cw * (i + .5), y0 = portrait ? top + ch * i : top, t = 1.1 + i * .9;
-      const icS = Math.min(ch * (portrait ? .5 : .34), cw * .5), py = y0 + ch * (portrait ? .62 : .66);
-      const spot = K.el('mx-spot', null, { left: cx - cw * .45 + 'px', top: y0 + 'px', width: cw * .9 + 'px', height: py - y0 + 20 * S + 'px' });
-      tl.fromTo(spot, { opacity: 0 }, { opacity: 1, duration: .4 }, t);
-      const pw = Math.min(cw * .62, icS * 1.6), ph = 26 * S;
-      K.card(tl, { x: cx - pw / 2, y: py, w: pw, h: ph }, t + .1);
-      K.card(tl, { x: cx - pw * .38, y: py + ph, w: pw * .76, h: (portrait ? ch * .1 : ch * .14) }, t + .15);
-      const ic = K.el('mx-ic', m.icon || '◆', { left: cx - icS / 2 + 'px', top: py - icS - 6 * S + 'px', width: icS + 'px', height: icS + 'px', fontSize: icS * .78 + 'px' });
-      tl.fromTo(ic, { opacity: 0, y: -40 * S }, { opacity: 1, y: 0, duration: .5, ease: 'bounce.out' }, t + .25);
-      const fs = Math.min((portrait ? 52 : 40) * S, cw * .09);
-      const plw = portrait ? W * .32 : cw * .86;
-      const pl = K.el('mx-pl', null, portrait ? { left: cx + pw / 2 + 30 * S + 'px', top: py - icS * .7 + 'px', width: plw + 'px', fontSize: fs + 'px', textAlign: 'left' }
-                                              : { left: cx - plw / 2 + 'px', top: py + ph + ch * .17 + 'px', width: plw + 'px', fontSize: fs + 'px' });
-      pl.innerHTML = `<b>${(m.name || '').replace(/</g, '&lt;')}</b>${m.year ? `<i>${m.year}</i>` : ''}${m.note ? `<i>${m.note.replace(/</g, '&lt;')}</i>` : ''}`;
-      tl.fromTo(pl, { opacity: 0, y: 12 * S }, { opacity: 1, y: 0, duration: .35 }, t + .55);
-    });
-""",
-    dur=lambda d: round(1.1 + len(d["items"]) * 0.9 + 0.5 + 2.2, 2),
-    examples={"note-tools": {"title": "我用过的 3 代笔记工具", "items": [
-        {"icon": "📓", "name": "纸质笔记本", "year": "2015", "note": "写完就找不到"},
-        {"icon": "🟩", "name": "Evernote", "year": "2018", "note": "越用越乱"},
-        {"icon": "💎", "name": "Obsidian", "year": "2022", "note": "双链 + 本地"}]}},
-)
 
 # ---------------------------------------------------------------- 3 图标卡点
 L["pictogram-beats"] = dict(

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"platform\": \"mac\", \"accent\": \"#0a84ff\", \"size\": 64, \"linger\": 30, \"x\": 0.5, \"y\": 0.86}"};

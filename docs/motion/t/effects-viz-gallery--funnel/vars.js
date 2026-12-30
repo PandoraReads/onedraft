@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz funnel \"Sales Funnel\" {\n  input: \"Potential customers\"\n  output: \"Closed deals\"\n  item \"Awareness\" 5000\n  item \"Interest\" 1800\n  item \"Evaluation\" 420\n  item \"Negotiation\" 120\n  item \"Won\" 38\n}"};

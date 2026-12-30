@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"value\": \"10×\", \"shape\": \"text\", \"lineSpacing\": 7, \"angle\": 11, \"accent\": \"#3B5BFD\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz lens \"Research Focus\" {\n  item \"Interviews\" { icon: chat }\n  item \"Surveys\" { icon: doc }\n  item \"Analytics\" { icon: chart }\n  output \"Insight report\" { icon: bulb }\n}"};

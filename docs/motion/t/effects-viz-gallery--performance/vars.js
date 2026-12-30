@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz performance \"Quarterly KPIs\" {\n  summary: \"All three programs are trending above target.\"\n  item \"Uptime\" 99 \"Rolling 90-day availability\" { icon: shield }\n  item \"NPS\" 62 \"Promoters minus detractors\" { icon: heart }\n  item \"Velocity\" 85 \"Committed vs delivered\" { icon: rocket }\n}"};

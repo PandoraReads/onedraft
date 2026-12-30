@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"label\": \"已完成的阅读笔记\", \"caption\": \"截至本周\", \"value\": 128, \"prefix\": \"\", \"suffix\": \" 条\"}"};

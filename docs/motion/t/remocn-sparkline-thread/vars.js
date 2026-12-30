@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"metric\": \"+212%\", \"label\": \"weekly renders\", \"stagger\": 2, \"drawDuration\": 42, \"accent\": \"#3B5BFD\"}"};

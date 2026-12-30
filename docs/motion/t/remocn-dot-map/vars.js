@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"label\": \"countries\", \"count\": 142, \"sweep\": 66, \"accent\": \"#3B5BFD\"}"};

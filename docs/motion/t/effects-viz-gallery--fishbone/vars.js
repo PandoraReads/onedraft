@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz fishbone \"Why Releases Slip\" {\n  bone \"People\" { item \"Training gaps\"; item \"Turnover\" }\n  bone \"Process\" { item \"No code review\"; item \"Manual QA\" }\n  bone \"Tools\" { item \"Flaky CI\"; item \"Slow builds\" }\n  bone \"Environment\" { item \"Noisy office\"; item \"Constant interrupts\" }\n}"};

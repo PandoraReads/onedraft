@@ -86,88 +86,8 @@ L["transit-map"] = dict(
 )
 
 # ---------------------------------------------------------------- 2 层层放大
-L["map-explainer"] = dict(
-    label="层层放大", ref="Lemo 立体地图解说：从全景一层层推进到一个点，最后给出关键数字",
-    vars=V(("levels", "层级 JSON：从大到小 [\"…\"] 2–5 层", ["整个互联网", "短视频平台", "知识类博主", "AI 赛道", "你"]),
-           ("callout", "最后的关键数字 JSON：{label, value}", {"label": "每天新增的 AI 视频", "value": "3 万条"}),
-           BG),
-    css=TXT + """
-  .me-plane { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-  .me-f { position: absolute; border-style: solid; border-color: var(--ink); background: var(--card); }
-  .me-l { position: absolute; left: 0; top: 0; font-weight: 900; color: var(--on-accent, var(--ink)); white-space: nowrap; }
-  .me-c { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; color: var(--on-accent, var(--ink)); background: var(--accent-fill, var(--marker)); border: 3px solid var(--ink); border-radius: .4em; text-align: center; }
-  .me-c small { font-weight: 800; font-size: .4em; }""",
-    js="""
-    const lv = (K.parse(K.V.levels) || []).slice(0, 5), n = lv.length, co = K.parse(K.V.callout) || {};
-    const cols = ['--pen-blue', '--marker', '--pen-red', '--accent-fill', '--ink-soft'].map(C).filter(Boolean);
-    // 世界坐标里的嵌套画框（每层是上一层的 1/k，偏右下）；镜头用 onUpdate 换算成屏幕坐标，边框和字号保持不变
-    const k = 3.2, mw = W * .86, mh = H * (portrait ? .62 : .72), mx = (W - mw) / 2, my = H * .1, fr = [];
-    let x = 0, y = 0, w = mw, h = mh;
-    lv.forEach((l, i) => {
-      const f = K.el('me-f', null, { borderWidth: 4 * S + 'px', borderRadius: 18 * S + 'px', background: i ? C('--card') : C('--paper') });
-      const lb = K.el('me-l', l, { fontSize: (portrait ? 46 : 42) * S + 'px', background: cols[i % cols.length] || C('--marker'), padding: `${4 * S}px ${14 * S}px`, borderRadius: 8 * S + 'px' });
-      fr.push({ x, y, w, h, f, lb });
-      const nw = w / k, nh = h / k; x = x + w * .58 - nw / 2; y = y + h * .58 - nh / 2; w = nw; h = nh;
-    });
-    const cam = { s: 1, x: 0, y: 0 };
-    const cfg = (i) => { const q = fr[i], sc = mw / q.w; return { s: sc, x: q.x, y: q.y }; };
-    const draw = () => fr.forEach((q) => { const L = mx + (q.x - cam.x) * cam.s, Tp = my + (q.y - cam.y) * cam.s, Wd = q.w * cam.s, Hd = q.h * cam.s;
-      Object.assign(q.f.style, { left: L + 'px', top: Tp + 'px', width: Wd + 'px', height: Hd + 'px', display: Wd < 6 ? 'none' : 'block' });
-      Object.assign(q.lb.style, { left: L + 14 * S + 'px', top: Tp + 12 * S + 'px', display: Wd < 260 * S ? 'none' : 'block' }); });
-    Object.assign(cam, cfg(0)); draw();
-    tl.fromTo(fr.map((q) => q.f), { opacity: 0 }, { opacity: 1, duration: .3 }, .1);
-    for (let i = 1; i < n; i++) { const c = cfg(i); tl.to(cam, { s: c.s, x: c.x, y: c.y, duration: 1.0, ease: 'power2.inOut', onUpdate: draw }, .4 + (i - 1) * 1.3 + .3); }
-    tl.call(() => { Object.assign(cam, cfg(0)); draw(); }, null, 0);
-    const tc = .4 + n * 1.3;
-    if (co.value) { const w2 = W * (portrait ? .7 : .4), h2 = w2 * .45, c = K.el('me-c', null, { left: W / 2 - w2 / 2 + 'px', top: my + mh * .45 + 'px', width: w2 + 'px', height: h2 + 'px', fontSize: h2 * .38 + 'px' });
-      c.innerHTML = `<small></small><span></span>`; c.querySelector('small').textContent = co.label || ''; c.querySelector('span').textContent = co.value;
-      tl.fromTo(c, { opacity: 0, scale: .6 }, { opacity: 1, scale: 1, duration: .45, ease: 'back.out(2)' }, tc); }
-""",
-    dur=lambda d: round(.4 + len(_l(d, "levels")[:5]) * 1.3 + 2.4, 2),
-    examples={"zoom": {"levels": ["整个互联网", "短视频平台", "知识类博主", "AI 赛道", "你"], "callout": {"label": "每天新增的 AI 视频", "value": "3 万条"}}},
-)
 
 # ---------------------------------------------------------------- 3 卫星前后对比
-L["satellite-briefing"] = dict(
-    label="卫星前后对比", ref="Lemo 卫星简报：同一块地方，前后两张俯视图用滑块对比",
-    vars=V(("place", "左上角地点 / 对象", "我的待办清单"),
-           ("before", "之前 JSON：{label, size: 0–1}", {"label": "2025 年 1 月", "size": .85}),
-           ("after", "之后 JSON：{label, size: 0–1}", {"label": "2026 年 1 月", "size": .25}),
-           ("stat", "结论数字（可空）", "-70%"),
-           BG),
-    css=TXT + """
-  .sb-hd { position: absolute; font-weight: 800; color: #9EF0C8; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; white-space: nowrap; text-shadow: 0 0 4px #000; }
-  .sb-tag { position: absolute; font-weight: 900; color: #fff; background: rgba(0,0,0,.55); padding: .1em .5em; white-space: nowrap; }
-  .sb-st { position: absolute; font-weight: 900; color: #fff; background: var(--pen-red); padding: .05em .4em; white-space: nowrap; }""",
-    js="""
-    const A = K.parse(K.V.before) || {}, B = K.parse(K.V.after) || {};
-    const fx = W * .05, fy = H * (portrait ? .12 : .08), fw = W * .9, fh = H * (portrait ? .7 : .8), cx = fx + fw / 2, cy = fy + fh / 2;
-    // 地块：沙地底色 + 一块不规则「水面」，大小由 size 决定
-    const blob = (sz, seed) => { let d = ''; const R = Math.min(fw / 1.4, fh) * .45 * Math.sqrt(sz), m = 24; for (let i = 0; i <= m; i++) { const a = i / m * Math.PI * 2, r = R * (1 + .18 * Math.sin(a * 3 + seed) + .1 * Math.cos(a * 5 + seed * 2)); d += (i ? ' L ' : 'M ') + (cx + Math.cos(a) * r * 1.2) + ' ' + (cy + Math.sin(a) * r * .85); } return d + ' Z'; };
-    const mk = (sz, seed, clip) => { const g = SV('g'); document.getElementById('ink').appendChild(g);
-      K.path(K.shape(fx, fy, fw, fh, 0), null, 0, '#C9B48A', g);
-      for (let i = 0; i < 40; i++) { const x = fx + fw * K.rnd(), y = fy + fh * K.rnd(), r = (6 + 20 * K.rnd()) * S; const d = K.path(K.roughEllipse(x, y, r, r * .7, 0), null, 0, '#B59C70', g); d.setAttribute('opacity', .6); }
-      K.path(blob(sz, seed), '#1E4F6E', 3 * S, '#2C6E91', g);
-      if (clip) g.setAttribute('clip-path', 'url(#sbclip)'); return g; };
-    const defs = SV('defs'), cp = SV('clipPath'); cp.setAttribute('id', 'sbclip'); const cr = SV('rect'); cr.setAttribute('x', fx); cr.setAttribute('y', fy); cr.setAttribute('height', fh); cr.setAttribute('width', fw); cp.appendChild(cr); defs.appendChild(cp); document.getElementById('ink').appendChild(defs);
-    const gA = mk(+A.size || .8, 1, false), gB = mk(+B.size || .3, 1, true);
-    const fr = K.path(K.shape(fx, fy, fw, fh, 0), C('--ink'), 4 * S);
-    tl.fromTo([gA, fr], { opacity: 0 }, { opacity: 1, duration: .4 }, .1);
-    // 滑块：后图从右往左盖过来
-    const line = K.path(`M 0 ${fy} L 0 ${fy + fh}`, '#fff', 4 * S);
-    const o = { f: 0 }; const upd = () => { const x = fx + fw * (1 - o.f); cr.setAttribute('x', x); cr.setAttribute('width', fw * o.f); line.setAttribute('transform', `translate(${x},0)`); };
-    upd(); tl.to(o, { f: .5, duration: 1.2, ease: 'power2.inOut', onUpdate: upd }, 1.4); tl.to(o, { f: 1, duration: 1.0, ease: 'power2.inOut', onUpdate: upd }, 3.2);
-    const fs = (portrait ? 34 : 30) * S;
-    const tA = K.el('sb-tag', A.label || '之前', { left: fx + 16 * S + 'px', top: fy + fh - 60 * S + 'px', fontSize: fs + 'px' });
-    const tB = K.el('sb-tag', B.label || '之后', { top: fy + fh - 60 * S + 'px', fontSize: fs + 'px' }); tB.style.left = fx + fw - tB.offsetWidth - 16 * S + 'px';
-    tl.fromTo(tA, { opacity: 0 }, { opacity: 1, duration: .3 }, .5); tl.fromTo(tB, { opacity: 0 }, { opacity: 1, duration: .3 }, 1.6); tl.to(tA, { opacity: 0, duration: .2 }, 3.4);
-    const hd = K.el('sb-hd', `SAT-7  ${K.V.place || ''}  ⌖ 34.2N 118.4E`, { left: fx + 16 * S + 'px', top: fy + 14 * S + 'px', fontSize: fs * .85 + 'px' });
-    tl.fromTo(hd, { opacity: 0 }, { opacity: 1, duration: .3 }, .3);
-    if (K.V.stat) { const s = K.el('sb-st', K.V.stat, { fontSize: (portrait ? 110 : 100) * S + 'px' }); s.style.left = cx - s.offsetWidth / 2 + 'px'; s.style.top = cy - s.offsetHeight / 2 + 'px'; tl.fromTo(s, { opacity: 0, scale: 1.5 }, { opacity: 1, scale: 1, duration: .4, ease: 'power3.out' }, 4.4); }
-""",
-    dur=lambda d: 7.0,
-    examples={"todo": {"place": "我的待办清单", "before": {"label": "2025 年 1 月", "size": .85}, "after": {"label": "2026 年 1 月", "size": .25}, "stat": "-70%"}},
-)
 
 # ---------------------------------------------------------------- 4 点云扫描
 L["lidar-survey"] = dict(
@@ -210,81 +130,8 @@ L["lidar-survey"] = dict(
 )
 
 # ---------------------------------------------------------------- 5 条纹数据（数据叙事）
-L["data-stripes"] = dict(
-    label="色条数据", ref="Lemo 数据叙事：每个数据是一根色条，颜色深浅就是故事，再逐个标注",
-    vars=V(("title", "标题", "我这一年每周的发布数"),
-           ("values", "数据 JSON：[数字…] 8–60 个", [1, 0, 2, 1, 1, 2, 3, 2, 1, 3, 4, 3, 2, 4, 5, 4, 3, 5, 6, 5, 7, 6, 5, 8, 7, 9, 8, 10, 9, 12]),
-           ("labels", "两端标签 JSON：[左, 右]（可空）", ["1 月", "12 月"]),
-           ("notes", "标注 JSON：[{at: 第几根（从 0 开始）, text}] 0–3 条", [{"at": 13, "text": "开始用 Bot"}, {"at": 29, "text": "一周 12 条"}]),
-           BG),
-    css=TXT + """
-  .ds-n { position: absolute; font-weight: 900; color: var(--ink); white-space: nowrap; background: var(--card); border: 2px solid var(--ink); padding: .1em .45em; border-radius: .3em; }""",
-    js="""
-    const v = K.parse(K.V.values) || [], n = v.length, lb = K.parse(K.V.labels) || [], nt = (K.parse(K.V.notes) || []).slice(0, 3);
-    const T = K.title(K.V.title || ''); K.animTitle(tl, T, .1);
-    const top = T.bottom + (portrait ? 160 : 110) * S, bot = H * (portrait ? .82 : .84), x0 = W * .05, x1 = W * .95, bw = (x1 - x0) / n;
-    const mn = Math.min(...v), mx = Math.max(...v), lerp = (a, b, f) => a.map((x, i) => Math.round(x + (b[i] - x) * f));
-    const cold = [42, 84, 160], mid = [240, 236, 228], hot = [200, 40, 50];
-    const colOf = (x) => { const f = (x - mn) / ((mx - mn) || 1); const c = f < .5 ? lerp(cold, mid, f * 2) : lerp(mid, hot, (f - .5) * 2); return `rgb(${c.join(',')})`; };
-    const bars = v.map((x, i) => { const p = K.path(K.shape(x0 + i * bw, top, bw + .8, bot - top, 0), null, 0, colOf(x)); return p; });
-    tl.fromTo(bars, { opacity: 0, scaleY: 0, svgOrigin: `${W / 2} ${bot}` }, { opacity: 1, scaleY: 1, duration: .3, stagger: { amount: 1.6 } }, .6);
-    const fs = (portrait ? 30 : 28) * S;
-    if (lb[0]) { const a = K.el('c-sub', lb[0], { left: x0 + 'px', top: bot + 12 * S + 'px', fontSize: fs + 'px' }); tl.fromTo(a, { opacity: 0 }, { opacity: 1, duration: .3 }, .6); }
-    if (lb[1]) { const b = K.el('c-sub', lb[1], { top: bot + 12 * S + 'px', fontSize: fs + 'px' }); b.style.left = x1 - b.offsetWidth + 'px'; tl.fromTo(b, { opacity: 0 }, { opacity: 1, duration: .3 }, 2.2); }
-    nt.forEach((q, k) => {
-      const i = Math.max(0, Math.min(n - 1, +q.at || 0)), x = x0 + (i + .5) * bw, t = 2.6 + k * 1.0;
-      const mk = K.drawable(K.path(`M ${x} ${bot} L ${x} ${top - 30 * S}`, C('--ink'), K.SW * .7)); tl.to(mk, { strokeDashoffset: 0, duration: .35 }, t);
-      const e = K.el('ds-n', q.text || '', { fontSize: fs * 1.2 + 'px' }); e.style.left = Math.max(x0, Math.min(x1 - e.offsetWidth, x - e.offsetWidth / 2)) + 'px'; e.style.top = top - 40 * S - e.offsetHeight - (k % 2) * (e.offsetHeight + 10 * S) + 'px';
-      tl.fromTo(e, { opacity: 0, y: 10 * S }, { opacity: 1, y: 0, duration: .3 }, t + .25);
-      tl.to(bars.filter((_, j) => j !== i), { opacity: .55, duration: .2 }, t); tl.to(bars, { opacity: 1, duration: .2 }, t + .8);
-    });
-""",
-    dur=lambda d: round(2.6 + len(_l(d, "notes")[:3]) * 1.0 + 2.0, 2),
-    examples={"weekly": {"title": "我这一年每周的发布数", "values": [1, 0, 2, 1, 1, 2, 3, 2, 1, 3, 4, 3, 2, 4, 5, 4, 3, 5, 6, 5, 7, 6, 5, 8, 7, 9, 8, 10, 9, 12],
-                         "labels": ["1 月", "12 月"], "notes": [{"at": 13, "text": "开始用 Bot"}, {"at": 29, "text": "一周 12 条"}]}},
-)
 
 # ---------------------------------------------------------------- 6 数据实物化（方块堆叠）
-L["data-blocks"] = dict(
-    label="方块堆数据", ref="Lemo 数据实物化：数据变成一块块方块，一年年往上堆，看谁反超",
-    vars=V(("title", "标题", "两种做法，谁先赢"),
-           ("labels", "横轴 JSON：[\"…\"] 3–8 个", ["1月", "2月", "3月", "4月", "5月", "6月"]),
-           ("a", "第一组 JSON：{name, values: [...]}", {"name": "手动剪", "values": [4, 4, 5, 5, 5, 6]}),
-           ("b", "第二组 JSON：{name, values: [...]}", {"name": "用工作台", "values": [1, 2, 4, 6, 9, 12]}),
-           ("cross", "反超那一格的标注（可空）", "4 月反超"),
-           BG),
-    css=TXT + """
-  .db-k { position: absolute; font-weight: 900; white-space: nowrap; display: flex; align-items: center; gap: .4em; }
-  .db-k i { width: .8em; height: .8em; display: inline-block; border: 2px solid var(--ink); }
-  .db-x { position: absolute; font-weight: 900; color: #fff; background: var(--pen-red); padding: .1em .5em; border-radius: .3em; white-space: nowrap; }""",
-    js="""
-    const lb = K.parse(K.V.labels) || [], A = K.parse(K.V.a) || {}, B = K.parse(K.V.b) || {}, n = lb.length;
-    const T = K.title(K.V.title || ''); K.animTitle(tl, T, .1);
-    const top = T.bottom + 110 * S, bot = H * .86, x0 = W * .08, x1 = W * .94, cw = (x1 - x0) / n;
-    const av = A.values || [], bv = B.values || [], mx = Math.max(...av, ...bv, 1);
-    const unit = Math.min((bot - top) / mx, cw * .38), bw = Math.min(cw * .36, unit * 1.6), ca = C('--pen-blue'), cb = C('--pen-red'), dk = C('--ink');
-    const cube = (x, y, w, h, col) => { const d = w * .25; const g = SV('g'); document.getElementById('ink').appendChild(g);
-      K.path(`M ${x} ${y} L ${x + d} ${y - d} L ${x + w + d} ${y - d} L ${x + w} ${y} Z`, dk, 1.5 * S, col, g).setAttribute('fill-opacity', .65);
-      K.path(`M ${x + w} ${y} L ${x + w + d} ${y - d} L ${x + w + d} ${y + h - d} L ${x + w} ${y + h} Z`, dk, 1.5 * S, col, g).setAttribute('fill-opacity', .45);
-      K.path(K.shape(x, y, w, h, 0), dk, 1.5 * S, col, g); return g; };
-    let crossI = -1; av.forEach((v, i) => { if (crossI < 0 && i && bv[i] > v && bv[i - 1] <= av[i - 1]) crossI = i; });
-    lb.forEach((l, i) => {
-      const t = .6 + i * .45, cx = x0 + cw * (i + .5);
-      [[av[i] || 0, ca, -1], [bv[i] || 0, cb, 1]].forEach(([v, col, s]) => {
-        for (let k = 0; k < v; k++) { const g = cube(cx + s * bw * .55 - bw / 2, bot - (k + 1) * unit, bw, unit, col); tl.fromTo(g, { opacity: 0, y: -40 * S }, { opacity: 1, y: 0, duration: .18, ease: 'bounce.out' }, t + k * .03); }
-      });
-      const e = K.el('c-sub', l, { fontSize: (portrait ? 28 : 26) * S + 'px' }); e.style.left = cx - e.offsetWidth / 2 + 'px'; e.style.top = bot + 10 * S + 'px'; tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .2 }, t);
-    });
-    const fs = (portrait ? 36 : 32) * S;
-    [[A.name, ca], [B.name, cb]].forEach(([nm, col], k) => { const e = K.el('db-k', null, { fontSize: fs + 'px', color: col }); e.innerHTML = `<i style="background:${col}"></i>`; e.appendChild(document.createTextNode(nm || ''));
-      e.style.left = x0 + k * W * .3 + 'px'; e.style.top = T.bottom + 30 * S + 'px'; tl.fromTo(e, { opacity: 0 }, { opacity: 1, duration: .3 }, .4); });
-    if (crossI >= 0 && K.V.cross) { const cx = x0 + cw * (crossI + .5), e = K.el('db-x', K.V.cross, { fontSize: fs + 'px' }); e.style.left = cx - e.offsetWidth / 2 + 'px'; e.style.top = bot - (bv[crossI] + 1.5) * unit - e.offsetHeight + 'px';
-      tl.fromTo(e, { opacity: 0, scale: .5 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(2.5)' }, .6 + n * .45 + .4); }
-""",
-    dur=lambda d: round(.6 + len(_l(d, "labels")) * .45 + 2.6, 2),
-    examples={"vs": {"title": "两种做法，谁先赢", "labels": ["1月", "2月", "3月", "4月", "5月", "6月"],
-                     "a": {"name": "手动剪", "values": [4, 4, 5, 5, 5, 6]}, "b": {"name": "用工作台", "values": [1, 2, 4, 6, 9, 12]}, "cross": "4 月反超"}},
-)
 
 # ---------------------------------------------------------------- 7 表格动画
 L["spreadsheet"] = dict(

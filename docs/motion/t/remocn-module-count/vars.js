@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"prefix\": \"\", \"suffix\": \"\", \"value\": 48, \"from\": 0, \"steps\": 11, \"stagger\": 3}"};

@@ -1,0 +1,8 @@
+{
+  "props": {
+    "label": "renders this week",
+    "value": 48216,
+    "separator": ",",
+    "accent": "#3B5BFD"
+  }
+}

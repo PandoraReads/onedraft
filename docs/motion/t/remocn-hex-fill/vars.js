@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"label\": \"of renders served from cache\", \"unit\": \"%\", \"value\": 86, \"rings\": 7, \"accent\": \"#3B5BFD\"}"};

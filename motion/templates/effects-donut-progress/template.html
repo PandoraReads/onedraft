@@ -1,0 +1,115 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "title",
+    "type": "string",
+    "label": "图表标题",
+    "default": "本周输入进度"
+  },
+  {
+    "id": "items",
+    "type": "string",
+    "label": "指标数组，每项为名称与 0 至 100 数值",
+    "default": "[[\"阅读\", 82], [\"听力\", 64], [\"复盘\", 40]]"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+#root { width: __W__px; height: __H__px; background: #101e29; }
+canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+<div id="layer"><canvas width="__W__" height="__H__"></canvas></div>
+</div>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<script>
+(() => {
+"use strict";
+// Adapted from Remotion Effects Library (MIT). See motion/third-party/effects/README.md.
+const defaults = {"title": "本周输入进度", "items": [["阅读", 82], ["听力", 64], ["复盘", 40]]};
+
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const {width, height} = canvas;
+const unit = Math.min(width, height) / 720;
+const palette = ["#82eed6", "#72a8ff", "#ffbd82", "#c8a9ff", "#f8a6ba"];
+const input = window.__OC_VARS || {};
+function array(key, fallback) {
+  try {
+    const value = typeof input[key] === "string" ? JSON.parse(input[key]) : input[key];
+    return Array.isArray(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function amount(value) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 && value <= 1e9 ? value : 0;
+}
+function label(value) {
+  return typeof value === "string" ? value.trim().slice(0, 36) : "";
+}
+function text(value, x, y, size, color = "#eef7f8", align = "left", maxWidth = width * .86) {
+  ctx.font = '650 ' + size * unit + 'px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  ctx.fillText(value, x, y, maxWidth);
+}
+function segment(cx, cy, radius, start, end, color, thickness) {
+  if (end <= start) return;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, start, end);
+  ctx.lineWidth = thickness;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+}
+const sum = values => values.reduce((a, b) => a + b, 0);
+const bounded = n => Math.max(0, Math.min(1, n));
+const at = {value: 0};
+function draw() {
+  ctx.clearRect(0, 0, width, height);
+  const x = width * .074;
+  text(label(input.title) || defaults.title, x, height * .14, 46);
+  ctx.fillStyle = "#33515e";
+  ctx.fillRect(x, height * .202, width - x * 2, 1.7 * unit);
+  chart(at.value);
+}
+draw();
+const timeline = gsap.timeline({paused: true});
+timeline.to(at, {value: 1, duration: __DUR__, ease: "none", onUpdate: draw});
+window.__timelines = {root: timeline};
+
+// Canvas port of DonutProgress: stagger arcs and count the number in sync.
+function chart(t) {
+  const clean = rows => rows.filter(row => Array.isArray(row) && label(row[0])
+    && typeof row[1] === "number" && Number.isFinite(row[1]) && row[1] >= 0 && row[1] <= 100).slice(0, 5);
+  const submitted = clean(array("items", defaults.items));
+  const items = submitted.length ? submitted : defaults.items;
+  const columns = Math.min(width > height * 1.12 ? 5 : 3, items.length);
+  const rows = Math.ceil(items.length / columns);
+  const cell = width * .84 / columns;
+  const radius = Math.min(cell * .34, height * .15 / rows);
+  items.forEach(([name, percent], i) => {
+    const count = Math.min(columns, items.length - Math.floor(i / columns) * columns);
+    const x = width / 2 + (i % columns - (count - 1) / 2) * cell;
+    const y = height * (.49 + (Math.floor(i / columns) - (rows - 1) / 2) * .29);
+    const start = -Math.PI / 2;
+    const p = 1 - (1 - bounded((t - .04 * i) / .58)) ** 3;
+    const thickness = Math.max(radius * .15, 4 * unit);
+    segment(x, y, radius, start, start + Math.PI * 2, "#274553", thickness);
+    segment(x, y, radius, start, start + Math.PI * 2 * percent / 100 * p, palette[i], thickness);
+    if (percent === 0) ctx.globalAlpha = .4 + .6 * p;
+    text(Math.round(percent * p) + "%", x, y, Math.min(48, radius / unit * .57), "#eef7f8", "center", radius * 1.62);
+    ctx.globalAlpha = 1;
+    text(name, x, y + radius + 27 * unit, 26, palette[i], "center", cell * .94);
+  });
+}
+})();
+</script>
+</body>
+</html>

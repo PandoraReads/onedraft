@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"团队投入随时间变化\", \"subtitle\": \"色带厚度表示各项用量\"}"};

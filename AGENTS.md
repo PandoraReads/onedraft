@@ -123,6 +123,18 @@ $OD status <pid> / transcript <pid> / align <pid> / timeline <pid> / preview <pi
 改了画面/文案后：改 visual → `run <pid> layouts timeline preview`；改了口播文字 → 要从 `roughcut` 起跑。
 12-17 之前转写、之后没再转写的项目：先重跑一次 `transcribe`（`run <pid> transcribe`），再接着跑后面的阶段。那时转写的时间比原素材早 0.1 秒左右（相机拍的口播，音轨比文件晚开始），句子开头的字也偏晚，字幕、音效、版式的入点都跟着偏；重跑后识别的文字不变，只有时间变。
 
+## Agent 动效试配
+
+打开本机工作台后，可以从命令行检索并试播一条动效。
+
+- `motion-search "中英对照，最后隐藏翻译"` 使用素材库的检索排序。可用 `--intent` 和 `--capability` 添加筛选。
+- `motion-inspect phrase-gloss` 查看字段、示例和可用事件。
+- `motion-try <pid> L2 phrase-gloss <试配.json|->` 返回预览和浏览器确认页。试配 JSON 写 `data`，可选 `style`、`mode`、`clip` 和 `events`。例如 `events` 可填 `[{"action":"focus","word":"ran into","index":1},{"action":"hide","word":"想一想","index":1}]`。事件依赖当前句的对齐口播，写进已有独立动效轨道。
+- 用户可在确认页点击应用。若用户已明确确认该次试配，Agent 也可运行 `motion-apply <receipt> --confirm`。只更新目标句的画面或目标动效片段，保留口播和其他轨道，写前备份导演稿。项目、时间码或版式在确认前有变化时，需要重新试配。
+- `motion-adoptions --project <pid>` 查看确认应用记录。可用 `--layout` 按版式筛选。确认应用成功才记入，试播、收藏和导出均不计入。
+- `motion-export phrase-gloss ./phrase-gloss.zip --style neo-brutal --aspect 16x9` 导出内置版式源码和离线示例，应用记录中的 `source.version` 可用于指定 `--version`。导出使用模板示例，不包含项目口播和素材。
+- 应用后运行 `run <pid> layouts broll timeline preview` 验证实际成片。确认页播放动效层。跨句分镜和接续关系在项目时间线里编辑。
+
 ## HTTP API（备用，工作台运行时 127.0.0.1:8766）
 
 CLI 能做的 HTTP 都能做，路径同构：`GET /api/projects/<pid>`（全貌）、`POST /api/projects/<pid>/update`（改字段）、`/run`、`/rework`、`/screen-plan`、`/motion-fill`、`/broll`（逐句素材动作 search / pick / local / motion / repick / off / on / add / remove / ai_pick / ai_video；项目页时间线画布的素材块用的就是它）、`/line-fx`（逐句特效与关键词动画：删 / 改选 / 挪句）、`/push`、`/upload?name=`。

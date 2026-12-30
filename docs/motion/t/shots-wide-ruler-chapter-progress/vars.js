@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"这一段讲到哪里了\", \"chapters\": [\"提出问题\", \"拆解原因\", \"给出方法\", \"案例验证\"], \"activeIndex\": 2, \"accent\": \"#c9f36a\"}"};

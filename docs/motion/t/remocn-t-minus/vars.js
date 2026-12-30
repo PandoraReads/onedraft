@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"Liftoff\", \"stage\": \"Stage 1\", \"status\": \"Go\", \"from\": 10, \"beat\": 8, \"bloom\": 1, \"accent\": \"#3B5BFD\"}"};

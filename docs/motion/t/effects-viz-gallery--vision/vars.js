@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz vision \"Where We're Headed\" {\n  current \"Today\" \"Regional player, 2 products\"\n  vision \"Global platform\" \"The door is open by 2028\"\n}"};

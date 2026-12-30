@@ -6,7 +6,6 @@
    "name": "开场钩子 / 片名",
    "signal": "第 1–2 句；反常识、结果先行、抛问题、亮片名",
    "picks": [
-    "frame-break",
     "tape-title",
     "collage-title",
     "frame-question",
@@ -19,12 +18,17 @@
     "anime-dash",
     "sticker-slap",
     "kino-montage",
-    "impasto-strokes",
-    "woodcut-carve",
     "series-open",
     "travel-poster",
     "trailer",
-    "multi-cursor"
+    "multi-cursor",
+    "effects-char-drop-spring",
+    "effects-countdown-leader",
+    "effects-extruded-text",
+    "effects-gradient-text-sweep",
+    "effects-kinetic-word-reveal",
+    "effects-text-mask-reveal",
+    "effects-text-scramble"
    ]
   },
   {
@@ -37,7 +41,6 @@
     "news-package",
     "game-show",
     "sketchnote-map",
-    "stained-window",
     "deal-agenda",
     "soft-icons"
    ]
@@ -50,12 +53,9 @@
     "notif-stack",
     "pain-solution",
     "silhouette-beat",
-    "vhs-tape",
     "countdown",
     "context-meter",
-    "thermal-camera",
     "comic-panels",
-    "manga-moment",
     "office-helper",
     "mood-forecast"
    ]
@@ -73,13 +73,11 @@
     "sentence-segments",
     "retro-lesson",
     "chalk-board",
-    "stick-teacher",
     "tablet-sketch",
     "marker-words",
     "glass-hero",
     "gilded-initial",
     "ink-bloom",
-    "shape-morph",
     "liquid-morph",
     "prompt-form",
     "attention-grid",
@@ -102,11 +100,21 @@
     "sticker-slap",
     "brick-stack",
     "soft-icons",
-    "stained-window",
-    "pop-wall",
-    "museum-exhibit",
     "tool-card",
-    "deal-agenda"
+    "deal-agenda",
+    "effects-viz-gallery--clouds",
+    "effects-viz-gallery--head-thoughts",
+    "effects-viz-gallery--key-ideas",
+    "effects-viz-gallery--list",
+    "effects-viz-gallery--mindmap",
+    "effects-viz-gallery--mindmap-horizontal",
+    "effects-viz-gallery--mindmap-left",
+    "effects-viz-gallery--mindmap-right",
+    "effects-viz-gallery--mindmap-vertical",
+    "effects-viz-gallery--personas",
+    "effects-viz-gallery--quote",
+    "effects-bullet-pop-list",
+    "effects-checklist-ticks"
    ]
   },
   {
@@ -121,10 +129,8 @@
     "semantic-rerank",
     "inline-revision",
     "balance-scale",
-    "satellite-briefing",
     "scoreboard",
     "score-gauge",
-    "sticker-swap",
     "venn",
     "scope-wave",
     "sketch-to-real",
@@ -132,7 +138,21 @@
     "rank-ribbons",
     "setting-effect",
     "zone-pair",
-    "cost-lifetime"
+    "cost-lifetime",
+    "effects-viz-gallery--balance",
+    "effects-viz-gallery--decision",
+    "effects-viz-gallery--decision-tree",
+    "effects-viz-gallery--podium",
+    "effects-viz-gallery--pricing-tiers",
+    "effects-viz-gallery--pros-and-cons",
+    "effects-viz-gallery--quadrant",
+    "effects-viz-gallery--relationship",
+    "effects-viz-gallery--spectrum",
+    "effects-viz-gallery--table",
+    "effects-viz-gallery--venn",
+    "effects-viz-gallery--versus",
+    "effects-versus-table",
+    "effects-css-card-flip"
    ]
   },
   {
@@ -148,8 +168,7 @@
     "radar",
     "cost-lifetime",
     "spreadsheet",
-    "pixel-rpg",
-    "pop-wall"
+    "pixel-rpg"
    ]
   },
   {
@@ -161,16 +180,16 @@
     "dual-stat",
     "firefly-text",
     "split-flap",
-    "microscope-zoom",
     "trial-chance",
-    "map-explainer",
     "kino-montage",
     "score-gauge",
     "hud-lock",
     "budget-jars",
     "context-meter",
     "globe-route",
-    "band-gauges"
+    "band-gauges",
+    "effects-count-up-stat",
+    "effects-stat-slam"
    ]
   },
   {
@@ -188,15 +207,32 @@
     "pen-plotter",
     "pictogram-count",
     "pictogram-beats",
-    "data-blocks",
-    "data-stripes",
     "agent-sim",
     "long-pan",
-    "funnel",
     "transit-map",
-    "scale-zoom",
     "iso-crowd",
-    "growth-race"
+    "growth-race",
+    "effects-donut-progress",
+    "effects-sunburst-rings",
+    "effects-viz-gallery--area",
+    "effects-viz-gallery--bar",
+    "effects-viz-gallery--bar-horizontal",
+    "effects-viz-gallery--bullet-chart",
+    "effects-viz-gallery--drop-off",
+    "effects-viz-gallery--dumbbell-horizontal",
+    "effects-viz-gallery--dumbbell-vertical",
+    "effects-viz-gallery--gauge",
+    "effects-viz-gallery--heatmap",
+    "effects-viz-gallery--line",
+    "effects-viz-gallery--pie",
+    "effects-viz-gallery--radar",
+    "effects-viz-gallery--sankey",
+    "effects-viz-gallery--slope-chart",
+    "effects-viz-gallery--stacked-bar",
+    "effects-viz-gallery--stacked-bar-horizontal",
+    "effects-viz-gallery--waterfall",
+    "effects-bar-chart-race",
+    "effects-line-chart-draw"
    ]
   },
   {
@@ -216,13 +252,21 @@
     "route-map",
     "station-path",
     "iso-journey",
-    "one-line",
     "recipe",
-    "origami-fold",
     "pixel-quest",
     "desktop-flythrough",
     "multi-cursor",
-    "nested-calls"
+    "nested-calls",
+    "effects-sankey-flow",
+    "effects-viz-gallery--cycle",
+    "effects-viz-gallery--flowchart",
+    "effects-viz-gallery--gantt",
+    "effects-viz-gallery--journey",
+    "effects-viz-gallery--kanban",
+    "effects-viz-gallery--sequence",
+    "effects-viz-gallery--stairs",
+    "effects-viz-gallery--swimlane-flow",
+    "effects-step-progress"
    ]
   },
   {
@@ -241,16 +285,45 @@
     "teardown",
     "cutaway",
     "xray-reveal",
-    "precise-mechanism",
     "logic-tree",
     "cycle",
     "popup-book",
     "sketchnote-map",
-    "riso-layers",
     "lidar-survey",
     "sentence-segments",
     "signal-superposition",
-    "knowledge-links"
+    "knowledge-links",
+    "effects-viz-gallery--bottleneck",
+    "effects-viz-gallery--bullseye",
+    "effects-viz-gallery--business-model-canvas",
+    "effects-viz-gallery--converge",
+    "effects-viz-gallery--dialogue",
+    "effects-viz-gallery--diverge",
+    "effects-viz-gallery--ecosystem",
+    "effects-viz-gallery--flywheel",
+    "effects-viz-gallery--funnel",
+    "effects-viz-gallery--hex-cluster",
+    "effects-viz-gallery--hole",
+    "effects-viz-gallery--iceberg",
+    "effects-viz-gallery--impact",
+    "effects-viz-gallery--lens",
+    "effects-viz-gallery--lighthouse",
+    "effects-viz-gallery--magnet",
+    "effects-viz-gallery--milestone-path",
+    "effects-viz-gallery--okr",
+    "effects-viz-gallery--performance",
+    "effects-viz-gallery--pestel",
+    "effects-viz-gallery--pillar",
+    "effects-viz-gallery--porters",
+    "effects-viz-gallery--prism",
+    "effects-viz-gallery--pyramid",
+    "effects-viz-gallery--race",
+    "effects-viz-gallery--roadmap-lanes",
+    "effects-viz-gallery--swot",
+    "effects-viz-gallery--timeline",
+    "effects-viz-gallery--trend",
+    "effects-viz-gallery--value-chain",
+    "effects-viz-gallery--vision"
    ]
   },
   {
@@ -267,11 +340,16 @@
     "cache-reuse",
     "detective-board",
     "flow-field",
-    "precise-mechanism",
-    "telestrator",
     "weighted-decision",
     "trial-chance",
-    "delay-caliper"
+    "delay-caliper",
+    "effects-viz-gallery--bridge",
+    "effects-viz-gallery--challenges",
+    "effects-viz-gallery--domino",
+    "effects-viz-gallery--fishbone",
+    "effects-viz-gallery--problem-solution",
+    "effects-viz-gallery--root-causes",
+    "effects-viz-gallery--transformation"
    ]
   },
   {
@@ -290,8 +368,8 @@
     "lidar-survey",
     "radar-scan",
     "hud-lock",
-    "thermal-camera",
-    "scatter-relation"
+    "scatter-relation",
+    "effects-headline-highlight"
    ]
   },
   {
@@ -316,7 +394,8 @@
     "semantic-rerank",
     "focus-shift",
     "inline-revision",
-    "file-gather"
+    "file-gather",
+    "effects-typewriter-terminal"
    ]
   },
   {
@@ -325,20 +404,14 @@
    "signal": "「有个朋友」「那天晚上」「我第一次…」",
    "picks": [
     "comic-panels",
-    "manga-moment",
     "crayon-page",
-    "shadow-play",
     "flight-ticket",
     "globe-route",
-    "pen-wash",
     "ukiyo-scroll",
     "travel-poster",
     "rubber-sign",
-    "portal-worlds",
     "tilt-shift",
     "iso-crowd",
-    "dither-print",
-    "vhs-tape",
     "newsreel",
     "reader-mail",
     "name-plaque"
@@ -353,17 +426,14 @@
     "kinetic-quote",
     "aurora-quote",
     "firefly-text",
-    "woodcut-carve",
     "ink-bloom",
-    "scratch-film",
-    "double-exposure",
-    "impasto-strokes",
     "gilded-initial",
     "marker-words",
     "tape-title",
     "ransom-title",
     "source-extract",
-    "balance-scale"
+    "balance-scale",
+    "effects-quote-slam"
    ]
   },
   {
@@ -378,7 +448,8 @@
     "newsreel",
     "radar-scan",
     "ticket-invite",
-    "candle-volume"
+    "candle-volume",
+    "effects-split-flap-board"
    ]
   },
   {
@@ -394,7 +465,6 @@
     "growth-race",
     "score-gauge",
     "agent-sim",
-    "data-blocks",
     "timeline",
     "station-path",
     "mood-forecast",
@@ -432,8 +502,6 @@
     "game-show",
     "microgame",
     "rubber-sign",
-    "sticker-swap",
-    "portal-worlds",
     "office-helper",
     "silhouette-beat",
     "text-flash-cuts",
@@ -453,8 +521,8 @@
     "iris-mode",
     "camera-journey",
     "text-flash-cuts",
-    "shape-morph",
-    "liquid-morph"
+    "liquid-morph",
+    "effects-chapter-divider"
    ]
   },
   {
@@ -464,7 +532,6 @@
    "picks": [
     "recap",
     "sketchnote-map",
-    "stained-window",
     "knowledge-links",
     "chalk-board",
     "file-gather",
@@ -495,7 +562,6 @@
     "lesson-board",
     "side-tags",
     "screen-annotate",
-    "telestrator",
     "editing-tracks",
     "name-plaque",
     "vertical-frame",
@@ -789,25 +855,6 @@
    "w": "几项数据横向比大小",
    "x": "三个平台的完播率：小红书 42%，抖音 31%，B 站 58%。"
   },
-  "data-blocks": {
-   "i": [
-    "trend",
-    "growth"
-   ],
-   "t": "数据",
-   "s": "body",
-   "w": "两组数据一年年堆高，看谁反超",
-   "x": "第三年，视频收入第一次超过了图文。"
-  },
-  "data-stripes": {
-   "i": [
-    "trend"
-   ],
-   "t": "数据",
-   "s": "body",
-   "w": "一长串数据（每天 / 每月）用色条深浅讲故事",
-   "x": "这是我一整年的更新记录，颜色越深更得越多。"
-  },
   "data-story": {
    "i": [
     "trend"
@@ -845,25 +892,6 @@
    "s": "body",
    "w": "几条线索用红线连起来，推出一个结论",
    "x": "播放量低、完播率低、点赞也低，线索都指向一个地方：开头。"
-  },
-  "dither-print": {
-   "i": [
-    "story"
-   ],
-   "t": "复古",
-   "s": "body",
-   "w": "讲历史、老照片、第一次传回来的画面",
-   "x": "1966 年，第一张月球近照就是这样一行行传回地球的。"
-  },
-  "double-exposure": {
-   "i": [
-    "quote",
-    "story"
-   ],
-   "t": "高级",
-   "s": "body",
-   "w": "讲人和经历、灵感来源，偏抒情",
-   "x": "你看过的每一部作品，最后都会变成你做出来的样子。"
   },
   "evidence-timeline": {
    "i": [
@@ -913,15 +941,6 @@
    "w": "很多分散的东西最后汇成一股（注意力、流量、资金）",
    "x": "所有的流量，最后都流向了同一个地方。"
   },
-  "frame-break": {
-   "i": [
-    "hook"
-   ],
-   "t": "趣味",
-   "s": "open",
-   "w": "海报里的东西冲出画框，强钩子开场",
-   "x": "这个工具，真的不讲武德。"
-  },
   "framework": {
    "i": [
     "structure"
@@ -930,16 +949,6 @@
    "s": "body",
    "w": "讲一个方法论框架的几个部分（PARA、5W1H）",
    "x": "PARA 就四个格子：项目、领域、资源、归档。"
-  },
-  "funnel": {
-   "i": [
-    "trend",
-    "process"
-   ],
-   "t": "数据",
-   "s": "body",
-   "w": "层层筛选、转化率",
-   "x": "1000 个人看到，100 个点进来，最后 3 个下单。"
   },
   "game-show": {
    "i": [
@@ -998,16 +1007,6 @@
    "s": "body",
    "w": "锁定一个目标做分析，读数一条条打出来",
    "x": "我把这个爆款标题放进去分析了一下。"
-  },
-  "impasto-strokes": {
-   "i": [
-    "hook",
-    "quote"
-   ],
-   "t": "高级",
-   "s": "open",
-   "w": "大气的标题、有分量的一句话",
-   "x": "做内容，就是一场长跑。"
   },
   "ink-bloom": {
    "i": [
@@ -1125,26 +1124,6 @@
    "w": "一个长画卷横移过去，数字从少到多",
    "x": "从第一个用户到第一万个，走了两年。"
   },
-  "manga-moment": {
-   "i": [
-    "story",
-    "pain"
-   ],
-   "t": "趣味",
-   "s": "body",
-   "w": "戏剧性的瞬间，拆成几格黑白漫画",
-   "x": "那一刻我才发现：文件根本没保存。"
-  },
-  "map-explainer": {
-   "i": [
-    "number",
-    "structure"
-   ],
-   "t": "数据",
-   "s": "body",
-   "w": "从全局一层层放大到一个点，最后给数字",
-   "x": "全国 1000 万博主，知识区 50 万，做 AI 的只有 2 万。"
-  },
   "marker-words": {
    "i": [
     "concept",
@@ -1174,16 +1153,6 @@
    "w": "一关一个指令、越来越快，适合快节奏连续小任务",
    "x": "选题、写稿、录音、剪辑、发布，五关一口气通关。"
   },
-  "microscope-zoom": {
-   "i": [
-    "number",
-    "evidence"
-   ],
-   "t": "科技",
-   "s": "body",
-   "w": "放大看细节，一级级放大找到关键",
-   "x": "放大到每一帧看，问题出在第三秒。"
-  },
   "mood-forecast": {
    "i": [
     "pain",
@@ -1193,15 +1162,6 @@
    "s": "body",
    "w": "用天气预报讲一周的状态 / 心情变化",
    "x": "周一阴，周三有暴雨，周五终于放晴。"
-  },
-  "museum-exhibit": {
-   "i": [
-    "list"
-   ],
-   "t": "高级",
-   "s": "body",
-   "w": "把几个作品 / 工具当展品陈列，有收藏感",
-   "x": "这三个工具，是我用了三年留下来的镇馆之宝。"
   },
   "news-headline": {
    "i": [
@@ -1262,15 +1222,6 @@
    "w": "调侃「AI 助手主动来帮忙」的场景",
    "x": "你刚打开文档，AI 就跳出来问：要我帮你写吗？"
   },
-  "one-line": {
-   "i": [
-    "process"
-   ],
-   "t": "高级",
-   "s": "body",
-   "w": "一根线串起所有节点，强调一气呵成",
-   "x": "从选题到发布，一条线走到底。"
-  },
   "option-wall": {
    "i": [
     "options"
@@ -1279,15 +1230,6 @@
    "s": "body",
    "w": "几个方案摆一墙，标价格 / 优缺点",
    "x": "市面上五个剪辑工具，我都试过了。"
-  },
-  "origami-fold": {
-   "i": [
-    "process"
-   ],
-   "t": "纸感",
-   "s": "body",
-   "w": "一步步折出来，最后展开成结论",
-   "x": "一张白纸折三下，就是一个完整的视频结构。"
   },
   "pain-solution": {
    "i": [
@@ -1315,15 +1257,6 @@
    "s": "body",
    "w": "笔头一笔笔画出数据曲线",
    "x": "这是我过去 12 个月的播放量曲线。"
-  },
-  "pen-wash": {
-   "i": [
-    "story"
-   ],
-   "t": "纸感",
-   "s": "body",
-   "w": "城市、街景、场景感的回忆",
-   "x": "那年我在杭州，每天下班后去咖啡馆写东西。"
   },
   "pencil-hatch": {
    "i": [
@@ -1375,16 +1308,6 @@
    "w": "属性条上涨、LEVEL UP，学会一个技能 / 工具后的提升",
    "x": "学会这个 Skill，剪辑效率直接 +80。"
   },
-  "pop-wall": {
-   "i": [
-    "list",
-    "options"
-   ],
-   "t": "趣味",
-   "s": "body",
-   "w": "同一个东西印一面墙，最后有一格不一样（讲与众不同）",
-   "x": "满屏都是一样的模板视频，你要做那个不一样的。"
-  },
   "popup-book": {
    "i": [
     "structure",
@@ -1394,26 +1317,6 @@
    "s": "body",
    "w": "一层层立起来，最后一层是结论",
    "x": "一层是选题，一层是结构，最上面一层是你的观点。"
-  },
-  "portal-worlds": {
-   "i": [
-    "fun",
-    "story"
-   ],
-   "t": "趣味",
-   "s": "body",
-   "w": "穿越几个平行世界（如果换一种选择会怎样）",
-   "x": "如果当初我没开始做视频，现在会在哪个世界？"
-  },
-  "precise-mechanism": {
-   "i": [
-    "structure",
-    "cause"
-   ],
-   "t": "科技",
-   "s": "body",
-   "w": "几个环节像齿轮联动，一个带动一个",
-   "x": "选题带动写稿，写稿带动剪辑，一环扣一环。"
   },
   "proof-steps": {
    "i": [
@@ -1509,15 +1412,6 @@
    "w": "老科普片口吻讲一个知识点，轻松有梗",
    "x": "小朋友们，今天我们来认识一下什么叫 API。"
   },
-  "riso-layers": {
-   "i": [
-    "structure"
-   ],
-   "t": "复古",
-   "s": "body",
-   "w": "几层叠加才得到完整画面（几个要素缺一不可）",
-   "x": "内容、包装、发布时机，三层叠在一起才有爆款。"
-  },
   "route-map": {
    "i": [
     "process",
@@ -1537,25 +1431,6 @@
    "s": "body",
    "w": "小人蹦出来举牌说一句话，俏皮提醒",
    "x": "注意！这一步千万别跳过。"
-  },
-  "satellite-briefing": {
-   "i": [
-    "compare"
-   ],
-   "t": "数据",
-   "s": "body",
-   "w": "同一个地方前后两张俯视图滑块对比",
-   "x": "一年前和现在的工作台，你看变化有多大。"
-  },
-  "scale-zoom": {
-   "i": [
-    "trend",
-    "number"
-   ],
-   "t": "趣味",
-   "s": "body",
-   "w": "从大到小一层层缩，讲规模 / 筛选",
-   "x": "全网 1 亿条视频，推给你 300 条，你只看完 1 条。"
   },
   "scope-wave": {
    "i": [
@@ -1613,25 +1488,6 @@
    "s": "open",
    "w": "系列节目的固定开场",
    "x": "欢迎来到 AI 工作流第 3 期。"
-  },
-  "shadow-play": {
-   "i": [
-    "story"
-   ],
-   "t": "复古",
-   "s": "body",
-   "w": "像皮影戏一样讲一段寓言 / 小故事",
-   "x": "从前有个博主，每天都在等灵感。"
-  },
-  "shape-morph": {
-   "i": [
-    "concept",
-    "turn"
-   ],
-   "t": "高级",
-   "s": "body",
-   "w": "同一个东西换几种形态，每种对应一个词",
-   "x": "同一个想法，可以是笔记、是视频、也可以是课程。"
   },
   "side-tags": {
    "i": [
@@ -1712,17 +1568,6 @@
    "w": "复古间谍片头，碎片拼出片名，悬疑感开场",
    "x": "代号 OneDraft，任务：一个人做完整条视频。"
   },
-  "stained-window": {
-   "i": [
-    "list",
-    "recap",
-    "agenda"
-   ],
-   "t": "高级",
-   "s": "body",
-   "w": "几块彩色玻璃逐块点亮，每块一个词",
-   "x": "专注、复盘、分享，这三个习惯照亮了我这一年。"
-  },
   "station-path": {
    "i": [
     "turn",
@@ -1734,16 +1579,6 @@
    "w": "长视频章节切换，小人走到下一站",
    "x": "第二站：写稿。"
   },
-  "stick-teacher": {
-   "i": [
-    "concept",
-    "list"
-   ],
-   "t": "纸感",
-   "s": "body",
-   "w": "火柴人拿教鞭一条条讲要点",
-   "x": "写开头记住三点。"
-  },
   "sticker-slap": {
    "i": [
     "list",
@@ -1753,16 +1588,6 @@
    "s": "body",
    "w": "贴纸啪啪拍上来，一个个关键词 / 标签",
    "x": "拖延、焦虑、完美主义，你中了几个？"
-  },
-  "sticker-swap": {
-   "i": [
-    "compare",
-    "fun"
-   ],
-   "t": "趣味",
-   "s": "body",
-   "w": "同一个东西被一次次换标签，本质没变（调侃）",
-   "x": "它从「效率工具」变成「AI 助手」又变成「Agent」，其实还是那个东西。"
   },
   "synthwave-title": {
    "i": [
@@ -1802,16 +1627,6 @@
    "w": "一层层拆开再合上，讲内部构成",
    "x": "把这个爆款拆开，一共四层。"
   },
-  "telestrator": {
-   "i": [
-    "over",
-    "cause"
-   ],
-   "t": "新闻",
-   "s": "over",
-   "w": "画面定格，在上面画圈画箭头分析（像体育解说）",
-   "x": "暂停一下，你看这里，就是这一步做错了。"
-  },
   "terminal": {
    "i": [
     "demo"
@@ -1831,16 +1646,6 @@
    "s": "open",
    "w": "一句一闪、硬切推进，强节奏",
    "x": "不是工具不行，是你不会用。"
-  },
-  "thermal-camera": {
-   "i": [
-    "evidence",
-    "pain"
-   ],
-   "t": "科技",
-   "s": "body",
-   "w": "扫一遍找出「最热」的地方（最耗时、最费钱、最火）",
-   "x": "我扫了一遍一天的时间，最烫的是这里：剪辑。"
   },
   "tilt-shift": {
    "i": [
@@ -1947,16 +1752,6 @@
    "w": "把横版素材装进竖版装饰框（工作台自动用）",
    "x": "（横版录屏放进竖版时自动加）"
   },
-  "vhs-tape": {
-   "i": [
-    "pain",
-    "story"
-   ],
-   "t": "复古",
-   "s": "body",
-   "w": "深夜、监控视角、被困住的感觉",
-   "x": "凌晨两点，他还在改第七版。"
-  },
   "whiteboard-flow": {
    "i": [
     "process"
@@ -1965,15 +1760,6 @@
    "s": "body",
    "w": "白板上边讲边画流程",
    "x": "整个流程我画一下：写稿、录音、剪辑。"
-  },
-  "woodcut-carve": {
-   "i": [
-    "quote"
-   ],
-   "t": "复古",
-   "s": "body",
-   "w": "一刀刀刻出来的一句话，坚定、有分量",
-   "x": "能坚持下来的人，最后都赢了。"
   },
   "xray-reveal": {
    "i": [
@@ -1993,15 +1779,6 @@
    "s": "body",
    "w": "最标准的工作流节点图",
    "x": "我的自动化工作流：触发、处理、输出。"
-  },
-  "scratch-film": {
-   "i": [
-    "quote"
-   ],
-   "t": "复古",
-   "s": "body",
-   "w": "黑底发光刻线，孤独但坚持的一句话",
-   "x": "在黑暗里，也要自己发光。"
   },
   "collage-card": {
    "i": [
@@ -2715,6 +2492,5568 @@
    "s": "body",
    "w": "用开高低收四个值画每期蜡烛线，下层成交量逐期同步出现。仅用于明确提供完整数据的复盘，红涨绿跌",
    "x": "这组示例里，最后一期收盘价上升，成交量也超过了前五期。"
+  },
+  "effects-donut-progress": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "多指标完成率并排揭晓",
+   "x": "本周输入进度"
+  },
+  "effects-sunburst-rings": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "分解总量与二级分类的占比",
+   "x": "输入时间花在哪"
+  },
+  "effects-sankey-flow": {
+   "i": [
+    "process"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "显示来源如何分流到不同去向",
+   "x": "新读者从哪来，读到哪"
+  },
+  "effects-viz-gallery--area": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Area chart，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--balance": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Balance，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--bar": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Bar chart，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--bar-horizontal": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Bar — horizontal，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--bottleneck": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Bottleneck，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--bridge": {
+   "i": [
+    "cause"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Bridge，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--bullet-chart": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Bullet chart，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--bullseye": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Bullseye，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--business-model-canvas": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Business Model Canvas，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--challenges": {
+   "i": [
+    "cause"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Challenges，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--clouds": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Clouds，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--converge": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Converge，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--cycle": {
+   "i": [
+    "process"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Cycle，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--decision": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Decision，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--decision-tree": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Decision tree，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--dialogue": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Dialogue，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--diverge": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Diverge，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--domino": {
+   "i": [
+    "cause"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Domino，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--drop-off": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Drop-off，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--dumbbell-horizontal": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Dumbbell — horizontal，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--dumbbell-vertical": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Dumbbell — vertical，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--ecosystem": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Ecosystem，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--fishbone": {
+   "i": [
+    "cause"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Fishbone，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--flowchart": {
+   "i": [
+    "process"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Flowchart，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--flywheel": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Flywheel，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--funnel": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Funnel，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--gantt": {
+   "i": [
+    "process"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Gantt，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--gauge": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Gauge，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--head-thoughts": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Head thoughts，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--heatmap": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Heatmap，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--hex-cluster": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Hex cluster，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--hole": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Hole，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--iceberg": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Iceberg，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--impact": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Impact，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--journey": {
+   "i": [
+    "process"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Journey，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--kanban": {
+   "i": [
+    "process"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Kanban，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--key-ideas": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Key ideas，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--lens": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Lens，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--lighthouse": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Lighthouse，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--line": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Line chart，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--list": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "List，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--magnet": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Magnet，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--milestone-path": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Milestone path，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--mindmap": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Mindmap，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--mindmap-horizontal": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Mindmap — horizontal，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--mindmap-left": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Mindmap — left，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--mindmap-right": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Mindmap — right，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--mindmap-vertical": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Mindmap — vertical，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--okr": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "OKR，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--performance": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Performance，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--personas": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Personas，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--pestel": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "PESTEL，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--pie": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Pie chart，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--pillar": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Pillar，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--podium": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Podium，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--porters": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Porter's Five Forces，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--pricing-tiers": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Pricing tiers，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--prism": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Prism，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--problem-solution": {
+   "i": [
+    "cause"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Problem / solution，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--pros-and-cons": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Pros and cons，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--pyramid": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Pyramid，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--quadrant": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Quadrant，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--quote": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Quote，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--race": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Race，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--radar": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Radar，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--relationship": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Relationship，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--roadmap-lanes": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Roadmap lanes，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--root-causes": {
+   "i": [
+    "cause"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Root causes，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--sankey": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Sankey，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--sequence": {
+   "i": [
+    "process"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Sequence，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--slope-chart": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Slope chart，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--spectrum": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Spectrum，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--stacked-bar": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Stacked bar，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--stacked-bar-horizontal": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Stacked bar — horizontal，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--stairs": {
+   "i": [
+    "process"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Stairs，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--swimlane-flow": {
+   "i": [
+    "process"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Swimlane flow，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--swot": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "SWOT，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--table": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Table，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--timeline": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Timeline，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--transformation": {
+   "i": [
+    "cause"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Transformation，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--trend": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Trend，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--value-chain": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Value chain，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--venn": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Venn，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--versus": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Versus，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--vision": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Vision，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-viz-gallery--waterfall": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "Waterfall，按图解格式填 source",
+   "x": "把关系和数据按图解结构展开。"
+  },
+  "effects-bar-chart-race": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "动态排名条形图，通过 props 改示例数据",
+   "x": "每周阅读时长"
+  },
+  "effects-bullet-pop-list": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "要点逐条弹入，通过 props 改示例数据",
+   "x": "读原文的三个动作"
+  },
+  "effects-checklist-ticks": {
+   "i": [
+    "list"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "清单逐项打勾，通过 props 改示例数据",
+   "x": "保存前检查"
+  },
+  "effects-count-up-stat": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "关键数字递增，通过 props 改示例数据",
+   "x": "已完成的阅读笔记"
+  },
+  "effects-line-chart-draw": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "折线随时间描出，通过 props 改示例数据",
+   "x": "近六周阅读量"
+  },
+  "effects-step-progress": {
+   "i": [
+    "process"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "流程节点依次点亮，通过 props 改示例数据",
+   "x": "从录制到成片"
+  },
+  "effects-versus-table": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "双列对照揭示，通过 props 改示例数据",
+   "x": "泛读和精读"
+  },
+  "effects-chapter-divider": {
+   "i": [
+    "turn"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "章节合页，通过 props 改示例数据",
+   "x": "进入下一章"
+  },
+  "effects-char-drop-spring": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "字符落下回弹，通过 props 改示例数据",
+   "x": null
+  },
+  "effects-countdown-leader": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "胶片倒数场记，通过 props 改示例数据",
+   "x": null
+  },
+  "effects-css-card-flip": {
+   "i": [
+    "compare"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "空间双面翻卡，通过 props 改示例数据",
+   "x": null
+  },
+  "effects-extruded-text": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "立体厚字摇摆，通过 props 改示例数据",
+   "x": null
+  },
+  "effects-gradient-text-sweep": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "流动渐变标题，通过 props 改示例数据",
+   "x": "渐变"
+  },
+  "effects-headline-highlight": {
+   "i": [
+    "evidence"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "报纸标题划重点，通过 props 改示例数据",
+   "x": null
+  },
+  "effects-kinetic-word-reveal": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "短词错拍入场，通过 props 改示例数据",
+   "x": null
+  },
+  "effects-quote-slam": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "引言逐行入场，通过 props 改示例数据",
+   "x": null
+  },
+  "effects-split-flap-board": {
+   "i": [
+    "news"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "机械看板翻字，通过 props 改示例数据",
+   "x": "发车预告"
+  },
+  "effects-stat-slam": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "数字撞入落版，通过 props 改示例数据",
+   "x": null
+  },
+  "effects-text-mask-reveal": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "字内流光遮罩，通过 props 改示例数据",
+   "x": "光影"
+  },
+  "effects-text-scramble": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "字符扰动复原，通过 props 改示例数据",
+   "x": null
+  },
+  "effects-typewriter-terminal": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "数据",
+   "w": "终端命令逐行打出，通过 props 改示例数据",
+   "x": null
+  },
+  "remocn-abacus-count": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Abacus Count，可改 props 中列出的文案或数据",
+   "x": "Abacus Count"
+  },
+  "remocn-absorb-stack": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Absorb Stack，可改 props 中列出的文案或数据",
+   "x": "Absorb Stack"
+  },
+  "remocn-anagram-shuffle": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Anagram Shuffle，可改 props 中列出的文案或数据",
+   "x": "Anagram Shuffle"
+  },
+  "remocn-baseline-drop": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Baseline Drop，可改 props 中列出的文案或数据",
+   "x": "Baseline Drop"
+  },
+  "remocn-bauhaus-build": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Bauhaus Build，可改 props 中列出的文案或数据",
+   "x": "Bauhaus Build"
+  },
+  "remocn-beam-split": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Beam Split，可改 props 中列出的文案或数据",
+   "x": "Beam Split"
+  },
+  "remocn-beeswarm": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Beeswarm，可改 props 中列出的文案或数据",
+   "x": "Beeswarm"
+  },
+  "remocn-block-city": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Block City，可改 props 中列出的文案或数据",
+   "x": "Block City"
+  },
+  "remocn-bracket-focus": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Bracket Focus，可改 props 中列出的文案或数据",
+   "x": "Bracket Focus"
+  },
+  "remocn-candle-rally": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Candle Rally，可改 props 中列出的文案或数据",
+   "x": "Candle Rally"
+  },
+  "remocn-cell-divide": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Cell Divide，可改 props 中列出的文案或数据",
+   "x": "Cell Divide"
+  },
+  "remocn-chart-morph": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Chart Morph，可改 props 中列出的文案或数据",
+   "x": "Chart Morph"
+  },
+  "remocn-chevron-run": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Chevron Run，可改 props 中列出的文案或数据",
+   "x": "Chevron Run"
+  },
+  "remocn-chromatic-wave": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Chromatic Wave，可改 props 中列出的文案或数据",
+   "x": "Chromatic Wave"
+  },
+  "remocn-clock-sweep": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Clock Sweep，可改 props 中列出的文案或数据",
+   "x": "Clock Sweep"
+  },
+  "remocn-column-reflow": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Column Reflow，可改 props 中列出的文案或数据",
+   "x": "Column Reflow"
+  },
+  "remocn-comet-headline": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Comet Headline，可改 props 中列出的文案或数据",
+   "x": "Comet Headline"
+  },
+  "remocn-counter-reveal": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Counter Reveal，可改 props 中列出的文案或数据",
+   "x": "Counter Reveal"
+  },
+  "remocn-crosshair-lock": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Crosshair Lock，可改 props 中列出的文案或数据",
+   "x": "Crosshair Lock"
+  },
+  "remocn-dot-globe": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Dot Globe，可改 props 中列出的文案或数据",
+   "x": "Dot Globe"
+  },
+  "remocn-dot-map": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Dot Map，可改 props 中列出的文案或数据",
+   "x": "Dot Map"
+  },
+  "remocn-echo-stack": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Echo Stack，可改 props 中列出的文案或数据",
+   "x": "Echo Stack"
+  },
+  "remocn-ellipsis-resolve": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Ellipsis Resolve，可改 props 中列出的文案或数据",
+   "x": "Ellipsis Resolve"
+  },
+  "remocn-escalate-cards": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Escalate Cards，可改 props 中列出的文案或数据",
+   "x": "Escalate Cards"
+  },
+  "remocn-extrude-pop": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Extrude Pop，可改 props 中列出的文案或数据",
+   "x": "Extrude Pop"
+  },
+  "remocn-fade-through": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Fade Through，可改 props 中列出的文案或数据",
+   "x": "Fade Through"
+  },
+  "remocn-feature-headline": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Feature Headline，可改 props 中列出的文案或数据",
+   "x": "Feature Headline"
+  },
+  "remocn-feature-trio": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Feature Trio，可改 props 中列出的文案或数据",
+   "x": "Feature Trio"
+  },
+  "remocn-flick-swap": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Flick Swap，可改 props 中列出的文案或数据",
+   "x": "Flick Swap"
+  },
+  "remocn-flock-form": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Flock Form，可改 props 中列出的文案或数据",
+   "x": "Flock Form"
+  },
+  "remocn-flow-field": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Flow Field，可改 props 中列出的文案或数据",
+   "x": "Flow Field"
+  },
+  "remocn-focus-blur-resolve": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Focus Blur Resolve，可改 props 中列出的文案或数据",
+   "x": "Focus Blur Resolve"
+  },
+  "remocn-fourier-sum": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Fourier Sum，可改 props 中列出的文案或数据",
+   "x": "Fourier Sum"
+  },
+  "remocn-full-bleed-type": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Full Bleed Type，可改 props 中列出的文案或数据",
+   "x": "Full Bleed Type"
+  },
+  "remocn-gooey-morph": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Gooey Morph，可改 props 中列出的文案或数据",
+   "x": "Gooey Morph"
+  },
+  "remocn-gradient-scale-cut-text": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Gradient Scale Cut Text，可改 props 中列出的文案或数据",
+   "x": "Gradient Scale Cut Text"
+  },
+  "remocn-hatch-shade": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Hatch Shade，可改 props 中列出的文案或数据",
+   "x": "Hatch Shade"
+  },
+  "remocn-hex-fill": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Hex Fill，可改 props 中列出的文案或数据",
+   "x": "Hex Fill"
+  },
+  "remocn-hidden-word": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Hidden Word，可改 props 中列出的文案或数据",
+   "x": "Hidden Word"
+  },
+  "remocn-indent-steps": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Indent Steps，可改 props 中列出的文案或数据",
+   "x": "Indent Steps"
+  },
+  "remocn-infinite-marquee": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Infinite Marquee，可改 props 中列出的文案或数据",
+   "x": "Infinite Marquee"
+  },
+  "remocn-inline-highlight": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Inline Highlight，可改 props 中列出的文案或数据",
+   "x": "Inline Highlight"
+  },
+  "remocn-inline-pill-takeover": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Inline Pill Takeover，可改 props 中列出的文案或数据",
+   "x": "Inline Pill Takeover"
+  },
+  "remocn-isometric-build": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Isometric Build，可改 props 中列出的文案或数据",
+   "x": "Isometric Build"
+  },
+  "remocn-italic-speed": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Italic Speed，可改 props 中列出的文案或数据",
+   "x": "Italic Speed"
+  },
+  "remocn-kerning-snap": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Kerning Snap，可改 props 中列出的文案或数据",
+   "x": "Kerning Snap"
+  },
+  "remocn-kinetic-morph-text": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Kinetic Morph Text，可改 props 中列出的文案或数据",
+   "x": "Kinetic Morph Text"
+  },
+  "remocn-launch-date": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Launch Date，可改 props 中列出的文案或数据",
+   "x": "Launch Date"
+  },
+  "remocn-letter-relay": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Letter Relay，可改 props 中列出的文案或数据",
+   "x": "Letter Relay"
+  },
+  "remocn-life-grid": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Life Grid，可改 props 中列出的文案或数据",
+   "x": "Life Grid"
+  },
+  "remocn-lights-out": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Lights Out，可改 props 中列出的文案或数据",
+   "x": "Lights Out"
+  },
+  "remocn-line-relief": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Line Relief，可改 props 中列出的文案或数据",
+   "x": "Line Relief"
+  },
+  "remocn-liquid-word": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Liquid Word，可改 props 中列出的文案或数据",
+   "x": "Liquid Word"
+  },
+  "remocn-log-rescale": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Log Rescale，可改 props 中列出的文案或数据",
+   "x": "Log Rescale"
+  },
+  "remocn-marker-highlight": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Marker Highlight，可改 props 中列出的文案或数据",
+   "x": "Marker Highlight"
+  },
+  "remocn-max-q": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Max Q，可改 props 中列出的文案或数据",
+   "x": "Max Q"
+  },
+  "remocn-micro-scale-fade": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Micro Scale Fade，可改 props 中列出的文案或数据",
+   "x": "Micro Scale Fade"
+  },
+  "remocn-moire-reveal": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Moire Reveal，可改 props 中列出的文案或数据",
+   "x": "Moire Reveal"
+  },
+  "remocn-mondrian-split": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Mondrian Split，可改 props 中列出的文案或数据",
+   "x": "Mondrian Split"
+  },
+  "remocn-number-split": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Number Split，可改 props 中列出的文案或数据",
+   "x": "Number Split"
+  },
+  "remocn-number-wheel": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Number Wheel，可改 props 中列出的文案或数据",
+   "x": "Number Wheel"
+  },
+  "remocn-off-the-charts": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Off The Charts，可改 props 中列出的文案或数据",
+   "x": "Off The Charts"
+  },
+  "remocn-outline-fill-track-text": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Outline Fill Track Text，可改 props 中列出的文案或数据",
+   "x": "Outline Fill Track Text"
+  },
+  "remocn-oval-type": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Oval Type，可改 props 中列出的文案或数据",
+   "x": "Oval Type"
+  },
+  "remocn-pattern-tile": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Pattern Tile，可改 props 中列出的文案或数据",
+   "x": "Pattern Tile"
+  },
+  "remocn-pendulum-wave": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Pendulum Wave，可改 props 中列出的文案或数据",
+   "x": "Pendulum Wave"
+  },
+  "remocn-period-drop": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Period Drop，可改 props 中列出的文案或数据",
+   "x": "Period Drop"
+  },
+  "remocn-perspective-marquee": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Perspective Marquee，可改 props 中列出的文案或数据",
+   "x": "Perspective Marquee"
+  },
+  "remocn-perspective-squeeze": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Perspective Squeeze，可改 props 中列出的文案或数据",
+   "x": "Perspective Squeeze"
+  },
+  "remocn-phyllotaxis": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Phyllotaxis，可改 props 中列出的文案或数据",
+   "x": "Phyllotaxis"
+  },
+  "remocn-raster-paint": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Raster Paint，可改 props 中列出的文案或数据",
+   "x": "Raster Paint"
+  },
+  "remocn-ridgeline": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Ridgeline，可改 props 中列出的文案或数据",
+   "x": "Ridgeline"
+  },
+  "remocn-ring-align": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Ring Align，可改 props 中列出的文案或数据",
+   "x": "Ring Align"
+  },
+  "remocn-rolling-number": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Rolling Number，可改 props 中列出的文案或数据",
+   "x": "Rolling Number"
+  },
+  "remocn-rubberband-word": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Rubberband Word，可改 props 中列出的文案或数据",
+   "x": "Rubberband Word"
+  },
+  "remocn-ruler-scrub": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Ruler Scrub，可改 props 中列出的文案或数据",
+   "x": "Ruler Scrub"
+  },
+  "remocn-scale-down-fade": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Scale Down Fade，可改 props 中列出的文案或数据",
+   "x": "Scale Down Fade"
+  },
+  "remocn-scan-reveal": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Scan Reveal，可改 props 中列出的文案或数据",
+   "x": "Scan Reveal"
+  },
+  "remocn-scrub-reveal": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Scrub Reveal，可改 props 中列出的文案或数据",
+   "x": "Scrub Reveal"
+  },
+  "remocn-shared-axis-z": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Shared Axis Z，可改 props 中列出的文案或数据",
+   "x": "Shared Axis Z"
+  },
+  "remocn-sheen-slide-in": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Sheen Slide In，可改 props 中列出的文案或数据",
+   "x": "Sheen Slide In"
+  },
+  "remocn-shimmer-sweep": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Shimmer Sweep，可改 props 中列出的文案或数据",
+   "x": "Shimmer Sweep"
+  },
+  "remocn-shot-clock": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Shot Clock，可改 props 中列出的文案或数据",
+   "x": "Shot Clock"
+  },
+  "remocn-slash-wipe": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Slash Wipe，可改 props 中列出的文案或数据",
+   "x": "Slash Wipe"
+  },
+  "remocn-slit-scan": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Slit Scan，可改 props 中列出的文案或数据",
+   "x": "Slit Scan"
+  },
+  "remocn-slope-chart": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Slope Chart，可改 props 中列出的文案或数据",
+   "x": "Slope Chart"
+  },
+  "remocn-slot-machine-roll": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Slot Machine Roll，可改 props 中列出的文案或数据",
+   "x": "Slot Machine Roll"
+  },
+  "remocn-sold-out": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Sold Out，可改 props 中列出的文案或数据",
+   "x": "Sold Out"
+  },
+  "remocn-sparkline-thread": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Sparkline Thread，可改 props 中列出的文案或数据",
+   "x": "Sparkline Thread"
+  },
+  "remocn-speed-lines": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Speed Lines，可改 props 中列出的文案或数据",
+   "x": "Speed Lines"
+  },
+  "remocn-speed-ramp-word": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Speed Ramp Word，可改 props 中列出的文案或数据",
+   "x": "Speed Ramp Word"
+  },
+  "remocn-split-flash": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Split Flash，可改 props 中列出的文案或数据",
+   "x": "Split Flash"
+  },
+  "remocn-split-word": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Split Word，可改 props 中列出的文案或数据",
+   "x": "Split Word"
+  },
+  "remocn-squiggle": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Squiggle，可改 props 中列出的文案或数据",
+   "x": "Squiggle"
+  },
+  "remocn-stack-letters": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Stack Letters，可改 props 中列出的文案或数据",
+   "x": "Stack Letters"
+  },
+  "remocn-strikethrough-replace": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Strikethrough Replace，可改 props 中列出的文案或数据",
+   "x": "Strikethrough Replace"
+  },
+  "remocn-string-art": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "String Art，可改 props 中列出的文案或数据",
+   "x": "String Art"
+  },
+  "remocn-stripe-mask": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Stripe Mask，可改 props 中列出的文案或数据",
+   "x": "Stripe Mask"
+  },
+  "remocn-studio-reflection": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Studio Reflection，可改 props 中列出的文案或数据",
+   "x": "Studio Reflection"
+  },
+  "remocn-t-minus": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "T Minus，可改 props 中列出的文案或数据",
+   "x": "T Minus"
+  },
+  "remocn-tally-marks": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Tally Marks，可改 props 中列出的文案或数据",
+   "x": "Tally Marks"
+  },
+  "remocn-thin-slab": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Thin Slab，可改 props 中列出的文案或数据",
+   "x": "Thin Slab"
+  },
+  "remocn-timer-duel": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Timer Duel，可改 props 中列出的文案或数据",
+   "x": "Timer Duel"
+  },
+  "remocn-topo-lines": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Topo Lines，可改 props 中列出的文案或数据",
+   "x": "Topo Lines"
+  },
+  "remocn-torn-edge": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Torn Edge，可改 props 中列出的文案或数据",
+   "x": "Torn Edge"
+  },
+  "remocn-tracking-in": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Tracking In，可改 props 中列出的文案或数据",
+   "x": "Tracking In"
+  },
+  "remocn-treemap-split": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Treemap Split，可改 props 中列出的文案或数据",
+   "x": "Treemap Split"
+  },
+  "remocn-trim-burst": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Trim Burst，可改 props 中列出的文案或数据",
+   "x": "Trim Burst"
+  },
+  "remocn-truchet-flip": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Truchet Flip，可改 props 中列出的文案或数据",
+   "x": "Truchet Flip"
+  },
+  "remocn-type-fossil": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Type Fossil，可改 props 中列出的文案或数据",
+   "x": "Type Fossil"
+  },
+  "remocn-type-repeater": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Type Repeater，可改 props 中列出的文案或数据",
+   "x": "Type Repeater"
+  },
+  "remocn-type-wall": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Type Wall，可改 props 中列出的文案或数据",
+   "x": "Type Wall"
+  },
+  "remocn-typo-fix": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Typo Fix，可改 props 中列出的文案或数据",
+   "x": "Typo Fix"
+  },
+  "remocn-unit-grid": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Unit Grid，可改 props 中列出的文案或数据",
+   "x": "Unit Grid"
+  },
+  "remocn-waveform-title": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Waveform Title，可改 props 中列出的文案或数据",
+   "x": "Waveform Title"
+  },
+  "remocn-weight-wave": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Weight Wave，可改 props 中列出的文案或数据",
+   "x": "Weight Wave"
+  },
+  "remocn-word-acts": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Word Acts，可改 props 中列出的文案或数据",
+   "x": "Word Acts"
+  },
+  "remocn-word-insert": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Word Insert，可改 props 中列出的文案或数据",
+   "x": "Word Insert"
+  },
+  "remocn-word-ladder": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Word Ladder，可改 props 中列出的文案或数据",
+   "x": "Word Ladder"
+  },
+  "remocn-word-stack": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Word Stack，可改 props 中列出的文案或数据",
+   "x": "Word Stack"
+  },
+  "remocn-wrapped-squash": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Wrapped Squash，可改 props 中列出的文案或数据",
+   "x": "Wrapped Squash"
+  },
+  "remocn-blur-out-up": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Blur Out Up，可改 props 中列出的文案或数据",
+   "x": "Blur Out Up"
+  },
+  "remocn-bottom-up-letters": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Bottom-Up Letters，可改 props 中列出的文案或数据",
+   "x": "Bottom-Up Letters"
+  },
+  "remocn-centered-word-build": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Centered Word Build，可改 props 中列出的文案或数据",
+   "x": "Centered Word Build"
+  },
+  "remocn-fog-rise": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Fog Rise，可改 props 中列出的文案或数据",
+   "x": "Fog Rise"
+  },
+  "remocn-kinetic-center-build": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Kinetic Center Build，可改 props 中列出的文案或数据",
+   "x": "Kinetic Center Build"
+  },
+  "remocn-line-by-line-slide": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Line-by-Line Slide，可改 props 中列出的文案或数据",
+   "x": "Line-by-Line Slide"
+  },
+  "remocn-mask-reveal-up": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Mask Reveal Up，可改 props 中列出的文案或数据",
+   "x": "Mask Reveal Up"
+  },
+  "remocn-matrix-decode": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Matrix Decode，可改 props 中列出的文案或数据",
+   "x": "Matrix Decode"
+  },
+  "remocn-per-character-rise": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Per Character Rise，可改 props 中列出的文案或数据",
+   "x": "Per Character Rise"
+  },
+  "remocn-per-word-crossfade": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Per-Word Crossfade，可改 props 中列出的文案或数据",
+   "x": "Per-Word Crossfade"
+  },
+  "remocn-short-slide-down": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Short Slide Down，可改 props 中列出的文案或数据",
+   "x": "Short Slide Down"
+  },
+  "remocn-short-slide-right": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Short Slide Right，可改 props 中列出的文案或数据",
+   "x": "Short Slide Right"
+  },
+  "remocn-soft-blur-in": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Soft Blur In，可改 props 中列出的文案或数据",
+   "x": "Soft Blur In"
+  },
+  "remocn-spring-scale-in": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Spring Scale In，可改 props 中列出的文案或数据",
+   "x": "Spring Scale In"
+  },
+  "remocn-squeeze-in": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Squeeze In，可改 props 中列出的文案或数据",
+   "x": "Squeeze In"
+  },
+  "remocn-staggered-fade-up": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Staggered Fade Up，可改 props 中列出的文案或数据",
+   "x": "Staggered Fade Up"
+  },
+  "remocn-top-down-letters": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Top-Down Letters，可改 props 中列出的文案或数据",
+   "x": "Top-Down Letters"
+  },
+  "remocn-typed-split-wipe": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Typed Split Wipe，可改 props 中列出的文案或数据",
+   "x": "Typed Split Wipe"
+  },
+  "remocn-word-push": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Word Push，可改 props 中列出的文案或数据",
+   "x": "Word Push"
+  },
+  "remocn-word-stream": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Word Stream，可改 props 中列出的文案或数据",
+   "x": "Word Stream"
+  },
+  "remocn-blueprint": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Blueprint，可改 props 中列出的文案或数据",
+   "x": "Blueprint"
+  },
+  "remocn-brick-mosaic": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Brick Mosaic，可改 props 中列出的文案或数据",
+   "x": "Brick Mosaic"
+  },
+  "remocn-confetti": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Confetti，可改 props 中列出的文案或数据",
+   "x": "Confetti"
+  },
+  "remocn-cursor-gravity": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Cursor Gravity，可改 props 中列出的文案或数据",
+   "x": "Cursor Gravity"
+  },
+  "remocn-diagonal-split": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Diagonal Split，可改 props 中列出的文案或数据",
+   "x": "Diagonal Split"
+  },
+  "remocn-fluted-glass": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Fluted Glass，可改 props 中列出的文案或数据",
+   "x": "Fluted Glass"
+  },
+  "remocn-frosted-clear": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Frosted Clear，可改 props 中列出的文案或数据",
+   "x": "Frosted Clear"
+  },
+  "remocn-hairline-open": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Hairline Open，可改 props 中列出的文案或数据",
+   "x": "Hairline Open"
+  },
+  "remocn-halftone-cut": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Halftone Cut，可改 props 中列出的文案或数据",
+   "x": "Halftone Cut"
+  },
+  "remocn-heat-trace": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Heat Trace，可改 props 中列出的文案或数据",
+   "x": "Heat Trace"
+  },
+  "remocn-keystroke": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Keystroke，可改 props 中列出的文案或数据",
+   "x": "Keystroke"
+  },
+  "remocn-led-ticker": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Led Ticker，可改 props 中列出的文案或数据",
+   "x": "Led Ticker"
+  },
+  "remocn-long-shadow": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Long Shadow，可改 props 中列出的文案或数据",
+   "x": "Long Shadow"
+  },
+  "remocn-radial-burst": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Radial Burst，可改 props 中列出的文案或数据",
+   "x": "Radial Burst"
+  },
+  "remocn-replay-wipe": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Replay Wipe，可改 props 中列出的文案或数据",
+   "x": "Replay Wipe"
+  },
+  "remocn-simulated-cursor": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Simulated Cursor，可改 props 中列出的文案或数据",
+   "x": "Simulated Cursor"
+  },
+  "remocn-squircle-wave": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Squircle Wave，可改 props 中列出的文案或数据",
+   "x": "Squircle Wave"
+  },
+  "remocn-tile-wave": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Tile Wave，可改 props 中列出的文案或数据",
+   "x": "Tile Wave"
+  },
+  "remocn-caption-active-pop": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Active Pop"
+  },
+  "remocn-caption-blur-in": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Blur In"
+  },
+  "remocn-caption-bounce-in": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Bounce In"
+  },
+  "remocn-caption-cube": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Cube"
+  },
+  "remocn-caption-dim-progress": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Dim Progress"
+  },
+  "remocn-caption-drop": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Drop"
+  },
+  "remocn-caption-karaoke": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Karaoke"
+  },
+  "remocn-caption-label-maker": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Label Maker"
+  },
+  "remocn-caption-outline": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Outline"
+  },
+  "remocn-caption-prosody": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Prosody"
+  },
+  "remocn-caption-rise": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Rise"
+  },
+  "remocn-caption-scramble": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Scramble"
+  },
+  "remocn-caption-slot": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Slot"
+  },
+  "remocn-caption-speaker": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Speaker"
+  },
+  "remocn-caption-split-flap": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Split Flap"
+  },
+  "remocn-caption-stack": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Stack"
+  },
+  "remocn-caption-stamp": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Stamp"
+  },
+  "remocn-caption-subtitle": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Subtitle"
+  },
+  "remocn-caption-teleprompter": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Teleprompter"
+  },
+  "remocn-caption-timeline": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Timeline"
+  },
+  "remocn-caption-weight": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Weight"
+  },
+  "remocn-caption-word-pop": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "趣味",
+   "w": "按带毫秒时间的词条推进，可作文字画面或叠加",
+   "x": "Caption Word Pop"
+  },
+  "remocn-icon-activity": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Activity"
+  },
+  "remocn-icon-alert-triangle": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Alert Triangle"
+  },
+  "remocn-icon-arrow-down": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Arrow Down"
+  },
+  "remocn-icon-arrow-left": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Arrow Left"
+  },
+  "remocn-icon-arrow-right": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Arrow Right"
+  },
+  "remocn-icon-arrow-up": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Arrow Up"
+  },
+  "remocn-icon-at-sign": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "At Sign"
+  },
+  "remocn-icon-award": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Award"
+  },
+  "remocn-icon-bar-chart-3": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Bar Chart 3"
+  },
+  "remocn-icon-bell": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Bell"
+  },
+  "remocn-icon-bookmark": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Bookmark"
+  },
+  "remocn-icon-calendar": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Calendar"
+  },
+  "remocn-icon-camera": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Camera"
+  },
+  "remocn-icon-check": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Check"
+  },
+  "remocn-icon-check-circle": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Check Circle"
+  },
+  "remocn-icon-chevron-down": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Chevron Down"
+  },
+  "remocn-icon-chevron-left": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Chevron Left"
+  },
+  "remocn-icon-chevron-right": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Chevron Right"
+  },
+  "remocn-icon-chevron-up": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Chevron Up"
+  },
+  "remocn-icon-clock": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Clock"
+  },
+  "remocn-icon-cloud": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Cloud"
+  },
+  "remocn-icon-code": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Code"
+  },
+  "remocn-icon-copy": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Copy"
+  },
+  "remocn-icon-credit-card": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Credit Card"
+  },
+  "remocn-icon-crown": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Crown"
+  },
+  "remocn-icon-database": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Database"
+  },
+  "remocn-icon-dollar-sign": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Dollar Sign"
+  },
+  "remocn-icon-download": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Download"
+  },
+  "remocn-icon-external-link": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "External Link"
+  },
+  "remocn-icon-eye": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Eye"
+  },
+  "remocn-icon-eye-off": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Eye Off"
+  },
+  "remocn-icon-file-text": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "File Text"
+  },
+  "remocn-icon-filter": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Filter"
+  },
+  "remocn-icon-flame": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Flame"
+  },
+  "remocn-icon-folder": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Folder"
+  },
+  "remocn-icon-gem": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Gem"
+  },
+  "remocn-icon-gift": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Gift"
+  },
+  "remocn-icon-globe": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Globe"
+  },
+  "remocn-icon-heart": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Heart"
+  },
+  "remocn-icon-help-circle": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Help Circle"
+  },
+  "remocn-icon-home": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Home"
+  },
+  "remocn-icon-image": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Image"
+  },
+  "remocn-icon-inbox": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Inbox"
+  },
+  "remocn-icon-info": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Info"
+  },
+  "remocn-icon-key": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Key"
+  },
+  "remocn-icon-layout-grid": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Layout Grid"
+  },
+  "remocn-icon-link": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Link"
+  },
+  "remocn-icon-loader": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Loader"
+  },
+  "remocn-icon-lock": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Lock"
+  },
+  "remocn-icon-log-out": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Log Out"
+  },
+  "remocn-icon-mail": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Mail"
+  },
+  "remocn-icon-maximize": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Maximize"
+  },
+  "remocn-icon-menu": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Menu"
+  },
+  "remocn-icon-message-circle": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Message Circle"
+  },
+  "remocn-icon-mic": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Mic"
+  },
+  "remocn-icon-monitor": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Monitor"
+  },
+  "remocn-icon-moon": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Moon"
+  },
+  "remocn-icon-more-horizontal": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "More Horizontal"
+  },
+  "remocn-icon-package": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Package"
+  },
+  "remocn-icon-party-popper": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Party Popper"
+  },
+  "remocn-icon-pause": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Pause"
+  },
+  "remocn-icon-pencil": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Pencil"
+  },
+  "remocn-icon-phone": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Phone"
+  },
+  "remocn-icon-play": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Play"
+  },
+  "remocn-icon-plus": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Plus"
+  },
+  "remocn-icon-plus-circle": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Plus Circle"
+  },
+  "remocn-icon-refresh-cw": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Refresh Cw"
+  },
+  "remocn-icon-rocket": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Rocket"
+  },
+  "remocn-icon-save": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Save"
+  },
+  "remocn-icon-search": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Search"
+  },
+  "remocn-icon-send": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Send"
+  },
+  "remocn-icon-settings": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Settings"
+  },
+  "remocn-icon-share-2": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Share 2"
+  },
+  "remocn-icon-shield": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Shield"
+  },
+  "remocn-icon-shopping-cart": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Shopping Cart"
+  },
+  "remocn-icon-skip-forward": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Skip Forward"
+  },
+  "remocn-icon-smartphone": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Smartphone"
+  },
+  "remocn-icon-sparkles": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Sparkles"
+  },
+  "remocn-icon-star": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Star"
+  },
+  "remocn-icon-sun": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Sun"
+  },
+  "remocn-icon-tag": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Tag"
+  },
+  "remocn-icon-target": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Target"
+  },
+  "remocn-icon-terminal": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Terminal"
+  },
+  "remocn-icon-thumbs-up": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Thumbs Up"
+  },
+  "remocn-icon-timer": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Timer"
+  },
+  "remocn-icon-trash": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Trash"
+  },
+  "remocn-icon-trending-down": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Trending Down"
+  },
+  "remocn-icon-trending-up": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Trending Up"
+  },
+  "remocn-icon-trophy": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Trophy"
+  },
+  "remocn-icon-upload": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Upload"
+  },
+  "remocn-icon-user": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "User"
+  },
+  "remocn-icon-user-plus": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "User Plus"
+  },
+  "remocn-icon-users": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Users"
+  },
+  "remocn-icon-video": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Video"
+  },
+  "remocn-icon-volume-2": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Volume 2"
+  },
+  "remocn-icon-volume-x": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Volume X"
+  },
+  "remocn-icon-wallet": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Wallet"
+  },
+  "remocn-icon-x": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "X"
+  },
+  "remocn-icon-x-circle": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "X Circle"
+  },
+  "remocn-icon-zap": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "简洁",
+   "w": "线条绘入与图标动作，可调描边、颜色和速度",
+   "x": "Zap"
+  },
+  "effects-attention-indicators": {
+   "i": [
+    "evidence"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "注意力指示组合，文字与数据可在 props 中编辑",
+   "x": "注意力指示组合"
+  },
+  "effects-bubble-pack": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "圆团占比图，文字与数据可在 props 中编辑",
+   "x": "圆团占比图"
+  },
+  "effects-chord-diagram": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "弦带关系图，文字与数据可在 props 中编辑",
+   "x": "弦带关系图"
+  },
+  "effects-cinematic-tech-intro": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "科技字标开场，文字与数据可在 props 中编辑",
+   "x": "科技字标开场"
+  },
+  "effects-device-rise": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "设备立体升起，文字与数据可在 props 中编辑",
+   "x": "设备立体升起"
+  },
+  "effects-force-network": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "力导向关系网络，文字与数据可在 props 中编辑",
+   "x": "力导向关系网络"
+  },
+  "effects-freeze-trail": {
+   "i": [
+    "fun"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "文字时间拖影，文字与数据可在 props 中编辑",
+   "x": "文字时间拖影"
+  },
+  "effects-glitch-text": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "文字错色抖动，文字与数据可在 props 中编辑",
+   "x": "文字错色抖动"
+  },
+  "effects-metaball-goo": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "液态圆团融合，文字与数据可在 props 中编辑",
+   "x": "液态圆团融合"
+  },
+  "effects-orbit-system": {
+   "i": [
+    "structure"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "多层轨道运行，文字与数据可在 props 中编辑",
+   "x": "多层轨道运行"
+  },
+  "effects-parallax-layers": {
+   "i": [
+    "story"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "多层景深视差，文字与数据可在 props 中编辑",
+   "x": "多层景深视差"
+  },
+  "effects-particle-field": {
+   "i": [
+    "story"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "粒子氛围场，文字与数据可在 props 中编辑",
+   "x": "粒子氛围场"
+  },
+  "effects-streamgraph": {
+   "i": [
+    "trend"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "河流趋势图，文字与数据可在 props 中编辑",
+   "x": "河流趋势图"
+  },
+  "effects-subscribe-button": {
+   "i": [
+    "cta"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "关注按钮反馈，文字与数据可在 props 中编辑",
+   "x": "关注按钮反馈"
+  },
+  "effects-voronoi-shatter": {
+   "i": [
+    "turn"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "多边碎片转场，文字与数据可在 props 中编辑",
+   "x": "多边碎片转场"
+  },
+  "effects-write-on-text": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "文字描边写入，文字与数据可在 props 中编辑",
+   "x": "文字描边写入"
+  },
+  "shots-before-after-wipe": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "前后对比滑杆，文字与数据可在 props 中编辑",
+   "x": "前后对比滑杆"
+  },
+  "shots-brand-hold-end-card": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "品牌定格落版，文字与数据可在 props 中编辑",
+   "x": "品牌定格落版"
+  },
+  "shots-karaoke-caption": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "逐词高亮字幕，文字与数据可在 props 中编辑",
+   "x": "逐词高亮字幕"
+  },
+  "shots-lower-third": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "真人口播身份条，文字与数据可在 props 中编辑",
+   "x": "真人口播身份条"
+  },
+  "shots-masked-media-reveal": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "圆形蒙版媒体揭示，文字与数据可在 props 中编辑",
+   "x": "圆形蒙版媒体揭示"
+  },
+  "shots-metric-recap": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "商业指标回顾，文字与数据可在 props 中编辑",
+   "x": "商业指标回顾"
+  },
+  "shots-notification-stack": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "任务通知堆叠，文字与数据可在 props 中编辑",
+   "x": "任务通知堆叠"
+  },
+  "shots-official-caption-focus": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "官方模板·大字逐词字幕，文字与数据可在 props 中编辑",
+   "x": "官方模板·大字逐词字幕"
+  },
+  "shots-official-code-walkthrough": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "官方模板·代码逐行讲解，文字与数据可在 props 中编辑",
+   "x": "官方模板·代码逐行讲解"
+  },
+  "shots-official-device-showcase": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "官方模板·3D设备展示，文字与数据可在 props 中编辑",
+   "x": "官方模板·3D设备展示"
+  },
+  "shots-official-milestone-stream": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "官方模板·里程碑名单流，文字与数据可在 props 中编辑",
+   "x": "官方模板·里程碑名单流"
+  },
+  "shots-official-overlay-sticker": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "官方模板·透明重点贴纸，文字与数据可在 props 中编辑",
+   "x": "官方模板·透明重点贴纸"
+  },
+  "shots-official-prompt-story": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "官方模板·提示词故事分镜，文字与数据可在 props 中编辑",
+   "x": "官方模板·提示词故事分镜"
+  },
+  "shots-official-word-cascade": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "官方模板·关键词级联，文字与数据可在 props 中编辑",
+   "x": "官方模板·关键词级联"
+  },
+  "shots-whip-pan-transition": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "甩镜模糊转场，文字与数据可在 props 中编辑",
+   "x": "甩镜模糊转场"
+  },
+  "shots-wide-elastic-key-point": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Vibe Motion·弹性重点卡，文字与数据可在 props 中编辑",
+   "x": "Vibe Motion·弹性重点卡"
+  },
+  "shots-wide-evidence-ticker": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Vibe Motion·证据素材滚动墙，文字与数据可在 props 中编辑",
+   "x": "Vibe Motion·证据素材滚动墙"
+  },
+  "shots-wide-ruler-chapter-progress": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Vibe Motion·章节尺进度，文字与数据可在 props 中编辑",
+   "x": "Vibe Motion·章节尺进度"
+  },
+  "shots-wide-spotlight-reveal": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Vibe Motion·聚光巨字揭示，文字与数据可在 props 中编辑",
+   "x": "Vibe Motion·聚光巨字揭示"
+  },
+  "shotcraft-autolayout-gap-dial": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Autolayout Gap Dial，文字与数据可在 props 中编辑",
+   "x": "Autolayout Gap Dial"
+  },
+  "shotcraft-avatar-bracket-carousel": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Avatar Bracket Carousel，文字与数据可在 props 中编辑",
+   "x": "Avatar Bracket Carousel"
+  },
+  "shotcraft-avatar-grid-radial-build-colorize": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Avatar Grid Radial Build Colorize，文字与数据可在 props 中编辑",
+   "x": "Avatar Grid Radial Build Colorize"
+  },
+  "shotcraft-brace-expand": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Brace Expand，文字与数据可在 props 中编辑",
+   "x": "Brace Expand"
+  },
+  "shotcraft-canvas-materialize-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Canvas Materialize Moves，文字与数据可在 props 中编辑",
+   "x": "Canvas Materialize Moves"
+  },
+  "shotcraft-card-flip-reveal": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Card Flip Reveal，文字与数据可在 props 中编辑",
+   "x": "Card Flip Reveal"
+  },
+  "shotcraft-counter-confetti": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Counter Confetti，文字与数据可在 props 中编辑",
+   "x": "Counter Confetti"
+  },
+  "shotcraft-dashboard-glow-highlight-pill": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Dashboard Glow Highlight Pill，文字与数据可在 props 中编辑",
+   "x": "Dashboard Glow Highlight Pill"
+  },
+  "shotcraft-dataviz-landscape-open": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Dataviz Landscape Open，文字与数据可在 props 中编辑",
+   "x": "Dataviz Landscape Open"
+  },
+  "shotcraft-edit-hook-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Edit Hook Moves，文字与数据可在 props 中编辑",
+   "x": "Edit Hook Moves"
+  },
+  "shotcraft-fui-hud-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Fui Hud Moves，文字与数据可在 props 中编辑",
+   "x": "Fui Hud Moves"
+  },
+  "shotcraft-hashtag-to-pill-materialize": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Hashtag To Pill Materialize，文字与数据可在 props 中编辑",
+   "x": "Hashtag To Pill Materialize"
+  },
+  "shotcraft-hatch-depth": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Hatch Depth，文字与数据可在 props 中编辑",
+   "x": "Hatch Depth"
+  },
+  "shotcraft-input-trigger-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Input Trigger Moves，文字与数据可在 props 中编辑",
+   "x": "Input Trigger Moves"
+  },
+  "shotcraft-light-play-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Light Play Moves，文字与数据可在 props 中编辑",
+   "x": "Light Play Moves"
+  },
+  "shotcraft-line-boil": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Line Boil，文字与数据可在 props 中编辑",
+   "x": "Line Boil"
+  },
+  "shotcraft-line-carry-transition": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Line Carry Transition，文字与数据可在 props 中编辑",
+   "x": "Line Carry Transition"
+  },
+  "shotcraft-paper-plane-messenger": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Paper Plane Messenger，文字与数据可在 props 中编辑",
+   "x": "Paper Plane Messenger"
+  },
+  "shotcraft-pill-chip-slot-cycle-handled": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Pill Chip Slot Cycle Handled，文字与数据可在 props 中编辑",
+   "x": "Pill Chip Slot Cycle Handled"
+  },
+  "shotcraft-pill-slot-cycle": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Pill Slot Cycle，文字与数据可在 props 中编辑",
+   "x": "Pill Slot Cycle"
+  },
+  "shotcraft-print-texture-transitions": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Print Texture Transitions，文字与数据可在 props 中编辑",
+   "x": "Print Texture Transitions"
+  },
+  "shotcraft-runway-ground-skim": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Runway Ground Skim，文字与数据可在 props 中编辑",
+   "x": "Runway Ground Skim"
+  },
+  "shotcraft-scan-bracket-sweep": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Scan Bracket Sweep，文字与数据可在 props 中编辑",
+   "x": "Scan Bracket Sweep"
+  },
+  "shotcraft-segmented-thumb-hero": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Segmented Thumb Hero，文字与数据可在 props 中编辑",
+   "x": "Segmented Thumb Hero"
+  },
+  "shotcraft-spectrum-morph-ui": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Spectrum Morph Ui，文字与数据可在 props 中编辑",
+   "x": "Spectrum Morph Ui"
+  },
+  "shotcraft-spotlight-sweep-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Spotlight Sweep Moves，文字与数据可在 props 中编辑",
+   "x": "Spotlight Sweep Moves"
+  },
+  "shotcraft-stroke-segment-build": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Stroke Segment Build，文字与数据可在 props 中编辑",
+   "x": "Stroke Segment Build"
+  },
+  "shotcraft-terminal-3d": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Terminal 3D，文字与数据可在 props 中编辑",
+   "x": "Terminal 3D"
+  },
+  "shotcraft-text-column-converge": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Text Column Converge，文字与数据可在 props 中编辑",
+   "x": "Text Column Converge"
+  },
+  "shotcraft-type-entrance-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Type Entrance Moves，文字与数据可在 props 中编辑",
+   "x": "Type Entrance Moves"
+  },
+  "shotcraft-typewriter-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Typewriter Moves，文字与数据可在 props 中编辑",
+   "x": "Typewriter Moves"
+  },
+  "remocn-agent-run": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Agent Run，通过 props 调整可编辑的字段",
+   "x": "Agent Run"
+  },
+  "remocn-anamorphic-flare": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Anamorphic Flare，通过 props 调整可编辑的字段",
+   "x": "Anamorphic Flare"
+  },
+  "remocn-animated-bar-chart": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Animated Bar Chart，通过 props 调整可编辑的字段",
+   "x": "Animated Bar Chart"
+  },
+  "remocn-cloth-reveal": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Cloth Reveal，通过 props 调整可编辑的字段",
+   "x": "Cloth Reveal"
+  },
+  "remocn-distribution-shift": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Distribution Shift，通过 props 调整可编辑的字段",
+   "x": "Distribution Shift"
+  },
+  "remocn-dolly-zoom": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Dolly Zoom，通过 props 调整可编辑的字段",
+   "x": "Dolly Zoom"
+  },
+  "remocn-drift": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Drift，通过 props 调整可编辑的字段",
+   "x": "Drift"
+  },
+  "remocn-exploded-view": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Exploded View，通过 props 调整可编辑的字段",
+   "x": "Exploded View"
+  },
+  "remocn-gravity-pile": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Gravity Pile，通过 props 调整可编辑的字段",
+   "x": "Gravity Pile"
+  },
+  "remocn-impact-shake": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Impact Shake，通过 props 调整可编辑的字段",
+   "x": "Impact Shake"
+  },
+  "remocn-infinite-bento-pan": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Infinite Bento Pan，通过 props 调整可编辑的字段",
+   "x": "Infinite Bento Pan"
+  },
+  "remocn-inflate": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Inflate，通过 props 调整可编辑的字段",
+   "x": "Inflate"
+  },
+  "remocn-liquid-fill": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Liquid Fill，通过 props 调整可编辑的字段",
+   "x": "Liquid Fill"
+  },
+  "remocn-live-code-compilation": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Live Code Compilation，通过 props 调整可编辑的字段",
+   "x": "Live Code Compilation"
+  },
+  "remocn-orbit-lock": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Orbit Lock，通过 props 调整可编辑的字段",
+   "x": "Orbit Lock"
+  },
+  "remocn-parallax-depth": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Parallax Depth，通过 props 调整可编辑的字段",
+   "x": "Parallax Depth"
+  },
+  "remocn-path-search": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Path Search，通过 props 调整可编辑的字段",
+   "x": "Path Search"
+  },
+  "remocn-puzzle-snap": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Puzzle Snap，通过 props 调整可编辑的字段",
+   "x": "Puzzle Snap"
+  },
+  "remocn-search-reveal": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Search Reveal，通过 props 调整可编辑的字段",
+   "x": "Search Reveal"
+  },
+  "remocn-shadow-sweep-text": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Shadow Sweep Text，通过 props 调整可编辑的字段",
+   "x": "Shadow Sweep Text"
+  },
+  "remocn-spotlight": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Spotlight，通过 props 调整可编辑的字段",
+   "x": "Spotlight"
+  },
+  "remocn-synthwave": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Synthwave，通过 props 调整可编辑的字段",
+   "x": "Synthwave"
+  },
+  "remocn-tiny-planet": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Tiny Planet，通过 props 调整可编辑的字段",
+   "x": "Tiny Planet"
+  },
+  "remocn-turntable": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Turntable，通过 props 调整可编辑的字段",
+   "x": "Turntable"
+  },
+  "remocn-x-ray-scan": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "X-Ray Scan，通过 props 调整可编辑的字段",
+   "x": "X-Ray Scan"
+  },
+  "remocn-accordion-unfold": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Accordion Unfold，可通过 props 调整文字或数据",
+   "x": "Accordion Unfold"
+  },
+  "remocn-activity-rings": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Activity Rings，可通过 props 调整文字或数据",
+   "x": "Activity Rings"
+  },
+  "remocn-branch-tree": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Branch Tree，可通过 props 调整文字或数据",
+   "x": "Branch Tree"
+  },
+  "remocn-bubble-pack": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Bubble Pack，可通过 props 调整文字或数据",
+   "x": "Bubble Pack"
+  },
+  "remocn-chat-to-preview-layout": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Chat to Preview Layout，可通过 props 调整文字或数据",
+   "x": "Chat to Preview Layout"
+  },
+  "remocn-column-slide": {
+   "i": [
+    "turn"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Column Slide，可通过 props 调整文字或数据",
+   "x": "Column Slide"
+  },
+  "remocn-concentric-scale": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Concentric Scale，可通过 props 调整文字或数据",
+   "x": "Concentric Scale"
+  },
+  "remocn-contribution-heatmap": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Contribution Heatmap，可通过 props 调整文字或数据",
+   "x": "Contribution Heatmap"
+  },
+  "remocn-cut-stat": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Cut Stat，可通过 props 调整文字或数据",
+   "x": "Cut Stat"
+  },
+  "remocn-domino-run": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Domino Run，可通过 props 调整文字或数据",
+   "x": "Domino Run"
+  },
+  "remocn-flow-arrow": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Flow Arrow，可通过 props 调整文字或数据",
+   "x": "Flow Arrow"
+  },
+  "remocn-fraction-split": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Fraction Split，可通过 props 调整文字或数据",
+   "x": "Fraction Split"
+  },
+  "remocn-galton-stack": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Galton Stack，可通过 props 调整文字或数据",
+   "x": "Galton Stack"
+  },
+  "remocn-growth-line": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Growth Line，可通过 props 调整文字或数据",
+   "x": "Growth Line"
+  },
+  "remocn-introducing": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Introducing，可通过 props 调整文字或数据",
+   "x": "Introducing"
+  },
+  "remocn-light-signature": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Light Signature，可通过 props 调整文字或数据",
+   "x": "Light Signature"
+  },
+  "remocn-module-count": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Module Count，可通过 props 调整文字或数据",
+   "x": "Module Count"
+  },
+  "remocn-pixel-bars": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Pixel Bars，可通过 props 调整文字或数据",
+   "x": "Pixel Bars"
+  },
+  "remocn-radial-bars": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Radial Bars，可通过 props 调整文字或数据",
+   "x": "Radial Bars"
+  },
+  "remocn-row-count": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Row Count，可通过 props 调整文字或数据",
+   "x": "Row Count"
+  },
+  "remocn-spring-bars": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Spring Bars，可通过 props 调整文字或数据",
+   "x": "Spring Bars"
+  },
+  "remocn-three-steps": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Three Steps，可通过 props 调整文字或数据",
+   "x": "Three Steps"
+  },
+  "remocn-uptime-strip": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Uptime Strip，可通过 props 调整文字或数据",
+   "x": "Uptime Strip"
+  },
+  "remocn-waterfall-chart": {
+   "i": [
+    "number"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Waterfall Chart，可通过 props 调整文字或数据",
+   "x": "Waterfall Chart"
+  },
+  "remocn-zoom-words": {
+   "i": [
+    "hook"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Zoom Words，可通过 props 调整文字或数据",
+   "x": "Zoom Words"
+  },
+  "shotcraft-gradient-word-sweep": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Gradient Word Sweep，可通过 props 调整文字或数据",
+   "x": "Gradient Word Sweep"
+  },
+  "shotcraft-vertical-word-roll-blur-cycle": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Vertical Word Roll Blur Cycle，可通过 props 调整文字或数据",
+   "x": "Vertical Word Roll Blur Cycle"
+  },
+  "shotcraft-voice-waveform-live": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Voice Waveform Live，可通过 props 调整文字或数据",
+   "x": "Voice Waveform Live"
+  },
+  "remocn-caption-handwrite": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Caption Handwrite，可通过 props 调整文字或数据",
+   "x": "Caption Handwrite"
+  },
+  "remocn-caption-slice": {
+   "i": [
+    "quote"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "Caption Slice，可通过 props 调整文字或数据",
+   "x": "Caption Slice"
+  },
+  "remocn-shader-color-panels": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Color Panels"
+  },
+  "remocn-shader-dot-orbit": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Dot Orbit"
+  },
+  "remocn-shader-god-rays": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader God Rays"
+  },
+  "remocn-shader-grain-gradient": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Grain Gradient"
+  },
+  "remocn-shader-grain-gradient-arcade": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Grain Gradient Arcade"
+  },
+  "remocn-shader-grain-gradient-blush": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Grain Gradient Blush"
+  },
+  "remocn-shader-grain-gradient-dune": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Grain Gradient Dune"
+  },
+  "remocn-shader-grain-gradient-horizon": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Grain Gradient Horizon"
+  },
+  "remocn-shader-grain-gradient-nebula": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Grain Gradient Nebula"
+  },
+  "remocn-shader-grain-gradient-orb": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Grain Gradient Orb"
+  },
+  "remocn-shader-grain-gradient-sunrise": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Grain Gradient Sunrise"
+  },
+  "remocn-shader-grain-gradient-tide": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Grain Gradient Tide"
+  },
+  "remocn-shader-grain-gradient-ultraviolet": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Grain Gradient Ultraviolet"
+  },
+  "remocn-shader-liquid-metal": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Liquid Metal"
+  },
+  "remocn-shader-mesh-gradient": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Mesh Gradient"
+  },
+  "remocn-shader-mesh-gradient-aurora": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Mesh Gradient Aurora"
+  },
+  "remocn-shader-mesh-gradient-dusk": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Mesh Gradient Dusk"
+  },
+  "remocn-shader-mesh-gradient-ember": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Mesh Gradient Ember"
+  },
+  "remocn-shader-mesh-gradient-ink": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Mesh Gradient Ink"
+  },
+  "remocn-shader-mesh-gradient-lagoon": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Mesh Gradient Lagoon"
+  },
+  "remocn-shader-mesh-gradient-lavender": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Mesh Gradient Lavender"
+  },
+  "remocn-shader-mesh-gradient-mint": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Mesh Gradient Mint"
+  },
+  "remocn-shader-mesh-gradient-peach": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Mesh Gradient Peach"
+  },
+  "remocn-shader-mesh-gradient-synthwave": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Mesh Gradient Synthwave"
+  },
+  "remocn-shader-metaballs": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Metaballs"
+  },
+  "remocn-shader-neuro-noise": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Neuro Noise"
+  },
+  "remocn-shader-perlin-noise": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Perlin Noise"
+  },
+  "remocn-shader-pulsing-border": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Pulsing Border"
+  },
+  "remocn-shader-simplex-noise": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Simplex Noise"
+  },
+  "remocn-shader-smoke-ring": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Smoke Ring"
+  },
+  "remocn-shader-spiral": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Spiral"
+  },
+  "remocn-shader-swirl": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Swirl"
+  },
+  "remocn-shader-swirl-candy": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Swirl Candy"
+  },
+  "remocn-shader-swirl-citrus": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Swirl Citrus"
+  },
+  "remocn-shader-swirl-ember": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Swirl Ember"
+  },
+  "remocn-shader-swirl-hypno": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Swirl Hypno"
+  },
+  "remocn-shader-swirl-lilac": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Swirl Lilac"
+  },
+  "remocn-shader-swirl-neon": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Swirl Neon"
+  },
+  "remocn-shader-swirl-retro": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Swirl Retro"
+  },
+  "remocn-shader-swirl-sunburst": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Swirl Sunburst"
+  },
+  "remocn-shader-swirl-tide": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Swirl Tide"
+  },
+  "remocn-shader-voronoi": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Voronoi"
+  },
+  "remocn-shader-warp": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Warp"
+  },
+  "remocn-shader-warp-acid": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Warp Acid"
+  },
+  "remocn-shader-warp-cream": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Warp Cream"
+  },
+  "remocn-shader-warp-deep-sea": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Warp Deep Sea"
+  },
+  "remocn-shader-warp-marble": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Warp Marble"
+  },
+  "remocn-shader-warp-ocean": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Warp Ocean"
+  },
+  "remocn-shader-warp-rose-gold": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Warp Rose Gold"
+  },
+  "remocn-shader-warp-silk": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Warp Silk"
+  },
+  "remocn-shader-warp-storm": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Warp Storm"
+  },
+  "remocn-shader-warp-sunset": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Warp Sunset"
+  },
+  "remocn-shader-water": {
+   "i": [
+    "concept"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "程序化背景动画，通过 props 调整色彩和运动参数",
+   "x": "Shader Water"
+  },
+  "shotcraft-basic-3d-scene": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Basic 3D Scene，可改镜头内文字",
+   "x": "Basic 3D Scene"
+  },
+  "shotcraft-beat-step-list-theme-cycle": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Beat Step List Theme Cycle，可改镜头内文字",
+   "x": "Beat Step List Theme Cycle"
+  },
+  "shotcraft-blur-slide": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Blur Slide，可改镜头内文字",
+   "x": "Blur Slide"
+  },
+  "shotcraft-bottom-push-stack-wipe": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Bottom Push Stack Wipe，可改镜头内文字",
+   "x": "Bottom Push Stack Wipe"
+  },
+  "shotcraft-brand-frame-snap": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Brand Frame Snap，可改镜头内文字",
+   "x": "Brand Frame Snap"
+  },
+  "shotcraft-card-flock-tumble": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Card Flock Tumble，可改镜头内文字",
+   "x": "Card Flock Tumble"
+  },
+  "shotcraft-card-stack": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Card Stack，可改镜头内文字",
+   "x": "Card Stack"
+  },
+  "shotcraft-carousel-3d": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Carousel 3D，可改镜头内文字",
+   "x": "Carousel 3D"
+  },
+  "shotcraft-chart-live-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Chart Live Moves，可改镜头内文字",
+   "x": "Chart Live Moves"
+  },
+  "shotcraft-chip-grid-single-select-blackout": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Chip Grid Single Select Blackout，可改镜头内文字",
+   "x": "Chip Grid Single Select Blackout"
+  },
+  "shotcraft-circle-match-iris": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Circle Match Iris，可改镜头内文字",
+   "x": "Circle Match Iris"
+  },
+  "shotcraft-cloner-depth-echo": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Cloner Depth Echo，可改镜头内文字",
+   "x": "Cloner Depth Echo"
+  },
+  "shotcraft-collab-cursor-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Collab Cursor Moves，可改镜头内文字",
+   "x": "Collab Cursor Moves"
+  },
+  "shotcraft-cursor-flyover": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Cursor Flyover，可改镜头内文字",
+   "x": "Cursor Flyover"
+  },
+  "shotcraft-draw-svg-trace": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Draw Svg Trace，可改镜头内文字",
+   "x": "Draw Svg Trace"
+  },
+  "shotcraft-gauge-readout-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Gauge Readout Moves，可改镜头内文字",
+   "x": "Gauge Readout Moves"
+  },
+  "shotcraft-glass-pill-dictation-typing": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Glass Pill Dictation Typing，可改镜头内文字",
+   "x": "Glass Pill Dictation Typing"
+  },
+  "shotcraft-glitch-cycle": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Glitch Cycle，可改镜头内文字",
+   "x": "Glitch Cycle"
+  },
+  "shotcraft-gradient-transition": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Gradient Transition，可改镜头内文字",
+   "x": "Gradient Transition"
+  },
+  "shotcraft-grain-dissolve": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Grain Dissolve，可改镜头内文字",
+   "x": "Grain Dissolve"
+  },
+  "shotcraft-graze-face-tour": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Graze Face Tour，可改镜头内文字",
+   "x": "Graze Face Tour"
+  },
+  "shotcraft-icon-performance-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Icon Performance Moves，可改镜头内文字",
+   "x": "Icon Performance Moves"
+  },
+  "shotcraft-list-reveal": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示List Reveal，可改镜头内文字",
+   "x": "List Reveal"
+  },
+  "shotcraft-marker-underline-title": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Marker Underline Title，可改镜头内文字",
+   "x": "Marker Underline Title"
+  },
+  "shotcraft-mosaic-reframe": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Mosaic Reframe，可改镜头内文字",
+   "x": "Mosaic Reframe"
+  },
+  "shotcraft-neon-frame-forerun": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Neon Frame Forerun，可改镜头内文字",
+   "x": "Neon Frame Forerun"
+  },
+  "shotcraft-neon-frame-orbit-drop": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Neon Frame Orbit Drop，可改镜头内文字",
+   "x": "Neon Frame Orbit Drop"
+  },
+  "shotcraft-orbit-ring-title-open": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Orbit Ring Title Open，可改镜头内文字",
+   "x": "Orbit Ring Title Open"
+  },
+  "shotcraft-outline-word-fill": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Outline Word Fill，可改镜头内文字",
+   "x": "Outline Word Fill"
+  },
+  "shotcraft-overhead-camera-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Overhead Camera Moves，可改镜头内文字",
+   "x": "Overhead Camera Moves"
+  },
+  "shotcraft-page-turn-transitions": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Page Turn Transitions，可改镜头内文字",
+   "x": "Page Turn Transitions"
+  },
+  "shotcraft-panel-grid-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Panel Grid Moves，可改镜头内文字",
+   "x": "Panel Grid Moves"
+  },
+  "shotcraft-product-card-progressive-assemble": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Product Card Progressive Assemble，可改镜头内文字",
+   "x": "Product Card Progressive Assemble"
+  },
+  "shotcraft-quad-split-parallel-scenes": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Quad Split Parallel Scenes，可改镜头内文字",
+   "x": "Quad Split Parallel Scenes"
+  },
+  "shotcraft-radial-ripple-phone-chips": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Radial Ripple Phone Chips，可改镜头内文字",
+   "x": "Radial Ripple Phone Chips"
+  },
+  "shotcraft-sakuga-timing-shift": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Sakuga Timing Shift，可改镜头内文字",
+   "x": "Sakuga Timing Shift"
+  },
+  "shotcraft-scanline-annotate-focus": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Scanline Annotate Focus，可改镜头内文字",
+   "x": "Scanline Annotate Focus"
+  },
+  "shotcraft-slam-entrance-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Slam Entrance Moves，可改镜头内文字",
+   "x": "Slam Entrance Moves"
+  },
+  "shotcraft-steep-tilt-glide": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Steep Tilt Glide，可改镜头内文字",
+   "x": "Steep Tilt Glide"
+  },
+  "shotcraft-tear-streak-transitions": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Tear Streak Transitions，可改镜头内文字",
+   "x": "Tear Streak Transitions"
+  },
+  "shotcraft-tension-camera-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Tension Camera Moves，可改镜头内文字",
+   "x": "Tension Camera Moves"
+  },
+  "shotcraft-text-as-mask": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Text As Mask，可改镜头内文字",
+   "x": "Text As Mask"
+  },
+  "shotcraft-theme-switch-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Theme Switch Moves，可改镜头内文字",
+   "x": "Theme Switch Moves"
+  },
+  "shotcraft-timeline-travel": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Timeline Travel，可改镜头内文字",
+   "x": "Timeline Travel"
+  },
+  "shotcraft-title-demote-to-label": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Title Demote To Label，可改镜头内文字",
+   "x": "Title Demote To Label"
+  },
+  "shotcraft-transition-hidden-cut": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Transition Hidden Cut，可改镜头内文字",
+   "x": "Transition Hidden Cut"
+  },
+  "shotcraft-transition-travel": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Transition Travel，可改镜头内文字",
+   "x": "Transition Travel"
+  },
+  "shotcraft-type-rhythm-sync": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Type Rhythm Sync，可改镜头内文字",
+   "x": "Type Rhythm Sync"
+  },
+  "shotcraft-ui-strip-away-outro": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Ui Strip Away Outro，可改镜头内文字",
+   "x": "Ui Strip Away Outro"
+  },
+  "shotcraft-wall-reveal-moves": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Wall Reveal Moves，可改镜头内文字",
+   "x": "Wall Reveal Moves"
+  },
+  "shotcraft-white-flash-logo-simplify-cut": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示White Flash Logo Simplify Cut，可改镜头内文字",
+   "x": "White Flash Logo Simplify Cut"
+  },
+  "shotcraft-wipe-transitions": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Wipe Transitions，可改镜头内文字",
+   "x": "Wipe Transitions"
+  },
+  "shotcraft-word-relay-geometry": {
+   "i": [
+    "demo"
+   ],
+   "s": "body",
+   "t": "科技",
+   "w": "演示Word Relay Geometry，可改镜头内文字",
+   "x": "Word Relay Geometry"
   }
  },
  "scenarios": [
@@ -2725,9 +8064,7 @@
    "picks": [
     "glass-hero",
     "tool-card",
-    "museum-exhibit",
-    "soft-icons",
-    "frame-break"
+    "soft-icons"
    ]
   },
   {
@@ -2736,7 +8073,6 @@
    "eg": "它能写稿、剪辑、出封面。",
    "picks": [
     "soft-icons",
-    "stained-window",
     "sticker-slap",
     "numbered-list",
     "pastel-picks"
@@ -2761,8 +8097,7 @@
     "xray-reveal",
     "ui-morph",
     "cutaway",
-    "teardown",
-    "precise-mechanism"
+    "teardown"
    ]
   },
   {
@@ -2771,7 +8106,6 @@
    "eg": "笔记写完自动进剪映。",
    "picks": [
     "desktop-flythrough",
-    "one-line",
     "workflow-flow",
     "transit-map"
    ]
@@ -2835,8 +8169,7 @@
    "eg": "左边没用、右边用了。",
    "picks": [
     "ab-split",
-    "before-after",
-    "satellite-briefing"
+    "before-after"
    ]
   },
   {
@@ -2890,7 +8223,6 @@
    "picks": [
     "briefing-board",
     "split-flap",
-    "pop-wall",
     "tape-title"
    ]
   },
@@ -2902,7 +8234,6 @@
     "numbered-list",
     "boil-list",
     "pastel-picks",
-    "museum-exhibit",
     "soft-icons"
    ]
   },
@@ -2934,8 +8265,7 @@
    "eg": "这三个 App 用过就回不去。",
    "picks": [
     "pastel-picks",
-    "receipt",
-    "museum-exhibit"
+    "receipt"
    ]
   },
   {
@@ -2953,7 +8283,6 @@
    "scene": "这几个里哪个不一样",
    "eg": "满屏模板里，你要做不一样的那个。",
    "picks": [
-    "pop-wall",
     "security-xray",
     "pictogram-count"
    ]
@@ -2966,8 +8295,7 @@
     "workflow-flow",
     "whiteboard-flow",
     "route-map",
-    "iso-journey",
-    "one-line"
+    "iso-journey"
    ]
   },
   {
@@ -2987,8 +8315,7 @@
    "eg": "一段口播进去，出来就是成片。",
    "picks": [
     "assembly-line",
-    "recipe",
-    "funnel"
+    "recipe"
    ]
   },
   {
@@ -2997,7 +8324,6 @@
    "eg": "角色 1 份、例子 3 份。",
    "picks": [
     "recipe",
-    "riso-layers",
     "exploded"
    ]
   },
@@ -3016,9 +8342,7 @@
    "eg": "先跑稳、再存 Skill、最后定时。",
    "picks": [
     "iso-journey",
-    "station-path",
-    "one-line",
-    "origami-fold"
+    "station-path"
    ]
   },
   {
@@ -3026,7 +8350,6 @@
    "scene": "一步步折出成品",
    "eg": "三下就折出一个结构。",
    "picks": [
-    "origami-fold",
     "popup-book",
     "brick-stack"
    ]
@@ -3087,8 +8410,7 @@
    "eg": "我扫了一遍最近的热门方向。",
    "picks": [
     "radar-scan",
-    "hud-lock",
-    "thermal-camera"
+    "hud-lock"
    ]
   },
   {
@@ -3107,7 +8429,6 @@
    "eg": "两年前，大家还在说……",
    "picks": [
     "newsreel",
-    "dither-print",
     "ukiyo-scroll"
    ]
   },
@@ -3129,7 +8450,6 @@
    "picks": [
     "retro-lesson",
     "chalk-board",
-    "stick-teacher",
     "tablet-sketch"
    ]
   },
@@ -3141,8 +8461,7 @@
     "exploded",
     "framework",
     "cutaway",
-    "teardown",
-    "riso-layers"
+    "teardown"
    ]
   },
   {
@@ -3160,7 +8479,6 @@
    "scene": "背后的机制 / 联动",
    "eg": "一个环节带动下一个。",
    "picks": [
-    "precise-mechanism",
     "cycle",
     "flow-field"
    ]
@@ -3172,8 +8490,7 @@
    "picks": [
     "xray-reveal",
     "lidar-survey",
-    "cutaway",
-    "microscope-zoom"
+    "cutaway"
    ]
   },
   {
@@ -3182,7 +8499,6 @@
    "eg": "想法变文字，文字变视频。",
    "picks": [
     "liquid-morph",
-    "shape-morph",
     "sketch-to-real"
    ]
   },
@@ -3195,16 +8511,6 @@
     "rubber-sign",
     "iso-crowd",
     "tablet-sketch"
-   ]
-  },
-  {
-   "topic": "概念科普 / 原理",
-   "scene": "尺度 / 从宏观到微观",
-   "eg": "从全网到你的推荐页。",
-   "picks": [
-    "scale-zoom",
-    "map-explainer",
-    "microscope-zoom"
    ]
   },
   {
@@ -3224,8 +8530,7 @@
    "picks": [
     "framework",
     "quadrant",
-    "sketchnote-map",
-    "stained-window"
+    "sketchnote-map"
    ]
   },
   {
@@ -3252,9 +8557,7 @@
    "scene": "闭环 / 飞轮",
    "eg": "写、发、看数据、改。",
    "picks": [
-    "cycle",
-    "precise-mechanism",
-    "one-line"
+    "cycle"
    ]
   },
   {
@@ -3274,7 +8577,6 @@
    "eg": "我的第一条原则：只写用过的。",
    "picks": [
     "gilded-initial",
-    "woodcut-carve",
     "tape-title",
     "kinetic-quote"
    ]
@@ -3284,8 +8586,6 @@
    "scene": "几个要素缺一不可",
    "eg": "内容、包装、时机三层叠在一起。",
    "picks": [
-    "riso-layers",
-    "stained-window",
     "popup-book"
    ]
   },
@@ -3296,8 +8596,7 @@
    "picks": [
     "tape-title",
     "kinetic-quote",
-    "text-flash-cuts",
-    "impasto-strokes"
+    "text-flash-cuts"
    ]
   },
   {
@@ -3323,22 +8622,12 @@
   },
   {
    "topic": "观点 / 评论",
-   "scene": "换汤不换药的调侃",
-   "eg": "改了三次名，还是那个东西。",
-   "picks": [
-    "sticker-swap",
-    "pop-wall"
-   ]
-  },
-  {
-   "topic": "观点 / 评论",
    "scene": "段落收尾金句",
    "eg": "工具会过时，能力不会。",
    "picks": [
     "quote-card",
     "kinetic-quote",
-    "aurora-quote",
-    "woodcut-carve"
+    "aurora-quote"
    ]
   },
   {
@@ -3348,8 +8637,7 @@
    "picks": [
     "ink-bloom",
     "aurora-quote",
-    "firefly-text",
-    "scratch-film"
+    "firefly-text"
    ]
   },
   {
@@ -3377,10 +8665,7 @@
    "scene": "一堆东西里揪出问题",
    "eg": "五条文案里只有一条有问题。",
    "picks": [
-    "security-xray",
-    "thermal-camera",
-    "telestrator",
-    "microscope-zoom"
+    "security-xray"
    ]
   },
   {
@@ -3391,15 +8676,6 @@
     "fishbone",
     "logic-tree",
     "detective-board"
-   ]
-  },
-  {
-   "topic": "避坑 / 误区",
-   "scene": "暂停回放指出错误",
-   "eg": "暂停一下，就是这一步错了。",
-   "picks": [
-    "telestrator",
-    "microscope-zoom"
    ]
   },
   {
@@ -3439,8 +8715,7 @@
    "eg": "上午写稿，下午剪辑。",
    "picks": [
     "city-symphony",
-    "timeline",
-    "data-stripes"
+    "timeline"
    ]
   },
   {
@@ -3448,7 +8723,6 @@
    "scene": "时间花在哪 / 最耗时的",
    "eg": "最烫的是剪辑。",
    "picks": [
-    "thermal-camera",
     "data-bar",
     "pictogram-beats"
    ]
@@ -3479,7 +8753,6 @@
    "eg": "365 天一格一格。",
    "picks": [
     "city-symphony",
-    "data-stripes",
     "brick-stack"
    ]
   },
@@ -3511,7 +8784,6 @@
    "picks": [
     "data-story",
     "pen-plotter",
-    "data-blocks",
     "long-pan"
    ]
   },
@@ -3532,7 +8804,6 @@
    "picks": [
     "kino-montage",
     "receipt",
-    "data-stripes",
     "hero-stat"
    ]
   },
@@ -3542,8 +8813,7 @@
    "eg": "100 个人一年后剩 15 个。",
    "picks": [
     "agent-sim",
-    "pictogram-count",
-    "funnel"
+    "pictogram-count"
    ]
   },
   {
@@ -3552,7 +8822,6 @@
    "eg": "一个账号长成五条产品线。",
    "picks": [
     "transit-map",
-    "map-explainer",
     "iso-crowd"
    ]
   },
@@ -3561,10 +8830,7 @@
    "scene": "回忆一个场景",
    "eg": "那年在杭州的咖啡馆。",
    "picks": [
-    "pen-wash",
-    "dither-print",
-    "travel-poster",
-    "double-exposure"
+    "travel-poster"
    ]
   },
   {
@@ -3594,7 +8860,6 @@
    "eg": "100 条爆款扫一遍看出规律。",
    "picks": [
     "lidar-survey",
-    "data-stripes",
     "radar-scan"
    ]
   },
@@ -3603,8 +8868,7 @@
    "scene": "给案例建档",
    "eg": "这个案例的档案在这。",
    "picks": [
-    "case-file",
-    "museum-exhibit"
+    "case-file"
    ]
   },
   {
@@ -3612,9 +8876,7 @@
    "scene": "锁定分析一个对象",
    "eg": "把这个标题放进去分析。",
    "picks": [
-    "hud-lock",
-    "microscope-zoom",
-    "telestrator"
+    "hud-lock"
    ]
   },
   {
@@ -3622,8 +8884,6 @@
    "scene": "漏斗 / 转化",
    "eg": "1000 人看到，3 人下单。",
    "picks": [
-    "funnel",
-    "scale-zoom",
     "pictogram-count"
    ]
   },
@@ -3643,8 +8903,7 @@
    "eg": "角色、任务、背景、格式、例子。",
    "picks": [
     "recipe",
-    "exploded",
-    "riso-layers"
+    "exploded"
    ]
   },
   {
@@ -3662,8 +8921,7 @@
    "scene": "提示词过安检",
    "eg": "这句「写好一点」太模糊。",
    "picks": [
-    "security-xray",
-    "telestrator"
+    "security-xray"
    ]
   },
   {
@@ -3693,8 +8951,7 @@
    "eg": "这一年的增长曲线。",
    "picks": [
     "data-story",
-    "pen-plotter",
-    "data-stripes"
+    "pen-plotter"
    ]
   },
   {
@@ -3712,7 +8969,6 @@
    "scene": "反超 / 此消彼长",
    "eg": "第三年视频超过了图文。",
    "picks": [
-    "data-blocks",
     "agent-sim",
     "scoreboard"
    ]
@@ -3728,24 +8984,12 @@
    ]
   },
   {
-   "topic": "数据 / 报告解读",
-   "scene": "规模层层收窄",
-   "eg": "全国 1000 万，知识区 50 万。",
-   "picks": [
-    "map-explainer",
-    "scale-zoom",
-    "funnel"
-   ]
-  },
-  {
    "topic": "故事 / 场景",
    "scene": "打工人日常小剧场",
    "eg": "老板说要做视频，我盯着屏幕发呆。",
    "picks": [
     "comic-panels",
-    "manga-moment",
-    "office-helper",
-    "vhs-tape"
+    "office-helper"
    ]
   },
   {
@@ -3753,7 +8997,6 @@
    "scene": "戏剧性瞬间",
    "eg": "那一刻我才发现没保存。",
    "picks": [
-    "manga-moment",
     "comic-panels",
     "text-flash-cuts"
    ]
@@ -3763,7 +9006,6 @@
    "scene": "深夜 / 被困住",
    "eg": "凌晨两点还在改第七版。",
    "picks": [
-    "vhs-tape",
     "countdown",
     "silhouette-beat"
    ]
@@ -3774,7 +9016,6 @@
    "eg": "我想要的生活很简单。",
    "picks": [
     "crayon-page",
-    "pen-wash",
     "aurora-quote"
    ]
   },
@@ -3783,18 +9024,8 @@
    "scene": "寓言 / 小故事",
    "eg": "从前有个博主每天等灵感。",
    "picks": [
-    "shadow-play",
     "ukiyo-scroll",
     "crayon-page"
-   ]
-  },
-  {
-   "topic": "故事 / 场景",
-   "scene": "平行世界 / 如果当初",
-   "eg": "如果当初没开始做视频……",
-   "picks": [
-    "portal-worlds",
-    "double-exposure"
    ]
   },
   {
@@ -3833,7 +9064,6 @@
    "picks": [
     "notif-stack",
     "chat-thread",
-    "funnel",
     "receipt"
    ]
   },
@@ -3843,8 +9073,7 @@
    "eg": "有新动态就自动开工。",
    "picks": [
     "radar-scan",
-    "ui-morph",
-    "precise-mechanism"
+    "ui-morph"
    ]
   },
   {
@@ -3864,8 +9093,7 @@
    "eg": "抓取、整理、发给我。",
    "picks": [
     "assembly-line",
-    "workflow-flow",
-    "one-line"
+    "workflow-flow"
    ]
   },
   {
@@ -3901,7 +9129,6 @@
    "scene": "强钩子第一句（配出镜）",
    "eg": "这个工具真的不讲武德。",
    "picks": [
-    "frame-break",
     "variety-pop",
     "anime-dash"
    ]
@@ -3912,7 +9139,6 @@
    "eg": "一年 365 条，一条没断。",
    "picks": [
     "kino-montage",
-    "impasto-strokes",
     "synthwave-title"
    ]
   },
@@ -3932,8 +9158,7 @@
    "eg": "这期就三件事。",
    "picks": [
     "agenda-flash",
-    "news-package",
-    "stained-window"
+    "news-package"
    ]
   },
   {
@@ -3963,8 +9188,7 @@
    "eg": "从选题到发布这一路。",
    "picks": [
     "camera-journey",
-    "long-pan",
-    "one-line"
+    "long-pan"
    ]
   },
   {
@@ -3974,7 +9198,6 @@
    "picks": [
     "recap",
     "sketchnote-map",
-    "stained-window",
     "chalk-board"
    ]
   },
@@ -4009,8 +9232,7 @@
    "scene": "录屏里圈出按钮 / 区域",
    "eg": "注意看左上角这个按钮。",
    "picks": [
-    "screen-annotate",
-    "telestrator"
+    "screen-annotate"
    ]
   },
   {

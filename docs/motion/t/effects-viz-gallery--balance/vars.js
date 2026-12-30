@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz balance \"Work-Life Balance\" {\n  side \"Career Growth\" {\n    item \"Promotions\" { icon: trend-up }\n    item \"Learning\" { icon: book }\n  }\n  side \"Personal Wellbeing\" {\n    item \"Family time\" { icon: heart }\n    item \"Health\" { icon: leaf }\n  }\n}"};

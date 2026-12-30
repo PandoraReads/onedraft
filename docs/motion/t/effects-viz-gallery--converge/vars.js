@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz converge \"Strategy Inputs\" {\n  item \"Customer interviews\" { icon: chat }\n  item \"Usage analytics\" { icon: chart }\n  item \"Market research\" { icon: search }\n  item \"Team retros\" { icon: users }\n  output \"2026 Roadmap\" { icon: doc }\n}"};

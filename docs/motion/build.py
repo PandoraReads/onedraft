@@ -56,7 +56,8 @@ def demo_data(entry):
 
 def standalone_template(name):
     # 下载包在旧版客户端也需要讲解页的脚本和样式。
-    html = (TPL_DIR / name / "template.html").read_text(encoding="utf-8")
+    from render_motion import template_source
+    html = template_source(TPL_DIR / name)
     if "<!--OD_BOARD-->" in html:
         shared = (TPL_DIR / "_shared/lesson.html").read_text(encoding="utf-8")
         return html.replace("<!--OD_BOARD-->", shared).replace("__SHOT_DURATION__", "__DUR__")
@@ -83,7 +84,7 @@ def copy_extras(name, dst):
         if not f.is_file() or f.is_symlink():
             continue
         rel = f.relative_to(tdir)
-        if rel.parts[0] in ("template.html", "examples") or rel.as_posix() in ("meta.yaml", "meta.json"):
+        if rel.parts[0] in ("template.html", "examples", "runtime.js") or rel.as_posix() in ("meta.yaml", "meta.json"):
             continue
         out = dst / rel
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -92,8 +93,14 @@ def copy_extras(name, dst):
 
 def build_pack(name, entry, dur, data):
     import io
+    from motion_export import attributions
     bio = io.BytesIO()
-    with zipfile.ZipFile(bio, "w", zipfile.ZIP_DEFLATED) as zf:
+    class Pack(zipfile.ZipFile):
+        def writestr(self, name, data):
+            info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+            super().writestr(info, data, compress_type=zipfile.ZIP_DEFLATED)
+
+    with Pack(bio, "w") as zf:
         zf.writestr(f"{name}/template.html", standalone_template(name))
         meta = {"id": name, "label": entry.get("label") or name, "duration": dur,
                 "tone": entry.get("tone", ""), "intents": entry.get("intents") or [],
@@ -106,11 +113,14 @@ def build_pack(name, entry, dur, data):
         zf.writestr(f"{name}/examples/demo.json", json.dumps({**data, "duration": dur}, ensure_ascii=False, indent=2))
         zf.writestr(f"{name}/README.txt", PACK_README)
         tdir = TPL_DIR / name
+        source = (tdir / "template.html").read_text(encoding="utf-8")
+        for label, path in attributions(tdir, source).items():
+            zf.writestr(f"{name}/{label}", path.read_bytes())
         for f in sorted(tdir.rglob("*")):
             if not f.is_file() or f.is_symlink():
                 continue
             rel = f.relative_to(tdir)
-            if rel.parts[0] in ("template.html", "examples") or rel.as_posix() in ("meta.yaml", "meta.json"):
+            if rel.parts[0] in ("template.html", "examples", "runtime.js") or rel.as_posix() in ("meta.yaml", "meta.json"):
                 continue
             zf.writestr(f"{name}/{rel.as_posix()}", f.read_bytes())
     return bio.getvalue()
@@ -124,6 +134,7 @@ def main():
 
     cat = json.loads((ROOT / "motion/catalog/layouts.json").read_text(encoding="utf-8"))
     layouts = cat["layouts"]
+    sys.path.insert(0, str(ROOT / "workbench"))
     dur_for = load_duration()
 
     # 产出目录先清空再重建，避免旧版式残留

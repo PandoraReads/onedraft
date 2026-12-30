@@ -1,0 +1,2760 @@
+[
+  {
+    "id": "effects-attention-indicators",
+    "entry": "src/effects/diagrams/attention-indicators/AttentionIndicators.tsx",
+    "sourceRepo": "effects",
+    "symbol": "AttentionIndicators",
+    "label": "注意力指示组合",
+    "intent": "evidence",
+    "frames": 155,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "title": "让观众看这里"
+    }
+  },
+  {
+    "id": "effects-bubble-pack",
+    "entry": "src/effects/charts/bubble-pack/BubblePack.tsx",
+    "sourceRepo": "effects",
+    "symbol": "BubblePack",
+    "label": "圆团占比图",
+    "intent": "trend",
+    "frames": 155,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "title": "阅读时间分配",
+      "subtitle": "面积代表相对份额"
+    }
+  },
+  {
+    "id": "effects-chord-diagram",
+    "entry": "src/effects/charts/chord-diagram/ChordDiagram.tsx",
+    "sourceRepo": "effects",
+    "symbol": "ChordDiagram",
+    "label": "弦带关系图",
+    "intent": "structure",
+    "frames": 160,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "title": "用户接下来去了哪里",
+      "subtitle": "弦带表示不同入口的流量关系"
+    }
+  },
+  {
+    "id": "effects-cinematic-tech-intro",
+    "entry": "src/effects/titles/cinematic-tech-intro/CinematicTechIntro.tsx",
+    "sourceRepo": "effects",
+    "symbol": "CinematicTechIntro",
+    "label": "科技字标开场",
+    "intent": "hook",
+    "frames": 135,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "title": "FIELD NOTES",
+      "subtitle": "从观察到记录"
+    }
+  },
+  {
+    "id": "effects-device-rise",
+    "entry": "src/effects/ui/device-rise/DeviceRise.tsx",
+    "sourceRepo": "effects",
+    "symbol": "DeviceRise",
+    "label": "设备立体升起",
+    "intent": "demo",
+    "frames": 140,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "headline": "亮相",
+      "subhead": "打开移动阅读新视角"
+    }
+  },
+  {
+    "id": "effects-force-network",
+    "entry": "src/effects/charts/force-network/ForceNetwork.tsx",
+    "sourceRepo": "effects",
+    "symbol": "ForceNetwork",
+    "label": "力导向关系网络",
+    "intent": "structure",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "title": "模块关联图",
+      "subtitle": "连线表示依赖关系"
+    }
+  },
+  {
+    "id": "effects-freeze-trail",
+    "entry": "src/effects/edit/freeze-trail/FreezeTrail.tsx",
+    "sourceRepo": "effects",
+    "symbol": "FreezeTrail",
+    "label": "文字时间拖影",
+    "intent": "fun",
+    "frames": 115,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "word": "GO",
+      "caption": "一帧快照接续另一帧"
+    }
+  },
+  {
+    "id": "effects-glitch-text",
+    "entry": "src/effects/looks/glitch-text/GlitchText.tsx",
+    "sourceRepo": "effects",
+    "symbol": "GlitchText",
+    "label": "文字错色抖动",
+    "intent": "hook",
+    "frames": 120,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "text": "SIGNAL",
+      "subtitle": "信号正恢复"
+    }
+  },
+  {
+    "id": "effects-metaball-goo",
+    "entry": "src/effects/looks/metaball-goo/MetaballGoo.tsx",
+    "sourceRepo": "effects",
+    "symbol": "MetaballGoo",
+    "label": "液态圆团融合",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "title": "聚合",
+      "caption": "多个节点汇向同一中心"
+    }
+  },
+  {
+    "id": "effects-orbit-system",
+    "entry": "src/effects/motion/orbit-system/OrbitSystem.tsx",
+    "sourceRepo": "effects",
+    "symbol": "OrbitSystem",
+    "label": "多层轨道运行",
+    "intent": "structure",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "bodies": [
+        {
+          "name": "内环",
+          "color": "#77A8E9",
+          "radius": 206,
+          "size": 30,
+          "speed": 2.6,
+          "phase": 0.4
+        },
+        {
+          "name": "外环",
+          "color": "#F4BA62",
+          "radius": 422,
+          "size": 44,
+          "speed": 1.75,
+          "phase": 2.35
+        }
+      ]
+    }
+  },
+  {
+    "id": "effects-parallax-layers",
+    "entry": "src/effects/motion/parallax-layers/ParallaxLayers.tsx",
+    "sourceRepo": "effects",
+    "symbol": "ParallaxLayers",
+    "label": "多层景深视差",
+    "intent": "story",
+    "frames": 140,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "title": "DEPTH",
+      "subtitle": "视觉距离随镜头平移"
+    }
+  },
+  {
+    "id": "effects-particle-field",
+    "entry": "src/effects/motion/particle-field/ParticleField.tsx",
+    "sourceRepo": "effects",
+    "symbol": "ParticleField",
+    "label": "粒子氛围场",
+    "intent": "story",
+    "frames": 135,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "title": "NIGHT",
+      "subtitle": "微光随空间漂移"
+    }
+  },
+  {
+    "id": "effects-streamgraph",
+    "entry": "src/effects/charts/streamgraph/Streamgraph.tsx",
+    "sourceRepo": "effects",
+    "symbol": "Streamgraph",
+    "label": "河流趋势图",
+    "intent": "trend",
+    "frames": 160,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "title": "团队投入随时间变化",
+      "subtitle": "色带厚度表示各项用量"
+    }
+  },
+  {
+    "id": "effects-subscribe-button",
+    "entry": "src/effects/social/subscribe-button/SubscribeButton.tsx",
+    "sourceRepo": "effects",
+    "symbol": "SubscribeButton",
+    "label": "关注按钮反馈",
+    "intent": "cta",
+    "frames": 115,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "channel": "阅读手记",
+      "subscribers": "每周更新",
+      "label": "关注",
+      "subscribedLabel": "已关注"
+    }
+  },
+  {
+    "id": "effects-voronoi-shatter",
+    "entry": "src/effects/transitions/voronoi-shatter/VoronoiShatter.tsx",
+    "sourceRepo": "effects",
+    "symbol": "VoronoiShatter",
+    "label": "多边碎片转场",
+    "intent": "turn",
+    "frames": 160,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "word": "NEXT",
+      "caption": "进入下一节"
+    }
+  },
+  {
+    "id": "effects-write-on-text",
+    "entry": "src/effects/diagrams/write-on-text/WriteOnText.tsx",
+    "sourceRepo": "effects",
+    "symbol": "WriteOnText",
+    "label": "文字描边写入",
+    "intent": "quote",
+    "frames": 165,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "lines": [
+        "Read slowly.",
+        "Notice more."
+      ],
+      "caption": "先出现轮廓，再铺上颜色"
+    }
+  },
+  {
+    "id": "shots-before-after-wipe",
+    "entry": "assets/shot-library/src/GithubInspiredShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "BeforeAfterWipe",
+    "label": "前后对比滑杆",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "beforeLabel": "优化前",
+      "afterLabel": "优化后",
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shots-brand-hold-end-card",
+    "entry": "assets/shot-library/src/GithubInspiredShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "BrandHoldEndCard",
+    "label": "品牌定格落版",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "brand": "阅读手记",
+      "slogan": "Turn every production into a reusable system",
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shots-karaoke-caption",
+    "entry": "assets/shot-library/src/GithubInspiredShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "KaraokeCaption",
+    "label": "逐词高亮字幕",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "words": [
+        "不是",
+        "每个爆款",
+        "都能变成",
+        "长期IP"
+      ],
+      "activeColor": "#c9f36a",
+      "context": "逐词高亮字幕"
+    }
+  },
+  {
+    "id": "shots-lower-third",
+    "entry": "assets/shot-library/src/GithubInspiredShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "LowerThird",
+    "label": "真人口播身份条",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "name": "Creator",
+      "role": "Motion Designer",
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shots-masked-media-reveal",
+    "entry": "assets/shot-library/src/GithubInspiredShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "MaskedMediaReveal",
+    "label": "圆形蒙版媒体揭示",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "eyebrow": "MASK REVEAL",
+      "title": "素材与文字\n各自运动",
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shots-metric-recap",
+    "entry": "assets/shot-library/src/GithubInspiredShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "MetricRecap",
+    "label": "商业指标回顾",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "title": "本周内容增长",
+      "metrics": [
+        {
+          "label": "有效播放",
+          "value": 128400,
+          "suffix": ""
+        },
+        {
+          "label": "新增咨询",
+          "value": 36,
+          "suffix": "人"
+        },
+        {
+          "label": "成交转化",
+          "value": 18,
+          "suffix": "%"
+        }
+      ]
+    }
+  },
+  {
+    "id": "shots-notification-stack",
+    "entry": "assets/shot-library/src/GithubInspiredShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "NotificationStack",
+    "label": "任务通知堆叠",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "title": "任务不是回答\n而是完成",
+      "notifications": [
+        "机票价格已更新",
+        "投递记录已生成",
+        "内容定时发布成功",
+        "本周数据报告已完成"
+      ]
+    }
+  },
+  {
+    "id": "shots-official-caption-focus",
+    "entry": "assets/shot-library/src/OfficialTemplateShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "OfficialCaptionFocus",
+    "label": "官方模板·大字逐词字幕",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "words": [
+        "播放量",
+        "不等于",
+        "客户"
+      ],
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shots-official-code-walkthrough",
+    "entry": "assets/shot-library/src/OfficialTemplateShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "OfficialCodeWalkthrough",
+    "label": "官方模板·代码逐行讲解",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "title": "把逻辑讲清楚",
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shots-official-device-showcase",
+    "entry": "assets/shot-library/src/OfficialTemplateShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "OfficialDeviceShowcase",
+    "label": "官方模板·3D设备展示",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "title": "产品界面\n立体亮相",
+      "accent": "#8bb7ff"
+    }
+  },
+  {
+    "id": "shots-official-milestone-stream",
+    "entry": "assets/shot-library/src/OfficialTemplateShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "OfficialMilestoneStream",
+    "label": "官方模板·里程碑名单流",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "title": "第 100 个客户",
+      "target": 100,
+      "accent": "#ff7658"
+    }
+  },
+  {
+    "id": "shots-official-overlay-sticker",
+    "entry": "assets/shot-library/src/OfficialTemplateShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "OfficialOverlaySticker",
+    "label": "官方模板·透明重点贴纸",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "title": "这里是重点",
+      "note": "作为透明包装层独立出现，不和底层视频绑定",
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shots-official-prompt-story",
+    "entry": "assets/shot-library/src/OfficialTemplateShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "OfficialPromptStory",
+    "label": "官方模板·提示词故事分镜",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "title": "一句提示词\n变成完整故事",
+      "scenes": [
+        "先提出一个有冲突的问题",
+        "再用具体案例建立证据",
+        "最后给出可以行动的结论"
+      ],
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shots-official-word-cascade",
+    "entry": "assets/shot-library/src/OfficialTemplateShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "OfficialWordCascade",
+    "label": "官方模板·关键词级联",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "words": [
+        "让",
+        "每一个",
+        "关键词",
+        "按节奏出现"
+      ],
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shots-whip-pan-transition",
+    "entry": "assets/shot-library/src/GithubInspiredShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "WhipPanTransition",
+    "label": "甩镜模糊转场",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1080,
+    "height": 1920,
+    "props": {
+      "fromTitle": "提出问题",
+      "toTitle": "给出答案",
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shots-wide-elastic-key-point",
+    "entry": "assets/shot-library/src/VibeMotionShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "WideElasticKeyPoint",
+    "label": "Vibe Motion·弹性重点卡",
+    "intent": "demo",
+    "frames": 120,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "eyebrow": "KEY POINT",
+      "title": "先拿客资 再做人设",
+      "detail": "重点卡先蓄力、再弹出、最后稳定停住；文字按语义错峰进入",
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shots-wide-evidence-ticker",
+    "entry": "assets/shot-library/src/VibeMotionShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "WideEvidenceTicker",
+    "label": "Vibe Motion·证据素材滚动墙",
+    "intent": "demo",
+    "frames": 120,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "title": "让素材成为持续流动的证据",
+      "labels": [
+        "客户现场",
+        "公开数据",
+        "包装样品",
+        "用户反馈",
+        "项目结果"
+      ],
+      "accent": "#8bb7ff"
+    }
+  },
+  {
+    "id": "shots-wide-ruler-chapter-progress",
+    "entry": "assets/shot-library/src/VibeMotionShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "WideRulerChapterProgress",
+    "label": "Vibe Motion·章节尺进度",
+    "intent": "demo",
+    "frames": 120,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "title": "这一段讲到哪里了",
+      "chapters": [
+        "提出问题",
+        "拆解原因",
+        "给出方法",
+        "案例验证"
+      ],
+      "activeIndex": 2,
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shots-wide-spotlight-reveal",
+    "entry": "assets/shot-library/src/VibeMotionShots.tsx",
+    "sourceRepo": "shots",
+    "symbol": "WideSpotlightReveal",
+    "label": "Vibe Motion·聚光巨字揭示",
+    "intent": "demo",
+    "frames": 120,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "eyebrow": "OPENING STATEMENT",
+      "title": "真正有价值的内容 必须带来结果",
+      "accent": "#c9f36a"
+    }
+  },
+  {
+    "id": "shotcraft-autolayout-gap-dial",
+    "entry": "demos/interaction/autolayout-gap-dial/AutolayoutGapDial.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "AutolayoutGapDial",
+    "label": "Autolayout Gap Dial",
+    "intent": "demo",
+    "frames": 120,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Auto layout · Gap"
+    }
+  },
+  {
+    "id": "shotcraft-avatar-bracket-carousel",
+    "entry": "demos/ui-entrance/avatar-bracket-carousel/AvatarBracketCarousel.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "AvatarBracketCarousel",
+    "label": "Avatar Bracket Carousel",
+    "intent": "demo",
+    "frames": 156,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Your"
+    }
+  },
+  {
+    "id": "shotcraft-avatar-grid-radial-build-colorize",
+    "entry": "demos/_legacy/data/avatar-grid-radial-build-colorize/AvatarGridRadialBuildColorize.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "AvatarGridRadialBuildColorize",
+    "label": "Avatar Grid Radial Build Colorize",
+    "intent": "demo",
+    "frames": 168,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Let's bring them back in"
+    }
+  },
+  {
+    "id": "shotcraft-brace-expand",
+    "entry": "demos/typography/brace-expand/BraceExpand.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "BraceExpand",
+    "label": "Brace Expand",
+    "intent": "demo",
+    "frames": 114,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "// shot recipes for your agent"
+    }
+  },
+  {
+    "id": "shotcraft-canvas-materialize-moves",
+    "entry": "demos/interaction/canvas-materialize-moves/DiagramCascadeBuild.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "DiagramCascadeBuild",
+    "label": "Canvas Materialize Moves",
+    "intent": "demo",
+    "frames": 129,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "7 tables · 6 links"
+    }
+  },
+  {
+    "id": "shotcraft-card-flip-reveal",
+    "entry": "demos/transition/card-flip-reveal/CardFlipReveal.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "CardFlipReveal",
+    "label": "Card Flip Reveal",
+    "intent": "demo",
+    "frames": 147,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Make a 30s launch film,"
+    }
+  },
+  {
+    "id": "shotcraft-counter-confetti",
+    "entry": "demos/_legacy/data/counter-confetti/CounterConfetti.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "CounterConfetti",
+    "label": "Counter Confetti",
+    "intent": "demo",
+    "frames": 138,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "METRIC THIS WEEK"
+    }
+  },
+  {
+    "id": "shotcraft-dashboard-glow-highlight-pill",
+    "entry": "demos/_legacy/effects/dashboard-glow-highlight-pill/DashboardGlowHighlightPill.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "DashboardGlowHighlightPill",
+    "label": "Dashboard Glow Highlight Pill",
+    "intent": "demo",
+    "frames": 60,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Ready."
+    }
+  },
+  {
+    "id": "shotcraft-dataviz-landscape-open",
+    "entry": "demos/opening/dataviz-landscape-open/DatavizLandscapeOpen.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "DatavizLandscapeOpen",
+    "label": "Dataviz Landscape Open",
+    "intent": "demo",
+    "frames": 240,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "· shot recipes"
+    }
+  },
+  {
+    "id": "shotcraft-edit-hook-moves",
+    "entry": "demos/_legacy/outro/edit-hook-moves/LogoStingButton.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "LogoStingButton",
+    "label": "Edit Hook Moves",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "ACME"
+    }
+  },
+  {
+    "id": "shotcraft-fui-hud-moves",
+    "entry": "demos/_legacy/effects/fui-hud-moves/LineUnfoldPanel.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "LineUnfoldPanel",
+    "label": "Fui Hud Moves",
+    "intent": "demo",
+    "frames": 120,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "LINE UNFOLD PANEL"
+    }
+  },
+  {
+    "id": "shotcraft-hashtag-to-pill-materialize",
+    "entry": "demos/interaction/hashtag-to-pill-materialize/HashtagToPillMaterialize.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "HashtagToPillMaterialize",
+    "label": "Hashtag To Pill Materialize",
+    "intent": "demo",
+    "frames": 105,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "shots"
+    }
+  },
+  {
+    "id": "shotcraft-hatch-depth",
+    "entry": "demos/_legacy/data/hatch-depth/HatchDepth.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "HatchDepth",
+    "label": "Hatch Depth",
+    "intent": "demo",
+    "frames": 132,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "METRICS"
+    }
+  },
+  {
+    "id": "shotcraft-input-trigger-moves",
+    "entry": "demos/_legacy/interaction/input-trigger-moves/CursorPerformancePunchIn.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "CursorPerformancePunchIn",
+    "label": "Input Trigger Moves",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Deploy"
+    }
+  },
+  {
+    "id": "shotcraft-light-play-moves",
+    "entry": "demos/_legacy/effects/light-play-moves/HalationBloom.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "HalationBloom",
+    "label": "Light Play Moves",
+    "intent": "demo",
+    "frames": 159,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "10x"
+    }
+  },
+  {
+    "id": "shotcraft-line-boil",
+    "entry": "demos/_legacy/effects/line-boil/LineBoil.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "LineBoil",
+    "label": "Line Boil",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "ALIVE"
+    }
+  },
+  {
+    "id": "shotcraft-line-carry-transition",
+    "entry": "demos/transition/line-carry-transition/LineCarryTransition.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "LineCarryTransition",
+    "label": "Line Carry Transition",
+    "intent": "demo",
+    "frames": 159,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "FRAME"
+    }
+  },
+  {
+    "id": "shotcraft-paper-plane-messenger",
+    "entry": "demos/_legacy/transition/paper-plane-messenger/PaperPlaneMessenger.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "PaperPlaneMessenger",
+    "label": "Paper Plane Messenger",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Send ➤"
+    }
+  },
+  {
+    "id": "shotcraft-pill-chip-slot-cycle-handled",
+    "entry": "demos/typography/pill-chip-slot-cycle-handled/PillChipSlotCycleHandled.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "PillChipSlotCycleHandled",
+    "label": "Pill Chip Slot Cycle Handled",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Your"
+    }
+  },
+  {
+    "id": "shotcraft-pill-slot-cycle",
+    "entry": "demos/typography/pill-slot-cycle/PillSlotCycle.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "PillSlotCycle",
+    "label": "Pill Slot Cycle",
+    "intent": "demo",
+    "frames": 174,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "do it all."
+    }
+  },
+  {
+    "id": "shotcraft-print-texture-transitions",
+    "entry": "demos/transition/print-texture-transitions/InkBleedReveal.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "InkBleedReveal",
+    "label": "Print Texture Transitions",
+    "intent": "demo",
+    "frames": 135,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "CHAPTER 02"
+    }
+  },
+  {
+    "id": "shotcraft-runway-ground-skim",
+    "entry": "demos/_legacy/ui-entrance/runway-ground-skim/RunwayGroundSkim.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "RunwayGroundSkim",
+    "label": "Runway Ground Skim",
+    "intent": "demo",
+    "frames": 60,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "ClickUp"
+    }
+  },
+  {
+    "id": "shotcraft-scan-bracket-sweep",
+    "entry": "demos/effects/scan-bracket-sweep/ScanBracketSweep.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "ScanBracketSweep",
+    "label": "Scan Bracket Sweep",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Launch Film — Shot List"
+    }
+  },
+  {
+    "id": "shotcraft-segmented-thumb-hero",
+    "entry": "demos/interaction/segmented-thumb-hero/SegmentedThumbHero.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "SegmentedThumbHero",
+    "label": "Segmented Thumb Hero",
+    "intent": "demo",
+    "frames": 105,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Prompt"
+    }
+  },
+  {
+    "id": "shotcraft-spectrum-morph-ui",
+    "entry": "demos/_legacy/rhythm/spectrum-morph-ui/SpectrumMorphUi.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "SpectrumMorphUi",
+    "label": "Spectrum Morph Ui",
+    "intent": "demo",
+    "frames": 141,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "LAUNCH WEEK"
+    }
+  },
+  {
+    "id": "shotcraft-spotlight-sweep-moves",
+    "entry": "demos/effects/spotlight-sweep-moves/CornerSpotlightReveal.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "CornerSpotlightReveal",
+    "label": "Spotlight Sweep Moves",
+    "intent": "demo",
+    "frames": 135,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Shots"
+    }
+  },
+  {
+    "id": "shotcraft-stroke-segment-build",
+    "entry": "demos/opening/stroke-segment-build/StrokeSegmentBuild.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "StrokeSegmentBuild",
+    "label": "Stroke Segment Build",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "ONE PROMPT, ONE FILM"
+    }
+  },
+  {
+    "id": "shotcraft-terminal-3d",
+    "entry": "demos/camera/terminal-3d/Terminal3D.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "Terminal3D",
+    "label": "Terminal 3D",
+    "intent": "demo",
+    "frames": 180,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "— zsh"
+    }
+  },
+  {
+    "id": "shotcraft-text-column-converge",
+    "entry": "demos/typography/text-column-converge/TextColumnConverge.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "TextColumnConverge",
+    "label": "Text Column Converge",
+    "intent": "demo",
+    "frames": 180,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "NEW"
+    }
+  },
+  {
+    "id": "shotcraft-type-entrance-moves",
+    "entry": "demos/typography/type-entrance-moves/LetterDropPhysics.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "LetterDropPhysics",
+    "label": "Type Entrance Moves",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Every shot lands on the beat."
+    }
+  },
+  {
+    "id": "shotcraft-typewriter-moves",
+    "entry": "demos/_legacy/typography/typewriter-moves/TerminalTypewriter.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "TerminalTypewriter",
+    "label": "Typewriter Moves",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "~/acme-app (main)"
+    }
+  },
+  {
+    "id": "shotcraft-gradient-word-sweep",
+    "entry": "demos/typography/gradient-word-sweep/GradientWordSweep.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "GradientWordSweep",
+    "label": "Gradient Word Sweep",
+    "intent": "demo",
+    "frames": 60,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Supercharged"
+    }
+  },
+  {
+    "id": "shotcraft-vertical-word-roll-blur-cycle",
+    "entry": "demos/typography/vertical-word-roll-blur-cycle/VerticalWordRollBlurCycle.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "VerticalWordRollBlurCycle",
+    "label": "Vertical Word Roll Blur Cycle",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Crafted for"
+    }
+  },
+  {
+    "id": "shotcraft-voice-waveform-live",
+    "entry": "demos/interaction/voice-waveform-live/VoiceWaveformLive.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "VoiceWaveformLive",
+    "label": "Voice Waveform Live",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Describe your next shot…"
+    }
+  },
+  {
+    "id": "remocn-shader-color-panels",
+    "entry": "registry/remocn/shader-color-panels/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderColorPanels",
+    "label": "Shader Color Panels",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "density": 3,
+      "length": 1.1,
+      "colorBack": "#12121a"
+    }
+  },
+  {
+    "id": "remocn-shader-dot-orbit",
+    "entry": "registry/remocn/shader-dot-orbit/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderDotOrbit",
+    "label": "Shader Dot Orbit",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "size": 1,
+      "spreading": 1,
+      "colorBack": "#12121a"
+    }
+  },
+  {
+    "id": "remocn-shader-god-rays",
+    "entry": "registry/remocn/shader-god-rays/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderGodRays",
+    "label": "Shader God Rays",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "intensity": 0.8,
+      "density": 0.3,
+      "bloom": 0.4,
+      "colorBack": "#12121a"
+    }
+  },
+  {
+    "id": "remocn-shader-grain-gradient",
+    "entry": "registry/remocn/shader-grain-gradient/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderGrainGradient",
+    "label": "Shader Grain Gradient",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "softness": 0.6,
+      "intensity": 0.2,
+      "noise": 0.15,
+      "colorBack": "#12121a"
+    }
+  },
+  {
+    "id": "remocn-shader-grain-gradient-arcade",
+    "entry": "registry/remocn/shader-grain-gradient-arcade/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderGrainGradientArcade",
+    "label": "Shader Grain Gradient Arcade",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "softness": 0.8,
+      "intensity": 0.6,
+      "noise": 0.35,
+      "colorBack": "#111111"
+    }
+  },
+  {
+    "id": "remocn-shader-grain-gradient-blush",
+    "entry": "registry/remocn/shader-grain-gradient-blush/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderGrainGradientBlush",
+    "label": "Shader Grain Gradient Blush",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "softness": 0.9,
+      "intensity": 0.2,
+      "noise": 0.12,
+      "colorBack": "#fff4ef"
+    }
+  },
+  {
+    "id": "remocn-shader-grain-gradient-dune",
+    "entry": "registry/remocn/shader-grain-gradient-dune/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderGrainGradientDune",
+    "label": "Shader Grain Gradient Dune",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "softness": 1,
+      "intensity": 0.35,
+      "noise": 0.45,
+      "colorBack": "#2b1a0e"
+    }
+  },
+  {
+    "id": "remocn-shader-grain-gradient-horizon",
+    "entry": "registry/remocn/shader-grain-gradient-horizon/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderGrainGradientHorizon",
+    "label": "Shader Grain Gradient Horizon",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "softness": 0.9,
+      "intensity": 0.15,
+      "noise": 0.25,
+      "colorBack": "#0b1d3a"
+    }
+  },
+  {
+    "id": "remocn-shader-grain-gradient-nebula",
+    "entry": "registry/remocn/shader-grain-gradient-nebula/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderGrainGradientNebula",
+    "label": "Shader Grain Gradient Nebula",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "softness": 1,
+      "intensity": 0.7,
+      "noise": 0.2,
+      "colorBack": "#05010f"
+    }
+  },
+  {
+    "id": "remocn-shader-grain-gradient-orb",
+    "entry": "registry/remocn/shader-grain-gradient-orb/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderGrainGradientOrb",
+    "label": "Shader Grain Gradient Orb",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "softness": 0.6,
+      "intensity": 0.3,
+      "noise": 0.15,
+      "colorBack": "#0a0a12"
+    }
+  },
+  {
+    "id": "remocn-shader-grain-gradient-sunrise",
+    "entry": "registry/remocn/shader-grain-gradient-sunrise/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderGrainGradientSunrise",
+    "label": "Shader Grain Gradient Sunrise",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "softness": 0.8,
+      "intensity": 0.2,
+      "noise": 0.2,
+      "colorBack": "#1b0b2e"
+    }
+  },
+  {
+    "id": "remocn-shader-grain-gradient-tide",
+    "entry": "registry/remocn/shader-grain-gradient-tide/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderGrainGradientTide",
+    "label": "Shader Grain Gradient Tide",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "softness": 0.6,
+      "intensity": 0.3,
+      "noise": 0.2,
+      "colorBack": "#021a1f"
+    }
+  },
+  {
+    "id": "remocn-shader-grain-gradient-ultraviolet",
+    "entry": "registry/remocn/shader-grain-gradient-ultraviolet/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderGrainGradientUltraviolet",
+    "label": "Shader Grain Gradient Ultraviolet",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "softness": 0.5,
+      "intensity": 0.45,
+      "noise": 0.25,
+      "colorBack": "#0d0221"
+    }
+  },
+  {
+    "id": "remocn-shader-liquid-metal",
+    "entry": "registry/remocn/shader-liquid-metal/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderLiquidMetal",
+    "label": "Shader Liquid Metal",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.1,
+      "repetition": 1.5,
+      "contour": 0.4,
+      "colorBack": "#2a2a30",
+      "colorTint": "#8a8a95"
+    }
+  },
+  {
+    "id": "remocn-shader-mesh-gradient",
+    "entry": "registry/remocn/shader-mesh-gradient/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderMeshGradient",
+    "label": "Shader Mesh Gradient",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.6,
+      "swirl": 0.1
+    }
+  },
+  {
+    "id": "remocn-shader-mesh-gradient-aurora",
+    "entry": "registry/remocn/shader-mesh-gradient-aurora/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderMeshGradientAurora",
+    "label": "Shader Mesh Gradient Aurora",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 1,
+      "swirl": 0.8
+    }
+  },
+  {
+    "id": "remocn-shader-mesh-gradient-dusk",
+    "entry": "registry/remocn/shader-mesh-gradient-dusk/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderMeshGradientDusk",
+    "label": "Shader Mesh Gradient Dusk",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.9,
+      "swirl": 0.3
+    }
+  },
+  {
+    "id": "remocn-shader-mesh-gradient-ember",
+    "entry": "registry/remocn/shader-mesh-gradient-ember/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderMeshGradientEmber",
+    "label": "Shader Mesh Gradient Ember",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.8,
+      "swirl": 0.5
+    }
+  },
+  {
+    "id": "remocn-shader-mesh-gradient-ink",
+    "entry": "registry/remocn/shader-mesh-gradient-ink/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderMeshGradientInk",
+    "label": "Shader Mesh Gradient Ink",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 1,
+      "swirl": 0.25
+    }
+  },
+  {
+    "id": "remocn-shader-mesh-gradient-lagoon",
+    "entry": "registry/remocn/shader-mesh-gradient-lagoon/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderMeshGradientLagoon",
+    "label": "Shader Mesh Gradient Lagoon",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.7,
+      "swirl": 0.35
+    }
+  },
+  {
+    "id": "remocn-shader-mesh-gradient-lavender",
+    "entry": "registry/remocn/shader-mesh-gradient-lavender/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderMeshGradientLavender",
+    "label": "Shader Mesh Gradient Lavender",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.9,
+      "swirl": 0.1
+    }
+  },
+  {
+    "id": "remocn-shader-mesh-gradient-mint",
+    "entry": "registry/remocn/shader-mesh-gradient-mint/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderMeshGradientMint",
+    "label": "Shader Mesh Gradient Mint",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.8,
+      "swirl": 0.2
+    }
+  },
+  {
+    "id": "remocn-shader-mesh-gradient-peach",
+    "entry": "registry/remocn/shader-mesh-gradient-peach/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderMeshGradientPeach",
+    "label": "Shader Mesh Gradient Peach",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.6,
+      "swirl": 0.15
+    }
+  },
+  {
+    "id": "remocn-shader-mesh-gradient-synthwave",
+    "entry": "registry/remocn/shader-mesh-gradient-synthwave/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderMeshGradientSynthwave",
+    "label": "Shader Mesh Gradient Synthwave",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.9,
+      "swirl": 0.3
+    }
+  },
+  {
+    "id": "remocn-shader-metaballs",
+    "entry": "registry/remocn/shader-metaballs/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderMetaballs",
+    "label": "Shader Metaballs",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "count": 10,
+      "size": 0.83,
+      "colorBack": "#12121a"
+    }
+  },
+  {
+    "id": "remocn-shader-neuro-noise",
+    "entry": "registry/remocn/shader-neuro-noise/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderNeuroNoise",
+    "label": "Shader Neuro Noise",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "brightness": 0.05,
+      "contrast": 0.3,
+      "colorBack": "#12121a",
+      "colorMid": "#4a4a68"
+    }
+  },
+  {
+    "id": "remocn-shader-perlin-noise",
+    "entry": "registry/remocn/shader-perlin-noise/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderPerlinNoise",
+    "label": "Shader Perlin Noise",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "proportion": 0.35,
+      "softness": 0.1,
+      "colorBack": "#12121a",
+      "colorFront": "#6a6a85"
+    }
+  },
+  {
+    "id": "remocn-shader-pulsing-border",
+    "entry": "registry/remocn/shader-pulsing-border/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderPulsingBorder",
+    "label": "Shader Pulsing Border",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "thickness": 0.1,
+      "roundness": 0.25,
+      "intensity": 0.2,
+      "colorBack": "#12121a"
+    }
+  },
+  {
+    "id": "remocn-shader-simplex-noise",
+    "entry": "registry/remocn/shader-simplex-noise/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSimplexNoise",
+    "label": "Shader Simplex Noise",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "stepsPerColor": 2,
+      "softness": 0.1
+    }
+  },
+  {
+    "id": "remocn-shader-smoke-ring",
+    "entry": "registry/remocn/shader-smoke-ring/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSmokeRing",
+    "label": "Shader Smoke Ring",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "radius": 0.25,
+      "thickness": 0.65,
+      "scale": 0.8,
+      "colorBack": "#12121a"
+    }
+  },
+  {
+    "id": "remocn-shader-spiral",
+    "entry": "registry/remocn/shader-spiral/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSpiral",
+    "label": "Shader Spiral",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "density": 1,
+      "strokeWidth": 0.5,
+      "softness": 0.2,
+      "colorBack": "#12121a"
+    }
+  },
+  {
+    "id": "remocn-shader-swirl",
+    "entry": "registry/remocn/shader-swirl/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSwirl",
+    "label": "Shader Swirl",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "bandCount": 4,
+      "twist": 0.1,
+      "softness": 0.2,
+      "colorBack": "#12121a"
+    }
+  },
+  {
+    "id": "remocn-shader-swirl-candy",
+    "entry": "registry/remocn/shader-swirl-candy/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSwirlCandy",
+    "label": "Shader Swirl Candy",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "bandCount": 3,
+      "twist": 0.15,
+      "softness": 1,
+      "colorBack": "#ffe3f1"
+    }
+  },
+  {
+    "id": "remocn-shader-swirl-citrus",
+    "entry": "registry/remocn/shader-swirl-citrus/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSwirlCitrus",
+    "label": "Shader Swirl Citrus",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "bandCount": 3,
+      "twist": 0.25,
+      "softness": 0.4,
+      "colorBack": "#fff8e1"
+    }
+  },
+  {
+    "id": "remocn-shader-swirl-ember",
+    "entry": "registry/remocn/shader-swirl-ember/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSwirlEmber",
+    "label": "Shader Swirl Ember",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "bandCount": 4,
+      "twist": 0.3,
+      "softness": 0.8,
+      "colorBack": "#1a0000"
+    }
+  },
+  {
+    "id": "remocn-shader-swirl-hypno",
+    "entry": "registry/remocn/shader-swirl-hypno/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSwirlHypno",
+    "label": "Shader Swirl Hypno",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "bandCount": 6,
+      "twist": 0.25,
+      "softness": 0,
+      "colorBack": "#0b0b0b"
+    }
+  },
+  {
+    "id": "remocn-shader-swirl-lilac",
+    "entry": "registry/remocn/shader-swirl-lilac/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSwirlLilac",
+    "label": "Shader Swirl Lilac",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "bandCount": 2,
+      "twist": 0.1,
+      "softness": 1,
+      "colorBack": "#2e1a47"
+    }
+  },
+  {
+    "id": "remocn-shader-swirl-neon",
+    "entry": "registry/remocn/shader-swirl-neon/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSwirlNeon",
+    "label": "Shader Swirl Neon",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "bandCount": 4,
+      "twist": 0.25,
+      "softness": 0.6,
+      "colorBack": "#07001a"
+    }
+  },
+  {
+    "id": "remocn-shader-swirl-retro",
+    "entry": "registry/remocn/shader-swirl-retro/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSwirlRetro",
+    "label": "Shader Swirl Retro",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "bandCount": 4,
+      "twist": 0.2,
+      "softness": 0,
+      "colorBack": "#f4e9d8"
+    }
+  },
+  {
+    "id": "remocn-shader-swirl-sunburst",
+    "entry": "registry/remocn/shader-swirl-sunburst/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSwirlSunburst",
+    "label": "Shader Swirl Sunburst",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "bandCount": 2,
+      "twist": 0.3,
+      "softness": 0.2,
+      "colorBack": "#ff7a3d"
+    }
+  },
+  {
+    "id": "remocn-shader-swirl-tide",
+    "entry": "registry/remocn/shader-swirl-tide/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderSwirlTide",
+    "label": "Shader Swirl Tide",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "bandCount": 5,
+      "twist": 0.2,
+      "softness": 1,
+      "colorBack": "#012a4a"
+    }
+  },
+  {
+    "id": "remocn-shader-voronoi",
+    "entry": "registry/remocn/shader-voronoi/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderVoronoi",
+    "label": "Shader Voronoi",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.4,
+      "gap": 0.04,
+      "glow": 0,
+      "colorGap": "#12121a"
+    }
+  },
+  {
+    "id": "remocn-shader-warp",
+    "entry": "registry/remocn/shader-warp/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderWarp",
+    "label": "Shader Warp",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.2,
+      "swirl": 0.4,
+      "softness": 1,
+      "proportion": 0.5
+    }
+  },
+  {
+    "id": "remocn-shader-warp-acid",
+    "entry": "registry/remocn/shader-warp-acid/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderWarpAcid",
+    "label": "Shader Warp Acid",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.2,
+      "swirl": 0.7,
+      "softness": 0.3,
+      "proportion": 0.5
+    }
+  },
+  {
+    "id": "remocn-shader-warp-cream",
+    "entry": "registry/remocn/shader-warp-cream/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderWarpCream",
+    "label": "Shader Warp Cream",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.1,
+      "swirl": 0.4,
+      "softness": 1.5,
+      "proportion": 0.55
+    }
+  },
+  {
+    "id": "remocn-shader-warp-deep-sea",
+    "entry": "registry/remocn/shader-warp-deep-sea/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderWarpDeepSea",
+    "label": "Shader Warp Deep Sea",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.15,
+      "swirl": 0.3,
+      "softness": 1,
+      "proportion": 0.6
+    }
+  },
+  {
+    "id": "remocn-shader-warp-marble",
+    "entry": "registry/remocn/shader-warp-marble/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderWarpMarble",
+    "label": "Shader Warp Marble",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.25,
+      "swirl": 0.9,
+      "softness": 0.4,
+      "proportion": 0.3
+    }
+  },
+  {
+    "id": "remocn-shader-warp-ocean",
+    "entry": "registry/remocn/shader-warp-ocean/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderWarpOcean",
+    "label": "Shader Warp Ocean",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.3,
+      "swirl": 0.5,
+      "softness": 0.8,
+      "proportion": 0.5
+    }
+  },
+  {
+    "id": "remocn-shader-warp-rose-gold",
+    "entry": "registry/remocn/shader-warp-rose-gold/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderWarpRoseGold",
+    "label": "Shader Warp Rose Gold",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.1,
+      "swirl": 0.9,
+      "softness": 1,
+      "proportion": 0.5
+    }
+  },
+  {
+    "id": "remocn-shader-warp-silk",
+    "entry": "registry/remocn/shader-warp-silk/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderWarpSilk",
+    "label": "Shader Warp Silk",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.15,
+      "swirl": 0.6,
+      "softness": 1,
+      "proportion": 0.45
+    }
+  },
+  {
+    "id": "remocn-shader-warp-storm",
+    "entry": "registry/remocn/shader-warp-storm/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderWarpStorm",
+    "label": "Shader Warp Storm",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.3,
+      "swirl": 1,
+      "softness": 1,
+      "proportion": 0.5
+    }
+  },
+  {
+    "id": "remocn-shader-warp-sunset",
+    "entry": "registry/remocn/shader-warp-sunset/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderWarpSunset",
+    "label": "Shader Warp Sunset",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "distortion": 0.2,
+      "swirl": 0.8,
+      "softness": 1,
+      "proportion": 0.5
+    }
+  },
+  {
+    "id": "remocn-shader-water",
+    "entry": "registry/remocn/shader-water/index.tsx",
+    "sourceRepo": "shader",
+    "symbol": "ShaderWater",
+    "label": "Shader Water",
+    "intent": "concept",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "speed": 1,
+      "waves": 0.3,
+      "caustic": 0.08,
+      "highlights": 0.06,
+      "colorBack": "#16202b"
+    }
+  },
+  {
+    "id": "shotcraft-basic-3d-scene",
+    "entry": "demos/camera/basic-3d-scene/Basic3DScene.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "Basic3DScene",
+    "label": "Basic 3D Scene",
+    "intent": "demo",
+    "frames": 180,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Chapter ·"
+    }
+  },
+  {
+    "id": "shotcraft-beat-step-list-theme-cycle",
+    "entry": "demos/rhythm/beat-step-list-theme-cycle/BeatStepListThemeCycle.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "BeatStepListThemeCycle",
+    "label": "Beat Step List Theme Cycle",
+    "intent": "demo",
+    "frames": 105,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "THEME"
+    }
+  },
+  {
+    "id": "shotcraft-blur-slide",
+    "entry": "demos/typography/blur-slide/BlurSlide.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "BlurSlide",
+    "label": "Blur Slide",
+    "intent": "demo",
+    "frames": 114,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "N° 07 — OCTOBER 2026"
+    }
+  },
+  {
+    "id": "shotcraft-bottom-push-stack-wipe",
+    "entry": "demos/transition/bottom-push-stack-wipe/BottomPushStackWipe.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "BottomPushStackWipe",
+    "label": "Bottom Push Stack Wipe",
+    "intent": "demo",
+    "frames": 60,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "# launch-film"
+    }
+  },
+  {
+    "id": "shotcraft-brand-frame-snap",
+    "entry": "demos/effects/brand-frame-snap/BrandFrameSnap.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "BrandFrameSnap",
+    "label": "Brand Frame Snap",
+    "intent": "demo",
+    "frames": 129,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Landing"
+    }
+  },
+  {
+    "id": "shotcraft-card-flock-tumble",
+    "entry": "demos/transition/card-flock-tumble/CardFlockTumble.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "CardFlockTumble",
+    "label": "Card Flock Tumble",
+    "intent": "demo",
+    "frames": 60,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "CRAFT THE SHOT  ·  CRAFT THE SHOT  ·  CRAFT THE SHOT  ·  "
+    }
+  },
+  {
+    "id": "shotcraft-card-stack",
+    "entry": "demos/ui-entrance/card-stack/CardStack.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "CardStack",
+    "label": "Card Stack",
+    "intent": "demo",
+    "frames": 126,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Nine shot recipes. Every one ready to render."
+    }
+  },
+  {
+    "id": "shotcraft-carousel-3d",
+    "entry": "demos/ui-entrance/carousel-3d/Carousel3D.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "Carousel3D",
+    "label": "Carousel 3D",
+    "intent": "demo",
+    "frames": 168,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "1080P · 30 FPS"
+    }
+  },
+  {
+    "id": "shotcraft-chart-live-moves",
+    "entry": "demos/data/chart-live-moves/AxisRescaleShockV2.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "AxisRescaleShockV2",
+    "label": "Chart Live Moves",
+    "intent": "demo",
+    "frames": 180,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-chip-grid-single-select-blackout",
+    "entry": "demos/interaction/chip-grid-single-select-blackout/ChipGridSingleSelectBlackout.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "ChipGridSingleSelectBlackout",
+    "label": "Chip Grid Single Select Blackout",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-circle-match-iris",
+    "entry": "demos/transition/circle-match-iris/CircleMatchIris.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "CircleMatchIris",
+    "label": "Circle Match Iris",
+    "intent": "demo",
+    "frames": 141,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-cloner-depth-echo",
+    "entry": "demos/ui-entrance/cloner-depth-echo/ClonerDepthEcho.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "ClonerDepthEcho",
+    "label": "Cloner Depth Echo",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "launch-film"
+    }
+  },
+  {
+    "id": "shotcraft-collab-cursor-moves",
+    "entry": "demos/interaction/collab-cursor-moves/CursorCastEnsemble.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "CursorCastEnsemble",
+    "label": "Collab Cursor Moves",
+    "intent": "demo",
+    "frames": 141,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Project brief"
+    }
+  },
+  {
+    "id": "shotcraft-cursor-flyover",
+    "entry": "demos/camera/cursor-flyover/CursorFlyover.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "CursorFlyover",
+    "label": "Cursor Flyover",
+    "intent": "demo",
+    "frames": 180,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "48.2k"
+    }
+  },
+  {
+    "id": "shotcraft-draw-svg-trace",
+    "entry": "demos/ui-entrance/draw-svg-trace/DrawSvgTrace.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "DrawSvgTrace",
+    "label": "Draw Svg Trace",
+    "intent": "demo",
+    "frames": 120,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "LAUNCH FILM · RENDER"
+    }
+  },
+  {
+    "id": "shotcraft-gauge-readout-moves",
+    "entry": "demos/data/gauge-readout-moves/NeedleSweepSelftest.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "NeedleSweepSelftest",
+    "label": "Gauge Readout Moves",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Render node health"
+    }
+  },
+  {
+    "id": "shotcraft-glass-pill-dictation-typing",
+    "entry": "demos/interaction/glass-pill-dictation-typing/GlassPillDictationTyping.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "GlassPillDictationTyping",
+    "label": "Glass Pill Dictation Typing",
+    "intent": "demo",
+    "frames": 60,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-glitch-cycle",
+    "entry": "demos/typography/glitch-cycle/GlitchCycle.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "GlitchCycle",
+    "label": "Glitch Cycle",
+    "intent": "demo",
+    "frames": 168,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "STEP"
+    }
+  },
+  {
+    "id": "shotcraft-gradient-transition",
+    "entry": "demos/transition/gradient-transition/GradientTransition.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "GradientTransition",
+    "label": "Gradient Transition",
+    "intent": "demo",
+    "frames": 180,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Introducing"
+    }
+  },
+  {
+    "id": "shotcraft-grain-dissolve",
+    "entry": "demos/outro/grain-dissolve/GrainDissolve.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "GrainDissolve",
+    "label": "Grain Dissolve",
+    "intent": "demo",
+    "frames": 60,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-graze-face-tour",
+    "entry": "demos/camera/graze-face-tour/GrazeFaceTour.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "GrazeFaceTour",
+    "label": "Graze Face Tour",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "List"
+    }
+  },
+  {
+    "id": "shotcraft-icon-performance-moves",
+    "entry": "demos/effects/icon-performance-moves/AttentionBounce.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "AttentionBounce",
+    "label": "Icon Performance Moves",
+    "intent": "demo",
+    "frames": 120,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "New in"
+    }
+  },
+  {
+    "id": "shotcraft-list-reveal",
+    "entry": "demos/ui-entrance/list-reveal/ListReveal.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "ListReveal",
+    "label": "List Reveal",
+    "intent": "demo",
+    "frames": 108,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Every shot,\nwithin reach."
+    }
+  },
+  {
+    "id": "shotcraft-marker-underline-title",
+    "entry": "demos/typography/marker-underline-title/MarkerUnderlineTitle.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "MarkerUnderlineTitle",
+    "label": "Marker Underline Title",
+    "intent": "demo",
+    "frames": 60,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Meet the"
+    }
+  },
+  {
+    "id": "shotcraft-mosaic-reframe",
+    "entry": "demos/transition/mosaic-reframe/MosaicReframe.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "MosaicReframe",
+    "label": "Mosaic Reframe",
+    "intent": "demo",
+    "frames": 180,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-neon-frame-forerun",
+    "entry": "demos/ui-entrance/neon-frame-forerun/NeonFrameForerun.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "NeonFrameForerun",
+    "label": "Neon Frame Forerun",
+    "intent": "demo",
+    "frames": 60,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-neon-frame-orbit-drop",
+    "entry": "demos/ui-entrance/neon-frame-orbit-drop/NeonFrameForerunOrbit.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "NeonFrameForerunOrbit",
+    "label": "Neon Frame Orbit Drop",
+    "intent": "demo",
+    "frames": 60,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-orbit-ring-title-open",
+    "entry": "demos/opening/orbit-ring-title-open/OrbitRingTitleOpen.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "OrbitRingTitleOpen",
+    "label": "Orbit Ring Title Open",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "RELEASE NOTES · 4.2"
+    }
+  },
+  {
+    "id": "shotcraft-outline-word-fill",
+    "entry": "demos/typography/outline-word-fill/OutlineWordFill.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "OutlineWordFill",
+    "label": "Outline Word Fill",
+    "intent": "demo",
+    "frames": 75,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "BEFORE"
+    }
+  },
+  {
+    "id": "shotcraft-overhead-camera-moves",
+    "entry": "demos/camera/overhead-camera-moves/OverheadTabletopDrop.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "OverheadTabletopDrop",
+    "label": "Overhead Camera Moves",
+    "intent": "demo",
+    "frames": 144,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-page-turn-transitions",
+    "entry": "demos/transition/page-turn-transitions/BarnDoorSplit.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "BarnDoorSplit",
+    "label": "Page Turn Transitions",
+    "intent": "demo",
+    "frames": 141,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Current release"
+    }
+  },
+  {
+    "id": "shotcraft-panel-grid-moves",
+    "entry": "demos/rhythm/panel-grid-moves/ComicPanelSplit.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "ComicPanelSplit",
+    "label": "Panel Grid Moves",
+    "intent": "demo",
+    "frames": 141,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Craft\nthe shot."
+    }
+  },
+  {
+    "id": "shotcraft-product-card-progressive-assemble",
+    "entry": "demos/ui-entrance/product-card-progressive-assemble/ProductCardProgressiveAssemble.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "ProductCardProgressiveAssemble",
+    "label": "Product Card Progressive Assemble",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Free"
+    }
+  },
+  {
+    "id": "shotcraft-quad-split-parallel-scenes",
+    "entry": "demos/rhythm/quad-split-parallel-scenes/QuadSplitParallelScenes.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "QuadSplitParallelScenes",
+    "label": "Quad Split Parallel Scenes",
+    "intent": "demo",
+    "frames": 63,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-radial-ripple-phone-chips",
+    "entry": "demos/effects/radial-ripple-phone-chips/RadialRipplePhoneChips.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "RadialRipplePhoneChips",
+    "label": "Radial Ripple Phone Chips",
+    "intent": "demo",
+    "frames": 168,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Today · 3 new shots"
+    }
+  },
+  {
+    "id": "shotcraft-sakuga-timing-shift",
+    "entry": "demos/rhythm/sakuga-timing-shift/SakugaTimingShift.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "SakugaTimingShift",
+    "label": "Sakuga Timing Shift",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-scanline-annotate-focus",
+    "entry": "demos/effects/scanline-annotate-focus/ScanlineAnnotateFocus.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "ScanlineAnnotateFocus",
+    "label": "Scanline Annotate Focus",
+    "intent": "demo",
+    "frames": 138,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-slam-entrance-moves",
+    "entry": "demos/effects/slam-entrance-moves/ImpactBurstKit.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "ImpactBurstKit",
+    "label": "Slam Entrance Moves",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-steep-tilt-glide",
+    "entry": "demos/camera/steep-tilt-glide/SteepTiltGlide.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "SteepTiltGlide",
+    "label": "Steep Tilt Glide",
+    "intent": "demo",
+    "frames": 120,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Shot recipes"
+    }
+  },
+  {
+    "id": "shotcraft-tear-streak-transitions",
+    "entry": "demos/transition/tear-streak-transitions/GlitchDisplace.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "GlitchDisplace",
+    "label": "Tear Streak Transitions",
+    "intent": "demo",
+    "frames": 135,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-tension-camera-moves",
+    "entry": "demos/camera/tension-camera-moves/BulletTimeFreezeOrbit.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "BulletTimeFreezeOrbit",
+    "label": "Tension Camera Moves",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Render farm · promo"
+    }
+  },
+  {
+    "id": "shotcraft-text-as-mask",
+    "entry": "demos/opening/text-as-mask/TextAsMask.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "TextAsMask",
+    "label": "Text As Mask",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-theme-switch-moves",
+    "entry": "demos/interaction/theme-switch-moves/PaletteThemeRipple.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "PaletteThemeRipple",
+    "label": "Theme Switch Moves",
+    "intent": "demo",
+    "frames": 120,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-timeline-travel",
+    "entry": "demos/data/timeline-travel/TimelineTravel.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "TimelineTravel",
+    "label": "Timeline Travel",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Release history"
+    }
+  },
+  {
+    "id": "shotcraft-title-demote-to-label",
+    "entry": "demos/typography/title-demote-to-label/TitleDemoteToLabel.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "TitleDemoteToLabel",
+    "label": "Title Demote To Label",
+    "intent": "demo",
+    "frames": 90,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Pick a shot."
+    }
+  },
+  {
+    "id": "shotcraft-transition-hidden-cut",
+    "entry": "demos/transition/transition-hidden-cut/InvisibleCut.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "InvisibleCut",
+    "label": "Transition Hidden Cut",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Shot 03"
+    }
+  },
+  {
+    "id": "shotcraft-transition-travel",
+    "entry": "demos/transition/transition-travel/LetterformZoom.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "LetterformZoom",
+    "label": "Transition Travel",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-type-rhythm-sync",
+    "entry": "demos/typography/type-rhythm-sync/FontWeightPump.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "FontWeightPump",
+    "label": "Type Rhythm Sync",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-ui-strip-away-outro",
+    "entry": "demos/outro/ui-strip-away-outro/UiStripAwayOutro.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "UiStripAwayOutro",
+    "label": "Ui Strip Away Outro",
+    "intent": "demo",
+    "frames": 129,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "LAYERS"
+    }
+  },
+  {
+    "id": "shotcraft-wall-reveal-moves",
+    "entry": "demos/ui-entrance/wall-reveal-moves/BentoLightUp.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "BentoLightUp",
+    "label": "Wall Reveal Moves",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-white-flash-logo-simplify-cut",
+    "entry": "demos/transition/white-flash-logo-simplify-cut/WhiteFlashLogoSimplifyCut.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "WhiteFlashLogoSimplifyCut",
+    "label": "White Flash Logo Simplify Cut",
+    "intent": "demo",
+    "frames": 108,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  },
+  {
+    "id": "shotcraft-wipe-transitions",
+    "entry": "demos/transition/wipe-transitions/BlindsSlice.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "BlindsSlice",
+    "label": "Wipe Transitions",
+    "intent": "demo",
+    "frames": 150,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Shot Recipe Journal"
+    }
+  },
+  {
+    "id": "shotcraft-word-relay-geometry",
+    "entry": "demos/typography/word-relay-geometry/WordRelayGeometry.tsx",
+    "sourceRepo": "shotcraft",
+    "symbol": "WordRelayGeometry",
+    "label": "Word Relay Geometry",
+    "intent": "demo",
+    "frames": 180,
+    "width": 1920,
+    "height": 1080,
+    "props": {
+      "shotCaption": "Field Notes"
+    }
+  }
+]

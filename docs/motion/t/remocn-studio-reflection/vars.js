@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"value\": \"250+\", \"label\": \"launch-ready scenes, one command away\", \"eyebrow\": \"In the library\", \"captionAt\": 50, \"accent\": \"#3B5BFD\"}"};

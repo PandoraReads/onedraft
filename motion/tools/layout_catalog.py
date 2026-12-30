@@ -150,6 +150,8 @@ def entry(d, lab=None, u=None):
             "hidden_vars": hidden, "examples": ex,
             "intents": its, "intent_names": [INAME.get(i, i) for i in its],
             "tone": u.get("t", ""), "slot": u.get("s", ""), "when": u.get("w", ""), "example": u.get("x", "")}
+    if meta.get("retired"):
+        result["retired"] = True
     return {**result, "capabilities": capabilities(result, html)}
 
 
@@ -164,11 +166,13 @@ def custom_entries():
 def main():
     load_usage()
     lab = labels()
-    lays = []
+    lays, legacy = [], []
     for d in sorted(T.iterdir()):
         if d.name.startswith("_") or not (d / "template.html").exists():
             continue
-        lays.append(entry(d, lab, USAGE.get(d.name) or {}))
+        item = entry(d, lab, USAGE.get(d.name) or {})
+        target = legacy if item.pop("retired", False) else lays
+        target.append(item)
     sts = sorted(styles(), key=lambda s: s["name"])
     sfx = [a["name"] for a in json.load(open(ROOT / "motion/catalog/jianying_audio_used.json", encoding="utf-8")) if a.get("sub") == "sound_effect"]
     try:
@@ -176,7 +180,7 @@ def main():
         tps = list(titles.PRESETS.keys()); fav = list(getattr(titles, "FAVORITE_TITLES", []))
     except Exception:
         tps, fav = ["撞色描边"], ["撞色描边"]
-    cat = {"layouts": lays, "intents": INTENTS, "styles": sts, "sfx": sfx, "title_presets": tps, "title_favorites": fav,
+    cat = {"layouts": lays, "legacy_layouts": legacy, "intents": INTENTS, "styles": sts, "sfx": sfx, "title_presets": tps, "title_favorites": fav,
            "annotate_presets": ["redpen", "marker", "sticky", "tape", "badge", "scribble", "bracket", "spotlight"]}
     (ROOT / "motion/catalog").mkdir(parents=True, exist_ok=True)
     (ROOT / "motion/catalog/layouts.json").write_text(json.dumps(cat, ensure_ascii=False, indent=1), encoding="utf-8")

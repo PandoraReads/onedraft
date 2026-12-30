@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz prism \"One Strategy, Many Wins\" {\n  input \"Platform bet\" { icon: diamond }\n  item \"Faster features\" { icon: rocket }\n  item \"Lower costs\" { icon: dollar }\n  item \"New integrations\" { icon: puzzle }\n  item \"Happier devs\" { icon: heart }\n}"};

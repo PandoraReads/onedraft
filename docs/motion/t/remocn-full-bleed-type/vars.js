@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"beat\": 11, \"slam\": 8}"};

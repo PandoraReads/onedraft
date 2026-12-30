@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"lowerText\": \"BEST\", \"lineGap\": 50}"};

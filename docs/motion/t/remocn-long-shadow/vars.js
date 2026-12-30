@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"angleFrom\": 45, \"angleTo\": 135, \"fade\": 0, \"shadowColor\": \"#ECEAE6\", \"background\": \"#FFFFFF\", \"iconColor\": \"#E5322D\", \"checkColor\": \"#FFFFFF\"}"};

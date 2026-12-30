@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"from\": \"draft\", \"to\": \"shipped\", \"meltAt\": 12, \"stagger\": 3}"};

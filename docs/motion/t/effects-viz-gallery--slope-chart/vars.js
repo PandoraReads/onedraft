@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz slope-chart \"Ticket Volume\" {\n  left: \"2026\"\n  right: \"2027\"\n  item \"Billing\" 340 120\n  item \"Onboarding\" 210 190\n  item \"API\" 90 160\n  item \"Other\" 150 60\n}"};

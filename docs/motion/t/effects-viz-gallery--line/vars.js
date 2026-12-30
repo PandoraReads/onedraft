@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz line \"Active Users\" {\n  yTitle: \"Users\"\n  xTitle: \"Month\"\n  item \"Jan\" 1200\n  item \"Feb\" 1350\n  item \"Mar\" 1600\n  item \"Apr\" 1580\n  item \"May\" 1900\n  item \"Jun\" 2400\n}"};

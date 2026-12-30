@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"before\": \"\", \"fixAt\": 44, \"accent\": \"#3B5BFD\"}"};

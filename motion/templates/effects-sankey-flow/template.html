@@ -1,0 +1,162 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "title",
+    "type": "string",
+    "label": "图表标题",
+    "default": "新读者从哪来，读到哪"
+  },
+  {
+    "id": "left",
+    "type": "string",
+    "label": "来源名称数组",
+    "default": "[\"搜索\", \"推荐\", \"社群\"]"
+  },
+  {
+    "id": "right",
+    "type": "string",
+    "label": "去向名称数组",
+    "default": "[\"入门文章\", \"进阶文章\", \"收藏待读\"]"
+  },
+  {
+    "id": "matrix",
+    "type": "string",
+    "label": "按来源排列的非负数矩阵，每列对应一个去向",
+    "default": "[[38, 11, 6], [14, 13, 14], [5, 8, 12]]"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+#root { width: __W__px; height: __H__px; background: #101e29; }
+canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+<div id="layer"><canvas width="__W__" height="__H__"></canvas></div>
+</div>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<script>
+(() => {
+"use strict";
+// Adapted from Remotion Effects Library (MIT). See motion/third-party/effects/README.md.
+const defaults = {"title": "新读者从哪来，读到哪", "left": ["搜索", "推荐", "社群"], "right": ["入门文章", "进阶文章", "收藏待读"], "matrix": [[38, 11, 6], [14, 13, 14], [5, 8, 12]]};
+
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const {width, height} = canvas;
+const unit = Math.min(width, height) / 720;
+const palette = ["#82eed6", "#72a8ff", "#ffbd82", "#c8a9ff", "#f8a6ba"];
+const input = window.__OC_VARS || {};
+function array(key, fallback) {
+  try {
+    const value = typeof input[key] === "string" ? JSON.parse(input[key]) : input[key];
+    return Array.isArray(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function amount(value) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 && value <= 1e9 ? value : 0;
+}
+function label(value) {
+  return typeof value === "string" ? value.trim().slice(0, 36) : "";
+}
+function text(value, x, y, size, color = "#eef7f8", align = "left", maxWidth = width * .86) {
+  ctx.font = '650 ' + size * unit + 'px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  ctx.fillText(value, x, y, maxWidth);
+}
+function segment(cx, cy, radius, start, end, color, thickness) {
+  if (end <= start) return;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, start, end);
+  ctx.lineWidth = thickness;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+}
+const sum = values => values.reduce((a, b) => a + b, 0);
+const bounded = n => Math.max(0, Math.min(1, n));
+const at = {value: 0};
+function draw() {
+  ctx.clearRect(0, 0, width, height);
+  const x = width * .074;
+  text(label(input.title) || defaults.title, x, height * .14, 46);
+  ctx.fillStyle = "#33515e";
+  ctx.fillRect(x, height * .202, width - x * 2, 1.7 * unit);
+  chart(at.value);
+}
+draw();
+const timeline = gsap.timeline({paused: true});
+timeline.to(at, {value: 1, duration: __DUR__, ease: "none", onUpdate: draw});
+window.__timelines = {root: timeline};
+
+// SankeyFlow port: proportional bands and a left-to-right reveal, for two-stage flows.
+function chart(t) {
+  function names(key) {
+    const entries = array(key, defaults[key]).slice(0, 5).map(label);
+    return entries.length && entries.every(Boolean) ? entries : defaults[key];
+  }
+  const left = names("left");
+  const right = names("right");
+  const matrix = array("matrix", defaults.matrix);
+  const flows = left.map((_, i) => right.map((_, j) => amount(matrix[i]?.[j])));
+  const outgoing = flows.map(sum);
+  const incoming = right.map((_, j) => sum(flows.map(row => row[j])));
+  const total = sum(outgoing);
+  if (!total) {
+    text("请填入至少一项正数流量", width / 2, height * .51, 32, "#a1bac5", "center");
+    return;
+  }
+  const gap = height * .025;
+  const range = height * .50 - gap * (Math.max(left.length, right.length) - 1);
+  const scale = range / total;
+  const positions = values => values.map((_, i) => height * .278 + sum(values.slice(0, i)) * scale + i * gap);
+  const a = positions(outgoing);
+  const b = positions(incoming);
+  const x0 = width * .259, x1 = width * .741, mid = (x0 + x1) / 2;
+  const p = 1 - (1 - bounded(t / .77)) ** 2;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x0, 0, (x1 - x0) * p, height);
+  ctx.clip();
+  flows.forEach((row, i) => row.forEach((value, j) => {
+    if (!value) return;
+    const y0 = a[i] + sum(row.slice(0, j)) * scale;
+    const y1 = b[j] + sum(flows.slice(0, i).map(prior => prior[j])) * scale;
+    const size = value * scale;
+    ctx.fillStyle = palette[i];
+    ctx.globalAlpha = .60;
+    ctx.beginPath();
+    ctx.moveTo(x0, y0);
+    ctx.bezierCurveTo(mid, y0, mid, y1, x1, y1);
+    ctx.lineTo(x1, y1 + size);
+    ctx.bezierCurveTo(mid, y1 + size, mid, y0 + size, x0, y0 + size);
+    ctx.closePath();
+    ctx.fill();
+  }));
+  ctx.restore();
+  function side(names, totals, offsets, x, align, colors) {
+    names.forEach((name, i) => {
+      if (!totals[i]) return;
+      const size = totals[i] * scale;
+      ctx.fillStyle = colors[i];
+      ctx.fillRect(x - 3 * unit, offsets[i], 6 * unit, size);
+      text(name, x + (align === "left" ? 15 : -15) * unit, offsets[i] + size / 2,
+        24, "#eef7f8", align, width * .176);
+    });
+  }
+  side(left, outgoing, a, x0, "right", palette);
+  ctx.globalAlpha = bounded((p - .62) / .33);
+  side(right, incoming, b, x1, "left", right.map(() => "#a9c5d0"));
+  ctx.globalAlpha = 1;
+}
+})();
+</script>
+</body>
+</html>

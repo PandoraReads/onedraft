@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"words\": [\"不是\", \"每个爆款\", \"都能变成\", \"长期IP\"], \"activeColor\": \"#c9f36a\", \"context\": \"逐词高亮字幕\"}"};

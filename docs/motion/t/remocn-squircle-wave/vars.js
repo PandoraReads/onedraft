@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"sweep\": 70, \"angle\": 16, \"accent\": \"#3B5BFD\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"accent\": \"#3B5BFD\", \"word\": \"Shipped\", \"resolveAt\": 40, \"sweepFrames\": 26}"};

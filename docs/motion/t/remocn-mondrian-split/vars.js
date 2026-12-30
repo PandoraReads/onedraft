@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"seed\": 7, \"splits\": 7, \"lineWeight\": 14, \"expandCell\": 0, \"lineColor\": \"#121212\", \"redColor\": \"#d62d20\", \"yellowColor\": \"#f4c20d\", \"blueColor\": \"#1f4e9e\", \"fieldColor\": \"#d62d20\"}"};

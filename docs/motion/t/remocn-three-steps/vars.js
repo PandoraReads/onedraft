@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"eyebrow\": \"How it works\", \"outcome\": \"Your launch video, shipped\", \"travel\": 18, \"pause\": 10, \"accent\": \"#3B5BFD\"}"};

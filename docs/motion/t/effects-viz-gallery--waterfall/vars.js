@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz waterfall \"Cash Flow\" {\n  item \"Opening\" 500\n  item \"Rent\" -200\n  item \"Payroll\" -120\n  item \"Marketing\" -40\n  total \"Closing\"\n}"};

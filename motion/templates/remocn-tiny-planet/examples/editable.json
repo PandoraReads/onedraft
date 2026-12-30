@@ -1,0 +1,11 @@
+{
+  "props": {
+    "buildings": 26,
+    "spin": 0.7,
+    "seed": 4,
+    "skyColor": "#111111",
+    "sunColor": "#E5322D",
+    "buildingColor": "#FFFFFF",
+    "groundColor": "#262626"
+  }
+}

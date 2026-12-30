@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"blurRadius\": 6, \"displaceAmount\": 20, \"barTravelFrames\": 30}"};

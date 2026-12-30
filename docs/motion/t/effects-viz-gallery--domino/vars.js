@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz domino \"How the Outage Spread\" {\n  item \"Config typo\" \"Deployed on Friday\"\n  item \"Cache stampede\"\n  item \"API brownout\"\n  item \"Checkout down\" \"43 minutes\"\n}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz head-thoughts \"Inside the Customer's Head\" {\n  who: \"Your customer\"\n  item \"Will this save me time?\" { icon: clock }\n  item \"Can I trust it?\" { icon: shield }\n  item \"What does it cost?\" { icon: dollar }\n  item \"Is it easy to leave?\" { icon: key }\n}"};

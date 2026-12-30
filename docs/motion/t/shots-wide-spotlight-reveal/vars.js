@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"eyebrow\": \"OPENING STATEMENT\", \"title\": \"真正有价值的内容 必须带来结果\", \"accent\": \"#c9f36a\"}"};

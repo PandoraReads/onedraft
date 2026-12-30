@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"fontSize\": 52, \"pillWidth\": 260, \"expandFrames\": 12, \"pillRevealHeightScale\": 0.35, \"pillGrowAt\": 12, \"pillGrowWidthScale\": 1.08, \"pillGrowHeightScale\": 1.16, \"takeoverAt\": 12, \"takeoverScale\": 2.15, \"blur\": 12, \"color\": \"#fff3df\", \"pillColor\": \"#fffaf0\", \"pillTextColor\": \"#1c1210\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"text\": \"Introducing\", \"giantFontSize\": 520, \"compactFontSize\": 132, \"anchorOffsetX\": -16, \"giantTravel\": 400, \"settleTravel\": 160, \"cutFrame\": 13, \"revealSoftness\": 14, \"compactBlur\": 12, \"gradientStart\": \"#f04a14\", \"gradientEnd\": \"#f3f1f1\", \"ghostColor\": \"#170b0a\", \"backgroundColor\": \"#000000\"}"};

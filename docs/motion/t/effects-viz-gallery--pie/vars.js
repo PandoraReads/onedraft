@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz pie \"Market Share\" {\n  item \"Alpha\" 45\n  item \"Beta\" 30\n  item \"Gamma\" 15\n  item \"Others\" 10\n}"};

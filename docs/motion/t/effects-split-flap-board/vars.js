@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"发车预告\", \"rows\": [{\"label\": \"09:15\", \"value\": \"NORTH\"}, {\"label\": \"10:40\", \"value\": \"SOUTH\"}, {\"label\": \"12:05\", \"value\": \"EAST\"}]}"};

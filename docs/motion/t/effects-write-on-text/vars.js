@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"lines\": [\"Read slowly.\", \"Notice more.\"], \"caption\": \"先出现轮廓，再铺上颜色\"}"};

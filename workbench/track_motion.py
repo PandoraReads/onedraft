@@ -12,7 +12,7 @@ OBJECTS = {"timeline","evidence-timeline","workflow-flow","phrase-gloss","compar
 STEPS = {
     **{name: ("items", .4, 1.4) for name in BOARDS},
     "recipe": ("items", 1.3, .9), "instruction-manual": ("steps", .6, .45),
-    "quadrant": ("items", 1.7, .35), "data-blocks": ("labels", .6, .45),
+    "quadrant": ("items", 1.7, .35),
     "quest-list": ("quests", 1.4, .5), "receipt": ("items", 1.25, .45),
     "numbered-list": ("items", 1.3, .9), "boil-list": ("items", .6, .4),
     "brick-stack": ("blocks", .5, .45), "proof-steps": ("steps", 1.1, .9),
@@ -21,7 +21,7 @@ STEPS = {
     "assembly-steps": ("steps", 1.3, 1), "workflow-flow": ("nodes", 1.2, 1),
     "data-bar": ("bars", 1.3, .55), "timeline": ("events", 1.5, .8),
     "recap": ("items", 1.4, .7), "tool-card": ("features", 2.6, .45),
-    "funnel": ("stages", 1, .8), "framework": ("items", 1.3, .8),
+    "framework": ("items", 1.3, .8),
     "phrase-gloss": ("pairs", .25, .44),
     "math-derive": ("steps", .5, 1), "chat-thread": ("messages", 1.5, .75),
 }

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"unit\": \"ms\", \"label\": \"p99 latency\", \"fromLabel\": \"from\", \"after\": 120, \"shiftDuration\": 52, \"accent\": \"#3B5BFD\"}"};

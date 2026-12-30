@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"NIGHT\", \"subtitle\": \"微光随空间漂移\"}"};

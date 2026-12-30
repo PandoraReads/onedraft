@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"label\": \"×2 every week\", \"generations\": 6, \"pause\": 4, \"accent\": \"#3B5BFD\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"eyebrow\": \"MASK REVEAL\", \"title\": \"素材与文字\\n各自运动\", \"accent\": \"#c9f36a\"}"};

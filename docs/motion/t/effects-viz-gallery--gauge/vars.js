@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz gauge \"System Health\" {\n  value: 87\n  label: \"Uptime score\"\n}"};

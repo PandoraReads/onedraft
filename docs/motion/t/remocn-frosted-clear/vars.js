@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"10×\", \"kicker\": \"Faster renders\", \"clear\": 64, \"blur\": 30, \"accent\": \"#3B5BFD\"}"};

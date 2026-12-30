@@ -98,48 +98,6 @@ L["boil-list"] = dict(
 )
 
 # ---------------------------------------------------------------- 3 贴纸换主（搞笑历史卡通）
-L["sticker-swap"] = dict(
-    label="贴纸换主", ref="搞笑历史卡通：同一块地方被一次次撕下、贴上新的标签，住在上面的小人一步没挪",
-    vars=V(("title", "标题（可空）", "同一个功能，被叫过多少名字"),
-           ("place", "那块东西 / 地方", "自动回复"),
-           ("owners", "依次贴上的标签 JSON：[{year, name}] 2–5 个", [
-               {"year": "2015", "name": "关键词回复"}, {"year": "2020", "name": "智能客服"}, {"year": "2023", "name": "AI 助手"}, {"year": "2026", "name": "Agent"}]),
-           ("note", "最后一句（可空）", "名字一直在换，它干的活没变"),
-           BG),
-    css="""  .ss-t { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--ink); border: 4px solid var(--ink); border-radius: 14px; box-shadow: .2em .25em 0 rgba(0,0,0,.18); text-align: center; }
-  .ss-y { position: absolute; font-weight: 900; color: var(--pen-red); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .ss-p { position: absolute; font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
-  .ss-n { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }""",
-    js="""
-    const ow = (K.parse(K.V.owners) || []).slice(0, 5), n = ow.length, cols = """ + PASTEL + """;
-    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
-    const cx = W / 2, cy = H * (portrait ? .48 : .52), w = W * (portrait ? .72 : .4), h = w * .62;
-    // 底下那块地：一个小人站在中间
-    const land = K.path(K.roughEllipse(cx, cy + h * .62, w * .62, h * .18, 4 * S), C('--ink'), 3 * S, C('--card')); tl.fromTo(land, { opacity: 0 }, { opacity: 1, duration: .3 }, .3);
-    const pl = K.el('ss-p', K.V.place || '', { fontSize: (portrait ? 38 : 34) * S + 'px' }); pl.style.left = cx - pl.offsetWidth / 2 + 'px'; pl.style.top = cy + h * .85 + 'px'; tl.fromTo(pl, { opacity: 0 }, { opacity: 1, duration: .3 }, .4);
-    const guy = K.svg ? null : null, gy = cy + h * .5, hd = K.path(K.roughEllipse(cx + w * .64, gy - 70 * S, 18 * S, 18 * S, 0), C('--ink'), 4 * S, C('--paper') || '#fff');
-    const bd = K.path(`M ${cx + w * .64} ${gy - 52 * S} L ${cx + w * .64} ${gy - 10 * S} M ${cx + w * .64} ${gy - 10 * S} L ${cx + w * .64 - 14 * S} ${gy + 14 * S} M ${cx + w * .64} ${gy - 10 * S} L ${cx + w * .64 + 14 * S} ${gy + 14 * S} M ${cx + w * .64 - 18 * S} ${gy - 36 * S} L ${cx + w * .64 + 18 * S} ${gy - 36 * S}`, C('--ink'), 4 * S);
-    tl.fromTo([hd, bd], { opacity: 0 }, { opacity: 1, duration: .3 }, .5);
-    tl.to([hd, bd], { y: -10 * S, duration: .25, yoyo: true, repeat: 1 + n * 4, ease: 'sine.inOut' }, .8);
-    let t = .8; const prev = [];
-    ow.forEach((o, i) => {
-      const e = K.el('ss-t', o.name || '', { left: cx - w / 2 + 'px', top: cy - h / 2 + 'px', width: w + 'px', height: h + 'px', fontSize: Math.min(h * .3, w / Math.max(3, [...(o.name || '')].length) * .9) + 'px', background: cols[i % cols.length], transform: `rotate(${(i % 2 ? 1 : -1) * 3}deg)` });
-      const y = K.el('ss-y', o.year || '', { fontSize: (portrait ? 64 : 56) * S + 'px' }); y.style.left = cx - w / 2 + 'px'; y.style.top = cy - h / 2 - y.offsetHeight - 10 * S + 'px';
-      tl.fromTo(e, { opacity: 0, scale: 1.4, rotation: (i % 2 ? 1 : -1) * 18 }, { opacity: 1, scale: 1, rotation: (i % 2 ? 1 : -1) * 3, duration: .3, ease: 'back.out(2.5)' }, t);
-      tl.fromTo(y, { opacity: 0 }, { opacity: 1, duration: .1 }, t);
-      if (i < n - 1) {   // 撕掉：一角掀起，甩出画面
-        tl.to(e, { rotation: (i % 2 ? -1 : 1) * 40, x: (i % 2 ? -1 : 1) * W * .7, y: -H * .3, opacity: 0, transformOrigin: i % 2 ? '100% 100%' : '0% 100%', duration: .45, ease: 'power2.in' }, t + 1.2);
-        tl.to(y, { opacity: 0, duration: .1 }, t + 1.2);
-      }
-      t += 1.5;
-    });
-    if (K.V.note) { const nt = K.el('ss-n', K.V.note, { top: H * .9 + 'px', fontSize: (portrait ? 42 : 36) * S + 'px' }); tl.fromTo(nt, { opacity: 0 }, { opacity: 1, duration: .4 }, t); }
-""",
-    dur=lambda d: round(.8 + len(_l(d, "owners")[:5]) * 1.5 + 2.0, 2),
-    examples={"agent": {"title": "同一个功能，被叫过多少名字", "place": "自动回复", "owners": [
-        {"year": "2015", "name": "关键词回复"}, {"year": "2020", "name": "智能客服"}, {"year": "2023", "name": "AI 助手"}, {"year": "2026", "name": "Agent"}],
-        "note": "名字一直在换，它干的活没变"}},
-)
 
 # ---------------------------------------------------------------- 4 综艺花字
 L["variety-pop"] = dict(
@@ -209,42 +167,6 @@ L["pastel-picks"] = dict(
 )
 
 # ---------------------------------------------------------------- 6 漫画定格分镜
-L["manga-moment"] = dict(
-    label="漫画分镜", ref="黑白漫画分格：一个瞬间拆成几格逐个出现，带速度线和拟声词",
-    vars=V(("panels", "分格 JSON：[{text, sfx?}] 3–6 格，按顺序", [
-               {"text": "凌晨两点，还在剪视频", "sfx": "哈——"}, {"text": "突然想起：工作台！", "sfx": "叮！"},
-               {"text": "拖进去，点一下", "sfx": "咔"}, {"text": "草稿已生成", "sfx": "嗖——"}]),
-           ("final", "最后一格大字（可空）", "睡觉！"),
-           BG),
-    css="""  .mm-p { position: absolute; background: #fff; border: 6px solid #111; overflow: hidden; }
-  .mm-t { position: absolute; left: .5em; right: .5em; bottom: .4em; font-weight: 900; color: #111; background: #fff; border: 3px solid #111; border-radius: 1em; padding: .25em .6em; line-height: 1.25; }
-  .mm-s { position: absolute; font-weight: 900; color: #111; white-space: nowrap; -webkit-text-stroke: .08em #fff; paint-order: stroke fill; font-style: italic; }
-  .mm-f { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #111; }""",
-    js="""
-    const ps = (K.parse(K.V.panels) || []).slice(0, 6), n = ps.length + (K.V.final ? 1 : 0);
-    const bg = K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#F2F0EA');
-    // 分格：横版 3 列，竖版 2 列，格子略倾斜
-    const cols = portrait ? 2 : Math.min(3, Math.ceil(n / 2)), rows = Math.ceil(n / cols), m = 26 * S, gw = (W - m * (cols + 1)) / cols, gh = (H - m * (rows + 1)) / rows;
-    const all = ps.concat(K.V.final ? [{ final: true, text: K.V.final }] : []);
-    all.forEach((p, i) => {
-      const x = m + (i % cols) * (gw + m), y = m + Math.floor(i / cols) * (gh + m), t = .3 + i * .7;
-      const box = K.el('mm-p', null, { left: x + 'px', top: y + 'px', width: gw + 'px', height: gh + 'px', transform: `skewX(${(i % 2 ? 1 : -1) * 2}deg)` });
-      // 速度线 / 集中线
-      const svgNS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(svgNS, 'svg'); sv.setAttribute('width', gw); sv.setAttribute('height', gh); sv.style.position = 'absolute'; sv.style.left = 0; sv.style.top = 0; box.appendChild(sv);
-      for (let k = 0; k < 40; k++) { const a = k / 40 * Math.PI * 2, r0 = Math.min(gw, gh) * (.18 + .12 * K.rnd()), r1 = Math.max(gw, gh); const l = document.createElementNS(svgNS, 'path');
-        l.setAttribute('d', `M ${gw / 2 + Math.cos(a) * r0} ${gh * .42 + Math.sin(a) * r0} L ${gw / 2 + Math.cos(a) * r1} ${gh * .42 + Math.sin(a) * r1}`); l.setAttribute('stroke', '#111'); l.setAttribute('stroke-width', (1 + 3 * K.rnd()) * S); l.setAttribute('opacity', p.final ? .9 : .35); sv.appendChild(l); }
-      if (p.final) { const f = K.el('mm-f', p.text, { left: 0, top: 0, width: '100%', height: '100%', fontSize: Math.min(gh * .4, gw / Math.max(2, [...p.text].length) * .9) + 'px' }, box); f.style.position = 'absolute'; }
-      else { const tx = K.el('mm-t', p.text || '', { fontSize: Math.min(gh * .1, (portrait ? 40 : 34) * S) + 'px' }, box); tx.style.position = 'absolute'; }
-      if (p.sfx) { const s = K.el('mm-s', p.sfx, { left: x + gw * .12 + 'px', top: y + gh * .12 + 'px', fontSize: Math.min(gh * .2, (portrait ? 80 : 70) * S) + 'px', transform: 'rotate(-10deg)' }); tl.fromTo(s, { scale: 2, opacity: 0 }, { scale: 1, opacity: 1, duration: .2, ease: 'power4.in' }, t + .3); }
-      tl.fromTo(box, { opacity: 0, scale: .9 }, { opacity: 1, scale: 1, duration: .2, ease: 'power3.out' }, t);
-      if (p.final) tl.fromTo(box, { x: -8 * S }, { x: 8 * S, duration: .05, repeat: 7, yoyo: true }, t + .2);
-    });
-""",
-    dur=lambda d: round(.3 + (len(_l(d, "panels")[:6]) + (1 if d.get("final") else 0)) * .7 + 1.8, 2),
-    examples={"night": {"panels": [
-        {"text": "凌晨两点，还在剪视频", "sfx": "哈——"}, {"text": "突然想起：工作台！", "sfx": "叮！"},
-        {"text": "拖进去，点一下", "sfx": "咔"}, {"text": "草稿已生成", "sfx": "嗖——"}], "final": "睡觉！"}},
-)
 
 # ---------------------------------------------------------------- 7 老科普片（50s 卡通）
 L["retro-lesson"] = dict(
@@ -331,38 +253,6 @@ L["rubber-sign"] = dict(
 )
 
 # ---------------------------------------------------------------- 9 传送门平行宇宙
-L["portal-worlds"] = dict(
-    label="传送门穿越", ref="科幻情景喜剧卡通：绿色传送门打开，穿过一个又一个越来越离谱的平行宇宙",
-    vars=V(("title", "标题（可空）", "如果你不用 AI 剪辑……"),
-           ("worlds", "宇宙 JSON：[\"…\"] 2–5 个，越来越离谱", ["一条视频剪 3 天", "字幕一个字一个字敲", "剪完发现忘了开麦"]),
-           ("final", "最后回到的宇宙", "这个宇宙：一句话出草稿"),
-           BG),
-    css="""  .pw-w { position: absolute; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 900; color: #fff; border-radius: 50%; line-height: 1.25; padding: 0 1.2em; }
-  .pw-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }
-  .pw-n { position: absolute; font-weight: 900; color: #7CFF6B; white-space: nowrap; font-family: 'SF Mono', Menlo, monospace; text-shadow: 0 0 6px #1F8A2E; }""",
-    js="""
-    const ws = (K.parse(K.V.worlds) || []).slice(0, 5).concat(K.V.final ? [K.V.final] : []), n = ws.length;
-    const tt = K.el('pw-t', K.V.title || '', { top: H * .06 + 'px', fontSize: (portrait ? 64 : 56) * S + 'px' }); tl.fromTo(tt, { opacity: 0 }, { opacity: 1, duration: .3 }, .1);
-    const cx = W / 2, cy = H * .52, R = Math.min(W, H) * (portrait ? .4 : .36);
-    const skies = ['#5B2A86', '#B8336A', '#2A6F97', '#8A5A00', '#3A3A3A', '#1F8A2E'];
-    // 传送门：绿色漩涡 = 多层旋转的弧
-    const ring = SV('g'); document.getElementById('ink').appendChild(ring);
-    for (let k = 0; k < 7; k++) { const r = R * (1.02 - k * .08); const p = K.path(`M ${cx + r} ${cy} A ${r} ${r * 1.15} 0 1 1 ${cx - r * .7} ${cy - r * .8}`, k % 2 ? '#7CFF6B' : '#2EC24A', (10 - k) * S, null, ring); p.setAttribute('fill', 'none'); }
-    tl.fromTo(ring, { scale: 0, rotation: 0, svgOrigin: `${cx} ${cy}` }, { scale: 1, rotation: 720 * 3, duration: 1.2 + n * 1.4, ease: 'none' }, .4);
-    tl.fromTo(ring, { scale: 0 }, { scale: 1, duration: .5, ease: 'back.out(2)' }, .4);
-    let t = .9;
-    ws.forEach((w, i) => {
-      const last = i === n - 1 && !!K.V.final, e = K.el('pw-w', w, { left: cx - R * .88 + 'px', top: cy - R * .88 * 1.1 + 'px', width: R * 1.76 + 'px', height: R * 1.76 * 1.1 + 'px', fontSize: Math.min(R * .2, R * 1.4 / Math.max(4, [...w].length) * 1.6) + 'px', background: last ? '#1F8A2E' : skies[i % skies.length] });
-      const lb = K.el('pw-n', last ? 'C-137 ✓' : `宇宙 #${(i + 1) * 31 + 7}`, { fontSize: (portrait ? 36 : 30) * S + 'px' }); lb.style.left = cx - lb.offsetWidth / 2 + 'px'; lb.style.top = cy - R * 1.15 * 1.1 - lb.offsetHeight + 'px';
-      tl.fromTo(e, { scale: 0, rotation: 90, opacity: 1 }, { scale: 1, rotation: 0, duration: .45, ease: 'power3.out' }, t);
-      tl.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .15 }, t + .2);
-      if (!(i === n - 1)) { tl.to(e, { scale: 3, opacity: 0, duration: .4, ease: 'power2.in' }, t + 1.1); tl.to(lb, { opacity: 0, duration: .1 }, t + 1.1); }
-      t += 1.4;
-    });
-""",
-    dur=lambda d: round(.9 + (len(_l(d, "worlds")[:5]) + (1 if d.get("final") else 0)) * 1.4 + 1.2, 2),
-    examples={"noai": {"title": "如果你不用 AI 剪辑……", "worlds": ["一条视频剪 3 天", "字幕一个字一个字敲", "剪完发现忘了开麦"], "final": "这个宇宙：一句话出草稿"}},
-)
 
 # ---------------------------------------------------------------- 10 贴纸拍板
 L["sticker-slap"] = dict(

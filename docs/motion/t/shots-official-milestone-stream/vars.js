@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"第 100 个客户\", \"target\": 100, \"accent\": \"#ff7658\"}"};

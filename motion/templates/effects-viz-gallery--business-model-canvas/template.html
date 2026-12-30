@@ -1,0 +1,32 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "source", "type": "string", "label": "图解数据 (EDD)", "default": "viz business-model-canvas \"EDodo, Inc.\" {\n  partners { item \"Cloud provider\"; item \"Design agencies\" }\n  activities { item \"Engine development\"; item \"Community\" }\n  resources { item \"Rendering engine\"; item \"Template library\" }\n  value { item \"Diagrams from plain text\"; item \"Hand-drawn warmth\" }\n  relationships { item \"Self-serve\"; item \"Discord community\" }\n  channels { item \"npm + docs site\"; item \"Conference talks\" }\n  segments { item \"Dev-tool teams\"; item \"Educators\" }\n  costs { item \"R\u0026D\"; item \"Infrastructure\" }\n  revenue { item \"Pro licenses\"; item \"Support plans\" }\n}"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+#root {width: __W__px; height: __H__px; background: #f6f5f2}
+#viz-host {position:absolute; inset:0; color:#582f2c; font-family:system-ui,sans-serif}
+#viz-host[data-error] {display:grid; place-items:center; font-size:32px}
+#viz-host text {font-family:system-ui, "PingFang SC", "Microsoft YaHei", sans-serif !important}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+<div id="layer"><div id="viz-host" data-type="business-model-canvas"></div></div>
+</div>
+<script type="text/plain" id="viz-default">viz business-model-canvas "EDodo, Inc." {
+  partners { item "Cloud provider"; item "Design agencies" }
+  activities { item "Engine development"; item "Community" }
+  resources { item "Rendering engine"; item "Template library" }
+  value { item "Diagrams from plain text"; item "Hand-drawn warmth" }
+  relationships { item "Self-serve"; item "Discord community" }
+  channels { item "npm + docs site"; item "Conference talks" }
+  segments { item "Dev-tool teams"; item "Educators" }
+  costs { item "R&D"; item "Infrastructure" }
+  revenue { item "Pro licenses"; item "Support plans" }
+}</script>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<!--OD_VIZ_GALLERY-->
+</body>
+</html>

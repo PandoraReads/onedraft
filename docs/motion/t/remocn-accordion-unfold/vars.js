@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"panels\": 6, \"foldAngle\": 82, \"shade\": 0.55, \"color\": \"#FFFFFF\", \"backgroundColor\": \"#111111\"}"};

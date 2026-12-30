@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz root-causes \"Why Releases Slip\" {\n  item \"Unclear scope\" \"Requirements change mid-sprint\"\n  item \"Hidden dependencies\" \"Teams discover coupling late\"\n  item \"Manual testing\" \"QA becomes the bottleneck\"\n}"};

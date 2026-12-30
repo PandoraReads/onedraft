@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"泛读和精读\", \"kicker\": \"两种输入方式\", \"left\": {\"heading\": \"泛读\", \"rows\": [\"快速浏览\", \"抓大意\", \"允许跳词\"], \"color\": \"#ff5c39\", \"good\": false}, \"right\": {\"heading\": \"精读\", \"rows\": [\"拆分意群\", \"复查词义\", \"整理表达\"], \"color\": \"#4cc9f0\", \"good\": true}}"};

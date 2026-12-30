@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"text\": \"Every frame is code. Every cut is yours. Ship the film your product deserves.\", \"highlight\": \"Every cut is yours.\", \"scrub\": 118, \"accent\": \"#3B5BFD\"}"};

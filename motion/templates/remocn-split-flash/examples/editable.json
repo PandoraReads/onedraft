@@ -1,0 +1,10 @@
+{
+  "props": {
+    "time": "1:12.408",
+    "delta": "−0.412",
+    "label": "Lap time",
+    "flashLabel": "Fastest lap",
+    "freezeAt": 42,
+    "accent": "#3B5BFD"
+  }
+}

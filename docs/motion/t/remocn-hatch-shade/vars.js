@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"value\": \"24\", \"caption\": \"new components, drawn for launch week\", \"density\": 1, \"accent\": \"#3B5BFD\"}"};

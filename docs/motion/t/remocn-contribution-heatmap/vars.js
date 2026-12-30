@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"label\": \"renders this year\", \"value\": 12480, \"weeks\": 52, \"radius\": 0.26, \"accent\": \"#3B5BFD\"}"};

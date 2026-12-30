@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"text\": \"立体\", \"caption\": \"文字在空间中转动\"}"};

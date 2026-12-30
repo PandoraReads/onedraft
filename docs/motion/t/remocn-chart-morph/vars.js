@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"suffix\": \"k\", \"stagger\": 3, \"accent\": \"#3B5BFD\"}"};

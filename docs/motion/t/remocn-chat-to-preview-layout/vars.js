@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"startChatRatio\": 0.5, \"endChatRatio\": 0.25}"};

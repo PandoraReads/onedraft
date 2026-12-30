@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"startLabel\": \"Start\", \"goalLabel\": \"Goal\", \"cols\": 17, \"rows\": 9, \"accent\": \"#3B5BFD\"}"};

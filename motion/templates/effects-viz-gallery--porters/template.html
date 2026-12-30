@@ -1,0 +1,28 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "source", "type": "string", "label": "图解数据 (EDD)", "default": "viz porters \"Industry Forces\" {\n  item \"Rivalry\" \"Many similar competitors\" { icon: users }\n  item \"New entrants\" \"Low barriers to entry\" { icon: rocket }\n  item \"Supplier power\" \"Few key suppliers\" { icon: key }\n  item \"Buyer power\" \"Easy to switch\" { icon: dollar }\n  item \"Substitutes\" \"DIY alternatives exist\" { icon: wrench }\n}"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+#root {width: __W__px; height: __H__px; background: #f6f5f2}
+#viz-host {position:absolute; inset:0; color:#582f2c; font-family:system-ui,sans-serif}
+#viz-host[data-error] {display:grid; place-items:center; font-size:32px}
+#viz-host text {font-family:system-ui, "PingFang SC", "Microsoft YaHei", sans-serif !important}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+<div id="layer"><div id="viz-host" data-type="porters"></div></div>
+</div>
+<script type="text/plain" id="viz-default">viz porters "Industry Forces" {
+  item "Rivalry" "Many similar competitors" { icon: users }
+  item "New entrants" "Low barriers to entry" { icon: rocket }
+  item "Supplier power" "Few key suppliers" { icon: key }
+  item "Buyer power" "Easy to switch" { icon: dollar }
+  item "Substitutes" "DIY alternatives exist" { icon: wrench }
+}</script>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<!--OD_VIZ_GALLERY-->
+</body>
+</html>

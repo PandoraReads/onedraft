@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"moons\": 3, \"tilt\": 64, \"coreColor\": \"#E5322D\", \"moonColor\": \"#FFFFFF\", \"flashColor\": \"#FFFFFF\", \"backgroundColor\": \"#111111\"}"};

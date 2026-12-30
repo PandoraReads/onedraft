@@ -1,0 +1,10 @@
+{
+  "props": {
+    "accent": "#3B5BFD",
+    "caption": "1 in 3 teams ship weekly",
+    "total": 100,
+    "highlighted": 33,
+    "flip": 10,
+    "dotSize": 0.34
+  }
+}

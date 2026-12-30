@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz cycle \"Build-Measure-Learn\" {\n  item \"Build\" \"Ship the smallest useful slice\" { icon: gear }\n  item \"Measure\" \"Watch real usage, not opinions\" { icon: chart }\n  item \"Learn\" \"Decide: persevere or pivot\" { icon: bulb }\n}"};

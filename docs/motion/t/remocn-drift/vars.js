@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"grow\": 0.035}"};

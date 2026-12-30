@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"产品界面\\n立体亮相\", \"accent\": \"#8bb7ff\"}"};

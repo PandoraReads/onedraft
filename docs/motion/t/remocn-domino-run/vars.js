@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"value\": \"10×\", \"caption\": \"Every push tips a bigger one.\", \"count\": 13, \"accent\": \"#3B5BFD\"}"};

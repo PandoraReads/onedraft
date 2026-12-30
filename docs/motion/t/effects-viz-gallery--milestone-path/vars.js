@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz milestone-path \"Road to Launch\" {\n  item \"Prototype\" \"Q1 — clickable demo\"\n  item \"Private beta\" \"Q2 — 20 design partners\"\n  item \"Pricing\" \"Q3 — packaging locked\"\n  goal \"Launch\" \"Public GA\"\n}"};

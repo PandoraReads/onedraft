@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"word\": \"NEXT\", \"caption\": \"进入下一节\"}"};

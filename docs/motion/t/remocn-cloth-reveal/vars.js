@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"direction\": \"right\", \"clothColor\": \"#E5322D\", \"undersideColor\": \"#8E1A16\", \"background\": \"#111111\", \"seed\": 2}"};

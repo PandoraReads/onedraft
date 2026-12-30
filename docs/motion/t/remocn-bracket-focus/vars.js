@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"subject\": \"1.8s\", \"tag\": \"Render time\", \"fly\": 22, \"accent\": \"#3B5BFD\"}"};

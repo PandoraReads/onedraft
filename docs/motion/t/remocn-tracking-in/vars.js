@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"startTracking\": 0.5, \"startBlur\": 12, \"fontSize\": 96, \"color\": \"#171717\"}"};

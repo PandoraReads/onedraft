@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz spectrum \"Working Styles\" {\n  item \"Introvert\" \"Recharges alone, deep focus\" { icon: book }\n  item \"Ambivert\" \"Adapts to the situation\" { icon: scale }\n  item \"Extrovert\" \"Energized by people\" { icon: users }\n}"};

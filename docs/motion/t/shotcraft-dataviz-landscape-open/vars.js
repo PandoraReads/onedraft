@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"shotCaption\": \"· shot recipes\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz impact \"Faster Releases\" {\n  cause \"Weekly ship cadence\" { icon: rocket }\n  item \"Happier customers\" \"Fixes land in days, not months\" { icon: heart }\n  item \"Tighter feedback\" \"Real usage guides the roadmap\" { icon: chat }\n  item \"Team momentum\" \"Small wins compound\" { icon: trend-up }\n}"};

@@ -68,13 +68,13 @@ def check_card_sizes(page):
 
 def check_portrait_previews(page, card):
     page.click('#segAspect [data-v="9x16"]')
-    card.scroll_into_view_if_needed()
+    card.hover()
     card.frame_locator("iframe").locator('#root[data-height="1440"]').wait_for(state="attached")
     card.click()
     page.frame_locator("#mBig iframe").locator('#root[data-height="1920"]').wait_for(state="attached")
     page.locator("#mBig").locator("..").get_by_role("button", name="关闭", exact=True).click()
     page.click('#libTalk [data-mode="talk"]')
-    card.scroll_into_view_if_needed()
+    card.hover()
     card.frame_locator("iframe").locator('#root[data-height="1440"]').wait_for(state="attached")
     assert card.evaluate("""el => {
         const box = sel => el.querySelector(sel).getBoundingClientRect()
@@ -119,6 +119,11 @@ def check_toolbar_states(page):
             })""")
         assert page.locator(".od-layout-filters select").evaluate_all("""fields =>
             fields.every(field => getComputedStyle(field).backgroundColor !== 'rgb(255, 255, 255)')""")
+        page.wait_for_function("""() => {
+            const search = getComputedStyle(document.querySelector('#libMotionSearch'));
+            const filter = getComputedStyle(document.querySelector('#libCapability'));
+            return ['backgroundColor','borderColor','borderRadius','height'].every(key=>search[key]===filter[key]);
+        }""")
     page.click("#themeTog")
     follow = page.locator("#libFollow")
     follow.check()
@@ -141,6 +146,15 @@ def check_layout_controls(page):
         assert ability["x"] + ability["width"] < intent["x"]
         assert 150 <= ability["width"] <= 250 and intent["width"] >= 220
         assert page.locator("#libBody").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+    for width in (1440, 768, 390):
+        page.set_viewport_size({"width":width,"height":900})
+        boxes = [page.locator(selector).bounding_box()
+                 for selector in ("#libMotionSearch","#libCapability","#libIntentSel")]
+        search, ability, intent = boxes
+        assert search["width"] < 200
+        assert search["x"] + search["width"] < ability["x"] < intent["x"]
+        assert all(abs(box["y"] - search["y"]) < 1 and box["height"] == search["height"] for box in boxes)
+        assert page.locator("#libBody").evaluate("el=>el.scrollWidth<=el.clientWidth+1")
     page.set_viewport_size({"width": 1440, "height": 960})
     page.click("#libThemeToggle")
     themes = page.locator("#libThemes .schip")
@@ -240,6 +254,100 @@ def check_talk_positions(page):
     assert page.input_value("#otPosition") == page.get_attribute("#otStage", "data-position") == "br"
 
 
+def check_player_budget(page):
+    page.wait_for_selector(".lcard iframe")
+    assert page.locator(".lcard iframe").count() <= 3
+    page.wait_for_selector(".lcard img.od-cover", timeout=15000)
+    for index in (18, 36, 54, 0):
+        card = page.locator(".lcard").nth(index)
+        card.evaluate("e=>e.scrollIntoView({block:'start'})")
+        page.wait_for_timeout(400)
+        assert 0 < page.locator(".lcard iframe").count() <= 3
+        assert page.locator(".lcard iframe").evaluate_all("""els=>els.every(e=>{
+            const q=e.closest('.lcard').getBoundingClientRect()
+            const b=document.querySelector('#libBody').getBoundingClientRect()
+            return q.bottom>b.top && q.top<Math.min(b.bottom,innerHeight)
+        })""")
+    page.locator(".lcard").first.hover()
+    page.locator(".lcard").first.locator("iframe").wait_for()
+    page.locator(".lcard").first.click()
+    page.wait_for_selector("#mBig iframe")
+    assert not page.locator(".lcard iframe").count()
+    page.evaluate("closeModal()")
+    page.wait_for_selector(".lcard iframe")
+    page.uncheck("#libAutoplay")
+    page.wait_for_timeout(300)
+    assert not page.locator(".lcard iframe").count()
+    page.check("#libAutoplay")
+    page.wait_for_selector(".lcard iframe")
+    page.click('[data-tab="home"]')
+    assert not page.locator(".lcard iframe").count()
+    page.click('[data-tab="library"]')
+    page.wait_for_selector(".lcard iframe")
+
+
+def check_search_and_detail(page):
+    page.select_option("#libIntentSel", "")
+    search = page.locator("#libMotionQuery")
+    search.click()
+    assert search.evaluate("""el => {
+        const style = getComputedStyle(el);
+        return style.outlineStyle === 'none' && style.boxShadow === 'none';
+    }""")
+    search.fill("中英一起亮，最后遮住中文让观众回想")
+    page.get_by_role("button",name="搜索动效",exact=True).click()
+    page.wait_for_selector(".motion-hit")
+    assert "phrase-gloss" in page.locator(".lcard").evaluate_all("rows=>rows.slice(0,3).map(r=>r.dataset.name)")
+    page.select_option("#libIntentSel", "time")
+    page.wait_for_selector(".motion-search-empty")
+    page.select_option("#libIntentSel", "")
+    page.wait_for_selector(".motion-hit")
+    search.fill("织梦水母漫游土星")
+    search.press("Enter")
+    page.wait_for_selector(".motion-search-empty")
+    assert not page.locator(".lcard").count()
+    page.locator("[data-clear-motion]").click()
+    assert page.locator(".lcard").count() > 100
+
+    page.select_option("#libIntentSel", "number")
+    page.locator('.lcard[data-name="hero-stat"]').click()
+    page.wait_for_selector('#mBig[data-ready="true"]')
+    assert page.locator("#mStyle").evaluate("""group => {
+        const style = getComputedStyle(group);
+        const buttons = [...group.querySelectorAll('button')];
+        return style.backgroundColor === 'rgba(0, 0, 0, 0)' &&
+            !group.classList.contains('seg') && buttons.length === LIB.styles.length &&
+            buttons.every(b => b.classList.contains('schip') && b.querySelector('.sw i')) &&
+            buttons.filter(b => b.getAttribute('aria-pressed') === 'true').length === 1;
+    }""")
+    page.click("#mPause")
+    page.evaluate("""() => {
+        const t=document.querySelector('#mBig iframe').contentWindow.__timelines.root;
+        t.seek(1.25);
+    }""")
+    page.locator("#mData").fill('{"number":"99","title":"未提交试配"}')
+    page.click('#mAspect [data-v="9x16"]')
+    page.wait_for_selector('#mBig[data-ready="true"]')
+    assert page.locator("#mBig iframe").evaluate("""f=>{
+        const t=f.contentWindow.__timelines.root
+        return t.paused() && Math.abs(t.time()-1.25)<1/30 && f.contentDocument.querySelector('#root').dataset.height==='1920'
+    }""")
+    assert "未提交试配" in page.locator("#mData").input_value()
+    page.locator("#mStyle button:not(.on)").first.click()
+    page.wait_for_selector('#mBig[data-ready="true"]')
+    assert page.locator("#mBig iframe").evaluate("f=>Math.abs(f.contentWindow.__timelines.root.time()-1.25)<1/30")
+    page.click('#mAspect [data-v="3x4"]')
+    page.wait_for_selector('#mBig[data-ready="true"]')
+    page.frame_locator("#mBig iframe").locator('#root[data-height="1440"]').wait_for(state="attached")
+    page.click("#mApply")
+    page.wait_for_selector('#mBig[data-ready="true"]')
+    assert page.locator("#mBig iframe").evaluate("f=>f.contentWindow.__OC_VARS.number==='99'")
+    page.evaluate("closeModal()")
+    assert page.get_attribute('#segAspect [data-v="16x9"]',"aria-pressed")=="true"
+    assert not page.locator(".motion-hit").count()
+    page.select_option("#libIntentSel", "")
+
+
 def exercise(page, url):
     errors = []
     uploads = []
@@ -257,16 +365,22 @@ def exercise(page, url):
     page.on("request", record_upload)
     page.add_init_script("""localStorage.setItem('od-tab','library');
         localStorage.setItem('od-ui', JSON.stringify({tab:'library',sub:'layouts'}));""")
+    loads = []
+    page.on("request", lambda r: loads.append(r.url) if r.url.endswith("/api/library") else None)
     page.goto(url)
+    check_player_budget(page)
+    assert len(loads) == 1, loads
+    assert page.evaluate("Array.isArray(LIB.breakdowns)")
     check_layout_controls(page)
+    check_search_and_detail(page)
     page.select_option("#libIntentSel", "number")
     card = page.locator('.lcard[data-name="hero-stat"]')
     check_portrait_previews(page, card)
-    card.scroll_into_view_if_needed()
+    card.hover()
     card.locator("iframe").wait_for()
     page.click('#libTalk [data-mode="talk"]')
     assert page.get_attribute('#libTalk [data-mode="talk"]', "aria-pressed") == "true"
-    card.scroll_into_view_if_needed()
+    card.hover()
     card.locator(".ot-host").wait_for()
     card.click()
     page.wait_for_selector("#otPlay:enabled")
@@ -275,6 +389,13 @@ def exercise(page, url):
     page.click("#otPlay")
     page.wait_for_function("document.querySelector('#otSeek').valueAsNumber > 0.04")
     page.click("#otPlay")
+    page.evaluate("""() => { const s=document.querySelector('#otSeek');
+        s.value='.38'; s.dispatchEvent(new Event('input')); }""")
+    page.click('#otAspect [data-value="9x16"]')
+    page.wait_for_selector("#otPlay:enabled")
+    assert abs(float(page.locator("#otSeek").input_value())-.38)<.025
+    page.click('#otAspect [data-value="16x9"]')
+    page.wait_for_selector("#otPlay:enabled")
     check_talk_positions(page)
     page.click('#otAspect [data-value="9x16"]')
     page.wait_for_selector("#otPlay:enabled")
@@ -351,7 +472,7 @@ def test_talk_preview():
                 assert Path(server.P._style_css(old, "swiss")).stem == "swiss"
                 server.preview_page("hero-stat", theme, "9x16", {"number": "42"})
                 assert old["style"] == theme
-            preview_css = list((Path(work)/"previews").glob("*/style.css"))
+            preview_css = list((Path(work)/"previews").glob("v2/*/style.css"))
             assert len(preview_css) == 1
             assert preview_css[0].read_bytes() == (ROOT/"motion/styles/handdrawn-notes.css").read_bytes()
             thread = threading.Thread(target=httpd.serve_forever, daemon=True)

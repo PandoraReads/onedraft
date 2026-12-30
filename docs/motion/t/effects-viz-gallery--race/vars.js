@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz race \"Market Race\" {\n  item \"Us\" \"38% share, up 6 pts\" 78\n  item \"Competitor X\" \"31% share, flat\" 61\n}"};

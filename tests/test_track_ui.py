@@ -371,8 +371,10 @@ def check_delayed_library_response(page):
         const stale = {...LIB, staleResponse: true}
         window.fetch = (url, options) => url === '/api/library' ? wait : originalFetch(url, options)
         const pending = renderLib()
-        window.fetch = originalFetch
-        await renderLib()
+        // Resolve the newer response locally so background requests cannot delay the race.
+        window.fetch = (url, options) => url === '/api/library'
+            ? Promise.resolve(new Response(JSON.stringify(LIB))) : originalFetch(url, options)
+        try { await renderLib() } finally { window.fetch = originalFetch }
         const card = document.querySelector('#libBody .od-pack-play')
         card.click()
         release(new Response(JSON.stringify(stale)))
@@ -1074,7 +1076,8 @@ def test_track_ui():
             assert url=="https://images.example.invalid/book.jpg"
             Image.new("RGB", (24, 20)).save(out, "JPEG")
         photo={"url":"https://images.example.invalid/book.jpg","site":"Pexafy","author":"测试"}
-        with patch("ai.chat_json",return_value={"prompt":"open book"}), \
+        with patch.object(server, "jy_thumbs", return_value=server._THUMBS), \
+                patch("ai.chat_json",return_value={"prompt":"open book"}), \
                 patch.object(server.MD,"search_pexafy",return_value=[photo]), \
                 patch.object(server.MD,"download_image",side_effect=photo_download), \
                 patch.object(ai_image,"generate_image",side_effect=image_preview), \

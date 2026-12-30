@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"shotCaption\": \"RELEASE NOTES · 4.2\"}"};

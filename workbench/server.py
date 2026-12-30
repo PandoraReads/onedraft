@@ -33,6 +33,11 @@ import ai as AI, jobs as JOBS, writer as WR, analyst as AN   # 12-10 工作台�
 import examples as EX   # 示例内容：首次启动载入示范项目 / 草稿 / 对标条目
 import project_agent as PA   # 项目页底部悬浮 Agent（自然语言改时间线/运镜/配图/版式）
 import paths as OCP
+import layout_cache as LC
+import layout_search
+import motion_trial
+import motion_adoptions
+import motion_export
 from render_motion import build_page, duration_for
 
 PORT = int(os.environ.get("OC_PORT", "8766"))
@@ -143,41 +148,40 @@ SEMANTIC = {"workflow-flow": "流程", "screen-annotate": "录屏圈注", "verti
             "chapter-bar": "章节条", "guide-card": "导流小卡", "pain-solution": "痛点→方案", "brand-outro": "品牌片尾",
             "terminal": "终端打字", "assembly-steps": "组装步骤", "route-map": "路线图", "receipt": "小票清单", "exploded": "拆解图",
             "split-flap": "翻牌揭晓", "detective-board": "线索板", "option-wall": "多方案对比", "quest-list": "任务清单",
-            "breaking-news": "突发新闻", "museum-exhibit": "展品陈列", "pictogram-beats": "图标卡点", "isometric-stack": "层级堆叠", "before-after": "前后对比",
+            "breaking-news": "突发新闻", "pictogram-beats": "图标卡点", "isometric-stack": "层级堆叠", "before-after": "前后对比",
             "data-story": "折线趋势", "trailer": "下期预告", "mood-forecast": "天气预报", "scoreboard": "比分牌", "comic-panels": "漫画分格", "proof-steps": "逻辑推导",
-            "chat-thread": "聊天对话", "notif-stack": "通知轰炸", "ui-morph": "界面变形", "recipe": "配方", "kinetic-quote": "金句搭建", "funnel": "漏斗筛选",
-            "browser-demo": "浏览器演示", "sketch-to-real": "草图到成品", "xray-reveal": "透视揭秘", "hero-stat": "大数字", "frame-break": "冲出画框",
-            "station-path": "站点路线", "ab-split": "双屏对比", "score-gauge": "分数仪表盘",
+            "chat-thread": "聊天对话", "notif-stack": "通知轰炸", "ui-morph": "界面变形", "recipe": "配方", "kinetic-quote": "金句搭建",
+            "browser-demo": "浏览器演示", "sketch-to-real": "草图到成品", "xray-reveal": "透视揭秘", "hero-stat": "大数字",             "station-path": "站点路线", "ab-split": "双屏对比", "score-gauge": "分数仪表盘",
             "camera-journey": "一镜到底", "tape-title": "胶带大字", "color-wipe": "色块转场",
             "agenda-flash": "目录快闪", "side-tags": "侧边关键词",
             "venn": "维恩图", "quadrant": "四象限矩阵", "logic-tree": "逻辑树", "cycle": "循环图", "fishbone": "鱼骨图", "radar": "雷达图",
             "spy-titles": "间谍片头", "text-flash-cuts": "文字闪切", "game-show": "节奏综艺", "caption-news": "字幕新闻", "news-package": "电视新闻包装", "newsreel": "老电影字幕卡", "kino-montage": "构成主义蒙太奇", "city-symphony": "节拍网格", "countdown": "倒计时分屏",
-            "pen-plotter": "绘图仪画曲线", "one-line": "一笔画", "desktop-flythrough": "应用间穿梭", "living-screencast": "小人演示操作", "security-xray": "安检扫描", "thermal-camera": "热成像找热点", "teardown": "分层拆开", "precise-mechanism": "齿轮联动", "assembly-line": "流水线加工", "instruction-manual": "说明书步骤",
-            "transit-map": "线路图生长", "map-explainer": "层层放大", "satellite-briefing": "卫星前后对比", "lidar-survey": "点云扫描", "data-stripes": "色条数据", "data-blocks": "方块堆数据", "spreadsheet": "表格动画", "pictogram-count": "符号阵列计数", "flow-field": "流线汇聚", "agent-sim": "小人模拟",
-            "archive-lighttable": "放大镜核对", "briefing-board": "方案逐项过检", "radar-scan": "雷达扫描", "evidence-timeline": "多源证据", "telestrator": "战术板画线", "cutaway": "剖开看内部", "iso-journey": "等距旅程", "long-pan": "长镜头横移", "microgame": "闯关快闪",
-            "frame-question": "取景框问题", "term-chain": "概念换算卡", "prompt-form": "提示词表单", "multi-cursor": "多光标协作", "dual-stat": "双数字", "collage-title": "剪报字母", "anime-dash": "速度线冲刺", "boil-list": "抖动手绘清单", "sticker-swap": "贴纸换主", "variety-pop": "综艺花字", "pastel-picks": "种草卡片", "manga-moment": "漫画分镜", "retro-lesson": "老科普小课堂", "rubber-sign": "弹跳小人举牌", "portal-worlds": "传送门穿越", "sticker-slap": "贴纸拍上来", "brick-stack": "积木搭起来", "glass-hero": "玻璃产品展示", "iso-crowd": "等距小人场景", "popup-book": "立体书翻开", "soft-icons": "柔和 3D 图标", "tilt-shift": "移轴微缩", "pixel-quest": "像素闯关", "aurora-quote": "极光金句", "firefly-text": "萤火聚字", "liquid-morph": "液态变形", "synthwave-title": "合成波片头", "gilded-initial": "金箔首字", "ink-bloom": "水墨晕开", "origami-fold": "折纸成形", "shadow-play": "皮影戏幕", "stained-window": "彩窗点亮", "ukiyo-scroll": "卷轴展开", "pencil-hatch": "彩铅排线", "crayon-page": "蜡笔绘本页", "impasto-strokes": "厚涂笔触", "chalk-board": "粉笔板书", "tablet-sketch": "平板速写", "marker-words": "马克笔大字", "math-derive": "公式推导", "sketchnote-map": "视觉笔记", "stick-teacher": "火柴人讲解", "pen-wash": "钢笔淡彩", "whiteboard-flow": "白板讲流程", "pixel-rpg": "像素 RPG 升级", "microscope-zoom": "显微镜下", "scope-wave": "示波器波形", "case-file": "复古案卷", "pop-wall": "波普版画墙", "riso-layers": "三版套印", "travel-poster": "旅行海报", "woodcut-carve": "木刻刻字", "scale-zoom": "尺度漫游", "shape-morph": "形变几何", "silhouette-beat": "剪影律动", "hud-lock": "界面锁定扫描", "dither-print": "点阵逐行打印", "office-helper": "办公小助手", "vhs-tape": "录像带画面", "double-exposure": "双重曝光", "scratch-film": "胶片直刻", "collage-card": "拼贴字幕卡", "ransom-title": "剪报拼字"}
+            "pen-plotter": "绘图仪画曲线", "desktop-flythrough": "应用间穿梭", "living-screencast": "小人演示操作", "security-xray": "安检扫描", "teardown": "分层拆开", "assembly-line": "流水线加工", "instruction-manual": "说明书步骤",
+            "transit-map": "线路图生长", "lidar-survey": "点云扫描", "spreadsheet": "表格动画", "pictogram-count": "符号阵列计数", "flow-field": "流线汇聚", "agent-sim": "小人模拟",
+            "archive-lighttable": "放大镜核对", "briefing-board": "方案逐项过检", "radar-scan": "雷达扫描", "evidence-timeline": "多源证据", "cutaway": "剖开看内部", "iso-journey": "等距旅程", "long-pan": "长镜头横移", "microgame": "闯关快闪",
+            "frame-question": "取景框问题", "term-chain": "概念换算卡", "prompt-form": "提示词表单", "multi-cursor": "多光标协作", "dual-stat": "双数字", "collage-title": "剪报字母", "anime-dash": "速度线冲刺", "boil-list": "抖动手绘清单", "variety-pop": "综艺花字", "pastel-picks": "种草卡片", "retro-lesson": "老科普小课堂", "rubber-sign": "弹跳小人举牌", "sticker-slap": "贴纸拍上来", "brick-stack": "积木搭起来", "glass-hero": "玻璃产品展示", "iso-crowd": "等距小人场景", "popup-book": "立体书翻开", "soft-icons": "柔和 3D 图标", "tilt-shift": "移轴微缩", "pixel-quest": "像素闯关", "aurora-quote": "极光金句", "firefly-text": "萤火聚字", "liquid-morph": "液态变形", "synthwave-title": "合成波片头", "gilded-initial": "金箔首字", "ink-bloom": "水墨晕开", "ukiyo-scroll": "卷轴展开", "pencil-hatch": "彩铅排线", "crayon-page": "蜡笔绘本页", "chalk-board": "粉笔板书", "tablet-sketch": "平板速写", "marker-words": "马克笔大字", "math-derive": "公式推导", "sketchnote-map": "视觉笔记", "whiteboard-flow": "白板讲流程", "pixel-rpg": "像素 RPG 升级", "scope-wave": "示波器波形", "case-file": "复古案卷", "travel-poster": "旅行海报", "silhouette-beat": "剪影律动", "hud-lock": "界面锁定扫描", "office-helper": "办公小助手", "collage-card": "拼贴字幕卡", "ransom-title": "剪报拼字"}
 BATCH = {n: 4 for n in ("terminal", "assembly-steps", "route-map", "receipt", "exploded", "split-flap", "detective-board", "option-wall", "quest-list")}
-BATCH.update({n: 5 for n in ("breaking-news", "museum-exhibit", "pictogram-beats", "isometric-stack", "before-after", "data-story", "trailer",
+BATCH.update({n: 5 for n in ("breaking-news", "pictogram-beats", "isometric-stack", "before-after", "data-story", "trailer",
                              "mood-forecast", "scoreboard", "comic-panels", "proof-steps")})
-BATCH.update({n: 6 for n in ("chat-thread", "notif-stack", "ui-morph", "recipe", "kinetic-quote", "funnel", "browser-demo", "sketch-to-real",
-                             "xray-reveal", "hero-stat", "frame-break")})
+BATCH.update({n: 6 for n in ("chat-thread", "notif-stack", "ui-morph", "recipe", "kinetic-quote", "browser-demo", "sketch-to-real",
+                             "xray-reveal", "hero-stat")})
 BATCH.update({n: 7 for n in ("station-path", "ab-split", "score-gauge")})
 BATCH.update({n: 8 for n in ("camera-journey", "tape-title", "color-wipe")})
 BATCH.update({n: 9 for n in ("agenda-flash", "side-tags")})
 BATCH.update({n: 10 for n in ("venn", "quadrant", "logic-tree", "cycle", "fishbone", "radar")})
 BATCH.update({n: 11 for n in ("spy-titles", "text-flash-cuts", "game-show", "caption-news", "news-package", "newsreel", "kino-montage", "city-symphony", "countdown")})
-BATCH.update({n: 12 for n in ("pen-plotter", "one-line", "desktop-flythrough", "living-screencast", "security-xray", "thermal-camera", "teardown", "precise-mechanism", "assembly-line", "instruction-manual")})
-BATCH.update({n: 13 for n in ("transit-map", "map-explainer", "satellite-briefing", "lidar-survey", "data-stripes", "data-blocks", "spreadsheet", "pictogram-count", "flow-field", "agent-sim")})
-BATCH.update({n: 14 for n in ("archive-lighttable", "briefing-board", "radar-scan", "evidence-timeline", "telestrator", "cutaway", "iso-journey", "long-pan", "microgame")})
+BATCH.update({n: 12 for n in ("pen-plotter", "desktop-flythrough", "living-screencast", "security-xray", "teardown", "assembly-line", "instruction-manual")})
+BATCH.update({n: 13 for n in ("transit-map", "lidar-survey", "spreadsheet", "pictogram-count", "flow-field", "agent-sim")})
+BATCH.update({n: 14 for n in ("archive-lighttable", "briefing-board", "radar-scan", "evidence-timeline", "cutaway", "iso-journey", "long-pan", "microgame")})
 BATCH.update({n: 30 for n in ("frame-question", "dual-stat", "collage-title")})   # 从对标拆解提炼
 BATCH.update({"term-chain": 30})   # 对标拆解 dbs13
 BATCH.update({n: 30 for n in ("prompt-form", "multi-cursor")})   # 从对标拆解提炼
-BATCH.update({n: 15 for n in ("anime-dash", "boil-list", "sticker-swap", "variety-pop", "pastel-picks", "manga-moment", "retro-lesson", "rubber-sign", "portal-worlds", "sticker-slap")})
+BATCH.update({n: 15 for n in ("anime-dash", "boil-list", "variety-pop", "pastel-picks", "retro-lesson", "rubber-sign", "sticker-slap")})
 BATCH.update({n: 16 for n in ("brick-stack", "glass-hero", "iso-crowd", "popup-book", "soft-icons", "tilt-shift", "pixel-quest", "aurora-quote", "firefly-text", "liquid-morph", "synthwave-title")})
-BATCH.update({n: 17 for n in ("gilded-initial", "ink-bloom", "origami-fold", "shadow-play", "stained-window", "ukiyo-scroll", "pencil-hatch", "crayon-page", "impasto-strokes")})
-BATCH.update({n: 18 for n in ("chalk-board", "tablet-sketch", "marker-words", "math-derive", "sketchnote-map", "stick-teacher", "pen-wash", "whiteboard-flow")})
-BATCH.update({n: 19 for n in ("pixel-rpg", "microscope-zoom", "scope-wave", "case-file", "pop-wall", "riso-layers", "travel-poster", "woodcut-carve")})
-BATCH.update({n: 20 for n in ("scale-zoom", "shape-morph", "silhouette-beat", "hud-lock", "dither-print", "office-helper", "vhs-tape", "double-exposure", "scratch-film")})
+BATCH.update({n: 17 for n in ("gilded-initial", "ink-bloom", "ukiyo-scroll", "pencil-hatch", "crayon-page")})
+BATCH.update({n: 18 for n in ("chalk-board", "tablet-sketch", "marker-words", "math-derive", "sketchnote-map", "whiteboard-flow")})
+BATCH.update({n: 19 for n in ("pixel-rpg", "scope-wave", "case-file", "travel-poster")})
+BATCH.update({n: 20 for n in ("silhouette-beat", "hud-lock", "office-helper")})
 BATCH.update({n: 21 for n in ("collage-card", "ransom-title")})
 BATCH.update({n: 31 for n in ('bo-title', 'bo-chapter', 'bo-window', 'bo-evidence', 'bo-branch', 'bo-sticky', 'bo-badge', 'bo-flow', 'bo-compare', 'bo-checklist', 'bo-fan', 'bo-phone', 'bo-timeline', 'bo-cycle', 'bo-quote', 'bo-outro')})
 SEMANTIC.update({"bo-title": "BO·片头", "bo-chapter": "BO·章节页", "bo-window": "BO·窗口卡群聊", "bo-evidence": "BO·证据墙", "bo-branch": "BO·分支图", "bo-sticky": "BO·便签批注", "bo-badge": "BO·员工工牌", "bo-flow": "BO·流水线", "bo-compare": "BO·前后对比", "bo-checklist": "BO·清单打勾", "bo-fan": "BO·工具卡扇形", "bo-phone": "BO·手机通知", "bo-timeline": "BO·时间线", "bo-cycle": "BO·循环图", "bo-quote": "BO·金句卡", "bo-outro": "BO·片尾"})
@@ -211,7 +215,7 @@ def _custom_audio_list():
     return out
 
 
-def library():
+def library(layouts_only=False):
     T = ROOT / "motion/templates"
     usage = jl(ROOT / "motion/catalog/layout_usage.json", {}) or {}
     u_lays = usage.get("layouts") or {}
@@ -222,6 +226,8 @@ def library():
         if d.name.startswith("_") or not (d / "template.html").exists(): continue
         ex = sorted(f.stem for f in (d / "examples").glob("*.json")) if (d / "examples").exists() else []
         meta = jl(d / "meta.json", {}) or {} if (d / "meta.json").exists() else {}
+        if meta.get("retired"):
+            continue
         is_custom = bool(meta.get("custom"))
         u = u_lays.get(d.name) or {}
         its = list(u.get("i") or meta.get("intents") or [])
@@ -245,6 +251,8 @@ def library():
     fav = (jl(ROOT / "motion/styles/favorites.json", {}) or {}).get("常用", [])
     for s_ in styles: s_["fav"] = s_["name"] in fav
     styles.sort(key=lambda s_: (fav.index(s_["name"]) if s_["name"] in fav else len(fav), s_["name"]))   # 常用排前面
+    if layouts_only:
+        return {"layouts":layouts,"intents":u_intents,"styles":styles}
     audio = jl(ROOT / "motion/catalog/jianying_audio_used.json", [])
     lib = {k: jl(OP.library_path(k), []) for k in OP.LIBRARY_KEYS}
     bds = []
@@ -405,13 +413,19 @@ def _bd_videos():
     return out
 
 
+def preview_template(name):
+    LC.validate_name(name)
+    tdir = OP.template_dir(name)
+    if tdir.is_symlink() or not (tdir/"template.html").is_file():
+        raise ValueError("版式不存在")
+    return tdir
+
+
 def preview_page(name, style, aspect, data):
+    tdir = preview_template(name)
     style = P.available_style(style) or "handdrawn-notes"
-    sig = hashlib.md5(json.dumps([name, style, aspect, data], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:12]
-    work = PREVIEW / f"{name}_{sig}"
     css = ROOT / "motion/styles" / f"{style}.css"
-    idx, dur, (Wd, Ht) = build_page(OP.template_dir(name), str(css), aspect, data, work)
-    html = idx.read_text(encoding="utf-8")
+    extras = OP.template_extra_files(tdir)
     inject = """
 <style>html,body{margin:0;overflow:hidden;background:#e9e6df}#root{transform-origin:0 0}</style>
 <script>
@@ -419,9 +433,23 @@ addEventListener('load',()=>{const r=document.getElementById('root');const fit=(
 document.fonts.ready.then(()=>{const t=window.__timelines.root;t.eventCallback('onComplete',()=>setTimeout(()=>t.restart(),1200));t.play(0);});
 addEventListener('message',e=>{const t=window.__timelines.root;if(e.data==='restart')t.restart();if(e.data==='end')t.pause(t.duration());});});
 </script>"""
-    idx.write_text(html.replace("</body>", inject + "</body>"), encoding="utf-8")
-    return f"/files/_work/preview/{idx.relative_to(PREVIEW).as_posix()}", dur
+    return LC.get_page(PREVIEW, tdir, css, aspect, data, inject, extras, build_page)
 
+
+def motion_source(name, style, aspect):
+    return motion_export.describe(P, preview_template, name, style, aspect)
+
+
+MOTION_TRIALS = motion_trial.Trials()
+
+
+def layout_request(body):
+    if not isinstance(body,dict):
+        raise ValueError("预览参数无效")
+    name = body.get("name")
+    aspect, data = LC.parameters(preview_template(name), body)
+    url,duration = preview_page(name,body.get("style","neo-brutal"),aspect,data)
+    return {"url":url, "duration":duration, "data":data}
 
 
 _GH_REPO = "PandoraReads/onedraft"
@@ -500,6 +528,9 @@ class H(BaseHTTPRequestHandler):
         return json.loads(self.rfile.read(n) or b"{}") if n else {}
 
     def send_file(self, f):
+        return self._serve_file(f, "no-cache")
+
+    def _serve_file(self, f, cache):
         f = Path(f)
         if not f.exists() or not f.is_file(): return self.send_error(404)
         size = f.stat().st_size; ctype = mimetypes.guess_type(str(f))[0] or "application/octet-stream"
@@ -511,7 +542,7 @@ class H(BaseHTTPRequestHandler):
             self.send_response(200)
         self.send_header("Content-Type", ctype + ("; charset=utf-8" if ctype.startswith("text/") or ctype.endswith("javascript") else ""))
         self.send_header("Accept-Ranges", "bytes"); self.send_header("Content-Length", str(end - start + 1))
-        self.send_header("Cache-Control", "no-cache"); self.end_headers()
+        self.send_header("Cache-Control", cache); self.end_headers()
         with open(f, "rb") as fh:
             fh.seek(start); left = end - start + 1
             while left > 0:
@@ -526,9 +557,30 @@ class H(BaseHTTPRequestHandler):
         try:
             if path in ("/", "/index.html"):   # 给 css / js 加版本号，改了文件浏览器一定会重新取
                 h = (WEB / "index.html").read_text(encoding="utf-8")
-                for f in ("app.css", "app.js", "dialogs.js", "dialogs.css", "surfaces.css", "timeline-ui.js", "motion-versions.js", "motion-versions.css", "clip-media.js", "tracks.js", "tracks.css", "cut-studio.js", "assembly.js", "assembly.css", "direction.js", "direction.css", "skills.js", "skills.css", "drafts.css", "drafts.js", "review.css", "review.js", "fit.css", "ai.css", "model-routes.css", "model-routes.js", "ai.js", "writer.js", "bdai.js", "home.css", "home.js", "review2.js", "theme.css", "icons.js", "broll.js", "pkgset.js", "presenter.js", "presenter.css", "pack-controls.css", "pack-controls.js", "setup.js", "project_agent.css", "studio.js", "project_agent.js"): h = h.replace(f"/web/{f}\"", f"/web/{f}?v={int((WEB / f).stat().st_mtime)}\"")
+                for f in ("layout-grid.js", "layout-grid.css", "talk-preview.js", "talk-player.js", "app.css", "app.js", "dialogs.js", "dialogs.css", "surfaces.css", "timeline-ui.js", "motion-versions.js", "motion-versions.css", "clip-media.js", "tracks.js", "tracks.css", "cut-studio.js", "assembly.js", "assembly.css", "direction.js", "direction.css", "skills.js", "skills.css", "drafts.css", "drafts.js", "review.css", "review.js", "fit.css", "ai.css", "model-routes.css", "model-routes.js", "ai.js", "writer.js", "bdai.js", "home.css", "home.js", "review2.js", "theme.css", "icons.js", "broll.js", "pkgset.js", "presenter.js", "presenter.css", "pack-controls.css", "pack-controls.js", "setup.js", "project_agent.css", "studio.js", "project_agent.js"): h = h.replace(f"/web/{f}\"", f"/web/{f}?v={int((WEB / f).stat().st_mtime)}\"")
                 b = h.encode(); self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(b))); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(b); return
+            if path == "/api/layout-cover":
+                if self.headers.get("Sec-Fetch-Site") == "cross-site":
+                    return self.send_error(403)
+                try:
+                    import layout_posters
+                    result = layout_request(q)
+                    busy = any(t.is_alive() for t in tuple(P._running.values()))
+                    cover = layout_posters.poster(PREVIEW,result,q.get("aspect","16x9"),
+                                                  preview_template(q["name"]),busy)
+                    if cover:
+                        with LC.protected(cover.parent):
+                            return self.send_file(cover)
+                    return self.send_json({"error":"封面稍后重试"},503)
+                except Exception:
+                    return self.send_json({"error":"暂时无法生成封面"},503)
+            if path.startswith("/layout-assets/"):
+                file = LC.asset_path(path)
+                if not file: return self.send_error(404)
+                return self._serve_file(file, "private, max-age=31536000, immutable")
+            if path == "/api/layout-cache":
+                return self.send_json(LC.stats(PREVIEW, legacy=q.get("legacy")=="1"))
             if path.startswith("/web/"): return self.send_file(WEB / path[5:])
             match = re.fullmatch(r"/api/projects/([^/]+)/(motion-preview|source-poster)",path)
             if match:
@@ -559,6 +611,9 @@ class H(BaseHTTPRequestHandler):
                     preview_root = PREVIEW.resolve()
                     f = (preview_root / Path(*rel.parts[2:])).resolve()
                     if preview_root not in f.parents and f != preview_root: return self.send_error(403)
+                    if len(rel.parts) >= 5 and rel.parts[2] == "v2":
+                        with LC.protected(PREVIEW/"v2"/rel.parts[3]):
+                            return self.send_file(f)
                 else:
                     f = (OP.DATA_ROOT / rel).resolve()
                     if OP.DATA_ROOT not in f.parents and f != OP.DATA_ROOT: return self.send_error(403)
@@ -626,7 +681,43 @@ class H(BaseHTTPRequestHandler):
                     return self.send_json(SK.library())
                 except (OSError,ValueError) as ex:
                     return self.send_json({"error":str(ex)},400)
-            if path == "/api/library": return self.send_json(library())
+            if path in ("/api/motion-inspect","/api/motion-review","/api/motion-adoptions","/api/motion-export"):
+                local_hosts = {f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}"}
+                if self.headers.get("Host") not in local_hosts or self.headers.get("Sec-Fetch-Site") == "cross-site":
+                    return self.send_json({"error":"请从本机工作台操作"},403)
+                try:
+                    if path == "/api/motion-review":
+                        return self.send_json(MOTION_TRIALS.review(q.get("receipt")))
+                    if path == "/api/motion-adoptions":
+                        return self.send_json(motion_adoptions.history(P,q.get("project"),q.get("layout")))
+                    aspect = q.get("aspect","16x9")
+                    if path == "/api/motion-export":
+                        bundle, filename = motion_export.archive(
+                            P,preview_template,build_page,q.get("layout"),q.get("style"),aspect,q.get("version"))
+                        self.send_response(200)
+                        self.send_header("Content-Type","application/zip")
+                        self.send_header("Content-Disposition","attachment; filename*=UTF-8''" + urllib.parse.quote(filename))
+                        self.send_header("Content-Length",str(len(bundle)))
+                        self.send_header("Cache-Control","no-store")
+                        self.send_header("X-Content-Type-Options","nosniff")
+                        self.end_headers()
+                        return self.wfile.write(bundle)
+                    result = motion_trial.inspect(P,preview_template,q.get("layout"),q.get("style"),aspect,q.get("example"))
+                    config = result["config"]
+                    return self.send_json({**result,"source":motion_source(config["layout"],config["style"],aspect)})
+                except (motion_trial.StaleTrial,motion_export.Changed) as ex:
+                    return self.send_json({"error":str(ex)},409)
+                except (ValueError,TypeError,KeyError,OSError) as ex:
+                    return self.send_json({"error":str(ex)},400)
+            if path == "/api/layout-search":  # 动效目录检索不读取对标与项目数据
+                try:
+                    return self.send_json(layout_search.search(
+                        library(layouts_only=True), q.get("q",""),
+                        intent=q.get("intent",""), capability=q.get("capability",""),
+                    ))
+                except ValueError as ex:
+                    return self.send_json({"error":str(ex)},400)
+            if path == "/api/library": return self.send_json(library(layouts_only=True) if q.get("section")=="layouts" else library())
             if path == "/api/bgcards":
                 bm = P._bg_card_mod()
                 return self.send_json({"items": bm.list_all_templates(), "bezels": bm.BEZEL_STYLES})
@@ -763,15 +854,42 @@ class H(BaseHTTPRequestHandler):
             if path == "/api/agent/clear":
                 b = self.body() or {}
                 return self.send_json(PA.clear_history_scoped(b.get("scope", "project"), b.get("id", "")))
-            if path == "/api/preview-layout":
-                b = self.body(); name = b["name"]; data = b.get("data")
-                if data is None:
-                    ex_dir = ROOT / "motion/templates" / name / "examples"
-                    ex_files = sorted(ex_dir.glob("*.json")) if ex_dir.exists() else []
-                    ex = b.get("example") or (ex_files[0].stem if ex_files else "")
-                    data = jl(ex_dir / f"{ex}.json", {}) if ex else {}
-                url, dur = preview_page(name, b.get("style", "neo-brutal"), b.get("aspect", "16x9"), data)
-                return self.send_json({"url": url, "duration": dur, "data": data})
+            if path in ("/api/motion-try","/api/motion-apply"):
+                host = self.headers.get("Host","")
+                origin = self.headers.get("Origin")
+                local_hosts = {f"127.0.0.1:{self.server.server_port}",f"localhost:{self.server.server_port}"}
+                if (host not in local_hosts or self.headers.get_content_type() != "application/json"
+                        or (origin and origin not in ("http://"+host,"https://"+host))
+                        or self.headers.get("Sec-Fetch-Site") == "cross-site"):
+                    return self.send_json({"error":"请从本机工作台操作"},403)
+                try:
+                    if not 0 < int(self.headers.get("Content-Length","0")) <= 128000:
+                        raise ValueError("试配请求过长或为空")
+                    body = self.body()
+                    result = (MOTION_TRIALS.create(P,preview_page,body,motion_source) if path == "/api/motion-try"
+                              else MOTION_TRIALS.apply(P,preview_page,body))
+                    return self.send_json(result)
+                except motion_trial.StaleTrial as ex:
+                    return self.send_json({"error":str(ex)},409)
+                except (ValueError,TypeError,KeyError,OSError,AttributeError,RecursionError,subprocess.SubprocessError) as ex:
+                    return self.send_json({"error":str(ex)},400)
+            if path in ("/api/preview-layout","/api/layout-cache"):
+                host = self.headers.get("Host","")
+                origin = self.headers.get("Origin")
+                if (self.headers.get_content_type() != "application/json"
+                        or (origin and origin not in ("http://"+host,"https://"+host))
+                        or self.headers.get("Sec-Fetch-Site") == "cross-site"):
+                    return self.send_json({"error":"请求来源无效"},403)
+                try:
+                    body = self.body()
+                    if path == "/api/preview-layout":
+                        return self.send_json(layout_request(body))
+                    if body != {"act":"clear"}:
+                        raise ValueError("未知清理操作")
+                    LC.trim(PREVIEW,limit=0,target=0,grace=0)
+                    return self.send_json(LC.stats(PREVIEW))
+                except (ValueError,TypeError,KeyError,RecursionError) as ex:
+                    return self.send_json({"error":str(ex)},400)
             if path == "/api/motion/upload":
                 try: return self.send_json(upload_motion_template(self.body()))
                 except ValueError as ex: return self.send_json({"error": str(ex)}, 400)
@@ -1878,7 +1996,7 @@ def _pk_list():
 def code_version():
     """工作台代码的指纹。启动脚本用它判断正在运行的是不是旧版本。"""
     h = hashlib.md5()
-    for f in ("pipeline.py", "server.py"):
+    for f in ("pipeline.py", "server.py", "motion_trial.py", "motion_adoptions.py", "motion_export.py"):
         h.update((ROOT / "workbench" / f).read_bytes())
     return h.hexdigest()[:12]
 

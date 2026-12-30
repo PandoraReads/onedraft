@@ -1,0 +1,13 @@
+{
+  "props": {
+    "pins": 200,
+    "from": 2,
+    "to": 4,
+    "morphFrames": 240,
+    "sweep": 0.08,
+    "threadOpacity": 0.42,
+    "background": "#111111",
+    "color": "#FFFFFF",
+    "accent": "#E5322D"
+  }
+}

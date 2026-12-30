@@ -186,17 +186,23 @@ const TalkPlayer = (() => {
     };
     input.oninput = () => reset(offset);
     return {
+      snapshot: () => motion ? {offset,time,running} : null,
       dispose:release, stop, own, remaining:at => !own() || video.duration > at + .04,
       prepare() {
         stop();
         motion = null;
         [play, seek, get('#otReplay')].forEach(el => { el.disabled = true; });
       },
-      bind(timeline, at, autoplay, nominalDuration) {
+      bind(timeline, at, autoplay, nominalDuration, atTime) {
         motion = timeline;
         motion.eventCallback('onComplete', null);
         duration = Math.max(.1, Number(nominalDuration) || timeline.duration());
         reset(at);
+        if (Number.isFinite(atTime) && atTime > 0) {
+          time = Math.min(atTime,seconds);
+          if (own()) video.currentTime = offset + time;
+          draw();
+        }
         [play, seek, get('#otReplay')].forEach(el => { el.disabled = false; });
         if (autoplay) run();
       }

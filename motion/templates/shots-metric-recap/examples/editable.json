@@ -1,0 +1,22 @@
+{
+  "props": {
+    "title": "本周内容增长",
+    "metrics": [
+      {
+        "label": "有效播放",
+        "value": 128400,
+        "suffix": ""
+      },
+      {
+        "label": "新增咨询",
+        "value": 36,
+        "suffix": "人"
+      },
+      {
+        "label": "成交转化",
+        "value": 18,
+        "suffix": "%"
+      }
+    ]
+  }
+}

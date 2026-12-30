@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz pillar \"Company Pillars\" {\n  mission: \"A product people trust\"\n  item \"Trust\" \"Security and reliability first\" { icon: shield }\n  item \"Craft\" \"Quality in every detail\" { icon: star }\n  item \"Pace\" \"Ship and learn weekly\" { icon: rocket }\n  item \"Care\" \"Customers and each other\" { icon: heart }\n}"};

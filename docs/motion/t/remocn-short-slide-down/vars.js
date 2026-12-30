@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"entryOffset\": 28, \"fontSize\": 72, \"color\": \"#171717\", \"text\": \"Words in motion\"}"};

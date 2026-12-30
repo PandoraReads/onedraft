@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz stacked-bar-horizontal \"Department Budgets\" {\n  series \"Salaries\"\n  series \"Equipment\"\n  series \"Travel\"\n  item \"Engineering\" [120000, 30000, 12000]\n  item \"Sales\" [90000, 15000, 40000]\n  item \"Operations\" [70000, 25000, 8000]\n}"};

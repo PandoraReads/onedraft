@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"turns\": 1, \"thickness\": 22, \"tilt\": 8, \"frontColor\": \"#E5322D\", \"edgeColor\": \"#A3201C\", \"backColor\": \"#F2F2F2\", \"backgroundColor\": \"#111111\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"eyebrow\": \"KEY POINT\", \"title\": \"先拿客资 再做人设\", \"detail\": \"重点卡先蓄力、再弹出、最后稳定停住；文字按语义错峰进入\", \"accent\": \"#c9f36a\"}"};

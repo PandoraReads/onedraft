@@ -1,0 +1,10 @@
+{
+  "props": {
+    "label": "Peak",
+    "value": "2.4k/min",
+    "x": 0.7,
+    "y": 0.94,
+    "slide": 26,
+    "accent": "#3B5BFD"
+  }
+}

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"word\": \"GO\", \"caption\": \"一帧快照接续另一帧\"}"};

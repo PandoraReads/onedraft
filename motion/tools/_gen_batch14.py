@@ -225,48 +225,6 @@ L["evidence-timeline"] = dict(
 )
 
 # ---------------------------------------------------------------- 5 战术板
-L["telestrator"] = dict(
-    label="战术板画线", ref="Lemo 体育战术板：画面定格，在上面画圈、画箭头、写注解",
-    vars=V(("title", "标题（可空）", "这个开头，三秒钟做了三件事"),
-           ("image", "底图（项目里的图片路径或网址，可空；空则画一块示意屏）", ""),
-           ("marks", "标注 JSON：[{type: circle|arrow|box, x, y, x2?, y2?, r?, label}]，坐标 0–1", [
-               {"type": "circle", "x": .3, "y": .3, "r": .12, "label": "① 大字钩子"}, {"type": "arrow", "x": .75, "y": .2, "x2": .6, "y2": .55, "label": "② 手指向结果"},
-               {"type": "box", "x": .15, "y": .7, "x2": .85, "y2": .88, "label": "③ 字幕先给答案"}]),
-           BG),
-    css=TXT + """
-  .te-img { position: absolute; object-fit: cover; border: 4px solid var(--ink); border-radius: 10px; }
-  .te-l { position: absolute; font-weight: 900; color: #fff; background: var(--pen-red); padding: .08em .45em; border-radius: .3em; white-space: nowrap; }
-  .te-fz { position: absolute; font-weight: 900; color: var(--pen-red); letter-spacing: .2em; white-space: nowrap; }""",
-    js="""
-    const mk = (K.parse(K.V.marks) || []).slice(0, 6);
-    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
-    const top = (K.V.title ? T.bottom : H * .05) + 30 * S, fw = W * .9, fh = Math.min(H * .94 - top, fw * (portrait ? 1.25 : .5625)), fx = (W - fw) / 2, fy = top;
-    if (K.V.image) { const im = document.createElement('img'); im.className = 'te-img'; im.src = K.V.image; Object.assign(im.style, { left: fx + 'px', top: fy + 'px', width: fw + 'px', height: fh + 'px' }); K.layer.appendChild(im); tl.fromTo(im, { opacity: 0 }, { opacity: 1, duration: .3 }, .2); }
-    else { const sc = K.path(K.shape(fx, fy, fw, fh, 10 * S), C('--ink'), 4 * S, C('--card')); tl.fromTo(sc, { opacity: 0 }, { opacity: 1, duration: .3 }, .2);
-      for (let i = 0; i < 6; i++) { const b = K.path(K.shape(fx + fw * (.08 + (i % 3) * .3), fy + fh * (.12 + Math.floor(i / 3) * .42), fw * .24, fh * .3, 6 * S), null, 0, C('--ink-soft')); b.setAttribute('opacity', .15); } }
-    // 定格：闪白 + PAUSE
-    const fl = K.path(K.shape(fx, fy, fw, fh, 10 * S), null, 0, '#fff'); tl.fromTo(fl, { opacity: 0 }, { opacity: .8, duration: .06, yoyo: true, repeat: 1 }, .7);
-    const fz = K.el('te-fz', '❚❚ 定格', { left: fx + 20 * S + 'px', top: fy + 16 * S + 'px', fontSize: 30 * S + 'px' }); tl.fromTo(fz, { opacity: 0 }, { opacity: 1, duration: .2 }, .75);
-    const red = C('--pen-red'), P = (u, v) => [fx + fw * u, fy + fh * v], fs = (portrait ? 38 : 34) * S;
-    let t = 1.1;
-    mk.forEach((m) => {
-      const [x, y] = P(+m.x || .5, +m.y || .5); let p, lx = x, ly = y;
-      if (m.type === 'arrow') { const [x2, y2] = P(+m.x2 || .5, +m.y2 || .5), a = Math.atan2(y2 - y, x2 - x), hd = 26 * S;
-        p = K.drawable(K.path(`M ${x} ${y} Q ${(x + x2) / 2 + (y2 - y) * .2} ${(y + y2) / 2 - (x2 - x) * .2} ${x2} ${y2} M ${x2 - Math.cos(a - .5) * hd} ${y2 - Math.sin(a - .5) * hd} L ${x2} ${y2} L ${x2 - Math.cos(a + .5) * hd} ${y2 - Math.sin(a + .5) * hd}`, red, 7 * S)); }
-      else if (m.type === 'box') { const [x2, y2] = P(+m.x2 || .6, +m.y2 || .6); p = K.drawable(K.path(K.roughRect ? K.shape(x, y, x2 - x, y2 - y, 6 * S) : '', red, 6 * S)); ly = y2 + 10 * S; }
-      else { const r = fw * (+m.r || .1); p = K.drawable(K.path(K.roughEllipse(x, y, r, r * .8, 4 * S), red, 7 * S)); ly = y + r * .8 + 10 * S; lx = x - r * .5; }
-      p.setAttribute('fill', 'none'); p.setAttribute('stroke-linecap', 'round');
-      tl.to(p, { strokeDashoffset: 0, duration: .5, ease: 'power1.inOut' }, t);
-      if (m.label) { const e = K.el('te-l', m.label, { fontSize: fs + 'px' }); e.style.left = Math.max(fx, Math.min(fx + fw - e.offsetWidth, lx)) + 'px'; e.style.top = Math.min(fy + fh - e.offsetHeight, ly) + 'px';
-        tl.fromTo(e, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .25, ease: 'back.out(2)' }, t + .4); }
-      t += .9;
-    });
-""",
-    dur=lambda d: round(1.1 + len(_l(d, "marks")[:6]) * .9 + 2.0, 2),
-    examples={"hook": {"title": "这个开头，三秒钟做了三件事", "image": "", "marks": [
-        {"type": "circle", "x": .3, "y": .3, "r": .12, "label": "① 大字钩子"}, {"type": "arrow", "x": .75, "y": .2, "x2": .6, "y2": .55, "label": "② 手指向结果"},
-        {"type": "box", "x": .15, "y": .7, "x2": .85, "y2": .88, "label": "③ 字幕先给答案"}]}},
-)
 
 # ---------------------------------------------------------------- 6 剖开看内部
 L["cutaway"] = dict(

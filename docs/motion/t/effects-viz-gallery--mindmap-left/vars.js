@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz mindmap-left \"Where Bugs Come From\" {\n  item \"Unclear specs\" { item \"Unwritten assumptions\"; item \"Late scope changes\" }\n  item \"Thin tests\" { item \"Untested edge cases\"; item \"Flaky CI\" }\n  item \"Rushed reviews\" { item \"Diffs too big\"; item \"No context\" }\n}"};

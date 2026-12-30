@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz value-chain \"How We Deliver\" {\n  support \"Infrastructure & tooling\"\n  support \"People & culture\"\n  item \"Source\" { icon: search }\n  item \"Build\" { icon: wrench }\n  item \"Ship\" { icon: rocket }\n  item \"Support\" { icon: heart }\n}"};

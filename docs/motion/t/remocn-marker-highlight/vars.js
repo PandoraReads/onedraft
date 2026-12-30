@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"markerColor\": \"#facc15\", \"baseColor\": \"#171717\", \"highlightedTextColor\": \"#171717\", \"fontSize\": 72}"};

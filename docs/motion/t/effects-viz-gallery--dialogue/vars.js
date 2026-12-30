@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz dialogue \"Discovery Call\" {\n  a: \"Customer\"\n  b: \"Sales\"\n  msg \"We spend hours copying data between tools.\" { speaker: a }\n  msg \"What would change if that sync was automatic?\" { speaker: b }\n  msg \"We'd save a day a week, easily.\" { speaker: a }\n  msg \"Let me show you how the integration works.\" { speaker: b }\n}"};

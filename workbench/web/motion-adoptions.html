@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>OneDraft · 动效采用记录</title>
+<link rel="stylesheet" href="/web/motion-review.css">
+<script src="/web/motion-adoptions.js" defer></script>
+</head>
+<body>
+<main class="motion-history">
+  <header>
+    <p class="brand">OneDraft</p>
+    <h1>动效采用记录</h1>
+    <p class="muted">显示已确认应用到项目的动效。</p>
+  </header>
+  <div class="motion-actions filters" hidden>
+    <label>项目 <select id="projects"><option value="">全部项目</option></select></label>
+    <label>版式 <select id="layouts"><option value="">全部版式</option></select></label>
+  </div>
+  <p id="status" role="status">正在读取采用记录…</p>
+  <ol id="records" class="motion-records" hidden></ol>
+</main>
+</body>
+</html>

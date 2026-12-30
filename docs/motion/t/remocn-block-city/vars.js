@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"prefix\": \"+\", \"suffix\": \"%\", \"caption\": \"renders\", \"value\": 340, \"countUp\": 40, \"accent\": \"#3B5BFD\"}"};

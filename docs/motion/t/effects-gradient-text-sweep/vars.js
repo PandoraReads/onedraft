@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"渐变\", \"subtitle\": \"色带扫过字面\"}"};

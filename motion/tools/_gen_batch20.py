@@ -26,68 +26,8 @@ WRITE_JS = """
 BGPATH = "const BGP = (c) => K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, c);"
 
 # ---------------------------------------------------------------- 1 尺度漫游
-L["scale-zoom"] = dict(
-    label="尺度漫游", ref="扁平尺度漫游：一个个扁平图标从大到小（或从小到大）连续缩放，旁边标出尺度",
-    vars=V(("stops", "站点 JSON：[{icon, label, scale}] 3–6 个，按顺序", [
-               {"icon": "🌍", "label": "全网的视频", "scale": "每天 1 亿条"}, {"icon": "📱", "label": "你的推荐页", "scale": "每天 300 条"},
-               {"icon": "👀", "label": "你停下来看的", "scale": "每天 20 条"}, {"icon": "❤️", "label": "你点了关注的", "scale": "每天 1 条"}]),
-           BG),
-    css="""  .sz-i { position: absolute; display: flex; align-items: center; justify-content: center; line-height: 1; }
-  .sz-l { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--ink); }
-  .sz-s { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 800; color: var(--pen-red); font-variant-numeric: tabular-nums; }""",
-    js="""
-    const st = (K.parse(K.V.stops) || []).slice(0, 6), n = st.length, cx = W / 2, cy = H * .42, base = Math.min(W, H) * .42;
-    const lab = K.el('sz-l', '', { top: H * .74 + 'px', fontSize: (portrait ? 60 : 54) * S + 'px' }), sc = K.el('sz-s', '', { top: H * .74 + (portrait ? 84 : 76) * S + 'px', fontSize: (portrait ? 44 : 40) * S + 'px' });
-    // 刻度尺：每一站往右多一格
-    const rx = W * .1, rw = W * .8, ry = H * .92; K.path(`M ${rx} ${ry} L ${rx + rw} ${ry}`, C('--ink'), 3 * S);
-    const tick = K.path(K.roughEllipse(rx, ry, 12 * S, 12 * S, 0), null, 0, C('--pen-red'));
-    st.forEach((s, i) => { K.path(`M ${rx + rw * i / Math.max(1, n - 1)} ${ry - 12 * S} L ${rx + rw * i / Math.max(1, n - 1)} ${ry + 12 * S}`, C('--ink'), 3 * S);
-      const t = .3 + i * 1.5, ic = K.el('sz-i', s.icon || '●', { left: cx - base / 2 + 'px', top: cy - base / 2 + 'px', width: base + 'px', height: base + 'px', fontSize: base * .8 + 'px' });
-      // 上一站缩成一个点飞走，这一站从很大缩到正常（像往里钻）
-      tl.set(ic, { opacity: 0 }, 0);
-      tl.fromTo(ic, { opacity: 0, scale: 6 }, { opacity: 1, scale: 1, duration: .7, ease: 'power3.out' }, t);
-      if (i < n - 1) tl.to(ic, { scale: .05, opacity: 0, duration: .6, ease: 'power3.in' }, t + 1.0);
-      tl.call(() => { lab.textContent = s.label || ''; sc.textContent = s.scale || ''; }, null, t + .3);
-      tl.fromTo([lab, sc], { opacity: 0 }, { opacity: 1, duration: .2 }, t + .3);
-      tl.to(tick, { x: rw * i / Math.max(1, n - 1), duration: .5, ease: 'power2.inOut' }, t); });
-    tl.call(() => { lab.textContent = ''; sc.textContent = ''; }, null, .01);
-""",
-    dur=lambda d: round(.3 + len(_l(d, "stops")[:6]) * 1.5 + 1.2, 2),
-    examples={"funnel": {"stops": [{"icon": "🌍", "label": "全网的视频", "scale": "每天 1 亿条"}, {"icon": "📱", "label": "你的推荐页", "scale": "每天 300 条"},
-                                   {"icon": "👀", "label": "你停下来看的", "scale": "每天 20 条"}, {"icon": "❤️", "label": "你点了关注的", "scale": "每天 1 条"}]}},
-)
 
 # ---------------------------------------------------------------- 2 形变几何
-L["shape-morph"] = dict(
-    label="形变几何", ref="形变几何：一个色块在圆、方、三角、星形之间平滑变形，每变一次换一个词",
-    vars=V(("steps", "每个形状对应的词 JSON：[\"…\"] 2–5 个（依次是圆、方、三角、星、六边形）", ["灵感", "结构", "重点", "爆点"]),
-           ("caption", "底部一句（可空）", "同一个想法，换个形状讲"),
-           BG),
-    css="""  .sm-w { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #fff; }
-  .sm-c { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 800; color: var(--ink); }""",
-    js="""
-    const st = (K.parse(K.V.steps) || []).slice(0, 5), n = st.length, cx = W / 2, cy = H * .44, R = Math.min(W, H) * .3, N = 60;
-    const cols = ['#FF5A5F', '#3D8BFF', '#22C55E', '#F59E0B', '#A855F7'];
-    // 每种形状采样成 N 个点，在点之间插值
-    const shape = (k) => [...Array(N).keys()].map((i) => { const a = -Math.PI / 2 + i / N * Math.PI * 2;
-      if (k === 0) return [Math.cos(a), Math.sin(a)];
-      if (k === 1) { const s = 1 / Math.max(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))); return [Math.cos(a) * s * .82, Math.sin(a) * s * .82]; }
-      if (k === 2) { const f = i / N * 3, side = Math.floor(f), u = f - side, P = [0, 1, 2, 3].map((j) => [Math.cos(-Math.PI / 2 + j * 2 * Math.PI / 3), Math.sin(-Math.PI / 2 + j * 2 * Math.PI / 3)]); return [P[side][0] + (P[side + 1][0] - P[side][0]) * u, P[side][1] + (P[side + 1][1] - P[side][1]) * u + .15]; }
-      if (k === 3) { const f = i / N * 10, side = Math.floor(f), u = f - side, P = [...Array(11).keys()].map((j) => { const r = j % 2 ? .45 : 1, a2 = -Math.PI / 2 + j * Math.PI / 5; return [Math.cos(a2) * r, Math.sin(a2) * r]; }); return [P[side][0] + (P[side + 1][0] - P[side][0]) * u, P[side][1] + (P[side + 1][1] - P[side][1]) * u]; }
-      const f = i / N * 6, side = Math.floor(f), u = f - side, P = [0, 1, 2, 3, 4, 5, 6].map((j) => [Math.cos(-Math.PI / 2 + j * Math.PI / 3), Math.sin(-Math.PI / 2 + j * Math.PI / 3)]); return [P[side][0] + (P[side + 1][0] - P[side][0]) * u, P[side][1] + (P[side + 1][1] - P[side][1]) * u]; });
-    const shapes = st.map((_, i) => shape(i % 5)), blob = K.path('', null, 0, cols[0]), o = { a: 0, b: 0, f: 0 };
-    const draw = () => { const A = shapes[o.a], B = shapes[o.b]; blob.setAttribute('d', 'M ' + A.map((p, i) => [cx + (p[0] + (B[i][0] - p[0]) * o.f) * R, cy + (p[1] + (B[i][1] - p[1]) * o.f) * R].join(' ')).join(' L ') + ' Z'); };
-    draw(); tl.fromTo(blob, { scale: 0, svgOrigin: `${cx} ${cy}` }, { scale: 1, duration: .5, ease: 'back.out(2)' }, .2);
-    const w = K.el('sm-w', '', { top: cy - (portrait ? 50 : 46) * S + 'px', fontSize: (portrait ? 90 : 80) * S + 'px' });
-    st.forEach((s, i) => { const t = .5 + i * 1.4;
-      if (i) { tl.call(() => { o.a = i - 1; o.b = i; o.f = 0; }, null, t - .01); tl.to(o, { f: 1, duration: .6, ease: 'power3.inOut', onUpdate: draw }, t); tl.to(blob, { attr: { fill: cols[i % 5] }, duration: .6 }, t); tl.to(blob, { rotation: i * 30, svgOrigin: `${cx} ${cy}`, duration: .6 }, t); }
-      tl.call(() => { w.textContent = s; }, null, t + .3); tl.fromTo(w, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .25 }, t + .3); });
-    tl.call(() => { o.a = 0; o.b = 0; o.f = 0; draw(); w.textContent = ''; }, null, .01);
-    if (K.V.caption) { const c = K.el('sm-c', K.V.caption, { top: H * .84 + 'px', fontSize: (portrait ? 44 : 40) * S + 'px' }); tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: .4 }, .5 + n * 1.4); }
-""",
-    dur=lambda d: round(.5 + len(_l(d, "steps")[:5]) * 1.4 + 1.6, 2),
-    examples={"idea": {"steps": ["灵感", "结构", "重点", "爆点"], "caption": "同一个想法，换个形状讲"}},
-)
 
 # ---------------------------------------------------------------- 3 剪影律动
 L["silhouette-beat"] = dict(
@@ -155,39 +95,6 @@ L["hud-lock"] = dict(
 )
 
 # ---------------------------------------------------------------- 5 1-bit 传真打印
-L["dither-print"] = dict(
-    label="点阵逐行打印", ref="1-bit 点阵：画面像传真一样一行行打印出来，全是黑白网点",
-    vars=V(("text", "月球图下方印的一行字（可空，短）", "LUNA 9 · 月面"),
-           ("caption", "下面一句（可空）", "1966 年，第一张月面近照就是这么传回来的"),
-           ("header", "顶部纸条字（可空）", "FAX · 收到 1 页"),
-           BG),
-    css="""  .dp-h { position: absolute; font-weight: 700; color: #111; font-family: """ + MONO + """; white-space: nowrap; }
-  .dp-c { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 800; color: #111; }""",
-    js=BGPATH + """
-    BGP('#E9E5DA');
-    const pw = W * (portrait ? .86 : .5), ph = H * (portrait ? .62 : .78), px = (W - pw) / 2, py = H * (portrait ? .1 : .06);
-    K.path(K.shape(px, py, pw, ph, 0), '#BDB6A6', 2 * S, '#FBFAF6');
-    if (K.V.header) K.el('dp-h', K.V.header, { left: px + 20 * S + 'px', top: py + 14 * S + 'px', fontSize: 24 * S + 'px' });
-    // 离屏画出内容，按亮度做 1-bit 抖动，再一行行显示
-    const cw = 120, chh = Math.round(cw * ph / pw), cv = document.createElement('canvas'); cv.width = cw; cv.height = chh; const g = cv.getContext('2d');
-    g.fillStyle = '#fff'; g.fillRect(0, 0, cw, chh); const tx = (K.V.text || '').trim(), mr = cw * .34, mx = cw / 2, my = chh * (tx ? .4 : .5);
-    const gr = g.createRadialGradient(mx - mr * .4, my - mr * .4, mr * .1, mx, my, mr * 1.05); gr.addColorStop(0, '#f4f4f4'); gr.addColorStop(.7, '#9a9a9a'); gr.addColorStop(1, '#222'); g.fillStyle = gr; g.beginPath(); g.arc(mx, my, mr, 0, Math.PI * 2); g.fill();
-    [[-.3, -.2, .18], [.25, .1, .12], [-.05, .35, .1], [.35, -.35, .08], [-.4, .25, .07]].forEach(([dx, dy, r]) => { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(mx + dx * mr, my + dy * mr, r * mr, 0, Math.PI * 2); g.fill(); });
-    if (tx) { g.font = `900 ${Math.min(cw * .16, cw * .9 / [...tx].length)}px "PingFang SC","Noto Sans CJK SC",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(tx, cw / 2, chh * .86); }
-    const d = g.getImageData(0, 0, cw, chh).data, lum = new Float32Array(cw * chh);
-    for (let i = 0; i < cw * chh; i++) lum[i] = (d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11) / 255;
-    const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], cell = pw * .9 / cw, ox = px + pw * .05, oy = py + 70 * S;
-    const rows = Math.min(chh, Math.floor((ph - 140 * S) / cell));
-    for (let y = 0; y < rows; y++) { let dd = ''; for (let x = 0; x < cw; x++) if (lum[y * cw + x] < (bayer[y % 4][x % 4] + .5) / 16) dd += `M ${ox + x * cell} ${oy + y * cell} h ${cell * .9} v ${cell * .9} h -${cell * .9} Z `;
-      if (!dd) continue; const p = K.path(dd, null, 0, '#111'); tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: .01 }, .5 + y * (3.2 / rows)); }
-    // 打印头
-    const head = K.path(K.shape(px - 10 * S, 0, pw + 20 * S, 10 * S, 0), null, 0, '#2E7BFF'); head.setAttribute('opacity', .7);
-    tl.fromTo(head, { y: oy }, { y: oy + rows * cell, duration: 3.2, ease: 'none' }, .5); tl.to(head, { opacity: 0, duration: .2 }, 3.7);
-    if (K.V.caption) { const c = K.el('dp-c', K.V.caption, { top: py + ph + 30 * S + 'px', fontSize: (portrait ? 42 : 36) * S + 'px' }); tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: .4 }, 3.9); }
-""",
-    dur=lambda d: 5.6,
-    examples={"moon": {"text": "LUNA 9 · 月面", "caption": "1966 年，第一张月面近照就是这么传回来的", "header": "FAX · 收到 1 页"}},
-)
 
 # ---------------------------------------------------------------- 6 办公小助手弹窗
 L["office-helper"] = dict(
@@ -232,92 +139,10 @@ L["office-helper"] = dict(
 )
 
 # ---------------------------------------------------------------- 7 录像带
-L["vhs-tape"] = dict(
-    label="录像带画面", ref="后室录像带：VHS 录像的 REC 红点、时间码、跟踪噪线和抖动，一行行字幕像监控记录",
-    vars=V(("lines", "字幕 JSON：[\"…\"] 2–4 行", ["凌晨 2:13", "他还在剪那条视频", "这已经是第 7 版了"]),
-           ("stamp", "右下角时间码", "DEC 04 2026"),
-           BG),
-    css="""  .vh-r { position: absolute; font-weight: 900; color: #fff; font-family: """ + MONO + """; white-space: nowrap; text-shadow: 2px 0 #ff0040, -2px 0 #00e0ff; }
-  .vh-l { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #fff; font-family: """ + MONO + """; text-shadow: 3px 0 #ff0040, -3px 0 #00e0ff; }""",
-    js=BGPATH + """
-    const ls = (K.parse(K.V.lines) || []).slice(0, 4);
-    BGP('#C9B458');
-    // 无尽黄色走廊：几层透视墙
-    for (let k = 0; k < 5; k++) { const f = k / 5, m = W * .5 * f * .9, mh = H * .5 * f * .9; K.path(K.shape(m, mh, W - 2 * m, H - 2 * mh, 0), '#8A7A30', 3 * S, k % 2 ? '#D9C66A' : '#C4B052').setAttribute('opacity', .9); }
-    for (let k = 0; k < 6; k++) K.path(K.shape(W * (.1 + k * .15), H * .13, W * .08, H * .02, 0), null, 0, '#FFFBE0').setAttribute('opacity', .8);
-    // 跟踪噪线 + 整体抖动
-    const bands = [0, 1, 2].map(() => { const b = K.path(K.shape(0, 0, W, H * .03, 0), null, 0, '#fff'); b.setAttribute('opacity', .25); return b; });
-    bands.forEach((b, i) => tl.fromTo(b, { y: -H * .1 }, { y: H * 1.05, duration: 1.6 + i * .5, ease: 'none', repeat: 5 }, i * .4));
-    tl.to(['#ink', '#layer'], { x: 4 * S, duration: .05, yoyo: true, repeat: 3 }, 1.2); tl.to(['#ink', '#layer'], { x: -6 * S, skewX: 2, duration: .05, yoyo: true, repeat: 3 }, 3.5); tl.set(['#ink', '#layer'], { x: 0, skewX: 0 }, 3.8);
-    const fs = (portrait ? 40 : 36) * S, rec = K.el('vh-r', '● REC', { left: W * .05 + 'px', top: H * .05 + 'px', fontSize: fs + 'px', color: '#ff2b2b' });
-    tl.to(rec, { opacity: 0, duration: .01, repeat: 9, yoyo: true, repeatDelay: .5 }, .5);
-    K.el('vh-r', 'PLAY ▶', { right: W * .05 + 'px', top: H * .05 + 'px', fontSize: fs + 'px' });
-    const tc = K.el('vh-r', '', { fontSize: fs + 'px' }); tc.style.right = W * .05 + 'px'; tc.style.top = H * .9 + 'px'; const o = { s: 0 };
-    tl.to(o, { s: 7, duration: 7, ease: 'none', onUpdate: () => tc.textContent = `${K.V.stamp || ''}  02:13:${String(Math.floor(o.s)).padStart(2, '0')}` }, 0);
-    ls.forEach((l, i) => { const e = K.el('vh-l', l, { top: H * (.62 + i * .08) + 'px', fontSize: (portrait ? 52 : 48) * S + 'px' }); tl.set(e, { opacity: 0 }, 0); tl.set(e, { opacity: 1 }, .8 + i * 1.2); });
-""",
-    dur=lambda d: 6.6,
-    examples={"night": {"lines": ["凌晨 2:13", "他还在剪那条视频", "这已经是第 7 版了"], "stamp": "DEC 04 2026"}},
-)
 
 # ---------------------------------------------------------------- 8 双重曝光
-L["double-exposure"] = dict(
-    label="双重曝光", ref="双重曝光：一个侧脸剪影里，叠着一幕幕画面和词，最后剪影和背景融成一张",
-    vars=V(("words", "剪影里依次浮现的词 JSON：[\"…\"] 2–4 个", ["山", "海", "城市", "下一个作品"]),
-           ("caption", "最后一句（可空）", "你看过的，都会变成你做的"),
-           BG),
-    css="""  .de-w { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #fff; mix-blend-mode: screen; letter-spacing: .1em; }
-  .de-c { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 800; color: #F2E9DA; }""",
-    js=BGPATH + """
-    const ws = (K.parse(K.V.words) || []).slice(0, 4);
-    BGP('#16141C');
-    const cx = W / 2, cy = H * .44, s = Math.min(W, H) * .42;
-    // 侧脸剪影
-    const face = `M ${cx - s * .35} ${cy + s * .9} L ${cx - s * .3} ${cy + s * .4} Q ${cx - s * .55} ${cy + s * .1} ${cx - s * .5} ${cy - s * .3} Q ${cx - s * .4} ${cy - s * .85} ${cx + s * .1} ${cy - s * .85} Q ${cx + s * .5} ${cy - s * .8} ${cx + s * .5} ${cy - s * .35} L ${cx + s * .62} ${cy - s * .05} L ${cx + s * .5} ${cy + s * .02} Q ${cx + s * .55} ${cy + s * .15} ${cx + s * .48} ${cy + s * .22} Q ${cx + s * .5} ${cy + s * .35} ${cx + s * .3} ${cy + s * .38} L ${cx + s * .2} ${cy + s * .9} Z`;
-    const defs = SV('defs'), cp = SV('clipPath'); cp.setAttribute('id', 'dec'); const cpp = SV('path'); cpp.setAttribute('d', face); cp.appendChild(cpp); defs.appendChild(cp); document.getElementById('ink').appendChild(defs);
-    const sil = K.path(face, null, 0, '#F2E9DA'); tl.fromTo(sil, { opacity: 0 }, { opacity: 1, duration: .6 }, .1);
-    const scenes = [['#2E5E8E', '#9CC9E8'], ['#1E6E6A', '#8FE0D0'], ['#5A3E8E', '#E0A9F2'], ['#8E4A2E', '#F2C49C']];
-    const inner = SV('g'); inner.setAttribute('clip-path', 'url(#dec)'); document.getElementById('ink').appendChild(inner);
-    ws.forEach((w, i) => { const g = SV('g'); inner.appendChild(g); const [a, b] = scenes[i % 4];
-      K.path(K.shape(cx - s, cy - s, 2 * s, 2 * s, 0), null, 0, a, g);
-      for (let k = 0; k < 3; k++) { const y = cy - s * .2 + k * s * .25; K.path(`M ${cx - s} ${y + s * .3} L ${cx - s * .5} ${y - s * (.1 + .2 * K.rnd())} L ${cx} ${y + s * .1} L ${cx + s * .45} ${y - s * (.15 + .2 * K.rnd())} L ${cx + s} ${y + s * .2} L ${cx + s} ${cy + s} L ${cx - s} ${cy + s} Z`, null, 0, b, g).setAttribute('opacity', .35 + k * .2); }
-      const t = .8 + i * 1.4; tl.set(g, { opacity: 0 }, 0); tl.to(g, { opacity: 1, duration: .6 }, t); if (i < ws.length - 1) tl.to(g, { opacity: 0, duration: .6 }, t + 1.2);
-      const e = K.el('de-w', w, { top: cy - (portrait ? 50 : 44) * S + 'px', fontSize: (portrait ? 90 : 80) * S + 'px' }); tl.fromTo(e, { opacity: 0, y: 20 * S }, { opacity: 1, y: 0, duration: .5 }, t + .2); if (i < ws.length - 1) tl.to(e, { opacity: 0, duration: .4 }, t + 1.2); });
-    if (K.V.caption) { const c = K.el('de-c', K.V.caption, { top: cy + s + 40 * S + 'px', fontSize: (portrait ? 44 : 38) * S + 'px' }); tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: .6 }, .8 + ws.length * 1.4); }
-""",
-    dur=lambda d: round(.8 + len(_l(d, "words")[:4]) * 1.4 + 1.8, 2),
-    examples={"seen": {"words": ["山", "海", "城市", "下一个作品"], "caption": "你看过的，都会变成你做的"}},
-)
 
 # ---------------------------------------------------------------- 9 胶片直刻
-L["scratch-film"] = dict(
-    label="胶片直刻", ref="胶片直刻：黑色胶片上手刻的发光线条一帧帧抖动，画出一个形状，再刻出一句话",
-    vars=V(("text", "刻出来的一句话", "在黑暗里，也要自己发光"),
-           ("shape", "先刻出的形状：fish（小鱼）/ star（星星）/ heart（心）", "fish"),
-           BG),
-    css="""  .sf-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #FFF2B0; text-shadow: 0 0 10px #FFB800, 0 0 24px #FF7A00; }""",
-    js=BGPATH + """
-    BGP('#0A0806');
-    // 胶片齿孔
-    for (const x of [W * .03, W * .97 - 24 * S]) for (let y = 0; y < H; y += 60 * S) K.path(K.shape(x, y, 24 * S, 34 * S, 4 * S), null, 0, '#2A221A');
-    const cx = W / 2, cy = H * .4, R = Math.min(W, H) * .22, sh = K.V.shape || 'fish';
-    const shp = sh === 'star' ? [...Array(11).keys()].map((i) => { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? R * .45 : R; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; })
-      : sh === 'heart' ? [...Array(41).keys()].map((i) => { const t = i / 40 * Math.PI * 2; return [cx + R * .06 * 16 * Math.pow(Math.sin(t), 3), cy - R * .06 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; })
-      : [[cx - R, cy], [cx - R * .3, cy - R * .5], [cx + R * .5, cy - R * .3], [cx + R, cy], [cx + R * .5, cy + R * .3], [cx - R * .3, cy + R * .5], [cx - R, cy], [cx - R * 1.4, cy - R * .4], [cx - R * 1.4, cy + R * .4], [cx - R, cy]];
-    // boil：同一形状 3 个抖动版本轮换，像手刻的一帧帧
-    const jit = (v) => v + (K.rnd() - .5) * 8 * S, vers = [0, 1, 2].map(() => { const p = K.path('M ' + shp.map(([x, y]) => `${jit(x)} ${jit(y)}`).join(' L '), '#FFE07A', 6 * S); p.setAttribute('fill', 'none'); p.style.filter = `drop-shadow(0 0 ${8 * S}px #FFB800)`; p.setAttribute('opacity', 0); return p; });
-    const draw = K.drawable(vers[0]); tl.set(vers[0], { opacity: 1 }, .3); tl.to(draw, { strokeDashoffset: 0, duration: 1.2, ease: 'none' }, .3);
-    for (let k = 0; k < 50; k++) tl.set(vers, { opacity: (j) => j === k % 3 ? 1 : 0 }, 1.6 + k * .09);
-    if (sh === 'fish') { const eye = K.path(K.roughEllipse(cx + R * .55, cy - R * .08, 8 * S, 8 * S, 0), null, 0, '#FFE07A'); tl.fromTo(eye, { opacity: 0 }, { opacity: 1, duration: .1 }, 1.5); }
-    // 胶片划痕
-    for (let k = 0; k < 4; k++) { const sc = K.path(`M ${W * (.15 + .2 * k)} 0 L ${W * (.15 + .2 * k) + 10 * S} ${H}`, '#FFF2B0', 1 * S); sc.setAttribute('opacity', 0); tl.to(sc, { opacity: .3, duration: .05, yoyo: true, repeat: 7, repeatDelay: .4 }, .5 + k * .3); }
-    const tt = K.V.text || '', fs = Math.min(W * .84 / Math.max(4, [...tt].length), (portrait ? 80 : 76) * S), e = K.el('sf-t', tt, { top: cy + R * 1.5 + 'px', fontSize: fs + 'px' });
-    tl.fromTo(e, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: Math.min(2, [...tt].length * .12), ease: 'none' }, 2.0);
-    tl.to(e, { opacity: .75, duration: .09, yoyo: true, repeat: 15 }, 2.0);
-""",
-    dur=lambda d: 6.2,
-    examples={"light": {"text": "在黑暗里，也要自己发光", "shape": "fish"}},
-)
 
 
 def main():

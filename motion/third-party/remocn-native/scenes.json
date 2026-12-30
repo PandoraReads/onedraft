@@ -1,0 +1,7897 @@
+[
+  {
+    "id": "remocn-abacus-count",
+    "entry": "registry/remocn/abacus-count/index.tsx",
+    "files": [
+      "registry/remocn/abacus-count/index.tsx",
+      "registry/remocn/abacus-count/timeline.ts"
+    ],
+    "symbol": "AbacusCount",
+    "label": "Abacus Count",
+    "props": {
+      "label": "renders this week",
+      "value": 48216,
+      "separator": ",",
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 165,
+    "bundle": "abacus-count.js"
+  },
+  {
+    "id": "remocn-absorb-stack",
+    "entry": "registry/remocn/absorb-stack/index.tsx",
+    "files": [
+      "registry/remocn/absorb-stack/index.tsx",
+      "registry/remocn/absorb-stack/timeline.ts"
+    ],
+    "symbol": "AbsorbStack",
+    "label": "Absorb Stack",
+    "props": {
+      "stagger": 5
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "absorb-stack.js"
+  },
+  {
+    "id": "remocn-anagram-shuffle",
+    "entry": "registry/remocn/anagram-shuffle/index.tsx",
+    "files": [
+      "registry/remocn/anagram-shuffle/index.tsx",
+      "registry/remocn/anagram-shuffle/timeline.ts"
+    ],
+    "symbol": "AnagramShuffle",
+    "label": "Anagram Shuffle",
+    "props": {
+      "stagger": 3,
+      "travel": 30,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 150,
+    "bundle": "anagram-shuffle.js"
+  },
+  {
+    "id": "remocn-baseline-drop",
+    "entry": "registry/remocn/baseline-drop/index.tsx",
+    "files": [
+      "registry/remocn/baseline-drop/index.tsx",
+      "registry/remocn/baseline-drop/timeline.ts"
+    ],
+    "symbol": "BaselineDrop",
+    "label": "Baseline Drop",
+    "props": {
+      "fall": 15,
+      "hold": 20,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 125,
+    "bundle": "baseline-drop.js"
+  },
+  {
+    "id": "remocn-bauhaus-build",
+    "entry": "registry/remocn/bauhaus-build/index.tsx",
+    "files": [
+      "registry/remocn/bauhaus-build/index.tsx",
+      "registry/remocn/bauhaus-build/timeline.ts"
+    ],
+    "symbol": "BauhausBuild",
+    "label": "Bauhaus Build",
+    "props": {
+      "seed": 1,
+      "inkColor": "#1c1a17",
+      "accentColor": "#e4572e",
+      "secondaryColor": "#cbbc9f",
+      "tertiaryColor": "#7e776b"
+    },
+    "intent": "hook",
+    "frames": 150,
+    "bundle": "bauhaus-build.js"
+  },
+  {
+    "id": "remocn-beam-split",
+    "entry": "registry/remocn/beam-split/index.tsx",
+    "files": [
+      "registry/remocn/beam-split/index.tsx",
+      "registry/remocn/beam-split/timeline.ts"
+    ],
+    "symbol": "BeamSplit",
+    "label": "Beam Split",
+    "props": {
+      "title": "Ship the story",
+      "inner": "with motion you own",
+      "hold": 32,
+      "accent": "#3B5BFD",
+      "innerColor": "#f4f7ff"
+    },
+    "intent": "hook",
+    "frames": 150,
+    "bundle": "beam-split.js"
+  },
+  {
+    "id": "remocn-beeswarm",
+    "entry": "registry/remocn/beeswarm/index.tsx",
+    "files": [
+      "registry/remocn/beeswarm/index.tsx",
+      "registry/remocn/beeswarm/timeline.ts"
+    ],
+    "symbol": "Beeswarm",
+    "label": "Beeswarm",
+    "props": {
+      "axisLabel": "launch videos shipped per quarter",
+      "totalLabel": "200 teams",
+      "count": 200,
+      "tickStep": 2,
+      "split": 32,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "beeswarm.js"
+  },
+  {
+    "id": "remocn-block-city",
+    "entry": "registry/remocn/block-city/index.tsx",
+    "files": [
+      "registry/remocn/block-city/index.tsx",
+      "registry/remocn/block-city/timeline.ts"
+    ],
+    "symbol": "BlockCity",
+    "label": "Block City",
+    "props": {
+      "prefix": "+",
+      "suffix": "%",
+      "caption": "renders",
+      "value": 340,
+      "countUp": 40,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 250,
+    "bundle": "block-city.js"
+  },
+  {
+    "id": "remocn-blur-out-up",
+    "entry": "registry/remocn/blur-out-up/index.tsx",
+    "files": [
+      "registry/remocn/blur-out-up/index.tsx",
+      "registry/remocn/blur-out-up/timeline.ts"
+    ],
+    "symbol": "BlurOutUp",
+    "label": "Blur Out Up",
+    "props": {
+      "staggerDelay": 1,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "blur-out-up.js"
+  },
+  {
+    "id": "remocn-bottom-up-letters",
+    "entry": "registry/remocn/bottom-up-letters/index.tsx",
+    "files": [
+      "registry/remocn/bottom-up-letters/index.tsx",
+      "registry/remocn/bottom-up-letters/timeline.ts"
+    ],
+    "symbol": "BottomUpLetters",
+    "label": "Bottom-Up Letters",
+    "props": {
+      "staggerDelay": 3,
+      "distance": 46,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "bottom-up-letters.js"
+  },
+  {
+    "id": "remocn-bracket-focus",
+    "entry": "registry/remocn/bracket-focus/index.tsx",
+    "files": [
+      "registry/remocn/bracket-focus/index.tsx",
+      "registry/remocn/bracket-focus/timeline.ts"
+    ],
+    "symbol": "BracketFocus",
+    "label": "Bracket Focus",
+    "props": {
+      "subject": "1.8s",
+      "tag": "Render time",
+      "fly": 22,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 120,
+    "bundle": "bracket-focus.js"
+  },
+  {
+    "id": "remocn-candle-rally",
+    "entry": "registry/remocn/candle-rally/index.tsx",
+    "files": [
+      "registry/remocn/candle-rally/index.tsx",
+      "registry/remocn/candle-rally/timeline.ts"
+    ],
+    "symbol": "CandleRally",
+    "label": "Candle Rally",
+    "props": {
+      "symbol": "RMCN",
+      "headline": "All-time",
+      "headline2": "high",
+      "levelLabel": "PREV HIGH",
+      "price": 128.4,
+      "prevHigh": 112,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 160,
+    "bundle": "candle-rally.js"
+  },
+  {
+    "id": "remocn-cell-divide",
+    "entry": "registry/remocn/cell-divide/index.tsx",
+    "files": [
+      "registry/remocn/cell-divide/index.tsx",
+      "registry/remocn/cell-divide/timeline.ts"
+    ],
+    "symbol": "CellDivide",
+    "label": "Cell Divide",
+    "props": {
+      "label": "×2 every week",
+      "generations": 6,
+      "pause": 4,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 165,
+    "bundle": "cell-divide.js"
+  },
+  {
+    "id": "remocn-centered-word-build",
+    "entry": "registry/remocn/centered-word-build/index.tsx",
+    "files": [
+      "registry/remocn/centered-word-build/index.tsx",
+      "registry/remocn/centered-word-build/timeline.ts"
+    ],
+    "symbol": "CenteredWordBuild",
+    "label": "Centered Word Build",
+    "props": {
+      "fontSize": 52,
+      "rise": 0.18,
+      "zoomStep": 0.035,
+      "settleFrames": 9,
+      "color": "#fff3df",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 75,
+    "bundle": "centered-word-build.js"
+  },
+  {
+    "id": "remocn-chart-morph",
+    "entry": "registry/remocn/chart-morph/index.tsx",
+    "files": [
+      "registry/remocn/chart-morph/index.tsx",
+      "registry/remocn/chart-morph/timeline.ts"
+    ],
+    "symbol": "ChartMorph",
+    "label": "Chart Morph",
+    "props": {
+      "suffix": "k",
+      "stagger": 3,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 182,
+    "bundle": "chart-morph.js"
+  },
+  {
+    "id": "remocn-chevron-run",
+    "entry": "registry/remocn/chevron-run/index.tsx",
+    "files": [
+      "registry/remocn/chevron-run/index.tsx",
+      "registry/remocn/chevron-run/timeline.ts"
+    ],
+    "symbol": "ChevronRun",
+    "label": "Chevron Run",
+    "props": {
+      "value": "+312%",
+      "caption": "growth since launch",
+      "columns": 13,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 140,
+    "bundle": "chevron-run.js"
+  },
+  {
+    "id": "remocn-chromatic-wave",
+    "entry": "registry/remocn/chromatic-wave/index.tsx",
+    "files": [
+      "registry/remocn/chromatic-wave/index.tsx",
+      "registry/remocn/chromatic-wave/timeline.ts"
+    ],
+    "symbol": "ChromaticWave",
+    "label": "Chromatic Wave",
+    "props": {
+      "headline": "MUSIC",
+      "kicker": "APPLES",
+      "fill": "#ffffff",
+      "waveHeight": 28,
+      "maxDisplacementPx": 39,
+      "turbulentAmount": 130
+    },
+    "intent": "hook",
+    "frames": 100,
+    "bundle": "chromatic-wave.js"
+  },
+  {
+    "id": "remocn-clock-sweep",
+    "entry": "registry/remocn/clock-sweep/index.tsx",
+    "files": [
+      "registry/remocn/clock-sweep/index.tsx",
+      "registry/remocn/clock-sweep/timeline.ts"
+    ],
+    "symbol": "ClockSweep",
+    "label": "Clock Sweep",
+    "props": {
+      "minutes": 4,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "clock-sweep.js"
+  },
+  {
+    "id": "remocn-column-reflow",
+    "entry": "registry/remocn/column-reflow/index.tsx",
+    "files": [
+      "registry/remocn/column-reflow/index.tsx",
+      "registry/remocn/column-reflow/timeline.ts"
+    ],
+    "symbol": "ColumnReflow",
+    "label": "Column Reflow",
+    "props": {
+      "accentWord": "room",
+      "direction": "widen"
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "column-reflow.js"
+  },
+  {
+    "id": "remocn-comet-headline",
+    "entry": "registry/remocn/comet-headline/index.tsx",
+    "files": [
+      "registry/remocn/comet-headline/index.tsx",
+      "registry/remocn/comet-headline/timeline.ts"
+    ],
+    "symbol": "CometHeadline",
+    "label": "Comet Headline",
+    "props": {
+      "accent": "#3B5BFD",
+      "highlight": "in orbit",
+      "subhead": "Reveals, feature heads and stats as drop-in Remotion scenes.",
+      "flight": 26
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "comet-headline.js"
+  },
+  {
+    "id": "remocn-counter-reveal",
+    "entry": "registry/remocn/counter-reveal/index.tsx",
+    "files": [
+      "registry/remocn/counter-reveal/index.tsx",
+      "registry/remocn/counter-reveal/timeline.ts"
+    ],
+    "symbol": "CounterReveal",
+    "label": "Counter Reveal",
+    "props": {
+      "accent": "#3B5BFD",
+      "word": "Beta",
+      "line": "Out now.",
+      "stagger": 3,
+      "liftAt": 66
+    },
+    "intent": "hook",
+    "frames": 132,
+    "bundle": "counter-reveal.js"
+  },
+  {
+    "id": "remocn-crosshair-lock",
+    "entry": "registry/remocn/crosshair-lock/index.tsx",
+    "files": [
+      "registry/remocn/crosshair-lock/index.tsx",
+      "registry/remocn/crosshair-lock/timeline.ts"
+    ],
+    "symbol": "CrosshairLock",
+    "label": "Crosshair Lock",
+    "props": {
+      "label": "Peak",
+      "value": "2.4k/min",
+      "x": 0.7,
+      "y": 0.94,
+      "slide": 26,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 120,
+    "bundle": "crosshair-lock.js"
+  },
+  {
+    "id": "remocn-dot-globe",
+    "entry": "registry/remocn/dot-globe/index.tsx",
+    "files": [
+      "registry/remocn/dot-globe/index.tsx",
+      "registry/remocn/dot-globe/timeline.ts"
+    ],
+    "symbol": "DotGlobe",
+    "label": "Dot Globe",
+    "props": {
+      "prefix": "Live in",
+      "suffix": "countries",
+      "count": 142,
+      "stagger": 20,
+      "flight": 32,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 210,
+    "bundle": "dot-globe.js"
+  },
+  {
+    "id": "remocn-dot-map",
+    "entry": "registry/remocn/dot-map/index.tsx",
+    "files": [
+      "registry/remocn/dot-map/index.tsx",
+      "registry/remocn/dot-map/timeline.ts"
+    ],
+    "symbol": "DotMap",
+    "label": "Dot Map",
+    "props": {
+      "label": "countries",
+      "count": 142,
+      "sweep": 66,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 135,
+    "bundle": "dot-map.js"
+  },
+  {
+    "id": "remocn-echo-stack",
+    "entry": "registry/remocn/echo-stack/index.tsx",
+    "files": [
+      "registry/remocn/echo-stack/index.tsx",
+      "registry/remocn/echo-stack/timeline.ts"
+    ],
+    "symbol": "EchoStack",
+    "label": "Echo Stack",
+    "props": {
+      "text": "Bold.",
+      "color": "#fafafa",
+      "echoColor": "#fafafa",
+      "direction": "up",
+      "fontSize": 170,
+      "echoes": 3,
+      "echoOpacity": 0.35,
+      "cycle": 60
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "echo-stack.js"
+  },
+  {
+    "id": "remocn-ellipsis-resolve",
+    "entry": "registry/remocn/ellipsis-resolve/index.tsx",
+    "files": [
+      "registry/remocn/ellipsis-resolve/index.tsx",
+      "registry/remocn/ellipsis-resolve/timeline.ts"
+    ],
+    "symbol": "EllipsisResolve",
+    "label": "Ellipsis Resolve",
+    "props": {
+      "accent": "#3B5BFD",
+      "word": "Shipped",
+      "resolveAt": 40,
+      "sweepFrames": 26
+    },
+    "intent": "hook",
+    "frames": 131,
+    "bundle": "ellipsis-resolve.js"
+  },
+  {
+    "id": "remocn-escalate-cards",
+    "entry": "registry/remocn/escalate-cards/index.tsx",
+    "files": [
+      "registry/remocn/escalate-cards/index.tsx",
+      "registry/remocn/escalate-cards/timeline.ts"
+    ],
+    "symbol": "EscalateCards",
+    "label": "Escalate Cards",
+    "props": {
+      "firstBeat": 26,
+      "accel": 0.6,
+      "dateDelay": 14,
+      "push": 0.045,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 130,
+    "bundle": "escalate-cards.js"
+  },
+  {
+    "id": "remocn-extrude-pop",
+    "entry": "registry/remocn/extrude-pop/index.tsx",
+    "files": [
+      "registry/remocn/extrude-pop/index.tsx",
+      "registry/remocn/extrude-pop/timeline.ts"
+    ],
+    "symbol": "ExtrudePop",
+    "label": "Extrude Pop",
+    "props": {
+      "letter": "WIN",
+      "bodyColor": "#e8192b",
+      "faceColor": "#ffffff",
+      "minimaxRadius": 80,
+      "extrudeAngleDeg": -58.6
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "extrude-pop.js"
+  },
+  {
+    "id": "remocn-fade-through",
+    "entry": "registry/remocn/fade-through/index.tsx",
+    "files": [
+      "registry/remocn/fade-through/index.tsx",
+      "registry/remocn/fade-through/timeline.ts"
+    ],
+    "symbol": "FadeThrough",
+    "label": "Fade Through",
+    "props": {
+      "fontSize": 72,
+      "color": "#171717",
+      "fromText": "Gather ideas",
+      "toText": "Build a story"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "fade-through.js"
+  },
+  {
+    "id": "remocn-feature-headline",
+    "entry": "registry/remocn/feature-headline/index.tsx",
+    "files": [
+      "registry/remocn/feature-headline/index.tsx",
+      "registry/remocn/feature-headline/timeline.ts"
+    ],
+    "symbol": "FeatureHeadline",
+    "label": "Feature Headline",
+    "props": {
+      "tag": "New",
+      "label": "Captions",
+      "highlight": "every word",
+      "subhead": "31 transcript-driven caption styles, ready to drop into any video.",
+      "align": "left",
+      "stagger": 2,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "feature-headline.js"
+  },
+  {
+    "id": "remocn-feature-trio",
+    "entry": "registry/remocn/feature-trio/index.tsx",
+    "files": [
+      "registry/remocn/feature-trio/index.tsx",
+      "registry/remocn/feature-trio/timeline.ts"
+    ],
+    "symbol": "FeatureTrio",
+    "label": "Feature Trio",
+    "props": {
+      "hold": 36,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 165,
+    "bundle": "feature-trio.js"
+  },
+  {
+    "id": "remocn-flick-swap",
+    "entry": "registry/remocn/flick-swap/index.tsx",
+    "files": [
+      "registry/remocn/flick-swap/index.tsx",
+      "registry/remocn/flick-swap/timeline.ts"
+    ],
+    "symbol": "FlickSwap",
+    "label": "Flick Swap",
+    "props": {
+      "dwell": 28,
+      "blur": 1,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 150,
+    "bundle": "flick-swap.js"
+  },
+  {
+    "id": "remocn-flock-form",
+    "entry": "registry/remocn/flock-form/index.tsx",
+    "files": [
+      "registry/remocn/flock-form/index.tsx",
+      "registry/remocn/flock-form/timeline.ts"
+    ],
+    "symbol": "FlockForm",
+    "label": "Flock Form",
+    "props": {
+      "count": 340,
+      "stagger": 18,
+      "birdSize": 1,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 180,
+    "bundle": "flock-form.js"
+  },
+  {
+    "id": "remocn-flow-field",
+    "entry": "registry/remocn/flow-field/index.tsx",
+    "files": [
+      "registry/remocn/flow-field/index.tsx"
+    ],
+    "symbol": "FlowField",
+    "label": "Flow Field",
+    "props": {
+      "particles": 300,
+      "trailLength": 72,
+      "strokeWidth": 1.4,
+      "accentRatio": 0.1,
+      "loopFrames": 300,
+      "seed": 1,
+      "background": "#111111",
+      "color": "#FFFFFF",
+      "accent": "#E5322D"
+    },
+    "intent": "hook",
+    "frames": 300,
+    "bundle": "flow-field.js"
+  },
+  {
+    "id": "remocn-focus-blur-resolve",
+    "entry": "registry/remocn/focus-blur-resolve/index.tsx",
+    "files": [
+      "registry/remocn/focus-blur-resolve/index.tsx",
+      "registry/remocn/focus-blur-resolve/timeline.ts"
+    ],
+    "symbol": "FocusBlurResolve",
+    "label": "Focus Blur Resolve",
+    "props": {
+      "blur": 14,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "focus-blur-resolve.js"
+  },
+  {
+    "id": "remocn-fog-rise",
+    "entry": "registry/remocn/fog-rise/index.tsx",
+    "files": [
+      "registry/remocn/fog-rise/index.tsx",
+      "registry/remocn/fog-rise/timeline.ts"
+    ],
+    "symbol": "FogRise",
+    "label": "Fog Rise",
+    "props": {
+      "fontSize": 304,
+      "stagger": 5,
+      "blur": 0.17,
+      "tilt": 55,
+      "depth": 5,
+      "lift": 0.85,
+      "drift": 0.005,
+      "exitAt": 60,
+      "exitAccel": 0.04,
+      "mass": 1.3,
+      "stiffness": 60,
+      "damping": 13,
+      "spreadGap": 0.07,
+      "tracking": -0.07,
+      "color": "#004CFF",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "fog-rise.js"
+  },
+  {
+    "id": "remocn-fourier-sum",
+    "entry": "registry/remocn/fourier-sum/index.tsx",
+    "files": [
+      "registry/remocn/fourier-sum/index.tsx",
+      "registry/remocn/fourier-sum/timeline.ts"
+    ],
+    "symbol": "FourierSum",
+    "label": "Fourier Sum",
+    "props": {
+      "title": "Many parts. One signal.",
+      "periods": 2,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 175,
+    "bundle": "fourier-sum.js"
+  },
+  {
+    "id": "remocn-full-bleed-type",
+    "entry": "registry/remocn/full-bleed-type/index.tsx",
+    "files": [
+      "registry/remocn/full-bleed-type/index.tsx",
+      "registry/remocn/full-bleed-type/timeline.ts"
+    ],
+    "symbol": "FullBleedType",
+    "label": "Full Bleed Type",
+    "props": {
+      "beat": 11,
+      "slam": 8
+    },
+    "intent": "hook",
+    "frames": 96,
+    "bundle": "full-bleed-type.js"
+  },
+  {
+    "id": "remocn-gooey-morph",
+    "entry": "registry/remocn/gooey-morph/index.tsx",
+    "files": [
+      "registry/remocn/gooey-morph/index.tsx",
+      "registry/remocn/gooey-morph/timeline.ts"
+    ],
+    "symbol": "GooeyMorph",
+    "label": "Gooey Morph",
+    "props": {
+      "blurRadius": 6,
+      "displaceAmount": 20,
+      "barTravelFrames": 30
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "gooey-morph.js"
+  },
+  {
+    "id": "remocn-gradient-scale-cut-text",
+    "entry": "registry/remocn/gradient-scale-cut-text/index.tsx",
+    "files": [
+      "registry/remocn/gradient-scale-cut-text/index.tsx",
+      "registry/remocn/gradient-scale-cut-text/timeline.ts"
+    ],
+    "symbol": "GradientScaleCutText",
+    "label": "Gradient Scale Cut Text",
+    "props": {
+      "text": "Introducing",
+      "giantFontSize": 520,
+      "compactFontSize": 132,
+      "anchorOffsetX": -16,
+      "giantTravel": 400,
+      "settleTravel": 160,
+      "cutFrame": 13,
+      "revealSoftness": 14,
+      "compactBlur": 12,
+      "gradientStart": "#f04a14",
+      "gradientEnd": "#f3f1f1",
+      "ghostColor": "#170b0a",
+      "backgroundColor": "#000000"
+    },
+    "intent": "hook",
+    "frames": 36,
+    "bundle": "gradient-scale-cut-text.js"
+  },
+  {
+    "id": "remocn-hatch-shade",
+    "entry": "registry/remocn/hatch-shade/index.tsx",
+    "files": [
+      "registry/remocn/hatch-shade/index.tsx",
+      "registry/remocn/hatch-shade/timeline.ts"
+    ],
+    "symbol": "HatchShade",
+    "label": "Hatch Shade",
+    "props": {
+      "value": "24",
+      "caption": "new components, drawn for launch week",
+      "density": 1,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 155,
+    "bundle": "hatch-shade.js"
+  },
+  {
+    "id": "remocn-hex-fill",
+    "entry": "registry/remocn/hex-fill/index.tsx",
+    "files": [
+      "registry/remocn/hex-fill/index.tsx",
+      "registry/remocn/hex-fill/timeline.ts"
+    ],
+    "symbol": "HexFill",
+    "label": "Hex Fill",
+    "props": {
+      "label": "of renders served from cache",
+      "unit": "%",
+      "value": 86,
+      "rings": 7,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 140,
+    "bundle": "hex-fill.js"
+  },
+  {
+    "id": "remocn-hidden-word",
+    "entry": "registry/remocn/hidden-word/index.tsx",
+    "files": [
+      "registry/remocn/hidden-word/index.tsx",
+      "registry/remocn/hidden-word/timeline.ts"
+    ],
+    "symbol": "HiddenWord",
+    "label": "Hidden Word",
+    "props": {
+      "stagger": 6,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 186,
+    "bundle": "hidden-word.js"
+  },
+  {
+    "id": "remocn-indent-steps",
+    "entry": "registry/remocn/indent-steps/index.tsx",
+    "files": [
+      "registry/remocn/indent-steps/index.tsx",
+      "registry/remocn/indent-steps/timeline.ts"
+    ],
+    "symbol": "IndentSteps",
+    "label": "Indent Steps",
+    "props": {
+      "highlight": "tonight",
+      "stagger": 20,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "indent-steps.js"
+  },
+  {
+    "id": "remocn-infinite-marquee",
+    "entry": "registry/remocn/infinite-marquee/index.tsx",
+    "files": [
+      "registry/remocn/infinite-marquee/index.tsx"
+    ],
+    "symbol": "InfiniteMarquee",
+    "label": "Infinite Marquee",
+    "props": {
+      "text": "ship · build · animate · ",
+      "fontSize": 120,
+      "color": "#171717",
+      "pixelsPerFrame": 4,
+      "strokeColor": "#171717"
+    },
+    "intent": "hook",
+    "frames": 180,
+    "bundle": "infinite-marquee.js"
+  },
+  {
+    "id": "remocn-inline-highlight",
+    "entry": "registry/remocn/inline-highlight/index.tsx",
+    "files": [
+      "registry/remocn/inline-highlight/index.tsx",
+      "registry/remocn/inline-highlight/timeline.ts"
+    ],
+    "symbol": "InlineHighlight",
+    "label": "Inline Highlight",
+    "props": {
+      "baseColor": "#171717",
+      "highlightColor": "#ff5e3a"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "inline-highlight.js"
+  },
+  {
+    "id": "remocn-inline-pill-takeover",
+    "entry": "registry/remocn/inline-pill-takeover/index.tsx",
+    "files": [
+      "registry/remocn/inline-pill-takeover/index.tsx",
+      "registry/remocn/inline-pill-takeover/timeline.ts"
+    ],
+    "symbol": "InlinePillTakeover",
+    "label": "Inline Pill Takeover",
+    "props": {
+      "fontSize": 52,
+      "pillWidth": 260,
+      "expandFrames": 12,
+      "pillRevealHeightScale": 0.35,
+      "pillGrowAt": 12,
+      "pillGrowWidthScale": 1.08,
+      "pillGrowHeightScale": 1.16,
+      "takeoverAt": 12,
+      "takeoverScale": 2.15,
+      "blur": 12,
+      "color": "#fff3df",
+      "pillColor": "#fffaf0",
+      "pillTextColor": "#1c1210"
+    },
+    "intent": "hook",
+    "frames": 45,
+    "bundle": "inline-pill-takeover.js"
+  },
+  {
+    "id": "remocn-isometric-build",
+    "entry": "registry/remocn/isometric-build/index.tsx",
+    "files": [
+      "registry/remocn/isometric-build/index.tsx",
+      "registry/remocn/isometric-build/timeline.ts"
+    ],
+    "symbol": "IsometricBuild",
+    "label": "Isometric Build",
+    "props": {
+      "grid": 5,
+      "maxHeight": 2.2,
+      "stagger": 2,
+      "gap": 0.04,
+      "seed": 4,
+      "background": "#111111",
+      "color": "#FFFFFF",
+      "accent": "#E5322D"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "isometric-build.js"
+  },
+  {
+    "id": "remocn-italic-speed",
+    "entry": "registry/remocn/italic-speed/index.tsx",
+    "files": [
+      "registry/remocn/italic-speed/index.tsx",
+      "registry/remocn/italic-speed/timeline.ts"
+    ],
+    "symbol": "ItalicSpeed",
+    "label": "Italic Speed",
+    "props": {
+      "title": "FASTER",
+      "subtitle": "Ship at race pace.",
+      "stagger": 1.2,
+      "lean": 34,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 84,
+    "bundle": "italic-speed.js"
+  },
+  {
+    "id": "remocn-kerning-snap",
+    "entry": "registry/remocn/kerning-snap/index.tsx",
+    "files": [
+      "registry/remocn/kerning-snap/index.tsx",
+      "registry/remocn/kerning-snap/timeline.ts"
+    ],
+    "symbol": "KerningSnap",
+    "label": "Kerning Snap",
+    "props": {
+      "interval": 7,
+      "firstSnap": 30,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "kerning-snap.js"
+  },
+  {
+    "id": "remocn-kinetic-center-build",
+    "entry": "registry/remocn/kinetic-center-build/index.tsx",
+    "files": [
+      "registry/remocn/kinetic-center-build/index.tsx",
+      "registry/remocn/kinetic-center-build/timeline.ts"
+    ],
+    "symbol": "KineticCenterBuild",
+    "label": "Kinetic Center Build",
+    "props": {
+      "entryOffset": 88,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "kinetic-center-build.js"
+  },
+  {
+    "id": "remocn-kinetic-morph-text",
+    "entry": "registry/remocn/kinetic-morph-text/index.tsx",
+    "files": [
+      "registry/remocn/kinetic-morph-text/index.tsx",
+      "registry/remocn/kinetic-morph-text/timeline.ts"
+    ],
+    "symbol": "KineticMorphText",
+    "label": "Kinetic Morph Text",
+    "props": {
+      "fontSize": 100,
+      "spread": 180,
+      "rotation": 110,
+      "morph": 0.75,
+      "trails": 0.45,
+      "transitionFrames": 54,
+      "holdFrames": 42,
+      "color": "#b4f4d9",
+      "backgroundColor": "#a800b7"
+    },
+    "intent": "hook",
+    "frames": 288,
+    "bundle": "kinetic-morph-text.js"
+  },
+  {
+    "id": "remocn-launch-date",
+    "entry": "registry/remocn/launch-date/index.tsx",
+    "files": [
+      "registry/remocn/launch-date/index.tsx",
+      "registry/remocn/launch-date/timeline.ts"
+    ],
+    "symbol": "LaunchDate",
+    "label": "Launch Date",
+    "props": {
+      "label": "Coming soon",
+      "order": "month-day",
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 195,
+    "bundle": "launch-date.js"
+  },
+  {
+    "id": "remocn-letter-relay",
+    "entry": "registry/remocn/letter-relay/index.tsx",
+    "files": [
+      "registry/remocn/letter-relay/index.tsx",
+      "registry/remocn/letter-relay/timeline.ts"
+    ],
+    "symbol": "LetterRelay",
+    "label": "Letter Relay",
+    "props": {
+      "hop": 10,
+      "lift": 0.24,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 130,
+    "bundle": "letter-relay.js"
+  },
+  {
+    "id": "remocn-life-grid",
+    "entry": "registry/remocn/life-grid/index.tsx",
+    "files": [
+      "registry/remocn/life-grid/index.tsx"
+    ],
+    "symbol": "LifeGrid",
+    "label": "Life Grid",
+    "props": {
+      "cols": 48,
+      "density": 0.24,
+      "framesPerGeneration": 5,
+      "gap": 0.16,
+      "seed": 7,
+      "background": "#111111",
+      "color": "#FFFFFF",
+      "accent": "#E5322D"
+    },
+    "intent": "hook",
+    "frames": 300,
+    "bundle": "life-grid.js"
+  },
+  {
+    "id": "remocn-lights-out",
+    "entry": "registry/remocn/lights-out/index.tsx",
+    "files": [
+      "registry/remocn/lights-out/index.tsx",
+      "registry/remocn/lights-out/timeline.ts"
+    ],
+    "symbol": "LightsOut",
+    "label": "Lights Out",
+    "props": {
+      "title": "SHIP IT.",
+      "beat": 10,
+      "hold": 24,
+      "slant": 11,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 112,
+    "bundle": "lights-out.js"
+  },
+  {
+    "id": "remocn-line-by-line-slide",
+    "entry": "registry/remocn/line-by-line-slide/index.tsx",
+    "files": [
+      "registry/remocn/line-by-line-slide/index.tsx",
+      "registry/remocn/line-by-line-slide/timeline.ts"
+    ],
+    "symbol": "LineByLineSlide",
+    "label": "Line-by-Line Slide",
+    "props": {
+      "distance": 48,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "line-by-line-slide.js"
+  },
+  {
+    "id": "remocn-line-relief",
+    "entry": "registry/remocn/line-relief/index.tsx",
+    "files": [
+      "registry/remocn/line-relief/index.tsx",
+      "registry/remocn/line-relief/timeline.ts"
+    ],
+    "symbol": "LineRelief",
+    "label": "Line Relief",
+    "props": {
+      "word": "LAUNCH",
+      "count": 40,
+      "sweep": 16,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 140,
+    "bundle": "line-relief.js"
+  },
+  {
+    "id": "remocn-liquid-word",
+    "entry": "registry/remocn/liquid-word/index.tsx",
+    "files": [
+      "registry/remocn/liquid-word/index.tsx",
+      "registry/remocn/liquid-word/timeline.ts"
+    ],
+    "symbol": "LiquidWord",
+    "label": "Liquid Word",
+    "props": {
+      "from": "draft",
+      "to": "shipped",
+      "meltAt": 12,
+      "stagger": 3
+    },
+    "intent": "hook",
+    "frames": 145,
+    "bundle": "liquid-word.js"
+  },
+  {
+    "id": "remocn-log-rescale",
+    "entry": "registry/remocn/log-rescale/index.tsx",
+    "files": [
+      "registry/remocn/log-rescale/index.tsx",
+      "registry/remocn/log-rescale/timeline.ts"
+    ],
+    "symbol": "LogRescale",
+    "label": "Log Rescale",
+    "props": {
+      "linearLabel": "Linear",
+      "logLabel": "Log",
+      "morphAt": 64,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "log-rescale.js"
+  },
+  {
+    "id": "remocn-marker-highlight",
+    "entry": "registry/remocn/marker-highlight/index.tsx",
+    "files": [
+      "registry/remocn/marker-highlight/index.tsx",
+      "registry/remocn/marker-highlight/timeline.ts"
+    ],
+    "symbol": "MarkerHighlight",
+    "label": "Marker Highlight",
+    "props": {
+      "markerColor": "#facc15",
+      "baseColor": "#171717",
+      "highlightedTextColor": "#171717",
+      "fontSize": 72
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "marker-highlight.js"
+  },
+  {
+    "id": "remocn-mask-reveal-up",
+    "entry": "registry/remocn/mask-reveal-up/index.tsx",
+    "files": [
+      "registry/remocn/mask-reveal-up/index.tsx",
+      "registry/remocn/mask-reveal-up/timeline.ts"
+    ],
+    "symbol": "MaskRevealUp",
+    "label": "Mask Reveal Up",
+    "props": {
+      "distance": 30,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "mask-reveal-up.js"
+  },
+  {
+    "id": "remocn-matrix-decode",
+    "entry": "registry/remocn/matrix-decode/index.tsx",
+    "files": [
+      "registry/remocn/matrix-decode/index.tsx",
+      "registry/remocn/matrix-decode/timeline.ts"
+    ],
+    "symbol": "MatrixDecode",
+    "label": "Matrix Decode",
+    "props": {
+      "charset": "!@#$%^&*()_+-=<>?/\\|",
+      "fontSize": 72,
+      "color": "#22c55e",
+      "revealDuration": 60,
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "matrix-decode.js"
+  },
+  {
+    "id": "remocn-max-q",
+    "entry": "registry/remocn/max-q/index.tsx",
+    "files": [
+      "registry/remocn/max-q/index.tsx",
+      "registry/remocn/max-q/timeline.ts"
+    ],
+    "symbol": "MaxQ",
+    "label": "Max Q",
+    "props": {
+      "speedLabel": "Speed",
+      "speedUnit": "km/h",
+      "altitudeLabel": "Altitude",
+      "altitudeUnit": "km",
+      "event": "Max Q",
+      "eventDetail": "Maximum dynamic pressure",
+      "status": "Nominal",
+      "velocity": 1880,
+      "altitude": 14.2,
+      "clockStart": 38,
+      "bandHold": 22,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "max-q.js"
+  },
+  {
+    "id": "remocn-micro-scale-fade",
+    "entry": "registry/remocn/micro-scale-fade/index.tsx",
+    "files": [
+      "registry/remocn/micro-scale-fade/index.tsx",
+      "registry/remocn/micro-scale-fade/timeline.ts"
+    ],
+    "symbol": "MicroScaleFade",
+    "label": "Micro Scale Fade",
+    "props": {
+      "scaleFrom": 0.96,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "micro-scale-fade.js"
+  },
+  {
+    "id": "remocn-moire-reveal",
+    "entry": "registry/remocn/moire-reveal/index.tsx",
+    "files": [
+      "registry/remocn/moire-reveal/index.tsx",
+      "registry/remocn/moire-reveal/timeline.ts"
+    ],
+    "symbol": "MoireReveal",
+    "label": "Moire Reveal",
+    "props": {
+      "value": "10×",
+      "shape": "text",
+      "lineSpacing": 7,
+      "angle": 11,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "moire-reveal.js"
+  },
+  {
+    "id": "remocn-mondrian-split",
+    "entry": "registry/remocn/mondrian-split/index.tsx",
+    "files": [
+      "registry/remocn/mondrian-split/index.tsx",
+      "registry/remocn/mondrian-split/timeline.ts"
+    ],
+    "symbol": "MondrianSplit",
+    "label": "Mondrian Split",
+    "props": {
+      "seed": 7,
+      "splits": 7,
+      "lineWeight": 14,
+      "expandCell": 0,
+      "lineColor": "#121212",
+      "redColor": "#d62d20",
+      "yellowColor": "#f4c20d",
+      "blueColor": "#1f4e9e",
+      "fieldColor": "#d62d20"
+    },
+    "intent": "hook",
+    "frames": 145,
+    "bundle": "mondrian-split.js"
+  },
+  {
+    "id": "remocn-number-split",
+    "entry": "registry/remocn/number-split/index.tsx",
+    "files": [
+      "registry/remocn/number-split/index.tsx",
+      "registry/remocn/number-split/timeline.ts"
+    ],
+    "symbol": "NumberSplit",
+    "label": "Number Split",
+    "props": {
+      "total": "300+",
+      "label": "components",
+      "hold": 36,
+      "barHeight": 16,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "number-split.js"
+  },
+  {
+    "id": "remocn-number-wheel",
+    "entry": "registry/remocn/number-wheel/index.tsx",
+    "files": [
+      "registry/remocn/number-wheel/index.tsx",
+      "registry/remocn/number-wheel/timeline.ts"
+    ],
+    "symbol": "NumberWheel",
+    "label": "Number Wheel",
+    "props": {
+      "from": 0,
+      "to": 24813,
+      "fontSize": 120,
+      "color": "#171717"
+    },
+    "intent": "hook",
+    "frames": 112,
+    "bundle": "number-wheel.js"
+  },
+  {
+    "id": "remocn-off-the-charts",
+    "entry": "registry/remocn/off-the-charts/index.tsx",
+    "files": [
+      "registry/remocn/off-the-charts/index.tsx",
+      "registry/remocn/off-the-charts/timeline.ts"
+    ],
+    "symbol": "OffTheCharts",
+    "label": "Off The Charts",
+    "props": {
+      "unit": "%",
+      "targetLabel": "Target",
+      "caption": "of the Q4 target",
+      "target": 100,
+      "max": 150,
+      "push": 26,
+      "radius": 4,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 140,
+    "bundle": "off-the-charts.js"
+  },
+  {
+    "id": "remocn-outline-fill-track-text",
+    "entry": "registry/remocn/outline-fill-track-text/index.tsx",
+    "files": [
+      "registry/remocn/outline-fill-track-text/index.tsx",
+      "registry/remocn/outline-fill-track-text/timeline.ts"
+    ],
+    "symbol": "OutlineFillTrackText",
+    "label": "Outline Fill Track Text",
+    "props": {
+      "leadText": "Keep",
+      "valueText": "1000000000%",
+      "fontSize": 368,
+      "enterOffset": 240,
+      "anchorOffsetX": -84,
+      "trackDistance": 0,
+      "wordGap": 220,
+      "endPadding": 96,
+      "outlineWidth": 3,
+      "color": "#f4f3f6",
+      "outlineColor": "#e6e2ed",
+      "backgroundColor": "#030012",
+      "glowColor": "#64109a"
+    },
+    "intent": "hook",
+    "frames": 80,
+    "bundle": "outline-fill-track-text.js"
+  },
+  {
+    "id": "remocn-oval-type",
+    "entry": "registry/remocn/oval-type/index.tsx",
+    "files": [
+      "registry/remocn/oval-type/index.tsx",
+      "registry/remocn/oval-type/timeline.ts"
+    ],
+    "symbol": "OvalType",
+    "label": "Oval Type",
+    "props": {
+      "accentWord": 1,
+      "beat": 9,
+      "landLen": 18
+    },
+    "intent": "hook",
+    "frames": 115,
+    "bundle": "oval-type.js"
+  },
+  {
+    "id": "remocn-pattern-tile",
+    "entry": "registry/remocn/pattern-tile/index.tsx",
+    "files": [
+      "registry/remocn/pattern-tile/index.tsx",
+      "registry/remocn/pattern-tile/timeline.ts"
+    ],
+    "symbol": "PatternTile",
+    "label": "Pattern Tile",
+    "props": {
+      "unit": "tiles",
+      "zoom": 2.8,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 180,
+    "bundle": "pattern-tile.js"
+  },
+  {
+    "id": "remocn-pendulum-wave",
+    "entry": "registry/remocn/pendulum-wave/index.tsx",
+    "files": [
+      "registry/remocn/pendulum-wave/index.tsx"
+    ],
+    "symbol": "PendulumWave",
+    "label": "Pendulum Wave",
+    "props": {
+      "count": 15,
+      "cycles": 10,
+      "loopFrames": 450,
+      "background": "#111111",
+      "color": "#FFFFFF",
+      "accent": "#E5322D"
+    },
+    "intent": "hook",
+    "frames": 450,
+    "bundle": "pendulum-wave.js"
+  },
+  {
+    "id": "remocn-per-character-rise",
+    "entry": "registry/remocn/per-character-rise/index.tsx",
+    "files": [
+      "registry/remocn/per-character-rise/index.tsx",
+      "registry/remocn/per-character-rise/timeline.ts"
+    ],
+    "symbol": "PerCharacterRise",
+    "label": "Per Character Rise",
+    "props": {
+      "distance": 32,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "per-character-rise.js"
+  },
+  {
+    "id": "remocn-per-word-crossfade",
+    "entry": "registry/remocn/per-word-crossfade/index.tsx",
+    "files": [
+      "registry/remocn/per-word-crossfade/index.tsx",
+      "registry/remocn/per-word-crossfade/timeline.ts"
+    ],
+    "symbol": "PerWordCrossfade",
+    "label": "Per-Word Crossfade",
+    "props": {
+      "fontSize": 72,
+      "color": "#171717",
+      "fromText": "Gather ideas",
+      "toText": "Build a story"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "per-word-crossfade.js"
+  },
+  {
+    "id": "remocn-period-drop",
+    "entry": "registry/remocn/period-drop/index.tsx",
+    "files": [
+      "registry/remocn/period-drop/index.tsx",
+      "registry/remocn/period-drop/timeline.ts"
+    ],
+    "symbol": "PeriodDrop",
+    "label": "Period Drop",
+    "props": {
+      "color": "#fafafa",
+      "fontSize": 160,
+      "dotSize": 0.2
+    },
+    "intent": "hook",
+    "frames": 75,
+    "bundle": "period-drop.js"
+  },
+  {
+    "id": "remocn-perspective-marquee",
+    "entry": "registry/remocn/perspective-marquee/index.tsx",
+    "files": [
+      "registry/remocn/perspective-marquee/index.tsx"
+    ],
+    "symbol": "PerspectiveMarquee",
+    "label": "Perspective Marquee",
+    "props": {
+      "fontSize": 84,
+      "color": "#fafafa",
+      "pixelsPerFrame": 2,
+      "rotateY": -28,
+      "rotateX": 8,
+      "perspective": 1200,
+      "fadeColor": "#050505"
+    },
+    "intent": "hook",
+    "frames": 240,
+    "bundle": "perspective-marquee.js"
+  },
+  {
+    "id": "remocn-perspective-squeeze",
+    "entry": "registry/remocn/perspective-squeeze/index.tsx",
+    "files": [
+      "registry/remocn/perspective-squeeze/index.tsx",
+      "registry/remocn/perspective-squeeze/timeline.ts"
+    ],
+    "symbol": "PerspectiveSqueeze",
+    "label": "Perspective Squeeze",
+    "props": {
+      "lowerText": "BEST",
+      "lineGap": 50
+    },
+    "intent": "hook",
+    "frames": 225,
+    "bundle": "perspective-squeeze.js"
+  },
+  {
+    "id": "remocn-phyllotaxis",
+    "entry": "registry/remocn/phyllotaxis/index.tsx",
+    "files": [
+      "registry/remocn/phyllotaxis/index.tsx",
+      "registry/remocn/phyllotaxis/timeline.ts"
+    ],
+    "symbol": "Phyllotaxis",
+    "label": "Phyllotaxis",
+    "props": {
+      "count": 420,
+      "size": 1,
+      "arm": 21,
+      "growFrames": 60,
+      "pulseFrames": 45,
+      "rotation": 4,
+      "background": "#111111",
+      "color": "#FFFFFF",
+      "accent": "#E5322D"
+    },
+    "intent": "hook",
+    "frames": 165,
+    "bundle": "phyllotaxis.js"
+  },
+  {
+    "id": "remocn-raster-paint",
+    "entry": "registry/remocn/raster-paint/index.tsx",
+    "files": [
+      "registry/remocn/raster-paint/index.tsx",
+      "registry/remocn/raster-paint/timeline.ts"
+    ],
+    "symbol": "RasterPaint",
+    "label": "Raster Paint",
+    "props": {
+      "title": "10x",
+      "scanLength": 58,
+      "trail": 12,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 120,
+    "bundle": "raster-paint.js"
+  },
+  {
+    "id": "remocn-ridgeline",
+    "entry": "registry/remocn/ridgeline/index.tsx",
+    "files": [
+      "registry/remocn/ridgeline/index.tsx",
+      "registry/remocn/ridgeline/timeline.ts"
+    ],
+    "symbol": "Ridgeline",
+    "label": "Ridgeline",
+    "props": {
+      "value": "2.6×",
+      "caption": "more videos per team",
+      "axisLabel": "videos per team, per month",
+      "stagger": 7,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "ridgeline.js"
+  },
+  {
+    "id": "remocn-ring-align",
+    "entry": "registry/remocn/ring-align/index.tsx",
+    "files": [
+      "registry/remocn/ring-align/index.tsx",
+      "registry/remocn/ring-align/timeline.ts"
+    ],
+    "symbol": "RingAlign",
+    "label": "Ring Align",
+    "props": {
+      "rings": 6,
+      "stagger": 8,
+      "dotSize": 3.1,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 130,
+    "bundle": "ring-align.js"
+  },
+  {
+    "id": "remocn-rolling-number",
+    "entry": "registry/remocn/rolling-number/index.tsx",
+    "files": [
+      "registry/remocn/rolling-number/index.tsx",
+      "registry/remocn/rolling-number/timeline.ts"
+    ],
+    "symbol": "RollingNumber",
+    "label": "Rolling Number",
+    "props": {
+      "from": 0,
+      "to": 24813,
+      "fontSize": 120,
+      "color": "#171717"
+    },
+    "intent": "hook",
+    "frames": 150,
+    "bundle": "rolling-number.js"
+  },
+  {
+    "id": "remocn-rubberband-word",
+    "entry": "registry/remocn/rubberband-word/index.tsx",
+    "files": [
+      "registry/remocn/rubberband-word/index.tsx",
+      "registry/remocn/rubberband-word/timeline.ts"
+    ],
+    "symbol": "RubberbandWord",
+    "label": "Rubberband Word",
+    "props": {
+      "hold": 8,
+      "stretch": 1,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 130,
+    "bundle": "rubberband-word.js"
+  },
+  {
+    "id": "remocn-ruler-scrub",
+    "entry": "registry/remocn/ruler-scrub/index.tsx",
+    "files": [
+      "registry/remocn/ruler-scrub/index.tsx",
+      "registry/remocn/ruler-scrub/timeline.ts"
+    ],
+    "symbol": "RulerScrub",
+    "label": "Ruler Scrub",
+    "props": {
+      "format": "{value}",
+      "label": "The year launch videos became code",
+      "from": 2012,
+      "to": 2026,
+      "step": 1,
+      "scrubLength": 70,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "ruler-scrub.js"
+  },
+  {
+    "id": "remocn-scale-down-fade",
+    "entry": "registry/remocn/scale-down-fade/index.tsx",
+    "files": [
+      "registry/remocn/scale-down-fade/index.tsx",
+      "registry/remocn/scale-down-fade/timeline.ts"
+    ],
+    "symbol": "ScaleDownFade",
+    "label": "Scale Down Fade",
+    "props": {
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "scale-down-fade.js"
+  },
+  {
+    "id": "remocn-scan-reveal",
+    "entry": "registry/remocn/scan-reveal/index.tsx",
+    "files": [
+      "registry/remocn/scan-reveal/index.tsx",
+      "registry/remocn/scan-reveal/timeline.ts"
+    ],
+    "symbol": "ScanReveal",
+    "label": "Scan Reveal",
+    "props": {
+      "title": "Built frame by frame",
+      "subtitle": "Launch films from components you own.",
+      "scan": 56,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 142,
+    "bundle": "scan-reveal.js"
+  },
+  {
+    "id": "remocn-scrub-reveal",
+    "entry": "registry/remocn/scrub-reveal/index.tsx",
+    "files": [
+      "registry/remocn/scrub-reveal/index.tsx",
+      "registry/remocn/scrub-reveal/timeline.ts"
+    ],
+    "symbol": "ScrubReveal",
+    "label": "Scrub Reveal",
+    "props": {
+      "text": "Every frame is code. Every cut is yours. Ship the film your product deserves.",
+      "highlight": "Every cut is yours.",
+      "scrub": 118,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 172,
+    "bundle": "scrub-reveal.js"
+  },
+  {
+    "id": "remocn-shared-axis-z",
+    "entry": "registry/remocn/shared-axis-z/index.tsx",
+    "files": [
+      "registry/remocn/shared-axis-z/index.tsx",
+      "registry/remocn/shared-axis-z/timeline.ts"
+    ],
+    "symbol": "SharedAxisZ",
+    "label": "Shared Axis Z",
+    "props": {
+      "fontSize": 72,
+      "color": "#171717",
+      "fromText": "Gather ideas",
+      "toText": "Build a story"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "shared-axis-z.js"
+  },
+  {
+    "id": "remocn-sheen-slide-in",
+    "entry": "registry/remocn/sheen-slide-in/index.tsx",
+    "files": [
+      "registry/remocn/sheen-slide-in/index.tsx",
+      "registry/remocn/sheen-slide-in/timeline.ts"
+    ],
+    "symbol": "SheenSlideIn",
+    "label": "Sheen Slide In",
+    "props": {
+      "exitAt": 60,
+      "fontSize": 72,
+      "baseColor": "#18181b",
+      "sheenColor": "#4f8ef7",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 70,
+    "bundle": "sheen-slide-in.js"
+  },
+  {
+    "id": "remocn-shimmer-sweep",
+    "entry": "registry/remocn/shimmer-sweep/index.tsx",
+    "files": [
+      "registry/remocn/shimmer-sweep/index.tsx",
+      "registry/remocn/shimmer-sweep/timeline.ts"
+    ],
+    "symbol": "ShimmerSweep",
+    "label": "Shimmer Sweep",
+    "props": {
+      "baseColor": "#3f3f46",
+      "shineColor": "#fafafa",
+      "fontSize": 96,
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "shimmer-sweep.js"
+  },
+  {
+    "id": "remocn-short-slide-down",
+    "entry": "registry/remocn/short-slide-down/index.tsx",
+    "files": [
+      "registry/remocn/short-slide-down/index.tsx",
+      "registry/remocn/short-slide-down/timeline.ts"
+    ],
+    "symbol": "ShortSlideDown",
+    "label": "Short Slide Down",
+    "props": {
+      "entryOffset": 28,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "short-slide-down.js"
+  },
+  {
+    "id": "remocn-short-slide-right",
+    "entry": "registry/remocn/short-slide-right/index.tsx",
+    "files": [
+      "registry/remocn/short-slide-right/index.tsx",
+      "registry/remocn/short-slide-right/timeline.ts"
+    ],
+    "symbol": "ShortSlideRight",
+    "label": "Short Slide Right",
+    "props": {
+      "distance": 24,
+      "staggerDelay": 3,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "short-slide-right.js"
+  },
+  {
+    "id": "remocn-shot-clock",
+    "entry": "registry/remocn/shot-clock/index.tsx",
+    "files": [
+      "registry/remocn/shot-clock/index.tsx",
+      "registry/remocn/shot-clock/timeline.ts"
+    ],
+    "symbol": "ShotClock",
+    "label": "Shot Clock",
+    "props": {
+      "title": "Shipped",
+      "subtitle": "at the buzzer",
+      "label": "Shot clock",
+      "period": "Q4 · 00:24",
+      "from": 24,
+      "tenthsBelow": 5,
+      "tick": 2.6,
+      "hold": 6,
+      "accent": "#3B5BFD",
+      "alarm": "#FF4433"
+    },
+    "intent": "number",
+    "frames": 165,
+    "bundle": "shot-clock.js"
+  },
+  {
+    "id": "remocn-slash-wipe",
+    "entry": "registry/remocn/slash-wipe/index.tsx",
+    "files": [
+      "registry/remocn/slash-wipe/index.tsx",
+      "registry/remocn/slash-wipe/timeline.ts"
+    ],
+    "symbol": "SlashWipe",
+    "label": "Slash Wipe",
+    "props": {
+      "every": 56,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 110,
+    "bundle": "slash-wipe.js"
+  },
+  {
+    "id": "remocn-slit-scan",
+    "entry": "registry/remocn/slit-scan/index.tsx",
+    "files": [
+      "registry/remocn/slit-scan/index.tsx",
+      "registry/remocn/slit-scan/timeline.ts"
+    ],
+    "symbol": "SlitScan",
+    "label": "Slit Scan",
+    "props": {
+      "word": "Faster.",
+      "caption": "First render in 1.8s, down from 4.7s",
+      "slices": 120,
+      "trail": 34,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 125,
+    "bundle": "slit-scan.js"
+  },
+  {
+    "id": "remocn-slope-chart",
+    "entry": "registry/remocn/slope-chart/index.tsx",
+    "files": [
+      "registry/remocn/slope-chart/index.tsx",
+      "registry/remocn/slope-chart/timeline.ts"
+    ],
+    "symbol": "SlopeChart",
+    "label": "Slope Chart",
+    "props": {
+      "value": "6.8×",
+      "label": "more launch videos shipped",
+      "beforeLabel": "Before",
+      "afterLabel": "After",
+      "stagger": 4,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "slope-chart.js"
+  },
+  {
+    "id": "remocn-slot-machine-roll",
+    "entry": "registry/remocn/slot-machine-roll/index.tsx",
+    "files": [
+      "registry/remocn/slot-machine-roll/index.tsx",
+      "registry/remocn/slot-machine-roll/timeline.ts"
+    ],
+    "symbol": "SlotMachineRoll",
+    "label": "Slot Machine Roll",
+    "props": {
+      "fontSize": 120,
+      "color": "#171717"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "slot-machine-roll.js"
+  },
+  {
+    "id": "remocn-soft-blur-in",
+    "entry": "registry/remocn/soft-blur-in/index.tsx",
+    "files": [
+      "registry/remocn/soft-blur-in/index.tsx",
+      "registry/remocn/soft-blur-in/timeline.ts"
+    ],
+    "symbol": "SoftBlurIn",
+    "label": "Soft Blur In",
+    "props": {
+      "blur": 12,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "soft-blur-in.js"
+  },
+  {
+    "id": "remocn-sold-out",
+    "entry": "registry/remocn/sold-out/index.tsx",
+    "files": [
+      "registry/remocn/sold-out/index.tsx",
+      "registry/remocn/sold-out/timeline.ts"
+    ],
+    "symbol": "SoldOut",
+    "label": "Sold Out",
+    "props": {
+      "unit": "LEFT",
+      "warning": "LOW STOCK",
+      "stamp": "SOLD OUT",
+      "lead": "Restocking:",
+      "tail": "every launch.",
+      "stock": 128,
+      "hold": 6,
+      "angle": -11
+    },
+    "intent": "hook",
+    "frames": 155,
+    "bundle": "sold-out.js"
+  },
+  {
+    "id": "remocn-sparkline-thread",
+    "entry": "registry/remocn/sparkline-thread/index.tsx",
+    "files": [
+      "registry/remocn/sparkline-thread/index.tsx",
+      "registry/remocn/sparkline-thread/timeline.ts"
+    ],
+    "symbol": "SparklineThread",
+    "label": "Sparkline Thread",
+    "props": {
+      "metric": "+212%",
+      "label": "weekly renders",
+      "stagger": 2,
+      "drawDuration": 42,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "sparkline-thread.js"
+  },
+  {
+    "id": "remocn-speed-lines",
+    "entry": "registry/remocn/speed-lines/index.tsx",
+    "files": [
+      "registry/remocn/speed-lines/index.tsx",
+      "registry/remocn/speed-lines/timeline.ts"
+    ],
+    "symbol": "SpeedLines",
+    "label": "Speed Lines",
+    "props": {
+      "mode": "trail",
+      "count": 12,
+      "weight": 2,
+      "spread": 96,
+      "duration": 14,
+      "bounce": 0.5,
+      "squash": 0.5,
+      "x": 0.5,
+      "y": 0.5,
+      "color": "#ffffff",
+      "seed": 1
+    },
+    "intent": "hook",
+    "frames": 55,
+    "bundle": "speed-lines.js"
+  },
+  {
+    "id": "remocn-speed-ramp-word",
+    "entry": "registry/remocn/speed-ramp-word/index.tsx",
+    "files": [
+      "registry/remocn/speed-ramp-word/index.tsx",
+      "registry/remocn/speed-ramp-word/timeline.ts"
+    ],
+    "symbol": "SpeedRampWord",
+    "label": "Speed Ramp Word",
+    "props": {
+      "text": "Everything changes in an instant.",
+      "keyWord": "instant",
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 121,
+    "bundle": "speed-ramp-word.js"
+  },
+  {
+    "id": "remocn-split-flash",
+    "entry": "registry/remocn/split-flash/index.tsx",
+    "files": [
+      "registry/remocn/split-flash/index.tsx",
+      "registry/remocn/split-flash/timeline.ts"
+    ],
+    "symbol": "SplitFlash",
+    "label": "Split Flash",
+    "props": {
+      "time": "1:12.408",
+      "delta": "−0.412",
+      "label": "Lap time",
+      "flashLabel": "Fastest lap",
+      "freezeAt": 42,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 96,
+    "bundle": "split-flash.js"
+  },
+  {
+    "id": "remocn-split-word",
+    "entry": "registry/remocn/split-word/index.tsx",
+    "files": [
+      "registry/remocn/split-word/index.tsx",
+      "registry/remocn/split-word/timeline.ts"
+    ],
+    "symbol": "SplitWord",
+    "label": "Split Word",
+    "props": {
+      "insert": "Available",
+      "stagger": 3,
+      "hold": 14,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 126,
+    "bundle": "split-word.js"
+  },
+  {
+    "id": "remocn-spring-scale-in",
+    "entry": "registry/remocn/spring-scale-in/index.tsx",
+    "files": [
+      "registry/remocn/spring-scale-in/index.tsx",
+      "registry/remocn/spring-scale-in/timeline.ts"
+    ],
+    "symbol": "SpringScaleIn",
+    "label": "Spring Scale In",
+    "props": {
+      "staggerDelay": 3,
+      "scaleFrom": 0.7,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "spring-scale-in.js"
+  },
+  {
+    "id": "remocn-squeeze-in",
+    "entry": "registry/remocn/squeeze-in/index.tsx",
+    "files": [
+      "registry/remocn/squeeze-in/index.tsx",
+      "registry/remocn/squeeze-in/timeline.ts"
+    ],
+    "symbol": "SqueezeIn",
+    "label": "Squeeze In",
+    "props": {
+      "fontSize": 72,
+      "stagger": 3,
+      "squeeze": 0.03,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "squeeze-in.js"
+  },
+  {
+    "id": "remocn-squiggle",
+    "entry": "registry/remocn/squiggle/index.tsx",
+    "files": [
+      "registry/remocn/squiggle/index.tsx",
+      "registry/remocn/squiggle/timeline.ts"
+    ],
+    "symbol": "Squiggle",
+    "label": "Squiggle",
+    "props": {
+      "shape": "wave",
+      "color": "#ffffff",
+      "weight": 3,
+      "amplitude": 14,
+      "wavelength": 48,
+      "length": 320,
+      "angle": 0,
+      "x": 0.375,
+      "y": 0.5,
+      "settle": 0.5,
+      "hold": 12
+    },
+    "intent": "hook",
+    "frames": 80,
+    "bundle": "squiggle.js"
+  },
+  {
+    "id": "remocn-stack-letters",
+    "entry": "registry/remocn/stack-letters/index.tsx",
+    "files": [
+      "registry/remocn/stack-letters/index.tsx",
+      "registry/remocn/stack-letters/timeline.ts"
+    ],
+    "symbol": "StackLetters",
+    "label": "Stack Letters",
+    "props": {
+      "stagger": 8,
+      "hold": 9,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 135,
+    "bundle": "stack-letters.js"
+  },
+  {
+    "id": "remocn-staggered-fade-up",
+    "entry": "registry/remocn/staggered-fade-up/index.tsx",
+    "files": [
+      "registry/remocn/staggered-fade-up/index.tsx",
+      "registry/remocn/staggered-fade-up/timeline.ts"
+    ],
+    "symbol": "StaggeredFadeUp",
+    "label": "Staggered Fade Up",
+    "props": {
+      "distance": 20,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "staggered-fade-up.js"
+  },
+  {
+    "id": "remocn-strikethrough-replace",
+    "entry": "registry/remocn/strikethrough-replace/index.tsx",
+    "files": [
+      "registry/remocn/strikethrough-replace/index.tsx",
+      "registry/remocn/strikethrough-replace/timeline.ts"
+    ],
+    "symbol": "StrikethroughReplace",
+    "label": "Strikethrough Replace",
+    "props": {
+      "lineColor": "#ff5e3a",
+      "color": "#171717"
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "strikethrough-replace.js"
+  },
+  {
+    "id": "remocn-string-art",
+    "entry": "registry/remocn/string-art/index.tsx",
+    "files": [
+      "registry/remocn/string-art/index.tsx",
+      "registry/remocn/string-art/timeline.ts"
+    ],
+    "symbol": "StringArt",
+    "label": "String Art",
+    "props": {
+      "pins": 200,
+      "from": 2,
+      "to": 4,
+      "morphFrames": 240,
+      "sweep": 0.08,
+      "threadOpacity": 0.42,
+      "background": "#111111",
+      "color": "#FFFFFF",
+      "accent": "#E5322D"
+    },
+    "intent": "hook",
+    "frames": 340,
+    "bundle": "string-art.js"
+  },
+  {
+    "id": "remocn-stripe-mask",
+    "entry": "registry/remocn/stripe-mask/index.tsx",
+    "files": [
+      "registry/remocn/stripe-mask/index.tsx",
+      "registry/remocn/stripe-mask/timeline.ts"
+    ],
+    "symbol": "StripeMask",
+    "label": "Stripe Mask",
+    "props": {
+      "title": "Faster. Every frame.",
+      "slant": 18,
+      "stagger": 5,
+      "hold": 10,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 130,
+    "bundle": "stripe-mask.js"
+  },
+  {
+    "id": "remocn-studio-reflection",
+    "entry": "registry/remocn/studio-reflection/index.tsx",
+    "files": [
+      "registry/remocn/studio-reflection/index.tsx",
+      "registry/remocn/studio-reflection/timeline.ts"
+    ],
+    "symbol": "StudioReflection",
+    "label": "Studio Reflection",
+    "props": {
+      "value": "250+",
+      "label": "launch-ready scenes, one command away",
+      "eyebrow": "In the library",
+      "captionAt": 50,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 120,
+    "bundle": "studio-reflection.js"
+  },
+  {
+    "id": "remocn-t-minus",
+    "entry": "registry/remocn/t-minus/index.tsx",
+    "files": [
+      "registry/remocn/t-minus/index.tsx",
+      "registry/remocn/t-minus/timeline.ts"
+    ],
+    "symbol": "TMinus",
+    "label": "T Minus",
+    "props": {
+      "title": "Liftoff",
+      "stage": "Stage 1",
+      "status": "Go",
+      "from": 10,
+      "beat": 8,
+      "bloom": 1,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "t-minus.js"
+  },
+  {
+    "id": "remocn-tally-marks",
+    "entry": "registry/remocn/tally-marks/index.tsx",
+    "files": [
+      "registry/remocn/tally-marks/index.tsx",
+      "registry/remocn/tally-marks/timeline.ts"
+    ],
+    "symbol": "TallyMarks",
+    "label": "Tally Marks",
+    "props": {
+      "label": "videos rendered on launch day",
+      "value": 1240,
+      "rows": 4,
+      "groupsPerRow": 9,
+      "strokeWidth": 9,
+      "stagger": 2,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 180,
+    "bundle": "tally-marks.js"
+  },
+  {
+    "id": "remocn-thin-slab",
+    "entry": "registry/remocn/thin-slab/index.tsx",
+    "files": [
+      "registry/remocn/thin-slab/index.tsx",
+      "registry/remocn/thin-slab/timeline.ts"
+    ],
+    "symbol": "ThinSlab",
+    "label": "Thin Slab",
+    "props": {
+      "accent": "#3B5BFD",
+      "title": "Time to your first launch video",
+      "radius": 14,
+      "squeezeDuration": 36
+    },
+    "intent": "number",
+    "frames": 135,
+    "bundle": "thin-slab.js"
+  },
+  {
+    "id": "remocn-timer-duel",
+    "entry": "registry/remocn/timer-duel/index.tsx",
+    "files": [
+      "registry/remocn/timer-duel/index.tsx",
+      "registry/remocn/timer-duel/timeline.ts"
+    ],
+    "symbol": "TimerDuel",
+    "label": "Timer Duel",
+    "props": {
+      "accent": "#3B5BFD",
+      "beforeLabel": "Before",
+      "before": 2718.4,
+      "after": 70.9,
+      "chase": 50
+    },
+    "intent": "number",
+    "frames": 170,
+    "bundle": "timer-duel.js"
+  },
+  {
+    "id": "remocn-top-down-letters",
+    "entry": "registry/remocn/top-down-letters/index.tsx",
+    "files": [
+      "registry/remocn/top-down-letters/index.tsx",
+      "registry/remocn/top-down-letters/timeline.ts"
+    ],
+    "symbol": "TopDownLetters",
+    "label": "Top-Down Letters",
+    "props": {
+      "staggerDelay": 3,
+      "distance": 46,
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "top-down-letters.js"
+  },
+  {
+    "id": "remocn-topo-lines",
+    "entry": "registry/remocn/topo-lines/index.tsx",
+    "files": [
+      "registry/remocn/topo-lines/index.tsx"
+    ],
+    "symbol": "TopoLines",
+    "label": "Topo Lines",
+    "props": {
+      "levels": 16,
+      "peaks": 3,
+      "highlight": 9,
+      "indexEvery": 4,
+      "loopFrames": 300,
+      "seed": 2,
+      "background": "#111111",
+      "color": "#FFFFFF",
+      "accent": "#E5322D"
+    },
+    "intent": "hook",
+    "frames": 300,
+    "bundle": "topo-lines.js"
+  },
+  {
+    "id": "remocn-torn-edge",
+    "entry": "registry/remocn/torn-edge/index.tsx",
+    "files": [
+      "registry/remocn/torn-edge/index.tsx",
+      "registry/remocn/torn-edge/timeline.ts"
+    ],
+    "symbol": "TornEdge",
+    "label": "Torn Edge",
+    "props": {
+      "title": "Make it yours.",
+      "tear": 34,
+      "spread": 0.205,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 110,
+    "bundle": "torn-edge.js"
+  },
+  {
+    "id": "remocn-tracking-in",
+    "entry": "registry/remocn/tracking-in/index.tsx",
+    "files": [
+      "registry/remocn/tracking-in/index.tsx",
+      "registry/remocn/tracking-in/timeline.ts"
+    ],
+    "symbol": "TrackingIn",
+    "label": "Tracking In",
+    "props": {
+      "startTracking": 0.5,
+      "startBlur": 12,
+      "fontSize": 96,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "tracking-in.js"
+  },
+  {
+    "id": "remocn-treemap-split",
+    "entry": "registry/remocn/treemap-split/index.tsx",
+    "files": [
+      "registry/remocn/treemap-split/index.tsx",
+      "registry/remocn/treemap-split/timeline.ts"
+    ],
+    "symbol": "TreemapSplit",
+    "label": "Treemap Split",
+    "props": {
+      "accent": "#3B5BFD",
+      "split": 22,
+      "radius": 6
+    },
+    "intent": "number",
+    "frames": 175,
+    "bundle": "treemap-split.js"
+  },
+  {
+    "id": "remocn-trim-burst",
+    "entry": "registry/remocn/trim-burst/index.tsx",
+    "files": [
+      "registry/remocn/trim-burst/index.tsx",
+      "registry/remocn/trim-burst/timeline.ts"
+    ],
+    "symbol": "TrimBurst",
+    "label": "Trim Burst",
+    "props": {
+      "count": 8,
+      "innerRadius": 16,
+      "reach": 64,
+      "strokeLength": 56,
+      "weight": 2,
+      "rotation": 0,
+      "spread": 360,
+      "jitter": 0.5,
+      "cap": "round",
+      "color": "#ffffff",
+      "seed": 1,
+      "x": 0.5,
+      "y": 0.5
+    },
+    "intent": "hook",
+    "frames": 42,
+    "bundle": "trim-burst.js"
+  },
+  {
+    "id": "remocn-truchet-flip",
+    "entry": "registry/remocn/truchet-flip/index.tsx",
+    "files": [
+      "registry/remocn/truchet-flip/index.tsx",
+      "registry/remocn/truchet-flip/timeline.ts"
+    ],
+    "symbol": "TruchetFlip",
+    "label": "Truchet Flip",
+    "props": {
+      "tiles": 10,
+      "weight": 0.2,
+      "passes": 2,
+      "waveMode": "radial",
+      "resolve": "rings",
+      "variant": "stroke",
+      "color": "#ffffff",
+      "secondaryColor": "#ffffff",
+      "seed": 1
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "truchet-flip.js"
+  },
+  {
+    "id": "remocn-type-fossil",
+    "entry": "registry/remocn/type-fossil/index.tsx",
+    "files": [
+      "registry/remocn/type-fossil/index.tsx",
+      "registry/remocn/type-fossil/timeline.ts"
+    ],
+    "symbol": "TypeFossil",
+    "label": "Type Fossil",
+    "props": {
+      "layers": 16,
+      "depth": 100,
+      "fontSize": 220,
+      "color": "#302b26",
+      "accentColor": "#a800b7",
+      "backgroundColor": "#eeeae2"
+    },
+    "intent": "hook",
+    "frames": 208,
+    "bundle": "type-fossil.js"
+  },
+  {
+    "id": "remocn-type-repeater",
+    "entry": "registry/remocn/type-repeater/index.tsx",
+    "files": [
+      "registry/remocn/type-repeater/index.tsx",
+      "registry/remocn/type-repeater/timeline.ts"
+    ],
+    "symbol": "TypeRepeater",
+    "label": "Type Repeater",
+    "props": {
+      "text": "Repeat",
+      "mode": "tunnel",
+      "accent": "#fafafa",
+      "copies": 12,
+      "fontSize": 110
+    },
+    "intent": "hook",
+    "frames": 100,
+    "bundle": "type-repeater.js"
+  },
+  {
+    "id": "remocn-type-wall",
+    "entry": "registry/remocn/type-wall/index.tsx",
+    "files": [
+      "registry/remocn/type-wall/index.tsx",
+      "registry/remocn/type-wall/timeline.ts"
+    ],
+    "symbol": "TypeWall",
+    "label": "Type Wall",
+    "props": {
+      "text": "MOTION",
+      "separator": "·",
+      "color": "#fafafa",
+      "fontSize": 64,
+      "seed": 7
+    },
+    "intent": "hook",
+    "frames": 150,
+    "bundle": "type-wall.js"
+  },
+  {
+    "id": "remocn-typed-split-wipe",
+    "entry": "registry/remocn/typed-split-wipe/index.tsx",
+    "files": [
+      "registry/remocn/typed-split-wipe/index.tsx",
+      "registry/remocn/typed-split-wipe/timeline.ts"
+    ],
+    "symbol": "TypedSplitWipe",
+    "label": "Typed Split Wipe",
+    "props": {
+      "exitAt": 50,
+      "wordStagger": 4,
+      "anchorShift": -72,
+      "fontSize": 42,
+      "color": "#e8e8e8",
+      "prefix": "Meet the",
+      "anchor": "next",
+      "suffix": "reading session"
+    },
+    "intent": "hook",
+    "frames": 75,
+    "bundle": "typed-split-wipe.js"
+  },
+  {
+    "id": "remocn-typo-fix",
+    "entry": "registry/remocn/typo-fix/index.tsx",
+    "files": [
+      "registry/remocn/typo-fix/index.tsx",
+      "registry/remocn/typo-fix/timeline.ts"
+    ],
+    "symbol": "TypoFix",
+    "label": "Typo Fix",
+    "props": {
+      "before": "",
+      "fixAt": 44,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 116,
+    "bundle": "typo-fix.js"
+  },
+  {
+    "id": "remocn-unit-grid",
+    "entry": "registry/remocn/unit-grid/index.tsx",
+    "files": [
+      "registry/remocn/unit-grid/index.tsx",
+      "registry/remocn/unit-grid/timeline.ts"
+    ],
+    "symbol": "UnitGrid",
+    "label": "Unit Grid",
+    "props": {
+      "accent": "#3B5BFD",
+      "caption": "1 in 3 teams ship weekly",
+      "total": 100,
+      "highlighted": 33,
+      "flip": 10,
+      "dotSize": 0.34
+    },
+    "intent": "number",
+    "frames": 130,
+    "bundle": "unit-grid.js"
+  },
+  {
+    "id": "remocn-waveform-title",
+    "entry": "registry/remocn/waveform-title/index.tsx",
+    "files": [
+      "registry/remocn/waveform-title/index.tsx",
+      "registry/remocn/waveform-title/timeline.ts"
+    ],
+    "symbol": "WaveformTitle",
+    "label": "Waveform Title",
+    "props": {
+      "accentWords": 1,
+      "stagger": 4,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 140,
+    "bundle": "waveform-title.js"
+  },
+  {
+    "id": "remocn-weight-wave",
+    "entry": "registry/remocn/weight-wave/index.tsx",
+    "files": [
+      "registry/remocn/weight-wave/index.tsx",
+      "registry/remocn/weight-wave/timeline.ts"
+    ],
+    "symbol": "WeightWave",
+    "label": "Weight Wave",
+    "props": {
+      "from": 100,
+      "peak": 500,
+      "settle": 460,
+      "waves": 2,
+      "waveLength": 46,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 165,
+    "bundle": "weight-wave.js"
+  },
+  {
+    "id": "remocn-word-acts",
+    "entry": "registry/remocn/word-acts/index.tsx",
+    "files": [
+      "registry/remocn/word-acts/index.tsx",
+      "registry/remocn/word-acts/timeline.ts"
+    ],
+    "symbol": "WordActs",
+    "label": "Word Acts",
+    "props": {
+      "hold": 32,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 176,
+    "bundle": "word-acts.js"
+  },
+  {
+    "id": "remocn-word-insert",
+    "entry": "registry/remocn/word-insert/index.tsx",
+    "files": [
+      "registry/remocn/word-insert/index.tsx",
+      "registry/remocn/word-insert/timeline.ts"
+    ],
+    "symbol": "WordInsert",
+    "label": "Word Insert",
+    "props": {
+      "beat": 50,
+      "stagger": 3,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 174,
+    "bundle": "word-insert.js"
+  },
+  {
+    "id": "remocn-word-ladder",
+    "entry": "registry/remocn/word-ladder/index.tsx",
+    "files": [
+      "registry/remocn/word-ladder/index.tsx",
+      "registry/remocn/word-ladder/timeline.ts"
+    ],
+    "symbol": "WordLadder",
+    "label": "Word Ladder",
+    "props": {
+      "rung": 24,
+      "stagger": 3,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 186,
+    "bundle": "word-ladder.js"
+  },
+  {
+    "id": "remocn-word-push",
+    "entry": "registry/remocn/word-push/index.tsx",
+    "files": [
+      "registry/remocn/word-push/index.tsx",
+      "registry/remocn/word-push/timeline.ts"
+    ],
+    "symbol": "WordPush",
+    "label": "Word Push",
+    "props": {
+      "fontSize": 72,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "word-push.js"
+  },
+  {
+    "id": "remocn-word-stack",
+    "entry": "registry/remocn/word-stack/index.tsx",
+    "files": [
+      "registry/remocn/word-stack/index.tsx",
+      "registry/remocn/word-stack/timeline.ts"
+    ],
+    "symbol": "WordStack",
+    "label": "Word Stack",
+    "props": {
+      "beat": 17,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 140,
+    "bundle": "word-stack.js"
+  },
+  {
+    "id": "remocn-word-stream",
+    "entry": "registry/remocn/word-stream/index.tsx",
+    "files": [
+      "registry/remocn/word-stream/index.tsx",
+      "registry/remocn/word-stream/timeline.ts"
+    ],
+    "symbol": "WordStream",
+    "label": "Word Stream",
+    "props": {
+      "fontSize": 72,
+      "drift": 2,
+      "color": "#171717",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 100,
+    "bundle": "word-stream.js"
+  },
+  {
+    "id": "remocn-wrapped-squash",
+    "entry": "registry/remocn/wrapped-squash/index.tsx",
+    "files": [
+      "registry/remocn/wrapped-squash/index.tsx",
+      "registry/remocn/wrapped-squash/timeline.ts"
+    ],
+    "symbol": "WrappedSquash",
+    "label": "Wrapped Squash",
+    "props": {
+      "beat": 26,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 135,
+    "bundle": "wrapped-squash.js"
+  },
+  {
+    "id": "remocn-blueprint",
+    "entry": "registry/remocn/blueprint/index.tsx",
+    "files": [
+      "registry/remocn/blueprint/index.tsx",
+      "registry/remocn/blueprint/timeline.ts"
+    ],
+    "symbol": "Blueprint",
+    "label": "Blueprint",
+    "props": {
+      "blueprintColor": "#173C8F",
+      "lineColor": "#FFFFFF",
+      "calloutColor": "#E5322D",
+      "productColor": "#E5322D",
+      "background": "#FFFFFF"
+    },
+    "intent": "hook",
+    "frames": 75,
+    "bundle": "blueprint.js"
+  },
+  {
+    "id": "remocn-brick-mosaic",
+    "entry": "registry/remocn/brick-mosaic/index.tsx",
+    "files": [
+      "registry/remocn/brick-mosaic/index.tsx",
+      "registry/remocn/brick-mosaic/timeline.ts"
+    ],
+    "symbol": "BrickMosaic",
+    "label": "Brick Mosaic",
+    "props": {
+      "cols": 24,
+      "rows": 14,
+      "rowDelay": 3,
+      "background": "#111111"
+    },
+    "intent": "hook",
+    "frames": 85,
+    "bundle": "brick-mosaic.js"
+  },
+  {
+    "id": "remocn-confetti",
+    "entry": "registry/remocn/confetti/index.tsx",
+    "files": [
+      "registry/remocn/confetti/index.tsx",
+      "registry/remocn/confetti/timeline.ts"
+    ],
+    "symbol": "Confetti",
+    "label": "Confetti",
+    "props": {
+      "particleCount": 140,
+      "power": 17,
+      "gravity": 0.45,
+      "size": 13,
+      "seed": 1
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "confetti.js"
+  },
+  {
+    "id": "remocn-cursor-gravity",
+    "entry": "registry/remocn/cursor-gravity/index.tsx",
+    "files": [
+      "registry/remocn/cursor-gravity/index.tsx",
+      "registry/remocn/cursor-gravity/timeline.ts"
+    ],
+    "symbol": "CursorGravity",
+    "label": "Cursor Gravity",
+    "props": {
+      "label": "Create something",
+      "tension": 1,
+      "cursorColor": "#fffaf0",
+      "color": "#fffaf0",
+      "textColor": "#32153c",
+      "backgroundColor": "#a800b7"
+    },
+    "intent": "hook",
+    "frames": 180,
+    "bundle": "cursor-gravity.js"
+  },
+  {
+    "id": "remocn-diagonal-split",
+    "entry": "registry/remocn/diagonal-split/index.tsx",
+    "files": [
+      "registry/remocn/diagonal-split/index.tsx"
+    ],
+    "symbol": "DiagonalSplit",
+    "label": "Diagonal Split",
+    "props": {
+      "from": "Built in a weekend",
+      "to": "Launched on Monday",
+      "angle": 28,
+      "move": 36,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 100,
+    "bundle": "diagonal-split.js"
+  },
+  {
+    "id": "remocn-fluted-glass",
+    "entry": "registry/remocn/fluted-glass/index.tsx",
+    "files": [
+      "registry/remocn/fluted-glass/index.tsx",
+      "registry/remocn/fluted-glass/timeline.ts"
+    ],
+    "symbol": "FlutedGlass",
+    "label": "Fluted Glass",
+    "props": {
+      "title": "In focus.",
+      "fluteWidth": 26,
+      "sweep": 46,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 145,
+    "bundle": "fluted-glass.js"
+  },
+  {
+    "id": "remocn-frosted-clear",
+    "entry": "registry/remocn/frosted-clear/index.tsx",
+    "files": [
+      "registry/remocn/frosted-clear/index.tsx",
+      "registry/remocn/frosted-clear/timeline.ts"
+    ],
+    "symbol": "FrostedClear",
+    "label": "Frosted Clear",
+    "props": {
+      "title": "10×",
+      "kicker": "Faster renders",
+      "clear": 64,
+      "blur": 30,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 130,
+    "bundle": "frosted-clear.js"
+  },
+  {
+    "id": "remocn-hairline-open",
+    "entry": "registry/remocn/hairline-open/index.tsx",
+    "files": [
+      "registry/remocn/hairline-open/index.tsx"
+    ],
+    "symbol": "HairlineOpen",
+    "label": "Hairline Open",
+    "props": {
+      "accent": "#3B5BFD",
+      "from": "Write the story",
+      "to": "Ship the film",
+      "hold": 10
+    },
+    "intent": "hook",
+    "frames": 105,
+    "bundle": "hairline-open.js"
+  },
+  {
+    "id": "remocn-halftone-cut",
+    "entry": "registry/remocn/halftone-cut/index.tsx",
+    "files": [
+      "registry/remocn/halftone-cut/index.tsx"
+    ],
+    "symbol": "HalftoneCut",
+    "label": "Halftone Cut",
+    "props": {
+      "accent": "#3B5BFD",
+      "from": "Draft one",
+      "to": "Final cut",
+      "spread": 34,
+      "dotSize": 20
+    },
+    "intent": "hook",
+    "frames": 108,
+    "bundle": "halftone-cut.js"
+  },
+  {
+    "id": "remocn-heat-trace",
+    "entry": "registry/remocn/heat-trace/index.tsx",
+    "files": [
+      "registry/remocn/heat-trace/index.tsx",
+      "registry/remocn/heat-trace/timeline.ts"
+    ],
+    "symbol": "HeatTrace",
+    "label": "Heat Trace",
+    "props": {
+      "eyebrow": "",
+      "pass": 56,
+      "stagger": 2,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "heat-trace.js"
+  },
+  {
+    "id": "remocn-keystroke",
+    "entry": "registry/remocn/keystroke/index.tsx",
+    "files": [
+      "registry/remocn/keystroke/index.tsx",
+      "registry/remocn/keystroke/timeline.ts"
+    ],
+    "symbol": "Keystroke",
+    "label": "Keystroke",
+    "props": {
+      "platform": "mac",
+      "accent": "#0a84ff",
+      "size": 64,
+      "linger": 30,
+      "x": 0.5,
+      "y": 0.86
+    },
+    "intent": "hook",
+    "frames": 180,
+    "bundle": "keystroke.js"
+  },
+  {
+    "id": "remocn-led-ticker",
+    "entry": "registry/remocn/led-ticker/index.tsx",
+    "files": [
+      "registry/remocn/led-ticker/index.tsx",
+      "registry/remocn/led-ticker/timeline.ts"
+    ],
+    "symbol": "LedTicker",
+    "label": "Led Ticker",
+    "props": {
+      "scroll": 54,
+      "dotSize": 0.45,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 130,
+    "bundle": "led-ticker.js"
+  },
+  {
+    "id": "remocn-long-shadow",
+    "entry": "registry/remocn/long-shadow/index.tsx",
+    "files": [
+      "registry/remocn/long-shadow/index.tsx",
+      "registry/remocn/long-shadow/timeline.ts"
+    ],
+    "symbol": "LongShadow",
+    "label": "Long Shadow",
+    "props": {
+      "angleFrom": 45,
+      "angleTo": 135,
+      "fade": 0,
+      "shadowColor": "#ECEAE6",
+      "background": "#FFFFFF",
+      "iconColor": "#E5322D",
+      "checkColor": "#FFFFFF"
+    },
+    "intent": "hook",
+    "frames": 70,
+    "bundle": "long-shadow.js"
+  },
+  {
+    "id": "remocn-radial-burst",
+    "entry": "registry/remocn/radial-burst/index.tsx",
+    "files": [
+      "registry/remocn/radial-burst/index.tsx",
+      "registry/remocn/radial-burst/timeline.ts"
+    ],
+    "symbol": "RadialBurst",
+    "label": "Radial Burst",
+    "props": {
+      "segments": 8,
+      "radius": 210,
+      "thickness": 30,
+      "rotation": 135,
+      "intensity": 1,
+      "twist": 110,
+      "echoes": 3,
+      "color": "#ffffff",
+      "accentColor": "#f4e4a7",
+      "backgroundColor": "#a800b7"
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "radial-burst.js"
+  },
+  {
+    "id": "remocn-replay-wipe",
+    "entry": "registry/remocn/replay-wipe/index.tsx",
+    "files": [
+      "registry/remocn/replay-wipe/index.tsx"
+    ],
+    "symbol": "ReplayWipe",
+    "label": "Replay Wipe",
+    "props": {
+      "liveLabel": "LIVE",
+      "replayLabel": "REPLAY",
+      "slowMoLabel": "Super slow-mo",
+      "wipeLength": 18,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 132,
+    "bundle": "replay-wipe.js"
+  },
+  {
+    "id": "remocn-simulated-cursor",
+    "entry": "registry/remocn/simulated-cursor/index.tsx",
+    "files": [
+      "registry/remocn/simulated-cursor/index.tsx",
+      "registry/remocn/simulated-cursor/timeline.ts"
+    ],
+    "symbol": "SimulatedCursor",
+    "label": "Simulated Cursor",
+    "props": {
+      "color": "#ffffff",
+      "size": 32
+    },
+    "intent": "hook",
+    "frames": 150,
+    "bundle": "simulated-cursor.js"
+  },
+  {
+    "id": "remocn-squircle-wave",
+    "entry": "registry/remocn/squircle-wave/index.tsx",
+    "files": [
+      "registry/remocn/squircle-wave/index.tsx",
+      "registry/remocn/squircle-wave/timeline.ts"
+    ],
+    "symbol": "SquircleWave",
+    "label": "Squircle Wave",
+    "props": {
+      "sweep": 70,
+      "angle": 16,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "squircle-wave.js"
+  },
+  {
+    "id": "remocn-tile-wave",
+    "entry": "registry/remocn/tile-wave/index.tsx",
+    "files": [
+      "registry/remocn/tile-wave/index.tsx"
+    ],
+    "symbol": "TileWave",
+    "label": "Tile Wave",
+    "props": {
+      "from": "Idea.",
+      "to": "Shipped.",
+      "rows": 8,
+      "spread": 26,
+      "swap": 22,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 94,
+    "bundle": "tile-wave.js"
+  },
+  {
+    "id": "remocn-caption-active-pop",
+    "entry": "registry/remocn/caption-active-pop/index.tsx",
+    "files": [
+      "registry/remocn/caption-active-pop/index.tsx"
+    ],
+    "label": "Caption Active Pop",
+    "symbol": "CaptionActivePop",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-blur-in",
+    "entry": "registry/remocn/caption-blur-in/index.tsx",
+    "files": [
+      "registry/remocn/caption-blur-in/index.tsx"
+    ],
+    "label": "Caption Blur In",
+    "symbol": "CaptionBlurIn",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-bounce-in",
+    "entry": "registry/remocn/caption-bounce-in/index.tsx",
+    "files": [
+      "registry/remocn/caption-bounce-in/index.tsx"
+    ],
+    "label": "Caption Bounce In",
+    "symbol": "CaptionBounceIn",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-cube",
+    "entry": "registry/remocn/caption-cube/index.tsx",
+    "files": [
+      "registry/remocn/caption-cube/index.tsx"
+    ],
+    "label": "Caption Cube",
+    "symbol": "CaptionCube",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-dim-progress",
+    "entry": "registry/remocn/caption-dim-progress/index.tsx",
+    "files": [
+      "registry/remocn/caption-dim-progress/index.tsx"
+    ],
+    "label": "Caption Dim Progress",
+    "symbol": "CaptionDimProgress",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-drop",
+    "entry": "registry/remocn/caption-drop/index.tsx",
+    "files": [
+      "registry/remocn/caption-drop/index.tsx"
+    ],
+    "label": "Caption Drop",
+    "symbol": "CaptionDrop",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-karaoke",
+    "entry": "registry/remocn/caption-karaoke/index.tsx",
+    "files": [
+      "registry/remocn/caption-karaoke/index.tsx"
+    ],
+    "label": "Caption Karaoke",
+    "symbol": "CaptionKaraoke",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-label-maker",
+    "entry": "registry/remocn/caption-label-maker/index.tsx",
+    "files": [
+      "registry/remocn/caption-label-maker/index.tsx"
+    ],
+    "label": "Caption Label Maker",
+    "symbol": "CaptionLabelMaker",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-outline",
+    "entry": "registry/remocn/caption-outline/index.tsx",
+    "files": [
+      "registry/remocn/caption-outline/index.tsx"
+    ],
+    "label": "Caption Outline",
+    "symbol": "CaptionOutline",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-prosody",
+    "entry": "registry/remocn/caption-prosody/index.tsx",
+    "files": [
+      "registry/remocn/caption-prosody/index.tsx"
+    ],
+    "label": "Caption Prosody",
+    "symbol": "CaptionProsody",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-rise",
+    "entry": "registry/remocn/caption-rise/index.tsx",
+    "files": [
+      "registry/remocn/caption-rise/index.tsx"
+    ],
+    "label": "Caption Rise",
+    "symbol": "CaptionRise",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-scramble",
+    "entry": "registry/remocn/caption-scramble/index.tsx",
+    "files": [
+      "registry/remocn/caption-scramble/index.tsx"
+    ],
+    "label": "Caption Scramble",
+    "symbol": "CaptionScramble",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-slot",
+    "entry": "registry/remocn/caption-slot/index.tsx",
+    "files": [
+      "registry/remocn/caption-slot/index.tsx"
+    ],
+    "label": "Caption Slot",
+    "symbol": "CaptionSlot",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-speaker",
+    "entry": "registry/remocn/caption-speaker/index.tsx",
+    "files": [
+      "registry/remocn/caption-speaker/index.tsx"
+    ],
+    "label": "Caption Speaker",
+    "symbol": "CaptionSpeaker",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-split-flap",
+    "entry": "registry/remocn/caption-split-flap/index.tsx",
+    "files": [
+      "registry/remocn/caption-split-flap/index.tsx"
+    ],
+    "label": "Caption Split Flap",
+    "symbol": "CaptionSplitFlap",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-stack",
+    "entry": "registry/remocn/caption-stack/index.tsx",
+    "files": [
+      "registry/remocn/caption-stack/index.tsx"
+    ],
+    "label": "Caption Stack",
+    "symbol": "CaptionStack",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-stamp",
+    "entry": "registry/remocn/caption-stamp/index.tsx",
+    "files": [
+      "registry/remocn/caption-stamp/index.tsx"
+    ],
+    "label": "Caption Stamp",
+    "symbol": "CaptionStamp",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-subtitle",
+    "entry": "registry/remocn/caption-subtitle/index.tsx",
+    "files": [
+      "registry/remocn/caption-subtitle/index.tsx"
+    ],
+    "label": "Caption Subtitle",
+    "symbol": "CaptionSubtitle",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-teleprompter",
+    "entry": "registry/remocn/caption-teleprompter/index.tsx",
+    "files": [
+      "registry/remocn/caption-teleprompter/index.tsx"
+    ],
+    "label": "Caption Teleprompter",
+    "symbol": "CaptionTeleprompter",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-timeline",
+    "entry": "registry/remocn/caption-timeline/index.tsx",
+    "files": [
+      "registry/remocn/caption-timeline/index.tsx"
+    ],
+    "label": "Caption Timeline",
+    "symbol": "CaptionTimeline",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-weight",
+    "entry": "registry/remocn/caption-weight/index.tsx",
+    "files": [
+      "registry/remocn/caption-weight/index.tsx"
+    ],
+    "label": "Caption Weight",
+    "symbol": "CaptionWeight",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-word-pop",
+    "entry": "registry/remocn/caption-word-pop/index.tsx",
+    "files": [
+      "registry/remocn/caption-word-pop/index.tsx"
+    ],
+    "label": "Caption Word Pop",
+    "symbol": "CaptionWordPop",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-icon-activity",
+    "entry": "registry/remocn-icons/icon-activity/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-activity/index.tsx"
+    ],
+    "label": "Activity",
+    "symbol": "ActivityIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": true,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 90
+  },
+  {
+    "id": "remocn-icon-alert-triangle",
+    "entry": "registry/remocn-icons/icon-alert-triangle/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-alert-triangle/index.tsx"
+    ],
+    "label": "Alert Triangle",
+    "symbol": "AlertTriangleIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-arrow-down",
+    "entry": "registry/remocn-icons/icon-arrow-down/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-arrow-down/index.tsx"
+    ],
+    "label": "Arrow Down",
+    "symbol": "ArrowDownIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-arrow-left",
+    "entry": "registry/remocn-icons/icon-arrow-left/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-arrow-left/index.tsx"
+    ],
+    "label": "Arrow Left",
+    "symbol": "ArrowLeftIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-arrow-right",
+    "entry": "registry/remocn-icons/icon-arrow-right/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-arrow-right/index.tsx"
+    ],
+    "label": "Arrow Right",
+    "symbol": "ArrowRightIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-arrow-up",
+    "entry": "registry/remocn-icons/icon-arrow-up/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-arrow-up/index.tsx"
+    ],
+    "label": "Arrow Up",
+    "symbol": "ArrowUpIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-at-sign",
+    "entry": "registry/remocn-icons/icon-at-sign/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-at-sign/index.tsx"
+    ],
+    "label": "At Sign",
+    "symbol": "AtSignIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-award",
+    "entry": "registry/remocn-icons/icon-award/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-award/index.tsx"
+    ],
+    "label": "Award",
+    "symbol": "AwardIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-bar-chart-3",
+    "entry": "registry/remocn-icons/icon-bar-chart-3/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-bar-chart-3/index.tsx"
+    ],
+    "label": "Bar Chart 3",
+    "symbol": "BarChart3Icon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 80
+  },
+  {
+    "id": "remocn-icon-bell",
+    "entry": "registry/remocn-icons/icon-bell/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-bell/index.tsx"
+    ],
+    "label": "Bell",
+    "symbol": "BellIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-bookmark",
+    "entry": "registry/remocn-icons/icon-bookmark/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-bookmark/index.tsx"
+    ],
+    "label": "Bookmark",
+    "symbol": "BookmarkIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-calendar",
+    "entry": "registry/remocn-icons/icon-calendar/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-calendar/index.tsx"
+    ],
+    "label": "Calendar",
+    "symbol": "CalendarIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-camera",
+    "entry": "registry/remocn-icons/icon-camera/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-camera/index.tsx"
+    ],
+    "label": "Camera",
+    "symbol": "CameraIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-check",
+    "entry": "registry/remocn-icons/icon-check/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-check/index.tsx"
+    ],
+    "label": "Check",
+    "symbol": "CheckIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-check-circle",
+    "entry": "registry/remocn-icons/icon-check-circle/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-check-circle/index.tsx"
+    ],
+    "label": "Check Circle",
+    "symbol": "CheckCircleIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-chevron-down",
+    "entry": "registry/remocn-icons/icon-chevron-down/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-chevron-down/index.tsx"
+    ],
+    "label": "Chevron Down",
+    "symbol": "ChevronDownIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-chevron-left",
+    "entry": "registry/remocn-icons/icon-chevron-left/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-chevron-left/index.tsx"
+    ],
+    "label": "Chevron Left",
+    "symbol": "ChevronLeftIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-chevron-right",
+    "entry": "registry/remocn-icons/icon-chevron-right/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-chevron-right/index.tsx"
+    ],
+    "label": "Chevron Right",
+    "symbol": "ChevronRightIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-chevron-up",
+    "entry": "registry/remocn-icons/icon-chevron-up/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-chevron-up/index.tsx"
+    ],
+    "label": "Chevron Up",
+    "symbol": "ChevronUpIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-clock",
+    "entry": "registry/remocn-icons/icon-clock/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-clock/index.tsx"
+    ],
+    "label": "Clock",
+    "symbol": "ClockIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": true,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 90
+  },
+  {
+    "id": "remocn-icon-cloud",
+    "entry": "registry/remocn-icons/icon-cloud/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-cloud/index.tsx"
+    ],
+    "label": "Cloud",
+    "symbol": "CloudIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-code",
+    "entry": "registry/remocn-icons/icon-code/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-code/index.tsx"
+    ],
+    "label": "Code",
+    "symbol": "CodeIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-copy",
+    "entry": "registry/remocn-icons/icon-copy/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-copy/index.tsx"
+    ],
+    "label": "Copy",
+    "symbol": "CopyIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-credit-card",
+    "entry": "registry/remocn-icons/icon-credit-card/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-credit-card/index.tsx"
+    ],
+    "label": "Credit Card",
+    "symbol": "CreditCardIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-crown",
+    "entry": "registry/remocn-icons/icon-crown/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-crown/index.tsx"
+    ],
+    "label": "Crown",
+    "symbol": "CrownIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-database",
+    "entry": "registry/remocn-icons/icon-database/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-database/index.tsx"
+    ],
+    "label": "Database",
+    "symbol": "DatabaseIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 80
+  },
+  {
+    "id": "remocn-icon-dollar-sign",
+    "entry": "registry/remocn-icons/icon-dollar-sign/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-dollar-sign/index.tsx"
+    ],
+    "label": "Dollar Sign",
+    "symbol": "DollarSignIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-download",
+    "entry": "registry/remocn-icons/icon-download/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-download/index.tsx"
+    ],
+    "label": "Download",
+    "symbol": "DownloadIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-external-link",
+    "entry": "registry/remocn-icons/icon-external-link/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-external-link/index.tsx"
+    ],
+    "label": "External Link",
+    "symbol": "ExternalLinkIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-eye",
+    "entry": "registry/remocn-icons/icon-eye/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-eye/index.tsx"
+    ],
+    "label": "Eye",
+    "symbol": "EyeIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-eye-off",
+    "entry": "registry/remocn-icons/icon-eye-off/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-eye-off/index.tsx"
+    ],
+    "label": "Eye Off",
+    "symbol": "EyeOffIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-file-text",
+    "entry": "registry/remocn-icons/icon-file-text/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-file-text/index.tsx"
+    ],
+    "label": "File Text",
+    "symbol": "FileTextIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 80
+  },
+  {
+    "id": "remocn-icon-filter",
+    "entry": "registry/remocn-icons/icon-filter/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-filter/index.tsx"
+    ],
+    "label": "Filter",
+    "symbol": "FilterIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-flame",
+    "entry": "registry/remocn-icons/icon-flame/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-flame/index.tsx"
+    ],
+    "label": "Flame",
+    "symbol": "FlameIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": true,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 90
+  },
+  {
+    "id": "remocn-icon-folder",
+    "entry": "registry/remocn-icons/icon-folder/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-folder/index.tsx"
+    ],
+    "label": "Folder",
+    "symbol": "FolderIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-gem",
+    "entry": "registry/remocn-icons/icon-gem/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-gem/index.tsx"
+    ],
+    "label": "Gem",
+    "symbol": "GemIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 80
+  },
+  {
+    "id": "remocn-icon-gift",
+    "entry": "registry/remocn-icons/icon-gift/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-gift/index.tsx"
+    ],
+    "label": "Gift",
+    "symbol": "GiftIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 80
+  },
+  {
+    "id": "remocn-icon-globe",
+    "entry": "registry/remocn-icons/icon-globe/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-globe/index.tsx"
+    ],
+    "label": "Globe",
+    "symbol": "GlobeIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": true,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 90
+  },
+  {
+    "id": "remocn-icon-heart",
+    "entry": "registry/remocn-icons/icon-heart/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-heart/index.tsx"
+    ],
+    "label": "Heart",
+    "symbol": "HeartIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-help-circle",
+    "entry": "registry/remocn-icons/icon-help-circle/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-help-circle/index.tsx"
+    ],
+    "label": "Help Circle",
+    "symbol": "HelpCircleIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-home",
+    "entry": "registry/remocn-icons/icon-home/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-home/index.tsx"
+    ],
+    "label": "Home",
+    "symbol": "HomeIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-image",
+    "entry": "registry/remocn-icons/icon-image/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-image/index.tsx"
+    ],
+    "label": "Image",
+    "symbol": "ImageIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-inbox",
+    "entry": "registry/remocn-icons/icon-inbox/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-inbox/index.tsx"
+    ],
+    "label": "Inbox",
+    "symbol": "InboxIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-info",
+    "entry": "registry/remocn-icons/icon-info/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-info/index.tsx"
+    ],
+    "label": "Info",
+    "symbol": "InfoIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-key",
+    "entry": "registry/remocn-icons/icon-key/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-key/index.tsx"
+    ],
+    "label": "Key",
+    "symbol": "KeyIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-layout-grid",
+    "entry": "registry/remocn-icons/icon-layout-grid/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-layout-grid/index.tsx"
+    ],
+    "label": "Layout Grid",
+    "symbol": "LayoutGridIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-link",
+    "entry": "registry/remocn-icons/icon-link/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-link/index.tsx"
+    ],
+    "label": "Link",
+    "symbol": "LinkIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-loader",
+    "entry": "registry/remocn-icons/icon-loader/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-loader/index.tsx"
+    ],
+    "label": "Loader",
+    "symbol": "LoaderIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": true,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 90
+  },
+  {
+    "id": "remocn-icon-lock",
+    "entry": "registry/remocn-icons/icon-lock/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-lock/index.tsx"
+    ],
+    "label": "Lock",
+    "symbol": "LockIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-log-out",
+    "entry": "registry/remocn-icons/icon-log-out/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-log-out/index.tsx"
+    ],
+    "label": "Log Out",
+    "symbol": "LogOutIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-mail",
+    "entry": "registry/remocn-icons/icon-mail/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-mail/index.tsx"
+    ],
+    "label": "Mail",
+    "symbol": "MailIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-maximize",
+    "entry": "registry/remocn-icons/icon-maximize/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-maximize/index.tsx"
+    ],
+    "label": "Maximize",
+    "symbol": "MaximizeIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-menu",
+    "entry": "registry/remocn-icons/icon-menu/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-menu/index.tsx"
+    ],
+    "label": "Menu",
+    "symbol": "MenuIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-message-circle",
+    "entry": "registry/remocn-icons/icon-message-circle/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-message-circle/index.tsx"
+    ],
+    "label": "Message Circle",
+    "symbol": "MessageCircleIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-mic",
+    "entry": "registry/remocn-icons/icon-mic/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-mic/index.tsx"
+    ],
+    "label": "Mic",
+    "symbol": "MicIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-monitor",
+    "entry": "registry/remocn-icons/icon-monitor/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-monitor/index.tsx"
+    ],
+    "label": "Monitor",
+    "symbol": "MonitorIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-moon",
+    "entry": "registry/remocn-icons/icon-moon/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-moon/index.tsx"
+    ],
+    "label": "Moon",
+    "symbol": "MoonIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-more-horizontal",
+    "entry": "registry/remocn-icons/icon-more-horizontal/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-more-horizontal/index.tsx"
+    ],
+    "label": "More Horizontal",
+    "symbol": "MoreHorizontalIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-package",
+    "entry": "registry/remocn-icons/icon-package/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-package/index.tsx"
+    ],
+    "label": "Package",
+    "symbol": "PackageIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 80
+  },
+  {
+    "id": "remocn-icon-party-popper",
+    "entry": "registry/remocn-icons/icon-party-popper/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-party-popper/index.tsx"
+    ],
+    "label": "Party Popper",
+    "symbol": "PartyPopperIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-pause",
+    "entry": "registry/remocn-icons/icon-pause/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-pause/index.tsx"
+    ],
+    "label": "Pause",
+    "symbol": "PauseIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-pencil",
+    "entry": "registry/remocn-icons/icon-pencil/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-pencil/index.tsx"
+    ],
+    "label": "Pencil",
+    "symbol": "PencilIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-phone",
+    "entry": "registry/remocn-icons/icon-phone/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-phone/index.tsx"
+    ],
+    "label": "Phone",
+    "symbol": "PhoneIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-play",
+    "entry": "registry/remocn-icons/icon-play/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-play/index.tsx"
+    ],
+    "label": "Play",
+    "symbol": "PlayIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-plus",
+    "entry": "registry/remocn-icons/icon-plus/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-plus/index.tsx"
+    ],
+    "label": "Plus",
+    "symbol": "PlusIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-plus-circle",
+    "entry": "registry/remocn-icons/icon-plus-circle/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-plus-circle/index.tsx"
+    ],
+    "label": "Plus Circle",
+    "symbol": "PlusCircleIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-refresh-cw",
+    "entry": "registry/remocn-icons/icon-refresh-cw/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-refresh-cw/index.tsx"
+    ],
+    "label": "Refresh Cw",
+    "symbol": "RefreshCwIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": true,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 90
+  },
+  {
+    "id": "remocn-icon-rocket",
+    "entry": "registry/remocn-icons/icon-rocket/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-rocket/index.tsx"
+    ],
+    "label": "Rocket",
+    "symbol": "RocketIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 80
+  },
+  {
+    "id": "remocn-icon-save",
+    "entry": "registry/remocn-icons/icon-save/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-save/index.tsx"
+    ],
+    "label": "Save",
+    "symbol": "SaveIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-search",
+    "entry": "registry/remocn-icons/icon-search/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-search/index.tsx"
+    ],
+    "label": "Search",
+    "symbol": "SearchIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-send",
+    "entry": "registry/remocn-icons/icon-send/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-send/index.tsx"
+    ],
+    "label": "Send",
+    "symbol": "SendIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-settings",
+    "entry": "registry/remocn-icons/icon-settings/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-settings/index.tsx"
+    ],
+    "label": "Settings",
+    "symbol": "SettingsIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-share-2",
+    "entry": "registry/remocn-icons/icon-share-2/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-share-2/index.tsx"
+    ],
+    "label": "Share 2",
+    "symbol": "Share2Icon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 80
+  },
+  {
+    "id": "remocn-icon-shield",
+    "entry": "registry/remocn-icons/icon-shield/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-shield/index.tsx"
+    ],
+    "label": "Shield",
+    "symbol": "ShieldIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-shopping-cart",
+    "entry": "registry/remocn-icons/icon-shopping-cart/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-shopping-cart/index.tsx"
+    ],
+    "label": "Shopping Cart",
+    "symbol": "ShoppingCartIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-skip-forward",
+    "entry": "registry/remocn-icons/icon-skip-forward/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-skip-forward/index.tsx"
+    ],
+    "label": "Skip Forward",
+    "symbol": "SkipForwardIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-smartphone",
+    "entry": "registry/remocn-icons/icon-smartphone/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-smartphone/index.tsx"
+    ],
+    "label": "Smartphone",
+    "symbol": "SmartphoneIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-sparkles",
+    "entry": "registry/remocn-icons/icon-sparkles/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-sparkles/index.tsx"
+    ],
+    "label": "Sparkles",
+    "symbol": "SparklesIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": true,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 90
+  },
+  {
+    "id": "remocn-icon-star",
+    "entry": "registry/remocn-icons/icon-star/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-star/index.tsx"
+    ],
+    "label": "Star",
+    "symbol": "StarIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-sun",
+    "entry": "registry/remocn-icons/icon-sun/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-sun/index.tsx"
+    ],
+    "label": "Sun",
+    "symbol": "SunIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 85
+  },
+  {
+    "id": "remocn-icon-tag",
+    "entry": "registry/remocn-icons/icon-tag/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-tag/index.tsx"
+    ],
+    "label": "Tag",
+    "symbol": "TagIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-target",
+    "entry": "registry/remocn-icons/icon-target/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-target/index.tsx"
+    ],
+    "label": "Target",
+    "symbol": "TargetIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 80
+  },
+  {
+    "id": "remocn-icon-terminal",
+    "entry": "registry/remocn-icons/icon-terminal/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-terminal/index.tsx"
+    ],
+    "label": "Terminal",
+    "symbol": "TerminalIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-thumbs-up",
+    "entry": "registry/remocn-icons/icon-thumbs-up/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-thumbs-up/index.tsx"
+    ],
+    "label": "Thumbs Up",
+    "symbol": "ThumbsUpIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-timer",
+    "entry": "registry/remocn-icons/icon-timer/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-timer/index.tsx"
+    ],
+    "label": "Timer",
+    "symbol": "TimerIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 90
+  },
+  {
+    "id": "remocn-icon-trash",
+    "entry": "registry/remocn-icons/icon-trash/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-trash/index.tsx"
+    ],
+    "label": "Trash",
+    "symbol": "TrashIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-trending-down",
+    "entry": "registry/remocn-icons/icon-trending-down/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-trending-down/index.tsx"
+    ],
+    "label": "Trending Down",
+    "symbol": "TrendingDownIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-trending-up",
+    "entry": "registry/remocn-icons/icon-trending-up/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-trending-up/index.tsx"
+    ],
+    "label": "Trending Up",
+    "symbol": "TrendingUpIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-trophy",
+    "entry": "registry/remocn-icons/icon-trophy/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-trophy/index.tsx"
+    ],
+    "label": "Trophy",
+    "symbol": "TrophyIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 85
+  },
+  {
+    "id": "remocn-icon-upload",
+    "entry": "registry/remocn-icons/icon-upload/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-upload/index.tsx"
+    ],
+    "label": "Upload",
+    "symbol": "UploadIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-user",
+    "entry": "registry/remocn-icons/icon-user/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-user/index.tsx"
+    ],
+    "label": "User",
+    "symbol": "UserIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-user-plus",
+    "entry": "registry/remocn-icons/icon-user-plus/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-user-plus/index.tsx"
+    ],
+    "label": "User Plus",
+    "symbol": "UserPlusIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 75
+  },
+  {
+    "id": "remocn-icon-users",
+    "entry": "registry/remocn-icons/icon-users/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-users/index.tsx"
+    ],
+    "label": "Users",
+    "symbol": "UsersIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 80
+  },
+  {
+    "id": "remocn-icon-video",
+    "entry": "registry/remocn-icons/icon-video/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-video/index.tsx"
+    ],
+    "label": "Video",
+    "symbol": "VideoIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-volume-2",
+    "entry": "registry/remocn-icons/icon-volume-2/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-volume-2/index.tsx"
+    ],
+    "label": "Volume 2",
+    "symbol": "Volume2Icon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-volume-x",
+    "entry": "registry/remocn-icons/icon-volume-x/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-volume-x/index.tsx"
+    ],
+    "label": "Volume X",
+    "symbol": "VolumeXIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-wallet",
+    "entry": "registry/remocn-icons/icon-wallet/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-wallet/index.tsx"
+    ],
+    "label": "Wallet",
+    "symbol": "WalletIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-x",
+    "entry": "registry/remocn-icons/icon-x/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-x/index.tsx"
+    ],
+    "label": "X",
+    "symbol": "XIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-icon-x-circle",
+    "entry": "registry/remocn-icons/icon-x-circle/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-x-circle/index.tsx"
+    ],
+    "label": "X Circle",
+    "symbol": "XCircleIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 70
+  },
+  {
+    "id": "remocn-icon-zap",
+    "entry": "registry/remocn-icons/icon-zap/index.tsx",
+    "files": [
+      "registry/remocn-icons/icon-zap/index.tsx"
+    ],
+    "label": "Zap",
+    "symbol": "ZapIcon",
+    "mode": "icon",
+    "props": {
+      "color": "#6346C8",
+      "animation": "both",
+      "loop": false,
+      "size": 320,
+      "strokeWidth": 1.7,
+      "speed": 1
+    },
+    "intent": "concept",
+    "frames": 60
+  },
+  {
+    "id": "remocn-agent-run",
+    "entry": "registry/remocn/agent-run/index.tsx",
+    "files": [
+      "registry/remocn/agent-run/index.tsx",
+      "registry/remocn/agent-run/timeline.ts"
+    ],
+    "symbol": "AgentRun",
+    "label": "Agent Run",
+    "props": {
+      "accentColor": "#2563eb",
+      "compression": 3,
+      "seed": 1
+    },
+    "intent": "hook",
+    "frames": 355,
+    "bundle": "agent-run.js"
+  },
+  {
+    "id": "remocn-anamorphic-flare",
+    "entry": "registry/remocn/anamorphic-flare/index.tsx",
+    "files": [
+      "registry/remocn/anamorphic-flare/index.tsx",
+      "registry/remocn/anamorphic-flare/timeline.ts"
+    ],
+    "symbol": "AnamorphicFlare",
+    "label": "Anamorphic Flare",
+    "props": {
+      "ghosts": 4,
+      "y": 0.5,
+      "seed": 2,
+      "tint": "#E5322D",
+      "coreColor": "#FFFFFF",
+      "backgroundColor": "#111111"
+    },
+    "intent": "hook",
+    "frames": 70,
+    "bundle": "anamorphic-flare.js"
+  },
+  {
+    "id": "remocn-animated-bar-chart",
+    "entry": "registry/remocn/animated-bar-chart/index.tsx",
+    "files": [
+      "registry/remocn/animated-bar-chart/index.tsx",
+      "registry/remocn/animated-bar-chart/timeline.ts"
+    ],
+    "symbol": "AnimatedBarChart",
+    "label": "Animated Bar Chart",
+    "props": {
+      "barColor": "#0ea5e9",
+      "gap": 16,
+      "staggerFrames": 6
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "animated-bar-chart.js"
+  },
+  {
+    "id": "remocn-cloth-reveal",
+    "entry": "registry/remocn/cloth-reveal/index.tsx",
+    "files": [
+      "registry/remocn/cloth-reveal/index.tsx",
+      "registry/remocn/cloth-reveal/timeline.ts"
+    ],
+    "symbol": "ClothReveal",
+    "label": "Cloth Reveal",
+    "props": {
+      "direction": "right",
+      "clothColor": "#E5322D",
+      "undersideColor": "#8E1A16",
+      "background": "#111111",
+      "seed": 2
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "cloth-reveal.js"
+  },
+  {
+    "id": "remocn-distribution-shift",
+    "entry": "registry/remocn/distribution-shift/index.tsx",
+    "files": [
+      "registry/remocn/distribution-shift/index.tsx",
+      "registry/remocn/distribution-shift/timeline.ts"
+    ],
+    "symbol": "DistributionShift",
+    "label": "Distribution Shift",
+    "props": {
+      "unit": "ms",
+      "label": "p99 latency",
+      "fromLabel": "from",
+      "after": 120,
+      "shiftDuration": 52,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 170,
+    "bundle": "distribution-shift.js"
+  },
+  {
+    "id": "remocn-dolly-zoom",
+    "entry": "registry/remocn/dolly-zoom/index.tsx",
+    "files": [
+      "registry/remocn/dolly-zoom/index.tsx",
+      "registry/remocn/dolly-zoom/timeline.ts"
+    ],
+    "symbol": "DollyZoom",
+    "label": "Dolly Zoom",
+    "props": {
+      "intensity": 1,
+      "doorColor": "#E5322D",
+      "figureColor": "#FFFFFF",
+      "lineColor": "#FFFFFF"
+    },
+    "intent": "hook",
+    "frames": 66,
+    "bundle": "dolly-zoom.js"
+  },
+  {
+    "id": "remocn-drift",
+    "entry": "registry/remocn/drift/index.tsx",
+    "files": [
+      "registry/remocn/drift/index.tsx"
+    ],
+    "symbol": "Drift",
+    "label": "Drift",
+    "props": {
+      "grow": 0.035
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "drift.js"
+  },
+  {
+    "id": "remocn-exploded-view",
+    "entry": "registry/remocn/exploded-view/index.tsx",
+    "files": [
+      "registry/remocn/exploded-view/index.tsx",
+      "registry/remocn/exploded-view/timeline.ts"
+    ],
+    "symbol": "ExplodedView",
+    "label": "Exploded View",
+    "props": {
+      "layers": 4,
+      "highlight": 1,
+      "backgroundColor": "#111111",
+      "labelColor": "#FFFFFF"
+    },
+    "intent": "hook",
+    "frames": 70,
+    "bundle": "exploded-view.js"
+  },
+  {
+    "id": "remocn-gravity-pile",
+    "entry": "registry/remocn/gravity-pile/index.tsx",
+    "files": [
+      "registry/remocn/gravity-pile/index.tsx",
+      "registry/remocn/gravity-pile/timeline.ts"
+    ],
+    "symbol": "GravityPile",
+    "label": "Gravity Pile",
+    "props": {
+      "count": 30,
+      "gravity": 1,
+      "seed": 7,
+      "accentColor": "#E5322D",
+      "backgroundColor": "#111111"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "gravity-pile.js"
+  },
+  {
+    "id": "remocn-impact-shake",
+    "entry": "registry/remocn/impact-shake/index.tsx",
+    "files": [
+      "registry/remocn/impact-shake/index.tsx",
+      "registry/remocn/impact-shake/timeline.ts"
+    ],
+    "symbol": "ImpactShake",
+    "label": "Impact Shake",
+    "props": {
+      "text": "LAUNCH",
+      "intensity": 1,
+      "impact": 7,
+      "foregroundColor": "#FFFFFF",
+      "backgroundColor": "#111111",
+      "seed": 1
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "impact-shake.js"
+  },
+  {
+    "id": "remocn-infinite-bento-pan",
+    "entry": "registry/remocn/infinite-bento-pan/index.tsx",
+    "files": [
+      "registry/remocn/infinite-bento-pan/index.tsx"
+    ],
+    "symbol": "InfiniteBentoPan",
+    "label": "Infinite Bento Pan",
+    "props": {
+      "panSpeed": 1,
+      "accentColor": "#7c3aed"
+    },
+    "intent": "hook",
+    "frames": 300,
+    "bundle": "infinite-bento-pan.js"
+  },
+  {
+    "id": "remocn-inflate",
+    "entry": "registry/remocn/inflate/index.tsx",
+    "files": [
+      "registry/remocn/inflate/index.tsx",
+      "registry/remocn/inflate/timeline.ts"
+    ],
+    "symbol": "Inflate",
+    "label": "Inflate",
+    "props": {
+      "color": "#E5322D",
+      "highlight": "#FFFFFF",
+      "dotColor": "#111111",
+      "backgroundColor": "#111111"
+    },
+    "intent": "hook",
+    "frames": 66,
+    "bundle": "inflate.js"
+  },
+  {
+    "id": "remocn-liquid-fill",
+    "entry": "registry/remocn/liquid-fill/index.tsx",
+    "files": [
+      "registry/remocn/liquid-fill/index.tsx",
+      "registry/remocn/liquid-fill/timeline.ts"
+    ],
+    "symbol": "LiquidFill",
+    "label": "Liquid Fill",
+    "props": {
+      "liquidColor": "#E5322D",
+      "outlineColor": "#FFFFFF",
+      "bubbleColor": "#FFFFFF",
+      "backgroundColor": "#111111"
+    },
+    "intent": "hook",
+    "frames": 78,
+    "bundle": "liquid-fill.js"
+  },
+  {
+    "id": "remocn-live-code-compilation",
+    "entry": "registry/remocn/live-code-compilation/index.tsx",
+    "files": [
+      "registry/remocn/live-code-compilation/index.tsx",
+      "registry/remocn/live-code-compilation/timeline.ts"
+    ],
+    "symbol": "LiveCodeCompilation",
+    "label": "Live Code Compilation",
+    "props": {
+      "accentColor": "#3b82f6"
+    },
+    "intent": "hook",
+    "frames": 260,
+    "bundle": "live-code-compilation.js"
+  },
+  {
+    "id": "remocn-orbit-lock",
+    "entry": "registry/remocn/orbit-lock/index.tsx",
+    "files": [
+      "registry/remocn/orbit-lock/index.tsx",
+      "registry/remocn/orbit-lock/timeline.ts"
+    ],
+    "symbol": "OrbitLock",
+    "label": "Orbit Lock",
+    "props": {
+      "moons": 3,
+      "tilt": 64,
+      "coreColor": "#E5322D",
+      "moonColor": "#FFFFFF",
+      "flashColor": "#FFFFFF",
+      "backgroundColor": "#111111"
+    },
+    "intent": "hook",
+    "frames": 78,
+    "bundle": "orbit-lock.js"
+  },
+  {
+    "id": "remocn-parallax-depth",
+    "entry": "registry/remocn/parallax-depth/index.tsx",
+    "files": [
+      "registry/remocn/parallax-depth/index.tsx",
+      "registry/remocn/parallax-depth/timeline.ts"
+    ],
+    "symbol": "ParallaxDepth",
+    "label": "Parallax Depth",
+    "props": {
+      "distance": 0.5,
+      "push": 0.16,
+      "seed": 3,
+      "skyColor": "#111111",
+      "sunColor": "#E5322D"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "parallax-depth.js"
+  },
+  {
+    "id": "remocn-path-search",
+    "entry": "registry/remocn/path-search/index.tsx",
+    "files": [
+      "registry/remocn/path-search/index.tsx",
+      "registry/remocn/path-search/timeline.ts"
+    ],
+    "symbol": "PathSearch",
+    "label": "Path Search",
+    "props": {
+      "startLabel": "Start",
+      "goalLabel": "Goal",
+      "cols": 17,
+      "rows": 9,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 150,
+    "bundle": "path-search.js"
+  },
+  {
+    "id": "remocn-puzzle-snap",
+    "entry": "registry/remocn/puzzle-snap/index.tsx",
+    "files": [
+      "registry/remocn/puzzle-snap/index.tsx",
+      "registry/remocn/puzzle-snap/timeline.ts"
+    ],
+    "symbol": "PuzzleSnap",
+    "label": "Puzzle Snap",
+    "props": {
+      "seed": 3,
+      "primaryColor": "#E5322D",
+      "secondaryColor": "#FFFFFF",
+      "sparkColor": "#FFFFFF",
+      "backgroundColor": "#111111"
+    },
+    "intent": "hook",
+    "frames": 66,
+    "bundle": "puzzle-snap.js"
+  },
+  {
+    "id": "remocn-search-reveal",
+    "entry": "registry/remocn/search-reveal/index.tsx",
+    "files": [
+      "registry/remocn/search-reveal/index.tsx",
+      "registry/remocn/search-reveal/timeline.ts"
+    ],
+    "symbol": "SearchReveal",
+    "label": "Search Reveal",
+    "props": {
+      "fieldWidth": 464,
+      "fontSize": 34,
+      "framesPerCharacter": 4,
+      "color": "#26232b",
+      "fieldColor": "#ffffff",
+      "ringColor": "#cbc5cf",
+      "panelColor": "#a800b7",
+      "accentColor": "#e8f99a",
+      "backgroundColor": "#f5f1f5"
+    },
+    "intent": "hook",
+    "frames": 108,
+    "bundle": "search-reveal.js"
+  },
+  {
+    "id": "remocn-shadow-sweep-text",
+    "entry": "registry/remocn/shadow-sweep-text/index.tsx",
+    "files": [
+      "registry/remocn/shadow-sweep-text/index.tsx",
+      "registry/remocn/shadow-sweep-text/timeline.ts"
+    ],
+    "symbol": "ShadowSweepText",
+    "label": "Shadow Sweep Text",
+    "props": {
+      "fontSize": 96,
+      "rise": 96,
+      "driftLeft": 16,
+      "shadowSoftness": 130,
+      "color": "#aaa6b5",
+      "backgroundColor": "#030012",
+      "shadowColor": "#030012",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 60,
+    "bundle": "shadow-sweep-text.js"
+  },
+  {
+    "id": "remocn-spotlight",
+    "entry": "registry/remocn/spotlight/index.tsx",
+    "files": [
+      "registry/remocn/spotlight/index.tsx",
+      "registry/remocn/spotlight/timeline.ts"
+    ],
+    "symbol": "Spotlight",
+    "label": "Spotlight",
+    "props": {
+      "dim": 0.16,
+      "beamColor": "#FFFFFF",
+      "stageColor": "#111111"
+    },
+    "intent": "hook",
+    "frames": 80,
+    "bundle": "spotlight.js"
+  },
+  {
+    "id": "remocn-synthwave",
+    "entry": "registry/remocn/synthwave/index.tsx",
+    "files": [
+      "registry/remocn/synthwave/index.tsx",
+      "registry/remocn/synthwave/timeline.ts"
+    ],
+    "symbol": "Synthwave",
+    "label": "Synthwave",
+    "props": {
+      "gridSpeed": 2,
+      "horizon": 0.6,
+      "grid": "#E5322D",
+      "sunTop": "#FFC46B",
+      "sunBottom": "#E5322D",
+      "skyHorizon": "#3B0C10"
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "synthwave.js"
+  },
+  {
+    "id": "remocn-tiny-planet",
+    "entry": "registry/remocn/tiny-planet/index.tsx",
+    "files": [
+      "registry/remocn/tiny-planet/index.tsx",
+      "registry/remocn/tiny-planet/timeline.ts"
+    ],
+    "symbol": "TinyPlanet",
+    "label": "Tiny Planet",
+    "props": {
+      "buildings": 26,
+      "spin": 0.7,
+      "seed": 4,
+      "skyColor": "#111111",
+      "sunColor": "#E5322D",
+      "buildingColor": "#FFFFFF",
+      "groundColor": "#262626"
+    },
+    "intent": "hook",
+    "frames": 100,
+    "bundle": "tiny-planet.js"
+  },
+  {
+    "id": "remocn-turntable",
+    "entry": "registry/remocn/turntable/index.tsx",
+    "files": [
+      "registry/remocn/turntable/index.tsx",
+      "registry/remocn/turntable/timeline.ts"
+    ],
+    "symbol": "Turntable",
+    "label": "Turntable",
+    "props": {
+      "turns": 1,
+      "thickness": 22,
+      "tilt": 8,
+      "frontColor": "#E5322D",
+      "edgeColor": "#A3201C",
+      "backColor": "#F2F2F2",
+      "backgroundColor": "#111111"
+    },
+    "intent": "hook",
+    "frames": 90,
+    "bundle": "turntable.js"
+  },
+  {
+    "id": "remocn-x-ray-scan",
+    "entry": "registry/remocn/x-ray-scan/index.tsx",
+    "files": [
+      "registry/remocn/x-ray-scan/index.tsx",
+      "registry/remocn/x-ray-scan/timeline.ts"
+    ],
+    "symbol": "XRayScan",
+    "label": "X-Ray Scan",
+    "props": {
+      "direction": "horizontal",
+      "shell": "#E5322D",
+      "accent": "#E5322D",
+      "line": "#FFFFFF",
+      "background": "#111111"
+    },
+    "intent": "hook",
+    "frames": 65,
+    "bundle": "x-ray-scan.js"
+  },
+  {
+    "id": "remocn-accordion-unfold",
+    "entry": "registry/remocn/accordion-unfold/index.tsx",
+    "files": [
+      "registry/remocn/accordion-unfold/index.tsx",
+      "registry/remocn/accordion-unfold/timeline.ts"
+    ],
+    "symbol": "AccordionUnfold",
+    "label": "Accordion Unfold",
+    "props": {
+      "panels": 6,
+      "foldAngle": 82,
+      "shade": 0.55,
+      "color": "#FFFFFF",
+      "backgroundColor": "#111111"
+    },
+    "intent": "hook",
+    "frames": 66,
+    "bundle": "accordion-unfold.js"
+  },
+  {
+    "id": "remocn-activity-rings",
+    "entry": "registry/remocn/activity-rings/index.tsx",
+    "files": [
+      "registry/remocn/activity-rings/index.tsx",
+      "registry/remocn/activity-rings/timeline.ts"
+    ],
+    "symbol": "ActivityRings",
+    "label": "Activity Rings",
+    "props": {
+      "title": "This month",
+      "goalLabel": "of goal",
+      "fill": 42,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 130,
+    "bundle": "activity-rings.js"
+  },
+  {
+    "id": "remocn-branch-tree",
+    "entry": "registry/remocn/branch-tree/index.tsx",
+    "files": [
+      "registry/remocn/branch-tree/index.tsx",
+      "registry/remocn/branch-tree/timeline.ts"
+    ],
+    "symbol": "BranchTree",
+    "label": "Branch Tree",
+    "props": {
+      "title": "variants",
+      "rootLabel": "1 component",
+      "depth": 3,
+      "grow": 12,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 130,
+    "bundle": "branch-tree.js"
+  },
+  {
+    "id": "remocn-bubble-pack",
+    "entry": "registry/remocn/bubble-pack/index.tsx",
+    "files": [
+      "registry/remocn/bubble-pack/index.tsx",
+      "registry/remocn/bubble-pack/timeline.ts"
+    ],
+    "symbol": "BubblePack",
+    "label": "Bubble Pack",
+    "props": {
+      "highlight": 0,
+      "stagger": 3,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "bubble-pack.js"
+  },
+  {
+    "id": "remocn-chat-to-preview-layout",
+    "entry": "registry/remocn/chat-to-preview-layout/index.tsx",
+    "files": [
+      "registry/remocn/chat-to-preview-layout/index.tsx",
+      "registry/remocn/chat-to-preview-layout/timeline.ts"
+    ],
+    "symbol": "ChatToPreviewLayout",
+    "label": "Chat to Preview Layout",
+    "props": {
+      "startChatRatio": 0.5,
+      "endChatRatio": 0.25
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "chat-to-preview-layout.js"
+  },
+  {
+    "id": "remocn-column-slide",
+    "entry": "registry/remocn/column-slide/index.tsx",
+    "files": [
+      "registry/remocn/column-slide/index.tsx"
+    ],
+    "symbol": "ColumnSlide",
+    "label": "Column Slide",
+    "props": {
+      "from": "Plan the launch",
+      "to": "Launch day",
+      "columns": 5,
+      "stagger": 4,
+      "accent": "#3B5BFD"
+    },
+    "intent": "turn",
+    "frames": 96,
+    "bundle": "column-slide.js"
+  },
+  {
+    "id": "remocn-concentric-scale",
+    "entry": "registry/remocn/concentric-scale/index.tsx",
+    "files": [
+      "registry/remocn/concentric-scale/index.tsx",
+      "registry/remocn/concentric-scale/timeline.ts"
+    ],
+    "symbol": "ConcentricScale",
+    "label": "Concentric Scale",
+    "props": {
+      "beat": 30,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 175,
+    "bundle": "concentric-scale.js"
+  },
+  {
+    "id": "remocn-contribution-heatmap",
+    "entry": "registry/remocn/contribution-heatmap/index.tsx",
+    "files": [
+      "registry/remocn/contribution-heatmap/index.tsx",
+      "registry/remocn/contribution-heatmap/timeline.ts"
+    ],
+    "symbol": "ContributionHeatmap",
+    "label": "Contribution Heatmap",
+    "props": {
+      "label": "renders this year",
+      "value": 12480,
+      "weeks": 52,
+      "radius": 0.26,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "contribution-heatmap.js"
+  },
+  {
+    "id": "remocn-cut-stat",
+    "entry": "registry/remocn/cut-stat/index.tsx",
+    "files": [
+      "registry/remocn/cut-stat/index.tsx",
+      "registry/remocn/cut-stat/timeline.ts"
+    ],
+    "symbol": "CutStat",
+    "label": "Cut Stat",
+    "props": {
+      "prefix": "−",
+      "suffix": "%",
+      "caption": "vs. keyframing every scene by hand",
+      "fromLabel": "Before",
+      "value": 44,
+      "decimals": 0,
+      "stagger": 3,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 115,
+    "bundle": "cut-stat.js"
+  },
+  {
+    "id": "remocn-domino-run",
+    "entry": "registry/remocn/domino-run/index.tsx",
+    "files": [
+      "registry/remocn/domino-run/index.tsx",
+      "registry/remocn/domino-run/timeline.ts"
+    ],
+    "symbol": "DominoRun",
+    "label": "Domino Run",
+    "props": {
+      "value": "10×",
+      "caption": "Every push tips a bigger one.",
+      "count": 13,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 165,
+    "bundle": "domino-run.js"
+  },
+  {
+    "id": "remocn-flow-arrow",
+    "entry": "registry/remocn/flow-arrow/index.tsx",
+    "files": [
+      "registry/remocn/flow-arrow/index.tsx",
+      "registry/remocn/flow-arrow/timeline.ts"
+    ],
+    "symbol": "FlowArrow",
+    "label": "Flow Arrow",
+    "props": {
+      "metric": "3×",
+      "label": "faster growth",
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 155,
+    "bundle": "flow-arrow.js"
+  },
+  {
+    "id": "remocn-fraction-split",
+    "entry": "registry/remocn/fraction-split/index.tsx",
+    "files": [
+      "registry/remocn/fraction-split/index.tsx",
+      "registry/remocn/fraction-split/timeline.ts"
+    ],
+    "symbol": "FractionSplit",
+    "label": "Fraction Split",
+    "props": {
+      "accentPiece": 0,
+      "stagger": 3,
+      "radius": 8,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 175,
+    "bundle": "fraction-split.js"
+  },
+  {
+    "id": "remocn-galton-stack",
+    "entry": "registry/remocn/galton-stack/index.tsx",
+    "files": [
+      "registry/remocn/galton-stack/index.tsx",
+      "registry/remocn/galton-stack/timeline.ts"
+    ],
+    "symbol": "GaltonStack",
+    "label": "Galton Stack",
+    "props": {
+      "label": "95% of renders under 2s",
+      "markerLabel": "2s",
+      "count": 260,
+      "marker": 0.733,
+      "pourLength": 50,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 175,
+    "bundle": "galton-stack.js"
+  },
+  {
+    "id": "remocn-growth-line",
+    "entry": "registry/remocn/growth-line/index.tsx",
+    "files": [
+      "registry/remocn/growth-line/index.tsx",
+      "registry/remocn/growth-line/timeline.ts"
+    ],
+    "symbol": "GrowthLine",
+    "label": "Growth Line",
+    "props": {
+      "value": "100k",
+      "label": "creators in the first year",
+      "steepness": 4.6,
+      "strokeWidth": 3,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 180,
+    "bundle": "growth-line.js"
+  },
+  {
+    "id": "remocn-introducing",
+    "entry": "registry/remocn/introducing/index.tsx",
+    "files": [
+      "registry/remocn/introducing/index.tsx",
+      "registry/remocn/introducing/timeline.ts"
+    ],
+    "symbol": "Introducing",
+    "label": "Introducing",
+    "props": {
+      "eyebrow": "Introducing",
+      "pass": 44,
+      "stagger": 2,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "introducing.js"
+  },
+  {
+    "id": "remocn-light-signature",
+    "entry": "registry/remocn/light-signature/index.tsx",
+    "files": [
+      "registry/remocn/light-signature/index.tsx",
+      "registry/remocn/light-signature/timeline.ts"
+    ],
+    "symbol": "LightSignature",
+    "label": "Light Signature",
+    "props": {
+      "eyebrow": "The all-new",
+      "tagline": "Launch-video scenes, ready to render.",
+      "sweep": 40,
+      "glow": 6,
+      "accent": "#3B5BFD",
+      "lightColor": "#e0202e"
+    },
+    "intent": "hook",
+    "frames": 120,
+    "bundle": "light-signature.js"
+  },
+  {
+    "id": "remocn-module-count",
+    "entry": "registry/remocn/module-count/index.tsx",
+    "files": [
+      "registry/remocn/module-count/index.tsx",
+      "registry/remocn/module-count/timeline.ts"
+    ],
+    "symbol": "ModuleCount",
+    "label": "Module Count",
+    "props": {
+      "prefix": "",
+      "suffix": "",
+      "value": 48,
+      "from": 0,
+      "steps": 11,
+      "stagger": 3
+    },
+    "intent": "number",
+    "frames": 130,
+    "bundle": "module-count.js"
+  },
+  {
+    "id": "remocn-pixel-bars",
+    "entry": "registry/remocn/pixel-bars/index.tsx",
+    "files": [
+      "registry/remocn/pixel-bars/index.tsx",
+      "registry/remocn/pixel-bars/timeline.ts"
+    ],
+    "symbol": "PixelBars",
+    "label": "Pixel Bars",
+    "props": {
+      "label": "this quarter",
+      "metric": "+64%",
+      "stagger": 5,
+      "rows": 14,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 115,
+    "bundle": "pixel-bars.js"
+  },
+  {
+    "id": "remocn-radial-bars",
+    "entry": "registry/remocn/radial-bars/index.tsx",
+    "files": [
+      "registry/remocn/radial-bars/index.tsx",
+      "registry/remocn/radial-bars/timeline.ts"
+    ],
+    "symbol": "RadialBars",
+    "label": "Radial Bars",
+    "props": {
+      "value": "2.4M",
+      "label": "renders in the peak hour",
+      "sweep": 54,
+      "group": 5,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "radial-bars.js"
+  },
+  {
+    "id": "remocn-row-count",
+    "entry": "registry/remocn/row-count/index.tsx",
+    "files": [
+      "registry/remocn/row-count/index.tsx",
+      "registry/remocn/row-count/timeline.ts"
+    ],
+    "symbol": "RowCount",
+    "label": "Row Count",
+    "props": {
+      "prefix": "",
+      "label": "frames rendered in every region, every night",
+      "value": 273000,
+      "from": 1
+    },
+    "intent": "number",
+    "frames": 130,
+    "bundle": "row-count.js"
+  },
+  {
+    "id": "remocn-spring-bars",
+    "entry": "registry/remocn/spring-bars/index.tsx",
+    "files": [
+      "registry/remocn/spring-bars/index.tsx",
+      "registry/remocn/spring-bars/timeline.ts"
+    ],
+    "symbol": "SpringBars",
+    "label": "Spring Bars",
+    "props": {
+      "value": "3.4×",
+      "caption": "Least sag under the same load",
+      "accentIndex": 4,
+      "stagger": 3,
+      "coils": 11,
+      "accent": "#3B5BFD"
+    },
+    "intent": "number",
+    "frames": 160,
+    "bundle": "spring-bars.js"
+  },
+  {
+    "id": "remocn-three-steps",
+    "entry": "registry/remocn/three-steps/index.tsx",
+    "files": [
+      "registry/remocn/three-steps/index.tsx",
+      "registry/remocn/three-steps/timeline.ts"
+    ],
+    "symbol": "ThreeSteps",
+    "label": "Three Steps",
+    "props": {
+      "eyebrow": "How it works",
+      "outcome": "Your launch video, shipped",
+      "travel": 18,
+      "pause": 10,
+      "accent": "#3B5BFD"
+    },
+    "intent": "hook",
+    "frames": 150,
+    "bundle": "three-steps.js"
+  },
+  {
+    "id": "remocn-uptime-strip",
+    "entry": "registry/remocn/uptime-strip/index.tsx",
+    "files": [
+      "registry/remocn/uptime-strip/index.tsx",
+      "registry/remocn/uptime-strip/timeline.ts"
+    ],
+    "symbol": "UptimeStrip",
+    "label": "Uptime Strip",
+    "props": {
+      "accent": "#3B5BFD",
+      "value": "99.99%",
+      "label": "uptime",
+      "days": 90,
+      "agoLabel": "days ago",
+      "todayLabel": "Today",
+      "stagger": 2
+    },
+    "intent": "number",
+    "frames": 130,
+    "bundle": "uptime-strip.js"
+  },
+  {
+    "id": "remocn-waterfall-chart",
+    "entry": "registry/remocn/waterfall-chart/index.tsx",
+    "files": [
+      "registry/remocn/waterfall-chart/index.tsx",
+      "registry/remocn/waterfall-chart/timeline.ts"
+    ],
+    "symbol": "WaterfallChart",
+    "label": "Waterfall Chart",
+    "props": {
+      "accent": "#3B5BFD",
+      "totalLabel": "MRR",
+      "title": "Net revenue, Q3",
+      "grow": 15,
+      "radius": 2
+    },
+    "intent": "number",
+    "frames": 150,
+    "bundle": "waterfall-chart.js"
+  },
+  {
+    "id": "remocn-zoom-words",
+    "entry": "registry/remocn/zoom-words/index.tsx",
+    "files": [
+      "registry/remocn/zoom-words/index.tsx",
+      "registry/remocn/zoom-words/timeline.ts"
+    ],
+    "symbol": "ZoomWords",
+    "label": "Zoom Words",
+    "props": {
+      "fontSize": 64,
+      "wordGap": 12,
+      "zoom": 2.2,
+      "anchor": 0.5,
+      "blur": 0.04,
+      "color": "#cfc2ff",
+      "text": "Words in motion"
+    },
+    "intent": "hook",
+    "frames": 75,
+    "bundle": "zoom-words.js"
+  },
+  {
+    "id": "remocn-caption-handwrite",
+    "entry": "registry/remocn/caption-handwrite/index.tsx",
+    "files": [
+      "registry/remocn/caption-handwrite/index.tsx"
+    ],
+    "label": "Caption Handwrite",
+    "symbol": "CaptionHandwrite",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  },
+  {
+    "id": "remocn-caption-slice",
+    "entry": "registry/remocn/caption-slice/index.tsx",
+    "files": [
+      "registry/remocn/caption-slice/index.tsx"
+    ],
+    "label": "Caption Slice",
+    "symbol": "CaptionSlice",
+    "mode": "caption",
+    "props": {
+      "captions": [
+        {
+          "text": "Read",
+          "startMs": 0,
+          "endMs": 235,
+          "speaker": "A"
+        },
+        {
+          "text": " one",
+          "startMs": 280,
+          "endMs": 515,
+          "speaker": "A"
+        },
+        {
+          "text": " good",
+          "startMs": 560,
+          "endMs": 795,
+          "speaker": "A"
+        },
+        {
+          "text": " page.",
+          "startMs": 840,
+          "endMs": 1075,
+          "speaker": "A"
+        },
+        {
+          "text": " Then",
+          "startMs": 1470,
+          "endMs": 1705,
+          "speaker": "B"
+        },
+        {
+          "text": " write",
+          "startMs": 1750,
+          "endMs": 1985,
+          "speaker": "B"
+        },
+        {
+          "text": " a",
+          "startMs": 2030,
+          "endMs": 2265,
+          "speaker": "B"
+        },
+        {
+          "text": " short",
+          "startMs": 2310,
+          "endMs": 2545,
+          "speaker": "B"
+        },
+        {
+          "text": " note.",
+          "startMs": 2590,
+          "endMs": 2825,
+          "speaker": "B"
+        }
+      ],
+      "fontSize": 78,
+      "color": "#F7F6FD"
+    },
+    "intent": "quote",
+    "frames": 120
+  }
+]

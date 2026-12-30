@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"blueprintColor\": \"#173C8F\", \"lineColor\": \"#FFFFFF\", \"calloutColor\": \"#E5322D\", \"productColor\": \"#E5322D\", \"background\": \"#FFFFFF\"}"};

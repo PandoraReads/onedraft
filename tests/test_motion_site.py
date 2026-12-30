@@ -26,9 +26,12 @@ class MotionSiteTests(unittest.TestCase):
             with self.subTest(name=name), zipfile.ZipFile(archive) as pack:
                 self.assertEqual(len(pack.namelist()), len(set(pack.namelist())))
                 self.assertEqual(json.loads(pack.read(f"{name}/meta.json"))["id"], name)
-                self.assertNotIn(b"<!--OD_BOARD-->", pack.read(f"{name}/template.html"))
+                template = pack.read(f"{name}/template.html")
+                self.assertNotRegex(template, rb"<!--OD_(BOARD|REMOCN_NATIVE|EFFECTS_NATIVE|VIZ_GALLERY)-->")
+                if name == "remocn-shader-god-rays":
+                    self.assertIn(f"{name}/third-party/ported-scenes/licenses/paper-shaders-NOTICE.txt", pack.namelist())
                 page = (SITE / "t" / name / "index.html").read_text(encoding="utf-8")
-                self.assertNotRegex(page, r"__SHOT_DURATION__|<!--OD_BOARD-->|__DUR__|__W__|__H__")
+                self.assertNotRegex(page, r"__SHOT_DURATION__|<!--OD_\w+-->|__DUR__|__W__|__H__")
 
 
 if __name__ == "__main__":

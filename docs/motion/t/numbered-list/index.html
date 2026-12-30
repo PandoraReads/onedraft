@@ -57,8 +57,10 @@
       K.card(tl, b, t);
       const r = Math.min(bh * 0.3, (portrait ? 48 : 42) * S);
       K.badge(tl, b.x + r + 28 * S, b.y + b.h / 2, r, i + 1, t + 0.12);
-      const long = (items[i].text || '').length + (items[i].sub || '').length > (portrait ? 14 : 18);
-      const e = K.el('item' + (long ? ' stack' : ''), null, { left: b.x + 2 * r + 60 * S + 'px', top: b.y + 'px', width: b.w - 2 * r - 90 * S + 'px', height: b.h + 'px' });
+      const text = items[i].text || '', sub = items[i].sub || '';
+      const available = b.w - 2 * r - 90 * S;
+      const long = sub && (text.length + .62 * (sub.length + .6)) * fs > available;
+      const e = K.el('item' + (long ? ' stack' : ''), null, { left: b.x + 2 * r + 60 * S + 'px', top: b.y + 'px', width: available + 'px', height: b.h + 'px' });
       K.el('text', items[i].text || '', { position: 'static', fontSize: fs + 'px' }, e);
       if (items[i].sub) K.el('sub', items[i].sub, { position: 'static', fontSize: fs * 0.62 + 'px' }, e);
       tl.fromTo(e, { opacity: 0, x: 30 * S }, { opacity: 1, x: 0, duration: 0.35, ease: 'power2.out' }, t + 0.25);

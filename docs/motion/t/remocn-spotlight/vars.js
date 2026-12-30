@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"dim\": 0.16, \"beamColor\": \"#FFFFFF\", \"stageColor\": \"#111111\"}"};

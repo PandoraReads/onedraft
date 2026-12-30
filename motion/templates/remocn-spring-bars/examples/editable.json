@@ -1,0 +1,10 @@
+{
+  "props": {
+    "value": "3.4×",
+    "caption": "Least sag under the same load",
+    "accentIndex": 4,
+    "stagger": 3,
+    "coils": 11,
+    "accent": "#3B5BFD"
+  }
+}

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"label\": \"this quarter\", \"metric\": \"+64%\", \"stagger\": 5, \"rows\": 14, \"accent\": \"#3B5BFD\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz stairs \"Growth Ladder\" {\n  item \"Learn\" { icon: book }\n  item \"Build\" { icon: gear }\n  item \"Ship\" { icon: rocket }\n  item \"Scale\" { icon: trend-up }\n}"};

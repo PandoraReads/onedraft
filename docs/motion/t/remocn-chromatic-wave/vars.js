@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"headline\": \"MUSIC\", \"kicker\": \"APPLES\", \"fill\": \"#ffffff\", \"waveHeight\": 28, \"maxDisplacementPx\": 39, \"turbulentAmount\": 130}"};

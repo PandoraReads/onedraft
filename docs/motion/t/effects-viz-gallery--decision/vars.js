@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz decision \"Where should we deploy?\" {\n  item \"Cloud\" \"Fastest to start, elastic scale\" { icon: cloud }\n  item \"On-prem\" \"Full control, higher ops load\" { icon: database }\n  item \"Hybrid\" \"Sensitive data stays home\" { icon: shield }\n}"};

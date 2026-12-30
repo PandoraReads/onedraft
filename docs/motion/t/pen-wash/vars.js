@@ -1,1 +1,0 @@
-window.__OC_VARS = {"place": "我的工作室", "caption": "在这里，每天做一条视频", "bg": "paper"};

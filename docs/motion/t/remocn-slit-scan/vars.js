@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"word\": \"Faster.\", \"caption\": \"First render in 1.8s, down from 4.7s\", \"slices\": 120, \"trail\": 34, \"accent\": \"#3B5BFD\"}"};

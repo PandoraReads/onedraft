@@ -1,0 +1,30 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "source", "type": "string", "label": "图解数据 (EDD)", "default": "viz relationship \"Product Ecosystem\" {\n  center \"Platform\" { icon: home }\n  item \"Mobile app\" { icon: phone }\n  item \"API\" { icon: gear }\n  item \"Marketplace\" { icon: dollar }\n  item \"Analytics\" { icon: chart }\n  item \"Community\" { icon: users }\n  item \"Docs\" { icon: book }\n}"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+#root {width: __W__px; height: __H__px; background: #f6f5f2}
+#viz-host {position:absolute; inset:0; color:#582f2c; font-family:system-ui,sans-serif}
+#viz-host[data-error] {display:grid; place-items:center; font-size:32px}
+#viz-host text {font-family:system-ui, "PingFang SC", "Microsoft YaHei", sans-serif !important}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+<div id="layer"><div id="viz-host" data-type="relationship"></div></div>
+</div>
+<script type="text/plain" id="viz-default">viz relationship "Product Ecosystem" {
+  center "Platform" { icon: home }
+  item "Mobile app" { icon: phone }
+  item "API" { icon: gear }
+  item "Marketplace" { icon: dollar }
+  item "Analytics" { icon: chart }
+  item "Community" { icon: users }
+  item "Docs" { icon: book }
+}</script>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<!--OD_VIZ_GALLERY-->
+</body>
+</html>

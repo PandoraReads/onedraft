@@ -134,8 +134,8 @@ def guide_text():
 
 ESSENTIAL_LAYOUTS = (
     "brand-outro", "chapter-bar", "bo-chapter", "boil-list", "brick-stack", "numbered-list",
-    "briefing-board", "collage-title", "frame-question", "manga-moment",
-    "color-wipe", "data-blocks", "cycle", "anime-dash",
+    "briefing-board", "collage-title", "frame-question",
+    "color-wipe", "cycle", "anime-dash",
 )
 
 

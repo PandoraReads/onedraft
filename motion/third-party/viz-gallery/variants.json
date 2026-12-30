@@ -1,0 +1,604 @@
+[
+ {
+  "id": "effects-viz-gallery--area",
+  "title": "Area chart",
+  "category": "Data",
+  "type": "area",
+  "source": "viz area \"Storage Used\" {\n  yTitle: \"TB\"\n  item \"2021\" 14\n  item \"2022\" 22\n  item \"2023\" 31\n  item \"2024\" 52\n  item \"2025\" 78\n}"
+ },
+ {
+  "id": "effects-viz-gallery--balance",
+  "title": "Balance",
+  "category": "Comparison",
+  "type": "balance",
+  "source": "viz balance \"Work-Life Balance\" {\n  side \"Career Growth\" {\n    item \"Promotions\" { icon: trend-up }\n    item \"Learning\" { icon: book }\n  }\n  side \"Personal Wellbeing\" {\n    item \"Family time\" { icon: heart }\n    item \"Health\" { icon: leaf }\n  }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--bar",
+  "title": "Bar chart",
+  "category": "Data",
+  "type": "bar",
+  "source": "viz bar \"Revenue by Quarter\" {\n  yTitle: \"Revenue ($k)\"\n  item \"Q1\" 120\n  item \"Q2\" 180\n  item \"Q3\" 150\n  item \"Q4\" 240\n}"
+ },
+ {
+  "id": "effects-viz-gallery--bar-horizontal",
+  "title": "Bar — horizontal",
+  "category": "Data",
+  "type": "bar-horizontal",
+  "source": "viz bar-horizontal \"Team Capacity\" {\n  item \"Engineering\" 34 { icon: gear }\n  item \"Design\" 12 { icon: heart }\n  item \"Marketing\" 18 { icon: megaphone }\n  item \"Support\" 22 { icon: chat }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--bottleneck",
+  "title": "Bottleneck",
+  "category": "Visual Metaphors",
+  "type": "bottleneck",
+  "source": "viz bottleneck \"Review Bottleneck\" {\n  in: \"30 PRs/week\"\n  out: \"8 merged\"\n  neck: \"Two reviewers\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--bridge",
+  "title": "Bridge",
+  "category": "Problems and Solutions",
+  "type": "bridge",
+  "source": "viz bridge \"Migration Plan\" {\n  from \"Legacy stack\" \"Monolith on VMs\"\n  to \"New platform\" \"Services on Kubernetes\"\n  item \"Extract auth\"\n  item \"Move billing\"\n  item \"Split reporting\"\n  item \"Retire monolith\"\n  action: \"One service at a time\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--bullet-chart",
+  "title": "Bullet chart",
+  "category": "Data",
+  "type": "bullet-chart",
+  "source": "viz bullet-chart \"Q3 Scorecard\" {\n  kpi \"Revenue\" 74 90\n  kpi \"NPS\" 61 55\n  kpi \"Uptime\" 99.5 99.9\n  kpi \"Hiring\" 6 10\n}"
+ },
+ {
+  "id": "effects-viz-gallery--bullseye",
+  "title": "Bullseye",
+  "category": "Business Frameworks",
+  "type": "bullseye",
+  "source": "viz bullseye \"Target Market\" {\n  item \"Addressable market\" \"Everyone who could buy\" { icon: globe }\n  item \"Serviceable market\" \"Who we can reach today\" { icon: target }\n  item \"Beachhead\" \"Design-led B2B startups\" { icon: flag }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--business-model-canvas",
+  "title": "Business Model Canvas",
+  "category": "Business Frameworks",
+  "type": "business-model-canvas",
+  "source": "viz business-model-canvas \"EDodo, Inc.\" {\n  partners { item \"Cloud provider\"; item \"Design agencies\" }\n  activities { item \"Engine development\"; item \"Community\" }\n  resources { item \"Rendering engine\"; item \"Template library\" }\n  value { item \"Diagrams from plain text\"; item \"Hand-drawn warmth\" }\n  relationships { item \"Self-serve\"; item \"Discord community\" }\n  channels { item \"npm + docs site\"; item \"Conference talks\" }\n  segments { item \"Dev-tool teams\"; item \"Educators\" }\n  costs { item \"R&D\"; item \"Infrastructure\" }\n  revenue { item \"Pro licenses\"; item \"Support plans\" }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--challenges",
+  "title": "Challenges",
+  "category": "Problems and Solutions",
+  "type": "challenges",
+  "source": "viz challenges \"Path to Launch\" {\n  from \"Prototype\" \"Works on my machine\"\n  to \"Production\" \"Reliable for everyone\"\n  item \"Security review\" \"Close the audit findings\"\n  item \"Scale testing\" \"Survive 10x load\"\n  item \"Compliance\" \"SOC 2 evidence complete\"\n  action: \"Clear every hurdle\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--clouds",
+  "title": "Clouds",
+  "category": "Brainstorming",
+  "type": "clouds",
+  "source": "viz clouds \"What We Heard\" {\n  item \"Onboarding is confusing\" { icon: warning }\n  item \"Docs are loved\" { icon: heart }\n  item \"Pricing feels fair\" { icon: dollar }\n  item \"Mobile is missed\" { icon: phone }\n  item \"Support is fast\" { icon: rocket }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--converge",
+  "title": "Converge",
+  "category": "Parts of a whole",
+  "type": "converge",
+  "source": "viz converge \"Strategy Inputs\" {\n  item \"Customer interviews\" { icon: chat }\n  item \"Usage analytics\" { icon: chart }\n  item \"Market research\" { icon: search }\n  item \"Team retros\" { icon: users }\n  output \"2026 Roadmap\" { icon: doc }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--cycle",
+  "title": "Cycle",
+  "category": "Process",
+  "type": "cycle",
+  "source": "viz cycle \"Build-Measure-Learn\" {\n  item \"Build\" \"Ship the smallest useful slice\" { icon: gear }\n  item \"Measure\" \"Watch real usage, not opinions\" { icon: chart }\n  item \"Learn\" \"Decide: persevere or pivot\" { icon: bulb }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--decision",
+  "title": "Decision",
+  "category": "Comparison",
+  "type": "decision",
+  "source": "viz decision \"Where should we deploy?\" {\n  item \"Cloud\" \"Fastest to start, elastic scale\" { icon: cloud }\n  item \"On-prem\" \"Full control, higher ops load\" { icon: database }\n  item \"Hybrid\" \"Sensitive data stays home\" { icon: shield }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--decision-tree",
+  "title": "Decision tree",
+  "category": "Comparison",
+  "type": "decision-tree",
+  "source": "viz decision-tree \"Should we build it?\" {\n  item \"Build or buy?\" {\n    item \"Core to product?\" { when: \"build\" } {\n      item \"Build in-house\" { when: \"yes\", icon: wrench }\n      item \"Adopt open source\" { when: \"no\", icon: globe }\n    }\n    item \"Buy a vendor\" { when: \"buy\", icon: dollar }\n  }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--dialogue",
+  "title": "Dialogue",
+  "category": "Visual Metaphors",
+  "type": "dialogue",
+  "source": "viz dialogue \"Discovery Call\" {\n  a: \"Customer\"\n  b: \"Sales\"\n  msg \"We spend hours copying data between tools.\" { speaker: a }\n  msg \"What would change if that sync was automatic?\" { speaker: b }\n  msg \"We'd save a day a week, easily.\" { speaker: a }\n  msg \"Let me show you how the integration works.\" { speaker: b }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--diverge",
+  "title": "Diverge",
+  "category": "Parts of a whole",
+  "type": "diverge",
+  "source": "viz diverge \"How might we grow?\" {\n  item \"New markets\" \"Expand geographically\" { icon: globe }\n  item \"New products\" \"Adjacent use cases\" { icon: bulb }\n  item \"Partnerships\" \"Distribution through allies\" { icon: handshake }\n  item \"Pricing\" \"Capture more value\" { icon: dollar }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--domino",
+  "title": "Domino",
+  "category": "Cause and Effect",
+  "type": "domino",
+  "source": "viz domino \"How the Outage Spread\" {\n  item \"Config typo\" \"Deployed on Friday\"\n  item \"Cache stampede\"\n  item \"API brownout\"\n  item \"Checkout down\" \"43 minutes\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--drop-off",
+  "title": "Drop-off",
+  "category": "Data",
+  "type": "drop-off",
+  "source": "viz drop-off \"Signup Funnel Loss\" {\n  item \"Visit\" 100 { icon: eye }\n  item \"Sign up\" 42 { icon: user }\n  item \"Activate\" 18 { icon: check }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--dumbbell-horizontal",
+  "title": "Dumbbell — horizontal",
+  "category": "Data",
+  "type": "dumbbell-horizontal",
+  "source": "viz dumbbell-horizontal \"Goal Progress\" {\n  item \"Docs coverage\" 80 \"80%\"\n  item \"Test coverage\" 65 \"65%\"\n  item \"Accessibility\" 90 \"90%\"\n  item \"Performance\" 72 \"72%\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--dumbbell-vertical",
+  "title": "Dumbbell — vertical",
+  "category": "Data",
+  "type": "dumbbell-vertical",
+  "source": "viz dumbbell-vertical \"Year over Year\" {\n  item \"Speed Score\" \"+15%\" { icon: rocket, detail: \"Increased from 70 to 85.\" }\n  item \"Retention\" \"+8%\" { icon: heart, detail: \"Now at 92% after onboarding fixes.\" }\n  item \"Cost per Lead\" \"−22%\" { icon: dollar, detail: \"Down from $18 to $14.\" }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--ecosystem",
+  "title": "Ecosystem",
+  "category": "Business Frameworks",
+  "type": "ecosystem",
+  "source": "viz ecosystem \"Platform\" {\n  center \"EDodo Core\" { icon: gear }\n  ring \"Builders\" {\n    item \"Plugin devs\" { icon: wrench }\n    item \"Template authors\" { icon: doc }\n    item \"Integrators\" { icon: puzzle }\n  }\n  ring \"Ecosystem\" {\n    item \"npm\" { icon: cloud }\n    item \"GitHub\" { icon: globe }\n    item \"Educators\" { icon: book }\n    item \"Agencies\" { icon: users }\n  }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--fishbone",
+  "title": "Fishbone",
+  "category": "Cause and Effect",
+  "type": "fishbone",
+  "source": "viz fishbone \"Why Releases Slip\" {\n  bone \"People\" { item \"Training gaps\"; item \"Turnover\" }\n  bone \"Process\" { item \"No code review\"; item \"Manual QA\" }\n  bone \"Tools\" { item \"Flaky CI\"; item \"Slow builds\" }\n  bone \"Environment\" { item \"Noisy office\"; item \"Constant interrupts\" }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--flowchart",
+  "title": "Flowchart",
+  "category": "Process",
+  "type": "flowchart",
+  "source": "viz flowchart \"Content Publishing\" {\n  direction: right\n  item \"Draft\" \"Outline, then a first pass\" { icon: doc }\n  item \"Review\" \"Editor and one peer\" { icon: search }\n  item \"Approve\" \"Sign-off in the tracker\" { icon: check }\n  item \"Publish\" \"Ships with the newsletter\" { icon: rocket }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--flywheel",
+  "title": "Flywheel",
+  "category": "Business Frameworks",
+  "type": "flywheel",
+  "source": "viz flywheel \"Marketplace Flywheel\" {\n  center: \"Growth\"\n  item \"More sellers\" { icon: users }\n  item \"More selection\" { icon: star }\n  item \"More buyers\" { icon: heart }\n  item \"Lower prices\" { icon: dollar }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--funnel",
+  "title": "Funnel",
+  "category": "Business Frameworks",
+  "type": "funnel",
+  "source": "viz funnel \"Sales Funnel\" {\n  input: \"Potential customers\"\n  output: \"Closed deals\"\n  item \"Awareness\" 5000\n  item \"Interest\" 1800\n  item \"Evaluation\" 420\n  item \"Negotiation\" 120\n  item \"Won\" 38\n}"
+ },
+ {
+  "id": "effects-viz-gallery--gantt",
+  "title": "Gantt",
+  "category": "Process",
+  "type": "gantt",
+  "source": "viz gantt \"Release Plan\" {\n  scale: [\"Wk 1\", \"Wk 2\", \"Wk 3\", \"Wk 4\", \"Wk 5\", \"Wk 6\"]\n  deadline: 5\n  task \"Design\" 0 1.5\n  task \"Build\" 1 3.5\n  task \"QA\" 3 4.5\n  task \"Rollout\" 4.5 5\n}"
+ },
+ {
+  "id": "effects-viz-gallery--gauge",
+  "title": "Gauge",
+  "category": "Data",
+  "type": "gauge",
+  "source": "viz gauge \"System Health\" {\n  value: 87\n  label: \"Uptime score\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--head-thoughts",
+  "title": "Head thoughts",
+  "category": "Brainstorming",
+  "type": "head-thoughts",
+  "source": "viz head-thoughts \"Inside the Customer's Head\" {\n  who: \"Your customer\"\n  item \"Will this save me time?\" { icon: clock }\n  item \"Can I trust it?\" { icon: shield }\n  item \"What does it cost?\" { icon: dollar }\n  item \"Is it easy to leave?\" { icon: key }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--heatmap",
+  "title": "Heatmap",
+  "category": "Data",
+  "type": "heatmap",
+  "source": "viz heatmap \"Incidents per Service\" {\n  cols: [\"Q1\", \"Q2\", \"Q3\", \"Q4\"]\n  row \"API\" [3, 5, 2, 1]\n  row \"Web\" [1, 2, 1, 0]\n  row \"Billing\" [4, 6, 5, 2]\n  row \"Auth\" [0, 1, 3, 1]\n}"
+ },
+ {
+  "id": "effects-viz-gallery--hex-cluster",
+  "title": "Hex cluster",
+  "category": "Business Frameworks",
+  "type": "hex-cluster",
+  "source": "viz hex-cluster \"What makes a healthy team\" {\n  center \"Team Health\" { icon: heart }\n  item \"Clarity\" { icon: target }\n  item \"Trust\" { icon: handshake }\n  item \"Pace\" { icon: rocket }\n  item \"Craft\" { icon: gear }\n  item \"Growth\" { icon: trend-up }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--hole",
+  "title": "Hole",
+  "category": "Visual Metaphors",
+  "type": "hole",
+  "source": "viz hole \"Technical Debt Trap\" {\n  pit: \"Shortcuts\"\n  ladder: \"Refactor sprints\"\n  caption: \"Every shortcut digs it deeper\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--iceberg",
+  "title": "Iceberg",
+  "category": "Parts of a whole",
+  "type": "iceberg",
+  "source": "viz iceberg \"Project Effort\" {\n  above \"The demo\" \"What stakeholders see\" { icon: eye }\n  below \"Testing & hardening\" \"Edge cases, monitoring, rollback\"\n  below \"Infrastructure\" \"CI, environments, data migrations\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--impact",
+  "title": "Impact",
+  "category": "Visual Metaphors",
+  "type": "impact",
+  "source": "viz impact \"Faster Releases\" {\n  cause \"Weekly ship cadence\" { icon: rocket }\n  item \"Happier customers\" \"Fixes land in days, not months\" { icon: heart }\n  item \"Tighter feedback\" \"Real usage guides the roadmap\" { icon: chat }\n  item \"Team momentum\" \"Small wins compound\" { icon: trend-up }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--journey",
+  "title": "Journey",
+  "category": "Process",
+  "type": "journey",
+  "source": "viz journey \"User Journey\" {\n  item \"Discover\" \"Finds us via search or a friend\"\n  item \"Try\" \"Signs up for the free tier\"\n  item \"Adopt\" \"Invites the team, builds a habit\"\n  item \"Upgrade\" \"Converts to a paid plan\"\n  item \"Advocate\" \"Recommends us to others\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--kanban",
+  "title": "Kanban",
+  "category": "Process",
+  "type": "kanban",
+  "source": "viz kanban \"Sprint 12\" {\n  column \"To do\" {\n    item \"Rate limiting\"\n    item \"Billing webhooks\"\n    item \"Dark mode\"\n  }\n  column \"Doing\" {\n    item \"Checkout flow\" { icon: fire }\n    item \"SSO login\"\n  }\n  column \"Done\" {\n    item \"Search rework\" { icon: check }\n    item \"Onboarding tour\" { icon: check }\n  }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--key-ideas",
+  "title": "Key ideas",
+  "category": "Brainstorming",
+  "type": "key-ideas",
+  "source": "viz key-ideas \"Retreat Themes\" {\n  item \"Focus\" \"Fewer projects, finished properly\"\n  item \"Craft\" \"Raise the quality bar everywhere\"\n  item \"Speed\" \"Ship weekly, learn faster\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--lens",
+  "title": "Lens",
+  "category": "Visual Metaphors",
+  "type": "lens",
+  "source": "viz lens \"Research Focus\" {\n  item \"Interviews\" { icon: chat }\n  item \"Surveys\" { icon: doc }\n  item \"Analytics\" { icon: chart }\n  output \"Insight report\" { icon: bulb }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--lighthouse",
+  "title": "Lighthouse",
+  "category": "Visual Metaphors",
+  "type": "lighthouse",
+  "source": "viz lighthouse \"Compliance Guidance\" {\n  ship: \"Launch plan\"\n  item \"Data residency\" \"EU hosting required\"\n  item \"Audit gaps\" \"SOC 2 evidence missing\"\n  item \"Access sprawl\" \"Stale admin accounts\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--line",
+  "title": "Line chart",
+  "category": "Data",
+  "type": "line",
+  "source": "viz line \"Active Users\" {\n  yTitle: \"Users\"\n  xTitle: \"Month\"\n  item \"Jan\" 1200\n  item \"Feb\" 1350\n  item \"Mar\" 1600\n  item \"Apr\" 1580\n  item \"May\" 1900\n  item \"Jun\" 2400\n}"
+ },
+ {
+  "id": "effects-viz-gallery--list",
+  "title": "List",
+  "category": "Brainstorming",
+  "type": "list",
+  "source": "viz list \"Core Values\" {\n  item \"Ship it\" \"Progress over polish theater\" { icon: rocket }\n  item \"Own it\" \"No one else is coming\" { icon: user }\n  item \"Say it\" \"Direct, kind feedback\" { icon: chat }\n  item \"Learn it\" \"Curiosity as default\" { icon: book }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--magnet",
+  "title": "Magnet",
+  "category": "Visual Metaphors",
+  "type": "magnet",
+  "source": "viz magnet \"Why Devs Stay\" {\n  label: \"Developer experience\"\n  item \"Fast CI\" { icon: rocket }\n  item \"Clear docs\" { icon: book }\n  item \"Small PRs\" { icon: check }\n  item \"Owned services\" { icon: shield }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--milestone-path",
+  "title": "Milestone path",
+  "category": "Timelines",
+  "type": "milestone-path",
+  "source": "viz milestone-path \"Road to Launch\" {\n  item \"Prototype\" \"Q1 — clickable demo\"\n  item \"Private beta\" \"Q2 — 20 design partners\"\n  item \"Pricing\" \"Q3 — packaging locked\"\n  goal \"Launch\" \"Public GA\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--mindmap",
+  "title": "Mindmap",
+  "category": "Brainstorming",
+  "type": "mindmap",
+  "source": "viz mindmap \"Product Launch\" {\n  item \"Marketing\" { item \"Landing page\"; item \"Email campaign\"; item \"Social posts\" }\n  item \"Engineering\" { item \"Feature freeze\"; item \"Load testing\" }\n  item \"Sales\" { item \"Demo script\"; item \"Pricing sheet\" }\n  item \"Support\" { item \"Help articles\"; item \"Escalation plan\" }\n  item \"Legal\" { item \"Terms update\" }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--mindmap-horizontal",
+  "title": "Mindmap — horizontal",
+  "category": "Brainstorming",
+  "type": "mindmap-horizontal",
+  "source": "viz mindmap-horizontal \"Docs Site Map\" {\n  item \"Getting started\" { item \"Install\"; item \"First diagram\" }\n  item \"Language\" { item \"Nodes & edges\"; item \"Styles\"; item \"Visualizations\" }\n  item \"Guides\" { item \"Camera & timeline\"; item \"Annotations\" }\n  item \"Reference\" { item \"API\"; item \"Style presets\" }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--mindmap-left",
+  "title": "Mindmap — left",
+  "category": "Brainstorming",
+  "type": "mindmap-left",
+  "source": "viz mindmap-left \"Where Bugs Come From\" {\n  item \"Unclear specs\" { item \"Unwritten assumptions\"; item \"Late scope changes\" }\n  item \"Thin tests\" { item \"Untested edge cases\"; item \"Flaky CI\" }\n  item \"Rushed reviews\" { item \"Diffs too big\"; item \"No context\" }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--mindmap-right",
+  "title": "Mindmap — right",
+  "category": "Brainstorming",
+  "type": "mindmap-right",
+  "source": "viz mindmap-right \"Onboarding Plan\" {\n  item \"Week 1\" { item \"Laptop + accounts\"; item \"Meet the team\"; item \"Ship a typo fix\" }\n  item \"Month 1\" { item \"Own a small feature\"; item \"Shadow on-call\" }\n  item \"Quarter 1\" { item \"Lead a project\"; item \"Mentor the next hire\" }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--mindmap-vertical",
+  "title": "Mindmap — vertical",
+  "category": "Brainstorming",
+  "type": "mindmap-vertical",
+  "source": "viz mindmap-vertical \"Engineering Org\" {\n  item \"Platform\" { item \"Runtime\"; item \"Data\" }\n  item \"Product\" { item \"Web\"; item \"Mobile\" }\n  item \"Quality\" { item \"Test infra\"; item \"Release\" }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--okr",
+  "title": "OKR",
+  "category": "Business Frameworks",
+  "type": "okr",
+  "source": "viz okr \"Objective: Best-loved dev tool\" {\n  kr \"NPS above 60\" 0.72\n  kr \"P95 latency under 200ms\" 0.45\n  kr \"10k weekly active teams\" 0.31\n}"
+ },
+ {
+  "id": "effects-viz-gallery--performance",
+  "title": "Performance",
+  "category": "Visual Metaphors",
+  "type": "performance",
+  "source": "viz performance \"Quarterly KPIs\" {\n  summary: \"All three programs are trending above target.\"\n  item \"Uptime\" 99 \"Rolling 90-day availability\" { icon: shield }\n  item \"NPS\" 62 \"Promoters minus detractors\" { icon: heart }\n  item \"Velocity\" 85 \"Committed vs delivered\" { icon: rocket }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--personas",
+  "title": "Personas",
+  "category": "Brainstorming",
+  "type": "personas",
+  "source": "viz personas \"The Launch Team\" {\n  item \"The Builder\" \"Ships fast, hates meetings\" { pose: confident, prop: wrench }\n  item \"The Skeptic\" \"Asks the hard questions\" { pose: thinking, emotion: thinking }\n  item \"The Champion\" \"Sells the vision\" { pose: cheering, prop: star }\n  item \"The Guide\" \"Points the way\" { pose: pointing, emotion: happy }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--pestel",
+  "title": "PESTEL",
+  "category": "Business Frameworks",
+  "type": "pestel",
+  "source": "viz pestel \"Market Environment\" {\n  item \"Political\" \"Trade policy shifts\" { item \"Tariff changes\" }\n  item \"Economic\" \"Rate environment\" { item \"Consumer spending\" }\n  item \"Social\" \"Demographic trends\" { item \"Remote-first work\" }\n  item \"Technological\" \"Rapid AI adoption\" { item \"Automation pressure\" }\n  item \"Environmental\" \"Sustainability rules\" { item \"Carbon reporting\" }\n  item \"Legal\" \"Data protection\" { item \"Privacy regulation\" }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--pie",
+  "title": "Pie chart",
+  "category": "Data",
+  "type": "pie",
+  "source": "viz pie \"Market Share\" {\n  item \"Alpha\" 45\n  item \"Beta\" 30\n  item \"Gamma\" 15\n  item \"Others\" 10\n}"
+ },
+ {
+  "id": "effects-viz-gallery--pillar",
+  "title": "Pillar",
+  "category": "Visual Metaphors",
+  "type": "pillar",
+  "source": "viz pillar \"Company Pillars\" {\n  mission: \"A product people trust\"\n  item \"Trust\" \"Security and reliability first\" { icon: shield }\n  item \"Craft\" \"Quality in every detail\" { icon: star }\n  item \"Pace\" \"Ship and learn weekly\" { icon: rocket }\n  item \"Care\" \"Customers and each other\" { icon: heart }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--podium",
+  "title": "Podium",
+  "category": "Comparison",
+  "type": "podium",
+  "source": "viz podium \"Hackathon Winners\" {\n  item \"Team Rocket\" { icon: trophy }\n  item \"Null Pointers\" { icon: medal }\n  item \"Bit Crushers\" { icon: medal }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--porters",
+  "title": "Porter's Five Forces",
+  "category": "Business Frameworks",
+  "type": "porters",
+  "source": "viz porters \"Industry Forces\" {\n  item \"Rivalry\" \"Many similar competitors\" { icon: users }\n  item \"New entrants\" \"Low barriers to entry\" { icon: rocket }\n  item \"Supplier power\" \"Few key suppliers\" { icon: key }\n  item \"Buyer power\" \"Easy to switch\" { icon: dollar }\n  item \"Substitutes\" \"DIY alternatives exist\" { icon: wrench }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--pricing-tiers",
+  "title": "Pricing tiers",
+  "category": "Comparison",
+  "type": "pricing-tiers",
+  "source": "viz pricing-tiers \"Plans\" {\n  period: \"/mo\"\n  tier \"Starter\" 0 {\n    item \"3 projects\"\n    item \"Community support\"\n  }\n  tier \"Pro\" 29 { highlight: true\n    item \"Unlimited projects\"\n    item \"SSO + RBAC\"\n    item \"Priority support\"\n  }\n  tier \"Enterprise\" 99 {\n    item \"Dedicated VPC\"\n    item \"SLA + audit log\"\n    item \"Onboarding team\"\n  }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--prism",
+  "title": "Prism",
+  "category": "Visual Metaphors",
+  "type": "prism",
+  "source": "viz prism \"One Strategy, Many Wins\" {\n  input \"Platform bet\" { icon: diamond }\n  item \"Faster features\" { icon: rocket }\n  item \"Lower costs\" { icon: dollar }\n  item \"New integrations\" { icon: puzzle }\n  item \"Happier devs\" { icon: heart }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--problem-solution",
+  "title": "Problem / solution",
+  "category": "Problems and Solutions",
+  "type": "problem-solution",
+  "source": "viz problem-solution \"Support Overload\" {\n  problem \"Ticket backlog\" \"400 open tickets, 3-day replies\"\n  solution \"Self-serve help center\"\n  outcome \"Faster answers\" \"70% deflection, same-day replies\"\n  support \"Smooth migration for existing users\"\n  support \"Weekly content reviews keep articles fresh\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--pros-and-cons",
+  "title": "Pros and cons",
+  "category": "Comparison",
+  "type": "pros-and-cons",
+  "source": "viz pros-and-cons \"Remote Work\" {\n  pro \"No commute time\"\n  pro \"Global talent pool\"\n  pro \"Lower office costs\"\n  pro \"Flexible schedules\"\n  con \"Harder to onboard juniors\"\n  con \"Timezone coordination\"\n  con \"Less spontaneous collaboration\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--pyramid",
+  "title": "Pyramid",
+  "category": "Business Frameworks",
+  "type": "pyramid",
+  "source": "viz pyramid \"Brand Pyramid\" {\n  item \"Essence\" \"One promise\"\n  item \"Personality\" \"How we sound and feel\"\n  item \"Benefits\" \"What customers get\"\n  item \"Attributes\" \"Features and facts\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--quadrant",
+  "title": "Quadrant",
+  "category": "Comparison",
+  "type": "quadrant",
+  "source": "viz quadrant \"Prioritization\" {\n  xLabels: [\"Not urgent\", \"Urgent\"]\n  yLabels: [\"Not important\", \"Important\"]\n  item \"Schedule\" \"Plan deliberately\" { icon: calendar }\n  item \"Do now\" \"Crises and deadlines\" { icon: fire }\n  item \"Drop\" \"Time sinks\" { icon: x }\n  item \"Delegate\" \"Interruptions, some email\" { icon: users }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--quote",
+  "title": "Quote",
+  "category": "Brainstorming",
+  "type": "quote",
+  "source": "viz quote \"The best way to predict the future is to invent it.\" {\n  by: \"Alan Kay\"\n  pose: presenting\n}"
+ },
+ {
+  "id": "effects-viz-gallery--race",
+  "title": "Race",
+  "category": "Visual Metaphors",
+  "type": "race",
+  "source": "viz race \"Market Race\" {\n  item \"Us\" \"38% share, up 6 pts\" 78\n  item \"Competitor X\" \"31% share, flat\" 61\n}"
+ },
+ {
+  "id": "effects-viz-gallery--radar",
+  "title": "Radar",
+  "category": "Data",
+  "type": "radar",
+  "source": "viz radar \"Platform Assessment\" {\n  axis \"Security\"\n  axis \"Performance\"\n  axis \"Docs\"\n  axis \"Ecosystem\"\n  axis \"DX\"\n  series \"Today\" [3, 4, 2, 3, 2]\n  series \"Target\" [5, 4, 4, 4, 5]\n}"
+ },
+ {
+  "id": "effects-viz-gallery--relationship",
+  "title": "Relationship",
+  "category": "Comparison",
+  "type": "relationship",
+  "source": "viz relationship \"Product Ecosystem\" {\n  center \"Platform\" { icon: home }\n  item \"Mobile app\" { icon: phone }\n  item \"API\" { icon: gear }\n  item \"Marketplace\" { icon: dollar }\n  item \"Analytics\" { icon: chart }\n  item \"Community\" { icon: users }\n  item \"Docs\" { icon: book }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--roadmap-lanes",
+  "title": "Roadmap lanes",
+  "category": "Timelines",
+  "type": "roadmap-lanes",
+  "source": "viz roadmap-lanes \"2027 Roadmap\" {\n  scale: [\"Q1\", \"Q2\", \"Q3\", \"Q4\"]\n  lane \"Platform\" {\n    task \"SSO + RBAC\" 0 1.5\n    task \"Audit log\" 2 3\n    icon: gear\n  }\n  lane \"Growth\" {\n    task \"Referrals\" 0.5 2\n    milestone \"Self-serve GA\" 3\n    icon: trend-up\n  }\n  lane \"Mobile\" {\n    task \"iOS beta\" 1 2.5\n    task \"Android\" 2.5 4\n    icon: phone\n  }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--root-causes",
+  "title": "Root causes",
+  "category": "Cause and Effect",
+  "type": "root-causes",
+  "source": "viz root-causes \"Why Releases Slip\" {\n  item \"Unclear scope\" \"Requirements change mid-sprint\"\n  item \"Hidden dependencies\" \"Teams discover coupling late\"\n  item \"Manual testing\" \"QA becomes the bottleneck\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--sankey",
+  "title": "Sankey",
+  "category": "Data",
+  "type": "sankey",
+  "source": "viz sankey \"Energy Mix\" {\n  flow \"Coal\" -> \"Industry\" 25\n  flow \"Coal\" -> \"Homes\" 10\n  flow \"Solar\" -> \"Homes\" 30\n  flow \"Solar\" -> \"Industry\" 12\n  flow \"Wind\" -> \"Industry\" 18\n  flow \"Wind\" -> \"Homes\" 15\n}"
+ },
+ {
+  "id": "effects-viz-gallery--sequence",
+  "title": "Sequence",
+  "category": "Process",
+  "type": "sequence",
+  "source": "viz sequence \"Customer Onboarding\" {\n  item \"Sign up\" \"Create an account with email or SSO.\"\n  item \"Verify\" \"Confirm the email address.\"\n  item \"Profile\" \"Add team and workspace details.\"\n  item \"Invite\" \"Bring in the first teammates.\"\n  item \"Import\" \"Load existing project data.\"\n  item \"Launch\" \"Go live with the first project.\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--slope-chart",
+  "title": "Slope chart",
+  "category": "Data",
+  "type": "slope-chart",
+  "source": "viz slope-chart \"Ticket Volume\" {\n  left: \"2026\"\n  right: \"2027\"\n  item \"Billing\" 340 120\n  item \"Onboarding\" 210 190\n  item \"API\" 90 160\n  item \"Other\" 150 60\n}"
+ },
+ {
+  "id": "effects-viz-gallery--spectrum",
+  "title": "Spectrum",
+  "category": "Comparison",
+  "type": "spectrum",
+  "source": "viz spectrum \"Working Styles\" {\n  item \"Introvert\" \"Recharges alone, deep focus\" { icon: book }\n  item \"Ambivert\" \"Adapts to the situation\" { icon: scale }\n  item \"Extrovert\" \"Energized by people\" { icon: users }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--stacked-bar",
+  "title": "Stacked bar",
+  "category": "Data",
+  "type": "stacked-bar",
+  "source": "viz stacked-bar \"Budget by Quarter\" {\n  series \"People\"\n  series \"Tools\"\n  series \"Marketing\"\n  item \"Q1\" [80, 20, 30]\n  item \"Q2\" [90, 25, 45]\n  item \"Q3\" [95, 22, 38]\n}"
+ },
+ {
+  "id": "effects-viz-gallery--stacked-bar-horizontal",
+  "title": "Stacked bar — horizontal",
+  "category": "Data",
+  "type": "stacked-bar-horizontal",
+  "source": "viz stacked-bar-horizontal \"Department Budgets\" {\n  series \"Salaries\"\n  series \"Equipment\"\n  series \"Travel\"\n  item \"Engineering\" [120000, 30000, 12000]\n  item \"Sales\" [90000, 15000, 40000]\n  item \"Operations\" [70000, 25000, 8000]\n}"
+ },
+ {
+  "id": "effects-viz-gallery--stairs",
+  "title": "Stairs",
+  "category": "Process",
+  "type": "stairs",
+  "source": "viz stairs \"Growth Ladder\" {\n  item \"Learn\" { icon: book }\n  item \"Build\" { icon: gear }\n  item \"Ship\" { icon: rocket }\n  item \"Scale\" { icon: trend-up }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--swimlane-flow",
+  "title": "Swimlane flow",
+  "category": "Process",
+  "type": "swimlane-flow",
+  "source": "viz swimlane-flow \"Release Process\" {\n  lane \"Product\" {\n    step \"Spec\" 0 { icon: doc }\n    step \"Sign-off\" 3 { icon: check }\n  }\n  lane \"Engineering\" {\n    step \"Build\" 1 { icon: wrench }\n    step \"Deploy\" 4 { icon: rocket }\n  }\n  lane \"QA\" {\n    step \"Test\" 2 { icon: search }\n  }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--swot",
+  "title": "SWOT",
+  "category": "Business Frameworks",
+  "type": "swot",
+  "source": "viz swot \"SWOT — Acme Corp\" {\n  item \"Strengths\" {\n    item \"Loyal customer base\"\n    item \"Strong brand recognition\"\n  }\n  item \"Weaknesses\" {\n    item \"Single revenue stream\"\n    item \"Aging infrastructure\"\n  }\n  item \"Opportunities\" {\n    item \"Emerging markets\"\n    item \"AI-assisted workflows\"\n  }\n  item \"Threats\" {\n    item \"New low-cost entrants\"\n    item \"Tightening regulation\"\n  }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--table",
+  "title": "Table",
+  "category": "Comparison",
+  "type": "table",
+  "source": "viz table \"Plan Comparison\" {\n  header \"Feature\" [\"Free\", \"Pro\", \"Enterprise\"]\n  row \"Projects\" [\"3\", \"Unlimited\", \"Unlimited\"]\n  row \"Members\" [\"5\", \"50\", \"Unlimited\"]\n  row \"SSO\" [\"—\", \"—\", \"Included\"]\n  row \"Support\" [\"Community\", \"Email\", \"Dedicated\"]\n}"
+ },
+ {
+  "id": "effects-viz-gallery--timeline",
+  "title": "Timeline",
+  "category": "Timelines",
+  "type": "timeline",
+  "source": "viz timeline \"Company Milestones\" {\n  item \"2019\" \"Founded in a garage\" { icon: home }\n  item \"2021\" \"First 1,000 customers\" { icon: users }\n  item \"2023\" \"Series A raised\" { icon: dollar }\n  item \"2025\" \"Global expansion\" { icon: globe }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--transformation",
+  "title": "Transformation",
+  "category": "Problems and Solutions",
+  "type": "transformation",
+  "source": "viz transformation \"Workflow Cleanup\" {\n  before \"Manual chaos\" \"Spreadsheets and email threads\"\n  after \"Streamlined flow\" \"One automated pipeline\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--trend",
+  "title": "Trend",
+  "category": "Visual Metaphors",
+  "type": "trend",
+  "source": "viz trend \"Maturity Curve\" {\n  item \"Ad hoc\" \"Heroics and hotfixes\" { icon: fire }\n  item \"Repeatable\" \"Checklists and runbooks\" { icon: doc }\n  item \"Automated\" \"CI/CD end to end\" { icon: gear }\n  item \"Self-healing\" \"Systems fix themselves\" { icon: star }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--value-chain",
+  "title": "Value chain",
+  "category": "Business Frameworks",
+  "type": "value-chain",
+  "source": "viz value-chain \"How We Deliver\" {\n  support \"Infrastructure & tooling\"\n  support \"People & culture\"\n  item \"Source\" { icon: search }\n  item \"Build\" { icon: wrench }\n  item \"Ship\" { icon: rocket }\n  item \"Support\" { icon: heart }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--venn",
+  "title": "Venn",
+  "category": "Comparison",
+  "type": "venn",
+  "source": "viz venn \"Product Sweet Spot\" {\n  set \"Desirable\" \"What users want\" { icon: heart }\n  set \"Feasible\" \"What we can build\" { icon: gear }\n  set \"Viable\" \"What sustains us\" { icon: dollar }\n  overlap all \"Great products\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--versus",
+  "title": "Versus",
+  "category": "Comparison",
+  "type": "versus",
+  "source": "viz versus \"Buy vs Build\" {\n  left \"Buy\"\n  right \"Build\"\n  criterion \"Time to value\" { icon: clock, left: \"Weeks\", right: \"Quarters\" }\n  criterion \"Total cost\" { icon: dollar, left: \"Predictable subscription\", right: \"High upfront, low marginal\" }\n  criterion \"Fit\" { icon: puzzle, left: \"80% out of the box\", right: \"Exactly your workflow\" }\n}"
+ },
+ {
+  "id": "effects-viz-gallery--vision",
+  "title": "Vision",
+  "category": "Visual Metaphors",
+  "type": "vision",
+  "source": "viz vision \"Where We're Headed\" {\n  current \"Today\" \"Regional player, 2 products\"\n  vision \"Global platform\" \"The door is open by 2028\"\n}"
+ },
+ {
+  "id": "effects-viz-gallery--waterfall",
+  "title": "Waterfall",
+  "category": "Data",
+  "type": "waterfall",
+  "source": "viz waterfall \"Cash Flow\" {\n  item \"Opening\" 500\n  item \"Rent\" -200\n  item \"Payroll\" -120\n  item \"Marketing\" -40\n  total \"Closing\"\n}"
+ }
+]

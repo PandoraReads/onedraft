@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz drop-off \"Signup Funnel Loss\" {\n  item \"Visit\" 100 { icon: eye }\n  item \"Sign up\" 42 { icon: user }\n  item \"Activate\" 18 { icon: check }\n}"};

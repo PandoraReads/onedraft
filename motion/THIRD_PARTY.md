@@ -1,6 +1,6 @@
 # 第三方来源与署名（motion）
 
-OneDraft 的 motion 版式和风格包都是本项目自己写的代码。下面这些只提供了**风格描述**（配色、画面特征、适用场景），我们据此重新实现，没有使用对方的代码或素材。按 MIT 许可要求保留署名。
+本文件记录 OneDraft 的版式来源。其中下列项目只提供了**风格描述**（配色、画面特征、适用场景），我们据此重新实现，没有使用对方的代码或素材。按 MIT 许可要求保留署名。
 
 ## 来自 XiaoyeCodes/code-animation-prompts 合集里的 MIT 部分（2026-12-04）
 
@@ -25,7 +25,7 @@ MIT 许可全文见原仓库 `skills/code-animation-prompts/assets/library/第�
 - 合集收录的是 X 上各作者公开的提示词和视频链接，提示词版权归各作者。我们**只借鉴题材方向**（做什么），没有复制任何提示词原文或代码。
 - 借鉴方向 → 原创实现：
   - 版式：chat-thread 聊天对话、notif-stack 通知轰炸、ui-morph 界面变形、recipe 配方、kinetic-quote 金句搭建、funnel 漏斗筛选、
-    browser-demo 浏览器演示、sketch-to-real 草图到成品、xray-reveal 透视揭秘、hero-stat 大数字、frame-break 冲出画框
+    browser-demo 浏览器演示、sketch-to-real 草图到成品、xray-reveal 透视揭秘、hero-stat 大数字
   - 风格包：oscilloscope 示波器、keynote 发布会、editorial-serif 文学社论、origami 折纸、collage 拼贴手账、film-noir 黑白胶片、math-lecture 数学讲义、loud-poster 撞色海报
 - 商用：因为只取方向、代码全部原创，可用于付费 App；不要把合集里的提示词原文打包进产品。
 
@@ -141,3 +141,15 @@ MIT 许可全文见原仓库 `skills/code-animation-prompts/assets/library/第�
 | 长期使用成本对算 `cost-lifetime` | 并排拆出一次投入、持续月费和期末回收，算出同一时长下两种方案的净成本 | [479134 汽车 · 四笔账](https://motiongit.com/@adunext/industry-cars-ownership-costs) |
 | 区间巡检仪表 `band-gauges` | 逐项核对测量值有没有落在各自的目标区间，指针停在实测位置并给出偏高或偏低标记 | [502405 设备巡检读数台](https://motiongit.com/@workshop-studio-25158b/workshop-gauge-log) |
 | 量价双层图 `candle-volume` | 用开高低收四个值画每期蜡烛线，下层成交量逐期同步出现 | [287792 量价图表：K线突破与分时动画](https://motiongit.com/@oubaba95128/volume-price-kline-charts) |
+
+## 上游动效移植
+
+- [Effects 数据版式](third-party/effects/README.md) 和 [Viz Gallery 图解](third-party/viz-gallery/README.md) 基于 MIT 许可的 Remotion Effects Library。许可全文随源码和应用包分发。
+- [原生 Effects 组件](third-party/effects-native/README.md) 与 [原生 Remocn 组件](third-party/remocn-native/README.md) 使用 Preact 和 OneDraft 时间线，原始代码与许可证随附。
+
+
+## jxd-vibemotion-library 后续迁移
+
+[Remocn 原生版式](third-party/remocn-native/)包含逐词字幕、动效图标和按帧驱动的场景。Remocn、Preact 和 Feather 使用 MIT 许可，Lucide 使用 ISC 许可。对应许可随源码分发。
+
+[图表、讲解镜头和程序化背景](third-party/ported-scenes/README.md)记录了 Effects、Motion Explainer、Shotcraft 和 Remocn 的固定源码版本。图表使用 D3，程序化背景使用 Paper Shaders。许可证及 Apache NOTICE 随源码分发。

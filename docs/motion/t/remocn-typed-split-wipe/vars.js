@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"exitAt\": 50, \"wordStagger\": 4, \"anchorShift\": -72, \"fontSize\": 42, \"color\": \"#e8e8e8\", \"prefix\": \"Meet the\", \"anchor\": \"next\", \"suffix\": \"reading session\"}"};

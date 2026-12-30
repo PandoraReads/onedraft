@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"from\": 100, \"peak\": 500, \"settle\": 460, \"waves\": 2, \"waveLength\": 46, \"accent\": \"#3B5BFD\"}"};

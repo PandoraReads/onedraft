@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz hole \"Technical Debt Trap\" {\n  pit: \"Shortcuts\"\n  ladder: \"Refactor sprints\"\n  caption: \"Every shortcut digs it deeper\"\n}"};

@@ -1,0 +1,9 @@
+{
+  "props": {
+    "staggerDelay": 3,
+    "distance": 46,
+    "fontSize": 72,
+    "color": "#171717",
+    "text": "Words in motion"
+  }
+}

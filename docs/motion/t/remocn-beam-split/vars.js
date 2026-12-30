@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"Ship the story\", \"inner\": \"with motion you own\", \"hold\": 32, \"accent\": \"#3B5BFD\", \"innerColor\": \"#f4f7ff\"}"};

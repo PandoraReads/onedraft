@@ -1,0 +1,13 @@
+{
+  "props": {
+    "tiles": 10,
+    "weight": 0.2,
+    "passes": 2,
+    "waveMode": "radial",
+    "resolve": "rings",
+    "variant": "stroke",
+    "color": "#ffffff",
+    "secondaryColor": "#ffffff",
+    "seed": 1
+  }
+}

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"color\": \"#6346C8\", \"animation\": \"both\", \"loop\": true, \"size\": 320, \"strokeWidth\": 1.7, \"speed\": 1}"};

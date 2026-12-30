@@ -1,0 +1,7 @@
+{
+  "props": {
+    "speed": 1,
+    "distortion": 0.6,
+    "swirl": 0.1
+  }
+}

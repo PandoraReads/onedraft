@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"text\": \"Everything changes in an instant.\", \"keyWord\": \"instant\", \"accent\": \"#3B5BFD\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz bar \"Revenue by Quarter\" {\n  yTitle: \"Revenue ($k)\"\n  item \"Q1\" 120\n  item \"Q2\" 180\n  item \"Q3\" 150\n  item \"Q4\" 240\n}"};

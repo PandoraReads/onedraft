@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"shape\": \"wave\", \"color\": \"#ffffff\", \"weight\": 3, \"amplitude\": 14, \"wavelength\": 48, \"length\": 320, \"angle\": 0, \"x\": 0.375, \"y\": 0.5, \"settle\": 0.5, \"hold\": 12}"};

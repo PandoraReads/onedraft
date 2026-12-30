@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"axisLabel\": \"launch videos shipped per quarter\", \"totalLabel\": \"200 teams\", \"count\": 200, \"tickStep\": 2, \"split\": 32, \"accent\": \"#3B5BFD\"}"};

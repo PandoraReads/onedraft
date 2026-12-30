@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"cols\": 24, \"rows\": 14, \"rowDelay\": 3, \"background\": \"#111111\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"tag\": \"New\", \"label\": \"Captions\", \"highlight\": \"every word\", \"subhead\": \"31 transcript-driven caption styles, ready to drop into any video.\", \"align\": \"left\", \"stagger\": 2, \"accent\": \"#3B5BFD\"}"};

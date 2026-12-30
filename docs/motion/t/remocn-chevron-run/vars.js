@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"value\": \"+312%\", \"caption\": \"growth since launch\", \"columns\": 13, \"accent\": \"#3B5BFD\"}"};

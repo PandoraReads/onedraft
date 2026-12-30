@@ -1,0 +1,10 @@
+{
+  "props": {
+    "label": "95% of renders under 2s",
+    "markerLabel": "2s",
+    "count": 260,
+    "marker": 0.733,
+    "pourLength": 50,
+    "accent": "#3B5BFD"
+  }
+}

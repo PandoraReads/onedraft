@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"fontSize\": 72, \"color\": \"#171717\", \"fromText\": \"Gather ideas\", \"toText\": \"Build a story\"}"};

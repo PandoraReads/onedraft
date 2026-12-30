@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>OneDraft · 动效试配确认</title>
+<link rel="stylesheet" href="/web/motion-review.css">
+<script src="/web/motion-review.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="brand">OneDraft</p>
+    <h1>动效试配确认</h1>
+    <p id="summary"></p>
+  </header>
+  <p id="status" role="status">正在读取试配…</p>
+  <div id="review" class="review" hidden>
+    <div class="stage" id="stage"></div>
+    <section aria-label="试配内容">
+      <h2>目标口播</h2>
+      <blockquote id="line"></blockquote>
+      <dl id="details"></dl>
+      <details>
+        <summary>查看应用到导演稿的配置</summary>
+        <pre id="config"></pre>
+      </details>
+      <ul id="warnings" aria-label="导演稿检查提醒"></ul>
+      <div class="motion-actions">
+        <button id="apply" type="button" disabled>确认应用到这一句</button>
+        <a id="source" class="motion-link" target="_blank" rel="noopener" hidden>导出源码</a>
+        <a id="adoptions" class="motion-link" target="_blank" rel="noopener">采用记录</a>
+      </div>
+    </section>
+  </div>
+</main>
+</body>
+</html>

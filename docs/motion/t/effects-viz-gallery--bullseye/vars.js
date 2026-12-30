@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz bullseye \"Target Market\" {\n  item \"Addressable market\" \"Everyone who could buy\" { icon: globe }\n  item \"Serviceable market\" \"Who we can reach today\" { icon: target }\n  item \"Beachhead\" \"Design-led B2B startups\" { icon: flag }\n}"};

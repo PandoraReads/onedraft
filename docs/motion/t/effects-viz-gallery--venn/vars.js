@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz venn \"Product Sweet Spot\" {\n  set \"Desirable\" \"What users want\" { icon: heart }\n  set \"Feasible\" \"What we can build\" { icon: gear }\n  set \"Viable\" \"What sustains us\" { icon: dollar }\n  overlap all \"Great products\"\n}"};

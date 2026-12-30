@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"seed\": 3, \"primaryColor\": \"#E5322D\", \"secondaryColor\": \"#FFFFFF\", \"sparkColor\": \"#FFFFFF\", \"backgroundColor\": \"#111111\"}"};

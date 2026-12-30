@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"scroll\": 54, \"dotSize\": 0.45, \"accent\": \"#3B5BFD\"}"};

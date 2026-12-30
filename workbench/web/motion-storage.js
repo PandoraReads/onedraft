@@ -11,6 +11,7 @@ const MotionStorage=(()=>{
 
   async function library(body){
     body.innerHTML='<section class="card ms-panel"><header><h3>动效清理</h3><select aria-label="选择项目" hidden></select></header><div class="ms-body">正在读取项目…</div></section>';
+    LayoutGrid.storage(body);
     const select=$('select',body), box=$('.ms-body',body);
     let tab='unused', token=0;
     const error=e=>{

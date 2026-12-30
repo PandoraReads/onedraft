@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz gantt \"Release Plan\" {\n  scale: [\"Wk 1\", \"Wk 2\", \"Wk 3\", \"Wk 4\", \"Wk 5\", \"Wk 6\"]\n  deadline: 5\n  task \"Design\" 0 1.5\n  task \"Build\" 1 3.5\n  task \"QA\" 3 4.5\n  task \"Rollout\" 4.5 5\n}"};

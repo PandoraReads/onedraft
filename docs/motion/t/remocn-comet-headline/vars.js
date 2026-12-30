@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"accent\": \"#3B5BFD\", \"highlight\": \"in orbit\", \"subhead\": \"Reveals, feature heads and stats as drop-in Remotion scenes.\", \"flight\": 26}"};

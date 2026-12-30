@@ -84,6 +84,19 @@ def test_pages():
             assert target.evaluate("e=>getComputedStyle(e).outlineStyle")=="solid",key
             seek(6.5)
             assert target.evaluate("e=>e.style.visibility")=="hidden",key
+        render("phrase-gloss", {**example("phrase-gloss"), "_shot_seconds": 5,
+                "_object_events": [[1.2, "focus", 1], [3.4, "hide", 1]]}, "16x9", "neo-brutal")
+        phrase = page.locator(".original").first
+        meaning = page.locator(".gloss").first
+        seek(1.4)
+        assert phrase.evaluate("e=>getComputedStyle(e).backgroundColor") == "rgb(255, 214, 10)"
+        assert meaning.evaluate("e=>getComputedStyle(e).visibility") == "visible"
+        seek(3.8)
+        assert phrase.evaluate("e=>getComputedStyle(e).visibility") == "visible"
+        assert meaning.evaluate("e=>getComputedStyle(e).visibility") == "hidden"
+        seek(.9)
+        assert not phrase.evaluate("e=>e.classList.contains('is-event-focus')")
+        assert meaning.evaluate("e=>getComputedStyle(e).visibility") == "visible"
         render("glass-hero", example("glass-hero"), "9x16")
         seek(2)
         background = page.locator(".gh-bg").bounding_box()
