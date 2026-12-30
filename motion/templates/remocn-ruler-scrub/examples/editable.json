@@ -1,0 +1,11 @@
+{
+  "props": {
+    "format": "{value}",
+    "label": "The year launch videos became code",
+    "from": 2012,
+    "to": 2026,
+    "step": 1,
+    "scrubLength": 70,
+    "accent": "#3B5BFD"
+  }
+}

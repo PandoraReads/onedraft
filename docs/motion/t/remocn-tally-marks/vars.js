@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"label\": \"videos rendered on launch day\", \"value\": 1240, \"rows\": 4, \"groupsPerRow\": 9, \"strokeWidth\": 9, \"stagger\": 2, \"accent\": \"#3B5BFD\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz bar-horizontal \"Team Capacity\" {\n  item \"Engineering\" 34 { icon: gear }\n  item \"Design\" 12 { icon: heart }\n  item \"Marketing\" 18 { icon: megaphone }\n  item \"Support\" 22 { icon: chat }\n}"};

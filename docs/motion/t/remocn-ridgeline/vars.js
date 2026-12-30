@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"value\": \"2.6×\", \"caption\": \"more videos per team\", \"axisLabel\": \"videos per team, per month\", \"stagger\": 7, \"accent\": \"#3B5BFD\"}"};

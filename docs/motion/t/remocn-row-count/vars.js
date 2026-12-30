@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"prefix\": \"\", \"label\": \"frames rendered in every region, every night\", \"value\": 273000, \"from\": 1}"};

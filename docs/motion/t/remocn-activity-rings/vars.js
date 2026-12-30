@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"This month\", \"goalLabel\": \"of goal\", \"fill\": 42, \"accent\": \"#3B5BFD\"}"};

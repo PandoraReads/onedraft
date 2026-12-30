@@ -78,46 +78,6 @@ L["pen-plotter"] = dict(
 )
 
 # ---------------------------------------------------------------- 2 一笔画
-L["one-line"] = dict(
-    label="一笔画", ref="Lemo 一笔画：一根不离纸的线串起所有节点",
-    vars=V(("title", "标题（可空）", "从小白到做出第一个 Bot"),
-           ("steps", "节点 JSON：[\"…\"] 3–7 个，按顺序", ["第一次和 AI 聊天", "学会写提示词", "让它写代码", "存成 Skill", "做出自己的 Bot"]),
-           ("final", "线尾写下的一句（可空）", "接下来，轮到你"),
-           BG),
-    css=TXT + """
-  .ol-s { position: absolute; font-weight: 800; color: var(--ink); text-align: center; line-height: 1.25; }
-  .ol-f { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: var(--pen-red); }""",
-    js="""
-    const st = K.parse(K.V.steps) || [], n = Math.max(2, st.length);
-    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
-    const top = (K.V.title ? T.bottom : H * .06) + 60 * S, bot = H * (K.V.final ? .78 : .9);
-    // 节点位置：横版左右蛇形，竖版上下蛇形
-    const pts = st.map((_, i) => portrait ? [W * (i % 2 ? .7 : .3), top + (bot - top) * i / (n - 1)] : [W * .08 + W * .84 * i / (n - 1), (top + bot) / 2 + (i % 2 ? 1 : -1) * (bot - top) * .22]);
-    // 一根线：每个节点打一个小圈，节点之间是弧线
-    let d = `M ${pts[0][0] - (portrait ? 0 : 60 * S)} ${pts[0][1] - (portrait ? 60 * S : 0)}`;
-    const lr = 26 * S;
-    pts.forEach(([x, y], i) => {
-      d += ` L ${x} ${y - lr} A ${lr} ${lr} 0 1 1 ${x - .1} ${y - lr}`;
-      if (i < n - 1) { const [nx, ny] = pts[i + 1], cx = (x + nx) / 2 + (portrait ? 0 : 0), cy = (y + ny) / 2 + (portrait ? 0 : (i % 2 ? -1 : 1) * 60 * S); d += ` Q ${portrait ? (x + nx) / 2 + (i % 2 ? -1 : 1) * W * .2 : cx} ${portrait ? cy : cy} ${nx} ${ny - lr}`; }
-    });
-    const p = K.drawable(K.path(d, C('--ink'), K.SW * 1.1)), len = p.getTotalLength();
-    const dot = K.path(K.roughEllipse(0, 0, 8 * S, 8 * S, 0), null, 0, C('--pen-red'));
-    const total = 1.1 * n + .6, o = { f: 0 };
-    tl.to(o, { f: 1, duration: total, ease: 'none', onUpdate: () => { const q = p.getPointAtLength(len * o.f); dot.setAttribute('transform', `translate(${q.x},${q.y})`); p.style.strokeDashoffset = len * (1 - o.f) + 5; } }, .5);
-    const fs = (portrait ? 40 : 34) * S, sw = portrait ? W * .5 : W * .84 / n * 1.05;
-    pts.forEach(([x, y], i) => {
-      const e = K.el('ol-s', st[i], { width: sw + 'px', fontSize: fs + 'px' });
-      const below = portrait ? false : i % 2 === 1;
-      e.style.left = (portrait ? (i % 2 ? x - sw - lr * 2 : x + lr * 2) : x - sw / 2) + 'px';
-      e.style.top = (portrait ? y - lr - e.offsetHeight / 2 : below ? y + lr + 16 * S : y - lr * 2 - e.offsetHeight - 10 * S) + 'px';
-      if (portrait) e.style.textAlign = i % 2 ? 'right' : 'left';
-      tl.fromTo(e, { opacity: 0, y: 10 * S }, { opacity: 1, y: 0, duration: .35 }, .5 + total * (i + .5) / n);
-    });
-    if (K.V.final) { const f = K.el('ol-f', K.V.final, { top: H * .84 + 'px', fontSize: (portrait ? 56 : 50) * S + 'px' }); tl.fromTo(f, { opacity: 0, y: 14 * S }, { opacity: 1, y: 0, duration: .4 }, .5 + total); }
-""",
-    dur=lambda d: round(.5 + 1.1 * max(2, len(_l(d, "steps"))) + .6 + 2.2, 2),
-    examples={"path": {"title": "从小白到做出第一个 Bot", "steps": ["第一次和 AI 聊天", "学会写提示词", "让它写代码", "存成 Skill", "做出自己的 Bot"], "final": "接下来，轮到你"}},
-)
 
 # ---------------------------------------------------------------- 3 桌面卡片穿梭
 L["desktop-flythrough"] = dict(
@@ -273,48 +233,6 @@ L["security-xray"] = dict(
 )
 
 # ---------------------------------------------------------------- 6 热成像
-L["thermal-camera"] = dict(
-    label="热成像找热点", ref="Lemo 热成像：热像仪扫过画面，标出发热的地方和温度",
-    vars=V(("title", "标题（可空）", "你的时间都烧在哪了"),
-           ("spots", "热点 JSON：[{label, temp, x: 0–1, y: 0–1}] 2–5 个", [
-               {"label": "回消息", "temp": "38°", "x": .25, "y": .35}, {"label": "找文件", "temp": "34°", "x": .7, "y": .3},
-               {"label": "重复剪辑", "temp": "45°", "x": .55, "y": .7}, {"label": "写周报", "temp": "29°", "x": .2, "y": .75}]),
-           ("hot", "最热的那个（填 label，可空）", "重复剪辑"),
-           BG),
-    css="""  .tc-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 30% 30%, #3B0F6B, #12052A 70%); }
-  .tc-t { position: absolute; font-weight: 900; color: #fff; white-space: nowrap; font-family: 'SF Mono', Menlo, 'PingFang SC', monospace; text-shadow: 0 0 6px #000; }
-  .tc-l { position: absolute; font-weight: 900; color: #fff; white-space: nowrap; text-shadow: 0 0 8px #000; }
-  .tc-bar { position: absolute; border-radius: 6px; background: linear-gradient(0deg, #12052A, #5B1A8F, #C2266B, #F2662B, #FFD23F, #FFFFFF); }
-  .tc-hd { position: absolute; font-weight: 800; color: #FFD23F; font-family: 'SF Mono', Menlo, monospace; white-space: nowrap; }""",
-    js="""
-    const sp = (K.parse(K.V.spots) || []).slice(0, 5), hot = (K.V.hot || '').trim();
-    const bg = K.el('tc-bg'); tl.fromTo(bg, { opacity: 0 }, { opacity: 1, duration: .3 }, 0);
-    const T = K.title(K.V.title || ''); if (K.V.title) { T.el.querySelectorAll('.txt').forEach((x) => { x.style.color = '#fff'; }); T.hls.forEach((h) => h.style.opacity = .35); K.animTitle(tl, T, .2); }
-    const top = (K.V.title ? T.bottom : H * .05) + 30 * S, bot = H * .94, x0 = W * .06, x1 = W * (portrait ? .86 : .88);
-    const bar = K.el('tc-bar', null, { left: W * (portrait ? .9 : .92) + 'px', top: top + 'px', width: 24 * S + 'px', height: bot - top + 'px' });
-    tl.fromTo(bar, { scaleY: 0, transformOrigin: '50% 100%' }, { scaleY: 1, duration: .5 }, .3);
-    const hud = K.el('tc-hd', 'IR  ▲ MAX  ' + (sp.find((s) => s.label === hot) || sp[0] || {}).temp, { left: x0 + 'px', top: bot - 40 * S + 'px', fontSize: 24 * S + 'px' });
-    tl.fromTo(hud, { opacity: 0 }, { opacity: 1, duration: .3 }, .5);
-    const R = Math.min(x1 - x0, bot - top) * .2;
-    let t = .8;
-    sp.forEach((s, i) => {
-      const cx = x0 + (x1 - x0) * (+s.x || .5), cy = top + (bot - top) * (+s.y || .5), on = s.label === hot, r = R * (on ? 1.3 : .8 + K.rnd() * .3);
-      const blob = K.el(null, null, { position: 'absolute', left: cx - r + 'px', top: cy - r * .85 + 'px', width: 2 * r + 'px', height: 1.7 * r + 'px', borderRadius: '50%',
-        background: 'radial-gradient(closest-side, #FFFFFF, #FFD23F 25%, #F2662B 55%, #C2266B 80%, rgba(91,26,143,0))' }); bg.after(blob);
-      tl.fromTo(blob, { opacity: 0, scale: .3, svgOrigin: `${cx} ${cy}`, transformOrigin: '50% 50%' }, { opacity: on ? 1 : .8, scale: 1, duration: .6, ease: 'power2.out' }, t);
-      const ch = K.path(`M ${cx - 22 * S} ${cy} L ${cx + 22 * S} ${cy} M ${cx} ${cy - 22 * S} L ${cx} ${cy + 22 * S}`, '#fff', 2.5 * S);
-      const tt = K.el('tc-t', s.temp || '', { fontSize: (on ? 56 : 40) * S + 'px' }); tt.style.left = cx + 26 * S + 'px'; tt.style.top = cy - tt.offsetHeight - 4 * S + 'px';
-      const lb = K.el('tc-l', s.label || '', { fontSize: (on ? 46 : 36) * S + 'px' }); lb.style.left = cx + 26 * S + 'px'; lb.style.top = cy + 4 * S + 'px';
-      tl.fromTo([ch, tt, lb], { opacity: 0 }, { opacity: 1, duration: .25 }, t + .4);
-      if (on) { const ring = K.path(K.roughEllipse(cx, cy, r * .55, r * .55, 0), '#fff', 3 * S); ring.setAttribute('stroke-dasharray', `${10 * S} ${8 * S}`); tl.fromTo(ring, { opacity: 0, rotation: 0, svgOrigin: `${cx} ${cy}`, transformOrigin: '50% 50%' }, { opacity: 1, rotation: 90, duration: 1.2 }, t + .5); }
-      t += .7;
-    });
-""",
-    dur=lambda d: round(.8 + len(_l(d, "spots")[:5]) * .7 + 2.4, 2),
-    examples={"time": {"title": "你的时间都烧在哪了", "spots": [
-        {"label": "回消息", "temp": "38°", "x": .25, "y": .35}, {"label": "找文件", "temp": "34°", "x": .7, "y": .3},
-        {"label": "重复剪辑", "temp": "45°", "x": .55, "y": .7}, {"label": "写周报", "temp": "29°", "x": .2, "y": .75}], "hot": "重复剪辑"}},
-)
 
 # ---------------------------------------------------------------- 7 产品拆解（分层 + 尺寸线）
 L["teardown"] = dict(
@@ -368,48 +286,6 @@ L["teardown"] = dict(
 )
 
 # ---------------------------------------------------------------- 8 齿轮联动（分色机械图解）
-L["precise-mechanism"] = dict(
-    label="齿轮联动", ref="Lemo 分色机械图解：几组齿轮按系统分色，能量一路传下去",
-    vars=V(("title", "标题（可空）", "一条自动化是怎么转起来的"),
-           ("parts", "齿轮 JSON：[{label, desc?}] 2–5 个，按传动顺序", [
-               {"label": "触发", "desc": "每天 8 点"}, {"label": "Bot", "desc": "读邮件"}, {"label": "Skill", "desc": "写摘要"}, {"label": "推送", "desc": "发到微信"}]),
-           ("note", "底部一句（可空）", "卡住一个齿，后面全停"),
-           BG),
-    css=TXT,
-    js="""
-    const ps = (K.parse(K.V.parts) || []).slice(0, 5), n = ps.length;
-    const T = K.title(K.V.title || ''); if (K.V.title) K.animTitle(tl, T, .1);
-    const top = (K.V.title ? T.bottom : H * .06) + 40 * S, bot = H * (K.V.note ? .84 : .92);
-    const PAL = ['--pen-red', '--pen-blue', '--marker', '--accent-fill', '--ink-soft'].map(C);
-    const gear = (cx, cy, r, teeth) => { let d = ''; const th = r * .16; for (let k = 0; k < teeth; k++) { const a0 = k / teeth * Math.PI * 2, a1 = a0 + Math.PI / teeth * .45, a2 = a0 + Math.PI / teeth * .55, a3 = a0 + Math.PI / teeth;
-      const P = (a, rr) => `${cx + Math.cos(a) * rr} ${cy + Math.sin(a) * rr}`; d += (k ? ' L ' : 'M ') + P(a0, r) + ' L ' + P(a1, r + th) + ' L ' + P(a2, r + th) + ' L ' + P(a3, r); }
-      return d + ` Z M ${cx + r * .28} ${cy} A ${r * .28} ${r * .28} 0 1 0 ${cx - r * .28} ${cy} A ${r * .28} ${r * .28} 0 1 0 ${cx + r * .28} ${cy} Z`; };
-    // 齿轮沿对角 / 竖直排开，相邻相切
-    const R = Math.min(portrait ? W * .19 : (W * .8) / (n * 1.9), (bot - top) * (portrait ? .5 / n : .32));
-    const cs = ps.map((_, i) => { const r = R * (i % 2 ? .72 : 1); return { r, teeth: Math.round(r / R * 14) }; });
-    let x = portrait ? W * .32 : W * .1 + cs[0].r, y = portrait ? top + cs[0].r * 1.15 : (top + bot) / 2;
-    cs.forEach((c, i) => { if (i) { const d = cs[i - 1].r + c.r + R * .1; if (portrait) { x += (i % 2 ? 1 : -1) * d * .5; y += d * .87; } else { x += d * .94; y += (i % 2 ? 1 : -1) * d * .34; } } c.x = x; c.y = y; });
-    let t = .6;
-    const fs = (portrait ? 40 : 34) * S;
-    ps.forEach((p, i) => {
-      const c = cs[i], col = PAL[i % PAL.length];
-      const g = K.path(gear(c.x, c.y, c.r, Math.max(8, c.teeth)), C('--ink'), K.SW * .6, col); g.setAttribute('fill-rule', 'evenodd'); g.setAttribute('fill-opacity', .85);
-      tl.fromTo(g, { scale: 0, svgOrigin: `${c.x} ${c.y}`, transformOrigin: '50% 50%' }, { scale: 1, duration: .4, ease: 'back.out(1.8)' }, t);
-      // 转动：相邻齿轮反向，速度和半径成反比
-      tl.to(g, { rotation: (i % 2 ? -1 : 1) * 360 * (R / c.r) * 1.2, svgOrigin: `${c.x} ${c.y}`, transformOrigin: '50% 50%', duration: 6, ease: 'none' }, .6 + n * .3);
-      const lb = K.el('b-lab', p.label || '', { fontSize: fs + 'px', color: col }), side = portrait ? (i % 2 ? -1 : 1) : 0;
-      lb.style.left = (portrait ? (side > 0 ? c.x + c.r * 1.25 : c.x - c.r * 1.25 - lb.offsetWidth) : c.x - lb.offsetWidth / 2) + 'px';
-      lb.style.top = (portrait ? c.y - lb.offsetHeight : (i % 2 ? c.y + c.r * 1.25 : c.y - c.r * 1.25 - lb.offsetHeight * (p.desc ? 2.1 : 1))) + 'px';
-      tl.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .3 }, t + .2);
-      if (p.desc) { const ds = K.el('b-sub', p.desc, { fontSize: fs * .7 + 'px' }); ds.style.left = (portrait ? (side > 0 ? c.x + c.r * 1.25 : c.x - c.r * 1.25 - ds.offsetWidth) : c.x - ds.offsetWidth / 2) + 'px'; ds.style.top = parseFloat(lb.style.top) + lb.offsetHeight + 'px'; tl.fromTo(ds, { opacity: 0 }, { opacity: 1, duration: .3 }, t + .3); }
-      t += .3;
-    });
-    const END = .6 + n * .3 + 1.2;""" + NOTE_JS,
-    dur=lambda d: round(.6 + len(_l(d, "parts")[:5]) * .3 + 4.5, 2),
-    examples={"auto": {"title": "一条自动化是怎么转起来的", "parts": [
-        {"label": "触发", "desc": "每天 8 点"}, {"label": "Bot", "desc": "读邮件"}, {"label": "Skill", "desc": "写摘要"}, {"label": "推送", "desc": "发到微信"}],
-        "note": "卡住一个齿，后面全停"}},
-)
 
 # ---------------------------------------------------------------- 9 流水线
 L["assembly-line"] = dict(

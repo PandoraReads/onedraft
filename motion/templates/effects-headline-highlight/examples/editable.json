@@ -1,0 +1,17 @@
+{
+  "props": {
+    "kicker": "读原文",
+    "headline": [
+      {
+        "text": "先找主句",
+        "highlight": true
+      },
+      {
+        "text": "，再读修饰部分",
+        "highlight": false
+      }
+    ],
+    "byline": "阅读练习",
+    "meta": "本期示例"
+  }
+}

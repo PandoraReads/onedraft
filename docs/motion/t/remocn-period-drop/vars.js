@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"color\": \"#fafafa\", \"fontSize\": 160, \"dotSize\": 0.2}"};

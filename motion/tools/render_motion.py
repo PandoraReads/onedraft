@@ -141,19 +141,40 @@ def page_html(html, data, duration):
 
 # 这些版式按素材坐标、画面边缘或整屏转场设计，必须使用原始画布。
 FULL_CANVAS = frozenset({
-    "screen-annotate", "vertical-frame", "chapter-bar", "side-tags", "telestrator",
+    "screen-annotate", "vertical-frame", "chapter-bar", "side-tags",
     "name-plaque", "ab-split", "color-wipe", "iris-mode", "dot-bridge", "agenda-flash",
 })
 
 
+def template_source(tdir):
+    """Resolve the bundled components for both the gallery and the renderer."""
+    source = (tdir / "template.html").read_text(encoding="utf-8")
+    if (tdir.name.startswith("effects-viz-gallery--") and
+            tdir.resolve().parent == (ROOT / "templates").resolve()):
+        runtime_path = ROOT / "templates/_shared/viz-gallery.js"
+        if "<!--OD_VIZ_GALLERY-->" in source:
+            bundle = runtime_path.read_text(encoding="utf-8")
+            source = source.replace("<!--OD_VIZ_GALLERY-->", "<script>" + bundle + "</script>")
+    if ("<!--OD_REMOCN_NATIVE-->" in source and
+            tdir.resolve().parent == (ROOT / "templates").resolve()):
+        bundle = (tdir / "runtime.js").read_text(encoding="utf-8")
+        source = source.replace("<!--OD_REMOCN_NATIVE-->", "<script>" + bundle + "</script>")
+    if ("<!--OD_EFFECTS_NATIVE-->" in source and
+            tdir.resolve().parent == (ROOT / "templates").resolve()):
+        bundle = (ROOT / "templates/_shared/effects-native.js").read_text(encoding="utf-8")
+        source = source.replace("<!--OD_EFFECTS_NATIVE-->", "<script>" + bundle + "</script>")
+    return source
+
+
 def composition_html(tdir, aspect, width, height, data, duration):
     """缩略图、详情和逐帧渲染使用同一套坐标。只改变内置版式的内容区域。"""
-    source = (tdir / "template.html").read_text(encoding="utf-8")
+    source = template_source(tdir)
     runtime=(ROOT/"templates/_shared/movement.js").read_text(encoding="utf-8")
     html = page_html(source, data, duration).replace("</head>","<script>"+runtime+"</script></head>",1)
     native = tdir.resolve().parent == (ROOT / "templates").resolve()
     content_height = height
-    if (aspect == "9x16" and native and tdir.name not in FULL_CANVAS and not data.get("_rail")
+    if (aspect == "9x16" and native and tdir.name not in FULL_CANVAS
+            and not tdir.name.startswith("remocn-shader-") and not data.get("_rail")
             and 'data-height="__H__"' in html):
         # 保留根节点的真实输出高度，模板内部使用与 3:4 卡片相同的布局高度。
         content_height = SIZES["3x4"][1]
@@ -258,7 +279,7 @@ def copy_extras(tdir, work):
         shutil.copy2(f, dst)
 
 
-def build_page(template_dir, style_css, aspect, data, workdir=None):
+def build_page(template_dir, style_css, aspect, data, workdir=None, *, asset_prefix=None):
     """给工作台用：生成可在浏览器里直接打开的版式页面（不渲染视频），返回 (index.html 路径, 时长)。"""
     tdir = pathlib.Path(template_dir); name = tdir.name
     data = dict(data)
@@ -277,13 +298,18 @@ def build_page(template_dir, style_css, aspect, data, workdir=None):
     work = pathlib.Path(workdir) if workdir else pathlib.Path(tempfile.mkdtemp(prefix=f"mo-{name}-"))
     work.mkdir(parents=True, exist_ok=True)
     html = composition_html(tdir, aspect, W, H, data, dur)
+    if asset_prefix:
+        import re
+        html = re.sub(r"""((?:src|href)\s*=\s*["'])(?:\./)?(fonts/|gsap\.min\.js|base\.css|ink\.js)""",
+                      lambda m: m[1] + asset_prefix + m[2], html, flags=re.I)
+    else:
+        shutil.copy(ROOT / "vendor/gsap.min.js", work / "gsap.min.js")
+        if not (work / "fonts").exists():
+            shutil.copytree(ROOT / "vendor/fonts", work / "fonts")
+        for f in ("ink.js", "base.css"):
+            shutil.copy(ROOT / "templates/_shared" / f, work / f)
     (work / "index.html").write_text(html, encoding="utf-8")
-    shutil.copy(ROOT / "vendor/gsap.min.js", work / "gsap.min.js")
-    if not (work / "fonts").exists():
-        shutil.copytree(ROOT / "vendor/fonts", work / "fonts")
     shutil.copy(style_css, work / "style.css")
-    for f in ("ink.js", "base.css"):
-        shutil.copy(ROOT / "templates/_shared" / f, work / f)
     (work / "vars.js").write_text("window.__OC_VARS = " + json.dumps(data, ensure_ascii=False) + ";", encoding="utf-8")
     copy_extras(tdir, work)
     return work / "index.html", dur, (W, H)

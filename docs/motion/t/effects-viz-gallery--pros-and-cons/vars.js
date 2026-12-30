@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz pros-and-cons \"Remote Work\" {\n  pro \"No commute time\"\n  pro \"Global talent pool\"\n  pro \"Lower office costs\"\n  pro \"Flexible schedules\"\n  con \"Harder to onboard juniors\"\n  con \"Timezone coordination\"\n  con \"Less spontaneous collaboration\"\n}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz dumbbell-vertical \"Year over Year\" {\n  item \"Speed Score\" \"+15%\" { icon: rocket, detail: \"Increased from 70 to 85.\" }\n  item \"Retention\" \"+8%\" { icon: heart, detail: \"Now at 92% after onboarding fixes.\" }\n  item \"Cost per Lead\" \"−22%\" { icon: dollar, detail: \"Down from $18 to $14.\" }\n}"};

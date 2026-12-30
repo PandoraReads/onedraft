@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"variants\", \"rootLabel\": \"1 component\", \"depth\": 3, \"grow\": 12, \"accent\": \"#3B5BFD\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"In focus.\", \"fluteWidth\": 26, \"sweep\": 46, \"accent\": \"#3B5BFD\"}"};

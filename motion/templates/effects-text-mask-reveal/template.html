@@ -1,0 +1,21 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "props", "type": "string", "label": "可编辑的 JSON 数据", "default": "{\"title\": \"光影\", \"caption\": \"从字形里看见流动\"}"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+#root { width: __W__px; height: __H__px; background: #0a0b10; }
+#effects-host {position:absolute; top:50%; left:50%; width:1920px; height:1080px; transform-origin:center;}
+#effects-host[data-error] {display:grid;place-items:center;color:#f4f1e9;font:42px system-ui,sans-serif}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+<div id="layer"><div id="effects-host" data-scene="TextMaskReveal" data-frames="110"></div></div>
+</div>
+<script type="application/json" id="effects-default">{"title": "光影", "caption": "从字形里看见流动"}</script>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<!--OD_EFFECTS_NATIVE-->
+</body>
+</html>

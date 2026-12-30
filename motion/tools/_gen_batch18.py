@@ -189,71 +189,8 @@ L["sketchnote-map"] = dict(
 )
 
 # ---------------------------------------------------------------- 6 火柴人讲解
-L["stick-teacher"] = dict(
-    label="火柴人讲解", ref="火柴人讲解：一个火柴人拿教鞭，一条条指着白板上的要点讲",
-    vars=V(("title", "白板标题（可空）", "开头三秒要做到"),
-           ("items", "要点 JSON：[\"…\"] 2–5 条", ["让人停下来", "让人看懂", "让人想看完"]),
-           BG),
-    css="""  .st-i { position: absolute; font-weight: 700; color: #222; font-family: """ + HAND + """; white-space: nowrap; }""",
-    js=WRITE_JS + """
-    const it = (K.parse(K.V.items) || []).slice(0, 5), n = it.length;
-    K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#FAFAF7');
-    const bx = portrait ? W * .06 : W * .32, by = H * (portrait ? .08 : .1), bw = portrait ? W * .88 : W * .62, bh = H * (portrait ? .5 : .74);
-    K.path(K.shape(bx, by, bw, bh, 6 * S), '#555', 6 * S, '#FFFFFF');
-    const fs = Math.min((portrait ? 52 : 48) * S, bh / (n + 2) * .55);
-    let t = .4;
-    if (K.V.title) { const tt = K.el('st-i', '', { left: bx + bw * .08 + 'px', top: by + bh * .07 + 'px', fontSize: fs * 1.2 + 'px', fontWeight: 900 }); t = write(tt, K.V.title, t, 12); }
-    // 火柴人（竖版在白板下，横版在左边）
-    const gx = portrait ? W * .3 : W * .16, gy = portrait ? H * .9 : H * .82, u = Math.min(W, H) * .06, ink = '#222';
-    const head = K.path(K.roughEllipse(gx, gy - u * 4.3, u * .7, u * .7, 2 * S), ink, 5 * S, '#fff');
-    K.path(`M ${gx} ${gy - u * 3.6} L ${gx} ${gy - u * 1.4} M ${gx} ${gy - u * 1.4} L ${gx - u * .8} ${gy} M ${gx} ${gy - u * 1.4} L ${gx + u * .8} ${gy} M ${gx} ${gy - u * 3} L ${gx - u * .9} ${gy - u * 2}`, ink, 6 * S).setAttribute('fill', 'none');
-    const arm = SV('g'); document.getElementById('ink').appendChild(arm);
-    K.path(`M ${gx} ${gy - u * 3} L ${gx + u * 1.1} ${gy - u * 3.4}`, ink, 6 * S, null, arm); K.path(`M ${gx + u * 1.1} ${gy - u * 3.4} L ${gx + u * 4.2} ${gy - u * 4.6}`, '#8B5A2B', 5 * S, null, arm);
-    tl.fromTo([head], { y: 0 }, { y: -6 * S, duration: .3, yoyo: true, repeat: 12 }, .4);
-    it.forEach((s, i) => {
-      const y = by + bh * .07 + fs * (2.2 + i * 1.6), x = bx + bw * .1;
-      const dot = K.path(K.roughEllipse(x - fs * .5, y + fs * .6, fs * .16, fs * .16, 0), null, 0, '#E5372B'); tl.fromTo(dot, { opacity: 0 }, { opacity: 1, duration: .1 }, t);
-      // 教鞭转过去指着这一行
-      const tx = x - fs * .5, ty = y + fs * .6, ang = Math.atan2(ty - (gy - u * 3), tx - gx) - Math.atan2(-u * 1.6, u * 4.2);
-      tl.to(arm, { rotation: ang * 180 / Math.PI, svgOrigin: `${gx} ${gy - u * 3}`, duration: .35, ease: 'back.out(2)' }, t);
-      const e = K.el('st-i', '', { left: x + 'px', top: y + 'px', fontSize: fs + 'px' }); t = write(e, s, t + .3, 12) + .4;
-    });
-""",
-    dur=lambda d: round(.4 + len(d.get("title") or "") / 12 + sum(.3 + len(x) / 12 + .4 for x in _l(d, "items")[:5]) + 1.8, 2),
-    examples={"hook": {"title": "开头三秒要做到", "items": ["让人停下来", "让人看懂", "让人想看完"]}},
-)
 
 # ---------------------------------------------------------------- 7 钢笔淡彩
-L["pen-wash"] = dict(
-    label="钢笔淡彩", ref="钢笔淡彩：钢笔先勾出一排街景的线稿，再一块块晕上淡淡的水彩",
-    vars=V(("place", "画面上的地名 / 主题", "我的工作室"),
-           ("caption", "底下一句（可空）", "在这里，每天做一条视频"),
-           BG),
-    css="""  .pw-c { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 700; color: #3A3530; font-family: """ + HAND + """; }
-  .pw-p { position: absolute; font-weight: 700; color: #3A3530; font-family: """ + HAND + """; white-space: nowrap; letter-spacing: .1em; }""",
-    js="""
-    K.path(K.shape(-5, -5, W + 10, H + 10, 0), null, 0, '#FBF8F1');
-    const gy = H * (portrait ? .64 : .72), ink = '#2E2A26', washes = ['#9CC3D5', '#E9B9A0', '#C9D9A6', '#F0D58C', '#B7A6D6', '#E6A6A6'];
-    const n = portrait ? 4 : 6, bw = W * .9 / n, x0 = W * .05; let t = .3; const lines = [], fills = [];
-    for (let i = 0; i < n; i++) {
-      const x = x0 + i * bw, h = H * (portrait ? .22 + .14 * K.rnd() : .3 + .2 * K.rnd()), y = gy - h, roof = K.rnd() > .5;
-      const shape = roof ? `M ${x} ${gy} L ${x} ${y} L ${x + bw / 2} ${y - bw * .35} L ${x + bw} ${y} L ${x + bw} ${gy}` : `M ${x} ${gy} L ${x} ${y} L ${x + bw} ${y} L ${x + bw} ${gy}`;
-      const f = K.path(shape + ' Z', null, 0, washes[i % washes.length]); f.setAttribute('opacity', 0); f.style.filter = `blur(${2 * S}px)`; fills.push(f);
-      const l = K.drawable(K.path(shape, ink, 2.5 * S)); l.setAttribute('fill', 'none'); lines.push(l);
-      for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) { const wx = x + bw * (.18 + c * .4), wy = y + h * (.15 + r * .26); const w = K.drawable(K.path(K.shape(wx, wy, bw * .22, h * .14, 0), ink, 1.8 * S)); w.setAttribute('fill', 'none'); lines.push(w); }
-    }
-    const ground = K.drawable(K.path(`M 0 ${gy} L ${W} ${gy + 4 * S}`, ink, 3 * S)); lines.unshift(ground);
-    lines.forEach((l, i) => tl.to(l, { strokeDashoffset: 0, duration: .25, ease: 'none' }, .3 + i * .03));
-    const t2 = .3 + lines.length * .03 + .3;
-    fills.forEach((f, i) => tl.to(f, { opacity: .75, duration: .6 }, t2 + i * .2));
-    const sky = K.path(K.roughEllipse(W * .5, H * .2, W * .45, H * .12, 20 * S), null, 0, '#BCD7E8'); sky.setAttribute('opacity', 0); sky.style.filter = `blur(${20 * S}px)`; document.getElementById('ink').insertBefore(sky, document.getElementById('ink').children[1]);
-    tl.to(sky, { opacity: .7, duration: .8 }, t2);
-    const fs = (portrait ? 44 : 38) * S, p = K.el('pw-p', K.V.place || '', { fontSize: fs + 'px' }); p.style.left = W * .05 + 'px'; p.style.top = H * .06 + 'px'; tl.fromTo(p, { opacity: 0 }, { opacity: 1, duration: .5 }, .3);
-    if (K.V.caption) { const c = K.el('pw-c', K.V.caption, { top: gy + 60 * S + 'px', fontSize: fs + 'px' }); tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: .5 }, t2 + n * .2); }
-""",
-    dur=lambda d: 6.0,
-    examples={"studio": {"place": "我的工作室", "caption": "在这里，每天做一条视频"}},
-)
 
 # ---------------------------------------------------------------- 8 白板流程
 L["whiteboard-flow"] = dict(

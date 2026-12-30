@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz decision-tree \"Should we build it?\" {\n  item \"Build or buy?\" {\n    item \"Core to product?\" { when: \"build\" } {\n      item \"Build in-house\" { when: \"yes\", icon: wrench }\n      item \"Adopt open source\" { when: \"no\", icon: globe }\n    }\n    item \"Buy a vendor\" { when: \"buy\", icon: dollar }\n  }\n}"};

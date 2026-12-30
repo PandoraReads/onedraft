@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz journey \"User Journey\" {\n  item \"Discover\" \"Finds us via search or a friend\"\n  item \"Try\" \"Signs up for the free tier\"\n  item \"Adopt\" \"Invites the team, builds a habit\"\n  item \"Upgrade\" \"Converts to a paid plan\"\n  item \"Advocate\" \"Recommends us to others\"\n}"};

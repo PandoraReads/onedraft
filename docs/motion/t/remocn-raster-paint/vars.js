@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"10x\", \"scanLength\": 58, \"trail\": 12, \"accent\": \"#3B5BFD\"}"};

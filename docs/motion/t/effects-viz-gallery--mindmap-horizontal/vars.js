@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz mindmap-horizontal \"Docs Site Map\" {\n  item \"Getting started\" { item \"Install\"; item \"First diagram\" }\n  item \"Language\" { item \"Nodes & edges\"; item \"Styles\"; item \"Visualizations\" }\n  item \"Guides\" { item \"Camera & timeline\"; item \"Annotations\" }\n  item \"Reference\" { item \"API\"; item \"Style presets\" }\n}"};

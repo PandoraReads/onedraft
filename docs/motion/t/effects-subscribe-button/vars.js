@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"channel\": \"阅读手记\", \"subscribers\": \"每周更新\", \"label\": \"关注\", \"subscribedLabel\": \"已关注\"}"};

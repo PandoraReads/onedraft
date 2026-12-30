@@ -314,59 +314,6 @@ L["kinetic-quote"] = dict(
 )
 
 # ---------------------------------------------------------------- 6 漏斗
-L["funnel"] = dict(
-    label="漏斗筛选", ref="AOV 一夜战报：线索→邮件→预约",
-    vars=V(("title", "标题", "Bot 一晚上帮你筛了多少人"),
-           ("stages", "层 JSON：[{label, value}]，从上到下，2–5 层", [
-               {"label": "找到线索", "value": "2000"}, {"label": "发出邮件", "value": "200"},
-               {"label": "收到回复", "value": "36"}, {"label": "约到通话", "value": "10"}]),
-           ("note", "底部一句（可空）", "你睡觉的时候，它在干活"),
-           BG),
-    css="""  .fn-v { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .fn-v span { background: var(--card); color: var(--ink); padding: .02em .45em; border-radius: .3em; border: 2px solid var(--card-stroke, var(--ink)); }
-  .fn-l { position: absolute; font-weight: 800; color: var(--ink); white-space: nowrap; display: flex; align-items: center; }
-  .fn-r { position: absolute; color: var(--ink-soft); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .fn-note { position: absolute; text-align: center; font-weight: 800; color: var(--ink-soft); }""",
-    js="""
-    const st = K.parse(K.V.stages), n = st.length;
-    const T = K.title(K.V.title || ''); K.animTitle(tl, T, 0.2);
-    const top = T.bottom + 60 * S, bot = H * (K.V.note ? .86 : .93), lh = (bot - top) / n, g = 12 * S;
-    const cx = portrait ? W * .5 : W * .42, w0 = W * (portrait ? .86 : .5), w1 = w0 * .26;
-    const wAt = (k) => w0 - (w0 - w1) * k;
-    const cols = ['--pen-red', '--marker', '--pen-blue', '--accent-fill', '--ink-soft'].map(C);
-    st.forEach((s, i) => {
-      const y0 = top + i * lh, y1 = y0 + lh - g, a = wAt(i / n) / 2, b = wAt((i + 1) / n) / 2, t = 1.0 + i * .8;
-      const p = K.path(`M ${cx - a} ${y0} L ${cx + a} ${y0} L ${cx + b} ${y1} L ${cx - b} ${y1} Z`, C('--card-stroke') || C('--ink'), K.SW * .6, cols[i % cols.length]);
-      tl.fromTo(p, { opacity: 0, scaleX: .3, transformOrigin: `${cx}px ${y0}px` }, { opacity: 1, scaleX: 1, duration: .4, ease: 'back.out(1.4)' }, t);
-      const fs = Math.min(lh * .36, (portrait ? 64 : 54) * S);
-      const v = K.el('fn-v', '0', { left: cx - b + 'px', width: 2 * b + 'px', top: y0 + 'px', height: lh - g + 'px', fontSize: fs + 'px' });
-      const target = parseFloat(String(s.value).replace(/[^\\d.]/g, '')) || 0, suf = String(s.value).replace(/[\\d.,]/g, '');
-      const vs = document.createElement('span'); v.textContent = ''; v.appendChild(vs); vs.textContent = '0';
-      const o = { v: 0 }; tl.to(o, { v: target, duration: .6, ease: 'power2.out', onUpdate: () => vs.textContent = Math.round(o.v).toLocaleString() + suf }, t + .15);
-      tl.fromTo(v, { opacity: 0 }, { opacity: 1, duration: .2 }, t + .15);
-      const lfs = Math.min(lh * .3, (portrait ? 40 : 40) * S);
-      const l = portrait ? K.el('fn-l', s.label || '', { left: cx - a + 'px', width: 2 * a + 'px', justifyContent: 'center', top: y0 + (lh - g) * .72 + 'px', fontSize: lfs * .8 + 'px', color: C('--on-accent') || C('--ink'), opacity: .85 })
-                         : K.el('fn-l', s.label || '', { left: cx + a + 40 * S + 'px', top: y0 + (lh - g) / 2 - lfs * .7 + 'px', fontSize: lfs + 'px' });
-      tl.fromTo(l, { opacity: 0, x: portrait ? 0 : 20 * S }, { opacity: 1, x: 0, duration: .3 }, t + .3);
-      if (i > 0 && !portrait) {
-        const prev = parseFloat(String(st[i - 1].value).replace(/[^\\d.]/g, '')) || 1, pct = target / prev * 100;
-        const r = K.el('fn-r', `↓ ${pct >= 10 ? Math.round(pct) : pct.toFixed(1)}%`, { left: cx + a + 40 * S + 'px', top: y0 + (lh - g) / 2 + lfs * .65 + 'px', fontSize: lfs * .7 + 'px' });
-        tl.fromTo(r, { opacity: 0 }, { opacity: 1, duration: .3 }, t + .5);
-      }
-      // 掉落的小点
-      for (let k = 0; k < 4; k++) {
-        const d = K.path(K.roughEllipse(cx + (K.rnd() - .5) * b, y0 - 10 * S, 7 * S, 7 * S, 0), null, 0, C('--ink'));
-        tl.fromTo(d, { opacity: 0, y: -lh * .3 }, { opacity: .8, y: lh * .5, duration: .45, ease: 'power1.in' }, t + k * .08);
-        tl.to(d, { opacity: 0, duration: .1 }, t + k * .08 + .45);
-      }
-    });
-    if (K.V.note) { const nt = K.el('fn-note', K.V.note, { left: 0, width: W + 'px', top: H * .9 + 'px', fontSize: (portrait ? 46 : 40) * S + 'px' }); tl.fromTo(nt, { opacity: 0, y: 20 * S }, { opacity: 1, y: 0, duration: .4 }, 1.0 + n * .8 + .3); }
-""",
-    dur=lambda d: round(1.0 + len(d["stages"]) * 0.8 + (0.7 if d.get("note") else 0) + 2.2, 2),
-    examples={"leads": {"title": "Bot 一晚上帮你筛了多少人", "stages": [
-        {"label": "找到线索", "value": "2000"}, {"label": "发出邮件", "value": "200"}, {"label": "收到回复", "value": "36"}, {"label": "约到通话", "value": "10"}],
-        "note": "你睡觉的时候，它在干活"}},
-)
 
 # ---------------------------------------------------------------- 7 浏览器演示
 L["browser-demo"] = dict(
@@ -603,42 +550,6 @@ L["hero-stat"] = dict(
 )
 
 # ---------------------------------------------------------------- 11 出框
-L["frame-break"] = dict(
-    label="冲出画框", ref="AOV 海报冲破自己的画框",
-    vars=V(("kicker", "小字（可空）", "第 3 期"), ("title", "海报标题", "别再手动整理了"),
-           ("hero", "冲出来的东西（emoji 或 1–3 个字）", "🤖"), ("sub", "冲出后的一句（可空）", "让 Bot 替你干"),
-           BG),
-    css="""  .fb-k { position: absolute; font-weight: 800; letter-spacing: .2em; color: var(--ink-soft); white-space: nowrap; text-align: center; }
-  .fb-t { position: absolute; font-weight: 900; color: var(--title-ink, var(--ink)); text-align: center; line-height: 1.15; }
-  .fb-h { position: absolute; display: flex; align-items: center; justify-content: center; font-weight: 900; color: var(--pen-red); line-height: 1; z-index: 10; }
-  .fb-s { position: absolute; text-align: center; font-weight: 900; white-space: nowrap; z-index: 11; }
-  .fb-s span { background: var(--accent-fill, var(--marker)); color: var(--on-accent, var(--ink)); padding: .1em .5em; }""",
-    js="""
-    const fw = portrait ? W * .62 : W * .22, fh = fw * 1.36, fx = (W - fw) / 2, fy = portrait ? (H - fh) / 2 - 120 * S : H * .06;
-    const c = K.card(tl, { x: fx, y: fy, w: fw, h: fh }, .2);
-    const k = K.el('fb-k', K.V.kicker || '', { left: fx + 'px', width: fw + 'px', top: fy + fh * .07 + 'px', fontSize: fw * .05 + 'px' });
-    const t = K.el('fb-t', K.V.title || '', { left: fx + fw * .08 + 'px', width: fw * .84 + 'px', top: fy + fh * .14 + 'px', fontSize: fw * .11 + 'px' });
-    tl.fromTo([k, t], { opacity: 0, y: 14 * S }, { opacity: 1, y: 0, duration: .35, stagger: .1 }, .6);
-    const hs = fw * .42, hx = fx + fw / 2, hy = fy + fh * .64;
-    const h = K.el('fb-h', K.V.hero || '★', { left: hx - hs / 2 + 'px', top: hy - hs / 2 + 'px', width: hs + 'px', height: hs + 'px', fontSize: hs * ([...(K.V.hero || '★')].length > 1 && !/\\p{Extended_Pictographic}/u.test(K.V.hero) ? .5 : .85) + 'px' });
-    tl.fromTo(h, { scale: 0 }, { scale: 1, duration: .35, ease: 'back.out(2)' }, 1.0);
-    // 抖两下，然后冲出画框
-    tl.to(h, { x: 8 * S, duration: .05, yoyo: true, repeat: 5 }, 1.6);
-    const tb = 2.0;
-    const cracks = [];
-    for (let i = 0; i < 7; i++) { const a = -Math.PI * .1 - i * Math.PI * .13, r0 = fw * .18, r1 = fw * (.35 + K.rnd() * .25);
-      const p = K.drawable(K.path(K.roughLine(hx + Math.cos(a) * r0, fy + fh * .98 - fh * .02 + Math.sin(a) * r0 * .3 - (fy + fh - hy) * .0, hx + Math.cos(a) * r1, fy + fh + Math.sin(a) * r1 * .35, 5 * S), C('--ink'), K.SW * .7));
-      cracks.push(p); tl.to(p, { strokeDashoffset: 0, duration: .15 }, tb + .05 + i * .015); }
-    tl.to(h, { scale: 1.9, y: fh * .3, duration: .35, ease: 'back.out(1.4)' }, tb);
-    tl.to(c.face, { scale: .97, transformOrigin: '50% 50%', duration: .08, yoyo: true, repeat: 1 }, tb);
-    tl.to(['#layer', '#ink'], { x: 10 * S, duration: .04, yoyo: true, repeat: 5 }, tb);
-    if (K.V.sub) { const s = K.el('fb-s', null, { left: 0, width: W + 'px', top: H * (portrait ? .86 : .88) + 'px', fontSize: (portrait ? 64 : 54) * S + 'px' });
-      const sp = document.createElement('span'); sp.textContent = K.V.sub; s.appendChild(sp);
-      tl.fromTo(s, { opacity: 0, scale: 1.4 }, { opacity: 1, scale: 1, duration: .3, ease: 'power3.out' }, tb + .5); }
-""",
-    dur=lambda d: round(2.0 + 0.8 + (0.4 if d.get("sub") else 0) + 2.0, 2),
-    examples={"bot": {"kicker": "第 3 期", "title": "别再手动整理了", "hero": "🤖", "sub": "让 Bot 替你干"}},
-)
 
 
 def main():

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz clouds \"What We Heard\" {\n  item \"Onboarding is confusing\" { icon: warning }\n  item \"Docs are loved\" { icon: heart }\n  item \"Pricing feels fair\" { icon: dollar }\n  item \"Mobile is missed\" { icon: phone }\n  item \"Support is fast\" { icon: rocket }\n}"};

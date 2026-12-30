@@ -1,0 +1,7 @@
+{
+  "props": {
+    "highlight": "tonight",
+    "stagger": 20,
+    "accent": "#3B5BFD"
+  }
+}

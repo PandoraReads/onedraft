@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"accentColor\": \"#2563eb\", \"compression\": 3, \"seed\": 1}"};

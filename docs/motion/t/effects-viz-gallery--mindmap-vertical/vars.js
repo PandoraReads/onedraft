@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz mindmap-vertical \"Engineering Org\" {\n  item \"Platform\" { item \"Runtime\"; item \"Data\" }\n  item \"Product\" { item \"Web\"; item \"Mobile\" }\n  item \"Quality\" { item \"Test infra\"; item \"Release\" }\n}"};

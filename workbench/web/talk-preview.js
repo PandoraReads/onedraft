@@ -61,18 +61,21 @@ const TalkPreview = (() => {
     iframe.style.setProperty('--ot-frame-height', (100 * height / core) + '%');
     iframe.style.setProperty('--ot-frame-offset', (-100 * top / height) + '%');
   }
-  function thumbnail(target, url, item, aspect) {
-    const iframe = document.createElement('iframe');
-    iframe.title = item.label;
-    iframe.loading = 'lazy';
-    iframe.src = url;
-    if (!enabled()) return target.replaceChildren(iframe);
+  function prepare(target,item,aspect) {
+    if (!enabled()) return target;
     target.classList.add('ot-stage');
     target.classList.toggle('ot-tall',aspect === '9x16');
     target.innerHTML = `${host}<div class="ot-art"></div><div class="ot-sub"></div>`;
     $('.ot-sub',target).textContent = TalkPlayer.captions(item.example || '')[0] || '';
-    iframe.onload = () => { if (iframe.isConnected) tint(target, iframe); };
-    $('.ot-art',target).append(iframe);
+    return $('.ot-art',target);
+  }
+  function thumbnail(target, url, item, aspect) {
+    const iframe = document.createElement('iframe');
+    iframe.title = item.label;
+    if (enabled()) iframe.onload = () => { if (iframe.isConnected) tint(target, iframe); };
+    iframe.src = url;
+    ($('.ot-art',target) || target).append(iframe);
+    return iframe;
   }
   function markup(items) {
     const multiple = items.length > 1;
@@ -107,12 +110,12 @@ const TalkPreview = (() => {
       </aside></div>`;
   }
 
-  function open(items, initialData) {
+  function open(items, initialData, preferences = {}) {
     const box = modal(markup(items));
     box.classList.add('ot-modal');
     const get = s => $(s,box);
     const stage = get('#otStage'), art = get('.ot-art'), style = get('#otStyle');
-    let aspect = state.aspect === '9x16' ? '9x16' : '16x9';
+    let aspect = ['9x16','3x4'].includes(preferences.aspect || state.aspect) ? '9x16' : '16x9';
     let current = 0, request = 0;
     const lines = new Map(items.map(l => [l.name,l.example || '']));
     const player = TalkPlayer.create(box, offset => {
@@ -120,7 +123,7 @@ const TalkPreview = (() => {
     });
     const session = {dispose() { request++; player.dispose(); }};
     active = session;
-    style.value = state.style;
+    style.value = preferences.style || state.style;
     if (!style.value) style.selectedIndex = 0;
     get('#otLine').addEventListener('input',e => lines.set(items[current].name,e.target.value));
     get('#otChoose').onclick = () => get('#otVideoFile').click();
@@ -145,13 +148,18 @@ const TalkPreview = (() => {
     setAspect(aspect);
     get('#otClose').onclick = closeModal;
     get('#otEdit').onclick = () => {
-      state.style = style.value;
-      state.aspect = aspect;
-      openLayout(items[current].name,true,initialData);
+      openLayout(items[current].name,true,initialData,{aspect,style:style.value});
     };
-    style.onchange = () => load(current);
+    let sessionPlayback = null;
+    function reframe() {
+      sessionPlayback = player.snapshot() || sessionPlayback;
+      load(current, sessionPlayback?.running, sessionPlayback?.offset, sessionPlayback?.time);
+    }
+    style.onchange = reframe;
     $$('#otAspect button',box).forEach(b => {
-      b.onclick = () => { setAspect(b.dataset.value); load(current); };
+      b.onclick = () => {
+        if (aspect !== b.dataset.value) { setAspect(b.dataset.value); reframe(); }
+      };
     });
     const shots = $$('.ot-shot',box);
     shots.forEach((button,i) => { button.onclick = () => load(i,true); });
@@ -171,7 +179,7 @@ const TalkPreview = (() => {
       };
       refresh();
     }
-    async function load(index, autoplay = false, offset = 0) {
+    async function load(index, autoplay = false, offset = 0, atTime) {
       const token = ++request;
       const item = items[index];
       current = index;
@@ -203,7 +211,8 @@ const TalkPreview = (() => {
             tint(stage,iframe);
             if (aspect === '9x16') fitPartition(iframe);
             stage.removeAttribute('aria-busy');
-            player.bind(timeline,offset,autoplay,r.duration);
+            player.bind(timeline,offset,autoplay,r.duration,atTime);
+            sessionPlayback = null;
           } catch { fail(); }
         };
         iframe.onerror = fail;
@@ -214,5 +223,5 @@ const TalkPreview = (() => {
     load(0);
   }
   window.addEventListener('pagehide',dispose);
-  return {open, grid, enabled, thumbnail, playlist, selection, dispose};
+  return {open, grid, enabled, prepare, thumbnail, playlist, selection, dispose};
 })();

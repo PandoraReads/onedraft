@@ -1,0 +1,10 @@
+{
+  "props": {
+    "gridSpeed": 2,
+    "horizon": 0.6,
+    "grid": "#E5322D",
+    "sunTop": "#FFC46B",
+    "sunBottom": "#E5322D",
+    "skyHorizon": "#3B0C10"
+  }
+}

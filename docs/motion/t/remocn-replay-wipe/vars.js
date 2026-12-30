@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"liveLabel\": \"LIVE\", \"replayLabel\": \"REPLAY\", \"slowMoLabel\": \"Super slow-mo\", \"wipeLength\": 18, \"accent\": \"#3B5BFD\"}"};

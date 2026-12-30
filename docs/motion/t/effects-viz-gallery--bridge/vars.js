@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz bridge \"Migration Plan\" {\n  from \"Legacy stack\" \"Monolith on VMs\"\n  to \"New platform\" \"Services on Kubernetes\"\n  item \"Extract auth\"\n  item \"Move billing\"\n  item \"Split reporting\"\n  item \"Retire monolith\"\n  action: \"One service at a time\"\n}"};

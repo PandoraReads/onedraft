@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"particles\": 300, \"trailLength\": 72, \"strokeWidth\": 1.4, \"accentRatio\": 0.1, \"loopFrames\": 300, \"seed\": 1, \"background\": \"#111111\", \"color\": \"#FFFFFF\", \"accent\": \"#E5322D\"}"};

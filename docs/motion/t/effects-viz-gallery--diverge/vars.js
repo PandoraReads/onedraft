@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz diverge \"How might we grow?\" {\n  item \"New markets\" \"Expand geographically\" { icon: globe }\n  item \"New products\" \"Adjacent use cases\" { icon: bulb }\n  item \"Partnerships\" \"Distribution through allies\" { icon: handshake }\n  item \"Pricing\" \"Capture more value\" { icon: dollar }\n}"};

@@ -16,32 +16,32 @@
 
 | 意图 | 怎么认出这句话 | 候选版式（推荐顺序） |
 |---|---|---|
-| 开场钩子 / 片名 | 第 1–2 句；反常识、结果先行、抛问题、亮片名 | `frame-break` 冲出画框、`tape-title` 胶带大字、`collage-title` 剪报字母、`frame-question` 取景框问题、`variety-pop` 综艺花字、`reader-mail` 读者来信开场、`ransom-title` 剪报拼字、`text-flash-cuts` 文字闪切、`spy-titles` 间谍片头、`synthwave-title` 合成波片头、`anime-dash` 速度线冲刺、`sticker-slap` 贴纸拍上来、`kino-montage` 构成主义蒙太奇、`impasto-strokes` 厚涂笔触、`woodcut-carve` 木刻刻字、`series-open` 系列开场、`travel-poster` 旅行海报、`trailer` 下期预告、`multi-cursor` 多光标协作 |
-| 预告本期内容 | 「今天讲 3 件事」「这期分几步」 | `agenda-flash` 目录快闪、`lesson-board` 联动讲解页、`news-package` 电视新闻包装、`game-show` 节奏综艺、`sketchnote-map` 视觉笔记、`stained-window` 彩窗点亮、`deal-agenda` 洗牌发章节、`soft-icons` 柔和 3D 图标 |
-| 痛点 / 焦虑场景 | 「你是不是也…」「每天都…」「越…越…」 | `notif-stack` 通知轰炸、`pain-solution` 痛点→方案、`silhouette-beat` 剪影律动、`vhs-tape` 录像带画面、`countdown` 倒计时分屏、`context-meter` 上下文容量与超限、`thermal-camera` 热成像找热点、`comic-panels` 漫画分格、`manga-moment` 漫画分镜、`office-helper` 办公小助手、`mood-forecast` 天气预报 |
-| 定义 / 讲一个概念 | 「X 是什么」「所谓 X，就是…」 | `definition-card` 定义、`term-chain` 概念换算卡、`focus-shift` 前中后景拉焦、`phrase-gloss` 双语词组对照、`word-assembly` 词根词缀合成、`sentence-segments` 原句拆块、`retro-lesson` 老科普小课堂、`chalk-board` 粉笔板书、`stick-teacher` 火柴人讲解、`tablet-sketch` 平板速写、`marker-words` 马克笔大字、`glass-hero` 玻璃产品展示、`gilded-initial` 金箔首字、`ink-bloom` 水墨晕开、`shape-morph` 形变几何、`liquid-morph` 液态变形、`prompt-form` 提示词表单、`attention-grid` 注意力权重矩阵、`prism-fan` 棱镜分色 |
-| 列清单 / 盘点几个 | 「5 个工具」「三个方法」「第一…第二…」 | `numbered-list` 编号清单、`lesson-board` 联动讲解页、`term-chain` 概念换算卡、`boil-list` 抖动手绘清单、`pastel-picks` 种草卡片、`receipt` 小票清单、`spine-shelf` 书脊上架选读、`quest-list` 任务清单、`sticker-slap` 贴纸拍上来、`brick-stack` 积木搭起来、`soft-icons` 柔和 3D 图标、`stained-window` 彩窗点亮、`pop-wall` 波普版画墙、`museum-exhibit` 展品陈列、`tool-card` 工具卡、`deal-agenda` 洗牌发章节 |
-| 二选一对比 / 前后变化 | 「A vs B」「用之前 / 用之后」「错误 vs 正确」 | `compare-card` 对比、`evidence-focus` 数据提取卡、`before-after` 前后对比、`ab-split` 双屏对比、`semantic-rerank` 按语义重排搜索结果、`inline-revision` 句内修订回放、`balance-scale` 权衡天平、`satellite-briefing` 卫星前后对比、`scoreboard` 比分牌、`score-gauge` 分数仪表盘、`sticker-swap` 贴纸换主、`venn` 维恩图、`scope-wave` 示波器波形、`sketch-to-real` 草图到成品、`phrase-gloss` 双语词组对照、`rank-ribbons` 名次交叉图、`setting-effect` 开关与即时效果、`zone-pair` 双城时差换算、`cost-lifetime` 长期使用成本对算 |
-| 多方案比较 / 选型 / 优先级 | 「这几个怎么选」「先做哪个」 | `option-wall` 多方案对比、`evidence-focus` 数据提取卡、`briefing-board` 方案逐项过检、`quadrant` 四象限矩阵、`weighted-decision` 加权评分拆解、`radar` 雷达图、`cost-lifetime` 长期使用成本对算、`spreadsheet` 表格动画、`pixel-rpg` 像素 RPG 升级、`pop-wall` 波普版画墙 |
-| 一个关键数字 | 句子里有一个最重要的数字 / 金额 / 时长 / 百分比 | `hero-stat` 大数字、`dual-stat` 双数字、`firefly-text` 萤火聚字、`split-flap` 翻牌揭晓、`microscope-zoom` 显微镜下、`trial-chance` 重复尝试概率、`map-explainer` 层层放大、`kino-montage` 构成主义蒙太奇、`score-gauge` 分数仪表盘、`hud-lock` 界面锁定扫描、`budget-jars` 预算分配罐、`context-meter` 上下文容量与超限、`globe-route` 球面航程估算、`band-gauges` 区间巡检仪表 |
-| 数据趋势 / 占比 / 排名 / 规模 | 多个数字、「从 X 涨到 Y」「每 10 个人里有 3 个」「谁反超」 | `data-story` 折线趋势、`evidence-focus` 数据提取卡、`data-bar` 数据、`budget-jars` 预算分配罐、`scatter-relation` 散点关系图、`rank-ribbons` 名次交叉图、`candle-volume` 量价双层图、`pen-plotter` 绘图仪画曲线、`pictogram-count` 符号阵列计数、`pictogram-beats` 图标卡点、`data-blocks` 方块堆数据、`data-stripes` 色条数据、`agent-sim` 小人模拟、`long-pan` 长镜头横移、`funnel` 漏斗筛选、`transit-map` 线路图生长、`scale-zoom` 尺度漫游、`iso-crowd` 等距小人场景、`growth-race` 固定增量与比例增长 |
-| 流程 / 步骤 / 工作流 | 「第一步…然后…最后」「整个流程是」 | `workflow-flow` 流程、`transfer-board` 对象迁移图、`lesson-board` 联动讲解页、`whiteboard-flow` 白板讲流程、`assembly-steps` 组装步骤、`critical-path` 并行任务甘特图、`queue-buffer` 队列缓冲演示、`assembly-line` 流水线加工、`instruction-manual` 说明书步骤、`route-map` 路线图、`station-path` 站点路线、`iso-journey` 等距旅程、`one-line` 一笔画、`recipe` 配方、`origami-fold` 折纸成形、`pixel-quest` 像素闯关、`desktop-flythrough` 应用间穿梭、`multi-cursor` 多光标协作、`nested-calls` 递归调用栈 |
-| 框架 / 层级 / 组成 / 原理 | 「由几部分组成」「底层是」「背后其实是」 | `framework` 框架图、`transfer-board` 对象迁移图、`isometric-stack` 层级堆叠、`exploded` 拆解图、`attention-grid` 注意力权重矩阵、`nested-calls` 递归调用栈、`prism-fan` 棱镜分色、`cache-reuse` 缓存命中与淘汰、`teardown` 分层拆开、`cutaway` 剖开看内部、`xray-reveal` 透视揭秘、`precise-mechanism` 齿轮联动、`logic-tree` 逻辑树、`cycle` 循环图、`popup-book` 立体书翻开、`sketchnote-map` 视觉笔记、`riso-layers` 三版套印、`lidar-survey` 点云扫描、`sentence-segments` 原句拆块、`signal-superposition` 双波形叠加、`knowledge-links` 知识关联图 |
-| 原因分析 / 推导 / 拆问题 | 「为什么」「因为…所以…」「问题出在」 | `proof-steps` 逻辑推导、`transfer-board` 对象迁移图、`math-derive` 公式推导、`fishbone` 鱼骨图、`signal-superposition` 双波形叠加、`logic-tree` 逻辑树、`cache-reuse` 缓存命中与淘汰、`detective-board` 线索板、`flow-field` 流线汇聚、`precise-mechanism` 齿轮联动、`telestrator` 战术板画线、`weighted-decision` 加权评分拆解、`trial-chance` 重复尝试概率、`delay-caliper` 双轨延迟校准 |
-| 证据 / 辟谣 / 核对 / 揭秘 | 「网上都说…其实」「我查了原文」「真相是」 | `archive-lighttable` 放大镜核对、`evidence-focus` 数据提取卡、`evidence-timeline` 多源证据、`case-file` 复古案卷、`security-xray` 安检扫描、`source-extract` 原文摘引与出处、`band-gauges` 区间巡检仪表、`xray-reveal` 透视揭秘、`lidar-survey` 点云扫描、`radar-scan` 雷达扫描、`hud-lock` 界面锁定扫描、`thermal-camera` 热成像找热点、`scatter-relation` 散点关系图 |
-| 演示操作（没有录屏时） | 讲怎么点、怎么用，但这句没安排录屏 | `browser-demo` 浏览器演示、`lesson-board` 联动讲解页、`terminal` 终端打字、`chat-thread` 聊天对话、`key-chord-demo` 快捷键操作、`transfer-stream` 文件传输进度、`setting-effect` 开关与即时效果、`editing-tracks` 剪辑多轨对齐、`ui-morph` 界面变形、`living-screencast` 小人演示操作、`desktop-flythrough` 应用间穿梭、`office-helper` 办公小助手、`tablet-sketch` 平板速写、`queue-buffer` 队列缓冲演示、`semantic-rerank` 按语义重排搜索结果、`focus-shift` 前中后景拉焦、`inline-revision` 句内修订回放、`file-gather` 卡片归档入夹 |
-| 讲故事 / 场景 / 人物 | 「有个朋友」「那天晚上」「我第一次…」 | `comic-panels` 漫画分格、`manga-moment` 漫画分镜、`crayon-page` 蜡笔绘本页、`shadow-play` 皮影戏幕、`flight-ticket` 中转行程票、`globe-route` 球面航程估算、`pen-wash` 钢笔淡彩、`ukiyo-scroll` 卷轴展开、`travel-poster` 旅行海报、`rubber-sign` 弹跳小人举牌、`portal-worlds` 传送门穿越、`tilt-shift` 移轴微缩、`iso-crowd` 等距小人场景、`dither-print` 点阵逐行打印、`vhs-tape` 录像带画面、`newsreel` 老电影字幕卡、`reader-mail` 读者来信开场、`name-plaque` 竖排名签落印 |
-| 金句 / 观点 / 结论 | 一句话能单独截图转发；段落收尾的判断 | `quote-card` 金句、`kinetic-quote` 金句搭建、`aurora-quote` 极光金句、`firefly-text` 萤火聚字、`woodcut-carve` 木刻刻字、`ink-bloom` 水墨晕开、`scratch-film` 胶片直刻、`double-exposure` 双重曝光、`impasto-strokes` 厚涂笔触、`gilded-initial` 金箔首字、`marker-words` 马克笔大字、`tape-title` 胶带大字、`ransom-title` 剪报拼字、`source-extract` 原文摘引与出处、`balance-scale` 权衡天平 |
-| 新闻 / 资讯 / 发布 | 「刚刚」「昨天 X 发布了」「今天 AI 圈」 | `breaking-news` 突发新闻、`news-headline` 新闻标题、`caption-news` 字幕新闻、`news-package` 电视新闻包装、`newsreel` 老电影字幕卡、`radar-scan` 雷达扫描、`ticket-invite` 活动票根撕取、`candle-volume` 量价双层图 |
-| 成长 / 升级 / 进度 / 坚持 | 「从 0 到 1」「升级了」「一年后」 | `pixel-rpg` 像素 RPG 升级、`pixel-quest` 像素闯关、`quest-list` 任务清单、`brick-stack` 积木搭起来、`focus-garden` 专注时段种植园、`growth-race` 固定增量与比例增长、`score-gauge` 分数仪表盘、`agent-sim` 小人模拟、`data-blocks` 方块堆数据、`timeline` 时间线、`station-path` 站点路线、`mood-forecast` 天气预报、`weekly-timeblocks` 周计划时间块、`transfer-stream` 文件传输进度、`word-assembly` 词根词缀合成 |
+| 开场钩子 / 片名 | 第 1–2 句；反常识、结果先行、抛问题、亮片名 | `tape-title` 胶带大字、`collage-title` 剪报字母、`frame-question` 取景框问题、`variety-pop` 综艺花字、`reader-mail` 读者来信开场、`ransom-title` 剪报拼字、`text-flash-cuts` 文字闪切、`spy-titles` 间谍片头、`synthwave-title` 合成波片头、`anime-dash` 速度线冲刺、`sticker-slap` 贴纸拍上来、`kino-montage` 构成主义蒙太奇、`series-open` 系列开场、`travel-poster` 旅行海报、`trailer` 下期预告、`multi-cursor` 多光标协作、`effects-char-drop-spring` 字符落下回弹、`effects-countdown-leader` 胶片倒数场记、`effects-extruded-text` 立体厚字摇摆、`effects-gradient-text-sweep` 流动渐变标题、`effects-kinetic-word-reveal` 短词错拍入场、`effects-text-mask-reveal` 字内流光遮罩、`effects-text-scramble` 字符扰动复原 |
+| 预告本期内容 | 「今天讲 3 件事」「这期分几步」 | `agenda-flash` 目录快闪、`lesson-board` 联动讲解页、`news-package` 电视新闻包装、`game-show` 节奏综艺、`sketchnote-map` 视觉笔记、`deal-agenda` 洗牌发章节、`soft-icons` 柔和 3D 图标 |
+| 痛点 / 焦虑场景 | 「你是不是也…」「每天都…」「越…越…」 | `notif-stack` 通知轰炸、`pain-solution` 痛点→方案、`silhouette-beat` 剪影律动、`countdown` 倒计时分屏、`context-meter` 上下文容量与超限、`comic-panels` 漫画分格、`office-helper` 办公小助手、`mood-forecast` 天气预报 |
+| 定义 / 讲一个概念 | 「X 是什么」「所谓 X，就是…」 | `definition-card` 定义、`term-chain` 概念换算卡、`focus-shift` 前中后景拉焦、`phrase-gloss` 双语词组对照、`word-assembly` 词根词缀合成、`sentence-segments` 原句拆块、`retro-lesson` 老科普小课堂、`chalk-board` 粉笔板书、`tablet-sketch` 平板速写、`marker-words` 马克笔大字、`glass-hero` 玻璃产品展示、`gilded-initial` 金箔首字、`ink-bloom` 水墨晕开、`liquid-morph` 液态变形、`prompt-form` 提示词表单、`attention-grid` 注意力权重矩阵、`prism-fan` 棱镜分色 |
+| 列清单 / 盘点几个 | 「5 个工具」「三个方法」「第一…第二…」 | `numbered-list` 编号清单、`lesson-board` 联动讲解页、`term-chain` 概念换算卡、`boil-list` 抖动手绘清单、`pastel-picks` 种草卡片、`receipt` 小票清单、`spine-shelf` 书脊上架选读、`quest-list` 任务清单、`sticker-slap` 贴纸拍上来、`brick-stack` 积木搭起来、`soft-icons` 柔和 3D 图标、`tool-card` 工具卡、`deal-agenda` 洗牌发章节、`effects-viz-gallery--clouds` 图解 · Clouds、`effects-viz-gallery--head-thoughts` 图解 · Head thoughts、`effects-viz-gallery--key-ideas` 图解 · Key ideas、`effects-viz-gallery--list` 图解 · List、`effects-viz-gallery--mindmap` 图解 · Mindmap、`effects-viz-gallery--mindmap-horizontal` 图解 · Mindmap — horizontal、`effects-viz-gallery--mindmap-left` 图解 · Mindmap — left、`effects-viz-gallery--mindmap-right` 图解 · Mindmap — right、`effects-viz-gallery--mindmap-vertical` 图解 · Mindmap — vertical、`effects-viz-gallery--personas` 图解 · Personas、`effects-viz-gallery--quote` 图解 · Quote、`effects-bullet-pop-list` 要点逐条弹入、`effects-checklist-ticks` 清单逐项打勾 |
+| 二选一对比 / 前后变化 | 「A vs B」「用之前 / 用之后」「错误 vs 正确」 | `compare-card` 对比、`evidence-focus` 数据提取卡、`before-after` 前后对比、`ab-split` 双屏对比、`semantic-rerank` 按语义重排搜索结果、`inline-revision` 句内修订回放、`balance-scale` 权衡天平、`scoreboard` 比分牌、`score-gauge` 分数仪表盘、`venn` 维恩图、`scope-wave` 示波器波形、`sketch-to-real` 草图到成品、`phrase-gloss` 双语词组对照、`rank-ribbons` 名次交叉图、`setting-effect` 开关与即时效果、`zone-pair` 双城时差换算、`cost-lifetime` 长期使用成本对算、`effects-viz-gallery--balance` 图解 · Balance、`effects-viz-gallery--decision` 图解 · Decision、`effects-viz-gallery--decision-tree` 图解 · Decision tree、`effects-viz-gallery--podium` 图解 · Podium、`effects-viz-gallery--pricing-tiers` 图解 · Pricing tiers、`effects-viz-gallery--pros-and-cons` 图解 · Pros and cons、`effects-viz-gallery--quadrant` 图解 · Quadrant、`effects-viz-gallery--relationship` 图解 · Relationship、`effects-viz-gallery--spectrum` 图解 · Spectrum、`effects-viz-gallery--table` 图解 · Table、`effects-viz-gallery--venn` 图解 · Venn、`effects-viz-gallery--versus` 图解 · Versus、`effects-versus-table` 双列对照揭示、`effects-css-card-flip` 空间双面翻卡 |
+| 多方案比较 / 选型 / 优先级 | 「这几个怎么选」「先做哪个」 | `option-wall` 多方案对比、`evidence-focus` 数据提取卡、`briefing-board` 方案逐项过检、`quadrant` 四象限矩阵、`weighted-decision` 加权评分拆解、`radar` 雷达图、`cost-lifetime` 长期使用成本对算、`spreadsheet` 表格动画、`pixel-rpg` 像素 RPG 升级 |
+| 一个关键数字 | 句子里有一个最重要的数字 / 金额 / 时长 / 百分比 | `hero-stat` 大数字、`dual-stat` 双数字、`firefly-text` 萤火聚字、`split-flap` 翻牌揭晓、`trial-chance` 重复尝试概率、`kino-montage` 构成主义蒙太奇、`score-gauge` 分数仪表盘、`hud-lock` 界面锁定扫描、`budget-jars` 预算分配罐、`context-meter` 上下文容量与超限、`globe-route` 球面航程估算、`band-gauges` 区间巡检仪表、`effects-count-up-stat` 关键数字递增、`effects-stat-slam` 数字撞入落版 |
+| 数据趋势 / 占比 / 排名 / 规模 | 多个数字、「从 X 涨到 Y」「每 10 个人里有 3 个」「谁反超」 | `data-story` 折线趋势、`evidence-focus` 数据提取卡、`data-bar` 数据、`budget-jars` 预算分配罐、`scatter-relation` 散点关系图、`rank-ribbons` 名次交叉图、`candle-volume` 量价双层图、`pen-plotter` 绘图仪画曲线、`pictogram-count` 符号阵列计数、`pictogram-beats` 图标卡点、`agent-sim` 小人模拟、`long-pan` 长镜头横移、`transit-map` 线路图生长、`iso-crowd` 等距小人场景、`growth-race` 固定增量与比例增长、`effects-donut-progress` 环形进度组、`effects-sunburst-rings` 旭日分层图、`effects-viz-gallery--area` 图解 · Area chart、`effects-viz-gallery--bar` 图解 · Bar chart、`effects-viz-gallery--bar-horizontal` 图解 · Bar — horizontal、`effects-viz-gallery--bullet-chart` 图解 · Bullet chart、`effects-viz-gallery--drop-off` 图解 · Drop-off、`effects-viz-gallery--dumbbell-horizontal` 图解 · Dumbbell — horizontal、`effects-viz-gallery--dumbbell-vertical` 图解 · Dumbbell — vertical、`effects-viz-gallery--gauge` 图解 · Gauge、`effects-viz-gallery--heatmap` 图解 · Heatmap、`effects-viz-gallery--line` 图解 · Line chart、`effects-viz-gallery--pie` 图解 · Pie chart、`effects-viz-gallery--radar` 图解 · Radar、`effects-viz-gallery--sankey` 图解 · Sankey、`effects-viz-gallery--slope-chart` 图解 · Slope chart、`effects-viz-gallery--stacked-bar` 图解 · Stacked bar、`effects-viz-gallery--stacked-bar-horizontal` 图解 · Stacked bar — horizontal、`effects-viz-gallery--waterfall` 图解 · Waterfall、`effects-bar-chart-race` 动态排名条形图、`effects-line-chart-draw` 折线随时间描出 |
+| 流程 / 步骤 / 工作流 | 「第一步…然后…最后」「整个流程是」 | `workflow-flow` 流程、`transfer-board` 对象迁移图、`lesson-board` 联动讲解页、`whiteboard-flow` 白板讲流程、`assembly-steps` 组装步骤、`critical-path` 并行任务甘特图、`queue-buffer` 队列缓冲演示、`assembly-line` 流水线加工、`instruction-manual` 说明书步骤、`route-map` 路线图、`station-path` 站点路线、`iso-journey` 等距旅程、`recipe` 配方、`pixel-quest` 像素闯关、`desktop-flythrough` 应用间穿梭、`multi-cursor` 多光标协作、`nested-calls` 递归调用栈、`effects-sankey-flow` 双列桑基流、`effects-viz-gallery--cycle` 图解 · Cycle、`effects-viz-gallery--flowchart` 图解 · Flowchart、`effects-viz-gallery--gantt` 图解 · Gantt、`effects-viz-gallery--journey` 图解 · Journey、`effects-viz-gallery--kanban` 图解 · Kanban、`effects-viz-gallery--sequence` 图解 · Sequence、`effects-viz-gallery--stairs` 图解 · Stairs、`effects-viz-gallery--swimlane-flow` 图解 · Swimlane flow、`effects-step-progress` 流程节点依次点亮 |
+| 框架 / 层级 / 组成 / 原理 | 「由几部分组成」「底层是」「背后其实是」 | `framework` 框架图、`transfer-board` 对象迁移图、`isometric-stack` 层级堆叠、`exploded` 拆解图、`attention-grid` 注意力权重矩阵、`nested-calls` 递归调用栈、`prism-fan` 棱镜分色、`cache-reuse` 缓存命中与淘汰、`teardown` 分层拆开、`cutaway` 剖开看内部、`xray-reveal` 透视揭秘、`logic-tree` 逻辑树、`cycle` 循环图、`popup-book` 立体书翻开、`sketchnote-map` 视觉笔记、`lidar-survey` 点云扫描、`sentence-segments` 原句拆块、`signal-superposition` 双波形叠加、`knowledge-links` 知识关联图、`effects-viz-gallery--bottleneck` 图解 · Bottleneck、`effects-viz-gallery--bullseye` 图解 · Bullseye、`effects-viz-gallery--business-model-canvas` 图解 · Business Model Canvas、`effects-viz-gallery--converge` 图解 · Converge、`effects-viz-gallery--dialogue` 图解 · Dialogue、`effects-viz-gallery--diverge` 图解 · Diverge、`effects-viz-gallery--ecosystem` 图解 · Ecosystem、`effects-viz-gallery--flywheel` 图解 · Flywheel、`effects-viz-gallery--funnel` 图解 · Funnel、`effects-viz-gallery--hex-cluster` 图解 · Hex cluster、`effects-viz-gallery--hole` 图解 · Hole、`effects-viz-gallery--iceberg` 图解 · Iceberg、`effects-viz-gallery--impact` 图解 · Impact、`effects-viz-gallery--lens` 图解 · Lens、`effects-viz-gallery--lighthouse` 图解 · Lighthouse、`effects-viz-gallery--magnet` 图解 · Magnet、`effects-viz-gallery--milestone-path` 图解 · Milestone path、`effects-viz-gallery--okr` 图解 · OKR、`effects-viz-gallery--performance` 图解 · Performance、`effects-viz-gallery--pestel` 图解 · PESTEL、`effects-viz-gallery--pillar` 图解 · Pillar、`effects-viz-gallery--porters` 图解 · Porter's Five Forces、`effects-viz-gallery--prism` 图解 · Prism、`effects-viz-gallery--pyramid` 图解 · Pyramid、`effects-viz-gallery--race` 图解 · Race、`effects-viz-gallery--roadmap-lanes` 图解 · Roadmap lanes、`effects-viz-gallery--swot` 图解 · SWOT、`effects-viz-gallery--timeline` 图解 · Timeline、`effects-viz-gallery--trend` 图解 · Trend、`effects-viz-gallery--value-chain` 图解 · Value chain、`effects-viz-gallery--vision` 图解 · Vision |
+| 原因分析 / 推导 / 拆问题 | 「为什么」「因为…所以…」「问题出在」 | `proof-steps` 逻辑推导、`transfer-board` 对象迁移图、`math-derive` 公式推导、`fishbone` 鱼骨图、`signal-superposition` 双波形叠加、`logic-tree` 逻辑树、`cache-reuse` 缓存命中与淘汰、`detective-board` 线索板、`flow-field` 流线汇聚、`weighted-decision` 加权评分拆解、`trial-chance` 重复尝试概率、`delay-caliper` 双轨延迟校准、`effects-viz-gallery--bridge` 图解 · Bridge、`effects-viz-gallery--challenges` 图解 · Challenges、`effects-viz-gallery--domino` 图解 · Domino、`effects-viz-gallery--fishbone` 图解 · Fishbone、`effects-viz-gallery--problem-solution` 图解 · Problem / solution、`effects-viz-gallery--root-causes` 图解 · Root causes、`effects-viz-gallery--transformation` 图解 · Transformation |
+| 证据 / 辟谣 / 核对 / 揭秘 | 「网上都说…其实」「我查了原文」「真相是」 | `archive-lighttable` 放大镜核对、`evidence-focus` 数据提取卡、`evidence-timeline` 多源证据、`case-file` 复古案卷、`security-xray` 安检扫描、`source-extract` 原文摘引与出处、`band-gauges` 区间巡检仪表、`xray-reveal` 透视揭秘、`lidar-survey` 点云扫描、`radar-scan` 雷达扫描、`hud-lock` 界面锁定扫描、`scatter-relation` 散点关系图、`effects-headline-highlight` 报纸标题划重点 |
+| 演示操作（没有录屏时） | 讲怎么点、怎么用，但这句没安排录屏 | `browser-demo` 浏览器演示、`lesson-board` 联动讲解页、`terminal` 终端打字、`chat-thread` 聊天对话、`key-chord-demo` 快捷键操作、`transfer-stream` 文件传输进度、`setting-effect` 开关与即时效果、`editing-tracks` 剪辑多轨对齐、`ui-morph` 界面变形、`living-screencast` 小人演示操作、`desktop-flythrough` 应用间穿梭、`office-helper` 办公小助手、`tablet-sketch` 平板速写、`queue-buffer` 队列缓冲演示、`semantic-rerank` 按语义重排搜索结果、`focus-shift` 前中后景拉焦、`inline-revision` 句内修订回放、`file-gather` 卡片归档入夹、`effects-typewriter-terminal` 终端命令逐行打出 |
+| 讲故事 / 场景 / 人物 | 「有个朋友」「那天晚上」「我第一次…」 | `comic-panels` 漫画分格、`crayon-page` 蜡笔绘本页、`flight-ticket` 中转行程票、`globe-route` 球面航程估算、`ukiyo-scroll` 卷轴展开、`travel-poster` 旅行海报、`rubber-sign` 弹跳小人举牌、`tilt-shift` 移轴微缩、`iso-crowd` 等距小人场景、`newsreel` 老电影字幕卡、`reader-mail` 读者来信开场、`name-plaque` 竖排名签落印 |
+| 金句 / 观点 / 结论 | 一句话能单独截图转发；段落收尾的判断 | `quote-card` 金句、`kinetic-quote` 金句搭建、`aurora-quote` 极光金句、`firefly-text` 萤火聚字、`ink-bloom` 水墨晕开、`gilded-initial` 金箔首字、`marker-words` 马克笔大字、`tape-title` 胶带大字、`ransom-title` 剪报拼字、`source-extract` 原文摘引与出处、`balance-scale` 权衡天平、`effects-quote-slam` 引言逐行入场 |
+| 新闻 / 资讯 / 发布 | 「刚刚」「昨天 X 发布了」「今天 AI 圈」 | `breaking-news` 突发新闻、`news-headline` 新闻标题、`caption-news` 字幕新闻、`news-package` 电视新闻包装、`newsreel` 老电影字幕卡、`radar-scan` 雷达扫描、`ticket-invite` 活动票根撕取、`candle-volume` 量价双层图、`effects-split-flap-board` 机械看板翻字 |
+| 成长 / 升级 / 进度 / 坚持 | 「从 0 到 1」「升级了」「一年后」 | `pixel-rpg` 像素 RPG 升级、`pixel-quest` 像素闯关、`quest-list` 任务清单、`brick-stack` 积木搭起来、`focus-garden` 专注时段种植园、`growth-race` 固定增量与比例增长、`score-gauge` 分数仪表盘、`agent-sim` 小人模拟、`timeline` 时间线、`station-path` 站点路线、`mood-forecast` 天气预报、`weekly-timeblocks` 周计划时间块、`transfer-stream` 文件传输进度、`word-assembly` 词根词缀合成 |
 | 时间线 / 历程 | 年份、「后来」「这三年」 | `timeline` 时间线、`evidence-timeline` 多源证据、`transit-map` 线路图生长、`weekly-timeblocks` 周计划时间块、`zone-pair` 双城时差换算、`delay-caliper` 双轨延迟校准、`long-pan` 长镜头横移、`ukiyo-scroll` 卷轴展开、`city-symphony` 节拍网格、`station-path` 站点路线、`critical-path` 并行任务甘特图、`bookmark-turn` 书签翻页转章、`flight-ticket` 中转行程票 |
-| 节奏点 / 调侃 / 情绪起伏 | 反转、吐槽、玩梗、语气词多的句子 | `variety-pop` 综艺花字、`game-show` 节奏综艺、`microgame` 闯关快闪、`rubber-sign` 弹跳小人举牌、`sticker-swap` 贴纸换主、`portal-worlds` 传送门穿越、`office-helper` 办公小助手、`silhouette-beat` 剪影律动、`text-flash-cuts` 文字闪切、`dot-bridge` 圆点接力转场 |
-| 转场 / 章节切换 | 每章第一句；「接下来」「说完 A 再说 B」 | `chapter-bar` 章节条、`color-wipe` 色块转场、`station-path` 站点路线、`bookmark-turn` 书签翻页转章、`dot-bridge` 圆点接力转场、`iris-mode` 相机光圈换章、`camera-journey` 一镜到底、`text-flash-cuts` 文字闪切、`shape-morph` 形变几何、`liquid-morph` 液态变形 |
-| 回顾总结 | 「总结一下」「记住这三点」 | `recap` 回顾总结、`sketchnote-map` 视觉笔记、`stained-window` 彩窗点亮、`knowledge-links` 知识关联图、`chalk-board` 粉笔板书、`file-gather` 卡片归档入夹、`case-file` 复古案卷、`receipt` 小票清单、`ransom-title` 剪报拼字、`focus-garden` 专注时段种植园、`spine-shelf` 书脊上架选读 |
+| 节奏点 / 调侃 / 情绪起伏 | 反转、吐槽、玩梗、语气词多的句子 | `variety-pop` 综艺花字、`game-show` 节奏综艺、`microgame` 闯关快闪、`rubber-sign` 弹跳小人举牌、`office-helper` 办公小助手、`silhouette-beat` 剪影律动、`text-flash-cuts` 文字闪切、`dot-bridge` 圆点接力转场 |
+| 转场 / 章节切换 | 每章第一句；「接下来」「说完 A 再说 B」 | `chapter-bar` 章节条、`color-wipe` 色块转场、`station-path` 站点路线、`bookmark-turn` 书签翻页转章、`dot-bridge` 圆点接力转场、`iris-mode` 相机光圈换章、`camera-journey` 一镜到底、`text-flash-cuts` 文字闪切、`liquid-morph` 液态变形、`effects-chapter-divider` 章节合页 |
+| 回顾总结 | 「总结一下」「记住这三点」 | `recap` 回顾总结、`sketchnote-map` 视觉笔记、`knowledge-links` 知识关联图、`chalk-board` 粉笔板书、`file-gather` 卡片归档入夹、`case-file` 复古案卷、`receipt` 小票清单、`ransom-title` 剪报拼字、`focus-garden` 专注时段种植园、`spine-shelf` 书脊上架选读 |
 | 引导关注 / 导流 / 下期 | 「关注」「评论区」「下期」「领取」 | `guide-card` 导流小卡、`trailer` 下期预告、`brand-outro` 品牌片尾、`ticket-invite` 活动票根撕取 |
-| 叠在录屏 / 实拍上 | 这句是 screen 或 aroll，但想加一层信息 | `collage-card` 拼贴字幕卡、`lesson-board` 联动讲解页、`side-tags` 侧边关键词、`screen-annotate` 录屏圈注、`telestrator` 战术板画线、`editing-tracks` 剪辑多轨对齐、`name-plaque` 竖排名签落印、`vertical-frame` 竖版装饰框、`ab-split` 双屏对比、`agenda-flash` 目录快闪、`color-wipe` 色块转场 |
+| 叠在录屏 / 实拍上 | 这句是 screen 或 aroll，但想加一层信息 | `collage-card` 拼贴字幕卡、`lesson-board` 联动讲解页、`side-tags` 侧边关键词、`screen-annotate` 录屏圈注、`editing-tracks` 剪辑多轨对齐、`name-plaque` 竖排名签落印、`vertical-frame` 竖版装饰框、`ab-split` 双屏对比、`agenda-flash` 目录快闪、`color-wipe` 色块转场 |
 
-## 按题材找：176 个常见场景 → 版式
+## 按题材找：171 个常见场景 → 版式
 
 先找题材，再找最像的场景；同类内容可沿用同一构图。
 
@@ -49,11 +49,11 @@
 
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
-| 隆重介绍一个工具 / 产品 | 今天给你介绍一个神器：OneDraft。 | `glass-hero` 玻璃产品展示、`tool-card` 工具卡、`museum-exhibit` 展品陈列、`soft-icons` 柔和 3D 图标、`frame-break` 冲出画框 |
-| 讲它能干哪几件事 | 它能写稿、剪辑、出封面。 | `soft-icons` 柔和 3D 图标、`stained-window` 彩窗点亮、`sticker-slap` 贴纸拍上来、`numbered-list` 编号清单、`pastel-picks` 种草卡片 |
+| 隆重介绍一个工具 / 产品 | 今天给你介绍一个神器：OneDraft。 | `glass-hero` 玻璃产品展示、`tool-card` 工具卡、`soft-icons` 柔和 3D 图标 |
+| 讲它能干哪几件事 | 它能写稿、剪辑、出封面。 | `soft-icons` 柔和 3D 图标、`sticker-slap` 贴纸拍上来、`numbered-list` 编号清单、`pastel-picks` 种草卡片 |
 | 讲价格 / 套餐 | 免费版够用，会员一个月 99。 | `receipt` 小票清单、`spreadsheet` 表格动画、`option-wall` 多方案对比、`scoreboard` 比分牌 |
-| 讲它的原理 / 背后怎么跑的 | 你点一下，背后其实跑了五步。 | `xray-reveal` 透视揭秘、`ui-morph` 界面变形、`cutaway` 剖开看内部、`teardown` 分层拆开、`precise-mechanism` 齿轮联动 |
-| 讲它在几个 App 之间串起来 | 笔记写完自动进剪映。 | `desktop-flythrough` 应用间穿梭、`one-line` 一笔画、`workflow-flow` 流程、`transit-map` 线路图生长 |
+| 讲它的原理 / 背后怎么跑的 | 你点一下，背后其实跑了五步。 | `xray-reveal` 透视揭秘、`ui-morph` 界面变形、`cutaway` 剖开看内部、`teardown` 分层拆开 |
+| 讲它在几个 App 之间串起来 | 笔记写完自动进剪映。 | `desktop-flythrough` 应用间穿梭、`workflow-flow` 流程、`transit-map` 线路图生长 |
 | 演示界面操作（没录屏） | 打开设置，点这里，开启。 | `browser-demo` 浏览器演示、`living-screencast` 小人演示操作、`ui-morph` 界面变形、`office-helper` 办公小助手 |
 | 演示命令行 / 安装 | 一行命令就装好了。 | `terminal` 终端打字、`living-screencast` 小人演示操作 |
 | 演示和 AI 对话 | 我问它：帮我列 10 个选题。 | `chat-thread` 聊天对话、`terminal` 终端打字、`office-helper` 办公小助手 |
@@ -66,12 +66,12 @@
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
 | 两个工具正面对比 | Claude 和 GPT，写长文谁更强？ | `compare-card` 对比、`scoreboard` 比分牌、`ab-split` 双屏对比、`radar` 雷达图、`venn` 维恩图 |
-| 同一任务两种效果并排 | 左边没用、右边用了。 | `ab-split` 双屏对比、`before-after` 前后对比、`satellite-briefing` 卫星前后对比 |
+| 同一任务两种效果并排 | 左边没用、右边用了。 | `ab-split` 双屏对比、`before-after` 前后对比 |
 | 多个工具横评 | 五个剪辑工具我都试了。 | `option-wall` 多方案对比、`spreadsheet` 表格动画、`briefing-board` 方案逐项过检、`radar` 雷达图、`game-show` 节奏综艺 |
 | 打分 / 评级 | 我给它打 8 分。 | `score-gauge` 分数仪表盘、`scoreboard` 比分牌、`pixel-rpg` 像素 RPG 升级、`hero-stat` 大数字 |
 | 优缺点 | 优点很明显，缺点也有两个。 | `compare-card` 对比、`briefing-board` 方案逐项过检、`security-xray` 安检扫描 |
 | 改之前 vs 改之后 | 以前 3 小时，现在 20 分钟。 | `before-after` 前后对比、`score-gauge` 分数仪表盘、`scope-wave` 示波器波形、`sketch-to-real` 草图到成品 |
-| 测评结论 / 最终推荐 | 最后我选了它。 | `briefing-board` 方案逐项过检、`split-flap` 翻牌揭晓、`pop-wall` 波普版画墙、`tape-title` 胶带大字 |
+| 测评结论 / 最终推荐 | 最后我选了它。 | `briefing-board` 方案逐项过检、`split-flap` 翻牌揭晓、`tape-title` 胶带大字 |
 | 展示关键词匹配和语义匹配可以给出不同排序 | 它们没写完全一样的词，但最符合我想找的内容那条排到了第一。 | `semantic-rerank` 按语义重排搜索结果 |
 | 拆解选择工具时每项指标怎样贡献总分 | 我把准确率权重设得最高，再合并速度和价格，就有一个可复核的总分。 | `weighted-decision` 加权评分拆解 |
 | 并排拆出一次投入、持续月费和期末回收，算出同一时长下两种方案的净成本 | 月付二十和买断两百四，算到第十八个月，两者差了一百二十。 | `cost-lifetime` 长期使用成本对算 |
@@ -80,25 +80,25 @@
 
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
-| N 个工具 / 方法 | 5 个让我效率翻倍的工具。 | `numbered-list` 编号清单、`boil-list` 抖动手绘清单、`pastel-picks` 种草卡片、`museum-exhibit` 展品陈列、`soft-icons` 柔和 3D 图标 |
+| N 个工具 / 方法 | 5 个让我效率翻倍的工具。 | `numbered-list` 编号清单、`boil-list` 抖动手绘清单、`pastel-picks` 种草卡片、`soft-icons` 柔和 3D 图标 |
 | 逐个介绍清单里的一项 | 第一个是 Obsidian。 | `tool-card` 工具卡、`glass-hero` 玻璃产品展示、`sticker-slap` 贴纸拍上来、`brick-stack` 积木搭起来 |
 | 清单一口气快闪 | 选题、写稿、录音、剪辑、发布。 | `microgame` 闯关快闪、`text-flash-cuts` 文字闪切、`city-symphony` 节拍网格、`sticker-slap` 贴纸拍上来 |
-| 必备 / 种草清单 | 这三个 App 用过就回不去。 | `pastel-picks` 种草卡片、`receipt` 小票清单、`museum-exhibit` 展品陈列 |
+| 必备 / 种草清单 | 这三个 App 用过就回不去。 | `pastel-picks` 种草卡片、`receipt` 小票清单 |
 | 任务 / 待办清单 | 今天的任务全部完成。 | `quest-list` 任务清单、`receipt` 小票清单、`pixel-rpg` 像素 RPG 升级 |
-| 这几个里哪个不一样 | 满屏模板里，你要做不一样的那个。 | `pop-wall` 波普版画墙、`security-xray` 安检扫描、`pictogram-count` 符号阵列计数 |
+| 这几个里哪个不一样 | 满屏模板里，你要做不一样的那个。 | `security-xray` 安检扫描、`pictogram-count` 符号阵列计数 |
 | 一本本竖排书脊落在书架上，抽出其中一本并说明选读理由 | 这五类读物里，想先练日常表达，可以从访谈开始。 | `spine-shelf` 书脊上架选读 |
 
 ### 实操教程 / 工作流
 
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
-| 整个流程总览 | 整个流程就三步。 | `workflow-flow` 流程、`whiteboard-flow` 白板讲流程、`route-map` 路线图、`iso-journey` 等距旅程、`one-line` 一笔画 |
+| 整个流程总览 | 整个流程就三步。 | `workflow-flow` 流程、`whiteboard-flow` 白板讲流程、`route-map` 路线图、`iso-journey` 等距旅程 |
 | 第 N 步（分步讲） | 第二步，把它存成 Skill。 | `station-path` 站点路线、`assembly-steps` 组装步骤、`instruction-manual` 说明书步骤、`pixel-quest` 像素闯关 |
-| 加工流水线（输入→输出） | 一段口播进去，出来就是成片。 | `assembly-line` 流水线加工、`recipe` 配方、`funnel` 漏斗筛选 |
-| 配方 / 配比 | 角色 1 份、例子 3 份。 | `recipe` 配方、`riso-layers` 三版套印、`exploded` 拆解图 |
+| 加工流水线（输入→输出） | 一段口播进去，出来就是成片。 | `assembly-line` 流水线加工、`recipe` 配方 |
+| 配方 / 配比 | 角色 1 份、例子 3 份。 | `recipe` 配方、`exploded` 拆解图 |
 | 说明书照做但有坑 | 教程里没写的最后一步。 | `instruction-manual` 说明书步骤、`security-xray` 安检扫描 |
-| 顺序很重要 | 先跑稳、再存 Skill、最后定时。 | `iso-journey` 等距旅程、`station-path` 站点路线、`one-line` 一笔画、`origami-fold` 折纸成形 |
-| 一步步折出成品 | 三下就折出一个结构。 | `origami-fold` 折纸成形、`popup-book` 立体书翻开、`brick-stack` 积木搭起来 |
+| 顺序很重要 | 先跑稳、再存 Skill、最后定时。 | `iso-journey` 等距旅程、`station-path` 站点路线 |
+| 一步步折出成品 | 三下就折出一个结构。 | `popup-book` 立体书翻开、`brick-stack` 积木搭起来 |
 | 准备工作 / 需要的东西 | 开始前你要准备三样东西。 | `receipt` 小票清单、`soft-icons` 柔和 3D 图标、`quest-list` 任务清单 |
 | 等待 AI 跑完 | 让它跑一会儿。 | `living-screencast` 小人演示操作、`ui-morph` 界面变形、`office-helper` 办公小助手 |
 | 展示要一起按下的快捷键和触发的操作 | 按住 Command 和 Shift，再按 K，就能打开快捷命令。 | `key-chord-demo` 快捷键操作 |
@@ -114,23 +114,22 @@
 | 突发大新闻 | 刚刚，又一个新模型发布了。 | `breaking-news` 突发新闻、`news-headline` 新闻标题、`synthwave-title` 合成波片头 |
 | 一周资讯合集开场 | 本周 AI 圈三件大事。 | `news-package` 电视新闻包装、`agenda-flash` 目录快闪、`radar-scan` 雷达扫描 |
 | 一条资讯要点 | 价格不变，长文更稳。 | `caption-news` 字幕新闻、`news-headline` 新闻标题、`soft-icons` 柔和 3D 图标 |
-| 扫描新机会 / 信号 | 我扫了一遍最近的热门方向。 | `radar-scan` 雷达扫描、`hud-lock` 界面锁定扫描、`thermal-camera` 热成像找热点 |
+| 扫描新机会 / 信号 | 我扫了一遍最近的热门方向。 | `radar-scan` 雷达扫描、`hud-lock` 界面锁定扫描 |
 | 事件来龙去脉 | 这件事前后发生了什么。 | `evidence-timeline` 多源证据、`timeline` 时间线、`long-pan` 长镜头横移 |
-| 老新闻 / 历史回顾 | 两年前，大家还在说…… | `newsreel` 老电影字幕卡、`dither-print` 点阵逐行打印、`ukiyo-scroll` 卷轴展开 |
+| 老新闻 / 历史回顾 | 两年前，大家还在说…… | `newsreel` 老电影字幕卡、`ukiyo-scroll` 卷轴展开 |
 
 ### 概念科普 / 原理
 
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
 | 一句话定义 | Agent 就是能自己动手的 AI。 | `definition-card` 定义、`marker-words` 马克笔大字、`chalk-board` 粉笔板书、`retro-lesson` 老科普小课堂 |
-| 像上课一样讲一个知识点 | 今天我们来认识 API。 | `retro-lesson` 老科普小课堂、`chalk-board` 粉笔板书、`stick-teacher` 火柴人讲解、`tablet-sketch` 平板速写 |
-| 由几部分组成 | 一个好提示词有五块。 | `exploded` 拆解图、`framework` 框架图、`cutaway` 剖开看内部、`teardown` 分层拆开、`riso-layers` 三版套印 |
+| 像上课一样讲一个知识点 | 今天我们来认识 API。 | `retro-lesson` 老科普小课堂、`chalk-board` 粉笔板书、`tablet-sketch` 平板速写 |
+| 由几部分组成 | 一个好提示词有五块。 | `exploded` 拆解图、`framework` 框架图、`cutaway` 剖开看内部、`teardown` 分层拆开 |
 | 层级 / 底层到上层 | 底层是笔记，上面是 Skill。 | `isometric-stack` 层级堆叠、`popup-book` 立体书翻开、`brick-stack` 积木搭起来 |
-| 背后的机制 / 联动 | 一个环节带动下一个。 | `precise-mechanism` 齿轮联动、`cycle` 循环图、`flow-field` 流线汇聚 |
-| 揭开表面看本质 | 表面是按钮，底下跑了五步。 | `xray-reveal` 透视揭秘、`lidar-survey` 点云扫描、`cutaway` 剖开看内部、`microscope-zoom` 显微镜下 |
-| 从 A 变成 B | 想法变文字，文字变视频。 | `liquid-morph` 液态变形、`shape-morph` 形变几何、`sketch-to-real` 草图到成品 |
+| 背后的机制 / 联动 | 一个环节带动下一个。 | `cycle` 循环图、`flow-field` 流线汇聚 |
+| 揭开表面看本质 | 表面是按钮，底下跑了五步。 | `xray-reveal` 透视揭秘、`lidar-survey` 点云扫描、`cutaway` 剖开看内部 |
+| 从 A 变成 B | 想法变文字，文字变视频。 | `liquid-morph` 液态变形、`sketch-to-real` 草图到成品 |
 | 类比 / 打比方 | 它就像一个随叫随到的实习生。 | `comic-panels` 漫画分格、`rubber-sign` 弹跳小人举牌、`iso-crowd` 等距小人场景、`tablet-sketch` 平板速写 |
-| 尺度 / 从宏观到微观 | 从全网到你的推荐页。 | `scale-zoom` 尺度漫游、`map-explainer` 层层放大、`microscope-zoom` 显微镜下 |
 | 科普插画感讲结构 | 大脑分三个区域。 | `pencil-hatch` 彩铅排线、`cutaway` 剖开看内部、`exploded` 拆解图 |
 | 演示同一串原文被切成哪些词、短语或 Token | 这一句怎么切，决定了模型会看到多少个片段。 | `sentence-segments` 原句拆块 |
 | 有限容量下的缓存命中与 LRU 淘汰 | B 刚用过所以留下，D 进来的时候，最久没被用过的 C 就腾出位置。 | `cache-reuse` 缓存命中与淘汰 |
@@ -146,24 +145,23 @@
 
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
-| 提出一个框架 | PARA 就四个格子。 | `framework` 框架图、`quadrant` 四象限矩阵、`sketchnote-map` 视觉笔记、`stained-window` 彩窗点亮 |
+| 提出一个框架 | PARA 就四个格子。 | `framework` 框架图、`quadrant` 四象限矩阵、`sketchnote-map` 视觉笔记 |
 | 优先级 / 分类 | 重要紧急的先做。 | `quadrant` 四象限矩阵、`logic-tree` 逻辑树、`briefing-board` 方案逐项过检 |
 | 交集 / 甜区 | 擅长、喜欢、被需要的交集。 | `venn` 维恩图、`quadrant` 四象限矩阵 |
-| 闭环 / 飞轮 | 写、发、看数据、改。 | `cycle` 循环图、`precise-mechanism` 齿轮联动、`one-line` 一笔画 |
+| 闭环 / 飞轮 | 写、发、看数据、改。 | `cycle` 循环图 |
 | 公式 / 算一笔账 | 好选题 = 具体的人 + 具体的痛。 | `math-derive` 公式推导、`chalk-board` 粉笔板书、`recipe` 配方、`marker-words` 马克笔大字 |
-| 核心原则 / 准则 | 我的第一条原则：只写用过的。 | `gilded-initial` 金箔首字、`woodcut-carve` 木刻刻字、`tape-title` 胶带大字、`kinetic-quote` 金句搭建 |
-| 几个要素缺一不可 | 内容、包装、时机三层叠在一起。 | `riso-layers` 三版套印、`stained-window` 彩窗点亮、`popup-book` 立体书翻开 |
+| 核心原则 / 准则 | 我的第一条原则：只写用过的。 | `gilded-initial` 金箔首字、`tape-title` 胶带大字、`kinetic-quote` 金句搭建 |
+| 几个要素缺一不可 | 内容、包装、时机三层叠在一起。 | `popup-book` 立体书翻开 |
 
 ### 观点 / 评论
 
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
-| 抛出鲜明观点 | 我不推荐新手一上来就买课。 | `tape-title` 胶带大字、`kinetic-quote` 金句搭建、`text-flash-cuts` 文字闪切、`impasto-strokes` 厚涂笔触 |
+| 抛出鲜明观点 | 我不推荐新手一上来就买课。 | `tape-title` 胶带大字、`kinetic-quote` 金句搭建、`text-flash-cuts` 文字闪切 |
 | 逻辑推导 | 如果时间有限又要日更，只能自动化。 | `proof-steps` 逻辑推导、`math-derive` 公式推导、`logic-tree` 逻辑树 |
 | 反驳 / 辟谣 | 网上都说……其实原文不是。 | `archive-lighttable` 放大镜核对、`evidence-timeline` 多源证据、`case-file` 复古案卷、`split-flap` 翻牌揭晓 |
-| 换汤不换药的调侃 | 改了三次名，还是那个东西。 | `sticker-swap` 贴纸换主、`pop-wall` 波普版画墙 |
-| 段落收尾金句 | 工具会过时，能力不会。 | `quote-card` 金句、`kinetic-quote` 金句搭建、`aurora-quote` 极光金句、`woodcut-carve` 木刻刻字 |
-| 哲理 / 慢下来 | 慢慢来，比较快。 | `ink-bloom` 水墨晕开、`aurora-quote` 极光金句、`firefly-text` 萤火聚字、`scratch-film` 胶片直刻 |
+| 段落收尾金句 | 工具会过时，能力不会。 | `quote-card` 金句、`kinetic-quote` 金句搭建、`aurora-quote` 极光金句 |
+| 哲理 / 慢下来 | 慢慢来，比较快。 | `ink-bloom` 水墨晕开、`aurora-quote` 极光金句、`firefly-text` 萤火聚字 |
 | 从一段原文抽出连续引文并保留出处 | 这段话里有个容易漏读的限定，作者说的是第一遍阅读。 | `source-extract` 原文摘引与出处 |
 | 两端先平衡再向更重要的一侧倾斜 | 我愿意少刷几篇文章，把更多时间留给真正读懂。 | `balance-scale` 权衡天平 |
 
@@ -173,9 +171,8 @@
 |---|---|---|
 | 痛点 + 解决办法一张卡 | 剪辑太慢？一键出草稿。 | `pain-solution` 痛点→方案、`before-after` 前后对比、`compare-card` 对比 |
 | 错误 vs 正确 | 很多人这样写，正确是这样。 | `compare-card` 对比、`before-after` 前后对比、`security-xray` 安检扫描 |
-| 一堆东西里揪出问题 | 五条文案里只有一条有问题。 | `security-xray` 安检扫描、`thermal-camera` 热成像找热点、`telestrator` 战术板画线、`microscope-zoom` 显微镜下 |
+| 一堆东西里揪出问题 | 五条文案里只有一条有问题。 | `security-xray` 安检扫描 |
 | 原因有好几类 | 没流量无非四类原因。 | `fishbone` 鱼骨图、`logic-tree` 逻辑树、`detective-board` 线索板 |
-| 暂停回放指出错误 | 暂停一下，就是这一步错了。 | `telestrator` 战术板画线、`microscope-zoom` 显微镜下 |
 | 提醒注意 / 前方有坑 | 注意！这一步千万别跳过。 | `rubber-sign` 弹跳小人举牌、`color-wipe` 色块转场、`variety-pop` 综艺花字 |
 | 90% 的人都…… | 每 10 个人里有 9 个用错。 | `pictogram-count` 符号阵列计数、`pictogram-beats` 图标卡点、`hero-stat` 大数字 |
 | 逐个加入文档并标出超过容量的部分 | 前两份材料已经占了六千，第三份加进去就超出一千。 | `context-meter` 上下文容量与超限 |
@@ -185,11 +182,11 @@
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
 | 学习路线 | 零基础按这条路线走。 | `route-map` 路线图、`transit-map` 线路图生长、`iso-journey` 等距旅程、`pixel-quest` 像素闯关 |
-| 一天的节奏 / 时间分配 | 上午写稿，下午剪辑。 | `city-symphony` 节拍网格、`timeline` 时间线、`data-stripes` 色条数据 |
-| 时间花在哪 / 最耗时的 | 最烫的是剪辑。 | `thermal-camera` 热成像找热点、`data-bar` 数据、`pictogram-beats` 图标卡点 |
+| 一天的节奏 / 时间分配 | 上午写稿，下午剪辑。 | `city-symphony` 节拍网格、`timeline` 时间线 |
+| 时间花在哪 / 最耗时的 | 最烫的是剪辑。 | `data-bar` 数据、`pictogram-beats` 图标卡点 |
 | 省下多少时间 | 一个月省 1280 分钟。 | `hero-stat` 大数字、`math-derive` 公式推导、`firefly-text` 萤火聚字 |
 | 状态起伏 | 周一阴，周五放晴。 | `mood-forecast` 天气预报、`data-story` 折线趋势、`scope-wave` 示波器波形 |
-| 坚持打卡 | 365 天一格一格。 | `city-symphony` 节拍网格、`data-stripes` 色条数据、`brick-stack` 积木搭起来 |
+| 坚持打卡 | 365 天一格一格。 | `city-symphony` 节拍网格、`brick-stack` 积木搭起来 |
 | 记笔记 / 视觉笔记 | 我把这本书画成了一页。 | `sketchnote-map` 视觉笔记、`chalk-board` 粉笔板书、`marker-words` 马克笔大字 |
 | 外语例句里原文词组与中文释义逐块对应 | I ran into an old friend on my way home，重点是 ran into，意思是偶然碰见。 | `phrase-gloss` 双语词组对照 |
 | 把习惯或任务安排到不同工作日 | 周一精读、周三回顾、周五整理，把输入时间固定下来。 | `weekly-timeblocks` 周计划时间块 |
@@ -203,12 +200,12 @@
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
 | 几个阶段 | 做博主三年，四个阶段。 | `timeline` 时间线、`station-path` 站点路线、`pixel-quest` 像素闯关、`transit-map` 线路图生长 |
-| 数据增长曲线 | 第三个月突然涨了。 | `data-story` 折线趋势、`pen-plotter` 绘图仪画曲线、`data-blocks` 方块堆数据、`long-pan` 长镜头横移 |
+| 数据增长曲线 | 第三个月突然涨了。 | `data-story` 折线趋势、`pen-plotter` 绘图仪画曲线、`long-pan` 长镜头横移 |
 | 从 0 到 1 / 升级 | 从新手村打到第一个商单。 | `pixel-quest` 像素闯关、`pixel-rpg` 像素 RPG 升级、`brick-stack` 积木搭起来 |
-| 一年的总账 | 一年 365 条，一条没断。 | `kino-montage` 构成主义蒙太奇、`receipt` 小票清单、`data-stripes` 色条数据、`hero-stat` 大数字 |
-| 此消彼长 / 留存 | 100 个人一年后剩 15 个。 | `agent-sim` 小人模拟、`pictogram-count` 符号阵列计数、`funnel` 漏斗筛选 |
-| 版图扩张 | 一个账号长成五条产品线。 | `transit-map` 线路图生长、`map-explainer` 层层放大、`iso-crowd` 等距小人场景 |
-| 回忆一个场景 | 那年在杭州的咖啡馆。 | `pen-wash` 钢笔淡彩、`dither-print` 点阵逐行打印、`travel-poster` 旅行海报、`double-exposure` 双重曝光 |
+| 一年的总账 | 一年 365 条，一条没断。 | `kino-montage` 构成主义蒙太奇、`receipt` 小票清单、`hero-stat` 大数字 |
+| 此消彼长 / 留存 | 100 个人一年后剩 15 个。 | `agent-sim` 小人模拟、`pictogram-count` 符号阵列计数 |
+| 版图扩张 | 一个账号长成五条产品线。 | `transit-map` 线路图生长、`iso-crowd` 等距小人场景 |
+| 回忆一个场景 | 那年在杭州的咖啡馆。 | `travel-poster` 旅行海报 |
 
 ### 案例拆解
 
@@ -216,19 +213,19 @@
 |---|---|---|
 | 拆一个爆款的结构 | 这条爆款拆开有四层。 | `teardown` 分层拆开、`cutaway` 剖开看内部、`exploded` 拆解图、`case-file` 复古案卷 |
 | 线索推理 | 所有线索都指向开头。 | `detective-board` 线索板、`evidence-timeline` 多源证据、`fishbone` 鱼骨图 |
-| 从杂乱里找规律 | 100 条爆款扫一遍看出规律。 | `lidar-survey` 点云扫描、`data-stripes` 色条数据、`radar-scan` 雷达扫描 |
-| 给案例建档 | 这个案例的档案在这。 | `case-file` 复古案卷、`museum-exhibit` 展品陈列 |
-| 锁定分析一个对象 | 把这个标题放进去分析。 | `hud-lock` 界面锁定扫描、`microscope-zoom` 显微镜下、`telestrator` 战术板画线 |
-| 漏斗 / 转化 | 1000 人看到，3 人下单。 | `funnel` 漏斗筛选、`scale-zoom` 尺度漫游、`pictogram-count` 符号阵列计数 |
+| 从杂乱里找规律 | 100 条爆款扫一遍看出规律。 | `lidar-survey` 点云扫描、`radar-scan` 雷达扫描 |
+| 给案例建档 | 这个案例的档案在这。 | `case-file` 复古案卷 |
+| 锁定分析一个对象 | 把这个标题放进去分析。 | `hud-lock` 界面锁定扫描 |
+| 漏斗 / 转化 | 1000 人看到，3 人下单。 | `pictogram-count` 符号阵列计数 |
 
 ### 提示词 / 实操演示
 
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
 | 展示提示词 | 我用的提示词是这样写的。 | `terminal` 终端打字、`chat-thread` 聊天对话、`recipe` 配方 |
-| 提示词的组成 | 角色、任务、背景、格式、例子。 | `recipe` 配方、`exploded` 拆解图、`riso-layers` 三版套印 |
+| 提示词的组成 | 角色、任务、背景、格式、例子。 | `recipe` 配方、`exploded` 拆解图 |
 | 提示词前后效果 | 加了一句，效果完全不同。 | `ab-split` 双屏对比、`before-after` 前后对比、`compare-card` 对比 |
-| 提示词过安检 | 这句「写好一点」太模糊。 | `security-xray` 安检扫描、`telestrator` 战术板画线 |
+| 提示词过安检 | 这句「写好一点」太模糊。 | `security-xray` 安检扫描 |
 
 ### 数据 / 报告解读
 
@@ -236,11 +233,10 @@
 |---|---|---|
 | 一个核心数字 | 完播率 58%。 | `hero-stat` 大数字、`split-flap` 翻牌揭晓、`firefly-text` 萤火聚字、`score-gauge` 分数仪表盘 |
 | 几项比大小 | 三个平台的完播率。 | `data-bar` 数据、`radar` 雷达图、`spreadsheet` 表格动画 |
-| 趋势 | 这一年的增长曲线。 | `data-story` 折线趋势、`pen-plotter` 绘图仪画曲线、`data-stripes` 色条数据 |
+| 趋势 | 这一年的增长曲线。 | `data-story` 折线趋势、`pen-plotter` 绘图仪画曲线 |
 | 比例 / 每 N 个人 | 每 10 个人里有 3 个。 | `pictogram-beats` 图标卡点、`pictogram-count` 符号阵列计数、`iso-crowd` 等距小人场景 |
-| 反超 / 此消彼长 | 第三年视频超过了图文。 | `data-blocks` 方块堆数据、`agent-sim` 小人模拟、`scoreboard` 比分牌 |
+| 反超 / 此消彼长 | 第三年视频超过了图文。 | `agent-sim` 小人模拟、`scoreboard` 比分牌 |
 | 结论反转 | 算上时间成本，它最贵。 | `spreadsheet` 表格动画、`split-flap` 翻牌揭晓、`math-derive` 公式推导 |
-| 规模层层收窄 | 全国 1000 万，知识区 50 万。 | `map-explainer` 层层放大、`scale-zoom` 尺度漫游、`funnel` 漏斗筛选 |
 | 查看一批样本的两个变量是否有关联或有离群点 | 练习次数越多，通常读得越快，但这组数据里也有例外。 | `scatter-relation` 散点关系图 |
 | 把一个总额度分到几个去向并显示剩余 | 这周总共能腾出五小时，阅读三小时，听力一小时，还留半小时机动。 | `budget-jars` 预算分配罐 |
 | 把两期榜单按名次连线，展示谁上升、谁被反超 | 上周排第三的精读课，这周超过了听力课，升到第一。 | `rank-ribbons` 名次交叉图 |
@@ -251,12 +247,11 @@
 
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
-| 打工人日常小剧场 | 老板说要做视频，我盯着屏幕发呆。 | `comic-panels` 漫画分格、`manga-moment` 漫画分镜、`office-helper` 办公小助手、`vhs-tape` 录像带画面 |
-| 戏剧性瞬间 | 那一刻我才发现没保存。 | `manga-moment` 漫画分镜、`comic-panels` 漫画分格、`text-flash-cuts` 文字闪切 |
-| 深夜 / 被困住 | 凌晨两点还在改第七版。 | `vhs-tape` 录像带画面、`countdown` 倒计时分屏、`silhouette-beat` 剪影律动 |
-| 温暖小愿景 | 我想要的生活很简单。 | `crayon-page` 蜡笔绘本页、`pen-wash` 钢笔淡彩、`aurora-quote` 极光金句 |
-| 寓言 / 小故事 | 从前有个博主每天等灵感。 | `shadow-play` 皮影戏幕、`ukiyo-scroll` 卷轴展开、`crayon-page` 蜡笔绘本页 |
-| 平行世界 / 如果当初 | 如果当初没开始做视频…… | `portal-worlds` 传送门穿越、`double-exposure` 双重曝光 |
+| 打工人日常小剧场 | 老板说要做视频，我盯着屏幕发呆。 | `comic-panels` 漫画分格、`office-helper` 办公小助手 |
+| 戏剧性瞬间 | 那一刻我才发现没保存。 | `comic-panels` 漫画分格、`text-flash-cuts` 文字闪切 |
+| 深夜 / 被困住 | 凌晨两点还在改第七版。 | `countdown` 倒计时分屏、`silhouette-beat` 剪影律动 |
+| 温暖小愿景 | 我想要的生活很简单。 | `crayon-page` 蜡笔绘本页、`aurora-quote` 极光金句 |
+| 寓言 / 小故事 | 从前有个博主每天等灵感。 | `ukiyo-scroll` 卷轴展开、`crayon-page` 蜡笔绘本页 |
 | 一个地方 / 出发 | 这期我们去大理。 | `travel-poster` 旅行海报、`tilt-shift` 移轴微缩、`iso-journey` 等距旅程 |
 | 一群人各忙各的 | 小镇里每个人都在做小生意。 | `tilt-shift` 移轴微缩、`iso-crowd` 等距小人场景 |
 | 同辈压力 / 落后半拍 | 别人都在日更，只有我卡住。 | `silhouette-beat` 剪影律动、`agent-sim` 小人模拟、`notif-stack` 通知轰炸 |
@@ -269,10 +264,10 @@
 
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
-| Bot 一晚上干了什么 | 一觉醒来，它帮我干完了。 | `notif-stack` 通知轰炸、`chat-thread` 聊天对话、`funnel` 漏斗筛选、`receipt` 小票清单 |
-| 触发条件 | 有新动态就自动开工。 | `radar-scan` 雷达扫描、`ui-morph` 界面变形、`precise-mechanism` 齿轮联动 |
+| Bot 一晚上干了什么 | 一觉醒来，它帮我干完了。 | `notif-stack` 通知轰炸、`chat-thread` 聊天对话、`receipt` 小票清单 |
+| 触发条件 | 有新动态就自动开工。 | `radar-scan` 雷达扫描、`ui-morph` 界面变形 |
 | Bot / Skill / 定时三者关系 | Bot 干活，Skill 是方法，Routine 管时间。 | `soft-icons` 柔和 3D 图标、`iso-crowd` 等距小人场景、`framework` 框架图、`venn` 维恩图 |
-| 自动化流水线 | 抓取、整理、发给我。 | `assembly-line` 流水线加工、`workflow-flow` 流程、`one-line` 一笔画 |
+| 自动化流水线 | 抓取、整理、发给我。 | `assembly-line` 流水线加工、`workflow-flow` 流程 |
 | AI 主动来帮忙 | 你刚打开文档，它就问要不要帮忙。 | `office-helper` 办公小助手、`chat-thread` 聊天对话 |
 | 权限 / 哪些动作要先问我 | 发送、删除一定先问我。 | `security-xray` 安检扫描、`briefing-board` 方案逐项过检 |
 | 多个任务依次到达、等待并被取走 | 素材先进入队列，剪辑台每次取走一条，下一条继续等。 | `queue-buffer` 队列缓冲演示 |
@@ -282,14 +277,14 @@
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
 | 系列节目开场 | 欢迎来到 AI 工作流第 3 期。 | `series-open` 系列开场、`news-package` 电视新闻包装、`spy-titles` 间谍片头 |
-| 强钩子第一句（配出镜） | 这个工具真的不讲武德。 | `frame-break` 冲出画框、`variety-pop` 综艺花字、`anime-dash` 速度线冲刺 |
-| 宣言式开场 | 一年 365 条，一条没断。 | `kino-montage` 构成主义蒙太奇、`impasto-strokes` 厚涂笔触、`synthwave-title` 合成波片头 |
+| 强钩子第一句（配出镜） | 这个工具真的不讲武德。 | `variety-pop` 综艺花字、`anime-dash` 速度线冲刺 |
+| 宣言式开场 | 一年 365 条，一条没断。 | `kino-montage` 构成主义蒙太奇、`synthwave-title` 合成波片头 |
 | 悬念开场 | 代号 OneDraft，任务：一个人做完。 | `spy-titles` 间谍片头、`countdown` 倒计时分屏、`split-flap` 翻牌揭晓 |
-| 本期目录 | 这期就三件事。 | `agenda-flash` 目录快闪、`news-package` 电视新闻包装、`stained-window` 彩窗点亮 |
+| 本期目录 | 这期就三件事。 | `agenda-flash` 目录快闪、`news-package` 电视新闻包装 |
 | 章节切换 | 第二部分：怎么写稿。 | `chapter-bar` 章节条、`station-path` 站点路线、`color-wipe` 色块转场、`camera-journey` 一镜到底 |
 | 情绪转折 | 但是，问题来了。 | `color-wipe` 色块转场、`text-flash-cuts` 文字闪切、`liquid-morph` 液态变形 |
-| 一镜到底串整段 | 从选题到发布这一路。 | `camera-journey` 一镜到底、`long-pan` 长镜头横移、`one-line` 一笔画 |
-| 回顾总结 | 总结一下三个要点。 | `recap` 回顾总结、`sketchnote-map` 视觉笔记、`stained-window` 彩窗点亮、`chalk-board` 粉笔板书 |
+| 一镜到底串整段 | 从选题到发布这一路。 | `camera-journey` 一镜到底、`long-pan` 长镜头横移 |
+| 回顾总结 | 总结一下三个要点。 | `recap` 回顾总结、`sketchnote-map` 视觉笔记、`chalk-board` 粉笔板书 |
 | 引导关注 / 评论 | 模板放在评论区了。 | `guide-card` 导流小卡、`rubber-sign` 弹跳小人举牌 |
 | 下期预告 | 下期我会开源工作台。 | `trailer` 下期预告、`split-flap` 翻牌揭晓 |
 | 片尾 | — | `brand-outro` 品牌片尾 |
@@ -304,7 +299,7 @@
 
 | 场景 | 口播样例 | 候选版式 |
 |---|---|---|
-| 录屏里圈出按钮 / 区域 | 注意看左上角这个按钮。 | `screen-annotate` 录屏圈注、`telestrator` 战术板画线 |
+| 录屏里圈出按钮 / 区域 | 注意看左上角这个按钮。 | `screen-annotate` 录屏圈注 |
 | 录屏旁列出关键词 / 步骤 | 装插件、配密钥、跑起来。 | `side-tags` 侧边关键词、`screen-annotate` 录屏圈注 |
 | 横版录屏放进竖版视频 | （工作台自动加装饰框） | `vertical-frame` 竖版装饰框 |
 | 出镜时叠一句大字 | 重点就一个词：自动化。 | `tape-title` 胶带大字、`color-wipe` 色块转场 |
@@ -443,19 +438,141 @@
 - `cutaway` 剖开看内部 · 纸感 · 正文 — 把一个东西剖开，看里面有哪些零件。例：「一条好视频剖开来看，其实就四个零件。」
 - `cycle` 循环图 · 数据 · 正文 — 闭环 / 飞轮 / 循环往复的几个环节。例：「写、发、看数据、改，这个循环转起来就停不下来。」
 - `data-bar` 数据 · 数据 · 正文 — 几项数据横向比大小。例：「三个平台的完播率：小红书 42%，抖音 31%，B 站 58%。」
-- `data-blocks` 方块堆数据 · 数据 · 正文 — 两组数据一年年堆高，看谁反超。例：「第三年，视频收入第一次超过了图文。」
 - `data-story` 折线趋势 · 数据 · 正文 — 一条折线讲涨跌，标出拐点。例：「粉丝在第三个月突然涨起来，就是因为这条视频。」
-- `data-stripes` 色条数据 · 数据 · 正文 — 一长串数据（每天 / 每月）用色条深浅讲故事。例：「这是我一整年的更新记录，颜色越深更得越多。」
 - `deal-agenda` 洗牌发章节 · 趣味 · 开场 — 把要讲的议题从一副牌中依次发出，再突出当前一张。适合预告多个问题或抽题讲解。例：「三个常见的听力难点，今天先抽出第二个，连读。」
 - `definition-card` 定义 · 纸感 · 正文 — 给一个词下定义，最标准的概念卡。例：「Agent，说白了就是能自己动手干活的 AI。」
 - `delay-caliper` 双轨延迟校准 · 数据 · 正文 — 两条毫秒刻度上的脉冲先错开再对齐，标出偏移方向和补偿量。适合解释字幕提前、声音滞后或设备反馈延迟。例：「字幕比声音晚了两百毫秒，整轨向前移两百毫秒就对齐了。」
 - `desktop-flythrough` 应用间穿梭 · 科技 · 正文 — 一份东西在几个 App 之间流转（Obsidian→剪映→发布）。例：「笔记写完，自动进剪映，剪好直接发出去。」
 - `detective-board` 线索板 · 复古 · 正文 — 几条线索用红线连起来，推出一个结论。例：「播放量低、完播率低、点赞也低，线索都指向一个地方：开头。」
-- `dither-print` 点阵逐行打印 · 复古 · 正文 — 讲历史、老照片、第一次传回来的画面。例：「1966 年，第一张月球近照就是这样一行行传回地球的。」
 - `dot-bridge` 圆点接力转场 · 趣味 · 转场 — 用一个圆点扩散成点阵，再收进下一段标题。适合两个短概念之间的节奏切换。例：「说完怎么选书，再说怎么读。」
-- `double-exposure` 双重曝光 · 高级 · 正文 — 讲人和经历、灵感来源，偏抒情。例：「你看过的每一部作品，最后都会变成你做出来的样子。」
 - `dual-stat` 双数字 · 数据 · 正文 — 两三个图标 + 大数字滚动 + 黄色标签，并排讲几个关键数字（可 bg green 叠在口播上）。例：「以前自己剪要 10 小时，现在 3 小时，额外花费 0 元。」
 - `editing-tracks` 剪辑多轨对齐 · 科技 · 正文 — 用示意时间轴讲口播、字幕和画面片段的入点。播放头沿统一时间尺扫过 2–4 条轨；适合复盘剪辑决策。例：「这一刻先落字幕，再从下一拍切到录屏。」
+- `effects-attention-indicators` 注意力指示组合 · 科技 · 正文 — 注意力指示组合，文字与数据可在 props 中编辑。例：「注意力指示组合」
+- `effects-bar-chart-race` 动态排名条形图 · 数据 · 正文 — 动态排名条形图，通过 props 改示例数据。例：「每周阅读时长」
+- `effects-bubble-pack` 圆团占比图 · 科技 · 正文 — 圆团占比图，文字与数据可在 props 中编辑。例：「圆团占比图」
+- `effects-bullet-pop-list` 要点逐条弹入 · 数据 · 正文 — 要点逐条弹入，通过 props 改示例数据。例：「读原文的三个动作」
+- `effects-chapter-divider` 章节合页 · 数据 · 正文 — 章节合页，通过 props 改示例数据。例：「进入下一章」
+- `effects-char-drop-spring` 字符落下回弹 · 数据 · 正文 — 字符落下回弹，通过 props 改示例数据。例：「None」
+- `effects-checklist-ticks` 清单逐项打勾 · 数据 · 正文 — 清单逐项打勾，通过 props 改示例数据。例：「保存前检查」
+- `effects-chord-diagram` 弦带关系图 · 科技 · 正文 — 弦带关系图，文字与数据可在 props 中编辑。例：「弦带关系图」
+- `effects-cinematic-tech-intro` 科技字标开场 · 科技 · 正文 — 科技字标开场，文字与数据可在 props 中编辑。例：「科技字标开场」
+- `effects-count-up-stat` 关键数字递增 · 数据 · 正文 — 关键数字递增，通过 props 改示例数据。例：「已完成的阅读笔记」
+- `effects-countdown-leader` 胶片倒数场记 · 数据 · 正文 — 胶片倒数场记，通过 props 改示例数据。例：「None」
+- `effects-css-card-flip` 空间双面翻卡 · 数据 · 正文 — 空间双面翻卡，通过 props 改示例数据。例：「None」
+- `effects-device-rise` 设备立体升起 · 科技 · 正文 — 设备立体升起，文字与数据可在 props 中编辑。例：「设备立体升起」
+- `effects-donut-progress` 环形进度组 · 数据 · 正文 — 多指标完成率并排揭晓。例：「本周输入进度」
+- `effects-extruded-text` 立体厚字摇摆 · 数据 · 正文 — 立体厚字摇摆，通过 props 改示例数据。例：「None」
+- `effects-force-network` 力导向关系网络 · 科技 · 正文 — 力导向关系网络，文字与数据可在 props 中编辑。例：「力导向关系网络」
+- `effects-freeze-trail` 文字时间拖影 · 科技 · 正文 — 文字时间拖影，文字与数据可在 props 中编辑。例：「文字时间拖影」
+- `effects-glitch-text` 文字错色抖动 · 科技 · 正文 — 文字错色抖动，文字与数据可在 props 中编辑。例：「文字错色抖动」
+- `effects-gradient-text-sweep` 流动渐变标题 · 数据 · 正文 — 流动渐变标题，通过 props 改示例数据。例：「渐变」
+- `effects-headline-highlight` 报纸标题划重点 · 数据 · 正文 — 报纸标题划重点，通过 props 改示例数据。例：「None」
+- `effects-kinetic-word-reveal` 短词错拍入场 · 数据 · 正文 — 短词错拍入场，通过 props 改示例数据。例：「None」
+- `effects-line-chart-draw` 折线随时间描出 · 数据 · 正文 — 折线随时间描出，通过 props 改示例数据。例：「近六周阅读量」
+- `effects-metaball-goo` 液态圆团融合 · 科技 · 正文 — 液态圆团融合，文字与数据可在 props 中编辑。例：「液态圆团融合」
+- `effects-orbit-system` 多层轨道运行 · 科技 · 正文 — 多层轨道运行，文字与数据可在 props 中编辑。例：「多层轨道运行」
+- `effects-parallax-layers` 多层景深视差 · 科技 · 正文 — 多层景深视差，文字与数据可在 props 中编辑。例：「多层景深视差」
+- `effects-particle-field` 粒子氛围场 · 科技 · 正文 — 粒子氛围场，文字与数据可在 props 中编辑。例：「粒子氛围场」
+- `effects-quote-slam` 引言逐行入场 · 数据 · 正文 — 引言逐行入场，通过 props 改示例数据。例：「None」
+- `effects-sankey-flow` 双列桑基流 · 数据 · 正文 — 显示来源如何分流到不同去向。例：「新读者从哪来，读到哪」
+- `effects-split-flap-board` 机械看板翻字 · 数据 · 正文 — 机械看板翻字，通过 props 改示例数据。例：「发车预告」
+- `effects-stat-slam` 数字撞入落版 · 数据 · 正文 — 数字撞入落版，通过 props 改示例数据。例：「None」
+- `effects-step-progress` 流程节点依次点亮 · 数据 · 正文 — 流程节点依次点亮，通过 props 改示例数据。例：「从录制到成片」
+- `effects-streamgraph` 河流趋势图 · 科技 · 正文 — 河流趋势图，文字与数据可在 props 中编辑。例：「河流趋势图」
+- `effects-subscribe-button` 关注按钮反馈 · 科技 · 正文 — 关注按钮反馈，文字与数据可在 props 中编辑。例：「关注按钮反馈」
+- `effects-sunburst-rings` 旭日分层图 · 数据 · 正文 — 分解总量与二级分类的占比。例：「输入时间花在哪」
+- `effects-text-mask-reveal` 字内流光遮罩 · 数据 · 正文 — 字内流光遮罩，通过 props 改示例数据。例：「光影」
+- `effects-text-scramble` 字符扰动复原 · 数据 · 正文 — 字符扰动复原，通过 props 改示例数据。例：「None」
+- `effects-typewriter-terminal` 终端命令逐行打出 · 数据 · 正文 — 终端命令逐行打出，通过 props 改示例数据。例：「None」
+- `effects-versus-table` 双列对照揭示 · 数据 · 正文 — 双列对照揭示，通过 props 改示例数据。例：「泛读和精读」
+- `effects-viz-gallery--area` 图解 · Area chart · 数据 · 正文 — Area chart，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--balance` 图解 · Balance · 数据 · 正文 — Balance，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--bar` 图解 · Bar chart · 数据 · 正文 — Bar chart，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--bar-horizontal` 图解 · Bar — horizontal · 数据 · 正文 — Bar — horizontal，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--bottleneck` 图解 · Bottleneck · 数据 · 正文 — Bottleneck，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--bridge` 图解 · Bridge · 数据 · 正文 — Bridge，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--bullet-chart` 图解 · Bullet chart · 数据 · 正文 — Bullet chart，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--bullseye` 图解 · Bullseye · 数据 · 正文 — Bullseye，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--business-model-canvas` 图解 · Business Model Canvas · 数据 · 正文 — Business Model Canvas，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--challenges` 图解 · Challenges · 数据 · 正文 — Challenges，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--clouds` 图解 · Clouds · 数据 · 正文 — Clouds，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--converge` 图解 · Converge · 数据 · 正文 — Converge，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--cycle` 图解 · Cycle · 数据 · 正文 — Cycle，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--decision` 图解 · Decision · 数据 · 正文 — Decision，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--decision-tree` 图解 · Decision tree · 数据 · 正文 — Decision tree，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--dialogue` 图解 · Dialogue · 数据 · 正文 — Dialogue，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--diverge` 图解 · Diverge · 数据 · 正文 — Diverge，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--domino` 图解 · Domino · 数据 · 正文 — Domino，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--drop-off` 图解 · Drop-off · 数据 · 正文 — Drop-off，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--dumbbell-horizontal` 图解 · Dumbbell — horizontal · 数据 · 正文 — Dumbbell — horizontal，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--dumbbell-vertical` 图解 · Dumbbell — vertical · 数据 · 正文 — Dumbbell — vertical，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--ecosystem` 图解 · Ecosystem · 数据 · 正文 — Ecosystem，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--fishbone` 图解 · Fishbone · 数据 · 正文 — Fishbone，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--flowchart` 图解 · Flowchart · 数据 · 正文 — Flowchart，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--flywheel` 图解 · Flywheel · 数据 · 正文 — Flywheel，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--funnel` 图解 · Funnel · 数据 · 正文 — Funnel，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--gantt` 图解 · Gantt · 数据 · 正文 — Gantt，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--gauge` 图解 · Gauge · 数据 · 正文 — Gauge，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--head-thoughts` 图解 · Head thoughts · 数据 · 正文 — Head thoughts，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--heatmap` 图解 · Heatmap · 数据 · 正文 — Heatmap，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--hex-cluster` 图解 · Hex cluster · 数据 · 正文 — Hex cluster，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--hole` 图解 · Hole · 数据 · 正文 — Hole，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--iceberg` 图解 · Iceberg · 数据 · 正文 — Iceberg，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--impact` 图解 · Impact · 数据 · 正文 — Impact，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--journey` 图解 · Journey · 数据 · 正文 — Journey，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--kanban` 图解 · Kanban · 数据 · 正文 — Kanban，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--key-ideas` 图解 · Key ideas · 数据 · 正文 — Key ideas，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--lens` 图解 · Lens · 数据 · 正文 — Lens，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--lighthouse` 图解 · Lighthouse · 数据 · 正文 — Lighthouse，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--line` 图解 · Line chart · 数据 · 正文 — Line chart，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--list` 图解 · List · 数据 · 正文 — List，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--magnet` 图解 · Magnet · 数据 · 正文 — Magnet，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--milestone-path` 图解 · Milestone path · 数据 · 正文 — Milestone path，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--mindmap` 图解 · Mindmap · 数据 · 正文 — Mindmap，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--mindmap-horizontal` 图解 · Mindmap — horizontal · 数据 · 正文 — Mindmap — horizontal，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--mindmap-left` 图解 · Mindmap — left · 数据 · 正文 — Mindmap — left，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--mindmap-right` 图解 · Mindmap — right · 数据 · 正文 — Mindmap — right，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--mindmap-vertical` 图解 · Mindmap — vertical · 数据 · 正文 — Mindmap — vertical，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--okr` 图解 · OKR · 数据 · 正文 — OKR，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--performance` 图解 · Performance · 数据 · 正文 — Performance，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--personas` 图解 · Personas · 数据 · 正文 — Personas，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--pestel` 图解 · PESTEL · 数据 · 正文 — PESTEL，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--pie` 图解 · Pie chart · 数据 · 正文 — Pie chart，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--pillar` 图解 · Pillar · 数据 · 正文 — Pillar，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--podium` 图解 · Podium · 数据 · 正文 — Podium，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--porters` 图解 · Porter's Five Forces · 数据 · 正文 — Porter's Five Forces，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--pricing-tiers` 图解 · Pricing tiers · 数据 · 正文 — Pricing tiers，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--prism` 图解 · Prism · 数据 · 正文 — Prism，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--problem-solution` 图解 · Problem / solution · 数据 · 正文 — Problem / solution，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--pros-and-cons` 图解 · Pros and cons · 数据 · 正文 — Pros and cons，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--pyramid` 图解 · Pyramid · 数据 · 正文 — Pyramid，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--quadrant` 图解 · Quadrant · 数据 · 正文 — Quadrant，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--quote` 图解 · Quote · 数据 · 正文 — Quote，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--race` 图解 · Race · 数据 · 正文 — Race，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--radar` 图解 · Radar · 数据 · 正文 — Radar，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--relationship` 图解 · Relationship · 数据 · 正文 — Relationship，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--roadmap-lanes` 图解 · Roadmap lanes · 数据 · 正文 — Roadmap lanes，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--root-causes` 图解 · Root causes · 数据 · 正文 — Root causes，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--sankey` 图解 · Sankey · 数据 · 正文 — Sankey，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--sequence` 图解 · Sequence · 数据 · 正文 — Sequence，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--slope-chart` 图解 · Slope chart · 数据 · 正文 — Slope chart，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--spectrum` 图解 · Spectrum · 数据 · 正文 — Spectrum，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--stacked-bar` 图解 · Stacked bar · 数据 · 正文 — Stacked bar，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--stacked-bar-horizontal` 图解 · Stacked bar — horizontal · 数据 · 正文 — Stacked bar — horizontal，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--stairs` 图解 · Stairs · 数据 · 正文 — Stairs，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--swimlane-flow` 图解 · Swimlane flow · 数据 · 正文 — Swimlane flow，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--swot` 图解 · SWOT · 数据 · 正文 — SWOT，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--table` 图解 · Table · 数据 · 正文 — Table，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--timeline` 图解 · Timeline · 数据 · 正文 — Timeline，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--transformation` 图解 · Transformation · 数据 · 正文 — Transformation，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--trend` 图解 · Trend · 数据 · 正文 — Trend，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--value-chain` 图解 · Value chain · 数据 · 正文 — Value chain，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--venn` 图解 · Venn · 数据 · 正文 — Venn，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--versus` 图解 · Versus · 数据 · 正文 — Versus，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--vision` 图解 · Vision · 数据 · 正文 — Vision，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-viz-gallery--waterfall` 图解 · Waterfall · 数据 · 正文 — Waterfall，按图解格式填 source。例：「把关系和数据按图解结构展开。」
+- `effects-voronoi-shatter` 多边碎片转场 · 科技 · 正文 — 多边碎片转场，文字与数据可在 props 中编辑。例：「多边碎片转场」
+- `effects-write-on-text` 文字描边写入 · 科技 · 正文 — 文字描边写入，文字与数据可在 props 中编辑。例：「文字描边写入」
 - `evidence-focus` 数据提取卡 · 数据 · 正文 — 先展示可核实的数据，再提取一行给出判断。。例：「对照三次练习，第二次改进最明显。」
 - `evidence-timeline` 多源证据 · 新闻 · 正文 — 多个来源按时间排开，指向同一个结论。例：「官方公告、用户截图、媒体报道，时间线全对上了。」
 - `exploded` 拆解图 · 纸感 · 正文 — 把一个整体炸开成几块，标出每块名字。例：「一个好提示词拆开是五块：角色、任务、背景、格式、例子。」
@@ -466,10 +583,8 @@
 - `flow-field` 流线汇聚 · 高级 · 正文 — 很多分散的东西最后汇成一股（注意力、流量、资金）。例：「所有的流量，最后都流向了同一个地方。」
 - `focus-garden` 专注时段种植园 · 趣味 · 正文 — 每完成一段专注时间长出一株苗，空盆保留未完成的时段。适合展示当日进度和已投入的分钟数。例：「今天计划读四轮，完成三轮，已经专注了七十五分钟。」
 - `focus-shift` 前中后景拉焦 · 科技 · 正文 — 保持镜头构图，用清晰度与大小区分前、中、后景，再把清晰区域移到目标景深层。适合拍摄教学和分镜说明。例：「先看手里的书，再把焦点拉到后景的人。」
-- `frame-break` 冲出画框 · 趣味 · 开场 — 海报里的东西冲出画框，强钩子开场。例：「这个工具，真的不讲武德。」
 - `frame-question` 取景框问题 · 高级 · 开场 — 四角括号框住两行铺垫 + 一行黄色问题，抛问题式开场。例：「你有没有想过，剪一条视频到底要多久？」
 - `framework` 框架图 · 纸感 · 正文 — 讲一个方法论框架的几个部分（PARA、5W1H）。例：「PARA 就四个格子：项目、领域、资源、归档。」
-- `funnel` 漏斗筛选 · 数据 · 正文 — 层层筛选、转化率。例：「1000 个人看到，100 个点进来，最后 3 个下单。」
 - `game-show` 节奏综艺 · 趣味 · 正文 — 综艺感的出场 + 成绩单，适合盘点比赛结果。例：「五个 AI 同台比剪辑，成绩出来了。」
 - `gilded-initial` 金箔首字 · 高级 · 正文 — 很正式、有仪式感的一段话或原则。例：「我给自己定的第一条原则：只写自己真用过的。」
 - `glass-hero` 玻璃产品展示 · 科技 · 正文 — 隆重介绍一个产品 / 功能和它的几个卖点。例：「OneDraft 1.0：一键成片、横竖都能出、草稿能改。」
@@ -478,7 +593,6 @@
 - `guide-card` 导流小卡 · 纸感 · 结尾 — 引导关注、评论、领取资料的小卡。例：「模板我放在评论区了，自己去领。」
 - `hero-stat` 大数字 · 数据 · 正文 — 一个大数字翻滚计数 + 单位 + 换算。例：「用了一个月，我省下了 1280 分钟。」
 - `hud-lock` 界面锁定扫描 · 科技 · 正文 — 锁定一个目标做分析，读数一条条打出来。例：「我把这个爆款标题放进去分析了一下。」
-- `impasto-strokes` 厚涂笔触 · 高级 · 开场 — 大气的标题、有分量的一句话。例：「做内容，就是一场长跑。」
 - `ink-bloom` 水墨晕开 · 高级 · 正文 — 中式、古意、哲理感的一句话。例：「慢慢来，比较快。」
 - `inline-revision` 句内修订回放 · 纸感 · 正文 — 在原句里划掉一个词组，再把修订嵌回原处。适合纠错、语气调整和文案精修，前后文照原句保留空格。例：「把 make a research 中的 make a 换成 do，就有了 do research。」
 - `instruction-manual` 说明书步骤 · 纸感 · 正文 — 像说明书一样的编号步骤，最后一步说明书里没有（反转）。例：「按教程一步步做都没问题，最后一步，教程里没写。」
@@ -496,15 +610,11 @@
 - `living-screencast` 小人演示操作 · 趣味 · 正文 — 小人在界面里走来走去点按钮，代替枯燥录屏。例：「你只要点这里，再点这里，就好了。」
 - `logic-tree` 逻辑树 · 数据 · 正文 — 一个问题往下拆成几个分支。例：「涨粉慢，可以拆成三个问题来看。」
 - `long-pan` 长镜头横移 · 复古 · 正文 — 一个长画卷横移过去，数字从少到多。例：「从第一个用户到第一万个，走了两年。」
-- `manga-moment` 漫画分镜 · 趣味 · 正文 — 戏剧性的瞬间，拆成几格黑白漫画。例：「那一刻我才发现：文件根本没保存。」
-- `map-explainer` 层层放大 · 数据 · 正文 — 从全局一层层放大到一个点，最后给数字。例：「全国 1000 万博主，知识区 50 万，做 AI 的只有 2 万。」
 - `marker-words` 马克笔大字 · 纸感 · 正文 — 几个关键词用马克笔写在白纸上，箭头串起来。例：「选题、结构、钩子，三个词记住就够了。」
 - `math-derive` 公式推导 · 纸感 · 正文 — 像推公式一样算一笔账。例：「一条视频省 2 小时，一个月 30 条，就是 60 小时。」
 - `microgame` 闯关快闪 · 趣味 · 正文 — 一关一个指令、越来越快，适合快节奏连续小任务。例：「选题、写稿、录音、剪辑、发布，五关一口气通关。」
-- `microscope-zoom` 显微镜下 · 科技 · 正文 — 放大看细节，一级级放大找到关键。例：「放大到每一帧看，问题出在第三秒。」
 - `mood-forecast` 天气预报 · 趣味 · 正文 — 用天气预报讲一周的状态 / 心情变化。例：「周一阴，周三有暴雨，周五终于放晴。」
 - `multi-cursor` 多光标协作 · 科技 ·  — 几个带名字和状态的彩色光标，主光标逐句打字、旧句变灰上推、关键词选中高亮；讲多个 Agent 协作 / AI 正在写，也可当无口播片头。例：「需求只说一次，Claude 写代码、Codex 跑测试。」
-- `museum-exhibit` 展品陈列 · 高级 · 正文 — 把几个作品 / 工具当展品陈列，有收藏感。例：「这三个工具，是我用了三年留下来的镇馆之宝。」
 - `name-plaque` 竖排名签落印 · 复古 · 叠加 — 在人物侧边竖排写入姓名、身份并落下方印。适合中文讲者出场，叠人物时选择透明背景，按站位选左右。例：「今天请来一位做双语阅读的编辑，聊聊她怎么选文章。」
 - `nested-calls` 递归调用栈 · 科技 · 正文 — 把 2–5 层调用放进同心的嵌套窗口，先向内进入，再从停止条件逐层返回。适合解释递归、任务嵌套或文件目录遍历。例：「遇到停止条件后，答案从最里面一层层交回去。」
 - `news-headline` 新闻标题 · 新闻 · 正文 — 一条新闻标题卡。例：「昨天，剪映上线了 AI 自动剪辑。」
@@ -513,23 +623,17 @@
 - `notif-stack` 通知轰炸 · 科技 · 开场 — 通知一条条压下来，信息过载、被打扰。例：「早上一睁眼，99+ 条消息。」
 - `numbered-list` 编号清单 · 纸感 · 正文 — 最标准的编号清单。例：「让我效率翻倍的 5 个 AI 工具。」
 - `office-helper` 办公小助手 · 复古 · 正文 — 调侃「AI 助手主动来帮忙」的场景。例：「你刚打开文档，AI 就跳出来问：要我帮你写吗？」
-- `one-line` 一笔画 · 高级 · 正文 — 一根线串起所有节点，强调一气呵成。例：「从选题到发布，一条线走到底。」
 - `option-wall` 多方案对比 · 数据 · 正文 — 几个方案摆一墙，标价格 / 优缺点。例：「市面上五个剪辑工具，我都试过了。」
-- `origami-fold` 折纸成形 · 纸感 · 正文 — 一步步折出来，最后展开成结论。例：「一张白纸折三下，就是一个完整的视频结构。」
 - `pain-solution` 痛点→方案 · 纸感 · 正文 — 痛点在上、方案在下的标准卡。例：「剪辑太慢？一键出草稿。」
 - `pastel-picks` 种草卡片 · 趣味 · 正文 — 种草清单，粉彩卡片弹出来，小红书感。例：「这三个小众 App，用过就回不去了。」
 - `pen-plotter` 绘图仪画曲线 · 科技 · 正文 — 笔头一笔笔画出数据曲线。例：「这是我过去 12 个月的播放量曲线。」
-- `pen-wash` 钢笔淡彩 · 纸感 · 正文 — 城市、街景、场景感的回忆。例：「那年我在杭州，每天下班后去咖啡馆写东西。」
 - `pencil-hatch` 彩铅排线 · 纸感 · 正文 — 科普插画感，先勾轮廓再涂色标注。例：「大脑处理信息，大概分三个区域。」
 - `phrase-gloss` 双语词组对照 · 纸感 · 正文 — 讲一句外语里的 2–3 个词组或搭配时，同步点亮原文和对应释义。适合解释口语语块或译法差别；原文按意群切分，释义用短语。例：「I ran into an old friend on my way home，重点是 ran into，意思是偶然碰见。」
 - `pictogram-beats` 图标卡点 · 数据 · 正文 — 图标踩点出现，讲比例或节奏。例：「每 10 个人里，有 7 个刷到就划走。」
 - `pictogram-count` 符号阵列计数 · 数据 · 正文 — 同一个符号铺满一片，最后点亮其中几个。例：「100 个人里，只有 1 个会真的去做。」
 - `pixel-quest` 像素闯关 · 趣味 · 正文 — 像素小人一关关跳到终点，阶段性成长。例：「新手村、第一千粉、第一个商单、全职，一关关打过来。」
 - `pixel-rpg` 像素 RPG 升级 · 趣味 · 正文 — 属性条上涨、LEVEL UP，学会一个技能 / 工具后的提升。例：「学会这个 Skill，剪辑效率直接 +80。」
-- `pop-wall` 波普版画墙 · 趣味 · 正文 — 同一个东西印一面墙，最后有一格不一样（讲与众不同）。例：「满屏都是一样的模板视频，你要做那个不一样的。」
 - `popup-book` 立体书翻开 · 纸感 · 正文 — 一层层立起来，最后一层是结论。例：「一层是选题，一层是结构，最上面一层是你的观点。」
-- `portal-worlds` 传送门穿越 · 趣味 · 正文 — 穿越几个平行世界（如果换一种选择会怎样）。例：「如果当初我没开始做视频，现在会在哪个世界？」
-- `precise-mechanism` 齿轮联动 · 科技 · 正文 — 几个环节像齿轮联动，一个带动一个。例：「选题带动写稿，写稿带动剪辑，一环扣一环。」
 - `prism-fan` 棱镜分色 · 科技 · 正文 — 让一束光折射成多束带标签的光线。适合从同一输入拆出多个维度，作为分解原理的视觉比喻。例：「同一句原文，可以从发音、搭配、语法和语境四个角度读。」
 - `prompt-form` 提示词表单 · 清爽 ·  — 一张表单（背景 / 要求 / 限制…）逐行高亮打字、弹出小标签，最后盖章「一次就能用」；讲提示词框架、模板怎么填。例：「按这三段式来写：背景、要求、限制。」
 - `proof-steps` 逻辑推导 · 纸感 · 正文 — 一步步逻辑推导出结论。例：「如果时间有限，又必须日更，那唯一的办法就是自动化。」
@@ -545,25 +649,511 @@
 - `recap` 回顾总结 · 纸感 · 结尾 — 最标准的回顾总结。例：「总结一下今天的三个要点。」
 - `receipt` 小票清单 · 趣味 · 正文 — 像小票一样列出花了什么 / 得到什么，最后有合计。例：「做一条视频的成本清单：时间 2 小时，工具 0 元。」
 - `recipe` 配方 · 趣味 · 正文 — 像调配方一样把几种配料按比例倒进去。例：「好提示词的配方：角色 1 份，任务 2 份，例子 3 份。」
+- `remocn-abacus-count` Abacus Count · 科技 · 正文 — Abacus Count，可改 props 中列出的文案或数据。例：「Abacus Count」
+- `remocn-absorb-stack` Absorb Stack · 科技 · 正文 — Absorb Stack，可改 props 中列出的文案或数据。例：「Absorb Stack」
+- `remocn-accordion-unfold` Accordion Unfold · 科技 · 正文 — Accordion Unfold，可通过 props 调整文字或数据。例：「Accordion Unfold」
+- `remocn-activity-rings` Activity Rings · 科技 · 正文 — Activity Rings，可通过 props 调整文字或数据。例：「Activity Rings」
+- `remocn-agent-run` Agent Run · 科技 · 正文 — Agent Run，通过 props 调整可编辑的字段。例：「Agent Run」
+- `remocn-anagram-shuffle` Anagram Shuffle · 科技 · 正文 — Anagram Shuffle，可改 props 中列出的文案或数据。例：「Anagram Shuffle」
+- `remocn-anamorphic-flare` Anamorphic Flare · 科技 · 正文 — Anamorphic Flare，通过 props 调整可编辑的字段。例：「Anamorphic Flare」
+- `remocn-animated-bar-chart` Animated Bar Chart · 科技 · 正文 — Animated Bar Chart，通过 props 调整可编辑的字段。例：「Animated Bar Chart」
+- `remocn-baseline-drop` Baseline Drop · 科技 · 正文 — Baseline Drop，可改 props 中列出的文案或数据。例：「Baseline Drop」
+- `remocn-bauhaus-build` Bauhaus Build · 科技 · 正文 — Bauhaus Build，可改 props 中列出的文案或数据。例：「Bauhaus Build」
+- `remocn-beam-split` Beam Split · 科技 · 正文 — Beam Split，可改 props 中列出的文案或数据。例：「Beam Split」
+- `remocn-beeswarm` Beeswarm · 科技 · 正文 — Beeswarm，可改 props 中列出的文案或数据。例：「Beeswarm」
+- `remocn-block-city` Block City · 科技 · 正文 — Block City，可改 props 中列出的文案或数据。例：「Block City」
+- `remocn-blueprint` Blueprint · 科技 · 正文 — Blueprint，可改 props 中列出的文案或数据。例：「Blueprint」
+- `remocn-blur-out-up` Blur Out Up · 科技 · 正文 — Blur Out Up，可改 props 中列出的文案或数据。例：「Blur Out Up」
+- `remocn-bottom-up-letters` Bottom-Up Letters · 科技 · 正文 — Bottom-Up Letters，可改 props 中列出的文案或数据。例：「Bottom-Up Letters」
+- `remocn-bracket-focus` Bracket Focus · 科技 · 正文 — Bracket Focus，可改 props 中列出的文案或数据。例：「Bracket Focus」
+- `remocn-branch-tree` Branch Tree · 科技 · 正文 — Branch Tree，可通过 props 调整文字或数据。例：「Branch Tree」
+- `remocn-brick-mosaic` Brick Mosaic · 科技 · 正文 — Brick Mosaic，可改 props 中列出的文案或数据。例：「Brick Mosaic」
+- `remocn-bubble-pack` Bubble Pack · 科技 · 正文 — Bubble Pack，可通过 props 调整文字或数据。例：「Bubble Pack」
+- `remocn-candle-rally` Candle Rally · 科技 · 正文 — Candle Rally，可改 props 中列出的文案或数据。例：「Candle Rally」
+- `remocn-caption-active-pop` 逐词字幕 · Caption Active Pop · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Active Pop」
+- `remocn-caption-blur-in` 逐词字幕 · Caption Blur In · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Blur In」
+- `remocn-caption-bounce-in` 逐词字幕 · Caption Bounce In · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Bounce In」
+- `remocn-caption-cube` 逐词字幕 · Caption Cube · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Cube」
+- `remocn-caption-dim-progress` 逐词字幕 · Caption Dim Progress · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Dim Progress」
+- `remocn-caption-drop` 逐词字幕 · Caption Drop · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Drop」
+- `remocn-caption-handwrite` Caption Handwrite · 科技 · 正文 — Caption Handwrite，可通过 props 调整文字或数据。例：「Caption Handwrite」
+- `remocn-caption-karaoke` 逐词字幕 · Caption Karaoke · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Karaoke」
+- `remocn-caption-label-maker` 逐词字幕 · Caption Label Maker · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Label Maker」
+- `remocn-caption-outline` 逐词字幕 · Caption Outline · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Outline」
+- `remocn-caption-prosody` 逐词字幕 · Caption Prosody · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Prosody」
+- `remocn-caption-rise` 逐词字幕 · Caption Rise · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Rise」
+- `remocn-caption-scramble` 逐词字幕 · Caption Scramble · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Scramble」
+- `remocn-caption-slice` Caption Slice · 科技 · 正文 — Caption Slice，可通过 props 调整文字或数据。例：「Caption Slice」
+- `remocn-caption-slot` 逐词字幕 · Caption Slot · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Slot」
+- `remocn-caption-speaker` 逐词字幕 · Caption Speaker · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Speaker」
+- `remocn-caption-split-flap` 逐词字幕 · Caption Split Flap · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Split Flap」
+- `remocn-caption-stack` 逐词字幕 · Caption Stack · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Stack」
+- `remocn-caption-stamp` 逐词字幕 · Caption Stamp · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Stamp」
+- `remocn-caption-subtitle` 逐词字幕 · Caption Subtitle · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Subtitle」
+- `remocn-caption-teleprompter` 逐词字幕 · Caption Teleprompter · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Teleprompter」
+- `remocn-caption-timeline` 逐词字幕 · Caption Timeline · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Timeline」
+- `remocn-caption-weight` 逐词字幕 · Caption Weight · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Weight」
+- `remocn-caption-word-pop` 逐词字幕 · Caption Word Pop · 趣味 · 正文 — 按带毫秒时间的词条推进，可作文字画面或叠加。例：「Caption Word Pop」
+- `remocn-cell-divide` Cell Divide · 科技 · 正文 — Cell Divide，可改 props 中列出的文案或数据。例：「Cell Divide」
+- `remocn-centered-word-build` Centered Word Build · 科技 · 正文 — Centered Word Build，可改 props 中列出的文案或数据。例：「Centered Word Build」
+- `remocn-chart-morph` Chart Morph · 科技 · 正文 — Chart Morph，可改 props 中列出的文案或数据。例：「Chart Morph」
+- `remocn-chat-to-preview-layout` Chat to Preview Layout · 科技 · 正文 — Chat to Preview Layout，可通过 props 调整文字或数据。例：「Chat to Preview Layout」
+- `remocn-chevron-run` Chevron Run · 科技 · 正文 — Chevron Run，可改 props 中列出的文案或数据。例：「Chevron Run」
+- `remocn-chromatic-wave` Chromatic Wave · 科技 · 正文 — Chromatic Wave，可改 props 中列出的文案或数据。例：「Chromatic Wave」
+- `remocn-clock-sweep` Clock Sweep · 科技 · 正文 — Clock Sweep，可改 props 中列出的文案或数据。例：「Clock Sweep」
+- `remocn-cloth-reveal` Cloth Reveal · 科技 · 正文 — Cloth Reveal，通过 props 调整可编辑的字段。例：「Cloth Reveal」
+- `remocn-column-reflow` Column Reflow · 科技 · 正文 — Column Reflow，可改 props 中列出的文案或数据。例：「Column Reflow」
+- `remocn-column-slide` Column Slide · 科技 · 正文 — Column Slide，可通过 props 调整文字或数据。例：「Column Slide」
+- `remocn-comet-headline` Comet Headline · 科技 · 正文 — Comet Headline，可改 props 中列出的文案或数据。例：「Comet Headline」
+- `remocn-concentric-scale` Concentric Scale · 科技 · 正文 — Concentric Scale，可通过 props 调整文字或数据。例：「Concentric Scale」
+- `remocn-confetti` Confetti · 科技 · 正文 — Confetti，可改 props 中列出的文案或数据。例：「Confetti」
+- `remocn-contribution-heatmap` Contribution Heatmap · 科技 · 正文 — Contribution Heatmap，可通过 props 调整文字或数据。例：「Contribution Heatmap」
+- `remocn-counter-reveal` Counter Reveal · 科技 · 正文 — Counter Reveal，可改 props 中列出的文案或数据。例：「Counter Reveal」
+- `remocn-crosshair-lock` Crosshair Lock · 科技 · 正文 — Crosshair Lock，可改 props 中列出的文案或数据。例：「Crosshair Lock」
+- `remocn-cursor-gravity` Cursor Gravity · 科技 · 正文 — Cursor Gravity，可改 props 中列出的文案或数据。例：「Cursor Gravity」
+- `remocn-cut-stat` Cut Stat · 科技 · 正文 — Cut Stat，可通过 props 调整文字或数据。例：「Cut Stat」
+- `remocn-diagonal-split` Diagonal Split · 科技 · 正文 — Diagonal Split，可改 props 中列出的文案或数据。例：「Diagonal Split」
+- `remocn-distribution-shift` Distribution Shift · 科技 · 正文 — Distribution Shift，通过 props 调整可编辑的字段。例：「Distribution Shift」
+- `remocn-dolly-zoom` Dolly Zoom · 科技 · 正文 — Dolly Zoom，通过 props 调整可编辑的字段。例：「Dolly Zoom」
+- `remocn-domino-run` Domino Run · 科技 · 正文 — Domino Run，可通过 props 调整文字或数据。例：「Domino Run」
+- `remocn-dot-globe` Dot Globe · 科技 · 正文 — Dot Globe，可改 props 中列出的文案或数据。例：「Dot Globe」
+- `remocn-dot-map` Dot Map · 科技 · 正文 — Dot Map，可改 props 中列出的文案或数据。例：「Dot Map」
+- `remocn-drift` Drift · 科技 · 正文 — Drift，通过 props 调整可编辑的字段。例：「Drift」
+- `remocn-echo-stack` Echo Stack · 科技 · 正文 — Echo Stack，可改 props 中列出的文案或数据。例：「Echo Stack」
+- `remocn-ellipsis-resolve` Ellipsis Resolve · 科技 · 正文 — Ellipsis Resolve，可改 props 中列出的文案或数据。例：「Ellipsis Resolve」
+- `remocn-escalate-cards` Escalate Cards · 科技 · 正文 — Escalate Cards，可改 props 中列出的文案或数据。例：「Escalate Cards」
+- `remocn-exploded-view` Exploded View · 科技 · 正文 — Exploded View，通过 props 调整可编辑的字段。例：「Exploded View」
+- `remocn-extrude-pop` Extrude Pop · 科技 · 正文 — Extrude Pop，可改 props 中列出的文案或数据。例：「Extrude Pop」
+- `remocn-fade-through` Fade Through · 科技 · 正文 — Fade Through，可改 props 中列出的文案或数据。例：「Fade Through」
+- `remocn-feature-headline` Feature Headline · 科技 · 正文 — Feature Headline，可改 props 中列出的文案或数据。例：「Feature Headline」
+- `remocn-feature-trio` Feature Trio · 科技 · 正文 — Feature Trio，可改 props 中列出的文案或数据。例：「Feature Trio」
+- `remocn-flick-swap` Flick Swap · 科技 · 正文 — Flick Swap，可改 props 中列出的文案或数据。例：「Flick Swap」
+- `remocn-flock-form` Flock Form · 科技 · 正文 — Flock Form，可改 props 中列出的文案或数据。例：「Flock Form」
+- `remocn-flow-arrow` Flow Arrow · 科技 · 正文 — Flow Arrow，可通过 props 调整文字或数据。例：「Flow Arrow」
+- `remocn-flow-field` Flow Field · 科技 · 正文 — Flow Field，可改 props 中列出的文案或数据。例：「Flow Field」
+- `remocn-fluted-glass` Fluted Glass · 科技 · 正文 — Fluted Glass，可改 props 中列出的文案或数据。例：「Fluted Glass」
+- `remocn-focus-blur-resolve` Focus Blur Resolve · 科技 · 正文 — Focus Blur Resolve，可改 props 中列出的文案或数据。例：「Focus Blur Resolve」
+- `remocn-fog-rise` Fog Rise · 科技 · 正文 — Fog Rise，可改 props 中列出的文案或数据。例：「Fog Rise」
+- `remocn-fourier-sum` Fourier Sum · 科技 · 正文 — Fourier Sum，可改 props 中列出的文案或数据。例：「Fourier Sum」
+- `remocn-fraction-split` Fraction Split · 科技 · 正文 — Fraction Split，可通过 props 调整文字或数据。例：「Fraction Split」
+- `remocn-frosted-clear` Frosted Clear · 科技 · 正文 — Frosted Clear，可改 props 中列出的文案或数据。例：「Frosted Clear」
+- `remocn-full-bleed-type` Full Bleed Type · 科技 · 正文 — Full Bleed Type，可改 props 中列出的文案或数据。例：「Full Bleed Type」
+- `remocn-galton-stack` Galton Stack · 科技 · 正文 — Galton Stack，可通过 props 调整文字或数据。例：「Galton Stack」
+- `remocn-gooey-morph` Gooey Morph · 科技 · 正文 — Gooey Morph，可改 props 中列出的文案或数据。例：「Gooey Morph」
+- `remocn-gradient-scale-cut-text` Gradient Scale Cut Text · 科技 · 正文 — Gradient Scale Cut Text，可改 props 中列出的文案或数据。例：「Gradient Scale Cut Text」
+- `remocn-gravity-pile` Gravity Pile · 科技 · 正文 — Gravity Pile，通过 props 调整可编辑的字段。例：「Gravity Pile」
+- `remocn-growth-line` Growth Line · 科技 · 正文 — Growth Line，可通过 props 调整文字或数据。例：「Growth Line」
+- `remocn-hairline-open` Hairline Open · 科技 · 正文 — Hairline Open，可改 props 中列出的文案或数据。例：「Hairline Open」
+- `remocn-halftone-cut` Halftone Cut · 科技 · 正文 — Halftone Cut，可改 props 中列出的文案或数据。例：「Halftone Cut」
+- `remocn-hatch-shade` Hatch Shade · 科技 · 正文 — Hatch Shade，可改 props 中列出的文案或数据。例：「Hatch Shade」
+- `remocn-heat-trace` Heat Trace · 科技 · 正文 — Heat Trace，可改 props 中列出的文案或数据。例：「Heat Trace」
+- `remocn-hex-fill` Hex Fill · 科技 · 正文 — Hex Fill，可改 props 中列出的文案或数据。例：「Hex Fill」
+- `remocn-hidden-word` Hidden Word · 科技 · 正文 — Hidden Word，可改 props 中列出的文案或数据。例：「Hidden Word」
+- `remocn-icon-activity` 动效图标 · Activity · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Activity」
+- `remocn-icon-alert-triangle` 动效图标 · Alert Triangle · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Alert Triangle」
+- `remocn-icon-arrow-down` 动效图标 · Arrow Down · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Arrow Down」
+- `remocn-icon-arrow-left` 动效图标 · Arrow Left · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Arrow Left」
+- `remocn-icon-arrow-right` 动效图标 · Arrow Right · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Arrow Right」
+- `remocn-icon-arrow-up` 动效图标 · Arrow Up · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Arrow Up」
+- `remocn-icon-at-sign` 动效图标 · At Sign · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「At Sign」
+- `remocn-icon-award` 动效图标 · Award · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Award」
+- `remocn-icon-bar-chart-3` 动效图标 · Bar Chart 3 · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Bar Chart 3」
+- `remocn-icon-bell` 动效图标 · Bell · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Bell」
+- `remocn-icon-bookmark` 动效图标 · Bookmark · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Bookmark」
+- `remocn-icon-calendar` 动效图标 · Calendar · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Calendar」
+- `remocn-icon-camera` 动效图标 · Camera · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Camera」
+- `remocn-icon-check` 动效图标 · Check · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Check」
+- `remocn-icon-check-circle` 动效图标 · Check Circle · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Check Circle」
+- `remocn-icon-chevron-down` 动效图标 · Chevron Down · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Chevron Down」
+- `remocn-icon-chevron-left` 动效图标 · Chevron Left · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Chevron Left」
+- `remocn-icon-chevron-right` 动效图标 · Chevron Right · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Chevron Right」
+- `remocn-icon-chevron-up` 动效图标 · Chevron Up · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Chevron Up」
+- `remocn-icon-clock` 动效图标 · Clock · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Clock」
+- `remocn-icon-cloud` 动效图标 · Cloud · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Cloud」
+- `remocn-icon-code` 动效图标 · Code · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Code」
+- `remocn-icon-copy` 动效图标 · Copy · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Copy」
+- `remocn-icon-credit-card` 动效图标 · Credit Card · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Credit Card」
+- `remocn-icon-crown` 动效图标 · Crown · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Crown」
+- `remocn-icon-database` 动效图标 · Database · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Database」
+- `remocn-icon-dollar-sign` 动效图标 · Dollar Sign · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Dollar Sign」
+- `remocn-icon-download` 动效图标 · Download · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Download」
+- `remocn-icon-external-link` 动效图标 · External Link · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「External Link」
+- `remocn-icon-eye` 动效图标 · Eye · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Eye」
+- `remocn-icon-eye-off` 动效图标 · Eye Off · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Eye Off」
+- `remocn-icon-file-text` 动效图标 · File Text · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「File Text」
+- `remocn-icon-filter` 动效图标 · Filter · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Filter」
+- `remocn-icon-flame` 动效图标 · Flame · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Flame」
+- `remocn-icon-folder` 动效图标 · Folder · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Folder」
+- `remocn-icon-gem` 动效图标 · Gem · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Gem」
+- `remocn-icon-gift` 动效图标 · Gift · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Gift」
+- `remocn-icon-globe` 动效图标 · Globe · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Globe」
+- `remocn-icon-heart` 动效图标 · Heart · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Heart」
+- `remocn-icon-help-circle` 动效图标 · Help Circle · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Help Circle」
+- `remocn-icon-home` 动效图标 · Home · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Home」
+- `remocn-icon-image` 动效图标 · Image · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Image」
+- `remocn-icon-inbox` 动效图标 · Inbox · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Inbox」
+- `remocn-icon-info` 动效图标 · Info · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Info」
+- `remocn-icon-key` 动效图标 · Key · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Key」
+- `remocn-icon-layout-grid` 动效图标 · Layout Grid · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Layout Grid」
+- `remocn-icon-link` 动效图标 · Link · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Link」
+- `remocn-icon-loader` 动效图标 · Loader · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Loader」
+- `remocn-icon-lock` 动效图标 · Lock · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Lock」
+- `remocn-icon-log-out` 动效图标 · Log Out · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Log Out」
+- `remocn-icon-mail` 动效图标 · Mail · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Mail」
+- `remocn-icon-maximize` 动效图标 · Maximize · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Maximize」
+- `remocn-icon-menu` 动效图标 · Menu · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Menu」
+- `remocn-icon-message-circle` 动效图标 · Message Circle · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Message Circle」
+- `remocn-icon-mic` 动效图标 · Mic · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Mic」
+- `remocn-icon-monitor` 动效图标 · Monitor · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Monitor」
+- `remocn-icon-moon` 动效图标 · Moon · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Moon」
+- `remocn-icon-more-horizontal` 动效图标 · More Horizontal · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「More Horizontal」
+- `remocn-icon-package` 动效图标 · Package · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Package」
+- `remocn-icon-party-popper` 动效图标 · Party Popper · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Party Popper」
+- `remocn-icon-pause` 动效图标 · Pause · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Pause」
+- `remocn-icon-pencil` 动效图标 · Pencil · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Pencil」
+- `remocn-icon-phone` 动效图标 · Phone · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Phone」
+- `remocn-icon-play` 动效图标 · Play · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Play」
+- `remocn-icon-plus` 动效图标 · Plus · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Plus」
+- `remocn-icon-plus-circle` 动效图标 · Plus Circle · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Plus Circle」
+- `remocn-icon-refresh-cw` 动效图标 · Refresh Cw · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Refresh Cw」
+- `remocn-icon-rocket` 动效图标 · Rocket · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Rocket」
+- `remocn-icon-save` 动效图标 · Save · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Save」
+- `remocn-icon-search` 动效图标 · Search · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Search」
+- `remocn-icon-send` 动效图标 · Send · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Send」
+- `remocn-icon-settings` 动效图标 · Settings · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Settings」
+- `remocn-icon-share-2` 动效图标 · Share 2 · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Share 2」
+- `remocn-icon-shield` 动效图标 · Shield · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Shield」
+- `remocn-icon-shopping-cart` 动效图标 · Shopping Cart · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Shopping Cart」
+- `remocn-icon-skip-forward` 动效图标 · Skip Forward · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Skip Forward」
+- `remocn-icon-smartphone` 动效图标 · Smartphone · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Smartphone」
+- `remocn-icon-sparkles` 动效图标 · Sparkles · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Sparkles」
+- `remocn-icon-star` 动效图标 · Star · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Star」
+- `remocn-icon-sun` 动效图标 · Sun · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Sun」
+- `remocn-icon-tag` 动效图标 · Tag · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Tag」
+- `remocn-icon-target` 动效图标 · Target · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Target」
+- `remocn-icon-terminal` 动效图标 · Terminal · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Terminal」
+- `remocn-icon-thumbs-up` 动效图标 · Thumbs Up · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Thumbs Up」
+- `remocn-icon-timer` 动效图标 · Timer · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Timer」
+- `remocn-icon-trash` 动效图标 · Trash · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Trash」
+- `remocn-icon-trending-down` 动效图标 · Trending Down · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Trending Down」
+- `remocn-icon-trending-up` 动效图标 · Trending Up · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Trending Up」
+- `remocn-icon-trophy` 动效图标 · Trophy · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Trophy」
+- `remocn-icon-upload` 动效图标 · Upload · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Upload」
+- `remocn-icon-user` 动效图标 · User · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「User」
+- `remocn-icon-user-plus` 动效图标 · User Plus · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「User Plus」
+- `remocn-icon-users` 动效图标 · Users · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Users」
+- `remocn-icon-video` 动效图标 · Video · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Video」
+- `remocn-icon-volume-2` 动效图标 · Volume 2 · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Volume 2」
+- `remocn-icon-volume-x` 动效图标 · Volume X · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Volume X」
+- `remocn-icon-wallet` 动效图标 · Wallet · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Wallet」
+- `remocn-icon-x` 动效图标 · X · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「X」
+- `remocn-icon-x-circle` 动效图标 · X Circle · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「X Circle」
+- `remocn-icon-zap` 动效图标 · Zap · 简洁 · 正文 — 线条绘入与图标动作，可调描边、颜色和速度。例：「Zap」
+- `remocn-impact-shake` Impact Shake · 科技 · 正文 — Impact Shake，通过 props 调整可编辑的字段。例：「Impact Shake」
+- `remocn-indent-steps` Indent Steps · 科技 · 正文 — Indent Steps，可改 props 中列出的文案或数据。例：「Indent Steps」
+- `remocn-infinite-bento-pan` Infinite Bento Pan · 科技 · 正文 — Infinite Bento Pan，通过 props 调整可编辑的字段。例：「Infinite Bento Pan」
+- `remocn-infinite-marquee` Infinite Marquee · 科技 · 正文 — Infinite Marquee，可改 props 中列出的文案或数据。例：「Infinite Marquee」
+- `remocn-inflate` Inflate · 科技 · 正文 — Inflate，通过 props 调整可编辑的字段。例：「Inflate」
+- `remocn-inline-highlight` Inline Highlight · 科技 · 正文 — Inline Highlight，可改 props 中列出的文案或数据。例：「Inline Highlight」
+- `remocn-inline-pill-takeover` Inline Pill Takeover · 科技 · 正文 — Inline Pill Takeover，可改 props 中列出的文案或数据。例：「Inline Pill Takeover」
+- `remocn-introducing` Introducing · 科技 · 正文 — Introducing，可通过 props 调整文字或数据。例：「Introducing」
+- `remocn-isometric-build` Isometric Build · 科技 · 正文 — Isometric Build，可改 props 中列出的文案或数据。例：「Isometric Build」
+- `remocn-italic-speed` Italic Speed · 科技 · 正文 — Italic Speed，可改 props 中列出的文案或数据。例：「Italic Speed」
+- `remocn-kerning-snap` Kerning Snap · 科技 · 正文 — Kerning Snap，可改 props 中列出的文案或数据。例：「Kerning Snap」
+- `remocn-keystroke` Keystroke · 科技 · 正文 — Keystroke，可改 props 中列出的文案或数据。例：「Keystroke」
+- `remocn-kinetic-center-build` Kinetic Center Build · 科技 · 正文 — Kinetic Center Build，可改 props 中列出的文案或数据。例：「Kinetic Center Build」
+- `remocn-kinetic-morph-text` Kinetic Morph Text · 科技 · 正文 — Kinetic Morph Text，可改 props 中列出的文案或数据。例：「Kinetic Morph Text」
+- `remocn-launch-date` Launch Date · 科技 · 正文 — Launch Date，可改 props 中列出的文案或数据。例：「Launch Date」
+- `remocn-led-ticker` Led Ticker · 科技 · 正文 — Led Ticker，可改 props 中列出的文案或数据。例：「Led Ticker」
+- `remocn-letter-relay` Letter Relay · 科技 · 正文 — Letter Relay，可改 props 中列出的文案或数据。例：「Letter Relay」
+- `remocn-life-grid` Life Grid · 科技 · 正文 — Life Grid，可改 props 中列出的文案或数据。例：「Life Grid」
+- `remocn-light-signature` Light Signature · 科技 · 正文 — Light Signature，可通过 props 调整文字或数据。例：「Light Signature」
+- `remocn-lights-out` Lights Out · 科技 · 正文 — Lights Out，可改 props 中列出的文案或数据。例：「Lights Out」
+- `remocn-line-by-line-slide` Line-by-Line Slide · 科技 · 正文 — Line-by-Line Slide，可改 props 中列出的文案或数据。例：「Line-by-Line Slide」
+- `remocn-line-relief` Line Relief · 科技 · 正文 — Line Relief，可改 props 中列出的文案或数据。例：「Line Relief」
+- `remocn-liquid-fill` Liquid Fill · 科技 · 正文 — Liquid Fill，通过 props 调整可编辑的字段。例：「Liquid Fill」
+- `remocn-liquid-word` Liquid Word · 科技 · 正文 — Liquid Word，可改 props 中列出的文案或数据。例：「Liquid Word」
+- `remocn-live-code-compilation` Live Code Compilation · 科技 · 正文 — Live Code Compilation，通过 props 调整可编辑的字段。例：「Live Code Compilation」
+- `remocn-log-rescale` Log Rescale · 科技 · 正文 — Log Rescale，可改 props 中列出的文案或数据。例：「Log Rescale」
+- `remocn-long-shadow` Long Shadow · 科技 · 正文 — Long Shadow，可改 props 中列出的文案或数据。例：「Long Shadow」
+- `remocn-marker-highlight` Marker Highlight · 科技 · 正文 — Marker Highlight，可改 props 中列出的文案或数据。例：「Marker Highlight」
+- `remocn-mask-reveal-up` Mask Reveal Up · 科技 · 正文 — Mask Reveal Up，可改 props 中列出的文案或数据。例：「Mask Reveal Up」
+- `remocn-matrix-decode` Matrix Decode · 科技 · 正文 — Matrix Decode，可改 props 中列出的文案或数据。例：「Matrix Decode」
+- `remocn-max-q` Max Q · 科技 · 正文 — Max Q，可改 props 中列出的文案或数据。例：「Max Q」
+- `remocn-micro-scale-fade` Micro Scale Fade · 科技 · 正文 — Micro Scale Fade，可改 props 中列出的文案或数据。例：「Micro Scale Fade」
+- `remocn-module-count` Module Count · 科技 · 正文 — Module Count，可通过 props 调整文字或数据。例：「Module Count」
+- `remocn-moire-reveal` Moire Reveal · 科技 · 正文 — Moire Reveal，可改 props 中列出的文案或数据。例：「Moire Reveal」
+- `remocn-mondrian-split` Mondrian Split · 科技 · 正文 — Mondrian Split，可改 props 中列出的文案或数据。例：「Mondrian Split」
+- `remocn-number-split` Number Split · 科技 · 正文 — Number Split，可改 props 中列出的文案或数据。例：「Number Split」
+- `remocn-number-wheel` Number Wheel · 科技 · 正文 — Number Wheel，可改 props 中列出的文案或数据。例：「Number Wheel」
+- `remocn-off-the-charts` Off The Charts · 科技 · 正文 — Off The Charts，可改 props 中列出的文案或数据。例：「Off The Charts」
+- `remocn-orbit-lock` Orbit Lock · 科技 · 正文 — Orbit Lock，通过 props 调整可编辑的字段。例：「Orbit Lock」
+- `remocn-outline-fill-track-text` Outline Fill Track Text · 科技 · 正文 — Outline Fill Track Text，可改 props 中列出的文案或数据。例：「Outline Fill Track Text」
+- `remocn-oval-type` Oval Type · 科技 · 正文 — Oval Type，可改 props 中列出的文案或数据。例：「Oval Type」
+- `remocn-parallax-depth` Parallax Depth · 科技 · 正文 — Parallax Depth，通过 props 调整可编辑的字段。例：「Parallax Depth」
+- `remocn-path-search` Path Search · 科技 · 正文 — Path Search，通过 props 调整可编辑的字段。例：「Path Search」
+- `remocn-pattern-tile` Pattern Tile · 科技 · 正文 — Pattern Tile，可改 props 中列出的文案或数据。例：「Pattern Tile」
+- `remocn-pendulum-wave` Pendulum Wave · 科技 · 正文 — Pendulum Wave，可改 props 中列出的文案或数据。例：「Pendulum Wave」
+- `remocn-per-character-rise` Per Character Rise · 科技 · 正文 — Per Character Rise，可改 props 中列出的文案或数据。例：「Per Character Rise」
+- `remocn-per-word-crossfade` Per-Word Crossfade · 科技 · 正文 — Per-Word Crossfade，可改 props 中列出的文案或数据。例：「Per-Word Crossfade」
+- `remocn-period-drop` Period Drop · 科技 · 正文 — Period Drop，可改 props 中列出的文案或数据。例：「Period Drop」
+- `remocn-perspective-marquee` Perspective Marquee · 科技 · 正文 — Perspective Marquee，可改 props 中列出的文案或数据。例：「Perspective Marquee」
+- `remocn-perspective-squeeze` Perspective Squeeze · 科技 · 正文 — Perspective Squeeze，可改 props 中列出的文案或数据。例：「Perspective Squeeze」
+- `remocn-phyllotaxis` Phyllotaxis · 科技 · 正文 — Phyllotaxis，可改 props 中列出的文案或数据。例：「Phyllotaxis」
+- `remocn-pixel-bars` Pixel Bars · 科技 · 正文 — Pixel Bars，可通过 props 调整文字或数据。例：「Pixel Bars」
+- `remocn-puzzle-snap` Puzzle Snap · 科技 · 正文 — Puzzle Snap，通过 props 调整可编辑的字段。例：「Puzzle Snap」
+- `remocn-radial-bars` Radial Bars · 科技 · 正文 — Radial Bars，可通过 props 调整文字或数据。例：「Radial Bars」
+- `remocn-radial-burst` Radial Burst · 科技 · 正文 — Radial Burst，可改 props 中列出的文案或数据。例：「Radial Burst」
+- `remocn-raster-paint` Raster Paint · 科技 · 正文 — Raster Paint，可改 props 中列出的文案或数据。例：「Raster Paint」
+- `remocn-replay-wipe` Replay Wipe · 科技 · 正文 — Replay Wipe，可改 props 中列出的文案或数据。例：「Replay Wipe」
+- `remocn-ridgeline` Ridgeline · 科技 · 正文 — Ridgeline，可改 props 中列出的文案或数据。例：「Ridgeline」
+- `remocn-ring-align` Ring Align · 科技 · 正文 — Ring Align，可改 props 中列出的文案或数据。例：「Ring Align」
+- `remocn-rolling-number` Rolling Number · 科技 · 正文 — Rolling Number，可改 props 中列出的文案或数据。例：「Rolling Number」
+- `remocn-row-count` Row Count · 科技 · 正文 — Row Count，可通过 props 调整文字或数据。例：「Row Count」
+- `remocn-rubberband-word` Rubberband Word · 科技 · 正文 — Rubberband Word，可改 props 中列出的文案或数据。例：「Rubberband Word」
+- `remocn-ruler-scrub` Ruler Scrub · 科技 · 正文 — Ruler Scrub，可改 props 中列出的文案或数据。例：「Ruler Scrub」
+- `remocn-scale-down-fade` Scale Down Fade · 科技 · 正文 — Scale Down Fade，可改 props 中列出的文案或数据。例：「Scale Down Fade」
+- `remocn-scan-reveal` Scan Reveal · 科技 · 正文 — Scan Reveal，可改 props 中列出的文案或数据。例：「Scan Reveal」
+- `remocn-scrub-reveal` Scrub Reveal · 科技 · 正文 — Scrub Reveal，可改 props 中列出的文案或数据。例：「Scrub Reveal」
+- `remocn-search-reveal` Search Reveal · 科技 · 正文 — Search Reveal，通过 props 调整可编辑的字段。例：「Search Reveal」
+- `remocn-shader-color-panels` 着色动画 · Shader Color Panels · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Color Panels」
+- `remocn-shader-dot-orbit` 着色动画 · Shader Dot Orbit · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Dot Orbit」
+- `remocn-shader-god-rays` 着色动画 · Shader God Rays · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader God Rays」
+- `remocn-shader-grain-gradient` 着色动画 · Shader Grain Gradient · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Grain Gradient」
+- `remocn-shader-grain-gradient-arcade` 着色动画 · Shader Grain Gradient Arcade · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Grain Gradient Arcade」
+- `remocn-shader-grain-gradient-blush` 着色动画 · Shader Grain Gradient Blush · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Grain Gradient Blush」
+- `remocn-shader-grain-gradient-dune` 着色动画 · Shader Grain Gradient Dune · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Grain Gradient Dune」
+- `remocn-shader-grain-gradient-horizon` 着色动画 · Shader Grain Gradient Horizon · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Grain Gradient Horizon」
+- `remocn-shader-grain-gradient-nebula` 着色动画 · Shader Grain Gradient Nebula · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Grain Gradient Nebula」
+- `remocn-shader-grain-gradient-orb` 着色动画 · Shader Grain Gradient Orb · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Grain Gradient Orb」
+- `remocn-shader-grain-gradient-sunrise` 着色动画 · Shader Grain Gradient Sunrise · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Grain Gradient Sunrise」
+- `remocn-shader-grain-gradient-tide` 着色动画 · Shader Grain Gradient Tide · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Grain Gradient Tide」
+- `remocn-shader-grain-gradient-ultraviolet` 着色动画 · Shader Grain Gradient Ultraviolet · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Grain Gradient Ultraviolet」
+- `remocn-shader-liquid-metal` 着色动画 · Shader Liquid Metal · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Liquid Metal」
+- `remocn-shader-mesh-gradient` 着色动画 · Shader Mesh Gradient · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Mesh Gradient」
+- `remocn-shader-mesh-gradient-aurora` 着色动画 · Shader Mesh Gradient Aurora · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Mesh Gradient Aurora」
+- `remocn-shader-mesh-gradient-dusk` 着色动画 · Shader Mesh Gradient Dusk · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Mesh Gradient Dusk」
+- `remocn-shader-mesh-gradient-ember` 着色动画 · Shader Mesh Gradient Ember · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Mesh Gradient Ember」
+- `remocn-shader-mesh-gradient-ink` 着色动画 · Shader Mesh Gradient Ink · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Mesh Gradient Ink」
+- `remocn-shader-mesh-gradient-lagoon` 着色动画 · Shader Mesh Gradient Lagoon · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Mesh Gradient Lagoon」
+- `remocn-shader-mesh-gradient-lavender` 着色动画 · Shader Mesh Gradient Lavender · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Mesh Gradient Lavender」
+- `remocn-shader-mesh-gradient-mint` 着色动画 · Shader Mesh Gradient Mint · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Mesh Gradient Mint」
+- `remocn-shader-mesh-gradient-peach` 着色动画 · Shader Mesh Gradient Peach · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Mesh Gradient Peach」
+- `remocn-shader-mesh-gradient-synthwave` 着色动画 · Shader Mesh Gradient Synthwave · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Mesh Gradient Synthwave」
+- `remocn-shader-metaballs` 着色动画 · Shader Metaballs · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Metaballs」
+- `remocn-shader-neuro-noise` 着色动画 · Shader Neuro Noise · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Neuro Noise」
+- `remocn-shader-perlin-noise` 着色动画 · Shader Perlin Noise · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Perlin Noise」
+- `remocn-shader-pulsing-border` 着色动画 · Shader Pulsing Border · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Pulsing Border」
+- `remocn-shader-simplex-noise` 着色动画 · Shader Simplex Noise · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Simplex Noise」
+- `remocn-shader-smoke-ring` 着色动画 · Shader Smoke Ring · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Smoke Ring」
+- `remocn-shader-spiral` 着色动画 · Shader Spiral · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Spiral」
+- `remocn-shader-swirl` 着色动画 · Shader Swirl · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Swirl」
+- `remocn-shader-swirl-candy` 着色动画 · Shader Swirl Candy · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Swirl Candy」
+- `remocn-shader-swirl-citrus` 着色动画 · Shader Swirl Citrus · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Swirl Citrus」
+- `remocn-shader-swirl-ember` 着色动画 · Shader Swirl Ember · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Swirl Ember」
+- `remocn-shader-swirl-hypno` 着色动画 · Shader Swirl Hypno · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Swirl Hypno」
+- `remocn-shader-swirl-lilac` 着色动画 · Shader Swirl Lilac · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Swirl Lilac」
+- `remocn-shader-swirl-neon` 着色动画 · Shader Swirl Neon · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Swirl Neon」
+- `remocn-shader-swirl-retro` 着色动画 · Shader Swirl Retro · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Swirl Retro」
+- `remocn-shader-swirl-sunburst` 着色动画 · Shader Swirl Sunburst · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Swirl Sunburst」
+- `remocn-shader-swirl-tide` 着色动画 · Shader Swirl Tide · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Swirl Tide」
+- `remocn-shader-voronoi` 着色动画 · Shader Voronoi · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Voronoi」
+- `remocn-shader-warp` 着色动画 · Shader Warp · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Warp」
+- `remocn-shader-warp-acid` 着色动画 · Shader Warp Acid · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Warp Acid」
+- `remocn-shader-warp-cream` 着色动画 · Shader Warp Cream · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Warp Cream」
+- `remocn-shader-warp-deep-sea` 着色动画 · Shader Warp Deep Sea · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Warp Deep Sea」
+- `remocn-shader-warp-marble` 着色动画 · Shader Warp Marble · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Warp Marble」
+- `remocn-shader-warp-ocean` 着色动画 · Shader Warp Ocean · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Warp Ocean」
+- `remocn-shader-warp-rose-gold` 着色动画 · Shader Warp Rose Gold · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Warp Rose Gold」
+- `remocn-shader-warp-silk` 着色动画 · Shader Warp Silk · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Warp Silk」
+- `remocn-shader-warp-storm` 着色动画 · Shader Warp Storm · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Warp Storm」
+- `remocn-shader-warp-sunset` 着色动画 · Shader Warp Sunset · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Warp Sunset」
+- `remocn-shader-water` 着色动画 · Shader Water · 科技 · 正文 — 程序化背景动画，通过 props 调整色彩和运动参数。例：「Shader Water」
+- `remocn-shadow-sweep-text` Shadow Sweep Text · 科技 · 正文 — Shadow Sweep Text，通过 props 调整可编辑的字段。例：「Shadow Sweep Text」
+- `remocn-shared-axis-z` Shared Axis Z · 科技 · 正文 — Shared Axis Z，可改 props 中列出的文案或数据。例：「Shared Axis Z」
+- `remocn-sheen-slide-in` Sheen Slide In · 科技 · 正文 — Sheen Slide In，可改 props 中列出的文案或数据。例：「Sheen Slide In」
+- `remocn-shimmer-sweep` Shimmer Sweep · 科技 · 正文 — Shimmer Sweep，可改 props 中列出的文案或数据。例：「Shimmer Sweep」
+- `remocn-short-slide-down` Short Slide Down · 科技 · 正文 — Short Slide Down，可改 props 中列出的文案或数据。例：「Short Slide Down」
+- `remocn-short-slide-right` Short Slide Right · 科技 · 正文 — Short Slide Right，可改 props 中列出的文案或数据。例：「Short Slide Right」
+- `remocn-shot-clock` Shot Clock · 科技 · 正文 — Shot Clock，可改 props 中列出的文案或数据。例：「Shot Clock」
+- `remocn-simulated-cursor` Simulated Cursor · 科技 · 正文 — Simulated Cursor，可改 props 中列出的文案或数据。例：「Simulated Cursor」
+- `remocn-slash-wipe` Slash Wipe · 科技 · 正文 — Slash Wipe，可改 props 中列出的文案或数据。例：「Slash Wipe」
+- `remocn-slit-scan` Slit Scan · 科技 · 正文 — Slit Scan，可改 props 中列出的文案或数据。例：「Slit Scan」
+- `remocn-slope-chart` Slope Chart · 科技 · 正文 — Slope Chart，可改 props 中列出的文案或数据。例：「Slope Chart」
+- `remocn-slot-machine-roll` Slot Machine Roll · 科技 · 正文 — Slot Machine Roll，可改 props 中列出的文案或数据。例：「Slot Machine Roll」
+- `remocn-soft-blur-in` Soft Blur In · 科技 · 正文 — Soft Blur In，可改 props 中列出的文案或数据。例：「Soft Blur In」
+- `remocn-sold-out` Sold Out · 科技 · 正文 — Sold Out，可改 props 中列出的文案或数据。例：「Sold Out」
+- `remocn-sparkline-thread` Sparkline Thread · 科技 · 正文 — Sparkline Thread，可改 props 中列出的文案或数据。例：「Sparkline Thread」
+- `remocn-speed-lines` Speed Lines · 科技 · 正文 — Speed Lines，可改 props 中列出的文案或数据。例：「Speed Lines」
+- `remocn-speed-ramp-word` Speed Ramp Word · 科技 · 正文 — Speed Ramp Word，可改 props 中列出的文案或数据。例：「Speed Ramp Word」
+- `remocn-split-flash` Split Flash · 科技 · 正文 — Split Flash，可改 props 中列出的文案或数据。例：「Split Flash」
+- `remocn-split-word` Split Word · 科技 · 正文 — Split Word，可改 props 中列出的文案或数据。例：「Split Word」
+- `remocn-spotlight` Spotlight · 科技 · 正文 — Spotlight，通过 props 调整可编辑的字段。例：「Spotlight」
+- `remocn-spring-bars` Spring Bars · 科技 · 正文 — Spring Bars，可通过 props 调整文字或数据。例：「Spring Bars」
+- `remocn-spring-scale-in` Spring Scale In · 科技 · 正文 — Spring Scale In，可改 props 中列出的文案或数据。例：「Spring Scale In」
+- `remocn-squeeze-in` Squeeze In · 科技 · 正文 — Squeeze In，可改 props 中列出的文案或数据。例：「Squeeze In」
+- `remocn-squiggle` Squiggle · 科技 · 正文 — Squiggle，可改 props 中列出的文案或数据。例：「Squiggle」
+- `remocn-squircle-wave` Squircle Wave · 科技 · 正文 — Squircle Wave，可改 props 中列出的文案或数据。例：「Squircle Wave」
+- `remocn-stack-letters` Stack Letters · 科技 · 正文 — Stack Letters，可改 props 中列出的文案或数据。例：「Stack Letters」
+- `remocn-staggered-fade-up` Staggered Fade Up · 科技 · 正文 — Staggered Fade Up，可改 props 中列出的文案或数据。例：「Staggered Fade Up」
+- `remocn-strikethrough-replace` Strikethrough Replace · 科技 · 正文 — Strikethrough Replace，可改 props 中列出的文案或数据。例：「Strikethrough Replace」
+- `remocn-string-art` String Art · 科技 · 正文 — String Art，可改 props 中列出的文案或数据。例：「String Art」
+- `remocn-stripe-mask` Stripe Mask · 科技 · 正文 — Stripe Mask，可改 props 中列出的文案或数据。例：「Stripe Mask」
+- `remocn-studio-reflection` Studio Reflection · 科技 · 正文 — Studio Reflection，可改 props 中列出的文案或数据。例：「Studio Reflection」
+- `remocn-synthwave` Synthwave · 科技 · 正文 — Synthwave，通过 props 调整可编辑的字段。例：「Synthwave」
+- `remocn-t-minus` T Minus · 科技 · 正文 — T Minus，可改 props 中列出的文案或数据。例：「T Minus」
+- `remocn-tally-marks` Tally Marks · 科技 · 正文 — Tally Marks，可改 props 中列出的文案或数据。例：「Tally Marks」
+- `remocn-thin-slab` Thin Slab · 科技 · 正文 — Thin Slab，可改 props 中列出的文案或数据。例：「Thin Slab」
+- `remocn-three-steps` Three Steps · 科技 · 正文 — Three Steps，可通过 props 调整文字或数据。例：「Three Steps」
+- `remocn-tile-wave` Tile Wave · 科技 · 正文 — Tile Wave，可改 props 中列出的文案或数据。例：「Tile Wave」
+- `remocn-timer-duel` Timer Duel · 科技 · 正文 — Timer Duel，可改 props 中列出的文案或数据。例：「Timer Duel」
+- `remocn-tiny-planet` Tiny Planet · 科技 · 正文 — Tiny Planet，通过 props 调整可编辑的字段。例：「Tiny Planet」
+- `remocn-top-down-letters` Top-Down Letters · 科技 · 正文 — Top-Down Letters，可改 props 中列出的文案或数据。例：「Top-Down Letters」
+- `remocn-topo-lines` Topo Lines · 科技 · 正文 — Topo Lines，可改 props 中列出的文案或数据。例：「Topo Lines」
+- `remocn-torn-edge` Torn Edge · 科技 · 正文 — Torn Edge，可改 props 中列出的文案或数据。例：「Torn Edge」
+- `remocn-tracking-in` Tracking In · 科技 · 正文 — Tracking In，可改 props 中列出的文案或数据。例：「Tracking In」
+- `remocn-treemap-split` Treemap Split · 科技 · 正文 — Treemap Split，可改 props 中列出的文案或数据。例：「Treemap Split」
+- `remocn-trim-burst` Trim Burst · 科技 · 正文 — Trim Burst，可改 props 中列出的文案或数据。例：「Trim Burst」
+- `remocn-truchet-flip` Truchet Flip · 科技 · 正文 — Truchet Flip，可改 props 中列出的文案或数据。例：「Truchet Flip」
+- `remocn-turntable` Turntable · 科技 · 正文 — Turntable，通过 props 调整可编辑的字段。例：「Turntable」
+- `remocn-type-fossil` Type Fossil · 科技 · 正文 — Type Fossil，可改 props 中列出的文案或数据。例：「Type Fossil」
+- `remocn-type-repeater` Type Repeater · 科技 · 正文 — Type Repeater，可改 props 中列出的文案或数据。例：「Type Repeater」
+- `remocn-type-wall` Type Wall · 科技 · 正文 — Type Wall，可改 props 中列出的文案或数据。例：「Type Wall」
+- `remocn-typed-split-wipe` Typed Split Wipe · 科技 · 正文 — Typed Split Wipe，可改 props 中列出的文案或数据。例：「Typed Split Wipe」
+- `remocn-typo-fix` Typo Fix · 科技 · 正文 — Typo Fix，可改 props 中列出的文案或数据。例：「Typo Fix」
+- `remocn-unit-grid` Unit Grid · 科技 · 正文 — Unit Grid，可改 props 中列出的文案或数据。例：「Unit Grid」
+- `remocn-uptime-strip` Uptime Strip · 科技 · 正文 — Uptime Strip，可通过 props 调整文字或数据。例：「Uptime Strip」
+- `remocn-waterfall-chart` Waterfall Chart · 科技 · 正文 — Waterfall Chart，可通过 props 调整文字或数据。例：「Waterfall Chart」
+- `remocn-waveform-title` Waveform Title · 科技 · 正文 — Waveform Title，可改 props 中列出的文案或数据。例：「Waveform Title」
+- `remocn-weight-wave` Weight Wave · 科技 · 正文 — Weight Wave，可改 props 中列出的文案或数据。例：「Weight Wave」
+- `remocn-word-acts` Word Acts · 科技 · 正文 — Word Acts，可改 props 中列出的文案或数据。例：「Word Acts」
+- `remocn-word-insert` Word Insert · 科技 · 正文 — Word Insert，可改 props 中列出的文案或数据。例：「Word Insert」
+- `remocn-word-ladder` Word Ladder · 科技 · 正文 — Word Ladder，可改 props 中列出的文案或数据。例：「Word Ladder」
+- `remocn-word-push` Word Push · 科技 · 正文 — Word Push，可改 props 中列出的文案或数据。例：「Word Push」
+- `remocn-word-stack` Word Stack · 科技 · 正文 — Word Stack，可改 props 中列出的文案或数据。例：「Word Stack」
+- `remocn-word-stream` Word Stream · 科技 · 正文 — Word Stream，可改 props 中列出的文案或数据。例：「Word Stream」
+- `remocn-wrapped-squash` Wrapped Squash · 科技 · 正文 — Wrapped Squash，可改 props 中列出的文案或数据。例：「Wrapped Squash」
+- `remocn-x-ray-scan` X-Ray Scan · 科技 · 正文 — X-Ray Scan，通过 props 调整可编辑的字段。例：「X-Ray Scan」
+- `remocn-zoom-words` Zoom Words · 科技 · 正文 — Zoom Words，可通过 props 调整文字或数据。例：「Zoom Words」
 - `retro-lesson` 老科普小课堂 · 复古 · 正文 — 老科普片口吻讲一个知识点，轻松有梗。例：「小朋友们，今天我们来认识一下什么叫 API。」
-- `riso-layers` 三版套印 · 复古 · 正文 — 几层叠加才得到完整画面（几个要素缺一不可）。例：「内容、包装、发布时机，三层叠在一起才有爆款。」
 - `route-map` 路线图 · 纸感 · 正文 — 学习 / 成长路线图，几个站点。例：「零基础学 AI 剪辑，按这条路线走。」
 - `rubber-sign` 弹跳小人举牌 · 趣味 · 正文 — 小人蹦出来举牌说一句话，俏皮提醒。例：「注意！这一步千万别跳过。」
-- `satellite-briefing` 卫星前后对比 · 数据 · 正文 — 同一个地方前后两张俯视图滑块对比。例：「一年前和现在的工作台，你看变化有多大。」
-- `scale-zoom` 尺度漫游 · 趣味 · 正文 — 从大到小一层层缩，讲规模 / 筛选。例：「全网 1 亿条视频，推给你 300 条，你只看完 1 条。」
 - `scatter-relation` 散点关系图 · 数据 · 正文 — 同一批样本每项有两个数值时，用散点展示关联、离群样本或分布。至少给出 3 个真实数据点，可标一处；示意数据请明确写明。例：「练习次数越多，通常读得越快，但这组数据里也有例外。」
 - `scope-wave` 示波器波形 · 科技 · 正文 — 波形从乱变稳（或反过来），讲状态变化。例：「用了这套系统，我的更新节奏终于稳定了。」
 - `score-gauge` 分数仪表盘 · 数据 · 正文 — 分数从旧分摆到新分，讲提升。例：「上一版 42 分，这一版 66 分。」
 - `scoreboard` 比分牌 · 新闻 · 正文 — 两方比分对决。例：「Claude 对 GPT，三局两胜。」
-- `scratch-film` 胶片直刻 · 复古 · 正文 — 黑底发光刻线，孤独但坚持的一句话。例：「在黑暗里，也要自己发光。」
 - `screen-annotate` 录屏圈注 · 纸感 · 叠加 — 录屏上画圈、箭头标注（写在 screen 句的 annotate 里）。例：「注意看左上角这个按钮。」
 - `security-xray` 安检扫描 · 科技 · 正文 — 一件件过安检，揪出有问题的那个。例：「这五条文案里，只有一条有问题，你看出来了吗？」
 - `semantic-rerank` 按语义重排搜索结果 · 科技 · 正文 — 同一批结果先按词面分、再按语义分重排。适合介绍语义检索、RAG 或搜索排序差异；填写两列真实分值或注明示意。例：「它们没写完全一样的词，但最符合我想找的内容那条排到了第一。」
 - `sentence-segments` 原句拆块 · 纸感 · 正文 — 把一整句拆成 2–8 个可数的最小片段，展示同一串文本切开后的边界。适合解释分词、Token 或断句原则；片段需按原顺序连续填写。例：「这一句怎么切，决定了模型会看到多少个片段。」
 - `series-open` 系列开场 · 纸感 · 开场 — 系列节目的固定开场。例：「欢迎来到 AI 工作流第 3 期。」
 - `setting-effect` 开关与即时效果 · 科技 · 正文 — 拨动一项设置，同时展示受它影响的具体内容。适合开关字幕、隐藏译文或切换阅读模式的操作示意。例：「把显示译文关掉，就可以先自己读一遍原文。」
-- `shadow-play` 皮影戏幕 · 复古 · 正文 — 像皮影戏一样讲一段寓言 / 小故事。例：「从前有个博主，每天都在等灵感。」
-- `shape-morph` 形变几何 · 高级 · 正文 — 同一个东西换几种形态，每种对应一个词。例：「同一个想法，可以是笔记、是视频、也可以是课程。」
+- `shotcraft-autolayout-gap-dial` Autolayout Gap Dial · 科技 · 正文 — Autolayout Gap Dial，文字与数据可在 props 中编辑。例：「Autolayout Gap Dial」
+- `shotcraft-avatar-bracket-carousel` Avatar Bracket Carousel · 科技 · 正文 — Avatar Bracket Carousel，文字与数据可在 props 中编辑。例：「Avatar Bracket Carousel」
+- `shotcraft-avatar-grid-radial-build-colorize` Avatar Grid Radial Build Colorize · 科技 · 正文 — Avatar Grid Radial Build Colorize，文字与数据可在 props 中编辑。例：「Avatar Grid Radial Build Colorize」
+- `shotcraft-basic-3d-scene` Basic 3D Scene · 科技 · 正文 — 演示Basic 3D Scene，可改镜头内文字。例：「Basic 3D Scene」
+- `shotcraft-beat-step-list-theme-cycle` Beat Step List Theme Cycle · 科技 · 正文 — 演示Beat Step List Theme Cycle，可改镜头内文字。例：「Beat Step List Theme Cycle」
+- `shotcraft-blur-slide` Blur Slide · 科技 · 正文 — 演示Blur Slide，可改镜头内文字。例：「Blur Slide」
+- `shotcraft-bottom-push-stack-wipe` Bottom Push Stack Wipe · 科技 · 正文 — 演示Bottom Push Stack Wipe，可改镜头内文字。例：「Bottom Push Stack Wipe」
+- `shotcraft-brace-expand` Brace Expand · 科技 · 正文 — Brace Expand，文字与数据可在 props 中编辑。例：「Brace Expand」
+- `shotcraft-brand-frame-snap` Brand Frame Snap · 科技 · 正文 — 演示Brand Frame Snap，可改镜头内文字。例：「Brand Frame Snap」
+- `shotcraft-canvas-materialize-moves` Canvas Materialize Moves · 科技 · 正文 — Canvas Materialize Moves，文字与数据可在 props 中编辑。例：「Canvas Materialize Moves」
+- `shotcraft-card-flip-reveal` Card Flip Reveal · 科技 · 正文 — Card Flip Reveal，文字与数据可在 props 中编辑。例：「Card Flip Reveal」
+- `shotcraft-card-flock-tumble` Card Flock Tumble · 科技 · 正文 — 演示Card Flock Tumble，可改镜头内文字。例：「Card Flock Tumble」
+- `shotcraft-card-stack` Card Stack · 科技 · 正文 — 演示Card Stack，可改镜头内文字。例：「Card Stack」
+- `shotcraft-carousel-3d` Carousel 3D · 科技 · 正文 — 演示Carousel 3D，可改镜头内文字。例：「Carousel 3D」
+- `shotcraft-chart-live-moves` Chart Live Moves · 科技 · 正文 — 演示Chart Live Moves，可改镜头内文字。例：「Chart Live Moves」
+- `shotcraft-chip-grid-single-select-blackout` Chip Grid Single Select Blackout · 科技 · 正文 — 演示Chip Grid Single Select Blackout，可改镜头内文字。例：「Chip Grid Single Select Blackout」
+- `shotcraft-circle-match-iris` Circle Match Iris · 科技 · 正文 — 演示Circle Match Iris，可改镜头内文字。例：「Circle Match Iris」
+- `shotcraft-cloner-depth-echo` Cloner Depth Echo · 科技 · 正文 — 演示Cloner Depth Echo，可改镜头内文字。例：「Cloner Depth Echo」
+- `shotcraft-collab-cursor-moves` Collab Cursor Moves · 科技 · 正文 — 演示Collab Cursor Moves，可改镜头内文字。例：「Collab Cursor Moves」
+- `shotcraft-counter-confetti` Counter Confetti · 科技 · 正文 — Counter Confetti，文字与数据可在 props 中编辑。例：「Counter Confetti」
+- `shotcraft-cursor-flyover` Cursor Flyover · 科技 · 正文 — 演示Cursor Flyover，可改镜头内文字。例：「Cursor Flyover」
+- `shotcraft-dashboard-glow-highlight-pill` Dashboard Glow Highlight Pill · 科技 · 正文 — Dashboard Glow Highlight Pill，文字与数据可在 props 中编辑。例：「Dashboard Glow Highlight Pill」
+- `shotcraft-dataviz-landscape-open` Dataviz Landscape Open · 科技 · 正文 — Dataviz Landscape Open，文字与数据可在 props 中编辑。例：「Dataviz Landscape Open」
+- `shotcraft-draw-svg-trace` Draw Svg Trace · 科技 · 正文 — 演示Draw Svg Trace，可改镜头内文字。例：「Draw Svg Trace」
+- `shotcraft-edit-hook-moves` Edit Hook Moves · 科技 · 正文 — Edit Hook Moves，文字与数据可在 props 中编辑。例：「Edit Hook Moves」
+- `shotcraft-fui-hud-moves` Fui Hud Moves · 科技 · 正文 — Fui Hud Moves，文字与数据可在 props 中编辑。例：「Fui Hud Moves」
+- `shotcraft-gauge-readout-moves` Gauge Readout Moves · 科技 · 正文 — 演示Gauge Readout Moves，可改镜头内文字。例：「Gauge Readout Moves」
+- `shotcraft-glass-pill-dictation-typing` Glass Pill Dictation Typing · 科技 · 正文 — 演示Glass Pill Dictation Typing，可改镜头内文字。例：「Glass Pill Dictation Typing」
+- `shotcraft-glitch-cycle` Glitch Cycle · 科技 · 正文 — 演示Glitch Cycle，可改镜头内文字。例：「Glitch Cycle」
+- `shotcraft-gradient-transition` Gradient Transition · 科技 · 正文 — 演示Gradient Transition，可改镜头内文字。例：「Gradient Transition」
+- `shotcraft-gradient-word-sweep` Gradient Word Sweep · 科技 · 正文 — Gradient Word Sweep，可通过 props 调整文字或数据。例：「Gradient Word Sweep」
+- `shotcraft-grain-dissolve` Grain Dissolve · 科技 · 正文 — 演示Grain Dissolve，可改镜头内文字。例：「Grain Dissolve」
+- `shotcraft-graze-face-tour` Graze Face Tour · 科技 · 正文 — 演示Graze Face Tour，可改镜头内文字。例：「Graze Face Tour」
+- `shotcraft-hashtag-to-pill-materialize` Hashtag To Pill Materialize · 科技 · 正文 — Hashtag To Pill Materialize，文字与数据可在 props 中编辑。例：「Hashtag To Pill Materialize」
+- `shotcraft-hatch-depth` Hatch Depth · 科技 · 正文 — Hatch Depth，文字与数据可在 props 中编辑。例：「Hatch Depth」
+- `shotcraft-icon-performance-moves` Icon Performance Moves · 科技 · 正文 — 演示Icon Performance Moves，可改镜头内文字。例：「Icon Performance Moves」
+- `shotcraft-input-trigger-moves` Input Trigger Moves · 科技 · 正文 — Input Trigger Moves，文字与数据可在 props 中编辑。例：「Input Trigger Moves」
+- `shotcraft-light-play-moves` Light Play Moves · 科技 · 正文 — Light Play Moves，文字与数据可在 props 中编辑。例：「Light Play Moves」
+- `shotcraft-line-boil` Line Boil · 科技 · 正文 — Line Boil，文字与数据可在 props 中编辑。例：「Line Boil」
+- `shotcraft-line-carry-transition` Line Carry Transition · 科技 · 正文 — Line Carry Transition，文字与数据可在 props 中编辑。例：「Line Carry Transition」
+- `shotcraft-list-reveal` List Reveal · 科技 · 正文 — 演示List Reveal，可改镜头内文字。例：「List Reveal」
+- `shotcraft-marker-underline-title` Marker Underline Title · 科技 · 正文 — 演示Marker Underline Title，可改镜头内文字。例：「Marker Underline Title」
+- `shotcraft-mosaic-reframe` Mosaic Reframe · 科技 · 正文 — 演示Mosaic Reframe，可改镜头内文字。例：「Mosaic Reframe」
+- `shotcraft-neon-frame-forerun` Neon Frame Forerun · 科技 · 正文 — 演示Neon Frame Forerun，可改镜头内文字。例：「Neon Frame Forerun」
+- `shotcraft-neon-frame-orbit-drop` Neon Frame Orbit Drop · 科技 · 正文 — 演示Neon Frame Orbit Drop，可改镜头内文字。例：「Neon Frame Orbit Drop」
+- `shotcraft-orbit-ring-title-open` Orbit Ring Title Open · 科技 · 正文 — 演示Orbit Ring Title Open，可改镜头内文字。例：「Orbit Ring Title Open」
+- `shotcraft-outline-word-fill` Outline Word Fill · 科技 · 正文 — 演示Outline Word Fill，可改镜头内文字。例：「Outline Word Fill」
+- `shotcraft-overhead-camera-moves` Overhead Camera Moves · 科技 · 正文 — 演示Overhead Camera Moves，可改镜头内文字。例：「Overhead Camera Moves」
+- `shotcraft-page-turn-transitions` Page Turn Transitions · 科技 · 正文 — 演示Page Turn Transitions，可改镜头内文字。例：「Page Turn Transitions」
+- `shotcraft-panel-grid-moves` Panel Grid Moves · 科技 · 正文 — 演示Panel Grid Moves，可改镜头内文字。例：「Panel Grid Moves」
+- `shotcraft-paper-plane-messenger` Paper Plane Messenger · 科技 · 正文 — Paper Plane Messenger，文字与数据可在 props 中编辑。例：「Paper Plane Messenger」
+- `shotcraft-pill-chip-slot-cycle-handled` Pill Chip Slot Cycle Handled · 科技 · 正文 — Pill Chip Slot Cycle Handled，文字与数据可在 props 中编辑。例：「Pill Chip Slot Cycle Handled」
+- `shotcraft-pill-slot-cycle` Pill Slot Cycle · 科技 · 正文 — Pill Slot Cycle，文字与数据可在 props 中编辑。例：「Pill Slot Cycle」
+- `shotcraft-print-texture-transitions` Print Texture Transitions · 科技 · 正文 — Print Texture Transitions，文字与数据可在 props 中编辑。例：「Print Texture Transitions」
+- `shotcraft-product-card-progressive-assemble` Product Card Progressive Assemble · 科技 · 正文 — 演示Product Card Progressive Assemble，可改镜头内文字。例：「Product Card Progressive Assemble」
+- `shotcraft-quad-split-parallel-scenes` Quad Split Parallel Scenes · 科技 · 正文 — 演示Quad Split Parallel Scenes，可改镜头内文字。例：「Quad Split Parallel Scenes」
+- `shotcraft-radial-ripple-phone-chips` Radial Ripple Phone Chips · 科技 · 正文 — 演示Radial Ripple Phone Chips，可改镜头内文字。例：「Radial Ripple Phone Chips」
+- `shotcraft-runway-ground-skim` Runway Ground Skim · 科技 · 正文 — Runway Ground Skim，文字与数据可在 props 中编辑。例：「Runway Ground Skim」
+- `shotcraft-sakuga-timing-shift` Sakuga Timing Shift · 科技 · 正文 — 演示Sakuga Timing Shift，可改镜头内文字。例：「Sakuga Timing Shift」
+- `shotcraft-scan-bracket-sweep` Scan Bracket Sweep · 科技 · 正文 — Scan Bracket Sweep，文字与数据可在 props 中编辑。例：「Scan Bracket Sweep」
+- `shotcraft-scanline-annotate-focus` Scanline Annotate Focus · 科技 · 正文 — 演示Scanline Annotate Focus，可改镜头内文字。例：「Scanline Annotate Focus」
+- `shotcraft-segmented-thumb-hero` Segmented Thumb Hero · 科技 · 正文 — Segmented Thumb Hero，文字与数据可在 props 中编辑。例：「Segmented Thumb Hero」
+- `shotcraft-slam-entrance-moves` Slam Entrance Moves · 科技 · 正文 — 演示Slam Entrance Moves，可改镜头内文字。例：「Slam Entrance Moves」
+- `shotcraft-spectrum-morph-ui` Spectrum Morph Ui · 科技 · 正文 — Spectrum Morph Ui，文字与数据可在 props 中编辑。例：「Spectrum Morph Ui」
+- `shotcraft-spotlight-sweep-moves` Spotlight Sweep Moves · 科技 · 正文 — Spotlight Sweep Moves，文字与数据可在 props 中编辑。例：「Spotlight Sweep Moves」
+- `shotcraft-steep-tilt-glide` Steep Tilt Glide · 科技 · 正文 — 演示Steep Tilt Glide，可改镜头内文字。例：「Steep Tilt Glide」
+- `shotcraft-stroke-segment-build` Stroke Segment Build · 科技 · 正文 — Stroke Segment Build，文字与数据可在 props 中编辑。例：「Stroke Segment Build」
+- `shotcraft-tear-streak-transitions` Tear Streak Transitions · 科技 · 正文 — 演示Tear Streak Transitions，可改镜头内文字。例：「Tear Streak Transitions」
+- `shotcraft-tension-camera-moves` Tension Camera Moves · 科技 · 正文 — 演示Tension Camera Moves，可改镜头内文字。例：「Tension Camera Moves」
+- `shotcraft-terminal-3d` Terminal 3D · 科技 · 正文 — Terminal 3D，文字与数据可在 props 中编辑。例：「Terminal 3D」
+- `shotcraft-text-as-mask` Text As Mask · 科技 · 正文 — 演示Text As Mask，可改镜头内文字。例：「Text As Mask」
+- `shotcraft-text-column-converge` Text Column Converge · 科技 · 正文 — Text Column Converge，文字与数据可在 props 中编辑。例：「Text Column Converge」
+- `shotcraft-theme-switch-moves` Theme Switch Moves · 科技 · 正文 — 演示Theme Switch Moves，可改镜头内文字。例：「Theme Switch Moves」
+- `shotcraft-timeline-travel` Timeline Travel · 科技 · 正文 — 演示Timeline Travel，可改镜头内文字。例：「Timeline Travel」
+- `shotcraft-title-demote-to-label` Title Demote To Label · 科技 · 正文 — 演示Title Demote To Label，可改镜头内文字。例：「Title Demote To Label」
+- `shotcraft-transition-hidden-cut` Transition Hidden Cut · 科技 · 正文 — 演示Transition Hidden Cut，可改镜头内文字。例：「Transition Hidden Cut」
+- `shotcraft-transition-travel` Transition Travel · 科技 · 正文 — 演示Transition Travel，可改镜头内文字。例：「Transition Travel」
+- `shotcraft-type-entrance-moves` Type Entrance Moves · 科技 · 正文 — Type Entrance Moves，文字与数据可在 props 中编辑。例：「Type Entrance Moves」
+- `shotcraft-type-rhythm-sync` Type Rhythm Sync · 科技 · 正文 — 演示Type Rhythm Sync，可改镜头内文字。例：「Type Rhythm Sync」
+- `shotcraft-typewriter-moves` Typewriter Moves · 科技 · 正文 — Typewriter Moves，文字与数据可在 props 中编辑。例：「Typewriter Moves」
+- `shotcraft-ui-strip-away-outro` Ui Strip Away Outro · 科技 · 正文 — 演示Ui Strip Away Outro，可改镜头内文字。例：「Ui Strip Away Outro」
+- `shotcraft-vertical-word-roll-blur-cycle` Vertical Word Roll Blur Cycle · 科技 · 正文 — Vertical Word Roll Blur Cycle，可通过 props 调整文字或数据。例：「Vertical Word Roll Blur Cycle」
+- `shotcraft-voice-waveform-live` Voice Waveform Live · 科技 · 正文 — Voice Waveform Live，可通过 props 调整文字或数据。例：「Voice Waveform Live」
+- `shotcraft-wall-reveal-moves` Wall Reveal Moves · 科技 · 正文 — 演示Wall Reveal Moves，可改镜头内文字。例：「Wall Reveal Moves」
+- `shotcraft-white-flash-logo-simplify-cut` White Flash Logo Simplify Cut · 科技 · 正文 — 演示White Flash Logo Simplify Cut，可改镜头内文字。例：「White Flash Logo Simplify Cut」
+- `shotcraft-wipe-transitions` Wipe Transitions · 科技 · 正文 — 演示Wipe Transitions，可改镜头内文字。例：「Wipe Transitions」
+- `shotcraft-word-relay-geometry` Word Relay Geometry · 科技 · 正文 — 演示Word Relay Geometry，可改镜头内文字。例：「Word Relay Geometry」
+- `shots-before-after-wipe` 前后对比滑杆 · 科技 · 正文 — 前后对比滑杆，文字与数据可在 props 中编辑。例：「前后对比滑杆」
+- `shots-brand-hold-end-card` 品牌定格落版 · 科技 · 正文 — 品牌定格落版，文字与数据可在 props 中编辑。例：「品牌定格落版」
+- `shots-karaoke-caption` 逐词高亮字幕 · 科技 · 正文 — 逐词高亮字幕，文字与数据可在 props 中编辑。例：「逐词高亮字幕」
+- `shots-lower-third` 真人口播身份条 · 科技 · 正文 — 真人口播身份条，文字与数据可在 props 中编辑。例：「真人口播身份条」
+- `shots-masked-media-reveal` 圆形蒙版媒体揭示 · 科技 · 正文 — 圆形蒙版媒体揭示，文字与数据可在 props 中编辑。例：「圆形蒙版媒体揭示」
+- `shots-metric-recap` 商业指标回顾 · 科技 · 正文 — 商业指标回顾，文字与数据可在 props 中编辑。例：「商业指标回顾」
+- `shots-notification-stack` 任务通知堆叠 · 科技 · 正文 — 任务通知堆叠，文字与数据可在 props 中编辑。例：「任务通知堆叠」
+- `shots-official-caption-focus` 官方模板·大字逐词字幕 · 科技 · 正文 — 官方模板·大字逐词字幕，文字与数据可在 props 中编辑。例：「官方模板·大字逐词字幕」
+- `shots-official-code-walkthrough` 官方模板·代码逐行讲解 · 科技 · 正文 — 官方模板·代码逐行讲解，文字与数据可在 props 中编辑。例：「官方模板·代码逐行讲解」
+- `shots-official-device-showcase` 官方模板·3D设备展示 · 科技 · 正文 — 官方模板·3D设备展示，文字与数据可在 props 中编辑。例：「官方模板·3D设备展示」
+- `shots-official-milestone-stream` 官方模板·里程碑名单流 · 科技 · 正文 — 官方模板·里程碑名单流，文字与数据可在 props 中编辑。例：「官方模板·里程碑名单流」
+- `shots-official-overlay-sticker` 官方模板·透明重点贴纸 · 科技 · 正文 — 官方模板·透明重点贴纸，文字与数据可在 props 中编辑。例：「官方模板·透明重点贴纸」
+- `shots-official-prompt-story` 官方模板·提示词故事分镜 · 科技 · 正文 — 官方模板·提示词故事分镜，文字与数据可在 props 中编辑。例：「官方模板·提示词故事分镜」
+- `shots-official-word-cascade` 官方模板·关键词级联 · 科技 · 正文 — 官方模板·关键词级联，文字与数据可在 props 中编辑。例：「官方模板·关键词级联」
+- `shots-whip-pan-transition` 甩镜模糊转场 · 科技 · 正文 — 甩镜模糊转场，文字与数据可在 props 中编辑。例：「甩镜模糊转场」
+- `shots-wide-elastic-key-point` Vibe Motion·弹性重点卡 · 科技 · 正文 — Vibe Motion·弹性重点卡，文字与数据可在 props 中编辑。例：「Vibe Motion·弹性重点卡」
+- `shots-wide-evidence-ticker` Vibe Motion·证据素材滚动墙 · 科技 · 正文 — Vibe Motion·证据素材滚动墙，文字与数据可在 props 中编辑。例：「Vibe Motion·证据素材滚动墙」
+- `shots-wide-ruler-chapter-progress` Vibe Motion·章节尺进度 · 科技 · 正文 — Vibe Motion·章节尺进度，文字与数据可在 props 中编辑。例：「Vibe Motion·章节尺进度」
+- `shots-wide-spotlight-reveal` Vibe Motion·聚光巨字揭示 · 科技 · 正文 — Vibe Motion·聚光巨字揭示，文字与数据可在 props 中编辑。例：「Vibe Motion·聚光巨字揭示」
 - `side-tags` 侧边关键词 · 科技 · 叠加 — 录屏旁一列关键词胶囊随口播弹出。例：「装插件、配密钥、跑起来，三步。」
 - `signal-superposition` 双波形叠加 · 数据 · 正文 — 解释两个同周期信号逐点相加后如何增强或抵消。上下三轨共享尺度并按同一位置推进；适合降噪和波形干涉的原理示意。例：「两个等大的波反向叠加，峰顶刚好抵掉谷底。」
 - `silhouette-beat` 剪影律动 · 高级 · 正文 — 大家都在一个节奏，只有你慢半拍（焦虑 / 同辈压力）。例：「身边的人都在日更，只有你还卡在第一条。」
@@ -575,20 +1165,15 @@
 - `split-flap` 翻牌揭晓 · 复古 · 正文 — 翻牌一格格翻出答案，揭晓感。例：「答案是：AI 剪辑。」
 - `spreadsheet` 表格动画 · 数据 · 正文 — 表格逐行填，最后翻出藏起来的一列让结论反转。例：「看价格它最便宜，但算上时间成本，它最贵。」
 - `spy-titles` 间谍片头 · 复古 · 开场 — 复古间谍片头，碎片拼出片名，悬疑感开场。例：「代号 OneDraft，任务：一个人做完整条视频。」
-- `stained-window` 彩窗点亮 · 高级 · 正文 — 几块彩色玻璃逐块点亮，每块一个词。例：「专注、复盘、分享，这三个习惯照亮了我这一年。」
 - `station-path` 站点路线 · 纸感 · 转场 — 长视频章节切换，小人走到下一站。例：「第二站：写稿。」
-- `stick-teacher` 火柴人讲解 · 纸感 · 正文 — 火柴人拿教鞭一条条讲要点。例：「写开头记住三点。」
 - `sticker-slap` 贴纸拍上来 · 趣味 · 正文 — 贴纸啪啪拍上来，一个个关键词 / 标签。例：「拖延、焦虑、完美主义，你中了几个？」
-- `sticker-swap` 贴纸换主 · 趣味 · 正文 — 同一个东西被一次次换标签，本质没变（调侃）。例：「它从「效率工具」变成「AI 助手」又变成「Agent」，其实还是那个东西。」
 - `synthwave-title` 合成波片头 · 科技 · 开场 — 霓虹复古未来感的片名。例：「2026，AI 剪辑元年。」
 - `tablet-sketch` 平板速写 · 纸感 · 正文 — 平板上边画边讲，画框、箭头和字。例：「我画一下你就懂了：这边是输入，这边是输出。」
 - `tape-title` 胶带大字 · 高级 · 开场 — 超粗大字压在胶带上，定格一个关键词。例：「重点就一个词：自动化。」
 - `teardown` 分层拆开 · 科技 · 正文 — 一层层拆开再合上，讲内部构成。例：「把这个爆款拆开，一共四层。」
-- `telestrator` 战术板画线 · 新闻 · 叠加 — 画面定格，在上面画圈画箭头分析（像体育解说）。例：「暂停一下，你看这里，就是这一步做错了。」
 - `term-chain` 概念换算卡 · 清爽 ·  — 画面上方白底小卡：名词 → 比喻、中心卡 + 卫星标签、几张卡串成链条；绿幕叠在口播上，一句一换。例：「Token 就是话费，API 就是插座。」
 - `terminal` 终端打字 · 科技 · 正文 — 命令行一行行打字运行。例：「输入这一行命令，回车，就装好了。」
 - `text-flash-cuts` 文字闪切 · 高级 · 开场 — 一句一闪、硬切推进，强节奏。例：「不是工具不行，是你不会用。」
-- `thermal-camera` 热成像找热点 · 科技 · 正文 — 扫一遍找出「最热」的地方（最耗时、最费钱、最火）。例：「我扫了一遍一天的时间，最烫的是这里：剪辑。」
 - `ticket-invite` 活动票根撕取 · 趣味 · 结尾 — 票根沿虚线撕开，将活动场次和参与方式分开呈现。适合直播预告、公开课邀请，时间地点按文稿填写。例：「周六晚八点，一起读一篇英文短文，记得提前预约。」
 - `tilt-shift` 移轴微缩 · 趣味 · 正文 — 移轴小世界俯视，讲一个场景里同时发生的几件事。例：「在这个小镇里，每个人都在做自己的小生意。」
 - `timeline` 时间线 · 纸感 · 正文 — 最标准的时间线。例：「我做博主这三年，经历了这四个阶段。」
@@ -604,11 +1189,9 @@
 - `variety-pop` 综艺花字 · 趣味 · 正文 — 综艺花字砸出来，情绪高点。例：「我直接震惊！」
 - `venn` 维恩图 · 数据 · 正文 — 两三个圈的交集，讲「恰好在中间的那个」。例：「你擅长的、喜欢的、别人需要的，交集就是你的选题。」
 - `vertical-frame` 竖版装饰框 · 纸感 · 叠加 — 把横版素材装进竖版装饰框（工作台自动用）。例：「（横版录屏放进竖版时自动加）」
-- `vhs-tape` 录像带画面 · 复古 · 正文 — 深夜、监控视角、被困住的感觉。例：「凌晨两点，他还在改第七版。」
 - `weekly-timeblocks` 周计划时间块 · 纸感 · 正文 — 给出 2–5 个工作日与各自安排，用同一周里的留白和占位表现频率或间隔。适合学习习惯、发布排期或一周回顾。例：「周一精读、周三回顾、周五整理，把输入时间固定下来。」
 - `weighted-decision` 加权评分拆解 · 数据 · 正文 — 按「指标分 × 权重占比＝贡献分」拆解加权决策。适合工具测评、选型和评分解释；指标分须使用同一尺度。例：「我把准确率权重设得最高，再合并速度和价格，就有一个可复核的总分。」
 - `whiteboard-flow` 白板讲流程 · 纸感 · 正文 — 白板上边讲边画流程。例：「整个流程我画一下：写稿、录音、剪辑。」
-- `woodcut-carve` 木刻刻字 · 复古 · 正文 — 一刀刀刻出来的一句话，坚定、有分量。例：「能坚持下来的人，最后都赢了。」
 - `word-assembly` 词根词缀合成 · 纸感 · 正文 — 把词根和词缀从分散的释义卡合入完整单词。使用两个或三个构词成分，成词时可单独指定拼写。例：「re 表示再次，read 是读，合上 ing 就成了 rereading。」
 - `workflow-flow` 流程 · 纸感 · 正文 — 最标准的工作流节点图。例：「我的自动化工作流：触发、处理、输出。」
 - `xray-reveal` 透视揭秘 · 科技 · 正文 — 聚光圈扫过表面，露出底下真正在做的事。例：「表面上它只是个按钮，底下其实跑了五个步骤。」

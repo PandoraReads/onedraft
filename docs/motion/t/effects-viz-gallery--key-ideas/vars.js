@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz key-ideas \"Retreat Themes\" {\n  item \"Focus\" \"Fewer projects, finished properly\"\n  item \"Craft\" \"Raise the quality bar everywhere\"\n  item \"Speed\" \"Ship weekly, learn faster\"\n}"};

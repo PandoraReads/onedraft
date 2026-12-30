@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"count\": 340, \"stagger\": 18, \"birdSize\": 1, \"accent\": \"#3B5BFD\"}"};

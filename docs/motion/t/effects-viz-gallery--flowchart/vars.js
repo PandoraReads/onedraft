@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz flowchart \"Content Publishing\" {\n  direction: right\n  item \"Draft\" \"Outline, then a first pass\" { icon: doc }\n  item \"Review\" \"Editor and one peer\" { icon: search }\n  item \"Approve\" \"Sign-off in the tracker\" { icon: check }\n  item \"Publish\" \"Ships with the newsletter\" { icon: rocket }\n}"};

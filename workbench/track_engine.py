@@ -499,10 +499,13 @@ def mark_changed(P,pid,switches_only=False):
 
 def store_script(P,pid,path,doc):
     plan.validate(doc,catalog(P))
+    backup = None
     if path.exists():
-        shutil.copy2(path,path.with_name(f"script.tracks-{time.time_ns()}.json"))
+        backup = path.with_name(f"script.tracks-{time.time_ns()}.json")
+        shutil.copy2(path,backup)
     _atomic(path,doc)
     mark_changed(P,pid)
+    return backup
 
 
 def fill_slots(P,pid,path,sc,todo,ai,writer):

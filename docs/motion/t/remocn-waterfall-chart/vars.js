@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"accent\": \"#3B5BFD\", \"totalLabel\": \"MRR\", \"title\": \"Net revenue, Q3\", \"grow\": 15, \"radius\": 2}"};

@@ -1,0 +1,22 @@
+{
+  "props": {
+    "bodies": [
+      {
+        "name": "内环",
+        "color": "#77A8E9",
+        "radius": 206,
+        "size": 30,
+        "speed": 2.6,
+        "phase": 0.4
+      },
+      {
+        "name": "外环",
+        "color": "#F4BA62",
+        "radius": 422,
+        "size": 44,
+        "speed": 1.75,
+        "phase": 2.35
+      }
+    ]
+  }
+}

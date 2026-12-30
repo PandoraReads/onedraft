@@ -1,0 +1,8 @@
+{
+  "props": {
+    "fontSize": 72,
+    "drift": 2,
+    "color": "#171717",
+    "text": "Words in motion"
+  }
+}

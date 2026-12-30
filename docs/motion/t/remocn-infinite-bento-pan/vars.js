@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"panSpeed\": 1, \"accentColor\": \"#7c3aed\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"lines\": [{\"prompt\": \">\", \"text\": \"open workspace\", \"color\": \"#f2f2f4\"}, {\"text\": \"workspace ready\", \"color\": \"#82eed6\"}, {\"prompt\": \">\", \"text\": \"load notes\", \"color\": \"#f2f2f4\"}]}"};

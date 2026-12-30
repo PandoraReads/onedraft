@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"shotCaption\": \"N° 07 — OCTOBER 2026\"}"};

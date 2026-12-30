@@ -44,6 +44,9 @@ FFmpeg 两个平台带的不一样：
 
 | 资源 | 用途 | 许可 |
 |---|---|---|
+| [Remotion Effects Library 与 edododraw](motion/third-party/viz-gallery/README.md) | 原生图解版式的动画、示例与离线渲染器 | MIT，含传递依赖的许可证见 [全文目录](motion/third-party/viz-gallery/licenses/) |
+| [Remocn 与 Effects 原生版式](motion/THIRD_PARTY.md) · [Preact](https://preactjs.com/) | 原始动效组件与本地渲染 | MIT，许可全文随对应源文件分发 |
+| [图表、讲解镜头和程序化背景](motion/third-party/ported-scenes/README.md) | Effects、Motion Explainer、Shotcraft、Remocn 及原生运行时 | MIT、Apache-2.0、ISC 和 Unlicense，见随附许可与 NOTICE |
 | [GSAP](https://gsap.com/) 3.15.1（`motion/vendor/gsap.min.js`） | 版式与封面动画的时间线引擎 | GreenSock **Standard License**（https://gsap.com/standard-license）：可免费使用（含商用），但不得用于与其竞争的动画 / 交互编辑器类产品，详见条款 |
 | [霞鹜文楷 LXGW WenKai](https://github.com/lxgw/LxgwWenKai) | 版式里的中文字体 | SIL OFL 1.1 |
 | [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC) | 封面字体（子集） | SIL OFL 1.1 |

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz lighthouse \"Compliance Guidance\" {\n  ship: \"Launch plan\"\n  item \"Data residency\" \"EU hosting required\"\n  item \"Audit gaps\" \"SOC 2 evidence missing\"\n  item \"Access sprawl\" \"Stale admin accounts\"\n}"};

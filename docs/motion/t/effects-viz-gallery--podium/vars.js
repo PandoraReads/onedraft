@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz podium \"Hackathon Winners\" {\n  item \"Team Rocket\" { icon: trophy }\n  item \"Null Pointers\" { icon: medal }\n  item \"Bit Crushers\" { icon: medal }\n}"};

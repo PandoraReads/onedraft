@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz sankey \"Energy Mix\" {\n  flow \"Coal\" -> \"Industry\" 25\n  flow \"Coal\" -> \"Homes\" 10\n  flow \"Solar\" -> \"Homes\" 30\n  flow \"Solar\" -> \"Industry\" 12\n  flow \"Wind\" -> \"Industry\" 18\n  flow \"Wind\" -> \"Homes\" 15\n}"};

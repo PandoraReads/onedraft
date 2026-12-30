@@ -1,0 +1,39 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "source", "type": "string", "label": "图解数据 (EDD)", "default": "viz roadmap-lanes \"2027 Roadmap\" {\n  scale: [\"Q1\", \"Q2\", \"Q3\", \"Q4\"]\n  lane \"Platform\" {\n    task \"SSO + RBAC\" 0 1.5\n    task \"Audit log\" 2 3\n    icon: gear\n  }\n  lane \"Growth\" {\n    task \"Referrals\" 0.5 2\n    milestone \"Self-serve GA\" 3\n    icon: trend-up\n  }\n  lane \"Mobile\" {\n    task \"iOS beta\" 1 2.5\n    task \"Android\" 2.5 4\n    icon: phone\n  }\n}"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+#root {width: __W__px; height: __H__px; background: #f6f5f2}
+#viz-host {position:absolute; inset:0; color:#582f2c; font-family:system-ui,sans-serif}
+#viz-host[data-error] {display:grid; place-items:center; font-size:32px}
+#viz-host text {font-family:system-ui, "PingFang SC", "Microsoft YaHei", sans-serif !important}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+<div id="layer"><div id="viz-host" data-type="roadmap-lanes"></div></div>
+</div>
+<script type="text/plain" id="viz-default">viz roadmap-lanes "2027 Roadmap" {
+  scale: ["Q1", "Q2", "Q3", "Q4"]
+  lane "Platform" {
+    task "SSO + RBAC" 0 1.5
+    task "Audit log" 2 3
+    icon: gear
+  }
+  lane "Growth" {
+    task "Referrals" 0.5 2
+    milestone "Self-serve GA" 3
+    icon: trend-up
+  }
+  lane "Mobile" {
+    task "iOS beta" 1 2.5
+    task "Android" 2.5 4
+    icon: phone
+  }
+}</script>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<!--OD_VIZ_GALLERY-->
+</body>
+</html>

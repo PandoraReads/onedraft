@@ -1,0 +1,13 @@
+{
+  "props": {
+    "levels": 16,
+    "peaks": 3,
+    "highlight": 9,
+    "indexEvery": 4,
+    "loopFrames": 300,
+    "seed": 2,
+    "background": "#111111",
+    "color": "#FFFFFF",
+    "accent": "#E5322D"
+  }
+}

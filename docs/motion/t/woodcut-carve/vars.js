@@ -1,1 +1,0 @@
-window.__OC_VARS = {"text": "一刀一刀来", "sub": "慢就是快", "bg": "paper"};

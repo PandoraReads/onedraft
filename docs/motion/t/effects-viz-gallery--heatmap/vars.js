@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz heatmap \"Incidents per Service\" {\n  cols: [\"Q1\", \"Q2\", \"Q3\", \"Q4\"]\n  row \"API\" [3, 5, 2, 1]\n  row \"Web\" [1, 2, 1, 0]\n  row \"Billing\" [4, 6, 5, 2]\n  row \"Auth\" [0, 1, 3, 1]\n}"};

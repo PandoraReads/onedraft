@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz timeline \"Company Milestones\" {\n  item \"2019\" \"Founded in a garage\" { icon: home }\n  item \"2021\" \"First 1,000 customers\" { icon: users }\n  item \"2023\" \"Series A raised\" { icon: dollar }\n  item \"2025\" \"Global expansion\" { icon: globe }\n}"};

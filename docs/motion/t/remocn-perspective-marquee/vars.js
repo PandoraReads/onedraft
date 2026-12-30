@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"fontSize\": 84, \"color\": \"#fafafa\", \"pixelsPerFrame\": 2, \"rotateY\": -28, \"rotateX\": 8, \"perspective\": 1200, \"fadeColor\": \"#050505\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"direction\": \"horizontal\", \"shell\": \"#E5322D\", \"accent\": \"#E5322D\", \"line\": \"#FFFFFF\", \"background\": \"#111111\"}"};

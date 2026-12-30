@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"fromTitle\": \"提出问题\", \"toTitle\": \"给出答案\", \"accent\": \"#c9f36a\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"text\": \"MOTION\", \"separator\": \"·\", \"color\": \"#fafafa\", \"fontSize\": 64, \"seed\": 7}"};

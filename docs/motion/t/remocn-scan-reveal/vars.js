@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"Built frame by frame\", \"subtitle\": \"Launch films from components you own.\", \"scan\": 56, \"accent\": \"#3B5BFD\"}"};

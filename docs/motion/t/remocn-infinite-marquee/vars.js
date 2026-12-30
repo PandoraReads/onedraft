@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"text\": \"ship · build · animate · \", \"fontSize\": 120, \"color\": \"#171717\", \"pixelsPerFrame\": 4, \"strokeColor\": \"#171717\"}"};

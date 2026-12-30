@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"from\": \"Plan the launch\", \"to\": \"Launch day\", \"columns\": 5, \"stagger\": 4, \"accent\": \"#3B5BFD\"}"};

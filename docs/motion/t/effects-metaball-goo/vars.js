@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"聚合\", \"caption\": \"多个节点汇向同一中心\"}"};

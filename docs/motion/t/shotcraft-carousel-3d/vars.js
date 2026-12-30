@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"shotCaption\": \"1080P · 30 FPS\"}"};

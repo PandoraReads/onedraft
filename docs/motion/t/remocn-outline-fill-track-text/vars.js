@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"leadText\": \"Keep\", \"valueText\": \"1000000000%\", \"fontSize\": 368, \"enterOffset\": 240, \"anchorOffsetX\": -84, \"trackDistance\": 0, \"wordGap\": 220, \"endPadding\": 96, \"outlineWidth\": 3, \"color\": \"#f4f3f6\", \"outlineColor\": \"#e6e2ed\", \"backgroundColor\": \"#030012\", \"glowColor\": \"#64109a\"}"};

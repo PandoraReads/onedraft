@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"text\": \"Bold.\", \"color\": \"#fafafa\", \"echoColor\": \"#fafafa\", \"direction\": \"up\", \"fontSize\": 170, \"echoes\": 3, \"echoOpacity\": 0.35, \"cycle\": 60}"};

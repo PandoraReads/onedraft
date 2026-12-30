@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"speedLabel\": \"Speed\", \"speedUnit\": \"km/h\", \"altitudeLabel\": \"Altitude\", \"altitudeUnit\": \"km\", \"event\": \"Max Q\", \"eventDetail\": \"Maximum dynamic pressure\", \"status\": \"Nominal\", \"velocity\": 1880, \"altitude\": 14.2, \"clockStart\": 38, \"bandHold\": 22, \"accent\": \"#3B5BFD\"}"};

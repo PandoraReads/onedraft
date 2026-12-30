@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz quote \"The best way to predict the future is to invent it.\" {\n  by: \"Alan Kay\"\n  pose: presenting\n}"};

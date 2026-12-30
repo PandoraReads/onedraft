@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"hop\": 10, \"lift\": 0.24, \"accent\": \"#3B5BFD\"}"};

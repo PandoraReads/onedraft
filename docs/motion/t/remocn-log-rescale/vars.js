@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"linearLabel\": \"Linear\", \"logLabel\": \"Log\", \"morphAt\": 64, \"accent\": \"#3B5BFD\"}"};

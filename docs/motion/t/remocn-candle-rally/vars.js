@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"symbol\": \"RMCN\", \"headline\": \"All-time\", \"headline2\": \"high\", \"levelLabel\": \"PREV HIGH\", \"price\": 128.4, \"prevHigh\": 112, \"accent\": \"#3B5BFD\"}"};

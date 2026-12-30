@@ -76,7 +76,7 @@ PROFILES = {
         arc="疑问 → 证据 → 结论",
         guide="围绕一个问题组织证据。先建立对象，再揭示关系，结论回扣问题。抽象关系用图，真实例子用素材，观点留给人像或旁白。",
         example="比较两个方案时固定左右位置，先显示条件，补齐差异，再揭晓结论。不要逐句更换母版。",
-        prefer=["compare-card", "evidence-focus", "lesson-board", "transfer-board", "definition-card", "proof-steps", "data-bar", "data-blocks", "quadrant", "framework"])
+        prefer=["compare-card", "evidence-focus", "lesson-board", "transfer-board", "definition-card", "proof-steps", "data-bar", "quadrant", "framework"])
 }
 
 PROFILES = {**PROFILES,

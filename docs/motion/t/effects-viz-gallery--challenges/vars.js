@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz challenges \"Path to Launch\" {\n  from \"Prototype\" \"Works on my machine\"\n  to \"Production\" \"Reliable for everyone\"\n  item \"Security review\" \"Close the audit findings\"\n  item \"Scale testing\" \"Survive 10x load\"\n  item \"Compliance\" \"SOC 2 evidence complete\"\n  action: \"Clear every hurdle\"\n}"};

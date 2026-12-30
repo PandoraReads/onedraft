@@ -1,0 +1,15 @@
+{
+  "props": {
+    "mode": "trail",
+    "count": 12,
+    "weight": 2,
+    "spread": 96,
+    "duration": 14,
+    "bounce": 0.5,
+    "squash": 0.5,
+    "x": 0.5,
+    "y": 0.5,
+    "color": "#ffffff",
+    "seed": 1
+  }
+}

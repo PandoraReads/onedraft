@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"label\": \"Coming soon\", \"order\": \"month-day\", \"accent\": \"#3B5BFD\"}"};

@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "edododraw": "0.16.2",
+    "esbuild": "0.27.2"
+  }
+}

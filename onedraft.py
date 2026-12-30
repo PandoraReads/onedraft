@@ -152,6 +152,8 @@ def main():
     sp = add("serve", "启动工作台（本地服务 + 打开浏览器）")
     sp.add_argument("--port", type=int, default=None); sp.add_argument("--no-browser", action="store_true", help="只起服务，不自动打开浏览器")
     add("doctor", "检查运行环境：依赖、ffmpeg、转写模型、浏览器、剪映")
+    import motion_cli
+    motion_cli.add_commands(add)
     add("projects", "项目列表（含缺的素材）")
     sp = add("show", "项目全貌：project.json + 脚本行 + 素材 + 缺口 + 方案")
     sp.add_argument("pid")
@@ -177,6 +179,13 @@ def main():
     sp = add("preview", "回显预览文件路径"); sp.add_argument("pid")
     a = ap.parse_args()
     J = a.json
+
+    if a.cmd in motion_cli.COMMANDS:
+        try:
+            return _emit(motion_cli.call(a), True)
+        except (ValueError, OSError) as error:
+            ap.error(str(error))
+
 
     if a.cmd == "projects":
         rows = []

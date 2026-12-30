@@ -12,17 +12,18 @@ function toast(msg, err) {
   const t = $('#toast'); t.setAttribute('role', err ? 'alert' : 'status'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
   clearTimeout(toast._t); toast._t = setTimeout(() => (t.hidden = true), err ? 6000 : 2600);
 }
-function modal(html, small) { TalkPreview.dispose(); const m = $('#modal'), b = $('#mbox'); b.className = 'mbox' + (small ? ' small' : ''); b.innerHTML = html; m.hidden = false; return b; }
+function modal(html, small) { LayoutGrid.suspend(); TalkPreview.dispose(); const m = $('#modal'), b = $('#mbox'); b.className = 'mbox' + (small ? ' small' : ''); b.innerHTML = html; m.hidden = false; return b; }
 $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
-function closeModal() { TalkPreview.dispose(); $('#modal').hidden = true; $('#mbox').innerHTML = ''; window.__odOpenBid = ''; window.__odOpenNoteId = ''; window.__odOpenLayout = ''; }
+function closeModal() { LayoutGrid.resume(); TalkPreview.dispose(); $('#modal').hidden = true; $('#mbox').innerHTML = ''; window.__odOpenBid = ''; window.__odOpenNoteId = ''; window.__odOpenLayout = ''; }
 
 var LIB = null; let LIB_VER = 0; let LAST_LIB_VER = -1; var PNAV_LOCK = 0; var PNAV_CLICKED = '';
 const state = { tab: 'home', sub: 'layouts', pid: null, style: 'neo-brutal', aspect: '16x9', poll: null, view: 'active', bdGroup: false, bdSmall: true, bdSort: 'added', bdQ: '', dashFilter: '' };
 let PLIST = [];
-async function refreshLib(syncProject, isCurrent = () => true) {
-  const data = await api('/api/library');
+async function refreshLib(syncProject, isCurrent = () => true, layoutsOnly = false) {
+  const data = await api(layoutsOnly ? '/api/library?section=layouts' : '/api/library');
   if (!isCurrent()) return null;
-  LIB = data;
+  LayoutGrid.invalidate();
+  LIB = layoutsOnly ? {...LIB, layouts:data.layouts, styles:data.styles, intents:data.intents} : data;
   window.LIB = LIB;
   LIB_VER++;
   if (syncProject && state.pid) { LAST = ''; if (state.tab === 'projects') renderProject(); }
@@ -31,7 +32,11 @@ async function refreshLib(syncProject, isCurrent = () => true) {
 
 // ---------------- 导航 ----------------
 $$('.top nav button').forEach((b) => b.onclick = () => showTab(b.dataset.tab));
-function showTab(t) {
+function showTab(t, initialLibrary = false) {
+  if (t !== 'library') {
+    layoutSearchRevision++;
+    LayoutGrid.dispose();
+  }
   if (t !== 'library') PackagePreview.stop();
   state.tab = t;
   try { localStorage.setItem('od-tab', t); } catch {}   // 12-09：刷新页面停在原来那一页
@@ -39,7 +44,7 @@ function showTab(t) {
   $$('.top nav button').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
   $$('.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + t));
   if (t === 'projects' && state.pid && LAST_LIB_VER !== LIB_VER) { LAST = ''; renderProject(); }
-  if (t === 'library') renderLib();
+  if (t === 'library') renderLib(initialLibrary);
   if (t === 'presets') renderPresets();
   if (t === 'breakdowns') renderBreakdowns();
   if (t === 'drafts') renderDrafts();
@@ -1450,13 +1455,15 @@ async function renderBgCards(body) {
 
 // ---------------- 素材库 ----------------
 let libraryRequest = 0;
-async function renderLib() {
+async function renderLib(initialLibrary = false) {
+  layoutSearchRevision++;
+  LayoutGrid.dispose();
   PackagePreview.stop();
   const sub = state.sub;
   const request = ++libraryRequest;
   // 切换页面后丢弃旧请求，避免覆盖新数据或中断用户刚开始的预览。
   const isCurrent = () => request === libraryRequest && state.tab === 'library' && sub === state.sub;
-  if (!await refreshLib(false, isCurrent) || !isCurrent()) return;
+  if ((!initialLibrary && !await refreshLib(false, isCurrent, sub === 'layouts' && !!LIB)) || !isCurrent()) return;
   const body = $('#libBody');
   if (sub === 'motion-storage') return MotionStorage.library(body);
   if (sub === 'layouts') return renderLayouts(body);
@@ -2145,7 +2152,38 @@ function coverDialog(b) {
   const rs = $('#cvRestore', box); if (rs) rs.onclick = (e) => save({ restore: true }, e.target);
 }
 
+function layoutThemeColors(theme) {
+  return ['--paper', '--card', '--ink', '--marker', '--pen-red']
+    .filter(key => CSS.supports('color', theme.vars[key]))
+    .map(key => `<i style="background:${esc(theme.vars[key])}"></i>`).join('');
+}
+
+function layoutThemeButton(theme, current) {
+  const selected = theme.name === current;
+  return `<button type="button" class="schip${selected ? ' on' : ''}" aria-pressed="${selected}" data-v="${esc(theme.name)}"><span class="sw" aria-hidden="true">${layoutThemeColors(theme)}</span>${esc(theme.label)}</button>`;
+}
+
+let layoutSearchRevision = 0;
 async function renderLayouts(body) {
+  const revision = ++layoutSearchRevision;
+  const query = state.libQuery || '';
+  const curIntent = state.libIntent || '';
+  const capability = state.libCapability;
+  const previousSearch = $('#libMotionQuery',body);
+  let hits = null;
+  if (query) {
+    const params = new URLSearchParams({q:query,intent:curIntent,capability:capability || ''});
+    try {
+      const result = await api('/api/layout-search?' + params);
+      if (revision !== layoutSearchRevision || state.tab !== 'library' || state.sub !== 'layouts') return;
+      hits = new Map(result.items.map(hit => [hit.name, hit]));
+    } catch (error) {
+      if (revision === layoutSearchRevision && state.tab === 'library' && state.sub === 'layouts')
+        toast('搜索失败：' + error.message, true);
+      return;
+    }
+  }
+  LayoutGrid.dispose();
   const portrait = state.aspect === '9x16';
   // 12-18 风格与动效解耦：默认「预览跟随风格」关闭——版式卡片用固定的中性风格渲染（看的是动效结构），
   // 切风格 chips 只改「选中的风格」（要添加至草稿的那个），不重刷所有卡片预览；打开开关才恢复联动换皮。
@@ -2153,49 +2191,57 @@ async function renderLayouts(body) {
   if (!state.baseStyle) state.baseStyle = (LIB.styles.find((s) => s.name === 'neo-brutal') || LIB.styles[0]).name;
   const prevStyle = state.libFollow ? state.style : state.baseStyle;
   const cur = LIB.styles.find((s) => s.name === state.style) || LIB.styles[0];
-  const sw = (s) => ['--paper', '--card', '--ink', '--marker', '--pen-red'].filter((k) => CSS.supports('color', s.vars[k])).map(k => `<i style="background:${esc(s.vars[k])}"></i>`).join('');
   const themes = [...LIB.styles].sort((a, b) => a.label.localeCompare(b.label, 'zh'));
-  const chip = s => `<button type="button" class="schip ${s.name === cur.name ? 'on' : ''}" aria-pressed="${s.name === cur.name}" data-v="${esc(s.name)}"><span class="sw">${sw(s)}</span>${esc(s.label)}</button>`;
   // 录屏圈注与装饰框依赖项目画布，保留在剪辑流程里。
   const cards = LIB.layouts.filter(l => l.previewable);
   const intents = LIB.intents || [];
-  const curIntent = state.libIntent || '';
-  const capability = state.libCapability;
-  const shownLayouts = cards.filter(l=>(!curIntent || (l.intents||[]).includes(curIntent)) &&
+  const searchHadFocus = previousSearch && document.activeElement === previousSearch;
+  const draftQuery = searchHadFocus ? previousSearch.value : null;
+  const filtered = cards.filter(l=>(!curIntent || (l.intents||[]).includes(curIntent)) &&
     (!capability || (capability==='resume' && l.capabilities?.resume) || l.capabilities?.events?.includes(capability) || l.capabilities?.modes?.includes(capability) || l.capabilities?.continuity===capability));
+  const byName = new Map(filtered.map(layout => [layout.name, layout]));
+  const shownLayouts = hits ? [...hits.keys()].map(name => byName.get(name)).filter(Boolean) : filtered;
   const curItObj = intents.find((x) => x.id === curIntent);
   const themesOpen = $('#libThemeToggle', body)?.getAttribute('aria-expanded') === 'true';
   body.innerHTML = `<div class="stylenow">
       <button type="button" id="libThemeToggle" aria-controls="libThemes" aria-expanded="${themesOpen}">
-        <span class="sw" aria-hidden="true">${sw(cur)}</span>预览动效主题 <b title="${esc(cur.name)}">${esc(cur.label)}</b>
+        <span class="sw" aria-hidden="true">${layoutThemeColors(cur)}</span>预览动效主题 <b title="${esc(cur.name)}">${esc(cur.label)}</b>
       </button>
 
       <label class="followw" title="打开后，切风格会联动刷新下面所有版式的预览；默认关闭，看版式动效结构不被风格打扰"><input type="checkbox" role="switch" id="libFollow" ${state.libFollow ? 'checked' : ''}>预览跟随风格</label>
       <div class="od-template-actions">
-        <span class="count">${LIB.styles.length} 风格 · ${curIntent || capability ? `${shownLayouts.length} / ${cards.length}` : cards.length} 版式</span>
+        <span class="count">${LIB.styles.length} 风格 · ${curIntent || capability || query ? `${shownLayouts.length} / ${cards.length}` : cards.length} 版式</span>
+        <a class="btn sm" href="/web/motion-adoptions.html" target="_blank" rel="noopener">采用记录</a>
         <a class="btn sm" href="/api/motion/template-sample" download="onedraft-motion-template.zip" title="下载自定义 Motion 模板示例包（含 template.html、meta.json、examples/demo.json 与说明）">${odIcon('download')}下载模板</a>
         <button class="btn sm primary" id="motionUploadBtn" title="上传修改好的 .zip 模板包或单个 .html 模板">${odIcon('download')}自定义上传</button>
       </div>
-      <div class="stylebar od-themes" id="libThemes" ${themesOpen ? '' : 'hidden'}>${themes.map(chip).join('')}</div>
+      <div class="stylebar od-themes" id="libThemes" ${themesOpen ? '' : 'hidden'}>${themes.map(theme => layoutThemeButton(theme, cur.name)).join('')}</div>
     </div>
     <div class="od-layout-tools">
-      ${intents.length ? `<div class="od-layout-filters">
-          <label>
+      <div class="od-layout-filters">
+        <form id="libMotionSearch" class="motion-search" role="search" aria-label="搜索动效版式">
+          <input id="libMotionQuery" type="search" maxlength="160" value="${esc(query)}" aria-label="描述画面或搜索版式" placeholder="搜索动效" autocomplete="off">
+          <button class="motion-search-submit" type="submit" aria-label="搜索动效" title="搜索动效">${odIcon('search',16)}</button>
+          ${query ? '<button class="motion-search-clear" type="button" data-clear-motion aria-label="清除搜索" title="清除搜索">×</button>' : ''}
+        </form>
+        ${intents.length ? `<label>
             <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 6h3m5 0h8M2 14h8m5 0h3"/><circle cx="7.5" cy="6" r="2.5"/><circle cx="12.5" cy="14" r="2.5"/></svg>
             <select id="libCapability" aria-label="按动效能力筛选"><option value="">全部能力</option><option value="reveal">随讲解逐项出现</option><option value="resume">跨镜头接续</option><option value="overlay">透明叠加</option><option value="inset">画中卡片</option><option value="hold">单次入场</option></select>
           </label>
           <label>
             <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="4"/><circle cx="10" cy="10" r="1" fill="currentColor" stroke="none"/></svg>
             <select id="libIntentSel" aria-label="按意图筛选"><option value="">全部意图（${cards.length} 个版式）</option>${intents.map((it) => { const cnt = cards.filter((l) => (l.intents || []).includes(it.id)).length; return `<option value="${esc(it.id)}" ${it.id === curIntent ? 'selected' : ''}>${esc(it.name)}（${cnt}）</option>`; }).join('')}</select>
-          </label>
-      </div>` : ''}
+          </label>` : ''}
+      </div>
       <div class="ot-bar">
+        <label class="od-autoplay"><input type="checkbox" id="libAutoplay">自动预览</label>
         <div class="seg" id="segAspect" role="group" aria-label="画幅">
           <button data-v="16x9" class="${!portrait ? 'on' : ''}" aria-pressed="${!portrait}">横版</button>
           <button data-v="9x16" class="${portrait ? 'on' : ''}" aria-pressed="${portrait}">竖版</button>
         </div>
       </div>
     </div>
+    ${query ? `<p class="od-intent-hint" role="status">找到 ${shownLayouts.length} 个候选</p>` : ''}
     ${curItObj?.signal ? `<div class="od-intent-hint">${esc(curItObj.signal)}</div>` : ''}
     ${(() => {
       const latestBuiltinBatch = Math.max(1, ...cards.filter((x) => !x.custom).map((x) => x.batch));
@@ -2203,20 +2249,44 @@ async function renderLayouts(body) {
       const card = (l) => {
         const tags = [l.capabilities?.events?.includes("reveal")?"随讲解":null,...(l.intent_names || []).slice(0, 2), l.tone].filter(Boolean);
         const detail = [...tags, l.name].join(' · ');
+        const hit = hits?.get(l.name);
+        const evidence = hit ? [
+          hit.reasons.join(' · '),
+          hit.unverified.length ? '待试配：' + hit.unverified.join('、') : ''
+        ].filter(Boolean).join('。') : '';
         const badge = l.custom ? '<span class="newtag customtag">自定义</span>' : (isLatest(l) ? '<span class="newtag">新增</span>' : '');
         return `
-      <div class="lcard ${state.picks?.has('版式|' + l.name) ? 'picked' : ''}" data-name="${l.name}" draggable="true" data-od-drag-kind="motion_layout" data-od-drag-id="${esc(l.name)}" data-od-drag-title="${esc(l.label || l.name)}" title="${esc(l.when || '')}"><button class="tpick" data-lpick="${esc(l.name)}" title="选中，之后可以「添加至草稿」">${state.picks?.has('版式|' + l.name) ? '✓ 已选' : '＋ 选中'}</button><div class="frame"></div>
-      <div class="cap"><b>${esc(l.label)}</b>${badge}<span class="layout-meta" title="${esc(detail)}">${esc(detail)}</span></div></div>`;
+      <div class="lcard ${state.picks?.has('版式|' + l.name) ? 'picked' : ''}" data-name="${esc(l.name)}" draggable="true" data-od-drag-kind="motion_layout" data-od-drag-id="${esc(l.name)}" data-od-drag-title="${esc(l.label || l.name)}" title="${esc(l.when || '')}"><button class="tpick" data-lpick="${esc(l.name)}" title="选中，之后可以「添加至草稿」">${state.picks?.has('版式|' + l.name) ? '✓ 已选' : '＋ 选中'}</button><div class="frame"></div>
+      <div class="cap"><b>${esc(l.label)}</b>${badge}<span class="layout-meta" title="${esc(detail)}">${esc(detail)}</span></div>
+      ${hit ? `<p class="motion-hit" title="${esc(evidence)}">${esc(evidence)}</p>` : ''}</div>`;
       };
+      if (query && !shownLayouts.length)
+        return '<p class="motion-search-empty">没有找到匹配的版式。可缩短描述、换个动作词或清除筛选。</p>';
       if (!shownLayouts.length) return '<p style="color:var(--soft);margin-top:16px">没有符合当前筛选条件的版式。</p>';
       const latest = shownLayouts.filter(isLatest);
       const rest = shownLayouts.filter(l => !isLatest(l));
       const grid = rows => rows.length
         ? `<div class="lgrid ${portrait ? 'portrait' : 'landscape'}">${rows.map(card).join('')}</div>` : '';
+      if (query) return grid(shownLayouts);
       const heading = latest.length
         ? `<h2 class="sec" style="margin-top:18px">${esc(latest[0].batch_name || '新增')}（${latest.length}）</h2>` : '';
       return heading + grid(latest) + grid(rest);
     })()}`;
+  const searchForm = $('#libMotionSearch', body);
+  const searchField = $('#libMotionQuery', body);
+  const runSearch = value => {
+    state.libQuery = value.trim();
+    body.scrollTop = 0;
+    renderLayouts(body);
+  };
+  searchForm.onsubmit = event => { event.preventDefault(); runSearch(searchField.value); };
+  const clearSearch = $('[data-clear-motion]', searchForm);
+  if (clearSearch) clearSearch.onclick = () => runSearch('');
+  searchField.addEventListener('search', () => { if (!searchField.value && query) runSearch(''); });
+  if (searchHadFocus) {
+    searchField.value = draftQuery;
+    searchField.focus({preventScroll:true});
+  }
   const themeToggle = $('#libThemeToggle', body);
   const themeList = $('#libThemes', body);
   themeToggle.onclick = () => {
@@ -2243,16 +2313,7 @@ async function renderLayouts(body) {
   });
   $('#libFollow') && ($('#libFollow').onchange = (e) => { state.libFollow = e.target.checked; try { localStorage.setItem('od-libfollow', e.target.checked ? '1' : '0'); } catch {} renderLayouts(body); });
   $$('#segAspect button').forEach((b) => b.onclick = () => { state.aspect = b.dataset.v; renderLayouts(body); });
-  const io = new IntersectionObserver((ents) => ents.forEach(async (en) => {
-    if (!en.isIntersecting) return; io.unobserve(en.target);
-    const name = en.target.dataset.name, l = LIB.layouts.find((x) => x.name === name); if (!l.previewable) return;
-    try {
-      // 列表用较短的竖版画布重新排版，详情与项目继续沿用所选画幅。
-      const r = await api('/api/preview-layout', { name, style: prevStyle, aspect: portrait ? '3x4' : '16x9' });
-      if (en.target.isConnected) TalkPreview.thumbnail($('.frame', en.target), r.url, l, state.aspect);
-    } catch (e) { $('.frame', en.target).innerHTML = `<div class="na">预览失败：${esc(e.message)}</div>`; }
-  }), { rootMargin: '200px' });
-  $$('.lcard').forEach((c) => { io.observe(c); c.onclick = () => openLayout(c.dataset.name); });
+  LayoutGrid.mount(body, shownLayouts, prevStyle, state.aspect);
   state.picks ||= new Map();
   $$('[data-lpick]', body).forEach((b) => b.onclick = (e) => { e.stopPropagation(); const l = LIB.layouts.find((x) => x.name === b.dataset.lpick); const k = '版式|' + l.name;
     if (state.picks.has(k)) state.picks.delete(k); else state.picks.set(k, { kind: '版式', id: l.name, title: l.name, label: l.label });
@@ -2334,51 +2395,151 @@ function openMotionUploadModal(libBody) {
   };
 }
 
-async function openLayout(name, plain = false, initialData = null) {
+async function openLayout(name, plain = false, initialData = null, preferences = {}) {
   const l = LIB.layouts.find((x) => x.name === name);
   if (!l || !l.previewable) return toast('这个版式跟随录屏使用，在项目里预览');
-  if (!plain && TalkPreview.enabled()) return TalkPreview.open([l],initialData);
+  if (!plain && TalkPreview.enabled()) return TalkPreview.open([l],initialData,preferences);
   window.__odOpenLayout = name;
-  const portrait = state.aspect === '9x16';
+  let aspect = preferences.aspect || state.aspect;
+  let style = preferences.style || state.style;
+  const ratios = {'16x9':'16/9','9x16':'9/16','3x4':'3/4'};
+  const maxHeight = () => aspect === '16x9' ? 'none' : '70vh';
+  const aspectButtons = Object.entries({'16x9':'横版 16:9','9x16':'竖版 9:16','3x4':'预览 3:4'})
+    .map(([value,label]) => `<button type="button" data-v="${value}" class="${value === aspect ? 'on' : ''}" aria-pressed="${value === aspect}">${label}</button>`).join('');
+
   const b = modal(`<h2>${esc(l.label)} <span style="color:var(--soft);font-size:15px">${esc(name)}</span></h2>
+    <div class="stylebar" id="mStyle" role="group" aria-label="预览风格">
+      ${LIB.styles.map(theme => layoutThemeButton(theme, style)).join('')}
+    </div>
     <div class="row" style="margin-bottom:12px">
-      <div class="seg" id="mStyle">${LIB.styles.map((s) => `<button data-v="${s.name}" class="${s.name === state.style ? 'on' : ''}">${esc(s.label)}</button>`).join('')}</div>
-      <div class="seg" id="mAspect"><button data-v="16x9" class="${!portrait ? 'on' : ''}">横版</button><button data-v="9x16" class="${portrait ? 'on' : ''}">竖版</button></div>
+      <div class="seg" id="mAspect" role="group" aria-label="详情画幅">${aspectButtons}</div>
       ${l.examples.length > 1 ? `<label class="f" style="flex-direction:row;align-items:center">示例<select id="mEx">${l.examples.map((e) => `<option>${esc(e)}</option>`).join('')}</select></label>` : ''}
       <button class="btn" id="mTalk">口播讲解</button>
-      <button class="btn" id="mReplay">↺ 重播</button>
+      <button class="btn" id="mPause" disabled>暂停</button>
+      <button class="btn" id="mReplay" disabled>重播</button>
+      <button type="button" class="btn" id="mSource">导出源码</button>
       <button class="btn ${state.picks?.has('版式|' + name) ? 'primary' : ''}" id="mPick">${state.picks?.has('版式|' + name) ? '✓ 已选这个版式' : '＋ 选中这个版式'}</button>
     </div>
-    <div class="drawer"><div class="big" id="mBig" style="aspect-ratio:${portrait ? '9/16;max-height:70vh' : '16/9'}"></div>
+    <div class="drawer"><div class="big" id="mBig" style="aspect-ratio:${ratios[aspect]};max-height:${maxHeight()}"></div>
       <div>${(l.intent_names || []).length || l.when ? `<div style="margin-bottom:10px;padding:8px 10px;border-radius:8px;background:var(--sunk);font-size:12px;line-height:1.6">${(l.intent_names || []).length ? `<div><b>适用意图：</b>${esc(l.intent_names.join('、'))}${l.tone ? ` · 调性：${esc(l.tone)}` : ''}</div>` : ''}${l.when ? `<div><b>使用场景：</b>${esc(l.when)}</div>` : ''}${l.example ? `<div style="color:var(--soft)">例句：「${esc(l.example)}」</div>` : ''}</div>` : ''}<div class="k" style="color:var(--soft);margin-bottom:6px">字段</div>
       <ul style="font-size:12px;color:var(--soft);margin-top:0">${l.vars.map((v) => `<li><b>${esc(v.id)}</b>：${esc(v.label)}</li>`).join('')}</ul>
-      <textarea id="mData"></textarea>
+      <textarea id="mData" aria-label="试配版式数据"></textarea>
       <div class="row" style="margin-top:8px"><button class="btn primary" id="mApply">用这段数据预览</button><button class="btn" onclick="closeModal()">关闭</button>${l.custom ? '<button class="btn danger" id="mDelCustom" style="margin-left:auto">🗑 删除自定义版式</button>' : ''}</div></div></div>`);
   let data = initialData, revision = 0;
-  const preview = $('#mBig',b);
-  const show = async () => {
+  let remembered = {time:0, playing:true};
+  const preview = $('#mBig',b), editor = $('#mData',b), pause = $('#mPause',b), replay = $('#mReplay',b);
+  const timeline = () => $('iframe',preview)?.contentWindow?.__timelines?.root;
+  const setPlayingLabel = playing => { pause.textContent = playing ? '暂停' : '播放'; };
+  if (initialData !== null) editor.value = JSON.stringify(initialData, null, 1);
+  const show = async ({reset = false, updateEditor = false} = {}) => {
+    const old = preview.dataset.ready === 'true' && timeline();
+    if (old) {
+      remembered = {time:old.time(), playing:!old.paused()};
+      old.pause();
+    }
+    const playback = reset ? {...remembered,time:0} : remembered;
     const ticket = ++revision;
+    const draft = editor.value;
+    const isCurrent = () => preview.isConnected && ticket === revision;
+    preview.dataset.ready = 'false';
+    preview.setAttribute('aria-busy','true');
+    pause.disabled = replay.disabled = true;
     try {
-      const r = await api('/api/preview-layout', { name, style: state.style, aspect: state.aspect, data, example: $('#mEx')?.value });
-      if (!preview.isConnected || ticket !== revision) return;
-      data = r.data; $('#mData').value = JSON.stringify(r.data, null, 1);
-      $('#mBig').style.aspectRatio = state.aspect === '9x16' ? '9/16' : '16/9'; $('#mBig').style.maxHeight = state.aspect === '9x16' ? '70vh' : '';
-      $('#mBig').innerHTML = `<iframe src="${r.url}"></iframe>`;
-    } catch (e) { toast('预览失败：' + e.message, true); }
+      const r = await api('/api/preview-layout', {name, style, aspect, data, example:$('#mEx',b)?.value});
+      if (!isCurrent()) return;
+      data = r.data;
+      if ((!draft || updateEditor) && editor.value === draft) editor.value = JSON.stringify(r.data,null,1);
+      preview.style.aspectRatio = ratios[aspect];
+      preview.style.maxHeight = maxHeight();
+      const frame = document.createElement('iframe');
+      frame.title = l.label;
+      const fail = () => {
+        if (!isCurrent()) return;
+        preview.removeAttribute('aria-busy');
+        toast('未能播放此版式，请重试或切换主题。', true);
+      };
+      frame.onload = async () => {
+        try {
+          if (!isCurrent()) return;
+          await frame.contentDocument.fonts.ready;
+          if (!isCurrent()) return;
+          const rootTimeline = frame.contentWindow.__timelines?.root;
+          if (!rootTimeline) return fail();
+          const at = Math.min(playback.time,rootTimeline.duration());
+          rootTimeline.pause().seek(at,true);
+          if (typeof frame.contentWindow.ODSeek === 'function') await frame.contentWindow.ODSeek(at);
+          if (!isCurrent()) return;
+          if (playback.playing) rootTimeline.play();
+          remembered = {time:at, playing:playback.playing};
+          setPlayingLabel(playback.playing);
+          pause.disabled = replay.disabled = false;
+          preview.dataset.ready = 'true';
+          preview.removeAttribute('aria-busy');
+        } catch { fail(); }
+      };
+      frame.onerror = fail;
+      frame.src = r.url;
+      preview.replaceChildren(frame);
+    } catch (e) {
+      if (!isCurrent()) return;
+      preview.removeAttribute('aria-busy');
+      if (old) {
+        if (playback.playing) old.play();
+        preview.dataset.ready = 'true';
+        pause.disabled = replay.disabled = false;
+      }
+      toast('预览失败：' + e.message, true);
+    }
   };
-  $$('#mStyle button', b).forEach((x) => x.onclick = () => { state.style = x.dataset.v; $$('#mStyle button').forEach((y) => y.classList.toggle('on', y === x)); show(); });
-  $$('#mAspect button', b).forEach((x) => x.onclick = () => { state.aspect = x.dataset.v; $$('#mAspect button').forEach((y) => y.classList.toggle('on', y === x)); show(); });
-  $('#mEx') && ($('#mEx').onchange = () => { data = null; show(); });
-  $('#mTalk').onclick = () => {
-    try { TalkPreview.open([l], JSON.parse($('#mData').value || 'null')); }
+  const choose = (selector, apply) => $$(selector,b).forEach(button => button.onclick = () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    apply(button.dataset.v);
+    $$(selector,b).forEach(option => {
+      option.classList.toggle('on', option === button);
+      option.setAttribute('aria-pressed', String(option === button));
+    });
+    show();
+  });
+  choose('#mStyle button', value => {style = value;});
+  choose('#mAspect button', value => {aspect = value;});
+  const example = $('#mEx',b);
+  if (example) example.onchange = () => { data = null; show({reset:true,updateEditor:true}); };
+  $('#mSource',b).onclick = async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const {source} = await api('/api/motion-inspect?' + new URLSearchParams({layout:name,style,aspect}));
+      if (!source?.url?.startsWith('/api/motion-export?')) throw Error(source?.unavailable || '源码不可用');
+      const link = document.createElement('a');
+      link.href = source.url;
+      link.download = '';
+      link.click();
+    } catch (error) {
+      toast(error.message,true);
+    } finally {
+      button.disabled = false;
+    }
+  };
+  $('#mTalk',b).onclick = () => {
+    try { TalkPreview.open([l], JSON.parse(editor.value || 'null'), {aspect,style}); }
     catch { toast('请先检查版式数据的 JSON 格式', true); }
   };
-  $('#mReplay').onclick = () => $('#mBig iframe')?.contentWindow.postMessage('restart', '*');
+  pause.onclick = () => {
+    const root = timeline();
+    if (!root) return;
+    const playing = root.paused();
+    root.paused(!playing);
+    setPlayingLabel(playing);
+  };
+  replay.onclick = () => {
+    timeline()?.restart();
+    setPlayingLabel(true);
+  };
   $('#mPick').onclick = (e) => { state.picks ||= new Map(); const k = '版式|' + name;
     if (state.picks.has(k)) state.picks.delete(k); else state.picks.set(k, { kind: '版式', id: name, title: name, label: l.label });
     const on = state.picks.has(k); e.currentTarget.classList.toggle('primary', on); e.currentTarget.textContent = on ? '✓ 已选这个版式' : '＋ 选中这个版式';
     const c = $(`.lcard[data-name="${name}"]`); if (c) { c.classList.toggle('picked', on); const t = $('.tpick', c); if (t) t.textContent = on ? '✓ 已选' : '＋ 选中'; } pickBar(); };
-  $('#mApply').onclick = () => { try { data = JSON.parse($('#mData').value); show(); } catch { toast('数据格式不对：要是 JSON', true); } };
+  $('#mApply').onclick = () => { try { data = JSON.parse(editor.value); show(); } catch { toast('数据格式不对：要是 JSON', true); } };
   $('#mDelCustom', b) && ($('#mDelCustom', b).onclick = async () => {
     if (!await odConfirm('删除自定义版式？', `「${l.label}」（${name}）的原文件将移入 _work/custom_trash/。`, '删除版式', {danger:true})) return;
     try {
@@ -2732,7 +2893,7 @@ applyTheme();
   let tab = 'home'; try { tab = localStorage.getItem('od-tab') || 'home'; } catch {}
   if (!$(`.top nav button[data-tab="${tab}"]`) || $(`.top nav button[data-tab="${tab}"]`).style.display === 'none') tab = 'home';
   {
-    showTab(linked?'projects':tab);
+    showTab(linked?'projects':tab, !!LIB);
     if (!linked && ui.scroll && ui.tab === tab) { let n = 0; const go = () => { if (document.documentElement.scrollHeight > ui.scroll + innerHeight * 0.5 || n++ > 20) scrollTo(0, ui.scroll); else setTimeout(go, 150); }; setTimeout(go, 200); }
   }
   addEventListener('beforeunload', () => { try { localStorage.setItem('od-ui', JSON.stringify({ tab: state.tab, scroll: scrollY, bdFit: state.bdFit, bdCreator: state.bdCreator, bdSort: state.bdSort, sub: state.sub })); } catch {} });

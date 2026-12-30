@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz bullet-chart \"Q3 Scorecard\" {\n  kpi \"Revenue\" 74 90\n  kpi \"NPS\" 61 55\n  kpi \"Uptime\" 99.5 99.9\n  kpi \"Hiring\" 6 10\n}"};

@@ -3,7 +3,7 @@
 **配画面先看 `layout_guide.md`（按句子意图挑版式）**，这里查变量。写导演稿时 `visual.layout` 只能填下面的英文名；`visual.data` 的键只能用该版式列出的变量 id。
 值是数组 / 对象的变量，直接写 JSON（不要写成字符串）。`bg` 一般不填（工作台自己定）。
 
-共 228 个版式、33 个风格包。
+共 816 个版式、33 个风格包。
 
 ## 版式
 
@@ -474,15 +474,6 @@
 - 用途：几项数据横向比大小　例句：「三个平台的完播率：小红书 42%，抖音 31%，B 站 58%。」（意图：数据趋势 / 占比 / 排名 / 规模）
 - 示例：`motion/templates/data-bar/examples/apex-big.json`, `motion/templates/data-bar/examples/apex-downloads.json`
 
-### data-blocks（方块堆数据）
-- `title`：标题　默认：`两种做法，谁先赢`
-- `labels`：横轴 JSON：["…"] 3–8 个　默认：`["1月", "2月", "3月", "4月", "5月", "6月"]`
-- `a`：第一组 JSON：{name, values: [...]}　默认：`{"name": "手动剪", "values": [4, 4, 5, 5, 5, 6]}`
-- `b`：第二组 JSON：{name, values: [...]}　默认：`{"name": "用工作台", "values": [1, 2, 4, 6, 9, 12]}`
-- `cross`：反超那一格的标注（可空）　默认：`4 月反超`
-- 用途：两组数据一年年堆高，看谁反超　例句：「第三年，视频收入第一次超过了图文。」（意图：数据趋势 / 占比 / 排名 / 规模、成长 / 升级 / 进度 / 坚持）
-- 示例：`motion/templates/data-blocks/examples/vs.json`
-
 ### data-story（折线趋势）
 - `title`：标题　默认：`Apex Dashboard 下载量`
 - `points`：数据 JSON：[{x, y}]，4–12 个　默认：`[{"x": "1月", "y": 3}, {"x": "3月", "y": 8}, {"x": "5月", "y": 15}, {"x": "7月", "y": 26}, {"x": "9月", "y": 41}, {"x": "11月", "y": 68}]`
@@ -490,14 +481,6 @@
 - `notes`：标注 JSON：[{at: 第几个点(从1数), text}]　默认：`[{"at": 3, "text": "上了插件市场首页"}, {"at": 6, "text": "出了视频教程"}]`
 - 用途：一条折线讲涨跌，标出拐点　例句：「粉丝在第三个月突然涨起来，就是因为这条视频。」（意图：数据趋势 / 占比 / 排名 / 规模）
 - 示例：`motion/templates/data-story/examples/apex-growth.json`
-
-### data-stripes（色条数据）
-- `title`：标题　默认：`我这一年每周的发布数`
-- `values`：数据 JSON：[数字…] 8–60 个　默认：`[1, 0, 2, 1, 1, 2, 3, 2, 1, 3, 4, 3, 2, 4, 5, 4, 3, 5, 6, 5, 7, 6, 5, 8, 7, 9, 8, 10, 9, 12]`
-- `labels`：两端标签 JSON：[左, 右]（可空）　默认：`["1 月", "12 月"]`
-- `notes`：标注 JSON：[{at: 第几根（从 0 开始）, text}] 0–3 条　默认：`[{"at": 13, "text": "开始用 Bot"}, {"at": 29, "text": "一周 12 条"}]`
-- 用途：一长串数据（每天 / 每月）用色条深浅讲故事　例句：「这是我一整年的更新记录，颜色越深更得越多。」（意图：数据趋势 / 占比 / 排名 / 规模）
-- 示例：`motion/templates/data-stripes/examples/weekly.json`
 
 ### deal-agenda（洗牌发章节）
 - `title`：短标题　默认：`听力卡在哪一步？`
@@ -538,24 +521,11 @@
 - 用途：几条线索用红线连起来，推出一个结论　例句：「播放量低、完播率低、点赞也低，线索都指向一个地方：开头。」（意图：原因分析 / 推导 / 拆问题、证据 / 辟谣 / 核对 / 揭秘）
 - 示例：`motion/templates/detective-board/examples/bot-off-track.json`
 
-### dither-print（点阵逐行打印）
-- `text`：月球图下方印的一行字（可空，短）　默认：`LUNA 9 · 月面`
-- `caption`：下面一句（可空）　默认：`1966 年，第一张月面近照就是这么传回来的`
-- `header`：顶部纸条字（可空）　默认：`FAX · 收到 1 页`
-- 用途：讲历史、老照片、第一次传回来的画面　例句：「1966 年，第一张月球近照就是这样一行行传回地球的。」（意图：讲故事 / 场景 / 人物）
-- 示例：`motion/templates/dither-print/examples/moon.json`
-
 ### dot-bridge（圆点接力转场）
 - `previous`：上段关键词，8 字内　默认：`怎么选书`
 - `next`：下段关键词，8 字内　默认：`怎么读完`
 - 用途：用一个圆点扩散成点阵，再收进下一段标题。适合两个短概念之间的节奏切换　例句：「说完怎么选书，再说怎么读。」（意图：转场 / 章节切换、节奏点 / 调侃 / 情绪起伏）
 - 示例：`motion/templates/dot-bridge/examples/demo.json`
-
-### double-exposure（双重曝光）
-- `words`：剪影里依次浮现的词 JSON：["…"] 2–4 个　默认：`["山", "海", "城市", "下一个作品"]`
-- `caption`：最后一句（可空）　默认：`你看过的，都会变成你做的`
-- 用途：讲人和经历、灵感来源，偏抒情　例句：「你看过的每一部作品，最后都会变成你做出来的样子。」（意图：金句 / 观点 / 结论、讲故事 / 场景 / 人物）
-- 示例：`motion/templates/double-exposure/examples/seen.json`
 
 ### dual-stat（双数字）
 - `items`：数字 JSON：[{icon, value, suffix?, label}]（1–3 个；icon 写 1–2 个字或 emoji）　默认：`[{"icon": "✳", "value": "2400", "suffix": "次", "label": "工具调用"}, {"icon": "▶", "value": "500", "suffix": "+次", "label": "脚本运行"}]`
@@ -571,6 +541,884 @@
 - `note`：可选说明　默认：`示意：播放头扫过后，画面从出镜切到录屏。`
 - 用途：用示意时间轴讲口播、字幕和画面片段的入点。播放头沿统一时间尺扫过 2–4 条轨；适合复盘剪辑决策　例句：「这一刻先落字幕，再从下一拍切到录屏。」（意图：演示操作（没有录屏时）、叠在录屏 / 实拍上）
 - 示例：`motion/templates/editing-tracks/examples/demo.json`
+
+### effects-attention-indicators（注意力指示组合）
+- `props`：可编辑数据（JSON）　默认：`{"title": "让观众看这里"}`
+- 用途：注意力指示组合，文字与数据可在 props 中编辑　例句：「注意力指示组合」（意图：证据 / 辟谣 / 核对 / 揭秘）
+- 示例：`motion/templates/effects-attention-indicators/examples/editable.json`
+
+### effects-bar-chart-race（动态排名条形图）
+- `props`：可编辑的 JSON 数据　默认：`{"title": "每周阅读时长", "ticks": ["第 1 周", "第 2 周", "第 3 周", "第 4 周", "第 5 周", "第 6 周"], "series": [{"label": "原著", "color": "#4cc9f0", "values": [18, 21, 28, 36…`
+- 用途：动态排名条形图，通过 props 改示例数据　例句：「每周阅读时长」（意图：数据趋势 / 占比 / 排名 / 规模）
+- 示例：`motion/templates/effects-bar-chart-race/examples/editable.json`
+
+### effects-bubble-pack（圆团占比图）
+- `props`：可编辑数据（JSON）　默认：`{"title": "阅读时间分配", "subtitle": "面积代表相对份额"}`
+- 用途：圆团占比图，文字与数据可在 props 中编辑　例句：「圆团占比图」（意图：数据趋势 / 占比 / 排名 / 规模）
+- 示例：`motion/templates/effects-bubble-pack/examples/editable.json`
+
+### effects-bullet-pop-list（要点逐条弹入）
+- `props`：可编辑的 JSON 数据　默认：`{"title": "读原文的三个动作", "kicker": "阅读方法", "items": [{"text": "先连读", "note": "先找主语和动作"}, {"text": "再回看", "note": "标出影响理解的词"}, {"text": "试着复述", "note": "用自己的话讲一遍…`
+- 用途：要点逐条弹入，通过 props 改示例数据　例句：「读原文的三个动作」（意图：列清单 / 盘点几个）
+- 示例：`motion/templates/effects-bullet-pop-list/examples/editable.json`
+
+### effects-chapter-divider（章节合页）
+- `props`：可编辑的 JSON 数据　默认：`{"number": "02", "title": "进入下一章", "subtitle": "从理解到复述"}`
+- 用途：章节合页，通过 props 改示例数据　例句：「进入下一章」（意图：转场 / 章节切换）
+- 示例：`motion/templates/effects-chapter-divider/examples/editable.json`
+
+### effects-char-drop-spring（字符落下回弹）
+- `props`：可编辑的 JSON 数据　默认：`{"text": "起跑", "eyebrow": "本期练习"}`
+- 用途：字符落下回弹，通过 props 改示例数据　例句：「None」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/effects-char-drop-spring/examples/editable.json`
+
+### effects-checklist-ticks（清单逐项打勾）
+- `props`：可编辑的 JSON 数据　默认：`{"title": "保存前检查", "items": ["素材来源已记录", "字幕与画面同步", "导出尺寸符合要求", "片尾信息已更新"]}`
+- 用途：清单逐项打勾，通过 props 改示例数据　例句：「保存前检查」（意图：列清单 / 盘点几个）
+- 示例：`motion/templates/effects-checklist-ticks/examples/editable.json`
+
+### effects-chord-diagram（弦带关系图）
+- `props`：可编辑数据（JSON）　默认：`{"title": "用户接下来去了哪里", "subtitle": "弦带表示不同入口的流量关系"}`
+- 用途：弦带关系图，文字与数据可在 props 中编辑　例句：「弦带关系图」（意图：框架 / 层级 / 组成 / 原理）
+- 示例：`motion/templates/effects-chord-diagram/examples/editable.json`
+
+### effects-cinematic-tech-intro（科技字标开场）
+- `props`：可编辑数据（JSON）　默认：`{"title": "FIELD NOTES", "subtitle": "从观察到记录"}`
+- 用途：科技字标开场，文字与数据可在 props 中编辑　例句：「科技字标开场」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/effects-cinematic-tech-intro/examples/editable.json`
+
+### effects-count-up-stat（关键数字递增）
+- `props`：可编辑的 JSON 数据　默认：`{"label": "已完成的阅读笔记", "caption": "截至本周", "value": 128, "prefix": "", "suffix": " 条"}`
+- 用途：关键数字递增，通过 props 改示例数据　例句：「已完成的阅读笔记」（意图：一个关键数字）
+- 示例：`motion/templates/effects-count-up-stat/examples/editable.json`
+
+### effects-countdown-leader（胶片倒数场记）
+- `props`：可编辑的 JSON 数据　默认：`{"from": 3, "finalWord": "开录", "grain": false}`
+- 用途：胶片倒数场记，通过 props 改示例数据　例句：「None」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/effects-countdown-leader/examples/editable.json`
+
+### effects-css-card-flip（空间双面翻卡）
+- `props`：可编辑的 JSON 数据　默认：`{"front": {"eyebrow": "修改前", "title": "逐字查词", "body": "读一句停一次"}, "back": {"eyebrow": "修改后", "title": "先读完一段", "body": "保留理解所需的线索"}}`
+- 用途：空间双面翻卡，通过 props 改示例数据　例句：「None」（意图：二选一对比 / 前后变化）
+- 示例：`motion/templates/effects-css-card-flip/examples/editable.json`
+
+### effects-device-rise（设备立体升起）
+- `props`：可编辑数据（JSON）　默认：`{"headline": "亮相", "subhead": "打开移动阅读新视角"}`
+- 用途：设备立体升起，文字与数据可在 props 中编辑　例句：「设备立体升起」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/effects-device-rise/examples/editable.json`
+
+### effects-donut-progress（环形进度组）
+- `title`：图表标题　默认：`本周输入进度`
+- `items`：指标数组，每项为名称与 0 至 100 数值　默认：`[["阅读", 82], ["听力", 64], ["复盘", 40]]`
+- 用途：多指标完成率并排揭晓　例句：「本周输入进度」（意图：数据趋势 / 占比 / 排名 / 规模）
+- 示例：`motion/templates/effects-donut-progress/examples/custom.json`
+
+### effects-extruded-text（立体厚字摇摆）
+- `props`：可编辑的 JSON 数据　默认：`{"text": "立体", "caption": "文字在空间中转动"}`
+- 用途：立体厚字摇摆，通过 props 改示例数据　例句：「None」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/effects-extruded-text/examples/editable.json`
+
+### effects-force-network（力导向关系网络）
+- `props`：可编辑数据（JSON）　默认：`{"title": "模块关联图", "subtitle": "连线表示依赖关系"}`
+- 用途：力导向关系网络，文字与数据可在 props 中编辑　例句：「力导向关系网络」（意图：框架 / 层级 / 组成 / 原理）
+- 示例：`motion/templates/effects-force-network/examples/editable.json`
+
+### effects-freeze-trail（文字时间拖影）
+- `props`：可编辑数据（JSON）　默认：`{"word": "GO", "caption": "一帧快照接续另一帧"}`
+- 用途：文字时间拖影，文字与数据可在 props 中编辑　例句：「文字时间拖影」（意图：节奏点 / 调侃 / 情绪起伏）
+- 示例：`motion/templates/effects-freeze-trail/examples/editable.json`
+
+### effects-glitch-text（文字错色抖动）
+- `props`：可编辑数据（JSON）　默认：`{"text": "SIGNAL", "subtitle": "信号正恢复"}`
+- 用途：文字错色抖动，文字与数据可在 props 中编辑　例句：「文字错色抖动」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/effects-glitch-text/examples/editable.json`
+
+### effects-gradient-text-sweep（流动渐变标题）
+- `props`：可编辑的 JSON 数据　默认：`{"title": "渐变", "subtitle": "色带扫过字面"}`
+- 用途：流动渐变标题，通过 props 改示例数据　例句：「渐变」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/effects-gradient-text-sweep/examples/editable.json`
+
+### effects-headline-highlight（报纸标题划重点）
+- `props`：可编辑的 JSON 数据　默认：`{"kicker": "读原文", "headline": [{"text": "先找主句", "highlight": true}, {"text": "，再读修饰部分", "highlight": false}], "byline": "阅读练习", "meta": "本期示例"}`
+- 用途：报纸标题划重点，通过 props 改示例数据　例句：「None」（意图：证据 / 辟谣 / 核对 / 揭秘）
+- 示例：`motion/templates/effects-headline-highlight/examples/editable.json`
+
+### effects-kinetic-word-reveal（短词错拍入场）
+- `props`：可编辑的 JSON 数据　默认：`{"words": ["读懂", "再", "复述"]}`
+- 用途：短词错拍入场，通过 props 改示例数据　例句：「None」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/effects-kinetic-word-reveal/examples/editable.json`
+
+### effects-line-chart-draw（折线随时间描出）
+- `props`：可编辑的 JSON 数据　默认：`{"title": "近六周阅读量", "labels": ["一", "二", "三", "四", "五", "六"], "values": [8, 12, 10, 17, 23, 28], "unit": "页"}`
+- 用途：折线随时间描出，通过 props 改示例数据　例句：「近六周阅读量」（意图：数据趋势 / 占比 / 排名 / 规模）
+- 示例：`motion/templates/effects-line-chart-draw/examples/editable.json`
+
+### effects-metaball-goo（液态圆团融合）
+- `props`：可编辑数据（JSON）　默认：`{"title": "聚合", "caption": "多个节点汇向同一中心"}`
+- 用途：液态圆团融合，文字与数据可在 props 中编辑　例句：「液态圆团融合」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/effects-metaball-goo/examples/editable.json`
+
+### effects-orbit-system（多层轨道运行）
+- `props`：可编辑数据（JSON）　默认：`{"bodies": [{"name": "内环", "color": "#77A8E9", "radius": 206, "size": 30, "speed": 2.6, "phase": 0.4}, {"name": "外环", "color": "#F4BA62", "radius": 422, "siz…`
+- 用途：多层轨道运行，文字与数据可在 props 中编辑　例句：「多层轨道运行」（意图：框架 / 层级 / 组成 / 原理）
+- 示例：`motion/templates/effects-orbit-system/examples/editable.json`
+
+### effects-parallax-layers（多层景深视差）
+- `props`：可编辑数据（JSON）　默认：`{"title": "DEPTH", "subtitle": "视觉距离随镜头平移"}`
+- 用途：多层景深视差，文字与数据可在 props 中编辑　例句：「多层景深视差」（意图：讲故事 / 场景 / 人物）
+- 示例：`motion/templates/effects-parallax-layers/examples/editable.json`
+
+### effects-particle-field（粒子氛围场）
+- `props`：可编辑数据（JSON）　默认：`{"title": "NIGHT", "subtitle": "微光随空间漂移"}`
+- 用途：粒子氛围场，文字与数据可在 props 中编辑　例句：「粒子氛围场」（意图：讲故事 / 场景 / 人物）
+- 示例：`motion/templates/effects-particle-field/examples/editable.json`
+
+### effects-quote-slam（引言逐行入场）
+- `props`：可编辑的 JSON 数据　默认：`{"quote": "把复杂的问题\n拆成可验证的小步。", "author": "创作手记", "role": "第 2 章"}`
+- 用途：引言逐行入场，通过 props 改示例数据　例句：「None」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/effects-quote-slam/examples/editable.json`
+
+### effects-sankey-flow（双列桑基流）
+- `title`：图表标题　默认：`新读者从哪来，读到哪`
+- `left`：来源名称数组　默认：`["搜索", "推荐", "社群"]`
+- `right`：去向名称数组　默认：`["入门文章", "进阶文章", "收藏待读"]`
+- `matrix`：按来源排列的非负数矩阵，每列对应一个去向　默认：`[[38, 11, 6], [14, 13, 14], [5, 8, 12]]`
+- 用途：显示来源如何分流到不同去向　例句：「新读者从哪来，读到哪」（意图：流程 / 步骤 / 工作流）
+- 示例：`motion/templates/effects-sankey-flow/examples/custom.json`
+
+### effects-split-flap-board（机械看板翻字）
+- `props`：可编辑的 JSON 数据　默认：`{"title": "发车预告", "rows": [{"label": "09:15", "value": "NORTH"}, {"label": "10:40", "value": "SOUTH"}, {"label": "12:05", "value": "EAST"}]}`
+- 用途：机械看板翻字，通过 props 改示例数据　例句：「发车预告」（意图：新闻 / 资讯 / 发布）
+- 示例：`motion/templates/effects-split-flap-board/examples/editable.json`
+
+### effects-stat-slam（数字撞入落版）
+- `props`：可编辑的 JSON 数据　默认：`{"stat": "73%", "context": "本周复习完成率", "source": "来源为自建示例数据"}`
+- 用途：数字撞入落版，通过 props 改示例数据　例句：「None」（意图：一个关键数字）
+- 示例：`motion/templates/effects-stat-slam/examples/editable.json`
+
+### effects-step-progress（流程节点依次点亮）
+- `props`：可编辑的 JSON 数据　默认：`{"title": "从录制到成片", "steps": [{"label": "录制", "detail": "保留原始素材"}, {"label": "粗剪", "detail": "先定叙事顺序"}, {"label": "包装", "detail": "补字幕和动效"}, {"label": "导出", …`
+- 用途：流程节点依次点亮，通过 props 改示例数据　例句：「从录制到成片」（意图：流程 / 步骤 / 工作流）
+- 示例：`motion/templates/effects-step-progress/examples/editable.json`
+
+### effects-streamgraph（河流趋势图）
+- `props`：可编辑数据（JSON）　默认：`{"title": "团队投入随时间变化", "subtitle": "色带厚度表示各项用量"}`
+- 用途：河流趋势图，文字与数据可在 props 中编辑　例句：「河流趋势图」（意图：数据趋势 / 占比 / 排名 / 规模）
+- 示例：`motion/templates/effects-streamgraph/examples/editable.json`
+
+### effects-subscribe-button（关注按钮反馈）
+- `props`：可编辑数据（JSON）　默认：`{"channel": "阅读手记", "subscribers": "每周更新", "label": "关注", "subscribedLabel": "已关注"}`
+- 用途：关注按钮反馈，文字与数据可在 props 中编辑　例句：「关注按钮反馈」（意图：引导关注 / 导流 / 下期）
+- 示例：`motion/templates/effects-subscribe-button/examples/editable.json`
+
+### effects-sunburst-rings（旭日分层图）
+- `title`：图表标题　默认：`输入时间花在哪`
+- `groups`：分组数组，每组为名称与子项数组，子项为名称和正数　默认：`[["听力", [["访谈", 35], ["播客", 30]]], ["阅读", [["新闻", 20], ["原著", 15]]]]`
+- 用途：分解总量与二级分类的占比　例句：「输入时间花在哪」（意图：数据趋势 / 占比 / 排名 / 规模）
+- 示例：`motion/templates/effects-sunburst-rings/examples/custom.json`
+
+### effects-text-mask-reveal（字内流光遮罩）
+- `props`：可编辑的 JSON 数据　默认：`{"title": "光影", "caption": "从字形里看见流动"}`
+- 用途：字内流光遮罩，通过 props 改示例数据　例句：「光影」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/effects-text-mask-reveal/examples/editable.json`
+
+### effects-text-scramble（字符扰动复原）
+- `props`：可编辑的 JSON 数据　默认：`{"text": "READ", "subtitle": "替换字符后还原原字"}`
+- 用途：字符扰动复原，通过 props 改示例数据　例句：「None」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/effects-text-scramble/examples/editable.json`
+
+### effects-typewriter-terminal（终端命令逐行打出）
+- `props`：可编辑的 JSON 数据　默认：`{"lines": [{"prompt": ">", "text": "open workspace", "color": "#f2f2f4"}, {"text": "workspace ready", "color": "#82eed6"}, {"prompt": ">", "text": "load note…`
+- 用途：终端命令逐行打出，通过 props 改示例数据　例句：「None」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/effects-typewriter-terminal/examples/editable.json`
+
+### effects-versus-table（双列对照揭示）
+- `props`：可编辑的 JSON 数据　默认：`{"title": "泛读和精读", "kicker": "两种输入方式", "left": {"heading": "泛读", "rows": ["快速浏览", "抓大意", "允许跳词"], "color": "#ff5c39", "good": false}, "right": {"heading": "精…`
+- 用途：双列对照揭示，通过 props 改示例数据　例句：「泛读和精读」（意图：二选一对比 / 前后变化）
+- 示例：`motion/templates/effects-versus-table/examples/editable.json`
+
+### effects-viz-gallery--area（图解 · Area chart）
+- `source`：图解数据 (EDD)　默认：`viz area "Storage Used" {
+  yTitle: "TB"
+  item "2021" 14
+  item "2022" 22
+  item "2023" 31
+  item "2024" 52
+  item "2025" 78
+}`
+- 用途：Area chart，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--balance（图解 · Balance）
+- `source`：图解数据 (EDD)　默认：`viz balance "Work-Life Balance" {
+  side "Career Growth" {
+    item "Promotions" { icon: trend-up }
+    item "Learning" { icon: book }
+  }
+  side "Personal W…`
+- 用途：Balance，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：二选一对比 / 前后变化）
+
+### effects-viz-gallery--bar（图解 · Bar chart）
+- `source`：图解数据 (EDD)　默认：`viz bar "Revenue by Quarter" {
+  yTitle: "Revenue ($k)"
+  item "Q1" 120
+  item "Q2" 180
+  item "Q3" 150
+  item "Q4" 240
+}`
+- 用途：Bar chart，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--bar-horizontal（图解 · Bar — horizontal）
+- `source`：图解数据 (EDD)　默认：`viz bar-horizontal "Team Capacity" {
+  item "Engineering" 34 { icon: gear }
+  item "Design" 12 { icon: heart }
+  item "Marketing" 18 { icon: megaphone }
+  it…`
+- 用途：Bar — horizontal，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--bottleneck（图解 · Bottleneck）
+- `source`：图解数据 (EDD)　默认：`viz bottleneck "Review Bottleneck" {
+  in: "30 PRs/week"
+  out: "8 merged"
+  neck: "Two reviewers"
+}`
+- 用途：Bottleneck，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--bridge（图解 · Bridge）
+- `source`：图解数据 (EDD)　默认：`viz bridge "Migration Plan" {
+  from "Legacy stack" "Monolith on VMs"
+  to "New platform" "Services on Kubernetes"
+  item "Extract auth"
+  item "Move billing…`
+- 用途：Bridge，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：原因分析 / 推导 / 拆问题）
+
+### effects-viz-gallery--bullet-chart（图解 · Bullet chart）
+- `source`：图解数据 (EDD)　默认：`viz bullet-chart "Q3 Scorecard" {
+  kpi "Revenue" 74 90
+  kpi "NPS" 61 55
+  kpi "Uptime" 99.5 99.9
+  kpi "Hiring" 6 10
+}`
+- 用途：Bullet chart，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--bullseye（图解 · Bullseye）
+- `source`：图解数据 (EDD)　默认：`viz bullseye "Target Market" {
+  item "Addressable market" "Everyone who could buy" { icon: globe }
+  item "Serviceable market" "Who we can reach today" { ic…`
+- 用途：Bullseye，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--business-model-canvas（图解 · Business Model Canvas）
+- `source`：图解数据 (EDD)　默认：`viz business-model-canvas "EDodo, Inc." {
+  partners { item "Cloud provider"; item "Design agencies" }
+  activities { item "Engine development"; item "Commun…`
+- 用途：Business Model Canvas，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--challenges（图解 · Challenges）
+- `source`：图解数据 (EDD)　默认：`viz challenges "Path to Launch" {
+  from "Prototype" "Works on my machine"
+  to "Production" "Reliable for everyone"
+  item "Security review" "Close the audi…`
+- 用途：Challenges，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：原因分析 / 推导 / 拆问题）
+
+### effects-viz-gallery--clouds（图解 · Clouds）
+- `source`：图解数据 (EDD)　默认：`viz clouds "What We Heard" {
+  item "Onboarding is confusing" { icon: warning }
+  item "Docs are loved" { icon: heart }
+  item "Pricing feels fair" { icon: d…`
+- 用途：Clouds，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：列清单 / 盘点几个）
+
+### effects-viz-gallery--converge（图解 · Converge）
+- `source`：图解数据 (EDD)　默认：`viz converge "Strategy Inputs" {
+  item "Customer interviews" { icon: chat }
+  item "Usage analytics" { icon: chart }
+  item "Market research" { icon: search…`
+- 用途：Converge，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--cycle（图解 · Cycle）
+- `source`：图解数据 (EDD)　默认：`viz cycle "Build-Measure-Learn" {
+  item "Build" "Ship the smallest useful slice" { icon: gear }
+  item "Measure" "Watch real usage, not opinions" { icon: ch…`
+- 用途：Cycle，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：流程 / 步骤 / 工作流）
+
+### effects-viz-gallery--decision（图解 · Decision）
+- `source`：图解数据 (EDD)　默认：`viz decision "Where should we deploy?" {
+  item "Cloud" "Fastest to start, elastic scale" { icon: cloud }
+  item "On-prem" "Full control, higher ops load" { …`
+- 用途：Decision，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：二选一对比 / 前后变化）
+
+### effects-viz-gallery--decision-tree（图解 · Decision tree）
+- `source`：图解数据 (EDD)　默认：`viz decision-tree "Should we build it?" {
+  item "Build or buy?" {
+    item "Core to product?" { when: "build" } {
+      item "Build in-house" { when: "yes",…`
+- 用途：Decision tree，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：二选一对比 / 前后变化）
+
+### effects-viz-gallery--dialogue（图解 · Dialogue）
+- `source`：图解数据 (EDD)　默认：`viz dialogue "Discovery Call" {
+  a: "Customer"
+  b: "Sales"
+  msg "We spend hours copying data between tools." { speaker: a }
+  msg "What would change if th…`
+- 用途：Dialogue，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--diverge（图解 · Diverge）
+- `source`：图解数据 (EDD)　默认：`viz diverge "How might we grow?" {
+  item "New markets" "Expand geographically" { icon: globe }
+  item "New products" "Adjacent use cases" { icon: bulb }
+  i…`
+- 用途：Diverge，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--domino（图解 · Domino）
+- `source`：图解数据 (EDD)　默认：`viz domino "How the Outage Spread" {
+  item "Config typo" "Deployed on Friday"
+  item "Cache stampede"
+  item "API brownout"
+  item "Checkout down" "43 minut…`
+- 用途：Domino，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：原因分析 / 推导 / 拆问题）
+
+### effects-viz-gallery--drop-off（图解 · Drop-off）
+- `source`：图解数据 (EDD)　默认：`viz drop-off "Signup Funnel Loss" {
+  item "Visit" 100 { icon: eye }
+  item "Sign up" 42 { icon: user }
+  item "Activate" 18 { icon: check }
+}`
+- 用途：Drop-off，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--dumbbell-horizontal（图解 · Dumbbell — horizontal）
+- `source`：图解数据 (EDD)　默认：`viz dumbbell-horizontal "Goal Progress" {
+  item "Docs coverage" 80 "80%"
+  item "Test coverage" 65 "65%"
+  item "Accessibility" 90 "90%"
+  item "Performance…`
+- 用途：Dumbbell — horizontal，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--dumbbell-vertical（图解 · Dumbbell — vertical）
+- `source`：图解数据 (EDD)　默认：`viz dumbbell-vertical "Year over Year" {
+  item "Speed Score" "+15%" { icon: rocket, detail: "Increased from 70 to 85." }
+  item "Retention" "+8%" { icon: he…`
+- 用途：Dumbbell — vertical，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--ecosystem（图解 · Ecosystem）
+- `source`：图解数据 (EDD)　默认：`viz ecosystem "Platform" {
+  center "EDodo Core" { icon: gear }
+  ring "Builders" {
+    item "Plugin devs" { icon: wrench }
+    item "Template authors" { ico…`
+- 用途：Ecosystem，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--fishbone（图解 · Fishbone）
+- `source`：图解数据 (EDD)　默认：`viz fishbone "Why Releases Slip" {
+  bone "People" { item "Training gaps"; item "Turnover" }
+  bone "Process" { item "No code review"; item "Manual QA" }
+  b…`
+- 用途：Fishbone，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：原因分析 / 推导 / 拆问题）
+
+### effects-viz-gallery--flowchart（图解 · Flowchart）
+- `source`：图解数据 (EDD)　默认：`viz flowchart "Content Publishing" {
+  direction: right
+  item "Draft" "Outline, then a first pass" { icon: doc }
+  item "Review" "Editor and one peer" { ico…`
+- 用途：Flowchart，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：流程 / 步骤 / 工作流）
+
+### effects-viz-gallery--flywheel（图解 · Flywheel）
+- `source`：图解数据 (EDD)　默认：`viz flywheel "Marketplace Flywheel" {
+  center: "Growth"
+  item "More sellers" { icon: users }
+  item "More selection" { icon: star }
+  item "More buyers" { …`
+- 用途：Flywheel，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--funnel（图解 · Funnel）
+- `source`：图解数据 (EDD)　默认：`viz funnel "Sales Funnel" {
+  input: "Potential customers"
+  output: "Closed deals"
+  item "Awareness" 5000
+  item "Interest" 1800
+  item "Evaluation" 420
+  …`
+- 用途：Funnel，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--gantt（图解 · Gantt）
+- `source`：图解数据 (EDD)　默认：`viz gantt "Release Plan" {
+  scale: ["Wk 1", "Wk 2", "Wk 3", "Wk 4", "Wk 5", "Wk 6"]
+  deadline: 5
+  task "Design" 0 1.5
+  task "Build" 1 3.5
+  task "QA" 3 4…`
+- 用途：Gantt，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：流程 / 步骤 / 工作流）
+
+### effects-viz-gallery--gauge（图解 · Gauge）
+- `source`：图解数据 (EDD)　默认：`viz gauge "System Health" {
+  value: 87
+  label: "Uptime score"
+}`
+- 用途：Gauge，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--head-thoughts（图解 · Head thoughts）
+- `source`：图解数据 (EDD)　默认：`viz head-thoughts "Inside the Customer's Head" {
+  who: "Your customer"
+  item "Will this save me time?" { icon: clock }
+  item "Can I trust it?" { icon: shi…`
+- 用途：Head thoughts，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：列清单 / 盘点几个）
+
+### effects-viz-gallery--heatmap（图解 · Heatmap）
+- `source`：图解数据 (EDD)　默认：`viz heatmap "Incidents per Service" {
+  cols: ["Q1", "Q2", "Q3", "Q4"]
+  row "API" [3, 5, 2, 1]
+  row "Web" [1, 2, 1, 0]
+  row "Billing" [4, 6, 5, 2]
+  row "…`
+- 用途：Heatmap，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--hex-cluster（图解 · Hex cluster）
+- `source`：图解数据 (EDD)　默认：`viz hex-cluster "What makes a healthy team" {
+  center "Team Health" { icon: heart }
+  item "Clarity" { icon: target }
+  item "Trust" { icon: handshake }
+  i…`
+- 用途：Hex cluster，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--hole（图解 · Hole）
+- `source`：图解数据 (EDD)　默认：`viz hole "Technical Debt Trap" {
+  pit: "Shortcuts"
+  ladder: "Refactor sprints"
+  caption: "Every shortcut digs it deeper"
+}`
+- 用途：Hole，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--iceberg（图解 · Iceberg）
+- `source`：图解数据 (EDD)　默认：`viz iceberg "Project Effort" {
+  above "The demo" "What stakeholders see" { icon: eye }
+  below "Testing & hardening" "Edge cases, monitoring, rollback"
+  be…`
+- 用途：Iceberg，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--impact（图解 · Impact）
+- `source`：图解数据 (EDD)　默认：`viz impact "Faster Releases" {
+  cause "Weekly ship cadence" { icon: rocket }
+  item "Happier customers" "Fixes land in days, not months" { icon: heart }
+  i…`
+- 用途：Impact，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--journey（图解 · Journey）
+- `source`：图解数据 (EDD)　默认：`viz journey "User Journey" {
+  item "Discover" "Finds us via search or a friend"
+  item "Try" "Signs up for the free tier"
+  item "Adopt" "Invites the team, …`
+- 用途：Journey，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：流程 / 步骤 / 工作流）
+
+### effects-viz-gallery--kanban（图解 · Kanban）
+- `source`：图解数据 (EDD)　默认：`viz kanban "Sprint 12" {
+  column "To do" {
+    item "Rate limiting"
+    item "Billing webhooks"
+    item "Dark mode"
+  }
+  column "Doing" {
+    item "Checko…`
+- 用途：Kanban，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：流程 / 步骤 / 工作流）
+
+### effects-viz-gallery--key-ideas（图解 · Key ideas）
+- `source`：图解数据 (EDD)　默认：`viz key-ideas "Retreat Themes" {
+  item "Focus" "Fewer projects, finished properly"
+  item "Craft" "Raise the quality bar everywhere"
+  item "Speed" "Ship we…`
+- 用途：Key ideas，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：列清单 / 盘点几个）
+
+### effects-viz-gallery--lens（图解 · Lens）
+- `source`：图解数据 (EDD)　默认：`viz lens "Research Focus" {
+  item "Interviews" { icon: chat }
+  item "Surveys" { icon: doc }
+  item "Analytics" { icon: chart }
+  output "Insight report" { …`
+- 用途：Lens，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--lighthouse（图解 · Lighthouse）
+- `source`：图解数据 (EDD)　默认：`viz lighthouse "Compliance Guidance" {
+  ship: "Launch plan"
+  item "Data residency" "EU hosting required"
+  item "Audit gaps" "SOC 2 evidence missing"
+  ite…`
+- 用途：Lighthouse，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--line（图解 · Line chart）
+- `source`：图解数据 (EDD)　默认：`viz line "Active Users" {
+  yTitle: "Users"
+  xTitle: "Month"
+  item "Jan" 1200
+  item "Feb" 1350
+  item "Mar" 1600
+  item "Apr" 1580
+  item "May" 1900
+  ite…`
+- 用途：Line chart，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--list（图解 · List）
+- `source`：图解数据 (EDD)　默认：`viz list "Core Values" {
+  item "Ship it" "Progress over polish theater" { icon: rocket }
+  item "Own it" "No one else is coming" { icon: user }
+  item "Say …`
+- 用途：List，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：列清单 / 盘点几个）
+
+### effects-viz-gallery--magnet（图解 · Magnet）
+- `source`：图解数据 (EDD)　默认：`viz magnet "Why Devs Stay" {
+  label: "Developer experience"
+  item "Fast CI" { icon: rocket }
+  item "Clear docs" { icon: book }
+  item "Small PRs" { icon: …`
+- 用途：Magnet，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--milestone-path（图解 · Milestone path）
+- `source`：图解数据 (EDD)　默认：`viz milestone-path "Road to Launch" {
+  item "Prototype" "Q1 — clickable demo"
+  item "Private beta" "Q2 — 20 design partners"
+  item "Pricing" "Q3 — packagi…`
+- 用途：Milestone path，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--mindmap（图解 · Mindmap）
+- `source`：图解数据 (EDD)　默认：`viz mindmap "Product Launch" {
+  item "Marketing" { item "Landing page"; item "Email campaign"; item "Social posts" }
+  item "Engineering" { item "Feature fr…`
+- 用途：Mindmap，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：列清单 / 盘点几个）
+
+### effects-viz-gallery--mindmap-horizontal（图解 · Mindmap — horizontal）
+- `source`：图解数据 (EDD)　默认：`viz mindmap-horizontal "Docs Site Map" {
+  item "Getting started" { item "Install"; item "First diagram" }
+  item "Language" { item "Nodes & edges"; item "St…`
+- 用途：Mindmap — horizontal，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：列清单 / 盘点几个）
+
+### effects-viz-gallery--mindmap-left（图解 · Mindmap — left）
+- `source`：图解数据 (EDD)　默认：`viz mindmap-left "Where Bugs Come From" {
+  item "Unclear specs" { item "Unwritten assumptions"; item "Late scope changes" }
+  item "Thin tests" { item "Unte…`
+- 用途：Mindmap — left，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：列清单 / 盘点几个）
+
+### effects-viz-gallery--mindmap-right（图解 · Mindmap — right）
+- `source`：图解数据 (EDD)　默认：`viz mindmap-right "Onboarding Plan" {
+  item "Week 1" { item "Laptop + accounts"; item "Meet the team"; item "Ship a typo fix" }
+  item "Month 1" { item "Own…`
+- 用途：Mindmap — right，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：列清单 / 盘点几个）
+
+### effects-viz-gallery--mindmap-vertical（图解 · Mindmap — vertical）
+- `source`：图解数据 (EDD)　默认：`viz mindmap-vertical "Engineering Org" {
+  item "Platform" { item "Runtime"; item "Data" }
+  item "Product" { item "Web"; item "Mobile" }
+  item "Quality" { …`
+- 用途：Mindmap — vertical，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：列清单 / 盘点几个）
+
+### effects-viz-gallery--okr（图解 · OKR）
+- `source`：图解数据 (EDD)　默认：`viz okr "Objective: Best-loved dev tool" {
+  kr "NPS above 60" 0.72
+  kr "P95 latency under 200ms" 0.45
+  kr "10k weekly active teams" 0.31
+}`
+- 用途：OKR，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--performance（图解 · Performance）
+- `source`：图解数据 (EDD)　默认：`viz performance "Quarterly KPIs" {
+  summary: "All three programs are trending above target."
+  item "Uptime" 99 "Rolling 90-day availability" { icon: shield…`
+- 用途：Performance，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--personas（图解 · Personas）
+- `source`：图解数据 (EDD)　默认：`viz personas "The Launch Team" {
+  item "The Builder" "Ships fast, hates meetings" { pose: confident, prop: wrench }
+  item "The Skeptic" "Asks the hard ques…`
+- 用途：Personas，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：列清单 / 盘点几个）
+
+### effects-viz-gallery--pestel（图解 · PESTEL）
+- `source`：图解数据 (EDD)　默认：`viz pestel "Market Environment" {
+  item "Political" "Trade policy shifts" { item "Tariff changes" }
+  item "Economic" "Rate environment" { item "Consumer sp…`
+- 用途：PESTEL，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--pie（图解 · Pie chart）
+- `source`：图解数据 (EDD)　默认：`viz pie "Market Share" {
+  item "Alpha" 45
+  item "Beta" 30
+  item "Gamma" 15
+  item "Others" 10
+}`
+- 用途：Pie chart，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--pillar（图解 · Pillar）
+- `source`：图解数据 (EDD)　默认：`viz pillar "Company Pillars" {
+  mission: "A product people trust"
+  item "Trust" "Security and reliability first" { icon: shield }
+  item "Craft" "Quality i…`
+- 用途：Pillar，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--podium（图解 · Podium）
+- `source`：图解数据 (EDD)　默认：`viz podium "Hackathon Winners" {
+  item "Team Rocket" { icon: trophy }
+  item "Null Pointers" { icon: medal }
+  item "Bit Crushers" { icon: medal }
+}`
+- 用途：Podium，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：二选一对比 / 前后变化）
+
+### effects-viz-gallery--porters（图解 · Porter's Five Forces）
+- `source`：图解数据 (EDD)　默认：`viz porters "Industry Forces" {
+  item "Rivalry" "Many similar competitors" { icon: users }
+  item "New entrants" "Low barriers to entry" { icon: rocket }
+  …`
+- 用途：Porter's Five Forces，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--pricing-tiers（图解 · Pricing tiers）
+- `source`：图解数据 (EDD)　默认：`viz pricing-tiers "Plans" {
+  period: "/mo"
+  tier "Starter" 0 {
+    item "3 projects"
+    item "Community support"
+  }
+  tier "Pro" 29 { highlight: true
+   …`
+- 用途：Pricing tiers，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：二选一对比 / 前后变化）
+
+### effects-viz-gallery--prism（图解 · Prism）
+- `source`：图解数据 (EDD)　默认：`viz prism "One Strategy, Many Wins" {
+  input "Platform bet" { icon: diamond }
+  item "Faster features" { icon: rocket }
+  item "Lower costs" { icon: dollar …`
+- 用途：Prism，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--problem-solution（图解 · Problem / solution）
+- `source`：图解数据 (EDD)　默认：`viz problem-solution "Support Overload" {
+  problem "Ticket backlog" "400 open tickets, 3-day replies"
+  solution "Self-serve help center"
+  outcome "Faster …`
+- 用途：Problem / solution，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：原因分析 / 推导 / 拆问题）
+
+### effects-viz-gallery--pros-and-cons（图解 · Pros and cons）
+- `source`：图解数据 (EDD)　默认：`viz pros-and-cons "Remote Work" {
+  pro "No commute time"
+  pro "Global talent pool"
+  pro "Lower office costs"
+  pro "Flexible schedules"
+  con "Harder to o…`
+- 用途：Pros and cons，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：二选一对比 / 前后变化）
+
+### effects-viz-gallery--pyramid（图解 · Pyramid）
+- `source`：图解数据 (EDD)　默认：`viz pyramid "Brand Pyramid" {
+  item "Essence" "One promise"
+  item "Personality" "How we sound and feel"
+  item "Benefits" "What customers get"
+  item "Attr…`
+- 用途：Pyramid，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--quadrant（图解 · Quadrant）
+- `source`：图解数据 (EDD)　默认：`viz quadrant "Prioritization" {
+  xLabels: ["Not urgent", "Urgent"]
+  yLabels: ["Not important", "Important"]
+  item "Schedule" "Plan deliberately" { icon: c…`
+- 用途：Quadrant，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：二选一对比 / 前后变化）
+
+### effects-viz-gallery--quote（图解 · Quote）
+- `source`：图解数据 (EDD)　默认：`viz quote "The best way to predict the future is to invent it." {
+  by: "Alan Kay"
+  pose: presenting
+}`
+- 用途：Quote，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：列清单 / 盘点几个）
+
+### effects-viz-gallery--race（图解 · Race）
+- `source`：图解数据 (EDD)　默认：`viz race "Market Race" {
+  item "Us" "38% share, up 6 pts" 78
+  item "Competitor X" "31% share, flat" 61
+}`
+- 用途：Race，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--radar（图解 · Radar）
+- `source`：图解数据 (EDD)　默认：`viz radar "Platform Assessment" {
+  axis "Security"
+  axis "Performance"
+  axis "Docs"
+  axis "Ecosystem"
+  axis "DX"
+  series "Today" [3, 4, 2, 3, 2]
+  seri…`
+- 用途：Radar，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--relationship（图解 · Relationship）
+- `source`：图解数据 (EDD)　默认：`viz relationship "Product Ecosystem" {
+  center "Platform" { icon: home }
+  item "Mobile app" { icon: phone }
+  item "API" { icon: gear }
+  item "Marketplace…`
+- 用途：Relationship，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：二选一对比 / 前后变化）
+
+### effects-viz-gallery--roadmap-lanes（图解 · Roadmap lanes）
+- `source`：图解数据 (EDD)　默认：`viz roadmap-lanes "2027 Roadmap" {
+  scale: ["Q1", "Q2", "Q3", "Q4"]
+  lane "Platform" {
+    task "SSO + RBAC" 0 1.5
+    task "Audit log" 2 3
+    icon: gear
+…`
+- 用途：Roadmap lanes，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--root-causes（图解 · Root causes）
+- `source`：图解数据 (EDD)　默认：`viz root-causes "Why Releases Slip" {
+  item "Unclear scope" "Requirements change mid-sprint"
+  item "Hidden dependencies" "Teams discover coupling late"
+  i…`
+- 用途：Root causes，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：原因分析 / 推导 / 拆问题）
+
+### effects-viz-gallery--sankey（图解 · Sankey）
+- `source`：图解数据 (EDD)　默认：`viz sankey "Energy Mix" {
+  flow "Coal" -> "Industry" 25
+  flow "Coal" -> "Homes" 10
+  flow "Solar" -> "Homes" 30
+  flow "Solar" -> "Industry" 12
+  flow "Win…`
+- 用途：Sankey，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--sequence（图解 · Sequence）
+- `source`：图解数据 (EDD)　默认：`viz sequence "Customer Onboarding" {
+  item "Sign up" "Create an account with email or SSO."
+  item "Verify" "Confirm the email address."
+  item "Profile" "A…`
+- 用途：Sequence，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：流程 / 步骤 / 工作流）
+
+### effects-viz-gallery--slope-chart（图解 · Slope chart）
+- `source`：图解数据 (EDD)　默认：`viz slope-chart "Ticket Volume" {
+  left: "2026"
+  right: "2027"
+  item "Billing" 340 120
+  item "Onboarding" 210 190
+  item "API" 90 160
+  item "Other" 150 …`
+- 用途：Slope chart，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--spectrum（图解 · Spectrum）
+- `source`：图解数据 (EDD)　默认：`viz spectrum "Working Styles" {
+  item "Introvert" "Recharges alone, deep focus" { icon: book }
+  item "Ambivert" "Adapts to the situation" { icon: scale }
+ …`
+- 用途：Spectrum，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：二选一对比 / 前后变化）
+
+### effects-viz-gallery--stacked-bar（图解 · Stacked bar）
+- `source`：图解数据 (EDD)　默认：`viz stacked-bar "Budget by Quarter" {
+  series "People"
+  series "Tools"
+  series "Marketing"
+  item "Q1" [80, 20, 30]
+  item "Q2" [90, 25, 45]
+  item "Q3" […`
+- 用途：Stacked bar，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--stacked-bar-horizontal（图解 · Stacked bar — horizontal）
+- `source`：图解数据 (EDD)　默认：`viz stacked-bar-horizontal "Department Budgets" {
+  series "Salaries"
+  series "Equipment"
+  series "Travel"
+  item "Engineering" [120000, 30000, 12000]
+  it…`
+- 用途：Stacked bar — horizontal，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-viz-gallery--stairs（图解 · Stairs）
+- `source`：图解数据 (EDD)　默认：`viz stairs "Growth Ladder" {
+  item "Learn" { icon: book }
+  item "Build" { icon: gear }
+  item "Ship" { icon: rocket }
+  item "Scale" { icon: trend-up }
+}`
+- 用途：Stairs，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：流程 / 步骤 / 工作流）
+
+### effects-viz-gallery--swimlane-flow（图解 · Swimlane flow）
+- `source`：图解数据 (EDD)　默认：`viz swimlane-flow "Release Process" {
+  lane "Product" {
+    step "Spec" 0 { icon: doc }
+    step "Sign-off" 3 { icon: check }
+  }
+  lane "Engineering" {
+   …`
+- 用途：Swimlane flow，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：流程 / 步骤 / 工作流）
+
+### effects-viz-gallery--swot（图解 · SWOT）
+- `source`：图解数据 (EDD)　默认：`viz swot "SWOT — Acme Corp" {
+  item "Strengths" {
+    item "Loyal customer base"
+    item "Strong brand recognition"
+  }
+  item "Weaknesses" {
+    item "Sin…`
+- 用途：SWOT，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--table（图解 · Table）
+- `source`：图解数据 (EDD)　默认：`viz table "Plan Comparison" {
+  header "Feature" ["Free", "Pro", "Enterprise"]
+  row "Projects" ["3", "Unlimited", "Unlimited"]
+  row "Members" ["5", "50", "…`
+- 用途：Table，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：二选一对比 / 前后变化）
+
+### effects-viz-gallery--timeline（图解 · Timeline）
+- `source`：图解数据 (EDD)　默认：`viz timeline "Company Milestones" {
+  item "2019" "Founded in a garage" { icon: home }
+  item "2021" "First 1,000 customers" { icon: users }
+  item "2023" "S…`
+- 用途：Timeline，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--transformation（图解 · Transformation）
+- `source`：图解数据 (EDD)　默认：`viz transformation "Workflow Cleanup" {
+  before "Manual chaos" "Spreadsheets and email threads"
+  after "Streamlined flow" "One automated pipeline"
+}`
+- 用途：Transformation，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：原因分析 / 推导 / 拆问题）
+
+### effects-viz-gallery--trend（图解 · Trend）
+- `source`：图解数据 (EDD)　默认：`viz trend "Maturity Curve" {
+  item "Ad hoc" "Heroics and hotfixes" { icon: fire }
+  item "Repeatable" "Checklists and runbooks" { icon: doc }
+  item "Automa…`
+- 用途：Trend，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--value-chain（图解 · Value chain）
+- `source`：图解数据 (EDD)　默认：`viz value-chain "How We Deliver" {
+  support "Infrastructure & tooling"
+  support "People & culture"
+  item "Source" { icon: search }
+  item "Build" { icon: …`
+- 用途：Value chain，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--venn（图解 · Venn）
+- `source`：图解数据 (EDD)　默认：`viz venn "Product Sweet Spot" {
+  set "Desirable" "What users want" { icon: heart }
+  set "Feasible" "What we can build" { icon: gear }
+  set "Viable" "What …`
+- 用途：Venn，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：二选一对比 / 前后变化）
+
+### effects-viz-gallery--versus（图解 · Versus）
+- `source`：图解数据 (EDD)　默认：`viz versus "Buy vs Build" {
+  left "Buy"
+  right "Build"
+  criterion "Time to value" { icon: clock, left: "Weeks", right: "Quarters" }
+  criterion "Total cos…`
+- 用途：Versus，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：二选一对比 / 前后变化）
+
+### effects-viz-gallery--vision（图解 · Vision）
+- `source`：图解数据 (EDD)　默认：`viz vision "Where We're Headed" {
+  current "Today" "Regional player, 2 products"
+  vision "Global platform" "The door is open by 2028"
+}`
+- 用途：Vision，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：框架 / 层级 / 组成 / 原理）
+
+### effects-viz-gallery--waterfall（图解 · Waterfall）
+- `source`：图解数据 (EDD)　默认：`viz waterfall "Cash Flow" {
+  item "Opening" 500
+  item "Rent" -200
+  item "Payroll" -120
+  item "Marketing" -40
+  total "Closing"
+}`
+- 用途：Waterfall，按图解格式填 source　例句：「把关系和数据按图解结构展开。」（意图：数据趋势 / 占比 / 排名 / 规模）
+
+### effects-voronoi-shatter（多边碎片转场）
+- `props`：可编辑数据（JSON）　默认：`{"word": "NEXT", "caption": "进入下一节"}`
+- 用途：多边碎片转场，文字与数据可在 props 中编辑　例句：「多边碎片转场」（意图：转场 / 章节切换）
+- 示例：`motion/templates/effects-voronoi-shatter/examples/editable.json`
+
+### effects-write-on-text（文字描边写入）
+- `props`：可编辑数据（JSON）　默认：`{"lines": ["Read slowly.", "Notice more."], "caption": "先出现轮廓，再铺上颜色"}`
+- 用途：文字描边写入，文字与数据可在 props 中编辑　例句：「文字描边写入」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/effects-write-on-text/examples/editable.json`
 
 ### evidence-focus（数据提取卡）
 - `title`：标题　默认：`三轮练习，各用了多久`
@@ -647,14 +1495,6 @@
 - 用途：保持镜头构图，用清晰度与大小区分前、中、后景，再把清晰区域移到目标景深层。适合拍摄教学和分镜说明　例句：「先看手里的书，再把焦点拉到后景的人。」（意图：定义 / 讲一个概念、演示操作（没有录屏时））
 - 示例：`motion/templates/focus-shift/examples/demo.json`
 
-### frame-break（冲出画框）
-- `kicker`：小字（可空）　默认：`第 3 期`
-- `title`：海报标题　默认：`别再手动整理了`
-- `hero`：冲出来的东西（emoji 或 1–3 个字）　默认：`🤖`
-- `sub`：冲出后的一句（可空）　默认：`让 Bot 替你干`
-- 用途：海报里的东西冲出画框，强钩子开场　例句：「这个工具，真的不讲武德。」（意图：开场钩子 / 片名）
-- 示例：`motion/templates/frame-break/examples/bot.json`
-
 ### frame-question（取景框问题）
 - `lines`：铺垫行 JSON：["第一行", "第二行"]（可空）　默认：`["Claude：门槛最高", "风险也最高"]`
 - `question`：问题（强调色）　默认：`为什么学长还要用它？`
@@ -671,13 +1511,6 @@
 - `highlight`：红笔圈出第几个（0 = 不圈）　默认：`1`
 - 用途：讲一个方法论框架的几个部分（PARA、5W1H）　例句：「PARA 就四个格子：项目、领域、资源、归档。」（意图：框架 / 层级 / 组成 / 原理）
 - 示例：`motion/templates/framework/examples/content-cycle.json`, `motion/templates/framework/examples/learning-pyramid.json`, `motion/templates/framework/examples/para-quadrant.json`
-
-### funnel（漏斗筛选）
-- `title`：标题　默认：`Bot 一晚上帮你筛了多少人`
-- `stages`：层 JSON：[{label, value}]，从上到下，2–5 层　默认：`[{"label": "找到线索", "value": "2000"}, {"label": "发出邮件", "value": "200"}, {"label": "收到回复", "value": "36"}, {"label": "约到通话", "value": "10"}]`
-- `note`：底部一句（可空）　默认：`你睡觉的时候，它在干活`
-- 用途：层层筛选、转化率　例句：「1000 个人看到，100 个点进来，最后 3 个下单。」（意图：数据趋势 / 占比 / 排名 / 规模、流程 / 步骤 / 工作流）
-- 示例：`motion/templates/funnel/examples/leads.json`
 
 ### game-show（节奏综艺）
 - `title`：标题（可空）　默认：`AI 这三年，踩着拍子来`
@@ -740,12 +1573,6 @@
 - `readouts`：读数 JSON：[{k, v}] 2–5 条　默认：`[{"k": "字数", "v": "14 字"}, {"k": "数字", "v": "有 ✓"}, {"k": "反差", "v": "强"}, {"k": "预测点击率", "v": "8.7%"}]`
 - 用途：锁定一个目标做分析，读数一条条打出来　例句：「我把这个爆款标题放进去分析了一下。」（意图：证据 / 辟谣 / 核对 / 揭秘、一个关键数字）
 - 示例：`motion/templates/hud-lock/examples/title.json`
-
-### impasto-strokes（厚涂笔触）
-- `title`：标题　默认：`慢一点，做深一点`
-- `sub`：副标题（可空）　默认：`2026 的内容计划`
-- 用途：大气的标题、有分量的一句话　例句：「做内容，就是一场长跑。」（意图：开场钩子 / 片名、金句 / 观点 / 结论）
-- 示例：`motion/templates/impasto-strokes/examples/plan.json`
 
 ### ink-bloom（水墨晕开）
 - `text`：竖排的字（一句，8–16 字最佳）　默认：`慢慢来，比较快`
@@ -872,18 +1699,6 @@
 - 用途：一个长画卷横移过去，数字从少到多　例句：「从第一个用户到第一万个，走了两年。」（意图：时间线 / 历程、数据趋势 / 占比 / 排名 / 规模）
 - 示例：`motion/templates/long-pan/examples/fans.json`
 
-### manga-moment（漫画分镜）
-- `panels`：分格 JSON：[{text, sfx?}] 3–6 格，按顺序　默认：`[{"text": "凌晨两点，还在剪视频", "sfx": "哈——"}, {"text": "突然想起：工作台！", "sfx": "叮！"}, {"text": "拖进去，点一下", "sfx": "咔"}, {"text": "草稿已生成", "sfx": "嗖——"}]`
-- `final`：最后一格大字（可空）　默认：`睡觉！`
-- 用途：戏剧性的瞬间，拆成几格黑白漫画　例句：「那一刻我才发现：文件根本没保存。」（意图：讲故事 / 场景 / 人物、痛点 / 焦虑场景）
-- 示例：`motion/templates/manga-moment/examples/night.json`
-
-### map-explainer（层层放大）
-- `levels`：层级 JSON：从大到小 ["…"] 2–5 层　默认：`["整个互联网", "短视频平台", "知识类博主", "AI 赛道", "你"]`
-- `callout`：最后的关键数字 JSON：{label, value}　默认：`{"label": "每天新增的 AI 视频", "value": "3 万条"}`
-- 用途：从全局一层层放大到一个点，最后给数字　例句：「全国 1000 万博主，知识区 50 万，做 AI 的只有 2 万。」（意图：一个关键数字、框架 / 层级 / 组成 / 原理）
-- 示例：`motion/templates/map-explainer/examples/zoom.json`
-
 ### marker-words（马克笔大字）
 - `words`：大词 JSON：["…"] 2–4 个，按顺序用箭头连　默认：`["输入", "思考", "输出"]`
 - `hl`：要划荧光的词（从 1 数，可空）　默认：`2`
@@ -906,12 +1721,6 @@
 - 用途：一关一个指令、越来越快，适合快节奏连续小任务　例句：「选题、写稿、录音、剪辑、发布，五关一口气通关。」（意图：节奏点 / 调侃 / 情绪起伏、列清单 / 盘点几个）
 - 示例：`motion/templates/microgame/examples/video.json`
 
-### microscope-zoom（显微镜下）
-- `levels`：放大的层级 JSON：[{label, mag}] 2–4 级　默认：`[{"label": "一条视频", "mag": "×1"}, {"label": "前 3 秒", "mag": "×10"}, {"label": "第一句话", "mag": "×100"}]`
-- `finding`：最后的发现　默认：`决定 70% 的人走不走`
-- 用途：放大看细节，一级级放大找到关键　例句：「放大到每一帧看，问题出在第三秒。」（意图：一个关键数字、证据 / 辟谣 / 核对 / 揭秘）
-- 示例：`motion/templates/microscope-zoom/examples/hook.json`
-
 ### mood-forecast（天气预报）
 - `title`：标题　默认：`学 AI 的心情天气预报`
 - `days`：JSON：[{label, icon, temp, note?}]，3–5 天　默认：`[{"label": "第 1 周", "icon": "☀️", "temp": "28°", "note": "什么都新鲜"}, {"label": "第 2 周", "icon": "⛅", "temp": "21°", "note": "提示词不灵"}, {"label": "第 3 周", "icon"…`
@@ -926,12 +1735,6 @@
 - `hold`：全部出完后停几秒　默认：`1.5`
 - 用途：几个带名字和状态的彩色光标，主光标逐句打字、旧句变灰上推、关键词选中高亮；讲多个 Agent 协作 / AI 正在写，也可当无口播片头　例句：「需求只说一次，Claude 写代码、Codex 跑测试。」（意图：流程 / 步骤 / 工作流、开场钩子 / 片名）
 - 示例：`motion/templates/multi-cursor/examples/botoffice.json`, `motion/templates/multi-cursor/examples/green.json`, `motion/templates/multi-cursor/examples/sfx-skill.json`
-
-### museum-exhibit（展品陈列）
-- `title`：标题　默认：`我用过的 3 代笔记工具`
-- `items`：展品 JSON：[{icon, name, year?, note?}]，2–4 件　默认：`[{"icon": "📓", "name": "纸质笔记本", "year": "2015", "note": "写完就找不到"}, {"icon": "🟩", "name": "Evernote", "year": "2018", "note": "越用越乱"}, {"icon": "💎", "name": "…`
-- 用途：把几个作品 / 工具当展品陈列，有收藏感　例句：「这三个工具，是我用了三年留下来的镇馆之宝。」（意图：列清单 / 盘点几个）
-- 示例：`motion/templates/museum-exhibit/examples/note-tools.json`
 
 ### name-plaque（竖排名签落印）
 - `person`：中文姓名，2–5 字　默认：`林知夏`
@@ -999,25 +1802,12 @@
 - 用途：调侃「AI 助手主动来帮忙」的场景　例句：「你刚打开文档，AI 就跳出来问：要我帮你写吗？」（意图：节奏点 / 调侃 / 情绪起伏、演示操作（没有录屏时）、痛点 / 焦虑场景）
 - 示例：`motion/templates/office-helper/examples/write.json`
 
-### one-line（一笔画）
-- `title`：标题（可空）　默认：`从小白到做出第一个 Bot`
-- `steps`：节点 JSON：["…"] 3–7 个，按顺序　默认：`["第一次和 AI 聊天", "学会写提示词", "让它写代码", "存成 Skill", "做出自己的 Bot"]`
-- `final`：线尾写下的一句（可空）　默认：`接下来，轮到你`
-- 用途：一根线串起所有节点，强调一气呵成　例句：「从选题到发布，一条线走到底。」（意图：流程 / 步骤 / 工作流）
-- 示例：`motion/templates/one-line/examples/path.json`
-
 ### option-wall（多方案对比）
 - `title`：标题　默认：`AI 写作工具怎么选？`
 - `options`：方案 JSON：[{name, tag?, points:[..]}]，2–4 个　默认：`[{"name": "Claude", "tag": "长文", "points": ["逻辑稳", "文风自然", "上下文长"]}, {"name": "ChatGPT", "tag": "全能", "points": ["插件多", "联网快", "出图方便"]}, {"name": "Kimi", "ta…`
 - `winner`：推荐的方案序号（0 = 不推荐）　默认：`1`
 - 用途：几个方案摆一墙，标价格 / 优缺点　例句：「市面上五个剪辑工具，我都试过了。」（意图：多方案比较 / 选型 / 优先级）
 - 示例：`motion/templates/option-wall/examples/writing-tools.json`
-
-### origami-fold（折纸成形）
-- `steps`：每一折的说明 JSON：["…"] 2–4 步　默认：`["对折：先定目标", "再折：拆成步骤", "压平：每步可执行"]`
-- `result`：折好后的卡片字　默认：`一份能落地的计划`
-- 用途：一步步折出来，最后展开成结论　例句：「一张白纸折三下，就是一个完整的视频结构。」（意图：流程 / 步骤 / 工作流）
-- 示例：`motion/templates/origami-fold/examples/plan.json`
 
 ### pain-solution（痛点→方案）
 - `title`：标题　默认：`Bot 越用越多，最怕什么？`
@@ -1040,12 +1830,6 @@
 - `note`：底部一句（可空）　默认：``
 - 用途：笔头一笔笔画出数据曲线　例句：「这是我过去 12 个月的播放量曲线。」（意图：数据趋势 / 占比 / 排名 / 规模）
 - 示例：`motion/templates/pen-plotter/examples/fans.json`
-
-### pen-wash（钢笔淡彩）
-- `place`：画面上的地名 / 主题　默认：`我的工作室`
-- `caption`：底下一句（可空）　默认：`在这里，每天做一条视频`
-- 用途：城市、街景、场景感的回忆　例句：「那年我在杭州，每天下班后去咖啡馆写东西。」（意图：讲故事 / 场景 / 人物）
-- 示例：`motion/templates/pen-wash/examples/studio.json`
 
 ### pencil-hatch（彩铅排线）
 - `title`：标题（可空）　默认：`一条视频的时间都花在哪`
@@ -1091,33 +1875,12 @@
 - 用途：属性条上涨、LEVEL UP，学会一个技能 / 工具后的提升　例句：「学会这个 Skill，剪辑效率直接 +80。」（意图：成长 / 升级 / 进度 / 坚持、多方案比较 / 选型 / 优先级）
 - 示例：`motion/templates/pixel-rpg/examples/hero.json`
 
-### pop-wall（波普版画墙）
-- `item`：被复制的东西（emoji 或 1–2 个字）　默认：`🍌`
-- `odd`：不一样的那一格（emoji 或字）　默认：`⭐`
-- `caption`：大字说明　默认：`做得一样，就会被划走`
-- 用途：同一个东西印一面墙，最后有一格不一样（讲与众不同）　例句：「满屏都是一样的模板视频，你要做那个不一样的。」（意图：列清单 / 盘点几个、多方案比较 / 选型 / 优先级）
-- 示例：`motion/templates/pop-wall/examples/same.json`
-
 ### popup-book（立体书翻开）
 - `title`：标题（可空）　默认：`做一条视频，像搭一本立体书`
 - `layers`：立起来的纸片 JSON：从后往前 ["…"] 2–5 层　默认：`["背景：选题", "中景：文案", "前景：画面"]`
 - `final`：最前面的小牌子（可空）　默认：`翻开就是一条视频`
 - 用途：一层层立起来，最后一层是结论　例句：「一层是选题，一层是结构，最上面一层是你的观点。」（意图：框架 / 层级 / 组成 / 原理、讲故事 / 场景 / 人物）
 - 示例：`motion/templates/popup-book/examples/video.json`
-
-### portal-worlds（传送门穿越）
-- `title`：标题（可空）　默认：`如果你不用 AI 剪辑……`
-- `worlds`：宇宙 JSON：["…"] 2–5 个，越来越离谱　默认：`["一条视频剪 3 天", "字幕一个字一个字敲", "剪完发现忘了开麦"]`
-- `final`：最后回到的宇宙　默认：`这个宇宙：一句话出草稿`
-- 用途：穿越几个平行世界（如果换一种选择会怎样）　例句：「如果当初我没开始做视频，现在会在哪个世界？」（意图：节奏点 / 调侃 / 情绪起伏、讲故事 / 场景 / 人物）
-- 示例：`motion/templates/portal-worlds/examples/noai.json`
-
-### precise-mechanism（齿轮联动）
-- `title`：标题（可空）　默认：`一条自动化是怎么转起来的`
-- `parts`：齿轮 JSON：[{label, desc?}] 2–5 个，按传动顺序　默认：`[{"label": "触发", "desc": "每天 8 点"}, {"label": "Bot", "desc": "读邮件"}, {"label": "Skill", "desc": "写摘要"}, {"label": "推送", "desc": "发到微信"}]`
-- `note`：底部一句（可空）　默认：`卡住一个齿，后面全停`
-- 用途：几个环节像齿轮联动，一个带动一个　例句：「选题带动写稿，写稿带动剪辑，一环扣一环。」（意图：框架 / 层级 / 组成 / 原理、原因分析 / 推导 / 拆问题）
-- 示例：`motion/templates/precise-mechanism/examples/auto.json`
 
 ### prism-fan（棱镜分色）
 - `title`：短标题　默认：`一句话能读出什么？`
@@ -1236,18 +1999,1942 @@
 - 用途：像调配方一样把几种配料按比例倒进去　例句：「好提示词的配方：角色 1 份，任务 2 份，例子 3 份。」（意图：流程 / 步骤 / 工作流、框架 / 层级 / 组成 / 原理）
 - 示例：`motion/templates/recipe/examples/prompt.json`
 
+### remocn-abacus-count（Abacus Count）
+- `props`：可编辑的动效参数（JSON）　默认：`{"label": "renders this week", "value": 48216, "separator": ",", "accent": "#3B5BFD"}`
+- 用途：Abacus Count，可改 props 中列出的文案或数据　例句：「Abacus Count」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-abacus-count/examples/editable.json`
+
+### remocn-absorb-stack（Absorb Stack）
+- `props`：可编辑的动效参数（JSON）　默认：`{"stagger": 5}`
+- 用途：Absorb Stack，可改 props 中列出的文案或数据　例句：「Absorb Stack」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-absorb-stack/examples/editable.json`
+
+### remocn-accordion-unfold（Accordion Unfold）
+- `props`：可编辑的动效参数（JSON）　默认：`{"panels": 6, "foldAngle": 82, "shade": 0.55, "color": "#FFFFFF", "backgroundColor": "#111111"}`
+- 用途：Accordion Unfold，可通过 props 调整文字或数据　例句：「Accordion Unfold」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-accordion-unfold/examples/editable.json`
+
+### remocn-activity-rings（Activity Rings）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "This month", "goalLabel": "of goal", "fill": 42, "accent": "#3B5BFD"}`
+- 用途：Activity Rings，可通过 props 调整文字或数据　例句：「Activity Rings」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-activity-rings/examples/editable.json`
+
+### remocn-agent-run（Agent Run）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accentColor": "#2563eb", "compression": 3, "seed": 1}`
+- 用途：Agent Run，通过 props 调整可编辑的字段　例句：「Agent Run」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-agent-run/examples/editable.json`
+
+### remocn-anagram-shuffle（Anagram Shuffle）
+- `props`：可编辑的动效参数（JSON）　默认：`{"stagger": 3, "travel": 30, "accent": "#3B5BFD"}`
+- 用途：Anagram Shuffle，可改 props 中列出的文案或数据　例句：「Anagram Shuffle」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-anagram-shuffle/examples/editable.json`
+
+### remocn-anamorphic-flare（Anamorphic Flare）
+- `props`：可编辑的动效参数（JSON）　默认：`{"ghosts": 4, "y": 0.5, "seed": 2, "tint": "#E5322D", "coreColor": "#FFFFFF", "backgroundColor": "#111111"}`
+- 用途：Anamorphic Flare，通过 props 调整可编辑的字段　例句：「Anamorphic Flare」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-anamorphic-flare/examples/editable.json`
+
+### remocn-animated-bar-chart（Animated Bar Chart）
+- `props`：可编辑的动效参数（JSON）　默认：`{"barColor": "#0ea5e9", "gap": 16, "staggerFrames": 6}`
+- 用途：Animated Bar Chart，通过 props 调整可编辑的字段　例句：「Animated Bar Chart」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-animated-bar-chart/examples/editable.json`
+
+### remocn-baseline-drop（Baseline Drop）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fall": 15, "hold": 20, "accent": "#3B5BFD"}`
+- 用途：Baseline Drop，可改 props 中列出的文案或数据　例句：「Baseline Drop」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-baseline-drop/examples/editable.json`
+
+### remocn-bauhaus-build（Bauhaus Build）
+- `props`：可编辑的动效参数（JSON）　默认：`{"seed": 1, "inkColor": "#1c1a17", "accentColor": "#e4572e", "secondaryColor": "#cbbc9f", "tertiaryColor": "#7e776b"}`
+- 用途：Bauhaus Build，可改 props 中列出的文案或数据　例句：「Bauhaus Build」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-bauhaus-build/examples/editable.json`
+
+### remocn-beam-split（Beam Split）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "Ship the story", "inner": "with motion you own", "hold": 32, "accent": "#3B5BFD", "innerColor": "#f4f7ff"}`
+- 用途：Beam Split，可改 props 中列出的文案或数据　例句：「Beam Split」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-beam-split/examples/editable.json`
+
+### remocn-beeswarm（Beeswarm）
+- `props`：可编辑的动效参数（JSON）　默认：`{"axisLabel": "launch videos shipped per quarter", "totalLabel": "200 teams", "count": 200, "tickStep": 2, "split": 32, "accent": "#3B5BFD"}`
+- 用途：Beeswarm，可改 props 中列出的文案或数据　例句：「Beeswarm」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-beeswarm/examples/editable.json`
+
+### remocn-block-city（Block City）
+- `props`：可编辑的动效参数（JSON）　默认：`{"prefix": "+", "suffix": "%", "caption": "renders", "value": 340, "countUp": 40, "accent": "#3B5BFD"}`
+- 用途：Block City，可改 props 中列出的文案或数据　例句：「Block City」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-block-city/examples/editable.json`
+
+### remocn-blueprint（Blueprint）
+- `props`：可编辑的动效参数（JSON）　默认：`{"blueprintColor": "#173C8F", "lineColor": "#FFFFFF", "calloutColor": "#E5322D", "productColor": "#E5322D", "background": "#FFFFFF"}`
+- 用途：Blueprint，可改 props 中列出的文案或数据　例句：「Blueprint」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-blueprint/examples/editable.json`
+
+### remocn-blur-out-up（Blur Out Up）
+- `props`：可编辑的动效参数（JSON）　默认：`{"staggerDelay": 1, "fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Blur Out Up，可改 props 中列出的文案或数据　例句：「Blur Out Up」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-blur-out-up/examples/editable.json`
+
+### remocn-bottom-up-letters（Bottom-Up Letters）
+- `props`：可编辑的动效参数（JSON）　默认：`{"staggerDelay": 3, "distance": 46, "fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Bottom-Up Letters，可改 props 中列出的文案或数据　例句：「Bottom-Up Letters」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-bottom-up-letters/examples/editable.json`
+
+### remocn-bracket-focus（Bracket Focus）
+- `props`：可编辑的动效参数（JSON）　默认：`{"subject": "1.8s", "tag": "Render time", "fly": 22, "accent": "#3B5BFD"}`
+- 用途：Bracket Focus，可改 props 中列出的文案或数据　例句：「Bracket Focus」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-bracket-focus/examples/editable.json`
+
+### remocn-branch-tree（Branch Tree）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "variants", "rootLabel": "1 component", "depth": 3, "grow": 12, "accent": "#3B5BFD"}`
+- 用途：Branch Tree，可通过 props 调整文字或数据　例句：「Branch Tree」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-branch-tree/examples/editable.json`
+
+### remocn-brick-mosaic（Brick Mosaic）
+- `props`：可编辑的动效参数（JSON）　默认：`{"cols": 24, "rows": 14, "rowDelay": 3, "background": "#111111"}`
+- 用途：Brick Mosaic，可改 props 中列出的文案或数据　例句：「Brick Mosaic」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-brick-mosaic/examples/editable.json`
+
+### remocn-bubble-pack（Bubble Pack）
+- `props`：可编辑的动效参数（JSON）　默认：`{"highlight": 0, "stagger": 3, "accent": "#3B5BFD"}`
+- 用途：Bubble Pack，可通过 props 调整文字或数据　例句：「Bubble Pack」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-bubble-pack/examples/editable.json`
+
+### remocn-candle-rally（Candle Rally）
+- `props`：可编辑的动效参数（JSON）　默认：`{"symbol": "RMCN", "headline": "All-time", "headline2": "high", "levelLabel": "PREV HIGH", "price": 128.4, "prevHigh": 112, "accent": "#3B5BFD"}`
+- 用途：Candle Rally，可改 props 中列出的文案或数据　例句：「Candle Rally」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-candle-rally/examples/editable.json`
+
+### remocn-caption-active-pop（逐词字幕 · Caption Active Pop）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Active Pop」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-active-pop/examples/editable.json`
+
+### remocn-caption-blur-in（逐词字幕 · Caption Blur In）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Blur In」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-blur-in/examples/editable.json`
+
+### remocn-caption-bounce-in（逐词字幕 · Caption Bounce In）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Bounce In」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-bounce-in/examples/editable.json`
+
+### remocn-caption-cube（逐词字幕 · Caption Cube）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Cube」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-cube/examples/editable.json`
+
+### remocn-caption-dim-progress（逐词字幕 · Caption Dim Progress）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Dim Progress」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-dim-progress/examples/editable.json`
+
+### remocn-caption-drop（逐词字幕 · Caption Drop）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Drop」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-drop/examples/editable.json`
+
+### remocn-caption-handwrite（Caption Handwrite）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：Caption Handwrite，可通过 props 调整文字或数据　例句：「Caption Handwrite」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-handwrite/examples/editable.json`
+
+### remocn-caption-karaoke（逐词字幕 · Caption Karaoke）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Karaoke」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-karaoke/examples/editable.json`
+
+### remocn-caption-label-maker（逐词字幕 · Caption Label Maker）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Label Maker」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-label-maker/examples/editable.json`
+
+### remocn-caption-outline（逐词字幕 · Caption Outline）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Outline」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-outline/examples/editable.json`
+
+### remocn-caption-prosody（逐词字幕 · Caption Prosody）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Prosody」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-prosody/examples/editable.json`
+
+### remocn-caption-rise（逐词字幕 · Caption Rise）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Rise」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-rise/examples/editable.json`
+
+### remocn-caption-scramble（逐词字幕 · Caption Scramble）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Scramble」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-scramble/examples/editable.json`
+
+### remocn-caption-slice（Caption Slice）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：Caption Slice，可通过 props 调整文字或数据　例句：「Caption Slice」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-slice/examples/editable.json`
+
+### remocn-caption-slot（逐词字幕 · Caption Slot）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Slot」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-slot/examples/editable.json`
+
+### remocn-caption-speaker（逐词字幕 · Caption Speaker）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Speaker」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-speaker/examples/editable.json`
+
+### remocn-caption-split-flap（逐词字幕 · Caption Split Flap）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Split Flap」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-split-flap/examples/editable.json`
+
+### remocn-caption-stack（逐词字幕 · Caption Stack）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Stack」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-stack/examples/editable.json`
+
+### remocn-caption-stamp（逐词字幕 · Caption Stamp）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Stamp」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-stamp/examples/editable.json`
+
+### remocn-caption-subtitle（逐词字幕 · Caption Subtitle）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Subtitle」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-subtitle/examples/editable.json`
+
+### remocn-caption-teleprompter（逐词字幕 · Caption Teleprompter）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Teleprompter」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-teleprompter/examples/editable.json`
+
+### remocn-caption-timeline（逐词字幕 · Caption Timeline）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Timeline」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-timeline/examples/editable.json`
+
+### remocn-caption-weight（逐词字幕 · Caption Weight）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Weight」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-weight/examples/editable.json`
+
+### remocn-caption-word-pop（逐词字幕 · Caption Word Pop）
+- `props`：动效数据（JSON）　默认：`{"captions": [{"text": "Read", "startMs": 0, "endMs": 235, "speaker": "A"}, {"text": " one", "startMs": 280, "endMs": 515, "speaker": "A"}, {"text": " good",…`
+- 用途：按带毫秒时间的词条推进，可作文字画面或叠加　例句：「Caption Word Pop」（意图：金句 / 观点 / 结论）
+- 示例：`motion/templates/remocn-caption-word-pop/examples/editable.json`
+
+### remocn-cell-divide（Cell Divide）
+- `props`：可编辑的动效参数（JSON）　默认：`{"label": "×2 every week", "generations": 6, "pause": 4, "accent": "#3B5BFD"}`
+- 用途：Cell Divide，可改 props 中列出的文案或数据　例句：「Cell Divide」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-cell-divide/examples/editable.json`
+
+### remocn-centered-word-build（Centered Word Build）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 52, "rise": 0.18, "zoomStep": 0.035, "settleFrames": 9, "color": "#fff3df", "text": "Words in motion"}`
+- 用途：Centered Word Build，可改 props 中列出的文案或数据　例句：「Centered Word Build」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-centered-word-build/examples/editable.json`
+
+### remocn-chart-morph（Chart Morph）
+- `props`：可编辑的动效参数（JSON）　默认：`{"suffix": "k", "stagger": 3, "accent": "#3B5BFD"}`
+- 用途：Chart Morph，可改 props 中列出的文案或数据　例句：「Chart Morph」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-chart-morph/examples/editable.json`
+
+### remocn-chat-to-preview-layout（Chat to Preview Layout）
+- `props`：可编辑的动效参数（JSON）　默认：`{"startChatRatio": 0.5, "endChatRatio": 0.25}`
+- 用途：Chat to Preview Layout，可通过 props 调整文字或数据　例句：「Chat to Preview Layout」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-chat-to-preview-layout/examples/editable.json`
+
+### remocn-chevron-run（Chevron Run）
+- `props`：可编辑的动效参数（JSON）　默认：`{"value": "+312%", "caption": "growth since launch", "columns": 13, "accent": "#3B5BFD"}`
+- 用途：Chevron Run，可改 props 中列出的文案或数据　例句：「Chevron Run」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-chevron-run/examples/editable.json`
+
+### remocn-chromatic-wave（Chromatic Wave）
+- `props`：可编辑的动效参数（JSON）　默认：`{"headline": "MUSIC", "kicker": "APPLES", "fill": "#ffffff", "waveHeight": 28, "maxDisplacementPx": 39, "turbulentAmount": 130}`
+- 用途：Chromatic Wave，可改 props 中列出的文案或数据　例句：「Chromatic Wave」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-chromatic-wave/examples/editable.json`
+
+### remocn-clock-sweep（Clock Sweep）
+- `props`：可编辑的动效参数（JSON）　默认：`{"minutes": 4, "accent": "#3B5BFD"}`
+- 用途：Clock Sweep，可改 props 中列出的文案或数据　例句：「Clock Sweep」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-clock-sweep/examples/editable.json`
+
+### remocn-cloth-reveal（Cloth Reveal）
+- `props`：可编辑的动效参数（JSON）　默认：`{"direction": "right", "clothColor": "#E5322D", "undersideColor": "#8E1A16", "background": "#111111", "seed": 2}`
+- 用途：Cloth Reveal，通过 props 调整可编辑的字段　例句：「Cloth Reveal」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-cloth-reveal/examples/editable.json`
+
+### remocn-column-reflow（Column Reflow）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accentWord": "room", "direction": "widen"}`
+- 用途：Column Reflow，可改 props 中列出的文案或数据　例句：「Column Reflow」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-column-reflow/examples/editable.json`
+
+### remocn-column-slide（Column Slide）
+- `props`：可编辑的动效参数（JSON）　默认：`{"from": "Plan the launch", "to": "Launch day", "columns": 5, "stagger": 4, "accent": "#3B5BFD"}`
+- 用途：Column Slide，可通过 props 调整文字或数据　例句：「Column Slide」（意图：转场 / 章节切换）
+- 示例：`motion/templates/remocn-column-slide/examples/editable.json`
+
+### remocn-comet-headline（Comet Headline）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accent": "#3B5BFD", "highlight": "in orbit", "subhead": "Reveals, feature heads and stats as drop-in Remotion scenes.", "flight": 26}`
+- 用途：Comet Headline，可改 props 中列出的文案或数据　例句：「Comet Headline」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-comet-headline/examples/editable.json`
+
+### remocn-concentric-scale（Concentric Scale）
+- `props`：可编辑的动效参数（JSON）　默认：`{"beat": 30, "accent": "#3B5BFD"}`
+- 用途：Concentric Scale，可通过 props 调整文字或数据　例句：「Concentric Scale」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-concentric-scale/examples/editable.json`
+
+### remocn-confetti（Confetti）
+- `props`：可编辑的动效参数（JSON）　默认：`{"particleCount": 140, "power": 17, "gravity": 0.45, "size": 13, "seed": 1}`
+- 用途：Confetti，可改 props 中列出的文案或数据　例句：「Confetti」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-confetti/examples/editable.json`
+
+### remocn-contribution-heatmap（Contribution Heatmap）
+- `props`：可编辑的动效参数（JSON）　默认：`{"label": "renders this year", "value": 12480, "weeks": 52, "radius": 0.26, "accent": "#3B5BFD"}`
+- 用途：Contribution Heatmap，可通过 props 调整文字或数据　例句：「Contribution Heatmap」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-contribution-heatmap/examples/editable.json`
+
+### remocn-counter-reveal（Counter Reveal）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accent": "#3B5BFD", "word": "Beta", "line": "Out now.", "stagger": 3, "liftAt": 66}`
+- 用途：Counter Reveal，可改 props 中列出的文案或数据　例句：「Counter Reveal」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-counter-reveal/examples/editable.json`
+
+### remocn-crosshair-lock（Crosshair Lock）
+- `props`：可编辑的动效参数（JSON）　默认：`{"label": "Peak", "value": "2.4k/min", "x": 0.7, "y": 0.94, "slide": 26, "accent": "#3B5BFD"}`
+- 用途：Crosshair Lock，可改 props 中列出的文案或数据　例句：「Crosshair Lock」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-crosshair-lock/examples/editable.json`
+
+### remocn-cursor-gravity（Cursor Gravity）
+- `props`：可编辑的动效参数（JSON）　默认：`{"label": "Create something", "tension": 1, "cursorColor": "#fffaf0", "color": "#fffaf0", "textColor": "#32153c", "backgroundColor": "#a800b7"}`
+- 用途：Cursor Gravity，可改 props 中列出的文案或数据　例句：「Cursor Gravity」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-cursor-gravity/examples/editable.json`
+
+### remocn-cut-stat（Cut Stat）
+- `props`：可编辑的动效参数（JSON）　默认：`{"prefix": "−", "suffix": "%", "caption": "vs. keyframing every scene by hand", "fromLabel": "Before", "value": 44, "decimals": 0, "stagger": 3, "accent": "#…`
+- 用途：Cut Stat，可通过 props 调整文字或数据　例句：「Cut Stat」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-cut-stat/examples/editable.json`
+
+### remocn-diagonal-split（Diagonal Split）
+- `props`：可编辑的动效参数（JSON）　默认：`{"from": "Built in a weekend", "to": "Launched on Monday", "angle": 28, "move": 36, "accent": "#3B5BFD"}`
+- 用途：Diagonal Split，可改 props 中列出的文案或数据　例句：「Diagonal Split」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-diagonal-split/examples/editable.json`
+
+### remocn-distribution-shift（Distribution Shift）
+- `props`：可编辑的动效参数（JSON）　默认：`{"unit": "ms", "label": "p99 latency", "fromLabel": "from", "after": 120, "shiftDuration": 52, "accent": "#3B5BFD"}`
+- 用途：Distribution Shift，通过 props 调整可编辑的字段　例句：「Distribution Shift」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-distribution-shift/examples/editable.json`
+
+### remocn-dolly-zoom（Dolly Zoom）
+- `props`：可编辑的动效参数（JSON）　默认：`{"intensity": 1, "doorColor": "#E5322D", "figureColor": "#FFFFFF", "lineColor": "#FFFFFF"}`
+- 用途：Dolly Zoom，通过 props 调整可编辑的字段　例句：「Dolly Zoom」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-dolly-zoom/examples/editable.json`
+
+### remocn-domino-run（Domino Run）
+- `props`：可编辑的动效参数（JSON）　默认：`{"value": "10×", "caption": "Every push tips a bigger one.", "count": 13, "accent": "#3B5BFD"}`
+- 用途：Domino Run，可通过 props 调整文字或数据　例句：「Domino Run」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-domino-run/examples/editable.json`
+
+### remocn-dot-globe（Dot Globe）
+- `props`：可编辑的动效参数（JSON）　默认：`{"prefix": "Live in", "suffix": "countries", "count": 142, "stagger": 20, "flight": 32, "accent": "#3B5BFD"}`
+- 用途：Dot Globe，可改 props 中列出的文案或数据　例句：「Dot Globe」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-dot-globe/examples/editable.json`
+
+### remocn-dot-map（Dot Map）
+- `props`：可编辑的动效参数（JSON）　默认：`{"label": "countries", "count": 142, "sweep": 66, "accent": "#3B5BFD"}`
+- 用途：Dot Map，可改 props 中列出的文案或数据　例句：「Dot Map」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-dot-map/examples/editable.json`
+
+### remocn-drift（Drift）
+- `props`：可编辑的动效参数（JSON）　默认：`{"grow": 0.035}`
+- 用途：Drift，通过 props 调整可编辑的字段　例句：「Drift」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-drift/examples/editable.json`
+
+### remocn-echo-stack（Echo Stack）
+- `props`：可编辑的动效参数（JSON）　默认：`{"text": "Bold.", "color": "#fafafa", "echoColor": "#fafafa", "direction": "up", "fontSize": 170, "echoes": 3, "echoOpacity": 0.35, "cycle": 60}`
+- 用途：Echo Stack，可改 props 中列出的文案或数据　例句：「Echo Stack」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-echo-stack/examples/editable.json`
+
+### remocn-ellipsis-resolve（Ellipsis Resolve）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accent": "#3B5BFD", "word": "Shipped", "resolveAt": 40, "sweepFrames": 26}`
+- 用途：Ellipsis Resolve，可改 props 中列出的文案或数据　例句：「Ellipsis Resolve」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-ellipsis-resolve/examples/editable.json`
+
+### remocn-escalate-cards（Escalate Cards）
+- `props`：可编辑的动效参数（JSON）　默认：`{"firstBeat": 26, "accel": 0.6, "dateDelay": 14, "push": 0.045, "accent": "#3B5BFD"}`
+- 用途：Escalate Cards，可改 props 中列出的文案或数据　例句：「Escalate Cards」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-escalate-cards/examples/editable.json`
+
+### remocn-exploded-view（Exploded View）
+- `props`：可编辑的动效参数（JSON）　默认：`{"layers": 4, "highlight": 1, "backgroundColor": "#111111", "labelColor": "#FFFFFF"}`
+- 用途：Exploded View，通过 props 调整可编辑的字段　例句：「Exploded View」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-exploded-view/examples/editable.json`
+
+### remocn-extrude-pop（Extrude Pop）
+- `props`：可编辑的动效参数（JSON）　默认：`{"letter": "WIN", "bodyColor": "#e8192b", "faceColor": "#ffffff", "minimaxRadius": 80, "extrudeAngleDeg": -58.6}`
+- 用途：Extrude Pop，可改 props 中列出的文案或数据　例句：「Extrude Pop」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-extrude-pop/examples/editable.json`
+
+### remocn-fade-through（Fade Through）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 72, "color": "#171717"}`
+- 用途：Fade Through，可改 props 中列出的文案或数据　例句：「Fade Through」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-fade-through/examples/editable.json`
+
+### remocn-feature-headline（Feature Headline）
+- `props`：可编辑的动效参数（JSON）　默认：`{"tag": "New", "label": "Captions", "highlight": "every word", "subhead": "31 transcript-driven caption styles, ready to drop into any video.", "align": "lef…`
+- 用途：Feature Headline，可改 props 中列出的文案或数据　例句：「Feature Headline」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-feature-headline/examples/editable.json`
+
+### remocn-feature-trio（Feature Trio）
+- `props`：可编辑的动效参数（JSON）　默认：`{"hold": 36, "accent": "#3B5BFD"}`
+- 用途：Feature Trio，可改 props 中列出的文案或数据　例句：「Feature Trio」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-feature-trio/examples/editable.json`
+
+### remocn-flick-swap（Flick Swap）
+- `props`：可编辑的动效参数（JSON）　默认：`{"dwell": 28, "blur": 1, "accent": "#3B5BFD"}`
+- 用途：Flick Swap，可改 props 中列出的文案或数据　例句：「Flick Swap」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-flick-swap/examples/editable.json`
+
+### remocn-flock-form（Flock Form）
+- `props`：可编辑的动效参数（JSON）　默认：`{"count": 340, "stagger": 18, "birdSize": 1, "accent": "#3B5BFD"}`
+- 用途：Flock Form，可改 props 中列出的文案或数据　例句：「Flock Form」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-flock-form/examples/editable.json`
+
+### remocn-flow-arrow（Flow Arrow）
+- `props`：可编辑的动效参数（JSON）　默认：`{"metric": "3×", "label": "faster growth", "accent": "#3B5BFD"}`
+- 用途：Flow Arrow，可通过 props 调整文字或数据　例句：「Flow Arrow」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-flow-arrow/examples/editable.json`
+
+### remocn-flow-field（Flow Field）
+- `props`：可编辑的动效参数（JSON）　默认：`{"particles": 300, "trailLength": 72, "strokeWidth": 1.4, "accentRatio": 0.1, "loopFrames": 300, "seed": 1, "background": "#111111", "color": "#FFFFFF", "acc…`
+- 用途：Flow Field，可改 props 中列出的文案或数据　例句：「Flow Field」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-flow-field/examples/editable.json`
+
+### remocn-fluted-glass（Fluted Glass）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "In focus.", "fluteWidth": 26, "sweep": 46, "accent": "#3B5BFD"}`
+- 用途：Fluted Glass，可改 props 中列出的文案或数据　例句：「Fluted Glass」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-fluted-glass/examples/editable.json`
+
+### remocn-focus-blur-resolve（Focus Blur Resolve）
+- `props`：可编辑的动效参数（JSON）　默认：`{"blur": 14, "fontSize": 72, "color": "#171717"}`
+- 用途：Focus Blur Resolve，可改 props 中列出的文案或数据　例句：「Focus Blur Resolve」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-focus-blur-resolve/examples/editable.json`
+
+### remocn-fog-rise（Fog Rise）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 304, "stagger": 5, "blur": 0.17, "tilt": 55, "depth": 5, "lift": 0.85, "drift": 0.005, "exitAt": 60, "exitAccel": 0.04, "mass": 1.3, "stiffness"…`
+- 用途：Fog Rise，可改 props 中列出的文案或数据　例句：「Fog Rise」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-fog-rise/examples/editable.json`
+
+### remocn-fourier-sum（Fourier Sum）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "Many parts. One signal.", "periods": 2, "accent": "#3B5BFD"}`
+- 用途：Fourier Sum，可改 props 中列出的文案或数据　例句：「Fourier Sum」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-fourier-sum/examples/editable.json`
+
+### remocn-fraction-split（Fraction Split）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accentPiece": 0, "stagger": 3, "radius": 8, "accent": "#3B5BFD"}`
+- 用途：Fraction Split，可通过 props 调整文字或数据　例句：「Fraction Split」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-fraction-split/examples/editable.json`
+
+### remocn-frosted-clear（Frosted Clear）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "10×", "kicker": "Faster renders", "clear": 64, "blur": 30, "accent": "#3B5BFD"}`
+- 用途：Frosted Clear，可改 props 中列出的文案或数据　例句：「Frosted Clear」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-frosted-clear/examples/editable.json`
+
+### remocn-full-bleed-type（Full Bleed Type）
+- `props`：可编辑的动效参数（JSON）　默认：`{"beat": 11, "slam": 8}`
+- 用途：Full Bleed Type，可改 props 中列出的文案或数据　例句：「Full Bleed Type」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-full-bleed-type/examples/editable.json`
+
+### remocn-galton-stack（Galton Stack）
+- `props`：可编辑的动效参数（JSON）　默认：`{"label": "95% of renders under 2s", "markerLabel": "2s", "count": 260, "marker": 0.733, "pourLength": 50, "accent": "#3B5BFD"}`
+- 用途：Galton Stack，可通过 props 调整文字或数据　例句：「Galton Stack」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-galton-stack/examples/editable.json`
+
+### remocn-gooey-morph（Gooey Morph）
+- `props`：可编辑的动效参数（JSON）　默认：`{"blurRadius": 6, "displaceAmount": 20, "barTravelFrames": 30}`
+- 用途：Gooey Morph，可改 props 中列出的文案或数据　例句：「Gooey Morph」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-gooey-morph/examples/editable.json`
+
+### remocn-gradient-scale-cut-text（Gradient Scale Cut Text）
+- `props`：可编辑的动效参数（JSON）　默认：`{"text": "Introducing", "giantFontSize": 520, "compactFontSize": 132, "anchorOffsetX": -16, "giantTravel": 400, "settleTravel": 160, "cutFrame": 13, "revealS…`
+- 用途：Gradient Scale Cut Text，可改 props 中列出的文案或数据　例句：「Gradient Scale Cut Text」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-gradient-scale-cut-text/examples/editable.json`
+
+### remocn-gravity-pile（Gravity Pile）
+- `props`：可编辑的动效参数（JSON）　默认：`{"count": 30, "gravity": 1, "seed": 7, "accentColor": "#E5322D", "backgroundColor": "#111111"}`
+- 用途：Gravity Pile，通过 props 调整可编辑的字段　例句：「Gravity Pile」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-gravity-pile/examples/editable.json`
+
+### remocn-growth-line（Growth Line）
+- `props`：可编辑的动效参数（JSON）　默认：`{"value": "100k", "label": "creators in the first year", "steepness": 4.6, "strokeWidth": 3, "accent": "#3B5BFD"}`
+- 用途：Growth Line，可通过 props 调整文字或数据　例句：「Growth Line」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-growth-line/examples/editable.json`
+
+### remocn-hairline-open（Hairline Open）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accent": "#3B5BFD", "from": "Write the story", "to": "Ship the film", "hold": 10}`
+- 用途：Hairline Open，可改 props 中列出的文案或数据　例句：「Hairline Open」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-hairline-open/examples/editable.json`
+
+### remocn-halftone-cut（Halftone Cut）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accent": "#3B5BFD", "from": "Draft one", "to": "Final cut", "spread": 34, "dotSize": 20}`
+- 用途：Halftone Cut，可改 props 中列出的文案或数据　例句：「Halftone Cut」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-halftone-cut/examples/editable.json`
+
+### remocn-hatch-shade（Hatch Shade）
+- `props`：可编辑的动效参数（JSON）　默认：`{"value": "24", "caption": "new components, drawn for launch week", "density": 1, "accent": "#3B5BFD"}`
+- 用途：Hatch Shade，可改 props 中列出的文案或数据　例句：「Hatch Shade」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-hatch-shade/examples/editable.json`
+
+### remocn-heat-trace（Heat Trace）
+- `props`：可编辑的动效参数（JSON）　默认：`{"eyebrow": "", "pass": 56, "stagger": 2, "accent": "#3B5BFD"}`
+- 用途：Heat Trace，可改 props 中列出的文案或数据　例句：「Heat Trace」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-heat-trace/examples/editable.json`
+
+### remocn-hex-fill（Hex Fill）
+- `props`：可编辑的动效参数（JSON）　默认：`{"label": "of renders served from cache", "unit": "%", "value": 86, "rings": 7, "accent": "#3B5BFD"}`
+- 用途：Hex Fill，可改 props 中列出的文案或数据　例句：「Hex Fill」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-hex-fill/examples/editable.json`
+
+### remocn-hidden-word（Hidden Word）
+- `props`：可编辑的动效参数（JSON）　默认：`{"stagger": 6, "accent": "#3B5BFD"}`
+- 用途：Hidden Word，可改 props 中列出的文案或数据　例句：「Hidden Word」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-hidden-word/examples/editable.json`
+
+### remocn-icon-activity（动效图标 · Activity）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": true, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Activity」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-activity/examples/editable.json`
+
+### remocn-icon-alert-triangle（动效图标 · Alert Triangle）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Alert Triangle」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-alert-triangle/examples/editable.json`
+
+### remocn-icon-arrow-down（动效图标 · Arrow Down）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Arrow Down」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-arrow-down/examples/editable.json`
+
+### remocn-icon-arrow-left（动效图标 · Arrow Left）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Arrow Left」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-arrow-left/examples/editable.json`
+
+### remocn-icon-arrow-right（动效图标 · Arrow Right）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Arrow Right」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-arrow-right/examples/editable.json`
+
+### remocn-icon-arrow-up（动效图标 · Arrow Up）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Arrow Up」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-arrow-up/examples/editable.json`
+
+### remocn-icon-at-sign（动效图标 · At Sign）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「At Sign」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-at-sign/examples/editable.json`
+
+### remocn-icon-award（动效图标 · Award）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Award」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-award/examples/editable.json`
+
+### remocn-icon-bar-chart-3（动效图标 · Bar Chart 3）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Bar Chart 3」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-bar-chart-3/examples/editable.json`
+
+### remocn-icon-bell（动效图标 · Bell）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Bell」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-bell/examples/editable.json`
+
+### remocn-icon-bookmark（动效图标 · Bookmark）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Bookmark」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-bookmark/examples/editable.json`
+
+### remocn-icon-calendar（动效图标 · Calendar）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Calendar」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-calendar/examples/editable.json`
+
+### remocn-icon-camera（动效图标 · Camera）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Camera」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-camera/examples/editable.json`
+
+### remocn-icon-check（动效图标 · Check）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Check」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-check/examples/editable.json`
+
+### remocn-icon-check-circle（动效图标 · Check Circle）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Check Circle」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-check-circle/examples/editable.json`
+
+### remocn-icon-chevron-down（动效图标 · Chevron Down）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Chevron Down」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-chevron-down/examples/editable.json`
+
+### remocn-icon-chevron-left（动效图标 · Chevron Left）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Chevron Left」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-chevron-left/examples/editable.json`
+
+### remocn-icon-chevron-right（动效图标 · Chevron Right）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Chevron Right」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-chevron-right/examples/editable.json`
+
+### remocn-icon-chevron-up（动效图标 · Chevron Up）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Chevron Up」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-chevron-up/examples/editable.json`
+
+### remocn-icon-clock（动效图标 · Clock）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": true, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Clock」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-clock/examples/editable.json`
+
+### remocn-icon-cloud（动效图标 · Cloud）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Cloud」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-cloud/examples/editable.json`
+
+### remocn-icon-code（动效图标 · Code）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Code」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-code/examples/editable.json`
+
+### remocn-icon-copy（动效图标 · Copy）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Copy」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-copy/examples/editable.json`
+
+### remocn-icon-credit-card（动效图标 · Credit Card）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Credit Card」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-credit-card/examples/editable.json`
+
+### remocn-icon-crown（动效图标 · Crown）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Crown」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-crown/examples/editable.json`
+
+### remocn-icon-database（动效图标 · Database）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Database」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-database/examples/editable.json`
+
+### remocn-icon-dollar-sign（动效图标 · Dollar Sign）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Dollar Sign」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-dollar-sign/examples/editable.json`
+
+### remocn-icon-download（动效图标 · Download）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Download」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-download/examples/editable.json`
+
+### remocn-icon-external-link（动效图标 · External Link）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「External Link」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-external-link/examples/editable.json`
+
+### remocn-icon-eye（动效图标 · Eye）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Eye」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-eye/examples/editable.json`
+
+### remocn-icon-eye-off（动效图标 · Eye Off）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Eye Off」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-eye-off/examples/editable.json`
+
+### remocn-icon-file-text（动效图标 · File Text）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「File Text」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-file-text/examples/editable.json`
+
+### remocn-icon-filter（动效图标 · Filter）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Filter」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-filter/examples/editable.json`
+
+### remocn-icon-flame（动效图标 · Flame）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": true, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Flame」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-flame/examples/editable.json`
+
+### remocn-icon-folder（动效图标 · Folder）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Folder」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-folder/examples/editable.json`
+
+### remocn-icon-gem（动效图标 · Gem）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Gem」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-gem/examples/editable.json`
+
+### remocn-icon-gift（动效图标 · Gift）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Gift」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-gift/examples/editable.json`
+
+### remocn-icon-globe（动效图标 · Globe）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": true, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Globe」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-globe/examples/editable.json`
+
+### remocn-icon-heart（动效图标 · Heart）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Heart」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-heart/examples/editable.json`
+
+### remocn-icon-help-circle（动效图标 · Help Circle）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Help Circle」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-help-circle/examples/editable.json`
+
+### remocn-icon-home（动效图标 · Home）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Home」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-home/examples/editable.json`
+
+### remocn-icon-image（动效图标 · Image）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Image」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-image/examples/editable.json`
+
+### remocn-icon-inbox（动效图标 · Inbox）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Inbox」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-inbox/examples/editable.json`
+
+### remocn-icon-info（动效图标 · Info）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Info」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-info/examples/editable.json`
+
+### remocn-icon-key（动效图标 · Key）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Key」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-key/examples/editable.json`
+
+### remocn-icon-layout-grid（动效图标 · Layout Grid）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Layout Grid」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-layout-grid/examples/editable.json`
+
+### remocn-icon-link（动效图标 · Link）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Link」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-link/examples/editable.json`
+
+### remocn-icon-loader（动效图标 · Loader）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": true, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Loader」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-loader/examples/editable.json`
+
+### remocn-icon-lock（动效图标 · Lock）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Lock」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-lock/examples/editable.json`
+
+### remocn-icon-log-out（动效图标 · Log Out）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Log Out」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-log-out/examples/editable.json`
+
+### remocn-icon-mail（动效图标 · Mail）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Mail」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-mail/examples/editable.json`
+
+### remocn-icon-maximize（动效图标 · Maximize）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Maximize」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-maximize/examples/editable.json`
+
+### remocn-icon-menu（动效图标 · Menu）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Menu」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-menu/examples/editable.json`
+
+### remocn-icon-message-circle（动效图标 · Message Circle）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Message Circle」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-message-circle/examples/editable.json`
+
+### remocn-icon-mic（动效图标 · Mic）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Mic」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-mic/examples/editable.json`
+
+### remocn-icon-monitor（动效图标 · Monitor）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Monitor」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-monitor/examples/editable.json`
+
+### remocn-icon-moon（动效图标 · Moon）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Moon」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-moon/examples/editable.json`
+
+### remocn-icon-more-horizontal（动效图标 · More Horizontal）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「More Horizontal」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-more-horizontal/examples/editable.json`
+
+### remocn-icon-package（动效图标 · Package）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Package」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-package/examples/editable.json`
+
+### remocn-icon-party-popper（动效图标 · Party Popper）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Party Popper」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-party-popper/examples/editable.json`
+
+### remocn-icon-pause（动效图标 · Pause）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Pause」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-pause/examples/editable.json`
+
+### remocn-icon-pencil（动效图标 · Pencil）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Pencil」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-pencil/examples/editable.json`
+
+### remocn-icon-phone（动效图标 · Phone）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Phone」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-phone/examples/editable.json`
+
+### remocn-icon-play（动效图标 · Play）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Play」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-play/examples/editable.json`
+
+### remocn-icon-plus（动效图标 · Plus）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Plus」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-plus/examples/editable.json`
+
+### remocn-icon-plus-circle（动效图标 · Plus Circle）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Plus Circle」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-plus-circle/examples/editable.json`
+
+### remocn-icon-refresh-cw（动效图标 · Refresh Cw）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": true, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Refresh Cw」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-refresh-cw/examples/editable.json`
+
+### remocn-icon-rocket（动效图标 · Rocket）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Rocket」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-rocket/examples/editable.json`
+
+### remocn-icon-save（动效图标 · Save）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Save」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-save/examples/editable.json`
+
+### remocn-icon-search（动效图标 · Search）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Search」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-search/examples/editable.json`
+
+### remocn-icon-send（动效图标 · Send）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Send」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-send/examples/editable.json`
+
+### remocn-icon-settings（动效图标 · Settings）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Settings」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-settings/examples/editable.json`
+
+### remocn-icon-share-2（动效图标 · Share 2）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Share 2」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-share-2/examples/editable.json`
+
+### remocn-icon-shield（动效图标 · Shield）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Shield」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-shield/examples/editable.json`
+
+### remocn-icon-shopping-cart（动效图标 · Shopping Cart）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Shopping Cart」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-shopping-cart/examples/editable.json`
+
+### remocn-icon-skip-forward（动效图标 · Skip Forward）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Skip Forward」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-skip-forward/examples/editable.json`
+
+### remocn-icon-smartphone（动效图标 · Smartphone）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Smartphone」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-smartphone/examples/editable.json`
+
+### remocn-icon-sparkles（动效图标 · Sparkles）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": true, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Sparkles」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-sparkles/examples/editable.json`
+
+### remocn-icon-star（动效图标 · Star）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Star」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-star/examples/editable.json`
+
+### remocn-icon-sun（动效图标 · Sun）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Sun」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-sun/examples/editable.json`
+
+### remocn-icon-tag（动效图标 · Tag）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Tag」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-tag/examples/editable.json`
+
+### remocn-icon-target（动效图标 · Target）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Target」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-target/examples/editable.json`
+
+### remocn-icon-terminal（动效图标 · Terminal）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Terminal」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-terminal/examples/editable.json`
+
+### remocn-icon-thumbs-up（动效图标 · Thumbs Up）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Thumbs Up」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-thumbs-up/examples/editable.json`
+
+### remocn-icon-timer（动效图标 · Timer）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Timer」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-timer/examples/editable.json`
+
+### remocn-icon-trash（动效图标 · Trash）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Trash」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-trash/examples/editable.json`
+
+### remocn-icon-trending-down（动效图标 · Trending Down）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Trending Down」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-trending-down/examples/editable.json`
+
+### remocn-icon-trending-up（动效图标 · Trending Up）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Trending Up」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-trending-up/examples/editable.json`
+
+### remocn-icon-trophy（动效图标 · Trophy）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Trophy」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-trophy/examples/editable.json`
+
+### remocn-icon-upload（动效图标 · Upload）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Upload」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-upload/examples/editable.json`
+
+### remocn-icon-user（动效图标 · User）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「User」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-user/examples/editable.json`
+
+### remocn-icon-user-plus（动效图标 · User Plus）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「User Plus」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-user-plus/examples/editable.json`
+
+### remocn-icon-users（动效图标 · Users）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Users」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-users/examples/editable.json`
+
+### remocn-icon-video（动效图标 · Video）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Video」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-video/examples/editable.json`
+
+### remocn-icon-volume-2（动效图标 · Volume 2）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Volume 2」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-volume-2/examples/editable.json`
+
+### remocn-icon-volume-x（动效图标 · Volume X）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Volume X」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-volume-x/examples/editable.json`
+
+### remocn-icon-wallet（动效图标 · Wallet）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Wallet」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-wallet/examples/editable.json`
+
+### remocn-icon-x（动效图标 · X）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「X」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-x/examples/editable.json`
+
+### remocn-icon-x-circle（动效图标 · X Circle）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「X Circle」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-x-circle/examples/editable.json`
+
+### remocn-icon-zap（动效图标 · Zap）
+- `props`：动效数据（JSON）　默认：`{"color": "#6346C8", "animation": "both", "loop": false, "size": 320, "strokeWidth": 1.7, "speed": 1}`
+- 用途：线条绘入与图标动作，可调描边、颜色和速度　例句：「Zap」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-icon-zap/examples/editable.json`
+
+### remocn-impact-shake（Impact Shake）
+- `props`：可编辑的动效参数（JSON）　默认：`{"text": "LAUNCH", "intensity": 1, "impact": 7, "foregroundColor": "#FFFFFF", "backgroundColor": "#111111", "seed": 1}`
+- 用途：Impact Shake，通过 props 调整可编辑的字段　例句：「Impact Shake」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-impact-shake/examples/editable.json`
+
+### remocn-indent-steps（Indent Steps）
+- `props`：可编辑的动效参数（JSON）　默认：`{"highlight": "tonight", "stagger": 20, "accent": "#3B5BFD"}`
+- 用途：Indent Steps，可改 props 中列出的文案或数据　例句：「Indent Steps」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-indent-steps/examples/editable.json`
+
+### remocn-infinite-bento-pan（Infinite Bento Pan）
+- `props`：可编辑的动效参数（JSON）　默认：`{"panSpeed": 1, "accentColor": "#7c3aed"}`
+- 用途：Infinite Bento Pan，通过 props 调整可编辑的字段　例句：「Infinite Bento Pan」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-infinite-bento-pan/examples/editable.json`
+
+### remocn-infinite-marquee（Infinite Marquee）
+- `props`：可编辑的动效参数（JSON）　默认：`{"text": "ship · build · animate · ", "fontSize": 120, "color": "#171717", "pixelsPerFrame": 4, "strokeColor": "#171717"}`
+- 用途：Infinite Marquee，可改 props 中列出的文案或数据　例句：「Infinite Marquee」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-infinite-marquee/examples/editable.json`
+
+### remocn-inflate（Inflate）
+- `props`：可编辑的动效参数（JSON）　默认：`{"color": "#E5322D", "highlight": "#FFFFFF", "dotColor": "#111111", "backgroundColor": "#111111"}`
+- 用途：Inflate，通过 props 调整可编辑的字段　例句：「Inflate」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-inflate/examples/editable.json`
+
+### remocn-inline-highlight（Inline Highlight）
+- `props`：可编辑的动效参数（JSON）　默认：`{"baseColor": "#171717", "highlightColor": "#ff5e3a"}`
+- 用途：Inline Highlight，可改 props 中列出的文案或数据　例句：「Inline Highlight」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-inline-highlight/examples/editable.json`
+
+### remocn-inline-pill-takeover（Inline Pill Takeover）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 52, "pillWidth": 260, "expandFrames": 12, "pillRevealHeightScale": 0.35, "pillGrowAt": 12, "pillGrowWidthScale": 1.08, "pillGrowHeightScale": 1.…`
+- 用途：Inline Pill Takeover，可改 props 中列出的文案或数据　例句：「Inline Pill Takeover」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-inline-pill-takeover/examples/editable.json`
+
+### remocn-introducing（Introducing）
+- `props`：可编辑的动效参数（JSON）　默认：`{"eyebrow": "Introducing", "pass": 44, "stagger": 2, "accent": "#3B5BFD"}`
+- 用途：Introducing，可通过 props 调整文字或数据　例句：「Introducing」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-introducing/examples/editable.json`
+
+### remocn-isometric-build（Isometric Build）
+- `props`：可编辑的动效参数（JSON）　默认：`{"grid": 5, "maxHeight": 2.2, "stagger": 2, "gap": 0.04, "seed": 4, "background": "#111111", "color": "#FFFFFF", "accent": "#E5322D"}`
+- 用途：Isometric Build，可改 props 中列出的文案或数据　例句：「Isometric Build」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-isometric-build/examples/editable.json`
+
+### remocn-italic-speed（Italic Speed）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "FASTER", "subtitle": "Ship at race pace.", "stagger": 1.2, "lean": 34, "accent": "#3B5BFD"}`
+- 用途：Italic Speed，可改 props 中列出的文案或数据　例句：「Italic Speed」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-italic-speed/examples/editable.json`
+
+### remocn-kerning-snap（Kerning Snap）
+- `props`：可编辑的动效参数（JSON）　默认：`{"interval": 7, "firstSnap": 30, "accent": "#3B5BFD"}`
+- 用途：Kerning Snap，可改 props 中列出的文案或数据　例句：「Kerning Snap」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-kerning-snap/examples/editable.json`
+
+### remocn-keystroke（Keystroke）
+- `props`：可编辑的动效参数（JSON）　默认：`{"platform": "mac", "accent": "#0a84ff", "size": 64, "linger": 30, "x": 0.5, "y": 0.86}`
+- 用途：Keystroke，可改 props 中列出的文案或数据　例句：「Keystroke」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-keystroke/examples/editable.json`
+
+### remocn-kinetic-center-build（Kinetic Center Build）
+- `props`：可编辑的动效参数（JSON）　默认：`{"entryOffset": 88, "fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Kinetic Center Build，可改 props 中列出的文案或数据　例句：「Kinetic Center Build」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-kinetic-center-build/examples/editable.json`
+
+### remocn-kinetic-morph-text（Kinetic Morph Text）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 100, "spread": 180, "rotation": 110, "morph": 0.75, "trails": 0.45, "transitionFrames": 54, "holdFrames": 42, "color": "#b4f4d9", "backgroundCol…`
+- 用途：Kinetic Morph Text，可改 props 中列出的文案或数据　例句：「Kinetic Morph Text」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-kinetic-morph-text/examples/editable.json`
+
+### remocn-launch-date（Launch Date）
+- `props`：可编辑的动效参数（JSON）　默认：`{"label": "Coming soon", "order": "month-day", "accent": "#3B5BFD"}`
+- 用途：Launch Date，可改 props 中列出的文案或数据　例句：「Launch Date」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-launch-date/examples/editable.json`
+
+### remocn-led-ticker（Led Ticker）
+- `props`：可编辑的动效参数（JSON）　默认：`{"scroll": 54, "dotSize": 0.45, "accent": "#3B5BFD"}`
+- 用途：Led Ticker，可改 props 中列出的文案或数据　例句：「Led Ticker」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-led-ticker/examples/editable.json`
+
+### remocn-letter-relay（Letter Relay）
+- `props`：可编辑的动效参数（JSON）　默认：`{"hop": 10, "lift": 0.24, "accent": "#3B5BFD"}`
+- 用途：Letter Relay，可改 props 中列出的文案或数据　例句：「Letter Relay」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-letter-relay/examples/editable.json`
+
+### remocn-life-grid（Life Grid）
+- `props`：可编辑的动效参数（JSON）　默认：`{"cols": 48, "density": 0.24, "framesPerGeneration": 5, "gap": 0.16, "seed": 7, "background": "#111111", "color": "#FFFFFF", "accent": "#E5322D"}`
+- 用途：Life Grid，可改 props 中列出的文案或数据　例句：「Life Grid」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-life-grid/examples/editable.json`
+
+### remocn-light-signature（Light Signature）
+- `props`：可编辑的动效参数（JSON）　默认：`{"eyebrow": "The all-new", "tagline": "Launch-video scenes, ready to render.", "sweep": 40, "glow": 6, "accent": "#3B5BFD", "lightColor": "#e0202e"}`
+- 用途：Light Signature，可通过 props 调整文字或数据　例句：「Light Signature」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-light-signature/examples/editable.json`
+
+### remocn-lights-out（Lights Out）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "SHIP IT.", "beat": 10, "hold": 24, "slant": 11, "accent": "#3B5BFD"}`
+- 用途：Lights Out，可改 props 中列出的文案或数据　例句：「Lights Out」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-lights-out/examples/editable.json`
+
+### remocn-line-by-line-slide（Line-by-Line Slide）
+- `props`：可编辑的动效参数（JSON）　默认：`{"distance": 48, "fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Line-by-Line Slide，可改 props 中列出的文案或数据　例句：「Line-by-Line Slide」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-line-by-line-slide/examples/editable.json`
+
+### remocn-line-relief（Line Relief）
+- `props`：可编辑的动效参数（JSON）　默认：`{"word": "LAUNCH", "count": 40, "sweep": 16, "accent": "#3B5BFD"}`
+- 用途：Line Relief，可改 props 中列出的文案或数据　例句：「Line Relief」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-line-relief/examples/editable.json`
+
+### remocn-liquid-fill（Liquid Fill）
+- `props`：可编辑的动效参数（JSON）　默认：`{"liquidColor": "#E5322D", "outlineColor": "#FFFFFF", "bubbleColor": "#FFFFFF", "backgroundColor": "#111111"}`
+- 用途：Liquid Fill，通过 props 调整可编辑的字段　例句：「Liquid Fill」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-liquid-fill/examples/editable.json`
+
+### remocn-liquid-word（Liquid Word）
+- `props`：可编辑的动效参数（JSON）　默认：`{"from": "draft", "to": "shipped", "meltAt": 12, "stagger": 3}`
+- 用途：Liquid Word，可改 props 中列出的文案或数据　例句：「Liquid Word」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-liquid-word/examples/editable.json`
+
+### remocn-live-code-compilation（Live Code Compilation）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accentColor": "#3b82f6"}`
+- 用途：Live Code Compilation，通过 props 调整可编辑的字段　例句：「Live Code Compilation」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-live-code-compilation/examples/editable.json`
+
+### remocn-log-rescale（Log Rescale）
+- `props`：可编辑的动效参数（JSON）　默认：`{"linearLabel": "Linear", "logLabel": "Log", "morphAt": 64, "accent": "#3B5BFD"}`
+- 用途：Log Rescale，可改 props 中列出的文案或数据　例句：「Log Rescale」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-log-rescale/examples/editable.json`
+
+### remocn-long-shadow（Long Shadow）
+- `props`：可编辑的动效参数（JSON）　默认：`{"angleFrom": 45, "angleTo": 135, "fade": 0, "shadowColor": "#ECEAE6", "background": "#FFFFFF", "iconColor": "#E5322D", "checkColor": "#FFFFFF"}`
+- 用途：Long Shadow，可改 props 中列出的文案或数据　例句：「Long Shadow」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-long-shadow/examples/editable.json`
+
+### remocn-marker-highlight（Marker Highlight）
+- `props`：可编辑的动效参数（JSON）　默认：`{"markerColor": "#facc15", "baseColor": "#171717", "highlightedTextColor": "#171717", "fontSize": 72}`
+- 用途：Marker Highlight，可改 props 中列出的文案或数据　例句：「Marker Highlight」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-marker-highlight/examples/editable.json`
+
+### remocn-mask-reveal-up（Mask Reveal Up）
+- `props`：可编辑的动效参数（JSON）　默认：`{"distance": 30, "fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Mask Reveal Up，可改 props 中列出的文案或数据　例句：「Mask Reveal Up」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-mask-reveal-up/examples/editable.json`
+
+### remocn-matrix-decode（Matrix Decode）
+- `props`：可编辑的动效参数（JSON）　默认：`{"charset": "!@#$%^&*()_+-=\u003c\u003e?/\\|", "fontSize": 72, "color": "#22c55e", "revealDuration": 60, "text": "Words in motion"}`
+- 用途：Matrix Decode，可改 props 中列出的文案或数据　例句：「Matrix Decode」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-matrix-decode/examples/editable.json`
+
+### remocn-max-q（Max Q）
+- `props`：可编辑的动效参数（JSON）　默认：`{"speedLabel": "Speed", "speedUnit": "km/h", "altitudeLabel": "Altitude", "altitudeUnit": "km", "event": "Max Q", "eventDetail": "Maximum dynamic pressure", …`
+- 用途：Max Q，可改 props 中列出的文案或数据　例句：「Max Q」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-max-q/examples/editable.json`
+
+### remocn-micro-scale-fade（Micro Scale Fade）
+- `props`：可编辑的动效参数（JSON）　默认：`{"scaleFrom": 0.96, "fontSize": 72, "color": "#171717"}`
+- 用途：Micro Scale Fade，可改 props 中列出的文案或数据　例句：「Micro Scale Fade」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-micro-scale-fade/examples/editable.json`
+
+### remocn-module-count（Module Count）
+- `props`：可编辑的动效参数（JSON）　默认：`{"prefix": "", "suffix": "", "value": 48, "from": 0, "steps": 11, "stagger": 3}`
+- 用途：Module Count，可通过 props 调整文字或数据　例句：「Module Count」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-module-count/examples/editable.json`
+
+### remocn-moire-reveal（Moire Reveal）
+- `props`：可编辑的动效参数（JSON）　默认：`{"value": "10×", "shape": "text", "lineSpacing": 7, "angle": 11, "accent": "#3B5BFD"}`
+- 用途：Moire Reveal，可改 props 中列出的文案或数据　例句：「Moire Reveal」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-moire-reveal/examples/editable.json`
+
+### remocn-mondrian-split（Mondrian Split）
+- `props`：可编辑的动效参数（JSON）　默认：`{"seed": 7, "splits": 7, "lineWeight": 14, "expandCell": 0, "lineColor": "#121212", "redColor": "#d62d20", "yellowColor": "#f4c20d", "blueColor": "#1f4e9e", …`
+- 用途：Mondrian Split，可改 props 中列出的文案或数据　例句：「Mondrian Split」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-mondrian-split/examples/editable.json`
+
+### remocn-number-split（Number Split）
+- `props`：可编辑的动效参数（JSON）　默认：`{"total": "300+", "label": "components", "hold": 36, "barHeight": 16, "accent": "#3B5BFD"}`
+- 用途：Number Split，可改 props 中列出的文案或数据　例句：「Number Split」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-number-split/examples/editable.json`
+
+### remocn-number-wheel（Number Wheel）
+- `props`：可编辑的动效参数（JSON）　默认：`{"from": 0, "to": 24813, "fontSize": 120, "color": "#171717"}`
+- 用途：Number Wheel，可改 props 中列出的文案或数据　例句：「Number Wheel」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-number-wheel/examples/editable.json`
+
+### remocn-off-the-charts（Off The Charts）
+- `props`：可编辑的动效参数（JSON）　默认：`{"unit": "%", "targetLabel": "Target", "caption": "of the Q4 target", "target": 100, "max": 150, "push": 26, "radius": 4, "accent": "#3B5BFD"}`
+- 用途：Off The Charts，可改 props 中列出的文案或数据　例句：「Off The Charts」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-off-the-charts/examples/editable.json`
+
+### remocn-orbit-lock（Orbit Lock）
+- `props`：可编辑的动效参数（JSON）　默认：`{"moons": 3, "tilt": 64, "coreColor": "#E5322D", "moonColor": "#FFFFFF", "flashColor": "#FFFFFF", "backgroundColor": "#111111"}`
+- 用途：Orbit Lock，通过 props 调整可编辑的字段　例句：「Orbit Lock」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-orbit-lock/examples/editable.json`
+
+### remocn-outline-fill-track-text（Outline Fill Track Text）
+- `props`：可编辑的动效参数（JSON）　默认：`{"leadText": "Keep", "valueText": "1000000000%", "fontSize": 368, "enterOffset": 240, "anchorOffsetX": -84, "trackDistance": 0, "wordGap": 220, "endPadding":…`
+- 用途：Outline Fill Track Text，可改 props 中列出的文案或数据　例句：「Outline Fill Track Text」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-outline-fill-track-text/examples/editable.json`
+
+### remocn-oval-type（Oval Type）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accentWord": 1, "beat": 9, "landLen": 18}`
+- 用途：Oval Type，可改 props 中列出的文案或数据　例句：「Oval Type」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-oval-type/examples/editable.json`
+
+### remocn-parallax-depth（Parallax Depth）
+- `props`：可编辑的动效参数（JSON）　默认：`{"distance": 0.5, "push": 0.16, "seed": 3, "skyColor": "#111111", "sunColor": "#E5322D"}`
+- 用途：Parallax Depth，通过 props 调整可编辑的字段　例句：「Parallax Depth」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-parallax-depth/examples/editable.json`
+
+### remocn-path-search（Path Search）
+- `props`：可编辑的动效参数（JSON）　默认：`{"startLabel": "Start", "goalLabel": "Goal", "cols": 17, "rows": 9, "accent": "#3B5BFD"}`
+- 用途：Path Search，通过 props 调整可编辑的字段　例句：「Path Search」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-path-search/examples/editable.json`
+
+### remocn-pattern-tile（Pattern Tile）
+- `props`：可编辑的动效参数（JSON）　默认：`{"unit": "tiles", "zoom": 2.8, "accent": "#3B5BFD"}`
+- 用途：Pattern Tile，可改 props 中列出的文案或数据　例句：「Pattern Tile」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-pattern-tile/examples/editable.json`
+
+### remocn-pendulum-wave（Pendulum Wave）
+- `props`：可编辑的动效参数（JSON）　默认：`{"count": 15, "cycles": 10, "loopFrames": 450, "background": "#111111", "color": "#FFFFFF", "accent": "#E5322D"}`
+- 用途：Pendulum Wave，可改 props 中列出的文案或数据　例句：「Pendulum Wave」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-pendulum-wave/examples/editable.json`
+
+### remocn-per-character-rise（Per Character Rise）
+- `props`：可编辑的动效参数（JSON）　默认：`{"distance": 32, "fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Per Character Rise，可改 props 中列出的文案或数据　例句：「Per Character Rise」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-per-character-rise/examples/editable.json`
+
+### remocn-per-word-crossfade（Per-Word Crossfade）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 72, "color": "#171717", "fromText": "Gather ideas", "toText": "Build a story"}`
+- 用途：Per-Word Crossfade，可改 props 中列出的文案或数据　例句：「Per-Word Crossfade」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-per-word-crossfade/examples/editable.json`
+
+### remocn-period-drop（Period Drop）
+- `props`：可编辑的动效参数（JSON）　默认：`{"color": "#fafafa", "fontSize": 160, "dotSize": 0.2}`
+- 用途：Period Drop，可改 props 中列出的文案或数据　例句：「Period Drop」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-period-drop/examples/editable.json`
+
+### remocn-perspective-marquee（Perspective Marquee）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 84, "color": "#fafafa", "pixelsPerFrame": 2, "rotateY": -28, "rotateX": 8, "perspective": 1200, "fadeColor": "#050505"}`
+- 用途：Perspective Marquee，可改 props 中列出的文案或数据　例句：「Perspective Marquee」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-perspective-marquee/examples/editable.json`
+
+### remocn-perspective-squeeze（Perspective Squeeze）
+- `props`：可编辑的动效参数（JSON）　默认：`{"lowerText": "BEST", "lineGap": 50}`
+- 用途：Perspective Squeeze，可改 props 中列出的文案或数据　例句：「Perspective Squeeze」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-perspective-squeeze/examples/editable.json`
+
+### remocn-phyllotaxis（Phyllotaxis）
+- `props`：可编辑的动效参数（JSON）　默认：`{"count": 420, "size": 1, "arm": 21, "growFrames": 60, "pulseFrames": 45, "rotation": 4, "background": "#111111", "color": "#FFFFFF", "accent": "#E5322D"}`
+- 用途：Phyllotaxis，可改 props 中列出的文案或数据　例句：「Phyllotaxis」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-phyllotaxis/examples/editable.json`
+
+### remocn-pixel-bars（Pixel Bars）
+- `props`：可编辑的动效参数（JSON）　默认：`{"label": "this quarter", "metric": "+64%", "stagger": 5, "rows": 14, "accent": "#3B5BFD"}`
+- 用途：Pixel Bars，可通过 props 调整文字或数据　例句：「Pixel Bars」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-pixel-bars/examples/editable.json`
+
+### remocn-puzzle-snap（Puzzle Snap）
+- `props`：可编辑的动效参数（JSON）　默认：`{"seed": 3, "primaryColor": "#E5322D", "secondaryColor": "#FFFFFF", "sparkColor": "#FFFFFF", "backgroundColor": "#111111"}`
+- 用途：Puzzle Snap，通过 props 调整可编辑的字段　例句：「Puzzle Snap」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-puzzle-snap/examples/editable.json`
+
+### remocn-radial-bars（Radial Bars）
+- `props`：可编辑的动效参数（JSON）　默认：`{"value": "2.4M", "label": "renders in the peak hour", "sweep": 54, "group": 5, "accent": "#3B5BFD"}`
+- 用途：Radial Bars，可通过 props 调整文字或数据　例句：「Radial Bars」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-radial-bars/examples/editable.json`
+
+### remocn-radial-burst（Radial Burst）
+- `props`：可编辑的动效参数（JSON）　默认：`{"segments": 8, "radius": 210, "thickness": 30, "rotation": 135, "intensity": 1, "twist": 110, "echoes": 3, "color": "#ffffff", "accentColor": "#f4e4a7", "ba…`
+- 用途：Radial Burst，可改 props 中列出的文案或数据　例句：「Radial Burst」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-radial-burst/examples/editable.json`
+
+### remocn-raster-paint（Raster Paint）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "10x", "scanLength": 58, "trail": 12, "accent": "#3B5BFD"}`
+- 用途：Raster Paint，可改 props 中列出的文案或数据　例句：「Raster Paint」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-raster-paint/examples/editable.json`
+
+### remocn-replay-wipe（Replay Wipe）
+- `props`：可编辑的动效参数（JSON）　默认：`{"liveLabel": "LIVE", "replayLabel": "REPLAY", "slowMoLabel": "Super slow-mo", "wipeLength": 18, "accent": "#3B5BFD"}`
+- 用途：Replay Wipe，可改 props 中列出的文案或数据　例句：「Replay Wipe」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-replay-wipe/examples/editable.json`
+
+### remocn-ridgeline（Ridgeline）
+- `props`：可编辑的动效参数（JSON）　默认：`{"value": "2.6×", "caption": "more videos per team", "axisLabel": "videos per team, per month", "stagger": 7, "accent": "#3B5BFD"}`
+- 用途：Ridgeline，可改 props 中列出的文案或数据　例句：「Ridgeline」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-ridgeline/examples/editable.json`
+
+### remocn-ring-align（Ring Align）
+- `props`：可编辑的动效参数（JSON）　默认：`{"rings": 6, "stagger": 8, "dotSize": 3.1, "accent": "#3B5BFD"}`
+- 用途：Ring Align，可改 props 中列出的文案或数据　例句：「Ring Align」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-ring-align/examples/editable.json`
+
+### remocn-rolling-number（Rolling Number）
+- `props`：可编辑的动效参数（JSON）　默认：`{"from": 0, "to": 24813, "fontSize": 120, "color": "#171717"}`
+- 用途：Rolling Number，可改 props 中列出的文案或数据　例句：「Rolling Number」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-rolling-number/examples/editable.json`
+
+### remocn-row-count（Row Count）
+- `props`：可编辑的动效参数（JSON）　默认：`{"prefix": "", "label": "frames rendered in every region, every night", "value": 273000, "from": 1}`
+- 用途：Row Count，可通过 props 调整文字或数据　例句：「Row Count」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-row-count/examples/editable.json`
+
+### remocn-rubberband-word（Rubberband Word）
+- `props`：可编辑的动效参数（JSON）　默认：`{"hold": 8, "stretch": 1, "accent": "#3B5BFD"}`
+- 用途：Rubberband Word，可改 props 中列出的文案或数据　例句：「Rubberband Word」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-rubberband-word/examples/editable.json`
+
+### remocn-ruler-scrub（Ruler Scrub）
+- `props`：可编辑的动效参数（JSON）　默认：`{"format": "{value}", "label": "The year launch videos became code", "from": 2012, "to": 2026, "step": 1, "scrubLength": 70, "accent": "#3B5BFD"}`
+- 用途：Ruler Scrub，可改 props 中列出的文案或数据　例句：「Ruler Scrub」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-ruler-scrub/examples/editable.json`
+
+### remocn-scale-down-fade（Scale Down Fade）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 72, "color": "#171717"}`
+- 用途：Scale Down Fade，可改 props 中列出的文案或数据　例句：「Scale Down Fade」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-scale-down-fade/examples/editable.json`
+
+### remocn-scan-reveal（Scan Reveal）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "Built frame by frame", "subtitle": "Launch films from components you own.", "scan": 56, "accent": "#3B5BFD"}`
+- 用途：Scan Reveal，可改 props 中列出的文案或数据　例句：「Scan Reveal」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-scan-reveal/examples/editable.json`
+
+### remocn-scrub-reveal（Scrub Reveal）
+- `props`：可编辑的动效参数（JSON）　默认：`{"text": "Every frame is code. Every cut is yours. Ship the film your product deserves.", "highlight": "Every cut is yours.", "scrub": 118, "accent": "#3B5BFD"}`
+- 用途：Scrub Reveal，可改 props 中列出的文案或数据　例句：「Scrub Reveal」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-scrub-reveal/examples/editable.json`
+
+### remocn-search-reveal（Search Reveal）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fieldWidth": 464, "fontSize": 34, "framesPerCharacter": 4, "color": "#26232b", "fieldColor": "#ffffff", "ringColor": "#cbc5cf", "panelColor": "#a800b7", "a…`
+- 用途：Search Reveal，通过 props 调整可编辑的字段　例句：「Search Reveal」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-search-reveal/examples/editable.json`
+
+### remocn-shader-color-panels（着色动画 · Shader Color Panels）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "density": 3, "length": 1.1, "colorBack": "#12121a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Color Panels」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-color-panels/examples/editable.json`
+
+### remocn-shader-dot-orbit（着色动画 · Shader Dot Orbit）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "size": 1, "spreading": 1, "colorBack": "#12121a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Dot Orbit」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-dot-orbit/examples/editable.json`
+
+### remocn-shader-god-rays（着色动画 · Shader God Rays）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "intensity": 0.8, "density": 0.3, "bloom": 0.4, "colorBack": "#12121a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader God Rays」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-god-rays/examples/editable.json`
+
+### remocn-shader-grain-gradient（着色动画 · Shader Grain Gradient）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "softness": 0.6, "intensity": 0.2, "noise": 0.15, "colorBack": "#12121a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Grain Gradient」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-grain-gradient/examples/editable.json`
+
+### remocn-shader-grain-gradient-arcade（着色动画 · Shader Grain Gradient Arcade）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "softness": 0.8, "intensity": 0.6, "noise": 0.35, "colorBack": "#111111"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Grain Gradient Arcade」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-grain-gradient-arcade/examples/editable.json`
+
+### remocn-shader-grain-gradient-blush（着色动画 · Shader Grain Gradient Blush）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "softness": 0.9, "intensity": 0.2, "noise": 0.12, "colorBack": "#fff4ef"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Grain Gradient Blush」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-grain-gradient-blush/examples/editable.json`
+
+### remocn-shader-grain-gradient-dune（着色动画 · Shader Grain Gradient Dune）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "softness": 1, "intensity": 0.35, "noise": 0.45, "colorBack": "#2b1a0e"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Grain Gradient Dune」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-grain-gradient-dune/examples/editable.json`
+
+### remocn-shader-grain-gradient-horizon（着色动画 · Shader Grain Gradient Horizon）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "softness": 0.9, "intensity": 0.15, "noise": 0.25, "colorBack": "#0b1d3a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Grain Gradient Horizon」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-grain-gradient-horizon/examples/editable.json`
+
+### remocn-shader-grain-gradient-nebula（着色动画 · Shader Grain Gradient Nebula）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "softness": 1, "intensity": 0.7, "noise": 0.2, "colorBack": "#05010f"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Grain Gradient Nebula」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-grain-gradient-nebula/examples/editable.json`
+
+### remocn-shader-grain-gradient-orb（着色动画 · Shader Grain Gradient Orb）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "softness": 0.6, "intensity": 0.3, "noise": 0.15, "colorBack": "#0a0a12"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Grain Gradient Orb」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-grain-gradient-orb/examples/editable.json`
+
+### remocn-shader-grain-gradient-sunrise（着色动画 · Shader Grain Gradient Sunrise）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "softness": 0.8, "intensity": 0.2, "noise": 0.2, "colorBack": "#1b0b2e"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Grain Gradient Sunrise」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-grain-gradient-sunrise/examples/editable.json`
+
+### remocn-shader-grain-gradient-tide（着色动画 · Shader Grain Gradient Tide）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "softness": 0.6, "intensity": 0.3, "noise": 0.2, "colorBack": "#021a1f"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Grain Gradient Tide」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-grain-gradient-tide/examples/editable.json`
+
+### remocn-shader-grain-gradient-ultraviolet（着色动画 · Shader Grain Gradient Ultraviolet）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "softness": 0.5, "intensity": 0.45, "noise": 0.25, "colorBack": "#0d0221"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Grain Gradient Ultraviolet」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-grain-gradient-ultraviolet/examples/editable.json`
+
+### remocn-shader-liquid-metal（着色动画 · Shader Liquid Metal）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.1, "repetition": 1.5, "contour": 0.4, "colorBack": "#2a2a30", "colorTint": "#8a8a95"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Liquid Metal」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-liquid-metal/examples/editable.json`
+
+### remocn-shader-mesh-gradient（着色动画 · Shader Mesh Gradient）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.6, "swirl": 0.1}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Mesh Gradient」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-mesh-gradient/examples/editable.json`
+
+### remocn-shader-mesh-gradient-aurora（着色动画 · Shader Mesh Gradient Aurora）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 1, "swirl": 0.8}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Mesh Gradient Aurora」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-mesh-gradient-aurora/examples/editable.json`
+
+### remocn-shader-mesh-gradient-dusk（着色动画 · Shader Mesh Gradient Dusk）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.9, "swirl": 0.3}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Mesh Gradient Dusk」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-mesh-gradient-dusk/examples/editable.json`
+
+### remocn-shader-mesh-gradient-ember（着色动画 · Shader Mesh Gradient Ember）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.8, "swirl": 0.5}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Mesh Gradient Ember」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-mesh-gradient-ember/examples/editable.json`
+
+### remocn-shader-mesh-gradient-ink（着色动画 · Shader Mesh Gradient Ink）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 1, "swirl": 0.25}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Mesh Gradient Ink」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-mesh-gradient-ink/examples/editable.json`
+
+### remocn-shader-mesh-gradient-lagoon（着色动画 · Shader Mesh Gradient Lagoon）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.7, "swirl": 0.35}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Mesh Gradient Lagoon」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-mesh-gradient-lagoon/examples/editable.json`
+
+### remocn-shader-mesh-gradient-lavender（着色动画 · Shader Mesh Gradient Lavender）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.9, "swirl": 0.1}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Mesh Gradient Lavender」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-mesh-gradient-lavender/examples/editable.json`
+
+### remocn-shader-mesh-gradient-mint（着色动画 · Shader Mesh Gradient Mint）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.8, "swirl": 0.2}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Mesh Gradient Mint」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-mesh-gradient-mint/examples/editable.json`
+
+### remocn-shader-mesh-gradient-peach（着色动画 · Shader Mesh Gradient Peach）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.6, "swirl": 0.15}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Mesh Gradient Peach」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-mesh-gradient-peach/examples/editable.json`
+
+### remocn-shader-mesh-gradient-synthwave（着色动画 · Shader Mesh Gradient Synthwave）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.9, "swirl": 0.3}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Mesh Gradient Synthwave」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-mesh-gradient-synthwave/examples/editable.json`
+
+### remocn-shader-metaballs（着色动画 · Shader Metaballs）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "count": 10, "size": 0.83, "colorBack": "#12121a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Metaballs」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-metaballs/examples/editable.json`
+
+### remocn-shader-neuro-noise（着色动画 · Shader Neuro Noise）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "brightness": 0.05, "contrast": 0.3, "colorBack": "#12121a", "colorMid": "#4a4a68"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Neuro Noise」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-neuro-noise/examples/editable.json`
+
+### remocn-shader-perlin-noise（着色动画 · Shader Perlin Noise）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "proportion": 0.35, "softness": 0.1, "colorBack": "#12121a", "colorFront": "#6a6a85"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Perlin Noise」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-perlin-noise/examples/editable.json`
+
+### remocn-shader-pulsing-border（着色动画 · Shader Pulsing Border）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "thickness": 0.1, "roundness": 0.25, "intensity": 0.2, "colorBack": "#12121a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Pulsing Border」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-pulsing-border/examples/editable.json`
+
+### remocn-shader-simplex-noise（着色动画 · Shader Simplex Noise）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "stepsPerColor": 2, "softness": 0.1}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Simplex Noise」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-simplex-noise/examples/editable.json`
+
+### remocn-shader-smoke-ring（着色动画 · Shader Smoke Ring）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "radius": 0.25, "thickness": 0.65, "scale": 0.8, "colorBack": "#12121a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Smoke Ring」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-smoke-ring/examples/editable.json`
+
+### remocn-shader-spiral（着色动画 · Shader Spiral）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "density": 1, "strokeWidth": 0.5, "softness": 0.2, "colorBack": "#12121a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Spiral」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-spiral/examples/editable.json`
+
+### remocn-shader-swirl（着色动画 · Shader Swirl）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "bandCount": 4, "twist": 0.1, "softness": 0.2, "colorBack": "#12121a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Swirl」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-swirl/examples/editable.json`
+
+### remocn-shader-swirl-candy（着色动画 · Shader Swirl Candy）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "bandCount": 3, "twist": 0.15, "softness": 1, "colorBack": "#ffe3f1"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Swirl Candy」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-swirl-candy/examples/editable.json`
+
+### remocn-shader-swirl-citrus（着色动画 · Shader Swirl Citrus）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "bandCount": 3, "twist": 0.25, "softness": 0.4, "colorBack": "#fff8e1"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Swirl Citrus」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-swirl-citrus/examples/editable.json`
+
+### remocn-shader-swirl-ember（着色动画 · Shader Swirl Ember）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "bandCount": 4, "twist": 0.3, "softness": 0.8, "colorBack": "#1a0000"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Swirl Ember」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-swirl-ember/examples/editable.json`
+
+### remocn-shader-swirl-hypno（着色动画 · Shader Swirl Hypno）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "bandCount": 6, "twist": 0.25, "softness": 0, "colorBack": "#0b0b0b"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Swirl Hypno」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-swirl-hypno/examples/editable.json`
+
+### remocn-shader-swirl-lilac（着色动画 · Shader Swirl Lilac）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "bandCount": 2, "twist": 0.1, "softness": 1, "colorBack": "#2e1a47"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Swirl Lilac」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-swirl-lilac/examples/editable.json`
+
+### remocn-shader-swirl-neon（着色动画 · Shader Swirl Neon）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "bandCount": 4, "twist": 0.25, "softness": 0.6, "colorBack": "#07001a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Swirl Neon」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-swirl-neon/examples/editable.json`
+
+### remocn-shader-swirl-retro（着色动画 · Shader Swirl Retro）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "bandCount": 4, "twist": 0.2, "softness": 0, "colorBack": "#f4e9d8"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Swirl Retro」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-swirl-retro/examples/editable.json`
+
+### remocn-shader-swirl-sunburst（着色动画 · Shader Swirl Sunburst）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "bandCount": 2, "twist": 0.3, "softness": 0.2, "colorBack": "#ff7a3d"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Swirl Sunburst」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-swirl-sunburst/examples/editable.json`
+
+### remocn-shader-swirl-tide（着色动画 · Shader Swirl Tide）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "bandCount": 5, "twist": 0.2, "softness": 1, "colorBack": "#012a4a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Swirl Tide」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-swirl-tide/examples/editable.json`
+
+### remocn-shader-voronoi（着色动画 · Shader Voronoi）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.4, "gap": 0.04, "glow": 0, "colorGap": "#12121a"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Voronoi」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-voronoi/examples/editable.json`
+
+### remocn-shader-warp（着色动画 · Shader Warp）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.2, "swirl": 0.4, "softness": 1, "proportion": 0.5}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Warp」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-warp/examples/editable.json`
+
+### remocn-shader-warp-acid（着色动画 · Shader Warp Acid）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.2, "swirl": 0.7, "softness": 0.3, "proportion": 0.5}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Warp Acid」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-warp-acid/examples/editable.json`
+
+### remocn-shader-warp-cream（着色动画 · Shader Warp Cream）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.1, "swirl": 0.4, "softness": 1.5, "proportion": 0.55}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Warp Cream」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-warp-cream/examples/editable.json`
+
+### remocn-shader-warp-deep-sea（着色动画 · Shader Warp Deep Sea）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.15, "swirl": 0.3, "softness": 1, "proportion": 0.6}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Warp Deep Sea」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-warp-deep-sea/examples/editable.json`
+
+### remocn-shader-warp-marble（着色动画 · Shader Warp Marble）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.25, "swirl": 0.9, "softness": 0.4, "proportion": 0.3}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Warp Marble」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-warp-marble/examples/editable.json`
+
+### remocn-shader-warp-ocean（着色动画 · Shader Warp Ocean）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.3, "swirl": 0.5, "softness": 0.8, "proportion": 0.5}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Warp Ocean」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-warp-ocean/examples/editable.json`
+
+### remocn-shader-warp-rose-gold（着色动画 · Shader Warp Rose Gold）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.1, "swirl": 0.9, "softness": 1, "proportion": 0.5}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Warp Rose Gold」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-warp-rose-gold/examples/editable.json`
+
+### remocn-shader-warp-silk（着色动画 · Shader Warp Silk）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.15, "swirl": 0.6, "softness": 1, "proportion": 0.45}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Warp Silk」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-warp-silk/examples/editable.json`
+
+### remocn-shader-warp-storm（着色动画 · Shader Warp Storm）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.3, "swirl": 1, "softness": 1, "proportion": 0.5}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Warp Storm」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-warp-storm/examples/editable.json`
+
+### remocn-shader-warp-sunset（着色动画 · Shader Warp Sunset）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "distortion": 0.2, "swirl": 0.8, "softness": 1, "proportion": 0.5}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Warp Sunset」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-warp-sunset/examples/editable.json`
+
+### remocn-shader-water（着色动画 · Shader Water）
+- `props`：可编辑数据（JSON）　默认：`{"speed": 1, "waves": 0.3, "caustic": 0.08, "highlights": 0.06, "colorBack": "#16202b"}`
+- 用途：程序化背景动画，通过 props 调整色彩和运动参数　例句：「Shader Water」（意图：定义 / 讲一个概念）
+- 示例：`motion/templates/remocn-shader-water/examples/editable.json`
+
+### remocn-shadow-sweep-text（Shadow Sweep Text）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 96, "rise": 96, "driftLeft": 16, "shadowSoftness": 130, "color": "#aaa6b5", "backgroundColor": "#030012", "shadowColor": "#030012", "text": "Wor…`
+- 用途：Shadow Sweep Text，通过 props 调整可编辑的字段　例句：「Shadow Sweep Text」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-shadow-sweep-text/examples/editable.json`
+
+### remocn-shared-axis-z（Shared Axis Z）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 72, "color": "#171717"}`
+- 用途：Shared Axis Z，可改 props 中列出的文案或数据　例句：「Shared Axis Z」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-shared-axis-z/examples/editable.json`
+
+### remocn-sheen-slide-in（Sheen Slide In）
+- `props`：可编辑的动效参数（JSON）　默认：`{"exitAt": 60, "fontSize": 72, "baseColor": "#18181b", "sheenColor": "#4f8ef7"}`
+- 用途：Sheen Slide In，可改 props 中列出的文案或数据　例句：「Sheen Slide In」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-sheen-slide-in/examples/editable.json`
+
+### remocn-shimmer-sweep（Shimmer Sweep）
+- `props`：可编辑的动效参数（JSON）　默认：`{"baseColor": "#3f3f46", "shineColor": "#fafafa", "fontSize": 96}`
+- 用途：Shimmer Sweep，可改 props 中列出的文案或数据　例句：「Shimmer Sweep」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-shimmer-sweep/examples/editable.json`
+
+### remocn-short-slide-down（Short Slide Down）
+- `props`：可编辑的动效参数（JSON）　默认：`{"entryOffset": 28, "fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Short Slide Down，可改 props 中列出的文案或数据　例句：「Short Slide Down」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-short-slide-down/examples/editable.json`
+
+### remocn-short-slide-right（Short Slide Right）
+- `props`：可编辑的动效参数（JSON）　默认：`{"distance": 24, "staggerDelay": 3, "fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Short Slide Right，可改 props 中列出的文案或数据　例句：「Short Slide Right」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-short-slide-right/examples/editable.json`
+
+### remocn-shot-clock（Shot Clock）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "Shipped", "subtitle": "at the buzzer", "label": "Shot clock", "period": "Q4 · 00:24", "from": 24, "tenthsBelow": 5, "tick": 2.6, "hold": 6, "accen…`
+- 用途：Shot Clock，可改 props 中列出的文案或数据　例句：「Shot Clock」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-shot-clock/examples/editable.json`
+
+### remocn-simulated-cursor（Simulated Cursor）
+- `props`：可编辑的动效参数（JSON）　默认：`{"color": "#ffffff", "size": 32}`
+- 用途：Simulated Cursor，可改 props 中列出的文案或数据　例句：「Simulated Cursor」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-simulated-cursor/examples/editable.json`
+
+### remocn-slash-wipe（Slash Wipe）
+- `props`：可编辑的动效参数（JSON）　默认：`{"every": 56, "accent": "#3B5BFD"}`
+- 用途：Slash Wipe，可改 props 中列出的文案或数据　例句：「Slash Wipe」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-slash-wipe/examples/editable.json`
+
+### remocn-slit-scan（Slit Scan）
+- `props`：可编辑的动效参数（JSON）　默认：`{"word": "Faster.", "caption": "First render in 1.8s, down from 4.7s", "slices": 120, "trail": 34, "accent": "#3B5BFD"}`
+- 用途：Slit Scan，可改 props 中列出的文案或数据　例句：「Slit Scan」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-slit-scan/examples/editable.json`
+
+### remocn-slope-chart（Slope Chart）
+- `props`：可编辑的动效参数（JSON）　默认：`{"value": "6.8×", "label": "more launch videos shipped", "beforeLabel": "Before", "afterLabel": "After", "stagger": 4, "accent": "#3B5BFD"}`
+- 用途：Slope Chart，可改 props 中列出的文案或数据　例句：「Slope Chart」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-slope-chart/examples/editable.json`
+
+### remocn-slot-machine-roll（Slot Machine Roll）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 120, "color": "#171717"}`
+- 用途：Slot Machine Roll，可改 props 中列出的文案或数据　例句：「Slot Machine Roll」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-slot-machine-roll/examples/editable.json`
+
+### remocn-soft-blur-in（Soft Blur In）
+- `props`：可编辑的动效参数（JSON）　默认：`{"blur": 12, "fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Soft Blur In，可改 props 中列出的文案或数据　例句：「Soft Blur In」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-soft-blur-in/examples/editable.json`
+
+### remocn-sold-out（Sold Out）
+- `props`：可编辑的动效参数（JSON）　默认：`{"unit": "LEFT", "warning": "LOW STOCK", "stamp": "SOLD OUT", "lead": "Restocking:", "tail": "every launch.", "stock": 128, "hold": 6, "angle": -11}`
+- 用途：Sold Out，可改 props 中列出的文案或数据　例句：「Sold Out」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-sold-out/examples/editable.json`
+
+### remocn-sparkline-thread（Sparkline Thread）
+- `props`：可编辑的动效参数（JSON）　默认：`{"metric": "+212%", "label": "weekly renders", "stagger": 2, "drawDuration": 42, "accent": "#3B5BFD"}`
+- 用途：Sparkline Thread，可改 props 中列出的文案或数据　例句：「Sparkline Thread」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-sparkline-thread/examples/editable.json`
+
+### remocn-speed-lines（Speed Lines）
+- `props`：可编辑的动效参数（JSON）　默认：`{"mode": "trail", "count": 12, "weight": 2, "spread": 96, "duration": 14, "bounce": 0.5, "squash": 0.5, "x": 0.5, "y": 0.5, "color": "#ffffff", "seed": 1}`
+- 用途：Speed Lines，可改 props 中列出的文案或数据　例句：「Speed Lines」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-speed-lines/examples/editable.json`
+
+### remocn-speed-ramp-word（Speed Ramp Word）
+- `props`：可编辑的动效参数（JSON）　默认：`{"text": "Everything changes in an instant.", "keyWord": "instant", "accent": "#3B5BFD"}`
+- 用途：Speed Ramp Word，可改 props 中列出的文案或数据　例句：「Speed Ramp Word」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-speed-ramp-word/examples/editable.json`
+
+### remocn-split-flash（Split Flash）
+- `props`：可编辑的动效参数（JSON）　默认：`{"time": "1:12.408", "delta": "−0.412", "label": "Lap time", "flashLabel": "Fastest lap", "freezeAt": 42, "accent": "#3B5BFD"}`
+- 用途：Split Flash，可改 props 中列出的文案或数据　例句：「Split Flash」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-split-flash/examples/editable.json`
+
+### remocn-split-word（Split Word）
+- `props`：可编辑的动效参数（JSON）　默认：`{"insert": "Available", "stagger": 3, "hold": 14, "accent": "#3B5BFD"}`
+- 用途：Split Word，可改 props 中列出的文案或数据　例句：「Split Word」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-split-word/examples/editable.json`
+
+### remocn-spotlight（Spotlight）
+- `props`：可编辑的动效参数（JSON）　默认：`{"dim": 0.16, "beamColor": "#FFFFFF", "stageColor": "#111111"}`
+- 用途：Spotlight，通过 props 调整可编辑的字段　例句：「Spotlight」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-spotlight/examples/editable.json`
+
+### remocn-spring-bars（Spring Bars）
+- `props`：可编辑的动效参数（JSON）　默认：`{"value": "3.4×", "caption": "Least sag under the same load", "accentIndex": 4, "stagger": 3, "coils": 11, "accent": "#3B5BFD"}`
+- 用途：Spring Bars，可通过 props 调整文字或数据　例句：「Spring Bars」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-spring-bars/examples/editable.json`
+
+### remocn-spring-scale-in（Spring Scale In）
+- `props`：可编辑的动效参数（JSON）　默认：`{"staggerDelay": 3, "scaleFrom": 0.7, "fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Spring Scale In，可改 props 中列出的文案或数据　例句：「Spring Scale In」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-spring-scale-in/examples/editable.json`
+
+### remocn-squeeze-in（Squeeze In）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 72, "stagger": 3, "squeeze": 0.03, "color": "#171717", "text": "Words in motion"}`
+- 用途：Squeeze In，可改 props 中列出的文案或数据　例句：「Squeeze In」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-squeeze-in/examples/editable.json`
+
+### remocn-squiggle（Squiggle）
+- `props`：可编辑的动效参数（JSON）　默认：`{"shape": "wave", "color": "#ffffff", "weight": 3, "amplitude": 14, "wavelength": 48, "length": 320, "angle": 0, "x": 0.375, "y": 0.5, "settle": 0.5, "hold":…`
+- 用途：Squiggle，可改 props 中列出的文案或数据　例句：「Squiggle」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-squiggle/examples/editable.json`
+
+### remocn-squircle-wave（Squircle Wave）
+- `props`：可编辑的动效参数（JSON）　默认：`{"sweep": 70, "angle": 16, "accent": "#3B5BFD"}`
+- 用途：Squircle Wave，可改 props 中列出的文案或数据　例句：「Squircle Wave」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-squircle-wave/examples/editable.json`
+
+### remocn-stack-letters（Stack Letters）
+- `props`：可编辑的动效参数（JSON）　默认：`{"stagger": 8, "hold": 9, "accent": "#3B5BFD"}`
+- 用途：Stack Letters，可改 props 中列出的文案或数据　例句：「Stack Letters」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-stack-letters/examples/editable.json`
+
+### remocn-staggered-fade-up（Staggered Fade Up）
+- `props`：可编辑的动效参数（JSON）　默认：`{"distance": 20, "fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Staggered Fade Up，可改 props 中列出的文案或数据　例句：「Staggered Fade Up」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-staggered-fade-up/examples/editable.json`
+
+### remocn-strikethrough-replace（Strikethrough Replace）
+- `props`：可编辑的动效参数（JSON）　默认：`{"lineColor": "#ff5e3a", "color": "#171717"}`
+- 用途：Strikethrough Replace，可改 props 中列出的文案或数据　例句：「Strikethrough Replace」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-strikethrough-replace/examples/editable.json`
+
+### remocn-string-art（String Art）
+- `props`：可编辑的动效参数（JSON）　默认：`{"pins": 200, "from": 2, "to": 4, "morphFrames": 240, "sweep": 0.08, "threadOpacity": 0.42, "background": "#111111", "color": "#FFFFFF", "accent": "#E5322D"}`
+- 用途：String Art，可改 props 中列出的文案或数据　例句：「String Art」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-string-art/examples/editable.json`
+
+### remocn-stripe-mask（Stripe Mask）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "Faster. Every frame.", "slant": 18, "stagger": 5, "hold": 10, "accent": "#3B5BFD"}`
+- 用途：Stripe Mask，可改 props 中列出的文案或数据　例句：「Stripe Mask」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-stripe-mask/examples/editable.json`
+
+### remocn-studio-reflection（Studio Reflection）
+- `props`：可编辑的动效参数（JSON）　默认：`{"value": "250+", "label": "launch-ready scenes, one command away", "eyebrow": "In the library", "captionAt": 50, "accent": "#3B5BFD"}`
+- 用途：Studio Reflection，可改 props 中列出的文案或数据　例句：「Studio Reflection」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-studio-reflection/examples/editable.json`
+
+### remocn-synthwave（Synthwave）
+- `props`：可编辑的动效参数（JSON）　默认：`{"gridSpeed": 2, "horizon": 0.6, "grid": "#E5322D", "sunTop": "#FFC46B", "sunBottom": "#E5322D", "skyHorizon": "#3B0C10"}`
+- 用途：Synthwave，通过 props 调整可编辑的字段　例句：「Synthwave」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-synthwave/examples/editable.json`
+
+### remocn-t-minus（T Minus）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "Liftoff", "stage": "Stage 1", "status": "Go", "from": 10, "beat": 8, "bloom": 1, "accent": "#3B5BFD"}`
+- 用途：T Minus，可改 props 中列出的文案或数据　例句：「T Minus」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-t-minus/examples/editable.json`
+
+### remocn-tally-marks（Tally Marks）
+- `props`：可编辑的动效参数（JSON）　默认：`{"label": "videos rendered on launch day", "value": 1240, "rows": 4, "groupsPerRow": 9, "strokeWidth": 9, "stagger": 2, "accent": "#3B5BFD"}`
+- 用途：Tally Marks，可改 props 中列出的文案或数据　例句：「Tally Marks」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-tally-marks/examples/editable.json`
+
+### remocn-thin-slab（Thin Slab）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accent": "#3B5BFD", "title": "Time to your first launch video", "radius": 14, "squeezeDuration": 36}`
+- 用途：Thin Slab，可改 props 中列出的文案或数据　例句：「Thin Slab」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-thin-slab/examples/editable.json`
+
+### remocn-three-steps（Three Steps）
+- `props`：可编辑的动效参数（JSON）　默认：`{"eyebrow": "How it works", "outcome": "Your launch video, shipped", "travel": 18, "pause": 10, "accent": "#3B5BFD"}`
+- 用途：Three Steps，可通过 props 调整文字或数据　例句：「Three Steps」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-three-steps/examples/editable.json`
+
+### remocn-tile-wave（Tile Wave）
+- `props`：可编辑的动效参数（JSON）　默认：`{"from": "Idea.", "to": "Shipped.", "rows": 8, "spread": 26, "swap": 22, "accent": "#3B5BFD"}`
+- 用途：Tile Wave，可改 props 中列出的文案或数据　例句：「Tile Wave」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-tile-wave/examples/editable.json`
+
+### remocn-timer-duel（Timer Duel）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accent": "#3B5BFD", "beforeLabel": "Before", "before": 2718.4, "after": 70.9, "chase": 50}`
+- 用途：Timer Duel，可改 props 中列出的文案或数据　例句：「Timer Duel」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-timer-duel/examples/editable.json`
+
+### remocn-tiny-planet（Tiny Planet）
+- `props`：可编辑的动效参数（JSON）　默认：`{"buildings": 26, "spin": 0.7, "seed": 4, "skyColor": "#111111", "sunColor": "#E5322D", "buildingColor": "#FFFFFF", "groundColor": "#262626"}`
+- 用途：Tiny Planet，通过 props 调整可编辑的字段　例句：「Tiny Planet」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-tiny-planet/examples/editable.json`
+
+### remocn-top-down-letters（Top-Down Letters）
+- `props`：可编辑的动效参数（JSON）　默认：`{"staggerDelay": 3, "distance": 46, "fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Top-Down Letters，可改 props 中列出的文案或数据　例句：「Top-Down Letters」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-top-down-letters/examples/editable.json`
+
+### remocn-topo-lines（Topo Lines）
+- `props`：可编辑的动效参数（JSON）　默认：`{"levels": 16, "peaks": 3, "highlight": 9, "indexEvery": 4, "loopFrames": 300, "seed": 2, "background": "#111111", "color": "#FFFFFF", "accent": "#E5322D"}`
+- 用途：Topo Lines，可改 props 中列出的文案或数据　例句：「Topo Lines」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-topo-lines/examples/editable.json`
+
+### remocn-torn-edge（Torn Edge）
+- `props`：可编辑的动效参数（JSON）　默认：`{"title": "Make it yours.", "tear": 34, "spread": 0.205, "accent": "#3B5BFD"}`
+- 用途：Torn Edge，可改 props 中列出的文案或数据　例句：「Torn Edge」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-torn-edge/examples/editable.json`
+
+### remocn-tracking-in（Tracking In）
+- `props`：可编辑的动效参数（JSON）　默认：`{"startTracking": 0.5, "startBlur": 12, "fontSize": 96, "color": "#171717"}`
+- 用途：Tracking In，可改 props 中列出的文案或数据　例句：「Tracking In」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-tracking-in/examples/editable.json`
+
+### remocn-treemap-split（Treemap Split）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accent": "#3B5BFD", "split": 22, "radius": 6}`
+- 用途：Treemap Split，可改 props 中列出的文案或数据　例句：「Treemap Split」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-treemap-split/examples/editable.json`
+
+### remocn-trim-burst（Trim Burst）
+- `props`：可编辑的动效参数（JSON）　默认：`{"count": 8, "innerRadius": 16, "reach": 64, "strokeLength": 56, "weight": 2, "rotation": 0, "spread": 360, "jitter": 0.5, "cap": "round", "color": "#ffffff"…`
+- 用途：Trim Burst，可改 props 中列出的文案或数据　例句：「Trim Burst」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-trim-burst/examples/editable.json`
+
+### remocn-truchet-flip（Truchet Flip）
+- `props`：可编辑的动效参数（JSON）　默认：`{"tiles": 10, "weight": 0.2, "passes": 2, "waveMode": "radial", "resolve": "rings", "variant": "stroke", "color": "#ffffff", "secondaryColor": "#ffffff", "se…`
+- 用途：Truchet Flip，可改 props 中列出的文案或数据　例句：「Truchet Flip」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-truchet-flip/examples/editable.json`
+
+### remocn-turntable（Turntable）
+- `props`：可编辑的动效参数（JSON）　默认：`{"turns": 1, "thickness": 22, "tilt": 8, "frontColor": "#E5322D", "edgeColor": "#A3201C", "backColor": "#F2F2F2", "backgroundColor": "#111111"}`
+- 用途：Turntable，通过 props 调整可编辑的字段　例句：「Turntable」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-turntable/examples/editable.json`
+
+### remocn-type-fossil（Type Fossil）
+- `props`：可编辑的动效参数（JSON）　默认：`{"layers": 16, "depth": 100, "fontSize": 220, "color": "#302b26", "accentColor": "#a800b7", "backgroundColor": "#eeeae2"}`
+- 用途：Type Fossil，可改 props 中列出的文案或数据　例句：「Type Fossil」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-type-fossil/examples/editable.json`
+
+### remocn-type-repeater（Type Repeater）
+- `props`：可编辑的动效参数（JSON）　默认：`{"text": "Repeat", "mode": "tunnel", "accent": "#fafafa", "copies": 12, "fontSize": 110}`
+- 用途：Type Repeater，可改 props 中列出的文案或数据　例句：「Type Repeater」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-type-repeater/examples/editable.json`
+
+### remocn-type-wall（Type Wall）
+- `props`：可编辑的动效参数（JSON）　默认：`{"text": "MOTION", "separator": "·", "color": "#fafafa", "fontSize": 64, "seed": 7}`
+- 用途：Type Wall，可改 props 中列出的文案或数据　例句：「Type Wall」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-type-wall/examples/editable.json`
+
+### remocn-typed-split-wipe（Typed Split Wipe）
+- `props`：可编辑的动效参数（JSON）　默认：`{"exitAt": 50, "wordStagger": 4, "anchorShift": -72, "fontSize": 42, "color": "#e8e8e8", "prefix": "Meet the", "anchor": "next", "suffix": "reading session"}`
+- 用途：Typed Split Wipe，可改 props 中列出的文案或数据　例句：「Typed Split Wipe」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-typed-split-wipe/examples/editable.json`
+
+### remocn-typo-fix（Typo Fix）
+- `props`：可编辑的动效参数（JSON）　默认：`{"before": "", "fixAt": 44, "accent": "#3B5BFD"}`
+- 用途：Typo Fix，可改 props 中列出的文案或数据　例句：「Typo Fix」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-typo-fix/examples/editable.json`
+
+### remocn-unit-grid（Unit Grid）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accent": "#3B5BFD", "caption": "1 in 3 teams ship weekly", "total": 100, "highlighted": 33, "flip": 10, "dotSize": 0.34}`
+- 用途：Unit Grid，可改 props 中列出的文案或数据　例句：「Unit Grid」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-unit-grid/examples/editable.json`
+
+### remocn-uptime-strip（Uptime Strip）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accent": "#3B5BFD", "value": "99.99%", "label": "uptime", "days": 90, "agoLabel": "days ago", "todayLabel": "Today", "stagger": 2}`
+- 用途：Uptime Strip，可通过 props 调整文字或数据　例句：「Uptime Strip」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-uptime-strip/examples/editable.json`
+
+### remocn-waterfall-chart（Waterfall Chart）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accent": "#3B5BFD", "totalLabel": "MRR", "title": "Net revenue, Q3", "grow": 15, "radius": 2}`
+- 用途：Waterfall Chart，可通过 props 调整文字或数据　例句：「Waterfall Chart」（意图：一个关键数字）
+- 示例：`motion/templates/remocn-waterfall-chart/examples/editable.json`
+
+### remocn-waveform-title（Waveform Title）
+- `props`：可编辑的动效参数（JSON）　默认：`{"accentWords": 1, "stagger": 4, "accent": "#3B5BFD"}`
+- 用途：Waveform Title，可改 props 中列出的文案或数据　例句：「Waveform Title」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-waveform-title/examples/editable.json`
+
+### remocn-weight-wave（Weight Wave）
+- `props`：可编辑的动效参数（JSON）　默认：`{"from": 100, "peak": 500, "settle": 460, "waves": 2, "waveLength": 46, "accent": "#3B5BFD"}`
+- 用途：Weight Wave，可改 props 中列出的文案或数据　例句：「Weight Wave」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-weight-wave/examples/editable.json`
+
+### remocn-word-acts（Word Acts）
+- `props`：可编辑的动效参数（JSON）　默认：`{"hold": 32, "accent": "#3B5BFD"}`
+- 用途：Word Acts，可改 props 中列出的文案或数据　例句：「Word Acts」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-word-acts/examples/editable.json`
+
+### remocn-word-insert（Word Insert）
+- `props`：可编辑的动效参数（JSON）　默认：`{"beat": 50, "stagger": 3, "accent": "#3B5BFD"}`
+- 用途：Word Insert，可改 props 中列出的文案或数据　例句：「Word Insert」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-word-insert/examples/editable.json`
+
+### remocn-word-ladder（Word Ladder）
+- `props`：可编辑的动效参数（JSON）　默认：`{"rung": 24, "stagger": 3, "accent": "#3B5BFD"}`
+- 用途：Word Ladder，可改 props 中列出的文案或数据　例句：「Word Ladder」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-word-ladder/examples/editable.json`
+
+### remocn-word-push（Word Push）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 72, "color": "#171717", "text": "Words in motion"}`
+- 用途：Word Push，可改 props 中列出的文案或数据　例句：「Word Push」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-word-push/examples/editable.json`
+
+### remocn-word-stack（Word Stack）
+- `props`：可编辑的动效参数（JSON）　默认：`{"beat": 17, "accent": "#3B5BFD"}`
+- 用途：Word Stack，可改 props 中列出的文案或数据　例句：「Word Stack」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-word-stack/examples/editable.json`
+
+### remocn-word-stream（Word Stream）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 72, "drift": 2, "color": "#171717", "text": "Words in motion"}`
+- 用途：Word Stream，可改 props 中列出的文案或数据　例句：「Word Stream」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-word-stream/examples/editable.json`
+
+### remocn-wrapped-squash（Wrapped Squash）
+- `props`：可编辑的动效参数（JSON）　默认：`{"beat": 26, "accent": "#3B5BFD"}`
+- 用途：Wrapped Squash，可改 props 中列出的文案或数据　例句：「Wrapped Squash」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-wrapped-squash/examples/editable.json`
+
+### remocn-x-ray-scan（X-Ray Scan）
+- `props`：可编辑的动效参数（JSON）　默认：`{"direction": "horizontal", "shell": "#E5322D", "accent": "#E5322D", "line": "#FFFFFF", "background": "#111111"}`
+- 用途：X-Ray Scan，通过 props 调整可编辑的字段　例句：「X-Ray Scan」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-x-ray-scan/examples/editable.json`
+
+### remocn-zoom-words（Zoom Words）
+- `props`：可编辑的动效参数（JSON）　默认：`{"fontSize": 64, "wordGap": 12, "zoom": 2.2, "anchor": 0.5, "blur": 0.04, "color": "#cfc2ff", "text": "Words in motion"}`
+- 用途：Zoom Words，可通过 props 调整文字或数据　例句：「Zoom Words」（意图：开场钩子 / 片名）
+- 示例：`motion/templates/remocn-zoom-words/examples/editable.json`
+
 ### retro-lesson（老科普小课堂）
 - `kicker`：片头小字　默认：`知识小课堂`
 - `title`：这节讲什么　默认：`为什么 AI 会一本正经地胡说`
 - `points`：要点 JSON：["…"] 2–4 条　默认：`["它在猜下一个字", "猜得像，不等于对", "给它资料，它就少猜"]`
 - 用途：老科普片口吻讲一个知识点，轻松有梗　例句：「小朋友们，今天我们来认识一下什么叫 API。」（意图：定义 / 讲一个概念）
 - 示例：`motion/templates/retro-lesson/examples/hallu.json`
-
-### riso-layers（三版套印）
-- `layers`：三版分别代表 JSON：["…"] 3 个　默认：`["想法", "文案", "画面"]`
-- `result`：套印出来的大字　默认：`一条好视频`
-- 用途：几层叠加才得到完整画面（几个要素缺一不可）　例句：「内容、包装、发布时机，三层叠在一起才有爆款。」（意图：框架 / 层级 / 组成 / 原理）
-- 示例：`motion/templates/riso-layers/examples/video.json`
 
 ### route-map（路线图）
 - `title`：标题　默认：`我的 AI 学习路线`
@@ -1262,19 +3949,6 @@
 - `body`：小人的样子：cup（咖啡杯）/ blob（团子）　默认：`cup`
 - 用途：小人蹦出来举牌说一句话，俏皮提醒　例句：「注意！这一步千万别跳过。」（意图：节奏点 / 调侃 / 情绪起伏、引导关注 / 导流 / 下期）
 - 示例：`motion/templates/rubber-sign/examples/stop.json`
-
-### satellite-briefing（卫星前后对比）
-- `place`：左上角地点 / 对象　默认：`我的待办清单`
-- `before`：之前 JSON：{label, size: 0–1}　默认：`{"label": "2025 年 1 月", "size": 0.85}`
-- `after`：之后 JSON：{label, size: 0–1}　默认：`{"label": "2026 年 1 月", "size": 0.25}`
-- `stat`：结论数字（可空）　默认：`-70%`
-- 用途：同一个地方前后两张俯视图滑块对比　例句：「一年前和现在的工作台，你看变化有多大。」（意图：二选一对比 / 前后变化）
-- 示例：`motion/templates/satellite-briefing/examples/todo.json`
-
-### scale-zoom（尺度漫游）
-- `stops`：站点 JSON：[{icon, label, scale}] 3–6 个，按顺序　默认：`[{"icon": "🌍", "label": "全网的视频", "scale": "每天 1 亿条"}, {"icon": "📱", "label": "你的推荐页", "scale": "每天 300 条"}, {"icon": "👀", "label": "你停下来看的", "scale": "每天 20 …`
-- 用途：从大到小一层层缩，讲规模 / 筛选　例句：「全网 1 亿条视频，推给你 300 条，你只看完 1 条。」（意图：数据趋势 / 占比 / 排名 / 规模、一个关键数字）
-- 示例：`motion/templates/scale-zoom/examples/funnel.json`
 
 ### scatter-relation（散点关系图）
 - `title`：短标题，建议 14 字以内　默认：`练得越多，读得越快吗？`
@@ -1310,12 +3984,6 @@
 - `comment`：解说一句话　默认：`Claude 在逻辑连贯上再拿一分！`
 - 用途：两方比分对决　例句：「Claude 对 GPT，三局两胜。」（意图：二选一对比 / 前后变化）
 - 示例：`motion/templates/scoreboard/examples/writing-match.json`
-
-### scratch-film（胶片直刻）
-- `text`：刻出来的一句话　默认：`在黑暗里，也要自己发光`
-- `shape`：先刻出的形状：fish（小鱼）/ star（星星）/ heart（心）　默认：`fish`
-- 用途：黑底发光刻线，孤独但坚持的一句话　例句：「在黑暗里，也要自己发光。」（意图：金句 / 观点 / 结论）
-- 示例：`motion/templates/scratch-film/examples/light.json`
 
 ### screen-annotate（录屏圈注）
 - `annotations`：标注 JSON 数组，见 meta.yaml　默认：`[]`
@@ -1363,17 +4031,535 @@
 - 用途：拨动一项设置，同时展示受它影响的具体内容。适合开关字幕、隐藏译文或切换阅读模式的操作示意　例句：「把显示译文关掉，就可以先自己读一遍原文。」（意图：演示操作（没有录屏时）、二选一对比 / 前后变化）
 - 示例：`motion/templates/setting-effect/examples/demo.json`
 
-### shadow-play（皮影戏幕）
-- `scenes`：每一幕的台词 JSON：["…"] 2–4 幕　默认：`["从前，有个博主天天熬夜剪片", "后来，他做了一个工作台", "现在，他每天十点就睡了"]`
-- `title`：幕布上方的戏名（可空）　默认：`《剪片记》`
-- 用途：像皮影戏一样讲一段寓言 / 小故事　例句：「从前有个博主，每天都在等灵感。」（意图：讲故事 / 场景 / 人物）
-- 示例：`motion/templates/shadow-play/examples/story.json`
+### shotcraft-autolayout-gap-dial（Autolayout Gap Dial）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Auto layout · Gap"}`
+- 用途：Autolayout Gap Dial，文字与数据可在 props 中编辑　例句：「Autolayout Gap Dial」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-autolayout-gap-dial/examples/editable.json`
 
-### shape-morph（形变几何）
-- `steps`：每个形状对应的词 JSON：["…"] 2–5 个（依次是圆、方、三角、星、六边形）　默认：`["灵感", "结构", "重点", "爆点"]`
-- `caption`：底部一句（可空）　默认：`同一个想法，换个形状讲`
-- 用途：同一个东西换几种形态，每种对应一个词　例句：「同一个想法，可以是笔记、是视频、也可以是课程。」（意图：定义 / 讲一个概念、转场 / 章节切换）
-- 示例：`motion/templates/shape-morph/examples/idea.json`
+### shotcraft-avatar-bracket-carousel（Avatar Bracket Carousel）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Your"}`
+- 用途：Avatar Bracket Carousel，文字与数据可在 props 中编辑　例句：「Avatar Bracket Carousel」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-avatar-bracket-carousel/examples/editable.json`
+
+### shotcraft-avatar-grid-radial-build-colorize（Avatar Grid Radial Build Colorize）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Let's bring them back in"}`
+- 用途：Avatar Grid Radial Build Colorize，文字与数据可在 props 中编辑　例句：「Avatar Grid Radial Build Colorize」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-avatar-grid-radial-build-colorize/examples/editable.json`
+
+### shotcraft-basic-3d-scene（Basic 3D Scene）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Chapter ·"}`
+- 用途：演示Basic 3D Scene，可改镜头内文字　例句：「Basic 3D Scene」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-basic-3d-scene/examples/editable.json`
+
+### shotcraft-beat-step-list-theme-cycle（Beat Step List Theme Cycle）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "THEME"}`
+- 用途：演示Beat Step List Theme Cycle，可改镜头内文字　例句：「Beat Step List Theme Cycle」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-beat-step-list-theme-cycle/examples/editable.json`
+
+### shotcraft-blur-slide（Blur Slide）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "N° 07 — OCTOBER 2026"}`
+- 用途：演示Blur Slide，可改镜头内文字　例句：「Blur Slide」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-blur-slide/examples/editable.json`
+
+### shotcraft-bottom-push-stack-wipe（Bottom Push Stack Wipe）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "# launch-film"}`
+- 用途：演示Bottom Push Stack Wipe，可改镜头内文字　例句：「Bottom Push Stack Wipe」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-bottom-push-stack-wipe/examples/editable.json`
+
+### shotcraft-brace-expand（Brace Expand）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "// shot recipes for your agent"}`
+- 用途：Brace Expand，文字与数据可在 props 中编辑　例句：「Brace Expand」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-brace-expand/examples/editable.json`
+
+### shotcraft-brand-frame-snap（Brand Frame Snap）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Landing"}`
+- 用途：演示Brand Frame Snap，可改镜头内文字　例句：「Brand Frame Snap」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-brand-frame-snap/examples/editable.json`
+
+### shotcraft-canvas-materialize-moves（Canvas Materialize Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "7 tables · 6 links"}`
+- 用途：Canvas Materialize Moves，文字与数据可在 props 中编辑　例句：「Canvas Materialize Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-canvas-materialize-moves/examples/editable.json`
+
+### shotcraft-card-flip-reveal（Card Flip Reveal）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Make a 30s launch film,"}`
+- 用途：Card Flip Reveal，文字与数据可在 props 中编辑　例句：「Card Flip Reveal」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-card-flip-reveal/examples/editable.json`
+
+### shotcraft-card-flock-tumble（Card Flock Tumble）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "CRAFT THE SHOT  ·  CRAFT THE SHOT  ·  CRAFT THE SHOT  ·  "}`
+- 用途：演示Card Flock Tumble，可改镜头内文字　例句：「Card Flock Tumble」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-card-flock-tumble/examples/editable.json`
+
+### shotcraft-card-stack（Card Stack）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Nine shot recipes. Every one ready to render."}`
+- 用途：演示Card Stack，可改镜头内文字　例句：「Card Stack」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-card-stack/examples/editable.json`
+
+### shotcraft-carousel-3d（Carousel 3D）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "1080P · 30 FPS"}`
+- 用途：演示Carousel 3D，可改镜头内文字　例句：「Carousel 3D」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-carousel-3d/examples/editable.json`
+
+### shotcraft-chart-live-moves（Chart Live Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Chart Live Moves，可改镜头内文字　例句：「Chart Live Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-chart-live-moves/examples/editable.json`
+
+### shotcraft-chip-grid-single-select-blackout（Chip Grid Single Select Blackout）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Chip Grid Single Select Blackout，可改镜头内文字　例句：「Chip Grid Single Select Blackout」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-chip-grid-single-select-blackout/examples/editable.json`
+
+### shotcraft-circle-match-iris（Circle Match Iris）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Circle Match Iris，可改镜头内文字　例句：「Circle Match Iris」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-circle-match-iris/examples/editable.json`
+
+### shotcraft-cloner-depth-echo（Cloner Depth Echo）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "launch-film"}`
+- 用途：演示Cloner Depth Echo，可改镜头内文字　例句：「Cloner Depth Echo」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-cloner-depth-echo/examples/editable.json`
+
+### shotcraft-collab-cursor-moves（Collab Cursor Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Project brief"}`
+- 用途：演示Collab Cursor Moves，可改镜头内文字　例句：「Collab Cursor Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-collab-cursor-moves/examples/editable.json`
+
+### shotcraft-counter-confetti（Counter Confetti）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "METRIC THIS WEEK"}`
+- 用途：Counter Confetti，文字与数据可在 props 中编辑　例句：「Counter Confetti」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-counter-confetti/examples/editable.json`
+
+### shotcraft-cursor-flyover（Cursor Flyover）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "48.2k"}`
+- 用途：演示Cursor Flyover，可改镜头内文字　例句：「Cursor Flyover」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-cursor-flyover/examples/editable.json`
+
+### shotcraft-dashboard-glow-highlight-pill（Dashboard Glow Highlight Pill）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Ready."}`
+- 用途：Dashboard Glow Highlight Pill，文字与数据可在 props 中编辑　例句：「Dashboard Glow Highlight Pill」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-dashboard-glow-highlight-pill/examples/editable.json`
+
+### shotcraft-dataviz-landscape-open（Dataviz Landscape Open）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "· shot recipes"}`
+- 用途：Dataviz Landscape Open，文字与数据可在 props 中编辑　例句：「Dataviz Landscape Open」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-dataviz-landscape-open/examples/editable.json`
+
+### shotcraft-draw-svg-trace（Draw Svg Trace）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "LAUNCH FILM · RENDER"}`
+- 用途：演示Draw Svg Trace，可改镜头内文字　例句：「Draw Svg Trace」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-draw-svg-trace/examples/editable.json`
+
+### shotcraft-edit-hook-moves（Edit Hook Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "ACME"}`
+- 用途：Edit Hook Moves，文字与数据可在 props 中编辑　例句：「Edit Hook Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-edit-hook-moves/examples/editable.json`
+
+### shotcraft-fui-hud-moves（Fui Hud Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "LINE UNFOLD PANEL"}`
+- 用途：Fui Hud Moves，文字与数据可在 props 中编辑　例句：「Fui Hud Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-fui-hud-moves/examples/editable.json`
+
+### shotcraft-gauge-readout-moves（Gauge Readout Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Render node health"}`
+- 用途：演示Gauge Readout Moves，可改镜头内文字　例句：「Gauge Readout Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-gauge-readout-moves/examples/editable.json`
+
+### shotcraft-glass-pill-dictation-typing（Glass Pill Dictation Typing）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Glass Pill Dictation Typing，可改镜头内文字　例句：「Glass Pill Dictation Typing」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-glass-pill-dictation-typing/examples/editable.json`
+
+### shotcraft-glitch-cycle（Glitch Cycle）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "STEP"}`
+- 用途：演示Glitch Cycle，可改镜头内文字　例句：「Glitch Cycle」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-glitch-cycle/examples/editable.json`
+
+### shotcraft-gradient-transition（Gradient Transition）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Introducing"}`
+- 用途：演示Gradient Transition，可改镜头内文字　例句：「Gradient Transition」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-gradient-transition/examples/editable.json`
+
+### shotcraft-gradient-word-sweep（Gradient Word Sweep）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Supercharged"}`
+- 用途：Gradient Word Sweep，可通过 props 调整文字或数据　例句：「Gradient Word Sweep」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-gradient-word-sweep/examples/editable.json`
+
+### shotcraft-grain-dissolve（Grain Dissolve）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Grain Dissolve，可改镜头内文字　例句：「Grain Dissolve」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-grain-dissolve/examples/editable.json`
+
+### shotcraft-graze-face-tour（Graze Face Tour）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "List"}`
+- 用途：演示Graze Face Tour，可改镜头内文字　例句：「Graze Face Tour」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-graze-face-tour/examples/editable.json`
+
+### shotcraft-hashtag-to-pill-materialize（Hashtag To Pill Materialize）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "shots"}`
+- 用途：Hashtag To Pill Materialize，文字与数据可在 props 中编辑　例句：「Hashtag To Pill Materialize」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-hashtag-to-pill-materialize/examples/editable.json`
+
+### shotcraft-hatch-depth（Hatch Depth）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "METRICS"}`
+- 用途：Hatch Depth，文字与数据可在 props 中编辑　例句：「Hatch Depth」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-hatch-depth/examples/editable.json`
+
+### shotcraft-icon-performance-moves（Icon Performance Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "New in"}`
+- 用途：演示Icon Performance Moves，可改镜头内文字　例句：「Icon Performance Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-icon-performance-moves/examples/editable.json`
+
+### shotcraft-input-trigger-moves（Input Trigger Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Deploy"}`
+- 用途：Input Trigger Moves，文字与数据可在 props 中编辑　例句：「Input Trigger Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-input-trigger-moves/examples/editable.json`
+
+### shotcraft-light-play-moves（Light Play Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "10x"}`
+- 用途：Light Play Moves，文字与数据可在 props 中编辑　例句：「Light Play Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-light-play-moves/examples/editable.json`
+
+### shotcraft-line-boil（Line Boil）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "ALIVE"}`
+- 用途：Line Boil，文字与数据可在 props 中编辑　例句：「Line Boil」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-line-boil/examples/editable.json`
+
+### shotcraft-line-carry-transition（Line Carry Transition）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "FRAME"}`
+- 用途：Line Carry Transition，文字与数据可在 props 中编辑　例句：「Line Carry Transition」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-line-carry-transition/examples/editable.json`
+
+### shotcraft-list-reveal（List Reveal）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Every shot,\nwithin reach."}`
+- 用途：演示List Reveal，可改镜头内文字　例句：「List Reveal」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-list-reveal/examples/editable.json`
+
+### shotcraft-marker-underline-title（Marker Underline Title）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Meet the"}`
+- 用途：演示Marker Underline Title，可改镜头内文字　例句：「Marker Underline Title」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-marker-underline-title/examples/editable.json`
+
+### shotcraft-mosaic-reframe（Mosaic Reframe）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Mosaic Reframe，可改镜头内文字　例句：「Mosaic Reframe」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-mosaic-reframe/examples/editable.json`
+
+### shotcraft-neon-frame-forerun（Neon Frame Forerun）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Neon Frame Forerun，可改镜头内文字　例句：「Neon Frame Forerun」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-neon-frame-forerun/examples/editable.json`
+
+### shotcraft-neon-frame-orbit-drop（Neon Frame Orbit Drop）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Neon Frame Orbit Drop，可改镜头内文字　例句：「Neon Frame Orbit Drop」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-neon-frame-orbit-drop/examples/editable.json`
+
+### shotcraft-orbit-ring-title-open（Orbit Ring Title Open）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "RELEASE NOTES · 4.2"}`
+- 用途：演示Orbit Ring Title Open，可改镜头内文字　例句：「Orbit Ring Title Open」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-orbit-ring-title-open/examples/editable.json`
+
+### shotcraft-outline-word-fill（Outline Word Fill）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "BEFORE"}`
+- 用途：演示Outline Word Fill，可改镜头内文字　例句：「Outline Word Fill」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-outline-word-fill/examples/editable.json`
+
+### shotcraft-overhead-camera-moves（Overhead Camera Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Overhead Camera Moves，可改镜头内文字　例句：「Overhead Camera Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-overhead-camera-moves/examples/editable.json`
+
+### shotcraft-page-turn-transitions（Page Turn Transitions）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Current release"}`
+- 用途：演示Page Turn Transitions，可改镜头内文字　例句：「Page Turn Transitions」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-page-turn-transitions/examples/editable.json`
+
+### shotcraft-panel-grid-moves（Panel Grid Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Craft\nthe shot."}`
+- 用途：演示Panel Grid Moves，可改镜头内文字　例句：「Panel Grid Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-panel-grid-moves/examples/editable.json`
+
+### shotcraft-paper-plane-messenger（Paper Plane Messenger）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Send ➤"}`
+- 用途：Paper Plane Messenger，文字与数据可在 props 中编辑　例句：「Paper Plane Messenger」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-paper-plane-messenger/examples/editable.json`
+
+### shotcraft-pill-chip-slot-cycle-handled（Pill Chip Slot Cycle Handled）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Your"}`
+- 用途：Pill Chip Slot Cycle Handled，文字与数据可在 props 中编辑　例句：「Pill Chip Slot Cycle Handled」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-pill-chip-slot-cycle-handled/examples/editable.json`
+
+### shotcraft-pill-slot-cycle（Pill Slot Cycle）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "do it all."}`
+- 用途：Pill Slot Cycle，文字与数据可在 props 中编辑　例句：「Pill Slot Cycle」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-pill-slot-cycle/examples/editable.json`
+
+### shotcraft-print-texture-transitions（Print Texture Transitions）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "CHAPTER 02"}`
+- 用途：Print Texture Transitions，文字与数据可在 props 中编辑　例句：「Print Texture Transitions」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-print-texture-transitions/examples/editable.json`
+
+### shotcraft-product-card-progressive-assemble（Product Card Progressive Assemble）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Free"}`
+- 用途：演示Product Card Progressive Assemble，可改镜头内文字　例句：「Product Card Progressive Assemble」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-product-card-progressive-assemble/examples/editable.json`
+
+### shotcraft-quad-split-parallel-scenes（Quad Split Parallel Scenes）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Quad Split Parallel Scenes，可改镜头内文字　例句：「Quad Split Parallel Scenes」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-quad-split-parallel-scenes/examples/editable.json`
+
+### shotcraft-radial-ripple-phone-chips（Radial Ripple Phone Chips）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Today · 3 new shots"}`
+- 用途：演示Radial Ripple Phone Chips，可改镜头内文字　例句：「Radial Ripple Phone Chips」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-radial-ripple-phone-chips/examples/editable.json`
+
+### shotcraft-runway-ground-skim（Runway Ground Skim）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "ClickUp"}`
+- 用途：Runway Ground Skim，文字与数据可在 props 中编辑　例句：「Runway Ground Skim」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-runway-ground-skim/examples/editable.json`
+
+### shotcraft-sakuga-timing-shift（Sakuga Timing Shift）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Sakuga Timing Shift，可改镜头内文字　例句：「Sakuga Timing Shift」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-sakuga-timing-shift/examples/editable.json`
+
+### shotcraft-scan-bracket-sweep（Scan Bracket Sweep）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Launch Film — Shot List"}`
+- 用途：Scan Bracket Sweep，文字与数据可在 props 中编辑　例句：「Scan Bracket Sweep」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-scan-bracket-sweep/examples/editable.json`
+
+### shotcraft-scanline-annotate-focus（Scanline Annotate Focus）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Scanline Annotate Focus，可改镜头内文字　例句：「Scanline Annotate Focus」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-scanline-annotate-focus/examples/editable.json`
+
+### shotcraft-segmented-thumb-hero（Segmented Thumb Hero）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Prompt"}`
+- 用途：Segmented Thumb Hero，文字与数据可在 props 中编辑　例句：「Segmented Thumb Hero」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-segmented-thumb-hero/examples/editable.json`
+
+### shotcraft-slam-entrance-moves（Slam Entrance Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Slam Entrance Moves，可改镜头内文字　例句：「Slam Entrance Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-slam-entrance-moves/examples/editable.json`
+
+### shotcraft-spectrum-morph-ui（Spectrum Morph Ui）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "LAUNCH WEEK"}`
+- 用途：Spectrum Morph Ui，文字与数据可在 props 中编辑　例句：「Spectrum Morph Ui」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-spectrum-morph-ui/examples/editable.json`
+
+### shotcraft-spotlight-sweep-moves（Spotlight Sweep Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Shots"}`
+- 用途：Spotlight Sweep Moves，文字与数据可在 props 中编辑　例句：「Spotlight Sweep Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-spotlight-sweep-moves/examples/editable.json`
+
+### shotcraft-steep-tilt-glide（Steep Tilt Glide）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Shot recipes"}`
+- 用途：演示Steep Tilt Glide，可改镜头内文字　例句：「Steep Tilt Glide」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-steep-tilt-glide/examples/editable.json`
+
+### shotcraft-stroke-segment-build（Stroke Segment Build）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "ONE PROMPT, ONE FILM"}`
+- 用途：Stroke Segment Build，文字与数据可在 props 中编辑　例句：「Stroke Segment Build」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-stroke-segment-build/examples/editable.json`
+
+### shotcraft-tear-streak-transitions（Tear Streak Transitions）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Tear Streak Transitions，可改镜头内文字　例句：「Tear Streak Transitions」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-tear-streak-transitions/examples/editable.json`
+
+### shotcraft-tension-camera-moves（Tension Camera Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Render farm · promo"}`
+- 用途：演示Tension Camera Moves，可改镜头内文字　例句：「Tension Camera Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-tension-camera-moves/examples/editable.json`
+
+### shotcraft-terminal-3d（Terminal 3D）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "— zsh"}`
+- 用途：Terminal 3D，文字与数据可在 props 中编辑　例句：「Terminal 3D」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-terminal-3d/examples/editable.json`
+
+### shotcraft-text-as-mask（Text As Mask）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Text As Mask，可改镜头内文字　例句：「Text As Mask」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-text-as-mask/examples/editable.json`
+
+### shotcraft-text-column-converge（Text Column Converge）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "NEW"}`
+- 用途：Text Column Converge，文字与数据可在 props 中编辑　例句：「Text Column Converge」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-text-column-converge/examples/editable.json`
+
+### shotcraft-theme-switch-moves（Theme Switch Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Theme Switch Moves，可改镜头内文字　例句：「Theme Switch Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-theme-switch-moves/examples/editable.json`
+
+### shotcraft-timeline-travel（Timeline Travel）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Release history"}`
+- 用途：演示Timeline Travel，可改镜头内文字　例句：「Timeline Travel」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-timeline-travel/examples/editable.json`
+
+### shotcraft-title-demote-to-label（Title Demote To Label）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Pick a shot."}`
+- 用途：演示Title Demote To Label，可改镜头内文字　例句：「Title Demote To Label」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-title-demote-to-label/examples/editable.json`
+
+### shotcraft-transition-hidden-cut（Transition Hidden Cut）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Shot 03"}`
+- 用途：演示Transition Hidden Cut，可改镜头内文字　例句：「Transition Hidden Cut」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-transition-hidden-cut/examples/editable.json`
+
+### shotcraft-transition-travel（Transition Travel）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Transition Travel，可改镜头内文字　例句：「Transition Travel」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-transition-travel/examples/editable.json`
+
+### shotcraft-type-entrance-moves（Type Entrance Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Every shot lands on the beat."}`
+- 用途：Type Entrance Moves，文字与数据可在 props 中编辑　例句：「Type Entrance Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-type-entrance-moves/examples/editable.json`
+
+### shotcraft-type-rhythm-sync（Type Rhythm Sync）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Type Rhythm Sync，可改镜头内文字　例句：「Type Rhythm Sync」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-type-rhythm-sync/examples/editable.json`
+
+### shotcraft-typewriter-moves（Typewriter Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "~/acme-app (main)"}`
+- 用途：Typewriter Moves，文字与数据可在 props 中编辑　例句：「Typewriter Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-typewriter-moves/examples/editable.json`
+
+### shotcraft-ui-strip-away-outro（Ui Strip Away Outro）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "LAYERS"}`
+- 用途：演示Ui Strip Away Outro，可改镜头内文字　例句：「Ui Strip Away Outro」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-ui-strip-away-outro/examples/editable.json`
+
+### shotcraft-vertical-word-roll-blur-cycle（Vertical Word Roll Blur Cycle）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Crafted for"}`
+- 用途：Vertical Word Roll Blur Cycle，可通过 props 调整文字或数据　例句：「Vertical Word Roll Blur Cycle」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-vertical-word-roll-blur-cycle/examples/editable.json`
+
+### shotcraft-voice-waveform-live（Voice Waveform Live）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Describe your next shot…"}`
+- 用途：Voice Waveform Live，可通过 props 调整文字或数据　例句：「Voice Waveform Live」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-voice-waveform-live/examples/editable.json`
+
+### shotcraft-wall-reveal-moves（Wall Reveal Moves）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Wall Reveal Moves，可改镜头内文字　例句：「Wall Reveal Moves」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-wall-reveal-moves/examples/editable.json`
+
+### shotcraft-white-flash-logo-simplify-cut（White Flash Logo Simplify Cut）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示White Flash Logo Simplify Cut，可改镜头内文字　例句：「White Flash Logo Simplify Cut」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-white-flash-logo-simplify-cut/examples/editable.json`
+
+### shotcraft-wipe-transitions（Wipe Transitions）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Shot Recipe Journal"}`
+- 用途：演示Wipe Transitions，可改镜头内文字　例句：「Wipe Transitions」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-wipe-transitions/examples/editable.json`
+
+### shotcraft-word-relay-geometry（Word Relay Geometry）
+- `props`：可编辑数据（JSON）　默认：`{"shotCaption": "Field Notes"}`
+- 用途：演示Word Relay Geometry，可改镜头内文字　例句：「Word Relay Geometry」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shotcraft-word-relay-geometry/examples/editable.json`
+
+### shots-before-after-wipe（前后对比滑杆）
+- `props`：可编辑数据（JSON）　默认：`{"beforeLabel": "优化前", "afterLabel": "优化后", "accent": "#c9f36a"}`
+- 用途：前后对比滑杆，文字与数据可在 props 中编辑　例句：「前后对比滑杆」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-before-after-wipe/examples/editable.json`
+
+### shots-brand-hold-end-card（品牌定格落版）
+- `props`：可编辑数据（JSON）　默认：`{"brand": "阅读手记", "slogan": "Turn every production into a reusable system", "accent": "#c9f36a"}`
+- 用途：品牌定格落版，文字与数据可在 props 中编辑　例句：「品牌定格落版」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-brand-hold-end-card/examples/editable.json`
+
+### shots-karaoke-caption（逐词高亮字幕）
+- `props`：可编辑数据（JSON）　默认：`{"words": ["不是", "每个爆款", "都能变成", "长期IP"], "activeColor": "#c9f36a", "context": "逐词高亮字幕"}`
+- 用途：逐词高亮字幕，文字与数据可在 props 中编辑　例句：「逐词高亮字幕」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-karaoke-caption/examples/editable.json`
+
+### shots-lower-third（真人口播身份条）
+- `props`：可编辑数据（JSON）　默认：`{"name": "Creator", "role": "Motion Designer", "accent": "#c9f36a"}`
+- 用途：真人口播身份条，文字与数据可在 props 中编辑　例句：「真人口播身份条」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-lower-third/examples/editable.json`
+
+### shots-masked-media-reveal（圆形蒙版媒体揭示）
+- `props`：可编辑数据（JSON）　默认：`{"eyebrow": "MASK REVEAL", "title": "素材与文字\n各自运动", "accent": "#c9f36a"}`
+- 用途：圆形蒙版媒体揭示，文字与数据可在 props 中编辑　例句：「圆形蒙版媒体揭示」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-masked-media-reveal/examples/editable.json`
+
+### shots-metric-recap（商业指标回顾）
+- `props`：可编辑数据（JSON）　默认：`{"title": "本周内容增长", "metrics": [{"label": "有效播放", "value": 128400, "suffix": ""}, {"label": "新增咨询", "value": 36, "suffix": "人"}, {"label": "成交转化", "value": 1…`
+- 用途：商业指标回顾，文字与数据可在 props 中编辑　例句：「商业指标回顾」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-metric-recap/examples/editable.json`
+
+### shots-notification-stack（任务通知堆叠）
+- `props`：可编辑数据（JSON）　默认：`{"title": "任务不是回答\n而是完成", "notifications": ["机票价格已更新", "投递记录已生成", "内容定时发布成功", "本周数据报告已完成"]}`
+- 用途：任务通知堆叠，文字与数据可在 props 中编辑　例句：「任务通知堆叠」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-notification-stack/examples/editable.json`
+
+### shots-official-caption-focus（官方模板·大字逐词字幕）
+- `props`：可编辑数据（JSON）　默认：`{"words": ["播放量", "不等于", "客户"], "accent": "#c9f36a"}`
+- 用途：官方模板·大字逐词字幕，文字与数据可在 props 中编辑　例句：「官方模板·大字逐词字幕」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-official-caption-focus/examples/editable.json`
+
+### shots-official-code-walkthrough（官方模板·代码逐行讲解）
+- `props`：可编辑数据（JSON）　默认：`{"title": "把逻辑讲清楚", "accent": "#c9f36a"}`
+- 用途：官方模板·代码逐行讲解，文字与数据可在 props 中编辑　例句：「官方模板·代码逐行讲解」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-official-code-walkthrough/examples/editable.json`
+
+### shots-official-device-showcase（官方模板·3D设备展示）
+- `props`：可编辑数据（JSON）　默认：`{"title": "产品界面\n立体亮相", "accent": "#8bb7ff"}`
+- 用途：官方模板·3D设备展示，文字与数据可在 props 中编辑　例句：「官方模板·3D设备展示」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-official-device-showcase/examples/editable.json`
+
+### shots-official-milestone-stream（官方模板·里程碑名单流）
+- `props`：可编辑数据（JSON）　默认：`{"title": "第 100 个客户", "target": 100, "accent": "#ff7658"}`
+- 用途：官方模板·里程碑名单流，文字与数据可在 props 中编辑　例句：「官方模板·里程碑名单流」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-official-milestone-stream/examples/editable.json`
+
+### shots-official-overlay-sticker（官方模板·透明重点贴纸）
+- `props`：可编辑数据（JSON）　默认：`{"title": "这里是重点", "note": "作为透明包装层独立出现，不和底层视频绑定", "accent": "#c9f36a"}`
+- 用途：官方模板·透明重点贴纸，文字与数据可在 props 中编辑　例句：「官方模板·透明重点贴纸」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-official-overlay-sticker/examples/editable.json`
+
+### shots-official-prompt-story（官方模板·提示词故事分镜）
+- `props`：可编辑数据（JSON）　默认：`{"title": "一句提示词\n变成完整故事", "scenes": ["先提出一个有冲突的问题", "再用具体案例建立证据", "最后给出可以行动的结论"], "accent": "#c9f36a"}`
+- 用途：官方模板·提示词故事分镜，文字与数据可在 props 中编辑　例句：「官方模板·提示词故事分镜」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-official-prompt-story/examples/editable.json`
+
+### shots-official-word-cascade（官方模板·关键词级联）
+- `props`：可编辑数据（JSON）　默认：`{"words": ["让", "每一个", "关键词", "按节奏出现"], "accent": "#c9f36a"}`
+- 用途：官方模板·关键词级联，文字与数据可在 props 中编辑　例句：「官方模板·关键词级联」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-official-word-cascade/examples/editable.json`
+
+### shots-whip-pan-transition（甩镜模糊转场）
+- `props`：可编辑数据（JSON）　默认：`{"fromTitle": "提出问题", "toTitle": "给出答案", "accent": "#c9f36a"}`
+- 用途：甩镜模糊转场，文字与数据可在 props 中编辑　例句：「甩镜模糊转场」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-whip-pan-transition/examples/editable.json`
+
+### shots-wide-elastic-key-point（Vibe Motion·弹性重点卡）
+- `props`：可编辑数据（JSON）　默认：`{"eyebrow": "KEY POINT", "title": "先拿客资 再做人设", "detail": "重点卡先蓄力、再弹出、最后稳定停住；文字按语义错峰进入", "accent": "#c9f36a"}`
+- 用途：Vibe Motion·弹性重点卡，文字与数据可在 props 中编辑　例句：「Vibe Motion·弹性重点卡」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-wide-elastic-key-point/examples/editable.json`
+
+### shots-wide-evidence-ticker（Vibe Motion·证据素材滚动墙）
+- `props`：可编辑数据（JSON）　默认：`{"title": "让素材成为持续流动的证据", "labels": ["客户现场", "公开数据", "包装样品", "用户反馈", "项目结果"], "accent": "#8bb7ff"}`
+- 用途：Vibe Motion·证据素材滚动墙，文字与数据可在 props 中编辑　例句：「Vibe Motion·证据素材滚动墙」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-wide-evidence-ticker/examples/editable.json`
+
+### shots-wide-ruler-chapter-progress（Vibe Motion·章节尺进度）
+- `props`：可编辑数据（JSON）　默认：`{"title": "这一段讲到哪里了", "chapters": ["提出问题", "拆解原因", "给出方法", "案例验证"], "activeIndex": 2, "accent": "#c9f36a"}`
+- 用途：Vibe Motion·章节尺进度，文字与数据可在 props 中编辑　例句：「Vibe Motion·章节尺进度」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-wide-ruler-chapter-progress/examples/editable.json`
+
+### shots-wide-spotlight-reveal（Vibe Motion·聚光巨字揭示）
+- `props`：可编辑数据（JSON）　默认：`{"eyebrow": "OPENING STATEMENT", "title": "真正有价值的内容 必须带来结果", "accent": "#c9f36a"}`
+- 用途：Vibe Motion·聚光巨字揭示，文字与数据可在 props 中编辑　例句：「Vibe Motion·聚光巨字揭示」（意图：演示操作（没有录屏时））
+- 示例：`motion/templates/shots-wide-spotlight-reveal/examples/editable.json`
 
 ### side-tags（侧边关键词）
 - `tags`：关键词 JSON：["词 1", "词 2", …]（建议 2–5 个，每个 ≤6 字）　默认：`["理解素材", "挑选片段", "黄金 3 秒"]`
@@ -1461,13 +4647,6 @@
 - 用途：复古间谍片头，碎片拼出片名，悬疑感开场　例句：「代号 OneDraft，任务：一个人做完整条视频。」（意图：开场钩子 / 片名）
 - 示例：`motion/templates/spy-titles/examples/bot.json`
 
-### stained-window（彩窗点亮）
-- `title`：标题（可空）　默认：`一个好作品的五块拼图`
-- `panes`：玻璃块 JSON：["…"] 3–6 块　默认：`["真实", "具体", "有用", "好看", "能复用"]`
-- `center`：最顶上的圆窗（可空）　默认：`作品`
-- 用途：几块彩色玻璃逐块点亮，每块一个词　例句：「专注、复盘、分享，这三个习惯照亮了我这一年。」（意图：列清单 / 盘点几个、回顾总结、预告本期内容）
-- 示例：`motion/templates/stained-window/examples/work.json`
-
 ### station-path（站点路线）
 - `stations`：站点 JSON：["名字"] 或 [{name, desc?}]　默认：`["和 AI 聊天", "让它做规划", "vibe coding", "Harness", "工作台"]`
 - `current`：当前第几站（从 1 开始）　默认：`3`
@@ -1479,12 +4658,6 @@
 - 用途：长视频章节切换，小人走到下一站　例句：「第二站：写稿。」（意图：转场 / 章节切换、流程 / 步骤 / 工作流、时间线 / 历程）
 - 示例：`motion/templates/station-path/examples/first-stop.json`, `motion/templates/station-path/examples/vibe-coding.json`
 
-### stick-teacher（火柴人讲解）
-- `title`：白板标题（可空）　默认：`开头三秒要做到`
-- `items`：要点 JSON：["…"] 2–5 条　默认：`["让人停下来", "让人看懂", "让人想看完"]`
-- 用途：火柴人拿教鞭一条条讲要点　例句：「写开头记住三点。」（意图：定义 / 讲一个概念、列清单 / 盘点几个）
-- 示例：`motion/templates/stick-teacher/examples/hook.json`
-
 ### sticker-slap（贴纸拍上来）
 - `title`：标题（可空）　默认：`一个好开头的 3 个零件`
 - `stickers`：贴纸 JSON：[{icon, text}] 2–6 张　默认：`[{"icon": "❓", "text": "抛问题"}, {"icon": "🔥", "text": "给反差"}, {"icon": "🎁", "text": "许好处"}]`
@@ -1492,14 +4665,6 @@
 - 隐藏开关：`burst`, `hold`, `mode`, `tone`（模板里支持但没列说明，比如 `reveal: "skeleton"` = 先占位再填）
 - 用途：贴纸啪啪拍上来，一个个关键词 / 标签　例句：「拖延、焦虑、完美主义，你中了几个？」（意图：列清单 / 盘点几个、开场钩子 / 片名）
 - 示例：`motion/templates/sticker-slap/examples/brush-yellow.json`, `motion/templates/sticker-slap/examples/brush.json`, `motion/templates/sticker-slap/examples/hook.json`
-
-### sticker-swap（贴纸换主）
-- `title`：标题（可空）　默认：`同一个功能，被叫过多少名字`
-- `place`：那块东西 / 地方　默认：`自动回复`
-- `owners`：依次贴上的标签 JSON：[{year, name}] 2–5 个　默认：`[{"year": "2015", "name": "关键词回复"}, {"year": "2020", "name": "智能客服"}, {"year": "2023", "name": "AI 助手"}, {"year": "2026", "name": "Agent"}]`
-- `note`：最后一句（可空）　默认：`名字一直在换，它干的活没变`
-- 用途：同一个东西被一次次换标签，本质没变（调侃）　例句：「它从「效率工具」变成「AI 助手」又变成「Agent」，其实还是那个东西。」（意图：二选一对比 / 前后变化、节奏点 / 调侃 / 情绪起伏）
-- 示例：`motion/templates/sticker-swap/examples/agent.json`
 
 ### synthwave-title（合成波片头）
 - `title`：大标题　默认：`AI 剪辑 2026`
@@ -1528,13 +4693,6 @@
 - 用途：一层层拆开再合上，讲内部构成　例句：「把这个爆款拆开，一共四层。」（意图：框架 / 层级 / 组成 / 原理）
 - 示例：`motion/templates/teardown/examples/skill.json`
 
-### telestrator（战术板画线）
-- `title`：标题（可空）　默认：`这个开头，三秒钟做了三件事`
-- `image`：底图（项目里的图片路径或网址，可空；空则画一块示意屏）　默认：``
-- `marks`：标注 JSON：[{type: circle|arrow|box, x, y, x2?, y2?, r?, label}]，坐标 0–1　默认：`[{"type": "circle", "x": 0.3, "y": 0.3, "r": 0.12, "label": "① 大字钩子"}, {"type": "arrow", "x": 0.75, "y": 0.2, "x2": 0.6, "y2": 0.55, "label": "② 手指向结果"}, {"t…`
-- 用途：画面定格，在上面画圈画箭头分析（像体育解说）　例句：「暂停一下，你看这里，就是这一步做错了。」（意图：叠在录屏 / 实拍上、原因分析 / 推导 / 拆问题）
-- 示例：`motion/templates/telestrator/examples/hook.json`
-
 ### term-chain（概念换算卡）
 - `cards`：卡片 JSON：[{icon, name, sub?}]（1–4 张；icon 写 emoji 或 1–2 个字）　默认：`[{"icon": "🪙", "name": "TOKEN", "sub": "使用额度"}, {"icon": "📞", "name": "话费", "sub": "用多少扣多少"}]`
 - `tags`：卫星标签 JSON：["…"]（填了就是「中心卡 + 标签」模式，只用第一张卡）　默认：`[]`
@@ -1557,13 +4715,6 @@
 - 隐藏开关：`mode`（模板里支持但没列说明，比如 `reveal: "skeleton"` = 先占位再填）
 - 用途：一句一闪、硬切推进，强节奏　例句：「不是工具不行，是你不会用。」（意图：开场钩子 / 片名、节奏点 / 调侃 / 情绪起伏、转场 / 章节切换）
 - 示例：`motion/templates/text-flash-cuts/examples/night.json`, `motion/templates/text-flash-cuts/examples/relay-paper.json`, `motion/templates/text-flash-cuts/examples/relay.json`
-
-### thermal-camera（热成像找热点）
-- `title`：标题（可空）　默认：`你的时间都烧在哪了`
-- `spots`：热点 JSON：[{label, temp, x: 0–1, y: 0–1}] 2–5 个　默认：`[{"label": "回消息", "temp": "38°", "x": 0.25, "y": 0.35}, {"label": "找文件", "temp": "34°", "x": 0.7, "y": 0.3}, {"label": "重复剪辑", "temp": "45°", "x": 0.55, "y":…`
-- `hot`：最热的那个（填 label，可空）　默认：`重复剪辑`
-- 用途：扫一遍找出「最热」的地方（最耗时、最费钱、最火）　例句：「我扫了一遍一天的时间，最烫的是这里：剪辑。」（意图：证据 / 辟谣 / 核对 / 揭秘、痛点 / 焦虑场景）
-- 示例：`motion/templates/thermal-camera/examples/time.json`
 
 ### ticket-invite（活动票根撕取）
 - `event`：活动名称，12 字内　默认：`周末英文共读`
@@ -1679,12 +4830,6 @@
 - `window`：录屏窗口 JSON：{x,y,w,h}（画布像素）　默认：`{"x":40,"y":470,"w":1000,"h":750}`
 - 用途：把横版素材装进竖版装饰框（工作台自动用）　例句：「（横版录屏放进竖版时自动加）」（意图：叠在录屏 / 实拍上）
 
-### vhs-tape（录像带画面）
-- `lines`：字幕 JSON：["…"] 2–4 行　默认：`["凌晨 2:13", "他还在剪那条视频", "这已经是第 7 版了"]`
-- `stamp`：右下角时间码　默认：`DEC 04 2026`
-- 用途：深夜、监控视角、被困住的感觉　例句：「凌晨两点，他还在改第七版。」（意图：痛点 / 焦虑场景、讲故事 / 场景 / 人物）
-- 示例：`motion/templates/vhs-tape/examples/night.json`
-
 ### weekly-timeblocks（周计划时间块）
 - `title`：短标题　默认：`把精读排进这一周`
 - `days`：2–5 个列名　默认：`["周一", "周二", "周三", "周四", "周五"]`
@@ -1704,12 +4849,6 @@
 - `steps`：步骤 JSON：["…"] 2–5 步　默认：`["记下灵感", "写成文案", "录口播", "一键出草稿"]`
 - 用途：白板上边讲边画流程　例句：「整个流程我画一下：写稿、录音、剪辑。」（意图：流程 / 步骤 / 工作流）
 - 示例：`motion/templates/whiteboard-flow/examples/flow.json`
-
-### woodcut-carve（木刻刻字）
-- `text`：刻出来的字（8 字以内最好）　默认：`一刀一刀来`
-- `sub`：下方小字（可空）　默认：`慢就是快`
-- 用途：一刀刀刻出来的一句话，坚定、有分量　例句：「能坚持下来的人，最后都赢了。」（意图：金句 / 观点 / 结论）
-- 示例：`motion/templates/woodcut-carve/examples/slow.json`
 
 ### word-assembly（词根词缀合成）
 - `title`：短标题　默认：`这个词是怎么长出来的？`

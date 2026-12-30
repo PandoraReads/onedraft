@@ -65,42 +65,6 @@ L["pixel-rpg"] = dict(
 )
 
 # ---------------------------------------------------------------- 2 显微镜推进
-L["microscope-zoom"] = dict(
-    label="显微镜下", ref="显微镜下：圆形目镜视野，先模糊后对焦，一级级放大，最后数出关键数字",
-    vars=V(("levels", "放大的层级 JSON：[{label, mag}] 2–4 级", [{"label": "一条视频", "mag": "×1"}, {"label": "前 3 秒", "mag": "×10"}, {"label": "第一句话", "mag": "×100"}]),
-           ("finding", "最后的发现", "决定 70% 的人走不走"),
-           BG),
-    css="""  .mz-l { position: absolute; font-weight: 900; color: #E8FFF6; white-space: nowrap; font-family: """ + MONO + """; text-shadow: 0 0 6px rgba(0,0,0,.7); }
-  .mz-f { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #fff; }""",
-    js=BGPATH + """
-    const lv = (K.parse(K.V.levels) || []).slice(0, 4), n = lv.length;
-    BGP('#0A0A0A');
-    const cx = W / 2, cy = H * (portrait ? .46 : .42), R = Math.min(W, H) * (portrait ? .42 : .33);
-    const defs = SV('defs'), cp = SV('clipPath'); cp.setAttribute('id', 'mzc'); const c = SV('circle'); c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', R); cp.appendChild(c); defs.appendChild(cp); document.getElementById('ink').appendChild(defs);
-    const view = SV('g'); view.setAttribute('clip-path', 'url(#mzc)'); document.getElementById('ink').appendChild(view);
-    const pal = [['#F4D6E4', '#C25A8C'], ['#DDE8F6', '#3E6FB5'], ['#E4F2DA', '#4C9A4C'], ['#FBEBD0', '#C9822E']];
-    const layers = lv.map((l, i) => { const g = SV('g'); view.appendChild(g); const [bg, fg] = pal[i % 4];
-      K.path(K.shape(cx - R, cy - R, 2 * R, 2 * R, 0), null, 0, bg, g);
-      for (let k = 0; k < 26; k++) { const x = cx + (K.rnd() - .5) * 2 * R, y = cy + (K.rnd() - .5) * 2 * R, r = R * (.06 + .08 * K.rnd()); K.path(K.roughEllipse(x, y, r, r * (.7 + .4 * K.rnd()), r * .2), fg, 2 * S, fg, g).setAttribute('fill-opacity', .35); K.path(K.roughEllipse(x, y, r * .3, r * .3, 0), null, 0, fg, g); }
-      g.setAttribute('opacity', 0); return g; });
-    const rim = K.path(K.roughEllipse(cx, cy, R, R, 0), '#2A2A2A', 22 * S); rim.setAttribute('fill', 'none');
-    const fs = (portrait ? 40 : 36) * S;
-    let t = .3;
-    layers.forEach((g, i) => {
-      tl.set(g, { opacity: 1 }, t); if (i) tl.set(layers[i - 1], { opacity: 0 }, t + .5);
-      tl.fromTo(g, { scale: .3, svgOrigin: `${cx} ${cy}`, filter: 'blur(14px)' }, { scale: 1, filter: 'blur(14px)', duration: .5, ease: 'power2.out' }, t);
-      tl.to(g, { filter: 'blur(0px)', duration: .6, ease: 'power2.out' }, t + .6);
-      const l = K.el('mz-l', `${lv[i].mag || ''}  ${lv[i].label || ''}`, { fontSize: fs + 'px' }); l.style.left = cx - l.offsetWidth / 2 + 'px'; l.style.top = cy + R + 30 * S + 'px';
-      tl.fromTo(l, { opacity: 0 }, { opacity: 1, duration: .2 }, t + .7); if (i < n - 1) tl.to(l, { opacity: 0, duration: .2 }, t + 1.6);
-      t += 1.8;
-    });
-    // 最后：圈出一个细胞 + 发现
-    const tx = cx + R * .15, ty = cy - R * .1, ring = K.drawable(K.path(K.roughEllipse(tx, ty, R * .22, R * .22, 3 * S), '#FFE14D', 6 * S)); ring.setAttribute('fill', 'none'); tl.to(ring, { strokeDashoffset: 0, duration: .5 }, t);
-    if (K.V.finding) { const f = K.el('mz-f', K.V.finding, { top: cy + R + 100 * S + 'px', fontSize: (portrait ? 52 : 46) * S + 'px', color: '#FFE14D' }); if (!portrait) f.style.top = cy + R + 80 * S + 'px'; tl.fromTo(f, { opacity: 0 }, { opacity: 1, duration: .4 }, t + .4); }
-""",
-    dur=lambda d: round(.3 + len(_l(d, "levels")[:4]) * 1.8 + 2.4, 2),
-    examples={"hook": {"levels": [{"label": "一条视频", "mag": "×1"}, {"label": "前 3 秒", "mag": "×10"}, {"label": "第一句话", "mag": "×100"}], "finding": "决定 70% 的人走不走"}},
-)
 
 # ---------------------------------------------------------------- 3 示波器波形
 L["scope-wave"] = dict(
@@ -176,63 +140,8 @@ L["case-file"] = dict(
 )
 
 # ---------------------------------------------------------------- 5 波普版画墙
-L["pop-wall"] = dict(
-    label="波普版画墙", ref="波普艺术：同一个东西印成一面墙，每格换一套撞色，最后有一格不一样",
-    vars=V(("item", "被复制的东西（emoji 或 1–2 个字）", "🍌"),
-           ("odd", "不一样的那一格（emoji 或字）", "⭐"),
-           ("caption", "大字说明", "做得一样，就会被划走"),
-           BG),
-    css="""  .pw-c { position: absolute; display: flex; align-items: center; justify-content: center; line-height: 1; font-weight: 900; }
-  .pw-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #111; background: #FFE14D; padding: .15em 0; border-top: 6px solid #111; border-bottom: 6px solid #111; }""",
-    js=BGPATH + """
-    BGP('#111');
-    const cols = portrait ? 3 : 5, rows = portrait ? 4 : 3, g = 10 * S, cw = (W - g * (cols + 1)) / cols, ch = (H * (portrait ? .78 : .76) - g * (rows + 1)) / rows;
-    const sets = [['#FF3E8E', '#FFE14D'], ['#3EC6FF', '#FF6A3D'], ['#FFE14D', '#3E5BFF'], ['#7CFF6B', '#FF3E8E'], ['#FF6A3D', '#3EC6FF'], ['#B07CFF', '#FFE14D']];
-    const n = cols * rows, odd = Math.floor(n * .62), cells = [];
-    for (let i = 0; i < n; i++) { const x = g + (i % cols) * (cw + g), y = g + Math.floor(i / cols) * (ch + g), [bg, fg] = sets[i % sets.length];
-      const c = K.el('pw-c', K.V.item || '★', { left: x + 'px', top: y + 'px', width: cw + 'px', height: ch + 'px', background: bg, fontSize: Math.min(cw, ch) * .6 + 'px', color: fg, filter: `drop-shadow(${6 * S}px ${6 * S}px 0 ${fg})` });
-      cells.push(c); tl.fromTo(c, { opacity: 0, scale: .8 }, { opacity: 1, scale: 1, duration: .12 }, .2 + i * .06); }
-    const te = .2 + n * .06 + .3;
-    tl.to(cells.filter((_, i) => i !== odd), { filter: 'grayscale(1) brightness(.5)', duration: .4 }, te);
-    tl.call(() => { cells[odd].textContent = K.V.odd || '★'; }, null, te); tl.call(() => { cells[odd].textContent = K.V.item || '★'; }, null, .01);
-    tl.fromTo(cells[odd], { scale: 1 }, { scale: 1.15, duration: .2, yoyo: true, repeat: 3 }, te);
-    if (K.V.caption) { const c = K.el('pw-t', K.V.caption, { top: H * (portrait ? .82 : .8) + 'px', fontSize: (portrait ? 60 : 60) * S + 'px' }); tl.fromTo(c, { opacity: 0, x: -W }, { opacity: 1, x: 0, duration: .35, ease: 'power3.out' }, te + .4); }
-""",
-    dur=lambda d: 5.2,
-    examples={"same": {"item": "🍌", "odd": "⭐", "caption": "做得一样，就会被划走"}},
-)
 
 # ---------------------------------------------------------------- 6 Riso 三版套印
-L["riso-layers"] = dict(
-    label="三版套印", ref="Risograph 印刷：粉、蓝、黄三版油墨一层层叠上去，错位再对齐，套出完整画面",
-    vars=V(("layers", "三版分别代表 JSON：[\"…\"] 3 个", ["想法", "文案", "画面"]),
-           ("result", "套印出来的大字", "一条好视频"),
-           BG),
-    css="""  .rl-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; line-height: 1; mix-blend-mode: multiply; }
-  .rl-l { position: absolute; font-weight: 900; white-space: nowrap; mix-blend-mode: multiply; }""",
-    js=BGPATH + """
-    const ls = (K.parse(K.V.layers) || []).slice(0, 3); BGP('#F6F1E7');
-    const inks = ['#FF48B0', '#0078BF', '#FFE800'], cx = W / 2, cy = H * .42, R = Math.min(W, H) * .22;
-    const res = K.V.result || '', fs = Math.min(W * .86 / Math.max(3, [...res].length), (portrait ? 140 : 150) * S);
-    const fl = (portrait ? 46 : 42) * S;
-    inks.forEach((c, i) => {
-      const g = SV('g'); document.getElementById('ink').appendChild(g); g.style.mixBlendMode = 'multiply';
-      if (i === 0) K.path(K.roughEllipse(cx, cy, R, R, 0), null, 0, c, g);
-      if (i === 1) { for (let k = 0; k < 5; k++) K.path(`M ${cx - R * 1.3} ${cy - R * .6 + k * R * .3} Q ${cx} ${cy - R * .9 + k * R * .3} ${cx + R * 1.3} ${cy - R * .6 + k * R * .3}`, c, 14 * S, null, g).setAttribute('fill', 'none'); }
-      if (i === 2) K.path(`M ${cx - R * .9} ${cy + R * .9} L ${cx} ${cy - R * 1.1} L ${cx + R * .9} ${cy + R * .9} Z`, null, 0, c, g);
-      const t = .4 + i * 1.0, off = [[-40, 30], [35, -25], [20, 40]][i];
-      tl.fromTo(g, { opacity: 0, x: off[0] * S * 3, y: off[1] * S * 3 }, { opacity: .92, x: off[0] * S * .3, y: off[1] * S * .3, duration: .5, ease: 'power3.out' }, t);
-      tl.to(g, { x: 0, y: 0, duration: .4, ease: 'power2.inOut' }, 3.6);
-      const lb = K.el('rl-l', `${['第一版', '第二版', '第三版'][i]}：${ls[i] || ''}`, { fontSize: fl + 'px', color: c });
-      lb.style.left = W * .06 + 'px'; lb.style.top = H * (portrait ? .7 : .72) + i * fl * 1.4 - (portrait ? 0 : fl * 1.4 * 3 + 20 * S) + 'px'; if (!portrait) lb.style.top = H * .1 + i * fl * 1.4 + 'px';
-      tl.fromTo(lb, { opacity: 0 }, { opacity: 1, duration: .3 }, t + .2);
-    });
-    const r = [0, 1, 2].map((i) => K.el('rl-t', res, { top: H * (portrait ? .6 : .74) - fs * .5 + 'px', fontSize: fs + 'px', color: inks[i] }));
-    r.forEach((e, i) => { const off = [[-8, 6], [7, -5], [4, 8]][i]; tl.fromTo(e, { opacity: 0, x: off[0] * S * 4, y: off[1] * S * 4 }, { opacity: 1, x: off[0] * S, y: off[1] * S, duration: .3 }, 3.3 + i * .1); tl.to(e, { x: 0, y: 0, duration: .4 }, 3.9); });
-""",
-    dur=lambda d: 6.0,
-    examples={"video": {"layers": ["想法", "文案", "画面"], "result": "一条好视频"}},
-)
 
 # ---------------------------------------------------------------- 7 旅行海报
 L["travel-poster"] = dict(
@@ -265,34 +174,6 @@ L["travel-poster"] = dict(
 )
 
 # ---------------------------------------------------------------- 8 木刻刻字
-L["woodcut-carve"] = dict(
-    label="木刻刻字", ref="木刻版画：一块黑色木板上，刻刀一刀刀刻出白色纹路，最后露出一句话",
-    vars=V(("text", "刻出来的字（8 字以内最好）", "一刀一刀来"),
-           ("sub", "下方小字（可空）", "慢就是快"),
-           BG),
-    css="""  .wc-t { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 900; color: #F4EBD6; font-family: """ + SERIF + """; letter-spacing: .08em; }
-  .wc-s { position: absolute; left: 0; width: 100%; text-align: center; font-weight: 700; color: #C9B48A; font-family: """ + SERIF + """; letter-spacing: .4em; }""",
-    js=BGPATH + """
-    BGP('#C9A574');
-    for (let k = 0; k < 40; k++) { const y = H * K.rnd(); K.path(`M 0 ${y} Q ${W / 2} ${y + (K.rnd() - .5) * 40 * S} ${W} ${y}`, '#A9824F', 2 * S).setAttribute('fill', 'none'); }
-    const m = W * .07, bw = W - 2 * m, bh = H * .74, by = (H - bh) / 2;
-    K.path(K.shape(m, by, bw, bh, 6 * S), null, 0, '#17130F');
-    // 刻痕：许多短的白色弧线，围着中心一刀刀出现
-    const cuts = [];
-    for (let k = 0; k < 120; k++) { const a = K.rnd() * Math.PI * 2, r = (.25 + .7 * K.rnd()) * Math.min(bw, bh) * .5, cx = W / 2 + Math.cos(a) * r * 1.4, cy = H / 2 + Math.sin(a) * r * .8, l = (20 + 40 * K.rnd()) * S, b = a + Math.PI / 2;
-      if (cx < m + 10 || cx > m + bw - 10 || cy < by + 10 || cy > by + bh - 10) continue;
-      const p = K.drawable(K.path(`M ${cx - Math.cos(b) * l / 2} ${cy - Math.sin(b) * l / 2} Q ${cx} ${cy + (K.rnd() - .5) * 10 * S} ${cx + Math.cos(b) * l / 2} ${cy + Math.sin(b) * l / 2}`, '#F4EBD6', (3 + 4 * K.rnd()) * S)); p.setAttribute('fill', 'none'); p.setAttribute('stroke-linecap', 'round'); cuts.push(p); }
-    cuts.forEach((p, i) => tl.to(p, { strokeDashoffset: 0, duration: .12, ease: 'power2.in' }, .3 + i * .022));
-    const tEnd = .3 + cuts.length * .022;
-    // 中心刻出一块白底，字是黑的（阴刻）
-    const tt = K.V.text || '', fs = Math.min(bw * .66 / Math.max(3, [...tt].length), (portrait ? 140 : 150) * S);
-    const plate = K.path(K.shape(W / 2 - bw * .4, H / 2 - fs * .9, bw * .8, fs * 1.8, 6 * S), null, 0, '#F4EBD6'); tl.fromTo(plate, { scaleX: 0, svgOrigin: `${W / 2 - bw * .4} ${H / 2}` }, { scaleX: 1, duration: .7, ease: 'steps(12)' }, tEnd);
-    const te = K.el('wc-t', tt, { top: H / 2 - fs * .62 + 'px', fontSize: fs + 'px', color: '#17130F' }); tl.fromTo(te, { opacity: 0 }, { opacity: 1, duration: .3 }, tEnd + .6);
-    if (K.V.sub) { const s = K.el('wc-s', K.V.sub, { top: by + bh + 20 * S + 'px', fontSize: (portrait ? 40 : 36) * S + 'px', color: '#3A2A18' }); tl.fromTo(s, { opacity: 0 }, { opacity: 1, duration: .4 }, tEnd + 1.0); }
-""",
-    dur=lambda d: 6.4,
-    examples={"slow": {"text": "一刀一刀来", "sub": "慢就是快"}},
-)
 
 
 def main():

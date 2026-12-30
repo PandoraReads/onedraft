@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"value\": \"2.4M\", \"label\": \"renders in the peak hour\", \"sweep\": 54, \"group\": 5, \"accent\": \"#3B5BFD\"}"};

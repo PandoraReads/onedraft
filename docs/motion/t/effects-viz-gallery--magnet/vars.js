@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz magnet \"Why Devs Stay\" {\n  label: \"Developer experience\"\n  item \"Fast CI\" { icon: rocket }\n  item \"Clear docs\" { icon: book }\n  item \"Small PRs\" { icon: check }\n  item \"Owned services\" { icon: shield }\n}"};

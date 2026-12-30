@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"unit\": \"%\", \"targetLabel\": \"Target\", \"caption\": \"of the Q4 target\", \"target\": 100, \"max\": 150, \"push\": 26, \"radius\": 4, \"accent\": \"#3B5BFD\"}"};

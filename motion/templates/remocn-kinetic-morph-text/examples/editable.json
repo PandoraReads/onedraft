@@ -1,0 +1,13 @@
+{
+  "props": {
+    "fontSize": 100,
+    "spread": 180,
+    "rotation": 110,
+    "morph": 0.75,
+    "trails": 0.45,
+    "transitionFrames": 54,
+    "holdFrames": 42,
+    "color": "#b4f4d9",
+    "backgroundColor": "#a800b7"
+  }
+}

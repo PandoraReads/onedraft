@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"accent\": \"#3B5BFD\", \"from\": \"Write the story\", \"to\": \"Ship the film\", \"hold\": 10}"};

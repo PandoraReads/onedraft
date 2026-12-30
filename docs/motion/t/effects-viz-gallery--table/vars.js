@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz table \"Plan Comparison\" {\n  header \"Feature\" [\"Free\", \"Pro\", \"Enterprise\"]\n  row \"Projects\" [\"3\", \"Unlimited\", \"Unlimited\"]\n  row \"Members\" [\"5\", \"50\", \"Unlimited\"]\n  row \"SSO\" [\"—\", \"—\", \"Included\"]\n  row \"Support\" [\"Community\", \"Email\", \"Dedicated\"]\n}"};

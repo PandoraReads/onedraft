@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz dumbbell-horizontal \"Goal Progress\" {\n  item \"Docs coverage\" 80 \"80%\"\n  item \"Test coverage\" 65 \"65%\"\n  item \"Accessibility\" 90 \"90%\"\n  item \"Performance\" 72 \"72%\"\n}"};

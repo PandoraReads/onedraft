@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"speed\": 1, \"radius\": 0.25, \"thickness\": 0.65, \"scale\": 0.8, \"colorBack\": \"#12121a\"}"};

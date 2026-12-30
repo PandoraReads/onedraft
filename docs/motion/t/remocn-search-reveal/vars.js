@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"fieldWidth\": 464, \"fontSize\": 34, \"framesPerCharacter\": 4, \"color\": \"#26232b\", \"fieldColor\": \"#ffffff\", \"ringColor\": \"#cbc5cf\", \"panelColor\": \"#a800b7\", \"accentColor\": \"#e8f99a\", \"backgroundColor\": \"#f5f1f5\"}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz mindmap-right \"Onboarding Plan\" {\n  item \"Week 1\" { item \"Laptop + accounts\"; item \"Meet the team\"; item \"Ship a typo fix\" }\n  item \"Month 1\" { item \"Own a small feature\"; item \"Shadow on-call\" }\n  item \"Quarter 1\" { item \"Lead a project\"; item \"Mentor the next hire\" }\n}"};

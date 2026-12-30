@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz pyramid \"Brand Pyramid\" {\n  item \"Essence\" \"One promise\"\n  item \"Personality\" \"How we sound and feel\"\n  item \"Benefits\" \"What customers get\"\n  item \"Attributes\" \"Features and facts\"\n}"};

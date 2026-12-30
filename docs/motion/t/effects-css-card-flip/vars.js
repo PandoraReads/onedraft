@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"front\": {\"eyebrow\": \"修改前\", \"title\": \"逐字查词\", \"body\": \"读一句停一次\"}, \"back\": {\"eyebrow\": \"修改后\", \"title\": \"先读完一段\", \"body\": \"保留理解所需的线索\"}}"};

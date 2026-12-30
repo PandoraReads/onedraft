@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"total\": \"300+\", \"label\": \"components\", \"hold\": 36, \"barHeight\": 16, \"accent\": \"#3B5BFD\"}"};

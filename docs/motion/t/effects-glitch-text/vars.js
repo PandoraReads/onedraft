@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"text\": \"SIGNAL\", \"subtitle\": \"信号正恢复\"}"};

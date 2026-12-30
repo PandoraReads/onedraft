@@ -1,0 +1,21 @@
+.lcard .od-placeholder,.lcard .od-cover,.lcard .frame iframe {
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+}
+.lcard .od-placeholder {
+  display:grid;place-items:center;padding:12px;text-align:center;
+  background:var(--sunk,#eae9e4);color:var(--soft);font-size:13px;
+}
+.lcard .od-cover {z-index:1;object-fit:contain}
+.lcard .frame iframe {z-index:2;visibility:hidden}
+.lcard.od-playing .frame iframe {visibility:visible}
+.lcard.od-playing .od-placeholder,.lcard.od-playing .od-cover {visibility:hidden}
+.lcard .od-retry {position:absolute;bottom:8px;left:8px;z-index:4}
+.lcard:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.ot-bar .od-autoplay {display:flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}
+.od-autoplay input {width:15px;height:15px;margin:0}
+.ms-status {font-size:13px;line-height:1.8}
+.motion-hit {
+  margin:0;padding:0 10px 9px;color:var(--soft);font-size:11px;line-height:1.4;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.motion-search-empty {margin:16px 0;color:var(--soft)}

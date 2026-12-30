@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz hex-cluster \"What makes a healthy team\" {\n  center \"Team Health\" { icon: heart }\n  item \"Clarity\" { icon: target }\n  item \"Trust\" { icon: handshake }\n  item \"Pace\" { icon: rocket }\n  item \"Craft\" { icon: gear }\n  item \"Growth\" { icon: trend-up }\n}"};

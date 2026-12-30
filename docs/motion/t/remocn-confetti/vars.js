@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"particleCount\": 140, \"power\": 17, \"gravity\": 0.45, \"size\": 13, \"seed\": 1}"};

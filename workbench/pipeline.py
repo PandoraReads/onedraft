@@ -869,6 +869,12 @@ def render_layout(name, style_css, aspect, data, out):
     sig = json.dumps([name, Path(style_css).read_text(), aspect, data, (tpl / "template.html").read_text(),
                       (ROOT / "motion/templates/_shared/ink.js").read_text(),
                       (ROOT / "motion/templates/_shared/base.css").read_text()], ensure_ascii=False, sort_keys=True)
+    if (tpl / "runtime.js").is_file():
+        sig += (tpl / "runtime.js").read_text(encoding="utf-8")
+    if "<!--OD_EFFECTS_NATIVE-->" in (tpl / "template.html").read_text(encoding="utf-8"):
+        sig += (ROOT / "motion/templates/_shared/effects-native.js").read_text(encoding="utf-8")
+    if name.startswith("effects-viz-gallery--"):
+        sig += (ROOT / "motion/templates/_shared/viz-gallery.js").read_text(encoding="utf-8")
     if data.get("_object_events"):
         sig += (ROOT/"motion/templates/_shared/object-events.js").read_text(encoding="utf-8")
     if data.get("_movement"):

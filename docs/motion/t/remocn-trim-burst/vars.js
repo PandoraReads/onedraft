@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"count\": 8, \"innerRadius\": 16, \"reach\": 64, \"strokeLength\": 56, \"weight\": 2, \"rotation\": 0, \"spread\": 360, \"jitter\": 0.5, \"cap\": \"round\", \"color\": \"#ffffff\", \"seed\": 1, \"x\": 0.5, \"y\": 0.5}"};

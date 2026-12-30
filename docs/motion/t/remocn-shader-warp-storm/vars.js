@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"speed\": 1, \"distortion\": 0.3, \"swirl\": 1, \"softness\": 1, \"proportion\": 0.5}"};

@@ -1,0 +1,10 @@
+{
+  "props": {
+    "fontSize": 52,
+    "rise": 0.18,
+    "zoomStep": 0.035,
+    "settleFrames": 9,
+    "color": "#fff3df",
+    "text": "Words in motion"
+  }
+}

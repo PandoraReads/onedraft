@@ -160,7 +160,7 @@ def check_motion(clip, ids, catalog, targets):
 
 
 def validate(doc, cat):
-    catalog = {m["name"]:m for m in cat["layouts"]}
+    catalog = {m["name"]:m for m in (*cat["layouts"], *cat.get("legacy_layouts", ()))}
     styles = {s["name"] for s in cat["styles"]} | RETIRED_STYLES
     ids = [line.get("id") for line in doc.get("lines", [])]
     if not ids or len(set(ids)) != len(ids) or not all(isinstance(i, str) and SAFE.fullmatch(i) for i in ids):

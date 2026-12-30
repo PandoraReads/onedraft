@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz swimlane-flow \"Release Process\" {\n  lane \"Product\" {\n    step \"Spec\" 0 { icon: doc }\n    step \"Sign-off\" 3 { icon: check }\n  }\n  lane \"Engineering\" {\n    step \"Build\" 1 { icon: wrench }\n    step \"Deploy\" 4 { icon: rocket }\n  }\n  lane \"QA\" {\n    step \"Test\" 2 { icon: search }\n  }\n}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"from\": 3, \"finalWord\": \"开录\", \"grain\": false}"};

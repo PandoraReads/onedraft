@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"prefix\": \"−\", \"suffix\": \"%\", \"caption\": \"vs. keyframing every scene by hand\", \"fromLabel\": \"Before\", \"value\": 44, \"decimals\": 0, \"stagger\": 3, \"accent\": \"#3B5BFD\"}"};

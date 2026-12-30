@@ -1,0 +1,14 @@
+{
+  "props": {
+    "segments": 8,
+    "radius": 210,
+    "thickness": 30,
+    "rotation": 135,
+    "intensity": 1,
+    "twist": 110,
+    "echoes": 3,
+    "color": "#ffffff",
+    "accentColor": "#f4e4a7",
+    "backgroundColor": "#a800b7"
+  }
+}

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz iceberg \"Project Effort\" {\n  above \"The demo\" \"What stakeholders see\" { icon: eye }\n  below \"Testing & hardening\" \"Edge cases, monitoring, rollback\"\n  below \"Infrastructure\" \"CI, environments, data migrations\"\n}"};

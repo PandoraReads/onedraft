@@ -1,0 +1,397 @@
+{
+  "effects-bar-chart-race": {
+    "scene": "BarChartRace",
+    "label": "动态排名条形图",
+    "intent": "trend",
+    "frames": 194,
+    "props": {
+      "title": "每周阅读时长",
+      "ticks": [
+        "第 1 周",
+        "第 2 周",
+        "第 3 周",
+        "第 4 周",
+        "第 5 周",
+        "第 6 周"
+      ],
+      "series": [
+        {
+          "label": "原著",
+          "color": "#4cc9f0",
+          "values": [
+            18,
+            21,
+            28,
+            36,
+            42,
+            50
+          ]
+        },
+        {
+          "label": "新闻",
+          "color": "#ff5c39",
+          "values": [
+            34,
+            36,
+            37,
+            38,
+            38,
+            40
+          ]
+        },
+        {
+          "label": "评论",
+          "color": "#c6ff3d",
+          "values": [
+            24,
+            22,
+            27,
+            28,
+            30,
+            30
+          ]
+        },
+        {
+          "label": "访谈",
+          "color": "#ffd166",
+          "values": [
+            14,
+            18,
+            25,
+            29,
+            34,
+            35
+          ]
+        }
+      ]
+    }
+  },
+  "effects-bullet-pop-list": {
+    "scene": "BulletPopList",
+    "label": "要点逐条弹入",
+    "intent": "list",
+    "frames": 115,
+    "props": {
+      "title": "读原文的三个动作",
+      "kicker": "阅读方法",
+      "items": [
+        {
+          "text": "先连读",
+          "note": "先找主语和动作"
+        },
+        {
+          "text": "再回看",
+          "note": "标出影响理解的词"
+        },
+        {
+          "text": "试着复述",
+          "note": "用自己的话讲一遍"
+        }
+      ]
+    }
+  },
+  "effects-checklist-ticks": {
+    "scene": "ChecklistTicks",
+    "label": "清单逐项打勾",
+    "intent": "list",
+    "frames": 160,
+    "props": {
+      "title": "保存前检查",
+      "items": [
+        "素材来源已记录",
+        "字幕与画面同步",
+        "导出尺寸符合要求",
+        "片尾信息已更新"
+      ]
+    }
+  },
+  "effects-count-up-stat": {
+    "scene": "CountUpStat",
+    "label": "关键数字递增",
+    "intent": "number",
+    "frames": 100,
+    "props": {
+      "label": "已完成的阅读笔记",
+      "caption": "截至本周",
+      "value": 128,
+      "prefix": "",
+      "suffix": " 条"
+    }
+  },
+  "effects-line-chart-draw": {
+    "scene": "LineChartDraw",
+    "label": "折线随时间描出",
+    "intent": "trend",
+    "frames": 125,
+    "props": {
+      "title": "近六周阅读量",
+      "labels": [
+        "一",
+        "二",
+        "三",
+        "四",
+        "五",
+        "六"
+      ],
+      "values": [
+        8,
+        12,
+        10,
+        17,
+        23,
+        28
+      ],
+      "unit": "页"
+    }
+  },
+  "effects-step-progress": {
+    "scene": "StepProgress",
+    "label": "流程节点依次点亮",
+    "intent": "process",
+    "frames": 185,
+    "props": {
+      "title": "从录制到成片",
+      "steps": [
+        {
+          "label": "录制",
+          "detail": "保留原始素材"
+        },
+        {
+          "label": "粗剪",
+          "detail": "先定叙事顺序"
+        },
+        {
+          "label": "包装",
+          "detail": "补字幕和动效"
+        },
+        {
+          "label": "导出",
+          "detail": "逐帧检查"
+        }
+      ]
+    }
+  },
+  "effects-versus-table": {
+    "scene": "VersusTable",
+    "label": "双列对照揭示",
+    "intent": "compare",
+    "frames": 145,
+    "props": {
+      "title": "泛读和精读",
+      "kicker": "两种输入方式",
+      "left": {
+        "heading": "泛读",
+        "rows": [
+          "快速浏览",
+          "抓大意",
+          "允许跳词"
+        ],
+        "color": "#ff5c39",
+        "good": false
+      },
+      "right": {
+        "heading": "精读",
+        "rows": [
+          "拆分意群",
+          "复查词义",
+          "整理表达"
+        ],
+        "color": "#4cc9f0",
+        "good": true
+      }
+    }
+  },
+  "effects-chapter-divider": {
+    "scene": "ChapterDivider",
+    "label": "章节合页",
+    "intent": "turn",
+    "frames": 132,
+    "props": {
+      "number": "02",
+      "title": "进入下一章",
+      "subtitle": "从理解到复述"
+    }
+  },
+  "effects-char-drop-spring": {
+    "scene": "CharDropSpring",
+    "label": "字符落下回弹",
+    "intent": "hook",
+    "frames": 100,
+    "props": {
+      "text": "起跑",
+      "eyebrow": "本期练习"
+    }
+  },
+  "effects-countdown-leader": {
+    "scene": "CountdownLeader",
+    "label": "胶片倒数场记",
+    "intent": "hook",
+    "frames": 124,
+    "props": {
+      "from": 3,
+      "finalWord": "开录",
+      "grain": false
+    }
+  },
+  "effects-css-card-flip": {
+    "scene": "CssCardFlip",
+    "label": "空间双面翻卡",
+    "intent": "compare",
+    "frames": 162,
+    "props": {
+      "front": {
+        "eyebrow": "修改前",
+        "title": "逐字查词",
+        "body": "读一句停一次"
+      },
+      "back": {
+        "eyebrow": "修改后",
+        "title": "先读完一段",
+        "body": "保留理解所需的线索"
+      }
+    }
+  },
+  "effects-extruded-text": {
+    "scene": "ExtrudedText",
+    "label": "立体厚字摇摆",
+    "intent": "hook",
+    "frames": 112,
+    "props": {
+      "text": "立体",
+      "caption": "文字在空间中转动"
+    }
+  },
+  "effects-gradient-text-sweep": {
+    "scene": "GradientTextSweep",
+    "label": "流动渐变标题",
+    "intent": "hook",
+    "frames": 100,
+    "props": {
+      "title": "渐变",
+      "subtitle": "色带扫过字面"
+    }
+  },
+  "effects-headline-highlight": {
+    "scene": "HeadlineHighlight",
+    "label": "报纸标题划重点",
+    "intent": "evidence",
+    "frames": 118,
+    "props": {
+      "kicker": "读原文",
+      "headline": [
+        {
+          "text": "先找主句",
+          "highlight": true
+        },
+        {
+          "text": "，再读修饰部分",
+          "highlight": false
+        }
+      ],
+      "byline": "阅读练习",
+      "meta": "本期示例"
+    }
+  },
+  "effects-kinetic-word-reveal": {
+    "scene": "KineticWordReveal",
+    "label": "短词错拍入场",
+    "intent": "hook",
+    "frames": 90,
+    "props": {
+      "words": [
+        "读懂",
+        "再",
+        "复述"
+      ]
+    }
+  },
+  "effects-quote-slam": {
+    "scene": "QuoteSlam",
+    "label": "引言逐行入场",
+    "intent": "quote",
+    "frames": 118,
+    "props": {
+      "quote": "把复杂的问题\n拆成可验证的小步。",
+      "author": "创作手记",
+      "role": "第 2 章"
+    }
+  },
+  "effects-split-flap-board": {
+    "scene": "SplitFlapBoard",
+    "label": "机械看板翻字",
+    "intent": "news",
+    "frames": 112,
+    "props": {
+      "title": "发车预告",
+      "rows": [
+        {
+          "label": "09:15",
+          "value": "NORTH"
+        },
+        {
+          "label": "10:40",
+          "value": "SOUTH"
+        },
+        {
+          "label": "12:05",
+          "value": "EAST"
+        }
+      ]
+    }
+  },
+  "effects-stat-slam": {
+    "scene": "StatSlam",
+    "label": "数字撞入落版",
+    "intent": "number",
+    "frames": 105,
+    "props": {
+      "stat": "73%",
+      "context": "本周复习完成率",
+      "source": "来源为自建示例数据"
+    }
+  },
+  "effects-text-mask-reveal": {
+    "scene": "TextMaskReveal",
+    "label": "字内流光遮罩",
+    "intent": "hook",
+    "frames": 110,
+    "props": {
+      "title": "光影",
+      "caption": "从字形里看见流动"
+    }
+  },
+  "effects-text-scramble": {
+    "scene": "TextScramble",
+    "label": "字符扰动复原",
+    "intent": "hook",
+    "frames": 105,
+    "props": {
+      "text": "READ",
+      "subtitle": "替换字符后还原原字"
+    }
+  },
+  "effects-typewriter-terminal": {
+    "scene": "TypewriterTerminal",
+    "label": "终端命令逐行打出",
+    "intent": "demo",
+    "frames": 145,
+    "props": {
+      "lines": [
+        {
+          "prompt": ">",
+          "text": "open workspace",
+          "color": "#f2f2f4"
+        },
+        {
+          "text": "workspace ready",
+          "color": "#82eed6"
+        },
+        {
+          "prompt": ">",
+          "text": "load notes",
+          "color": "#f2f2f4"
+        }
+      ]
+    }
+  }
+}

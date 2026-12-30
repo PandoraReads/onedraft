@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz radar \"Platform Assessment\" {\n  axis \"Security\"\n  axis \"Performance\"\n  axis \"Docs\"\n  axis \"Ecosystem\"\n  axis \"DX\"\n  series \"Today\" [3, 4, 2, 3, 2]\n  series \"Target\" [5, 4, 4, 4, 5]\n}"};

@@ -55,6 +55,11 @@ def open_page(pw, html, fallback_w=0, fallback_h=0, fallback_d=0.0):
     d = max(0.5, _pos_num(raw_meta.get("d"), fallback_d, 5.0))
     page.set_viewport_size({"width": w, "height": h})
     page.evaluate("() => document.fonts.ready")
+    chart_error = page.evaluate("""() => document.querySelector(
+        '#viz-host[data-error], #effects-host[data-error], #remocn-host[data-error]')?.dataset.error""")
+    if chart_error:
+        browser.close()
+        sys.exit(f"版式数据无效：{chart_error}")
     has_tl = page.evaluate("() => !!(window.__timelines && window.__timelines.root)")
     if not has_tl:
         browser.close()

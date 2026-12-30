@@ -8,7 +8,7 @@
 
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/macOS%20%C2%B7%20Windows-black)](../../releases)
-[![Download](https://img.shields.io/badge/Download-v0.6.0-004AEF)](../../releases)
+[![Download](https://img.shields.io/badge/Download-v0.6.1-004AEF)](../../releases)
 
 [🍎 下载 macOS 版](../../releases) · [🪟 下载 Windows 版](../../releases) · [📖 使用教程](https://onedraft.app/tutorial/) · [🛠️ 从源码运行](#-从源码运行) · [🤖 给 Agent 用](#-给-agent-用cli--http)
 
@@ -39,7 +39,7 @@ OneDraft 是一个一站式 AI视频剪辑工作台：从选题、写草稿、�
 - ⚙️ **一条流水线**：转写（本机 SenseVoice，离线）→ 粗剪 → 字幕 → 对齐文案 → 渲染版式 → 配素材 → 生成时间线 → 合成预览 → 推送剪映。
 - 🎬 **5 种项目模式**：口播 + 录屏（出镜讲解配操作演示）、录屏即口播（边操作边讲）、配音 + 素材（TTS + 空镜）、成片重剪（给一条成片，按自然语言要求重剪）、从素材开始（自由录屏、现场片段与无口播 Vlog）。
 - **20 套整片包装**。在「素材库 → 整片包装」点击卡片预览，统一字幕、标题、章节与转场。单个镜头的动态内容可以在动效轨道里调整。
-- 🎨 **228 个动态版式、33 套风格包**：数据卡、对比卡、编号清单、四象限、终端打字、聊天对话、章节条、品牌片尾……手绘笔记、瑞士排版、霓虹灯牌、BotOffice 纸感等风格一键切换。全部是 HTML + GSAP 写的，可以自己加。
+- 🎨 **816 个动态版式、33 套风格包**：数据卡、对比卡、编号清单、四象限、终端打字、聊天对话、章节条、品牌片尾……手绘笔记、瑞士排版、霓虹灯牌、BotOffice 纸感等风格一键切换。全部是 HTML + GSAP 写的，可以自己加。
 - ✂️ **剪辑设计**：全片选一句重点句，工作台在它前面留半拍静音、前后句保持素；成片自检（节奏、转场密度、字幕长度、音效密度）。
 - 🔍 **对标拆解库**：贴链接入库 → Agent 拆解 → 结构模板 / 标题公式 / 封面模板 / 开头模式入库，写新稿时直接套用。只拆结构、重做画面。
 - 🎵 **多种素材来源与 AI 动效**：
@@ -161,7 +161,7 @@ Windows 执行 powershell -ExecutionPolicy Bypass -File workbench/setup.ps1；ma
 onedraft.py          命令行入口（serve / doctor / 剪辑网关）
 workbench/           工作台：本地 HTTP 服务 + 前端（原生 JS）+ 写稿 / 拆解 / 流水线
 engine/              剪辑引擎：时间线编译成剪映草稿（pyJianYingDraft）、美颜、包装、标题
-motion/              版式与动效：228 个 HTML/GSAP 模板、风格包、目录、逐帧渲染器
+motion/              版式与动效：816 个 HTML/GSAP 模板、风格包、目录、逐帧渲染器
 covers/              封面生成（HTML 模板 + 无头浏览器出图）
 wbpipe/              WorkBuddy 链接解析与报告（可选）
 examples/            首次启动载入的示例项目、草稿、对标条目

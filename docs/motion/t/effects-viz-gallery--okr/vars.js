@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz okr \"Objective: Best-loved dev tool\" {\n  kr \"NPS above 60\" 0.72\n  kr \"P95 latency under 200ms\" 0.45\n  kr \"10k weekly active teams\" 0.31\n}"};

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"accent\": \"#3B5BFD\", \"value\": \"99.99%\", \"label\": \"uptime\", \"days\": 90, \"agoLabel\": \"days ago\", \"todayLabel\": \"Today\", \"stagger\": 2}"};

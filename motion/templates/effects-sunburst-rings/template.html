@@ -1,0 +1,133 @@
+<!doctype html>
+<html data-composition-variables='[
+  {
+    "id": "title",
+    "type": "string",
+    "label": "图表标题",
+    "default": "输入时间花在哪"
+  },
+  {
+    "id": "groups",
+    "type": "string",
+    "label": "分组数组，每组为名称与子项数组，子项为名称和正数",
+    "default": "[[\"听力\", [[\"访谈\", 35], [\"播客\", 30]]], [\"阅读\", [[\"新闻\", 20], [\"原著\", 15]]]]"
+  }
+]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+#root { width: __W__px; height: __H__px; background: #101e29; }
+canvas { display: block; width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+<div id="layer"><canvas width="__W__" height="__H__"></canvas></div>
+</div>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<script>
+(() => {
+"use strict";
+// Adapted from Remotion Effects Library (MIT). See motion/third-party/effects/README.md.
+const defaults = {"title": "输入时间花在哪", "groups": [["听力", [["访谈", 35], ["播客", 30]]], ["阅读", [["新闻", 20], ["原著", 15]]]]};
+
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const {width, height} = canvas;
+const unit = Math.min(width, height) / 720;
+const palette = ["#82eed6", "#72a8ff", "#ffbd82", "#c8a9ff", "#f8a6ba"];
+const input = window.__OC_VARS || {};
+function array(key, fallback) {
+  try {
+    const value = typeof input[key] === "string" ? JSON.parse(input[key]) : input[key];
+    return Array.isArray(value) ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function amount(value) {
+  return typeof value === "number" && Number.isFinite(value) && value > 0 && value <= 1e9 ? value : 0;
+}
+function label(value) {
+  return typeof value === "string" ? value.trim().slice(0, 36) : "";
+}
+function text(value, x, y, size, color = "#eef7f8", align = "left", maxWidth = width * .86) {
+  ctx.font = '650 ' + size * unit + 'px system-ui, "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  ctx.fillText(value, x, y, maxWidth);
+}
+function segment(cx, cy, radius, start, end, color, thickness) {
+  if (end <= start) return;
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius, start, end);
+  ctx.lineWidth = thickness;
+  ctx.strokeStyle = color;
+  ctx.stroke();
+}
+const sum = values => values.reduce((a, b) => a + b, 0);
+const bounded = n => Math.max(0, Math.min(1, n));
+const at = {value: 0};
+function draw() {
+  ctx.clearRect(0, 0, width, height);
+  const x = width * .074;
+  text(label(input.title) || defaults.title, x, height * .14, 46);
+  ctx.fillStyle = "#33515e";
+  ctx.fillRect(x, height * .202, width - x * 2, 1.7 * unit);
+  chart(at.value);
+}
+draw();
+const timeline = gsap.timeline({paused: true});
+timeline.to(at, {value: 1, duration: __DUR__, ease: "none", onUpdate: draw});
+window.__timelines = {root: timeline};
+
+// SunburstRings port: weight the angular partitions and reveal one ring after the other.
+function chart(t) {
+  const clean = rows => rows.flatMap(row => {
+    if (!Array.isArray(row) || !label(row[0]) || !Array.isArray(row[1])) return [];
+    const children = row[1].filter(item => Array.isArray(item) && label(item[0]) && amount(item[1])).slice(0, 5);
+    return children.length ? [[label(row[0]), children]] : [];
+  }).slice(0, 5);
+  const submitted = clean(array("groups", defaults.groups));
+  const groups = submitted.length ? submitted : defaults.groups;
+  const total = sum(groups.map(([, values]) => sum(values.map(([, n]) => n))));
+  const radius = Math.min(width * .235, height * .271);
+  const wide = width >= height;
+  const x = width * (wide ? .32 : .5);
+  const y = height * (wide ? .52 : .473);
+  const legendX = width * (wide ? .61 : .09);
+  let start = -Math.PI / 2;
+  groups.forEach(([name, children], index) => {
+    const color = palette[index];
+    const part = sum(children.map(([, n]) => n));
+    const end = start + 2 * Math.PI * part / total;
+    const reveal = (from, to, progress) => from + (to - from) * bounded(progress);
+    segment(x, y, radius * .54, start, reveal(start, end - .012, t / .49), color, radius * .26);
+    children.reduce((childStart, [child, value]) => {
+      const finish = childStart + 2 * Math.PI * value / total;
+      const progress = bounded((t - .26) / .44);
+      ctx.globalAlpha = .66;
+      segment(x, y, radius * .83, childStart, reveal(childStart, finish - .014, progress), color, radius * .23);
+      ctx.globalAlpha = 1;
+      const span = finish - childStart;
+      if (span > .30 && progress > .88) {
+        const angle = (childStart + finish) / 2;
+        text(child, x + Math.cos(angle) * radius * .83, y + Math.sin(angle) * radius * .83,
+          19, "#101e29", "center", Math.min(radius * .36, span * radius * .76));
+      }
+      return finish;
+    }, start);
+    const legendY = height * (wide ? .37 + index * .081 : .746 + index * .038);
+    text(name, legendX, legendY, wide ? 28 : 22, color, "left", width * .20);
+    text(Math.round(part / total * 100) + "%", width * .91, legendY, wide ? 28 : 22, "#eef7f8", "right");
+    start = end;
+  });
+  text(String(total), x, y, 42, "#eef7f8", "center", radius * .61);
+}
+})();
+</script>
+</body>
+</html>

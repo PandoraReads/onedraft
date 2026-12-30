@@ -1,0 +1,15 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "props", "type": "string", "default": "{\"interval\": 7, \"firstSnap\": 30, \"accent\": \"#3B5BFD\"}", "label": "可编辑的动效参数（JSON）"}]'>
+<head><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+#root {width: __W__px; height: __H__px; background:#14161b}
+#remocn-host {position:absolute; top:50%;left:50%; width:1920px;height:1080px;transform-origin:center}
+#remocn-host[data-error] {display:grid;place-items:center;color:white;font:40px system-ui}
+</style></head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+<div id="layer"><div id="remocn-host" data-frames="120"></div></div></div>
+<script type="application/json" id="remocn-default">{"interval": 7, "firstSnap": 30, "accent": "#3B5BFD"}</script>
+<script src="vars.js"></script><script src="gsap.min.js"></script>
+<!--OD_REMOCN_NATIVE-->
+</body></html>

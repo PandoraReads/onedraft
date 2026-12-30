@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz relationship \"Product Ecosystem\" {\n  center \"Platform\" { icon: home }\n  item \"Mobile app\" { icon: phone }\n  item \"API\" { icon: gear }\n  item \"Marketplace\" { icon: dollar }\n  item \"Analytics\" { icon: chart }\n  item \"Community\" { icon: users }\n  item \"Docs\" { icon: book }\n}"};

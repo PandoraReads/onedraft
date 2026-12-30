@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz transformation \"Workflow Cleanup\" {\n  before \"Manual chaos\" \"Spreadsheets and email threads\"\n  after \"Streamlined flow\" \"One automated pipeline\"\n}"};

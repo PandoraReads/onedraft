@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"text\": \"起跑\", \"eyebrow\": \"本期练习\"}"};

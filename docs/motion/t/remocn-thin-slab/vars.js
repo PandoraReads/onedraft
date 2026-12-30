@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"accent\": \"#3B5BFD\", \"title\": \"Time to your first launch video\", \"radius\": 14, \"squeezeDuration\": 36}"};

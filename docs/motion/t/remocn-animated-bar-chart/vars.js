@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"barColor\": \"#0ea5e9\", \"gap\": 16, \"staggerFrames\": 6}"};

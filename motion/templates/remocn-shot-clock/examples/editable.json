@@ -1,0 +1,14 @@
+{
+  "props": {
+    "title": "Shipped",
+    "subtitle": "at the buzzer",
+    "label": "Shot clock",
+    "period": "Q4 · 00:24",
+    "from": 24,
+    "tenthsBelow": 5,
+    "tick": 2.6,
+    "hold": 6,
+    "accent": "#3B5BFD",
+    "alarm": "#FF4433"
+  }
+}

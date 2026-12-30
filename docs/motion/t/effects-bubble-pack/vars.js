@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"title\": \"阅读时间分配\", \"subtitle\": \"面积代表相对份额\"}"};

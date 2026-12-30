@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz problem-solution \"Support Overload\" {\n  problem \"Ticket backlog\" \"400 open tickets, 3-day replies\"\n  solution \"Self-serve help center\"\n  outcome \"Faster answers\" \"70% deflection, same-day replies\"\n  support \"Smooth migration for existing users\"\n  support \"Weekly content reviews keep articles fresh\"\n}"};

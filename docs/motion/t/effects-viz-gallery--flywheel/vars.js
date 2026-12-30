@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz flywheel \"Marketplace Flywheel\" {\n  center: \"Growth\"\n  item \"More sellers\" { icon: users }\n  item \"More selection\" { icon: star }\n  item \"More buyers\" { icon: heart }\n  item \"Lower prices\" { icon: dollar }\n}"};

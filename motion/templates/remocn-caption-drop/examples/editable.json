@@ -1,0 +1,62 @@
+{
+  "props": {
+    "captions": [
+      {
+        "text": "Read",
+        "startMs": 0,
+        "endMs": 235,
+        "speaker": "A"
+      },
+      {
+        "text": " one",
+        "startMs": 280,
+        "endMs": 515,
+        "speaker": "A"
+      },
+      {
+        "text": " good",
+        "startMs": 560,
+        "endMs": 795,
+        "speaker": "A"
+      },
+      {
+        "text": " page.",
+        "startMs": 840,
+        "endMs": 1075,
+        "speaker": "A"
+      },
+      {
+        "text": " Then",
+        "startMs": 1470,
+        "endMs": 1705,
+        "speaker": "B"
+      },
+      {
+        "text": " write",
+        "startMs": 1750,
+        "endMs": 1985,
+        "speaker": "B"
+      },
+      {
+        "text": " a",
+        "startMs": 2030,
+        "endMs": 2265,
+        "speaker": "B"
+      },
+      {
+        "text": " short",
+        "startMs": 2310,
+        "endMs": 2545,
+        "speaker": "B"
+      },
+      {
+        "text": " note.",
+        "startMs": 2590,
+        "endMs": 2825,
+        "speaker": "B"
+      }
+    ],
+    "fontSize": 78,
+    "color": "#F7F6FD"
+  }
+}

@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"brand\": \"阅读手记\", \"slogan\": \"Turn every production into a reusable system\", \"accent\": \"#c9f36a\"}"};

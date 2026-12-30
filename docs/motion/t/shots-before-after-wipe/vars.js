@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"beforeLabel\": \"优化前\", \"afterLabel\": \"优化后\", \"accent\": \"#c9f36a\"}"};

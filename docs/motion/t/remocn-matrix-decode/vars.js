@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"charset\": \"!@#$%^&*()_+-=\\u003c\\u003e?/\\\\|\", \"fontSize\": 72, \"color\": \"#22c55e\", \"revealDuration\": 60, \"text\": \"Words in motion\"}"};

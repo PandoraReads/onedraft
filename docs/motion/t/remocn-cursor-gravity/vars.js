@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"label\": \"Create something\", \"tension\": 1, \"cursorColor\": \"#fffaf0\", \"color\": \"#fffaf0\", \"textColor\": \"#32153c\", \"backgroundColor\": \"#a800b7\"}"};

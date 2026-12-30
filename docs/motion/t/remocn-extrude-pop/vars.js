@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"letter\": \"WIN\", \"bodyColor\": \"#e8192b\", \"faceColor\": \"#ffffff\", \"minimaxRadius\": 80, \"extrudeAngleDeg\": -58.6}"};

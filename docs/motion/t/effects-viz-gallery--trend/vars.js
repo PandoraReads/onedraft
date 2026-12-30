@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz trend \"Maturity Curve\" {\n  item \"Ad hoc\" \"Heroics and hotfixes\" { icon: fire }\n  item \"Repeatable\" \"Checklists and runbooks\" { icon: doc }\n  item \"Automated\" \"CI/CD end to end\" { icon: gear }\n  item \"Self-healing\" \"Systems fix themselves\" { icon: star }\n}"};

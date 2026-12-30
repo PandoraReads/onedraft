@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"firstBeat\": 26, \"accel\": 0.6, \"dateDelay\": 14, \"push\": 0.045, \"accent\": \"#3B5BFD\"}"};

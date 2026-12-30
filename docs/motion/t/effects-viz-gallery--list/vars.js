@@ -1,0 +1,1 @@
+window.__OC_VARS = {"source": "viz list \"Core Values\" {\n  item \"Ship it\" \"Progress over polish theater\" { icon: rocket }\n  item \"Own it\" \"No one else is coming\" { icon: user }\n  item \"Say it\" \"Direct, kind feedback\" { icon: chat }\n  item \"Learn it\" \"Curiosity as default\" { icon: book }\n}"};

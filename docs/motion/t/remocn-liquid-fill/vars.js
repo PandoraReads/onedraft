@@ -1,0 +1,1 @@
+window.__OC_VARS = {"props": "{\"liquidColor\": \"#E5322D\", \"outlineColor\": \"#FFFFFF\", \"bubbleColor\": \"#FFFFFF\", \"backgroundColor\": \"#111111\"}"};

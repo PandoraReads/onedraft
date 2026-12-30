@@ -1,0 +1,39 @@
+<!doctype html>
+<html data-composition-variables='[{"id": "source", "type": "string", "label": "图解数据 (EDD)", "default": "viz swot \"SWOT — Acme Corp\" {\n  item \"Strengths\" {\n    item \"Loyal customer base\"\n    item \"Strong brand recognition\"\n  }\n  item \"Weaknesses\" {\n    item \"Single revenue stream\"\n    item \"Aging infrastructure\"\n  }\n  item \"Opportunities\" {\n    item \"Emerging markets\"\n    item \"AI-assisted workflows\"\n  }\n  item \"Threats\" {\n    item \"New low-cost entrants\"\n    item \"Tightening regulation\"\n  }\n}"}]'>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="base.css">
+<style>
+#root {width: __W__px; height: __H__px; background: #f6f5f2}
+#viz-host {position:absolute; inset:0; color:#582f2c; font-family:system-ui,sans-serif}
+#viz-host[data-error] {display:grid; place-items:center; font-size:32px}
+#viz-host text {font-family:system-ui, "PingFang SC", "Microsoft YaHei", sans-serif !important}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="root" data-width="__W__" data-height="__H__" data-duration="__DUR__">
+<div id="layer"><div id="viz-host" data-type="swot"></div></div>
+</div>
+<script type="text/plain" id="viz-default">viz swot "SWOT — Acme Corp" {
+  item "Strengths" {
+    item "Loyal customer base"
+    item "Strong brand recognition"
+  }
+  item "Weaknesses" {
+    item "Single revenue stream"
+    item "Aging infrastructure"
+  }
+  item "Opportunities" {
+    item "Emerging markets"
+    item "AI-assisted workflows"
+  }
+  item "Threats" {
+    item "New low-cost entrants"
+    item "Tightening regulation"
+  }
+}</script>
+<script src="vars.js"></script>
+<script src="gsap.min.js"></script>
+<!--OD_VIZ_GALLERY-->
+</body>
+</html>

@@ -357,7 +357,7 @@ def main():
         except (TypeError, KeyError, ValueError, AttributeError) as exc:
             print("✗ 错误：独立轨道 " + str(exc))
             sys.exit(1)
-    lays = {l["name"]: {v["id"] for v in l["vars"]} | set(l.get("hidden_vars", [])) for l in cat["layouts"]}
+    lays = {l["name"]: {v["id"] for v in l["vars"]} | set(l.get("hidden_vars", [])) for l in (*cat["layouts"], *cat.get("legacy_layouts", ()))}
     styles = {s["name"] for s in cat["styles"]}; sfx = set(cat["sfx"]); tps = set(cat["title_presets"]); ann = set(cat["annotate_presets"])
     E, W = [], []
 
