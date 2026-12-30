@@ -35,6 +35,7 @@ def open_page(pw, html, fallback_w=0, fallback_h=0, fallback_d=0.0):
     page = browser.new_page()
     errs = []   # 页面脚本的报错：版式初始化失败时带在提示里
     page.on("pageerror", lambda e: errs.append(str(e)))
+    page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(("file:","data:","blob:")) else route.abort())
     page.goto(Path(html).resolve().as_uri(), wait_until="load")
     raw_meta = page.evaluate("""() => {
       const r = document.getElementById('root') || document.querySelector('[data-width]') || document.body;
@@ -70,13 +71,20 @@ def open_page(pw, html, fallback_w=0, fallback_h=0, fallback_d=0.0):
 
 
 def seek(page, t):
-    page.evaluate("(t) => { window.__timelines.root.seek(t, false); return document.fonts.ready.then(() => 1); }", t)
+    page.evaluate("""async t=>{
+      window.__timelines.root.seek(t,false);
+      if(typeof window.ODSeek==='function')await window.ODSeek(t);
+      for(const a of document.getAnimations()){a.pause();a.currentTime=t*1000}
+      await document.fonts.ready;
+      await Promise.all([...document.images].filter(i=>i.src&&!i.complete).map(i=>i.decode()));
+    }""",t)
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("html"); ap.add_argument("out")
     ap.add_argument("--fps", type=int, default=30); ap.add_argument("--crf", type=int, default=14)
+    ap.add_argument("--samples",type=int,choices=[1,2,4],default=1)
     ap.add_argument("--snapshot", default="")
     ap.add_argument("--transparent", action="store_true", help="输出带 Alpha 透明通道（截图为透明 PNG，视频为 ProRes 4444 .mov）")
     ap.add_argument("--width", type=int, default=0); ap.add_argument("--height", type=int, default=0)
@@ -99,10 +107,16 @@ def main():
         else:
             ff_cmd = ["ffmpeg", "-loglevel", "error", "-y", "-f", "image2pipe", "-framerate", str(a.fps), "-c:v", "png", "-i", "-",
                       "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", str(a.crf), "-preset", "medium", "-movflags", "+faststart", a.out]
+        n=a.samples
+        if n>1:
+            ff_cmd[ff_cmd.index("-framerate")+1]=str(a.fps*n)
+            at=ff_cmd.index("-i")+2
+            ff_cmd=ff_cmd[:at]+["-vf",f"tmix=frames={n},select='eq(mod(n\\,{n})\\,{n-1})',setpts=N/({a.fps}*TB)","-r",str(a.fps)]+ff_cmd[at:]
         ff = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE)
         for i in range(total):
-            seek(page, i / a.fps)
-            ff.stdin.write(page.screenshot(type="png", clip=clip, omit_background=bool(a.transparent)))
+            for j in range(n):
+                seek(page, max(0,(i+((j+.5)/n-.5)*.5)/a.fps))
+                ff.stdin.write(page.screenshot(type="png", clip=clip, omit_background=bool(a.transparent)))
             if i % 30 == 0:
                 print(json.dumps({"progress": round(i / total, 3)}), flush=True)
         ff.stdin.close(); ff.wait(); browser.close()

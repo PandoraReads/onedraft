@@ -295,7 +295,7 @@ def _pexafy(q, aspect, key, n=18):
     return out
 
 
-def search_pexafy(q, aspect="9x16", n=18):
+def search_pexafy(q, aspect="9x16", n=18, *, translate=True):
     """通过 Pexafy 搜索免费高清图片（带 24 小时缓存）。"""
     raw_q = (q or "").strip()
     if not raw_q: return []
@@ -304,7 +304,7 @@ def search_pexafy(q, aspect="9x16", n=18):
     if not key:
         raise MediaError("还没填 Pexafy API Key：到「常用设置 → 素材与配音 → 素材站」里填 Pexafy 的 Key")
     try:
-        sq = to_query(raw_q)
+        sq = to_query(raw_q) if translate else raw_q
     except MediaError:
         sq = raw_q
     cf = CACHE / "search" / (hashlib.md5(f"Pexafy|{sq.lower()}|{aspect}|{n}".encode()).hexdigest() + ".json")
@@ -327,7 +327,15 @@ def download_image(url, out):
     return out
 
 
+def _require_network():
+    import sys
+    ctx=getattr(sys.modules.get("studio"),"ACTIVE",None)
+    if ctx and (ctx.get() or {}).get("policy")=="local":
+        raise ValueError("仅本地模式不能联网搜索或下载素材")
+
+
 def search(q, aspect="9x16", min_dur=0, sites=None):
+    _require_network()
     """搜一个关键词，返回候选列表（按已勾选的素材站合并，按时长够不够、站内顺序排）。结果缓存 24 小时。"""
     q = (q or "").strip()
     if not q: return []
@@ -383,6 +391,7 @@ def test_key(site):
 
 # ---------------- 下载 ----------------
 def fetch(cand):
+    _require_network()
     """下载候选到共享缓存，返回本地路径；来源写进 index.json。"""
     f = CACHE / "media" / f"{cand['id']}.mp4"
     if not f.exists() or f.stat().st_size < 1000: _download(cand["url"], f)

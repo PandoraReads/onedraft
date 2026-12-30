@@ -43,11 +43,53 @@ def catalog():
     return _CAT
 
 
+def person_rows(db):
+    """Read effect metadata even when the corresponding panel thumbnail has expired."""
+    columns = {r[1] for r in db.execute("pragma table_info(effect)")}
+    if not {"effect_id","effect_type","md5","title","is_vip"} <= columns:
+        return {}
+    query = ("select effect_id,title,md5,is_vip,third_resource_id from effect where effect_type=?"
+             if "third_resource_id" in columns else
+             "select effect_id,title,md5,is_vip,null from effect where effect_type=?")
+    return {str(eid):{"type":8,"title":title,"md5":digest,
+                      "vip":str(vip).lower() not in ("0","false"),
+                      **({"res":str(res)} if res and str(res)!="0" else {})}
+            for eid,title,digest,vip,res in db.execute(query,(8,)) if eid and title and digest}
+
+
+def downloaded(row):
+    import re
+    eid, digest = str(row.get("id","")), str(row.get("md5",""))
+    if not eid.isdigit() or not re.fullmatch(r"[0-9a-fA-F]{32}",digest):
+        return False
+    return any((Path(base)/eid/digest/"config.json").is_file()
+               for base in (EFFECT_CACHE,Path.home()/"mnt/effect"))
+
+
+def merge_people(previous,fresh):
+    """Retain downloaded entries when a cached panel response contains only a partial list."""
+    saved = {str(x["id"]):x for x in previous if downloaded(x)}
+    current = {str(x["id"]):x for x in fresh}
+    def resolve_item(key):
+        old, new = saved.get(key), current.get(key)
+        if old and (not new or not downloaded(new)):
+            return old
+        return new
+    return [resolve_item(k) for k in dict.fromkeys([*current,*saved])]
+
+
+def invalidate_catalog():
+    global _CAT
+    _CAT = None
+
+
 def find(kind, key, direction=None):
     """kind：转场 / 视频动画 / 文字动画 / 贴纸 / 花字 / 气泡 ……；key：ID 或名字。direction：in / out / group / loop。"""
     key = str(key).strip()
     arr = catalog().get(kind, [])
     hit = [x for x in arr if x["id"] == key] or [x for x in arr if x["title"] == key]
+    if kind=="人物特效" and len(hit)>1:
+        hit = sorted(hit,key=lambda x:(not downloaded(x),bool(x.get("vip"))))
     if direction: hit = [x for x in hit if x.get("dir") in (None, direction)] or hit
     return hit[0] if hit else None
 
@@ -105,20 +147,47 @@ def text_anim(seg, key, direction="in", duration=None):
     """文字入场（in）/ 出场（out）/ 循环（loop）动画。循环动画要最后加。"""
     E = {"in": d.TextIntro, "out": d.TextOutro, "loop": d.TextLoopAnim}[direction]
     e = _enum(E, key)
-    if e: return seg.add_animation(e, None if duration is None else int(duration * 1e6))
-    it = find("文字动画", key, direction)
-    if not it: raise KeyError(f"找不到文字动画「{key}」")
+    if e and direction != "loop":
+        return seg.add_animation(e, None if duration is None else int(duration * 1e6))
+    it = None if e else find("文字动画", key, direction)
+    if not it and not e: raise KeyError(f"找不到文字动画「{key}」")
     total = seg.target_timerange.duration
     ins = seg.animations_instance
     if direction == "loop":
         i = ins and ins.get_animation_trange("in"); o = ins and ins.get_animation_trange("out")
-        start = i.start + i.duration if i else 0; dur = total - start - (o.duration if o else 0)
+        start = i.start + i.duration if i else 0
+        dur = total - start - (o.duration if o else 0)
+        if dur <= 0:
+            return seg
+        if e:
+            _push(seg, Text_animation(e, start, dur))
+            return seg
     else:
         dur = min(total, int((duration or it.get("dur", 0.5)) * 1e6)); start = total - dur if direction == "out" else 0
     a = object.__new__(Text_animation)
     Animation.__init__(a, AnimationMeta(it["title"], it.get("vip", False), dur / 1e6, it["id"], it["id"], it.get("md5", "")), start, dur)
     a.animation_type = direction; a.is_video_animation = False
     _push(seg, a); return seg
+
+
+def text_sequence(seg, style, intro=.3, outro=.3):
+    """Fit the chosen animations inside the clip, leaving the middle for looping."""
+    seconds = seg.target_timerange.duration / 1e6
+    fade_in = "卡拉OK" if style.get("karaoke") else style.get("anim_in")
+    fade_out, loop = style.get("anim_out"), style.get("anim_loop")
+    if style.get("karaoke"):
+        intro = seconds * float(style.get("karaoke_ratio", .95))
+    requested = (intro if fade_in else 0) + (outro if fade_out else 0)
+    available = seconds * (2/3 if loop else 1)
+    scale = min(1, available/requested) if requested else 1
+    for key, direction, time in ((fade_in,"in",intro*scale),(fade_out,"out",outro*scale),(loop,"loop",None)):
+        if not key or (time is not None and time<.000001):
+            continue
+        try:
+            text_anim(seg,key,direction,time)
+        except (KeyError, ValueError, TypeError):
+            continue
+    return seg
 
 
 def sticker(key, start, dur, clip=None):

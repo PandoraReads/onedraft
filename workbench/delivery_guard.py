@@ -2,6 +2,7 @@
 from contextlib import contextmanager
 import json
 import os
+import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -84,14 +85,21 @@ def stamp(path):
 
 
 def raw_versions(P,pid):
-    return {f.name:stamp(f) for f in (P.pdir(pid)/"raw").glob("*")
-            if not f.name.startswith(".") and f.is_file()}
+    files = [f for f in (P.pdir(pid)/"raw").glob("*") if not f.name.startswith(".") and f.is_file()]
+    generated = {f.name for f in files if re.fullmatch(r"ai_(?:image|video|motion(?:_[\w-]{1,80}_\d+x\d+)?)_[a-f0-9]{32}\.(?:png|jpg|webp|mp4)", f.name)}
+    # A generated candidate does not affect delivery until a project input references it.
+    if generated:
+        p = P.load(pid)
+        refs = json.dumps([p, P._script(pid,p), P.jload(P.W(pid)/"broll.json", {})],ensure_ascii=False)
+        generated = {name for name in generated if name not in refs}
+    return {f.name:stamp(f) for f in files if f.name not in generated}
 
 
 def revision(P,pid,p):
     settings = {k:v for k,v in p.items() if k not in ("archived","archived_at","updated_at","title","test","demo")}
     work = ("roughcut.json","align.json","captions.json","captions_bi.json","transcript_cut.json","broll.json")
-    return _digest([settings, P._script(pid,p), raw_versions(P,pid),
+    # Never deliver a cached timeline made with the previous narration clock.
+    return _digest(["narration-v2", settings, P._script(pid,p), raw_versions(P,pid),
                     [stamp(P.W(pid)/name) for name in work],stamp(P.pdir(pid)/"captions_fix.json")])
 
 
@@ -151,6 +159,10 @@ def receipt(result,tl,directory=None):
     from collections import Counter
     required = Counter(t["track"] for t in tl.get("overlays",[]) if t.get("track"))
     ar = tl.get("aroll") or {}
+    import narration_guard
+    import window_timing
+    window_timing.check(tl,data)
+    narration_guard.check_draft(ar, tracks)
     if isinstance(ar,dict) and ar.get("pip_spans"):
         required["口播小窗"] = 1
     for label,minimum in required.items():
@@ -193,7 +205,46 @@ def invalidate(P,pid,source=False):
 def update(P,pid,patch):
     if not isinstance(patch,dict):
         raise ValueError("无效的项目设置")
+    for flag in ("pip_on_broll","pip_on_broll_forced"):
+        if flag in patch and type(patch[flag]) is not bool:
+            raise ValueError("小窗显示开关应为布尔值")
+    if "pkg_over" in patch:
+        from window_style import validate
+        if not isinstance(patch["pkg_over"],dict):
+            raise ValueError("包装设置格式有误")
+        if "pip" in patch["pkg_over"]:
+            validate(patch["pkg_over"]["pip"])
+        if "titles" in patch["pkg_over"]:
+            from project_controls import check
+            titles=patch["pkg_over"]["titles"]
+            if not isinstance(titles,dict):
+                raise ValueError("标题设置格式有误")
+            check("titles",{k:v for k,v in titles.items() if k in ("size","anim_in","anim_loop","anim_out") and v is not None})
     original = P.load(pid)
+    if original.get("mode")=="tts" and any(k in patch for k in ("voice","voice_audio","voice_speed")):
+        if any(k in patch and (not isinstance(patch[k],str) or len(patch[k])>512) for k in ("voice","voice_audio")):
+            raise ValueError("配音参数无效")
+        if "voice_speed" in patch and (type(patch["voice_speed"]) not in (float,int) or not 0.5<=patch["voice_speed"]<=2):
+            raise ValueError("配音语速无效")
+        if "voice_audio" in patch:
+            name=patch["voice_audio"]
+            if name and (name not in P.raw_files(pid) or (P.pdir(pid)/"raw"/name).is_symlink()):
+                raise ValueError("请选择素材池中的配音文件")
+            patch={**patch,"voice_origin":"file" if name else "service","voice_note":""}
+        if patch.get("voice_audio",original.get("voice_audio")) and any(k in patch and patch[k]!=original.get(k) for k in ("voice","voice_speed")):
+            raise ValueError("当前已指定配音文件，请先切换到配音服务再修改音色或语速")
+    if "video_type" in patch:
+        import director
+        kind=director.options({"video_type":patch["video_type"]})["video_type"]
+        if kind=="auto":
+            kind=director.choose({"topic":original.get("title",""),"record_mode":original.get("mode")},P._script(pid,original) or {})
+        patch={**patch,"video_type":kind}
+    if "beat_cut" in patch and type(patch["beat_cut"]) is not bool:
+        raise ValueError("卡点开关应为布尔值")
+    if "beat_cut" in patch or "pace" in patch:
+        import rhythm
+        pace=rhythm.setting(patch)
+        patch={**patch,"pace":pace,"beat_cut":pace!="natural"}
     changed = {k for k,v in patch.items() if original.get(k)!=v}
     rendering = changed - {"archived","archived_at","updated_at","title","test","demo"}
     source = bool(changed & {"aroll","mode","voice_audio","voice_speed","voice"})

@@ -138,7 +138,7 @@ class ModelRoutes(unittest.TestCase):
         self.assertEqual(len({e["operation"] for e in sel["recent"]}), 1)
         self.assertNotIn("system", ai.USAGE.read_text())
 
-    def test_asset_pick(self):
+    def test_track_ignores_retired_asset_pick_flag(self):
         import track_engine as engine
         import pipeline as P
         import media
@@ -157,14 +157,10 @@ class ModelRoutes(unittest.TestCase):
         ):
             self.assertEqual(str(engine._media(P, "p", cfg, clip, cache)), "3")
             picker.assert_not_called()
-            enabled = {**cfg, "track_ai_pick": True}
-            self.assertEqual(str(engine._media(P, "p", enabled, clip, cache)), "4")
-            self.assertEqual(picker.call_args.args[0], "小狗")
-            self.assertEqual(str(engine._media(P, "p", enabled, clip, cache)), "4")
-            picker.assert_called_once()
-            self.save(text="deepseek")
-            self.assertEqual(str(engine._media(P, "p", enabled, clip, cache)), "3")
-            picker.assert_called_once()
+            legacy = {**cfg, "track_ai_pick": True}
+            self.assertEqual(str(engine._media(P, "p", legacy, clip, {})), "3")
+            self.assertEqual(str(engine._media(P, "p", legacy, clip, cache)), "3")
+            picker.assert_not_called()
 
     def test_optional(self):
         import pipeline as P

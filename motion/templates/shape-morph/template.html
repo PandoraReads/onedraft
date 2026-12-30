@@ -59,9 +59,18 @@
     draw(); tl.fromTo(blob, { scale: 0, svgOrigin: `${cx} ${cy}` }, { scale: 1, duration: .5, ease: 'back.out(2)' }, .2);
     const w = K.el('sm-w', '', { top: cy - (portrait ? 50 : 46) * S + 'px', fontSize: (portrait ? 90 : 80) * S + 'px' });
     st.forEach((s, i) => { const t = .5 + i * 1.4;
-      if (i) { tl.call(() => { o.a = i - 1; o.b = i; o.f = 0; }, null, t - .01); tl.to(o, { f: 1, duration: .6, ease: 'power3.inOut', onUpdate: draw }, t); tl.to(blob, { attr: { fill: cols[i % 5] }, duration: .6 }, t); tl.to(blob, { rotation: i * 30, svgOrigin: `${cx} ${cy}`, duration: .6 }, t); }
-      tl.call(() => { w.textContent = s; }, null, t + .3); tl.fromTo(w, { opacity: 0, scale: .7 }, { opacity: 1, scale: 1, duration: .25 }, t + .3); });
-    tl.call(() => { o.a = 0; o.b = 0; o.f = 0; draw(); w.textContent = ''; }, null, .01);
+      if (i) { tl.to(blob, { attr: { fill: cols[i % 5] }, duration: .6 }, t); tl.to(blob, { rotation: i * 30, svgOrigin: `${cx} ${cy}`, duration: .6 }, t); }
+    });
+    tl.eventCallback('onUpdate', () => {
+      const t=tl.time(), step=Math.max(0,Math.min(n-1,Math.floor((t-.5+1e-6)/1.4)));
+      o.a=Math.max(0,step-1); o.b=step;
+      o.f=gsap.parseEase('power3.inOut')(Math.min(1,Math.max(0,(t-.5-1.4*step)/.6)));
+      draw();
+      const label=Math.min(n-1,Math.floor((t-.8+1e-6)/1.4));
+      const a=Math.max(0,Math.min(1,(t-.8-1.4*label)/.25));
+      w.textContent=st[label]||'';
+      gsap.set(w,{opacity:label<0?0:a,scale:.7+.3*a});
+    });
     if (K.V.caption) { const c = K.el('sm-c', K.V.caption, { top: H * .84 + 'px', fontSize: (portrait ? 44 : 40) * S + 'px' }); tl.fromTo(c, { opacity: 0 }, { opacity: 1, duration: .4 }, .5 + n * 1.4); }
 
     window.__timelines = window.__timelines || {}; window.__timelines['root'] = tl;

@@ -5,6 +5,7 @@ import tempfile
 import threading
 from http.server import ThreadingHTTPServer
 from unittest.mock import patch
+from urllib.parse import quote
 
 from test_cut_delivery import media,P,ROOT
 from playwright.sync_api import sync_playwright
@@ -24,21 +25,59 @@ def check_project_header(page, name, *, footage):
                     && bar.scrollHeight <= bar.clientHeight + 1
                     && bar.scrollWidth <= bar.clientWidth + 1
             }"""), (name, width)
+            pool = page.locator(".pool-card > header")
+            assert pool.locator('button#openRaw[aria-label="打开项目文件夹"]').count() == 1
             if not footage:
-                pool = page.locator(".script-studio .pool-card > header")
                 assert pool.locator("#openFootage + #tlImport").count() == 1
-                assert pool.evaluate("""bar => {
-                    const items = [...bar.querySelectorAll('h3, button')]
-                    return bar.scrollWidth <= bar.clientWidth + 1 &&
-                        items.every(el => Math.abs(el.offsetTop + el.offsetHeight/2 -
-                            items[0].offsetTop - items[0].offsetHeight/2) < 2)
-                }"""), width
+            assert pool.evaluate("""bar => {
+                const items = [...bar.querySelectorAll('h3, button')]
+                const mid = el => el.getBoundingClientRect().y + el.offsetHeight / 2
+                return bar.scrollWidth <= bar.clientWidth + 1 &&
+                    bar.querySelector('#openRaw').getBoundingClientRect().left >= items[0].getBoundingClientRect().right &&
+                    items.every(el => el.offsetWidth > 0 && Math.abs(mid(el)-mid(items[0])) < 2)
+            }"""), width
         assert heading.get_attribute("title") == name
         assert heading.get_attribute("aria-label") == name
         assert heading.inner_text() == name[:30] + "…"
         assert header.locator("#openFootage").count() == 0
     finally:
         page.set_viewport_size(size)
+
+
+def check_pool(page):
+    assert "点击预览，拖到轨道指派素材。" not in page.inner_text(".pool-card")
+    zone = page.locator(".pool-card .pool-zone")
+    assert zone.evaluate("""el => {
+        const button = el.querySelector('.pool-add')
+        const frame = el.getBoundingClientRect()
+        const box = button.getBoundingClientRect()
+        return getComputedStyle(el).borderStyle === 'dashed' &&
+            button.textContent.trim() === '拖入+素材' && box.bottom <= frame.bottom &&
+            frame.bottom - box.bottom < 12 && el.scrollWidth <= el.clientWidth + 1
+    }""")
+    with page.expect_file_chooser():
+        zone.locator('.pool-add').click()
+    pid = page.evaluate('state.pid')
+    with page.expect_response(f"**/api/projects/{quote(pid)}/open") as opened:
+        page.click('#openRaw')
+    assert opened.value.request.method == 'POST'
+
+
+def drop_image(page, name):
+    zone = page.locator(".pool-zone")
+    transfer = page.evaluate_handle("""async name => {
+        const files = new DataTransfer()
+        const blob = await new Promise(done => document.createElement('canvas').toBlob(done))
+        files.items.add(new File([blob], name, {type:'image/png'}))
+        return files
+    }""", name)
+    zone.dispatch_event("dragover", {"dataTransfer": transfer})
+    assert zone.evaluate("el=>el.classList.contains('over')")
+    zone.locator('.pool-add').dispatch_event("drop", {"dataTransfer": transfer})
+    transfer.dispose()
+    page.wait_for_selector(f'.pool-card .file:has-text("{name}")')
+    assert not page.locator(".pool-zone.over").count()
+    check_pool(page)
 
 
 def check_new_project_panel(page):
@@ -93,6 +132,7 @@ def test_editor():
                 errors=[]
                 page.on("pageerror",lambda e:errors.append(str(e)))
                 page.route("**/api/update/check*",lambda r:r.fulfill(json={}))
+                page.route("**/api/projects/*/open",lambda r:r.fulfill(json={"path":"raw"}))
                 page.set_default_timeout(6000)
                 page.goto(f"http://127.0.0.1:{httpd.server_port}/")
                 page.wait_for_selector("#hmQuick")
@@ -117,15 +157,18 @@ def test_editor():
                 page.wait_for_selector("#odAgentLayer:not(.od-ag-hidden) #odAgInput")
                 page.wait_for_function("document.querySelector('#odAgTitleText').textContent.includes('素材剪辑')")
                 assert "导入" in page.inner_text("#cutGuide")
+                check_pool(page)
                 if os.environ.get("CUT_SCREEN"):
                     page.screenshot(path=os.environ["CUT_SCREEN"]+".empty.png")
                 assert page.locator("#cutLocal").is_disabled()
                 assert page.locator("#cutTarget").get_attribute("placeholder") == "不限"
                 assert page.locator(".ps-pick #odKind").input_value() == "vlog"
+                assert page.locator("#odPace option").count()==5
                 assert page.locator(".ps-pick .pspk.on").count() == 1
                 panels=[page.locator(s).bounding_box() for s in (".pool-card",".cut-monitor",".cut-side",".tl-card")]
                 left,center,right,bottom = panels
                 assert left["x"] < center["x"] < right["x"]
+                assert all(abs(x["height"]-(960*.44+20))<1 for x in (left,center,right))
                 assert bottom["y"] > center["y"] and bottom["width"] > center["width"]*2
                 assert page.locator(".tl-stage .tl-ruler").count() == 1
                 assert "本地粗剪" in page.inner_text(".cut-controls")
@@ -137,10 +180,13 @@ def test_editor():
                 media(sample)
                 page.set_input_files("#cutPick",[str(sample/"a.mp4"),str(sample/"b.mp4")])
                 page.wait_for_selector('[data-asset="1"]')
+                check_pool(page)
                 page.fill("#cutBrief","下雨")
                 page.locator("#cutAssets input").first.uncheck()
                 page.locator("#cutAssets input").first.check()
                 page.click('[data-panel="pack"]')
+                page.select_option("#odPace","music")
+                page.wait_for_function("document.querySelector('#odPace option[selected]')?.value==='music'")
                 page.click(".ps-pick .pspk[data-pk='od-tutorial']")
                 page.wait_for_selector(".ps-pick .pspk.on[data-pk='od-tutorial']")
                 page.click('[data-panel="rough"]')
@@ -248,6 +294,8 @@ def test_editor():
                     page.click(".tl-row:has(#cutSound) .tl-sw")
                     page.wait_for_selector('.tl-row:has([data-sound]) .tl-sw input' + (':disabled' if off else ':enabled'),state="attached")
                 page.click('.tl-row:has(#cutMotion) .tl-lane',position={"x":20,"y":20})
+                assert page.locator('.tl-card + .tr-dock #trForm').is_visible()
+                assert not page.is_visible('#modal')
                 page.select_option("#trLayout","lesson-board")
                 page.click("#trEventAdd")
                 page.fill('[name=offset]',".3")
@@ -327,10 +375,13 @@ def test_editor():
                 page.evaluate("pid=>openProject(pid)",other)
                 page.wait_for_selector("#openFootage")
                 check_project_header(page, long_name, footage=False)
+                check_pool(page)
+                drop_image(page, 'script-drop.png')
                 page.click("#openFootage")
                 page.wait_for_selector("#cutBack")
                 page.wait_for_selector("#cutScript")
                 check_project_header(page, long_name, footage=True)
+                drop_image(page, 'footage-drop.png')
                 assert page.locator(".tl-top .ps-pick #odKind").count() == 1
                 page.wait_for_function("document.querySelector('#odAgTitleText').textContent.includes('素材剪辑')")
                 page.click("#cutBack")

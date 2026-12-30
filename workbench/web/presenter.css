@@ -1,0 +1,82 @@
+.pip-launch {
+  width:100%;display:flex;align-items:center;gap:7px;margin:8px 0 12px;padding:9px 11px;border-radius:12px;
+  color:var(--ink);border:1px solid #818bc633;font-size:12px;
+  background:linear-gradient(115deg,#939eff24,#54ccb418);text-align:left;
+}
+.pip-launch:hover {border-color:#8288ed96;box-shadow:0 3px 12px #3c548411}
+.pip-launch svg,.pip-launch strong {color:#5855bb;flex:none}
+.pip-launch b {white-space:nowrap;font-size:13px}
+.pip-launch span {color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.pip-launch strong {margin-left:auto}
+.pip-launch.modified strong {color:#027d6d}
+#mbox.pip-modal {
+  width:min(910px,95vw);padding:20px 22px 17px;background:
+  radial-gradient(ellipse at 0 0,#99a4f12b,transparent 65%),linear-gradient(120deg,#daf9f525,#f6d6e529),var(--panel);
+  color:var(--ink);border-radius:22px
+}
+#pipEditor {font-size:13px;line-height:1.45;--pip-line:#8188b02b;--pip-fill:#ffffff8c;--pip-tone:#605cb8}
+#pipEditor :is(header,footer,.pip-cap,.pip-auto label,.pip-slider label,.pip-slider>div) {display:flex;align-items:center;gap:8px}
+#pipEditor header {margin-bottom:15px}
+#pipEditor h2 {font-size:19px;white-space:nowrap;margin:0;letter-spacing:.02em}
+#pipEditor header>span {background:#8583da1a;color:var(--pip-tone);border-radius:8px;font-size:12px;padding:4px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#pipEditor :is(#pipReset,#pipCancel) {margin-left:auto;white-space:nowrap}
+#pipEditor footer {border-top:1px solid var(--pip-line);padding-top:15px;margin-top:15px}
+#pipEditor small,.pip-cap span {color:var(--soft);font-size:12px}
+.pip-grid {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px}
+.pip-sample,.pip-set {background:var(--pip-fill);border-radius:16px;border:1px solid var(--pip-line);min-width:0}
+.pip-sample {padding:14px;display:flex;flex-direction:column;align-items:center;gap:13px}
+.pip-cap,.pip-auto {width:100%}
+.pip-cap,.pip-auto label,.pip-slider label {justify-content:space-between}
+.pip-auto {border-top:1px solid var(--pip-line);padding-top:12px;text-align:center}
+.pip-auto span {white-space:nowrap}
+.pip-screen {width:100%;flex:1;display:grid;place-items:center;min-height:0;grid-template-columns:minmax(0,1fr)}
+#pipStage {
+  width:100%;position:relative;overflow:hidden;container-type:inline-size;border-radius:10px;
+  background:radial-gradient(circle at 100% 0,#f9dec5,transparent 52%),radial-gradient(ellipse at 5% 105%,#a3d5dd,transparent 74%),#e7eafa;
+  box-shadow:inset 0 0 0 1px #3234610a,0 4px 10px #43467b0c
+}
+#pipStage:before {content:"";position:absolute;inset:0;background:radial-gradient(circle,#39427623 .32cqw,transparent .35cqw) 0 0/4.2cqw 4.2cqw;mask-image:linear-gradient(35deg,transparent 40%,#000)}
+.pip-paper {position:absolute;left:29%;top:48%;transform:translate(-50%,-50%);color:#222743;display:grid;gap:3cqw}
+.pip-paper b {font-size:8cqw;line-height:1.16;letter-spacing:.03em;font-weight:850}
+#pipEditor .pip-paper small {font-size:3cqw;font-weight:bold;color:#525b77}
+.pip-paper i {background:#6258be;width:9cqw;height:1.1cqw;border-radius:2cqw}
+#pipStage:has(#pipHost[data-left]) .pip-paper {left:71%}
+#pipStage:has(#pipHost[data-tall]) .pip-paper {left:50%;top:48%;gap:4cqw}
+#pipStage:has(#pipHost[data-tall]) .pip-paper b {font-size:14cqw}
+#pipStage:has(#pipHost[data-tall]) .pip-paper small {font-size:5cqw}
+#pipHost,.pip-portrait {position:absolute;background:#c1ccde url(/web/talk-host.svg#speaking) center/cover no-repeat;transform-origin:center}
+#pipReplay {display:flex;gap:5px;align-items:center;font-size:12px;color:var(--pip-tone);border-color:var(--pip-line)}
+.pip-options {display:grid;gap:10px;align-content:start}
+.pip-set {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;padding:14px 16px;align-items:center}
+.pip-set:last-child {background:linear-gradient(130deg,#8589f012,#56beb210),var(--pip-fill)}
+#pipEditor label {min-width:0;margin:0;font-size:13px;font-weight:550;color:var(--ink)}
+#pipEditor select {display:block;min-width:0;width:100%;max-width:100%;margin-top:5px;height:32px;font-size:13px;padding:4px 8px;background-color:var(--pip-fill);border:1px solid var(--line-strong);border-radius:9px;color:var(--ink)}
+#pipEditor .pip-auto select {width:auto;margin:0}
+.pip-slider output {font-size:12px;font-weight:500;color:var(--pip-tone);font-variant-numeric:tabular-nums}
+.pip-slider>div {height:26px;margin-top:4px}
+.pip-slider:has(:disabled) {opacity:.5}
+#pipEditor input {cursor:pointer;min-width:0;box-shadow:none;padding:0;margin:0}
+#pipEditor [type=range] {width:100%;height:16px;accent-color:#726ad2;background:transparent;border:0}
+#pipEditor [type=range]:disabled {cursor:default}
+#pipEditor [type=color] {width:24px;height:23px;flex:none;border-radius:7px;border:1px solid #767aa357;overflow:hidden;background:transparent}
+#pipEditor [type=color]::-webkit-color-swatch-wrapper {padding:2px}
+#pipEditor [type=color]::-webkit-color-swatch {border:0;border-radius:4px}
+[data-theme=studio] #pipEditor {--pip-fill:#ffffff0a;--pip-tone:#c0bcff;--pip-line:#a8b3ec30}
+[data-theme=studio] .pip-launch :is(svg,strong) {color:#c0bcff}
+.od-feature .pip-demo {display:flex;align-items:center;gap:10px;min-width:0;width:100%;margin:8px 0;padding:7px;background:#8985d50c;border:1px solid #827cce2b;border-radius:11px;font-size:11px;text-align:left;color:var(--soft);line-height:1.55}
+.od-feature .pip-demo:hover {background:#8985d51c}
+.pip-demo b {color:var(--ink);font-size:12px}
+.pip-mini {position:relative;overflow:hidden;flex:none;width:60px;height:60px;background:linear-gradient(45deg,#c1dfec,#fae4db);border-radius:8px}
+.pip-mini .pip-portrait {left:50%!important;top:50%!important;translate:-50% -50%}
+.pip-mini {container-type:inline-size}
+@media(max-width:790px) {
+  #mbox.pip-modal {padding:15px 12px}
+  .pip-grid {grid-template-columns:minmax(0,1fr);gap:10px}
+  .pip-sample {gap:8px;padding:10px}
+  .pip-set {padding:12px;gap:12px}
+  #pipEditor footer {flex-wrap:wrap}
+  #pipEditor footer small {width:100%}
+  #pipEditor header>span {max-width:30%}
+  #pipStage {width:min(100%,390px)}
+  #pipStage:has(#pipHost[data-tall]) {width:144px}
+}

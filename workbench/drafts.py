@@ -357,6 +357,14 @@ def remove_pick(cid, b):
 def downloaded_assets(kind):
     """导演扩展挑素材用：剪映里已下载（本机有资源）的某类素材名字，会员的标出来。"""
     cat = jl(OP.catalog_path("jianying_assets.json"), {}) or {}   # 应用版：这台机器扫出来的那份优先，没有就用包里带的
+    if kind == "人物特效":
+        import sys
+        engine = str(ROOT / "engine")
+        if engine not in sys.path:
+            sys.path.insert(0,engine)
+        import jy_meta
+        return [{"title":x["title"],"id":x["id"],"vip":bool(x.get("vip"))}
+                for x in cat.get(kind,[]) if isinstance(x,dict) and x.get("title") and jy_meta.downloaded(x)]
     return [{"title": x.get("title"), "id": x.get("id"), "vip": bool(x.get("vip"))} for x in cat.get(kind, []) if isinstance(x, dict) and x.get("res")]
 
 

@@ -22,6 +22,44 @@ def media(folder):
 
 
 class Delivery(unittest.TestCase):
+    def test_music_cut_preview_and_draft(self):
+        import wave
+        import numpy as np
+        with tempfile.TemporaryDirectory() as tmp,patch.object(P,"PROJECTS",Path(tmp)),patch.object(compiler,"DRAFTS",tmp):
+            pid=P.create("卡点验证",aspect="16x9",mode="footage",video_type="vlog")
+            P.delivery.update(P,pid,{"pace":"music"})
+            raw=P.pdir(pid)/"raw"
+            media(raw)
+            with wave.open(str(raw/"ticks.wav"),"wb") as f:
+                f.setparams((1,2,8000,0,"NONE",""))
+                samples=np.zeros(48000,dtype="<i2")
+                samples[800::4000]=26000
+                f.writeframes(samples.tobytes())
+            def call(act,state=None,**kw):
+                return assembly.handle(P,pid,{"act":act,"revision":(state or {}).get("revision"),**kw})
+            state=call("scan",call("view"))
+            doc={"clips":[{"id":"A","source":"a.mp4","in":0,"out":3.23,"volume":0},
+                          {"id":"B","source":"b.mp4","in":0,"out":2.77,"volume":0}],
+                 "sounds":[{"id":"M","anchor":"A","source":"ticks.wav","in":0,"out":6,"role":"music"}]}
+            result=call("preview",call("save",state,plan=doc))
+            self.assertTrue(result["ready"])
+            self.assertEqual(result["timeline"]["clips"][1]["start"],3.1)
+            self.assertEqual(result["plan"]["clips"],doc["clips"])
+            root=P.W(pid)/"footage"
+            tl=P.jload(root/"timeline.json")
+            self.assertEqual(tl["rhythm"]["changes"]["素材"],1)
+            self.assertEqual(tl["transitions"],[])
+            self.assertAlmostEqual(P.media_dur(root/"preview.mp4"),6,delta=.04)
+            pixel=subprocess.check_output(["ffmpeg","-v","error","-ss","3.16","-i",str(root/"preview.mp4"),
+                "-frames:v","1","-vf","scale=1:1","-f","rawvideo","-pix_fmt","rgb24","-"])
+            self.assertGreater(pixel[2],200)
+            draft=compiler.compile_timeline(tl,name="clock")
+            content=P.jload(Path(tmp)/draft/"draft_content.json")
+            video=next(t for t in content["tracks"] if t["type"]=="video")
+            self.assertAlmostEqual(video["segments"][1]["target_timerange"]["start"]/1e6,3.1,delta=.002)
+            P.delivery.update(P,pid,{"pace":"natural"})
+            self.assertFalse(call("view")["ready"])
+
     def test_two_sources(self):
         with tempfile.TemporaryDirectory() as tmp,patch.object(P,"PROJECTS",Path(tmp)),patch.object(compiler,"DRAFTS",tmp):
             pid=P.create("现场",aspect="16x9",mode="footage",video_type="vlog")

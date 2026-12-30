@@ -66,7 +66,9 @@ def sound(P,pid,folder,c,src,idx):
             "track":NAMES[c["role"]]+str(idx+1)}
 
 
-def overlays(P,p,folder,doc,times):
+def overlays(P,p,folder,doc,times,pid=None):
+    import motion_versions
+    pid = pid or p['id']
     spans={s["id"]:s for s in times["clips"]}
     shots={s["id"]:s for s in doc.get("motions",[])}
     def render(s):
@@ -76,9 +78,11 @@ def overlays(P,p,folder,doc,times):
         css = P._style_css(p, parent.get("style"))
         data={**times["payloads"][s["id"]],"bg":"transparent" if alpha else "paper"}
         dest=folder/("motion-"+_digest([s["layout"],data,str(css),p["aspect"]])[:20]+(".mov" if alpha else ".mp4"))
-        P.render_layout(s["layout"],str(css),p["aspect"],data,dest)
+        motion_versions.render(P,pid,p,s,str(css),data,dest,footage=True)
+        dest=motion_versions.resolve(P,pid,p,s["id"],dest,footage=True)
         window=_window(P.CANVAS[p["aspect"]],s.get("corner","tr"),.47) if mode=="inset" else None
-        return {"src":str(dest),"clip_id":s["id"],"start":spans[s["from"]]["start"],
+        start=times.get("entrances",{}).get(s["id"],(spans[s["from"]]["start"],))[0]
+        return {"src":str(dest),"clip_id":s["id"],"start":start,
                 "end":spans[s["to"]]["end"],"track":"动效 "+str(s.get("layer",1)),
                 "blend":"alpha" if alpha else "normal","window":window}
     active = (c for c in shots.values() if f"motion:{c.get('layer',1)}" not in p.get("footage_mutes",[]))
@@ -121,6 +125,11 @@ def composite(P,folder,tl,size):
         fx.append(f"[{i}:v]scale={width}:{height},setpts=PTS-STARTPTS+{round(start*30)}/(30*TB)[f{i}]")
         fx.append(f"[{canvas}][f{i}]overlay={x}:{y}:enable='gte(n,{round(start*30)})*lt(n,{round(end*30)})'[v{i}]")
         canvas=f"v{i}"
+    import rhythm
+    approx=rhythm.preview(tl.get("transitions",[]))
+    if approx:
+        fx.append(f"[{canvas}]{approx}[trapprox]")
+        canvas="trapprox"
     mixed=["[0:a]"]
     for j,a in enumerate(tl["location_audio"],len(tl["overlays"])+1):
         inputs+=["-i",a["src"]]
@@ -151,6 +160,9 @@ def run(P,pid,p,doc,files,rev,act):
         raise ValueError("请先在画面轨添加片段")
     size=P.CANVAS[p["aspect"]]
     times=switches.footage_times(p,schedule(doc,files,catalog(P),size))
+    import pace_plan
+    clock=pace_plan.footage_clock(P,pid,p,times)
+    times=pace_plan.footage(times,doc,clock,size)
     off=set(p.get("footage_mutes",[]))
     ready.unlink(missing_ok=True)
     segments=[segment(P,pid,folder,c,files[c["source"]],size[0]//3,size[1]//3) for c in times["clips"]]
@@ -159,7 +171,12 @@ def run(P,pid,p,doc,files,rev,act):
     audio=[sound(P,pid,folder,c,files[c["source"]],i) for i,c in enumerate(times["sounds"])]
     bases=[{**b,"hide_video":True} if "video" in off else b for _,b in segments]
     tl={"name":p["title"],"aroll":bases,"canvas":p["aspect"],"duration":times["duration"],
-        "location_audio":audio,"overlays":overlays(P,p,folder,doc,times),"assembly_revision":rev}
+        "location_audio":audio,"overlays":overlays(P,p,folder,doc,times,pid),"assembly_revision":rev}
+    if clock:
+        tl={**tl,"rhythm":times["rhythm"]}
+    import transition_plan
+    if "video" not in off:
+        tl={**tl,"transitions":transition_plan.footage(p,times["clips"],times["duration"])}
     caps=[] if "cap" in off else captions(times)
     if caps:
         import pack_presets as pk
@@ -173,5 +190,8 @@ def run(P,pid,p,doc,files,rev,act):
     warnings=[f"{c['source']} 的关键操作被加速超过两倍，请检查可读性" for c in times["clips"]
               if c.get("basis")=="screen" and c["speed"]>2.01]
     from assembly import settings
-    _atomic(ready,{"revision":rev,"hash":_digest(tl),"warnings":warnings,"captions":caps,
+    timing={k:times[k] for k in ("clips","sounds","rhythm")} if clock else {}
+    if clock and clock["requested"] in ("music","strong") and clock["basis"]!="配乐强拍":
+        warnings=[*warnings,"未检测到可靠配乐强拍，"+("参考口播停顿" if clock["beats"] else "保留原节奏")]
+    _atomic(ready,{"revision":rev,"hash":_digest(tl),"warnings":warnings,"captions":caps,"timing":timing,
                    "settings":settings(p),"stamps":{k:f["stamp"] for k,f in files.items()}})

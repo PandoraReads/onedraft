@@ -18,7 +18,7 @@ STAGES = {"plan":("方法","决策","示例"),"compose":("工作台","决策","�
           "review":("验收","误区"),"repair":("验收","工作台")}
 BUDGET = 3400
 MAX_SIZE = 48000
-KINDS = {"all","vlog","tutorial","explainer"}
+KINDS = {"all","vlog","tutorial","explainer","general","portrait","learning","social"}
 _LOCK = threading.RLock()
 
 

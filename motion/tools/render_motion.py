@@ -149,7 +149,8 @@ FULL_CANVAS = frozenset({
 def composition_html(tdir, aspect, width, height, data, duration):
     """缩略图、详情和逐帧渲染使用同一套坐标。只改变内置版式的内容区域。"""
     source = (tdir / "template.html").read_text(encoding="utf-8")
-    html = page_html(source, data, duration)
+    runtime=(ROOT/"templates/_shared/movement.js").read_text(encoding="utf-8")
+    html = page_html(source, data, duration).replace("</head>","<script>"+runtime+"</script></head>",1)
     native = tdir.resolve().parent == (ROOT / "templates").resolve()
     content_height = height
     if (aspect == "9x16" and native and tdir.name not in FULL_CANVAS and not data.get("_rail")
@@ -157,16 +158,19 @@ def composition_html(tdir, aspect, width, height, data, duration):
         # 保留根节点的真实输出高度，模板内部使用与 3:4 卡片相同的布局高度。
         content_height = SIZES["3x4"][1]
         # 主体中心放在画面高度的 45%，下方留给字幕和平台控件。
-        top = round(height * .45 - content_height / 2)
+        # Keep the entire 3:4 artwork above the first line of narration.
+        scale = .8 if data.get("_caption_safe") else 1
+        top = round(height * .05) if scale<1 else round(height * .45 - content_height / 2)
         bottom = height - content_height - top
         html = html.replace('data-height="__H__"',
                             f'data-height="{height}" data-core-height="{content_height}"', 1)
         stage = f"""<style>
 #root[data-core-height] {{
-  height: {height}px; --od-core-top: {top}px; --od-core-bottom: {bottom}px;
+  height: {height}px; --od-core-scale: {scale}; --od-core-top: {top}px; --od-core-bottom: {bottom}px;
 }}
 #root[data-core-height] > :is(#ink, #layer, .lesson-stage) {{
   position: absolute; inset: var(--od-core-top) 0 var(--od-core-bottom);
+  transform-origin: center top; scale: var(--od-core-scale);
 }}
 </style>"""
         html = html.replace("</head>", stage + "</head>", 1)
@@ -174,6 +178,10 @@ def composition_html(tdir, aspect, width, height, data, duration):
     if data.get("_shot_cues") and not data.get("_page_seconds"):
         timing = (ROOT / "templates/_shared/shot-cues.js").read_text(encoding="utf-8")
         html = html.replace("</body>", "<script>" + timing + "</script></body>")
+    if data.get("_object_events") and native:
+        events=(ROOT/"templates/_shared/object-events.js").read_text(encoding="utf-8")
+        if tdir.name in ("timeline","evidence-timeline","workflow-flow","phrase-gloss","compare-card"):
+            html=html.replace("</body>","<script>"+events.replace("__OBJECT_LAYOUT__",tdir.name)+"</script></body>")
     return html
 
 
@@ -184,8 +192,8 @@ def main():
     ap.add_argument("--bg", default=None, help="覆盖数据里的 bg；不传则用数据里的值，再没有就 paper")
     ap.add_argument("--quality", default="delivery")
     ap.add_argument("--preset", default="", help="圈注样式预设（screen-annotate），覆盖数据里的 preset")
-    ap.add_argument("--engine", default="capture", choices=["capture", "hyperframes"],
-                    help="capture=自带逐帧渲染器(默认)；hyperframes=HyperFrames 渲染管线（无 GPU 的容器里会卡住）")
+    ap.add_argument("--engine", default="capture", choices=["capture"],
+                    help="自带 Playwright 逐帧渲染器")
     ap.add_argument("--snapshot", default="", help="只截图：逗号分隔的秒数，输出到 out 目录")
     a = ap.parse_args()
 
@@ -228,7 +236,7 @@ def main():
     if a.snapshot:
         cap += ["--snapshot", a.snapshot]
     else:
-        cap += ["--fps", "30", "--crf", "14"]
+        cap += ["--fps", "30", "--crf", "14", "--samples",str(data.get("_samples",1))]
     r = subprocess.run(cap, capture_output=True, text=True)
     if r.returncode != 0:
         print(r.stdout[-3000:], r.stderr[-3000:]); sys.exit(1)

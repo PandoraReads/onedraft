@@ -251,6 +251,10 @@ try:
 except Exception:
     FX_NAMES = set()
 
+import edit_accents
+if FX_NAMES:
+    FX_NAMES.update(edit_accents.LOCAL)
+
 
 try:
     _AA = json.loads(_assets_file().read_text(encoding="utf-8"))
@@ -327,6 +331,7 @@ def edit_check(sc, E, W):
 
 
 def _fx_cached(nm):
+    if nm in edit_accents.LOCAL: return True
     try:
         A = json.loads(_assets_file().read_text(encoding="utf-8"))
         it = next((x for k in ("人物特效", "画面特效") for x in A.get(k, []) if x["title"] == nm), None)

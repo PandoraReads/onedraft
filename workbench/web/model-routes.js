@@ -47,7 +47,7 @@ function modelAssignments(host, config) {
     '自由 HTML 动效':[['motion_html','生成动画代码'],['','本机逐帧渲染'],['motion_check','项目允许时发送三帧，可能重做和复检']],
     '字幕精修与翻译':[['captions_polish','120 条待处理字幕分 2 批'],['caption_translate','120 条待翻译字幕分 3 批']],
     '重剪与空镜规划':[['rework','按原片转写与要求决定取舍'],['broll_plan','需要时选择插入空镜的位置']],
-    '素材与录屏':[['source_vision','手动确认后发送选定文件的采样帧'],['director_plan','选择 AI 粗剪时发送候选描述及文稿'],['director','选择 AI 分镜时发送实录摘录和片段信息'],['material_batch','配音模式缺少搜索词时'],['material_query','中文改写为英文搜索词'],['asset_pick','发送预览帧，四轨需在项目中开启'],['screen','用转写文字定位录屏'],['image_prompt','生成配图提示词时']],
+    '素材与录屏':[['source_vision','手动确认后发送选定文件的采样帧'],['director_plan','选择 AI 粗剪时发送候选描述及文稿'],['director','选择 AI 分镜时发送实录摘录和片段信息'],['material_batch','配音模式缺少搜索词时'],['material_query','为搜图片、搜视频生成或翻译英文搜索词'],['asset_pick','发送候选素材预览帧与相关文稿，Agent 制作时需单独授权'],['screen','用转写文字定位录屏'],['image_prompt','为图片、视频或动效编写提示词']],
     '分镜与成片审阅':[['','本机检查时间线'],['director_review','口播与镜头数据，每次确认'],['director_vision','预览关键帧，每次确认']],
     '对标分析与复盘':[['teardown','文字与指标'],['fit','无评论截图时'],['fit_image','有评论截图时'],['deep','封面与镜头截图'],['review','发布数据'],['learn','从改稿记录学习偏好时']],
     '工作台助手':[['project_agent','本轮对话，独立工具沿用其功能设置']]

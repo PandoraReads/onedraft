@@ -48,6 +48,42 @@ def test_pages():
             if name in ("hero-stat", "workflow-flow"):
                 for selector_id in ("#ink", "#layer"):
                     assert page.locator(selector_id).bounding_box() == dict(x=0, y=144, width=1080, height=1440)
+        for name,at in (("shape-morph",3.85),("archive-lighttable",3.65)):
+            def frame():
+                seek(at)
+                from io import BytesIO
+                from PIL import Image
+                dom=page.evaluate("""()=>[...document.querySelectorAll('#root *')].filter(el=>!el.children.length && el.textContent.trim() && !['SCRIPT','STYLE'].includes(el.tagName)).map(el=>{
+                    const r=el.getBoundingClientRect();
+                    return [el.textContent,getComputedStyle(el).opacity,Math.round(r.x),Math.round(r.y)]
+                })""")
+                return dom,Image.open(BytesIO(page.screenshot())).convert("RGB")
+            def check(sample,mode):
+                from PIL import ImageChops, ImageStat
+                assert sample[0]==reference[0],(name,mode,sample[0],reference[0])
+                delta=ImageStat.Stat(ImageChops.difference(reference[1],sample[1]))
+                assert max(delta.mean)<.1,(name,mode,delta.mean)
+            render(name,example(name),"9x16","bauhaus")
+            for i in range(int(at*30)):
+                seek(i/30)
+            reference=frame()
+            seek(6.3)
+            check(frame(),"reverse")
+            render(name,example(name),"9x16","bauhaus")
+            check(frame(),"direct")
+        for key,selector in (("timeline",".tx"),("workflow-flow",".node"),("evidence-timeline",".ev-c"),
+                             ("phrase-gloss",".gloss"),("compare-card",".name")):
+            sample={**example(key),"_shot_seconds":9,"_object_events":[[6,"hide",1],[7,"recall",1],[8,"compare",2]]}
+            render(key,sample)
+            target=page.locator(selector).first
+            seek(6.5)
+            assert target.evaluate("e=>e.style.visibility")=="hidden",key
+            seek(7.4)
+            assert target.evaluate("e=>e.style.visibility")!="hidden",key
+            seek(8.5)
+            assert target.evaluate("e=>getComputedStyle(e).outlineStyle")=="solid",key
+            seek(6.5)
+            assert target.evaluate("e=>e.style.visibility")=="hidden",key
         render("glass-hero", example("glass-hero"), "9x16")
         seek(2)
         background = page.locator(".gh-bg").bounding_box()

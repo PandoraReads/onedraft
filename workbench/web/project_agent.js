@@ -18,6 +18,9 @@
     broll_local: ['本地素材', 'img'],
     broll_ai_image: ['AI 配图', 'img'],
     set_layout: ['版式', ''],
+    set_caption: ['字幕', ''], text_fx: ['文字动画', ''], set_title: ['标题', ''],
+    set_presenter: ['口播小窗', ''], set_screen: ['录屏', ''], set_sticker: ['贴纸', ''],
+    switch_track: ['轨道开关', ''], remove_keyword: ['重点词', ''],
     polish_captions: ['精修字幕', ''],
     bilingual_captions: ['双语字幕', ''],
     update_project: ['项目配置', ''],
@@ -216,11 +219,14 @@
     }
 
     if (st.tab === 'projects' && st.pid) {
-      const sb = st.selBlock || null;
-      const sbs = Array.isArray(st.selBlocks) ? st.selBlocks : [];
+      const form = document.querySelector('#projectDetail #trForm[data-selection], #projectDetail .clip-editor[data-selection]');
+      const selected = form?.dataset;
+      const sb = selected ? {kind:selected.lane,clip_id:selected.selection,id:selected.start,to:selected.end}
+        : st.selBlock || null;
+      const sbs = !selected && Array.isArray(st.selBlocks) ? st.selBlocks : [];
       const sk = sbs.length > 1
         ? 'multi:' + sbs.map((x) => `${x.kind || ''}:${x.id || x.key || ''}:${x.i ?? ''}:${x.name || x.word || ''}`).join('|')
-        : (sb ? `${sb.kind || ''}:${sb.id || sb.key || ''}:${sb.i ?? ''}` : '');
+        : (sb ? `${sb.kind || ''}:${sb.clip_id || sb.id || sb.key || ''}:${sb.i ?? ''}` : '');
       return {
         visible: true,
         scope: 'project',
@@ -355,8 +361,8 @@
       return {
         title: '✦ OneDraft 导演 Agent',
         fab: '✦ 呼出导演 Agent',
-        placeholder: '告诉 OneDraft 想怎么改当前项目（如：给当前句加 1.15x 切近、配张 AI 图、精修字幕）…',
-        empty: '直接用自然语言指挥当前项目：改口播文案、加 A-Roll 运镜、AI 生图配 B-Roll、换 Motion 版式或精修字幕。<br>点击时间线上的任意句块，这里会自动锚定该句。',
+        placeholder: '例如，字幕改为 12 号，小窗轻盈上浮，当前动效透明叠加到口播…',
+        empty: '可以调整字幕、标题、口播小窗和动效合成方式。先选片段，再描述想要的效果，确认后应用。',
         applyBtn: '✓ 应用到时间线',
         diffTitle: '拟执行项目变更',
       };
@@ -443,8 +449,9 @@
     if (sc === 'home') return '首页看板';
 
     if (!sb) return '当前项目 · 全片';
-    const id = sb.id || sb.key || '';
+    const id = sb.clip_id || sb.id || sb.key || '';
     const kmap = {
+      motion_shots:'动效分镜',materials:'素材',screen_shots:'录屏',aroll_shots:'口播画面',cap2:'译文字幕',
       line: '分镜', fx: 'B-Roll', camfx: '运镜', pfx: '特效', sfx: '音效', kw: '关键词', cap: '字幕', screen: '录屏'
     };
     const kn = kmap[sb.kind] || '';
@@ -472,6 +479,7 @@
           </div>
           <div class="od-ag-tools">
             <select class="od-ag-model" id="odAgModel" title="切换本地 Agent 订阅 / Coding 套餐 / API 模型"></select>
+            <button class="od-ag-ibtn" id="odMake">制作视频</button>
             <button class="od-ag-ibtn" id="odAgCfg" title="去常用设置添加或管理 Agent 订阅与 Coding 套餐">⚙ 套餐</button>
             <button class="od-ag-ibtn" id="odAgClear" title="清空当前页面对话">清空</button>
           </div>
@@ -590,6 +598,7 @@
     const meta = scopeMeta();
     const quickList = activeQuickList();
 
+    const studio = body.querySelector('#odStudio');
     if (!S.messages.length && !S.busy) {
       body.innerHTML = `<div class="od-ag-empty">${meta.empty}</div>`;
     } else {
@@ -636,8 +645,9 @@
         html += `<div class="od-ag-msg thinking">✦ 正在思考…</div>`;
       }
       body.innerHTML = html;
-      body.scrollTop = body.scrollHeight;
     }
+    if (studio?.dataset.scopeKey === S.scopeKey) body.append(studio);
+    body.scrollTop = body.scrollHeight;
 
     if (chips) {
       const cqScope = S.scope || 'home';
@@ -691,6 +701,7 @@
       try { await wrSave(); } catch (e) {}
     }
     setDockMode('expanded');
+    if (Studio.wants(text)) { await Studio.prepare(text,S.scope,S.targetId); return; }
     S.busy = true;
     const reqKey = S.scopeKey;
     const tempId = 'tmp_' + Date.now();
@@ -782,6 +793,7 @@
       if (S.scope === 'footage') await Footage.agent(S.targetId,'clear');
       else await api('/api/agent/clear', { scope: S.scope, id: S.targetId || '' });
       if (key !== S.scopeKey) return;
+      document.querySelector('#odAgBody #odStudio [data-op=close]')?.click();
       S.messages = [];
       renderMessages();
     } catch (ex) {
@@ -853,6 +865,10 @@
       if (t.closest('[data-ag-unpin-card]')) {
         S.pinnedCard = null;
         syncFromHost();
+        return;
+      }
+      if (t.closest('#odMake')) {
+        Studio.prepare(document.getElementById('odAgInput').value,S.scope,S.targetId);
         return;
       }
       if (t.closest('#odAgCfg')) {
@@ -970,7 +986,7 @@
       if (!S.visible || S.dockMode !== 'expanded') return;
       if (S.busy || S.applyingId || S.draggingCard) return;
       const el = (e.target && e.target.nodeType === 3) ? e.target.parentElement : e.target;
-      if (el && el.closest && (el.closest('#odQuickModal') || el.closest('[data-od-drag-kind]'))) return;
+      if (el && el.closest && (el.closest('#odQuickModal,#odStudio,#odDialog,#odProduction') || el.closest('[data-od-drag-kind]'))) return;
       if (layer.contains(e.target) || fab.contains(e.target)) return;
       setDockMode('capsule');
     }, true);
@@ -1114,6 +1130,7 @@
 
   window.addEventListener('DOMContentLoaded', () => {
     mount();
+    Studio.resume();
     bindEvents();
     renderCtx();
     renderMessages();

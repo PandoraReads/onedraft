@@ -46,6 +46,11 @@ function jobBanner(j, opts = {}) {
   }).observe(host, { childList: true, subtree: true });
 })();
 
+// 同一服务的预设、已添加连接和重复添加的连接共用色系。
+function aiCardFamily(id) {
+  return esc(id.replace(/\d+$/, '').split('_')[0]);
+}
+
 async function renderAISettings(sec, pending) {
   let C;
   try { C = await api('/api/ai/config'); } catch (e) { sec.innerHTML = `<header><h2>AI 模型</h2></header><div class="banner err big">读不到 AI 设置：${esc(e.message)}。工作台后台可能还是旧版本，关掉终端窗口重新双击「启动 OneDraft」。</div>`; return; }
@@ -53,21 +58,27 @@ async function renderAISettings(sec, pending) {
   const pids = Object.keys(P);
   if (!C.routing) {sec.innerHTML='<p>请重启工作台服务以加载新版模型设置。</p>';return;}
   const groupOrder = [
-    ['cli', '🖥️ 本地 Agent 订阅（按本机登录配置使用）'],
-    ['coding_plan', '🎟️ Coding / Token 套餐（请确认套餐端点与凭据）'],
-    ['api', '🔌 常规按量 API'],
+    ['cli', '本地 Agent 订阅', '按本机登录配置使用'],
+    ['coding_plan', 'Coding / Token 套餐', '请确认套餐端点与凭据'],
+    ['api', '常规按量 API', ''],
   ];
   const presets = C.presets || [];
-  const addGroupsHtml = groupOrder.map(([g, title]) => {
+  const addGroupsHtml = groupOrder.map(([g, title, hint]) => {
     const items = presets.filter((x) => (x.group || 'api') === g);
     if (!items.length) return '';
-    return `<div style="grid-column:1/-1;font-size:12px;font-weight:700;color:var(--soft);margin:8px 0 2px">${title}</div>` +
+    return `<div class="aiadd-group"><b>${title}</b>${hint ? `<span>${hint}</span>` : ''}</div>` +
       items.map((x) => {
-        const badges = [
-          x.cli_found ? '<em style="color:var(--ok);font-style:normal;margin-right:6px">✓ 本机已安装</em>' : '',
-          P[x.id] ? '<em>已添加</em>' : ''
-        ].filter(Boolean).join('');
-        return `<button class="aiadd-it" data-add="${esc(x.id)}"><b>${esc(x.name)}</b><span>${esc(x.note || '')}</span>${badges}</button>`;
+        const added = pids.some(id => id === x.id || (id.startsWith(x.id) && /^[0-9]+$/.test(id.slice(x.id.length))));
+        const status = added ? '已添加' : '未添加';
+        return `<button type="button" class="aiadd-it" data-add="${esc(x.id)}" data-family="${aiCardFamily(x.id)}">
+          <span class="aiadd-title">
+            <svg class="aiadd-check${added ? ' added' : ''}" role="img" aria-label="${status}" width="16" height="16" viewBox="0 0 16 16">
+              <title>${status}</title><circle cx="8" cy="8" r="8" fill="currentColor"/>
+              <path d="m4.4 8 2.4 2.5 4.8-5" stroke="white" stroke-width="1.75" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <b>${esc(x.name)}</b>${x.cli_found ? '<em>本机已安装</em>' : ''}
+          </span>
+          <span>${esc(x.note || '')}</span></button>`;
       }).join('');
   }).join('');
 
@@ -90,7 +101,7 @@ async function renderAISettings(sec, pending) {
         : `<div class="aigrid"><label>接口地址<input type="text" data-f="base_url" value="${esc(p.base_url || '')}" placeholder="https://…/chat/completions"></label>
             <label>模型名<input type="text" data-f="model" value="${esc(p.model || '')}" placeholder="填控制台里的模型名"></label>
             <label>API Key / 套餐 Key<input type="password" data-f="key" autocomplete="new-password" spellcheck="false" placeholder="${p.has_key ? '已有，留空不改；粘贴新的会替换' : '粘贴 Key，粘完自动保存'}"></label></div>`;
-      return `<div class="aiprov" data-p="${esc(k)}" data-kind="${isCli ? 'cli' : 'http'}">
+      return `<div class="aiprov" data-p="${esc(k)}" data-family="${aiCardFamily(k)}" data-kind="${isCli ? 'cli' : 'http'}">
         <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${esc(p.name || k)}${kindTag}${p.vision ? ' <span class="chip">能看图</span>' : ''}</h3>
           <div class="row" style="gap:8px">${badgeHtml}<button class="btn sm" data-aitest="${esc(k)}">测试连接</button></div></div>
         ${p.builtin === false ? `<div class="aiextra"><label>名称<input type="text" data-f="name" value="${esc(p.name || '')}"></label>
@@ -99,11 +110,12 @@ async function renderAISettings(sec, pending) {
         ${fieldsHtml}
         <div class="aitest" id="aitest-${esc(k)}"></div></div>`;
     }).join('')}
-    <div class="aiaddbox"><button class="btn" id="aiAddBtn">＋ 添加 Agent 订阅 / Coding 套餐 / API 模型</button>
+    <div class="aiaddbox"><button class="btn" id="aiAddBtn" type="button" aria-expanded="false" aria-controls="aiAdd">＋ 添加 Agent 订阅 / Coding 套餐 / API 模型</button>
       <div class="aiadd" id="aiAdd" hidden>${addGroupsHtml}</div></div>
     <div id="modelRoutes"></div>
     <div class="row" style="margin-top:12px;align-items:center;gap:12px"><button class="btn primary" id="aiSave">保存 AI 设置</button></div>
-    <div id="aiSaveMsg" role="status"></div>`;
+    <div id="aiSaveMsg" role="status"></div><div class="od-music-settings"></div>`;
+  MusicUI.settings($('.od-music-settings',sec));
   $('#aiJump',sec).onclick=()=>$('#modelRoutes',sec).scrollIntoView({block:'start'});
   let assignments = modelAssignments($('#modelRoutes',sec), pending ? {...C,routing:pending} : C);
   if (pending) assignments.refresh();
@@ -119,7 +131,11 @@ async function renderAISettings(sec, pending) {
     try { await api('/api/ai/config', body); await renderAISettings(sec); syncAgentModels(); $('#aiSaveMsg', sec).innerHTML = '<div class="banner ok big">AI 设置已保存</div>'; }
     catch (e) { $('#aiSaveMsg', sec).innerHTML = `<div class="banner err big">没保存成功：${esc(e.message)}</div>`; }
   };
-  $('#aiAddBtn', sec).onclick = () => { const a = $('#aiAdd', sec); a.hidden = !a.hidden; };
+  $('#aiAddBtn', sec).onclick = (event) => {
+    const list = $('#aiAdd', sec);
+    list.hidden = !list.hidden;
+    event.currentTarget.setAttribute('aria-expanded', String(!list.hidden));
+  };
   $$('[data-add]', sec).forEach((btn) => btn.onclick = async () => {
     const x = presets.find((y) => y.id === btn.dataset.add); if (!x) return;
     let id = x.id, n = 2;

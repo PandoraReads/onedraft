@@ -90,8 +90,12 @@
     tl.set(lens, at(0), 0); tl.to([lens, handle], { opacity: 1, duration: .3 }, t);
     for (let i = 0; i <= tg; i++) { const p = at(i);
       tl.to(lens, Object.assign({ duration: .7, ease: 'power2.inOut' }, p), t); tl.to(handle, { x: p.x + lr * 1.55, y: p.y + lr * 1.55, rotation: -45, duration: .7, ease: 'power2.inOut' }, t);
-      tl.call(() => { lens.textContent = ds[i].text || ''; }, null, t + .5); t += 1.0; }
-    tl.call(() => { lens.textContent = ''; }, null, .01);
+      t += 1.0; }
+    const readLens = () => {
+      const i = Math.min(tg, Math.floor(tl.time() - (.5 + n * .2 + .8) + 1e-6));
+      lens.textContent = ds[i]?.text || '';
+    };
+    tl.eventCallback('onUpdate', readLens);
     // 纠正：旧说法划掉，原件说法放大
     const fz = (portrait ? 56 : 50) * S, cx = K.el('al-x', K.V.claim || '', { fontSize: fz + 'px', color: C('--ink-soft') }), tr = K.el('al-x', K.V.truth || '', { fontSize: fz * 1.3 + 'px', color: C('--pen-red') });
     const ny = portrait ? bot + 10 * S : bot - 90 * S; cx.style.left = W * .1 + 'px'; cx.style.top = ny + 'px'; tr.style.left = W * .1 + cx.offsetWidth + 60 * S + 'px'; tr.style.top = ny - fz * .2 + 'px';

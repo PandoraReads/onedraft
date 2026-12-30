@@ -4,6 +4,10 @@
 
 导演稿是给剪辑工作台的契约：工作台不做判断，照它执行。口播文字已经由作者确认，**每句的 id 和 text 一个字都不能改**，你只加画面和包装字段。
 
+## 章节导航
+
+叙事章节可以用于组织任何类型的视频。只有预计超过 180 秒的教程默认开启章节条，由工作台在粗剪后复核时长。第 1 章从第一帧开始，最后一章延续至片尾。保留每章首句的序号，不在动效轨单独插入 chapter-bar。其他类型和较短教程保留文稿结构，默认不显示章节条。
+
 ## 已确认的口播稿
 {{voice}}
 
@@ -33,10 +37,10 @@
 ## 可用的音效名（sfx 必须是数组，元素只能用这些）
 {{sfx}}
 
-## 剪映里已下载的转场（transition 只能用这些）
+## 剪映可选转场（transition 只能用这些）
 {{transitions}}
 
-## 剪映里已下载的人物特效（aroll_fx 只能用这些）
+## 可用人物特效（aroll_fx 只能用这些）
 {{fx}}
 
 ## 建议分镜和候选版式
@@ -66,6 +70,7 @@
 顶层写 "track_version":2 和四个数组，没用到的留 []。每个片段写全片唯一 id、from、to，起止均为真实句子 id 且包含结束句。单轨不重叠，动效按 layer 分层。不得猜测本地文件名、按钮坐标和口播秒数。
 - materials 只放图片或视频。有真实文件时用 {"id":"M1","from":"L2","to":"L5","type":"image","source":"已有图片.png"}。没有文件需要实拍空镜时用 type=video，省略 source，填 query（1 至 3 个具体英文词）、alt（数组）、zh（画面说明）。搜索密度按独立片段计。{{broll_rule}}
 - screen_shots 独立录屏示例 {"id":"R1","from":"L3","to":"L6","need":"录屏 A：查词并查看例句"}。连续操作用同一段。口播稿的 screen_need 需覆盖，materials_needed 与录屏位一致。screencast 默认主画面即录屏，免写重复录屏位。
+- 包装小窗位置只是默认值。先排标题的起止，再安排小窗。标题显示期间暂停上方小窗，优先移到底部有留白的一侧，若遮挡字幕或操作控件则暂时隐藏小窗。相邻标题连成一段，最后一条标题退场后再恢复原位。切勿挪动或裁剪口播音频来避让。
 - aroll_shots 只管出镜画面。talking 默认显示主口播，原声不断。用 {"id":"A1","from":"L3","to":"L6","mode":"pip","corner":"bl"} 在演示或全屏图表旁保留讲述者，位置选 tl/tr/bl/br。base 恢复主画面。tts 不安排出镜和运镜，每句均须有素材、录屏或全屏图文覆盖。留素句保留基础画面或与重点句共享的讲解页，不额外起新版式或叠装饰。
 - motion_shots 每个页面只写一次，data 填完整最终内容。选库里声明的模式。full 独占画面，overlay 透明叠加，inset 角落卡片可写 corner。后两种可用 target 填覆盖整段的素材、录屏、口播画面片段 id，或主口播 aroll、主录屏 screen。layer 从 1 到 4，高层在上，避免互挡。已有内容不重复入场。
 - 随口播变化用 events，依次写 at（句子 id）、可选 word（该句中的原词）、action 和参数。reveal 的 index 从 1 递增，指向目录里的数组条目或固定区块。numbered-list 可用 focus 转移强调。没有事件能力的版式只入场一次，自然停留。screen-annotate 用 overlay 和真实目标，圈注动作需要 x,y,w,h（相对于成片的百分比，左上角和宽高）及可选 label。没有可靠位置时不编造圈注。无需变化时让画面停留。
@@ -95,13 +100,27 @@
 - **作者划的重点（lines 里的 marks）**：这是作者亲手标的重点词，这句一定要让它出现在屏幕上——通过 `kw_fx` 弹花字、或 `title` 大字、或选能放关键词的版式放进 `data`；字幕也会自动高亮它。marks 不要改字。
 - 逐镜复核：拿掉这次切换会漏掉什么？如果答案不变，保留上一个镜头。检查同一对象是否突然换色、跳位置或重复入场。
 - 动画应在这个镜头的口播结束前完成，给结果留阅读时间。短句先删副标题、精简条目，也可延续同页。小格 2 到 8 字，标题竖版最多 14 字、横版最多 18 字。
-- 开场优先让人看到问题或结果。引导互动回到讲述者、真实操作结果或自然空镜。已有片尾占位句「—」用 brand-outro，禁止新增台词或句子。
-- 人物特效 aroll_fx 只给出镜情绪变化使用。保持严肃结论、演示和留素画面干净。
-- camera 仅给 talking 模式的 aroll。反转可用 punch_in，思路递进可用 push_in，收尾可用 pull_out。同一构图持续讲解时避免反复推拉。
-- transition 只写在确实换场的第一句。同类换场沿用同一种。首句和 key_line 不写。
+- 开场优先让人看到问题或结果。引导互动回到讲述者、真实操作结果或自然空镜。已有片尾占位句「—」用独立的全屏 brand-outro，给它预留 3 秒，计入目标总时长。片尾不朗读，不叠加字幕、小窗或其他动效。禁止新增台词或句子。
+- 人物特效 aroll_fx 只用于人物全屏出镜。发现或惊喜可选灵感闪光，反问可选疑问跳点，其他情绪从本机已下载的可用列表选择。避免连续同款，间隔至少 12 秒。严肃结论、演示、小窗、留素句保持干净。
+- 贴纸、标题和重点词花字需检查完整显示时段。口播小窗及入退场范围必须留空，优先安排在对侧。全屏出镜避开额头、眼睛、嘴部及运镜后的人脸区域，选择头顶留白或肩侧。若跨镜头没有空位，保留字幕高亮，省略装饰。
+- 90 秒及以内默认直切。长录屏只在任务或工具切换时加转场，长 Vlog 只在时空、段落或情绪明显变化时加。全片转场名称不重复，宁可直切。不要在连续操作、同页更新、重点句或留素句上使用。
+- camera 仅用于 talking 的真人主画面。根据全片规划，在观众需要靠近人物的那一句安排一次景别变化。递进用 push_in，反转用 punch_in，近景收束用 pull_out。保持原景时省略 camera。遵守作者的静态镜头要求。
+- 同一 shot 跨句讲解时，首次变化可写 {"mode":"push_in","word":"原文触发词","why":"让观众看清判断时的表情"}，后续句延续构图，禁止逐句重推。人物小窗、全屏素材、留素句和关键操作期间保持稳定。人物讲完再切到证据，切回时确认景别。
+- transition 只写在确实换场的第一句。全片不得重复同一转场，选不到新的合适转场就直切。首句和 key_line 不写。
 - sticker 只在能补充语义时从贴纸表选择，避免遮挡画面信息。
 - sfx 必须为字符串数组，事件明确才加，并写 sfx_reason。不要相邻连响，同一个音效最多两次。
 
 ## 只输出一个 JSON 对象（完整的 script.json）
 顶层字段：mode、topic、topic_type、aspect、platform、target_duration、record_mode、structure、opening_pattern、packaging_preset、style_pack、library_used、edit_design、voice（写 "rae"）、facts_checked、title_options、cover、opening、chapters、lines、track_version、materials、aroll_shots、screen_shots、motion_shots、materials_needed。
 lines 里每句：id、role、text（原样）、chapter（原样）、keywords、emotion，按需加 visual.title、 kw_fx、aroll_fx、camera、transition、sticker、sfx、sfx_reason、index。
+
+## 可执行的画面变化
+- 每个镜头先想清对象、变化、观众应看懂的结果，跨句保留对象。固定版式只播已有动作。用画面演示关系，避免正文和字幕同时重复整句。
+- 三种讲解页都可 hide 隐藏、recall 恢复并回看、hold 保持。与 reveal 一样填 at、index，优先用原词 word 定时。不可操作尚未出现的条目。
+- lesson-board 可 replace 换文字、transform 缩放换字，必须给 label 新文字（最多 24 字）。完整页面可 connect 连接上一项或 compare 并排核对前一项，index 从 2 开始。evidence-focus 完整页也支持 compare。
+- transfer-board 可 trace 沿站点移动或 simulate 演示传递，index 指终点。仅演示对象在流程中的移动，不能冒充实物运动。动作教学优先真实动作素材。
+
+- 在 materials 或 screen_shots 的片段上可选填 camera。示例 {"motion":"pan_right","focus":[0.65,0.45],"trigger_word":"右侧","duration":2.8,"hold_after":0.7,"easing":"smooth","reason":"展示右侧变化"}。动作仅限 hold、push_in、pull_out、pan_left、pan_right、pan_up、pan_down、reveal（片首淡入）、rack_focus。焦点是最终画幅内的比例。无可靠坐标的录屏、精确圈注、不可裁切的档案保持 hold。触发词必须在覆盖的原话中。快动效可选 samples=2，默认 1，文字阅读时不用模糊。
+
+- timeline、evidence-timeline、workflow-flow、phrase-gloss 和 compare-card 可以用 focus、hide、recall、compare、hold。目标分别是事件正文、证据卡、流程节点、译文、两侧名称与结论。compare 的 index 至少为 2，与前一项对照。timeline 正文和 phrase-gloss 译文还可用 replace 与 label。不能假定所有模板都能改字。
+- 语言启蒙先按可用动作镜头拆词，再安排跟读与无答案回忆。人物纪实用同一页接续年份，照片缺失时显示有出处的事件文字。社交口播保留原声，切点看动作和语义，强字幕不挡脸。

@@ -5,7 +5,7 @@ const CutStudio = (() => {
     const count=current.plan.clips.length;
     return `<div class="tl-top cut-studio">
       <section class="card pool-card">
-        <header class="cut-head"><h3>素材池</h3><span class="cut-count">${files.length}</span>
+        <header class="cut-head"><h3>素材池</h3><span class="cut-count">${files.length}</span>${TimelineUI.folderButton}
           <span class="tl-tools">${button('Upload','导入素材','primary')}</span>
         </header>
         ${pool}
@@ -26,8 +26,10 @@ const CutStudio = (() => {
           <div class="cut-selection"><span id="cutScope" role="status"></span><button type="button" id="cutDeselect">取消选择</button></div><small id="cutScopeHint"></small>
           <label for="cutTarget"><b id="cutDurationLabel">目标时长（秒）</b>
             <input id="cutTarget" type="number" min="0" max="21600" step="any" placeholder="不限"></label>
-          <button class="cut-option" id="cutLocal" type="button"><b>本地粗剪</b><span>不调用模型</span>
-            <small>按拍摄时间顺排，限时先选「优先」片段。</small></button>
+          <button class="cut-option" id="cutLocal" type="button"><b>本地粗剪</b><span>本机分析</span>
+            <small>默认顺排。音乐驱动时按节奏选取无声镜头。</small></button>
+          <label for="cutMusic">初剪配乐<select id="cutMusic"><option value="">按节奏匹配本地配乐</option>
+            <option value="off">不添加</option>${Object.values(current.files).filter(f=>f.kind==='audio').map(f=>`<option value="${esc(f.name)}">${esc(f.name)}</option>`).join('')}</select></label>
           <label for="cutBrief">AI 剪辑要求<span>选填</span></label>
           <input type="text" id="cutBrief" maxlength="2000" placeholder="例如，先展示成品，再演示关键步骤">
           <button class="cut-option" id="cutStory" type="button"><b>AI 粗剪</b><span>全片规划模型</span>
@@ -36,7 +38,7 @@ const CutStudio = (() => {
         <div class="cut-pane" data-pane="clip" hidden><div id="cutProperties"></div>
           <div id="cutClipList">${inspector||'<p>在时间线点选片段，调整起止点、速度和音量。</p>'}</div>
         </div>
-        <div class="cut-pane ps-pick" data-pane="pack" hidden>${pkgSettingsHTML(p,pack,{part:'pick'})}</div>
+        <div class="cut-pane ps-pick" data-pane="pack" hidden>${pkgSettingsHTML(p,pack,{part:'pick',paceReport:DirectorUI.paceReport(current.timeline.rhythm)})}</div>
       </section>
       <section class="card tl-card">
         <header class="cut-head"><h3>时间线</h3>

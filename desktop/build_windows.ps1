@@ -379,7 +379,7 @@ foreach ($m in ((Py @($TOOLS, "stdlib-imports", $ROOT)) -split "\s+")) { if ($m)
 $PI = @("-m", "PyInstaller", "--noconfirm", "--clean", "--windowed", "--onedir", "--name", "OneDraft",
         "--icon", $ICON, "--version-file", "$BUILD\version_info.txt", "--manifest", "$BUILD\manifest.xml",
         "--add-data", "$RSAPP;.",
-        "--collect-all", "numpy", "--collect-all", "sherpa_onnx", "--collect-all", "pyJianYingDraft", "--collect-all", "playwright",
+        "--collect-all", "numpy", "--collect-all", "sherpa_onnx", "--collect-all", "onnxruntime", "--collect-all", "pyJianYingDraft", "--collect-all", "playwright",
         "--collect-all", "jieba", "--collect-all", "pymediainfo", "--collect-all", "PIL",
         "--hidden-import", "PIL.Image", "--hidden-import", "PIL.ImageDraw", "--hidden-import", "PIL.ImageFont", "--hidden-import", "PIL.ImageFilter",
         "--hidden-import", "PIL.features",

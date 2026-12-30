@@ -15,6 +15,8 @@ html.bg-transparent, html.bg-transparent body, #root.bg-transparent { background
     .fc-inv, .si-bg, .pp-bg, .rl-bg, .ib-bg, .lp-bg, .ad-sky, .tc-bg, .mg-bg) {
   top: calc(-1 * var(--od-core-top));
   height: calc(100% + var(--od-core-top) + var(--od-core-bottom));
+  transform-origin: center var(--od-core-top);
+  scale: calc(1 / var(--od-core-scale, 1));
 }
 .title { font-weight: var(--title-weight, 700); white-space: nowrap; }
 .qmark { display: flex; align-items: center; justify-content: center; color: var(--ink-soft); opacity: .45; font-weight: 700; }

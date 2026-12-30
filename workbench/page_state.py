@@ -87,7 +87,7 @@ def check_sequence(events):
             if event["index"]<=shown:
                 raise ValueError("同一页的逐项展示序号须递增，回看请使用聚焦")
             shown=event["index"]
-        elif event["action"]=="focus" and event["index"]>shown:
+        elif "index" in event and event["index"]>shown:
             raise ValueError("只能强调已经出现的条目")
 
 

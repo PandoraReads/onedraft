@@ -1,6 +1,6 @@
 const SkillShelf = (() => {
   const endpoint='/api/director-skills';
-  const kinds={all:'所有类型',vlog:'Vlog',tutorial:'教程',explainer:'解说'};
+  const kinds={all:'所有类型',vlog:'Vlog',tutorial:'教程',explainer:'解说',general:'通用 / 其他',learning:'语言启蒙',portrait:'人物纪实',social:'社交短片'};
   const triggers={...kinds,footage:'素材剪辑',sync:'实录与讲解配对',talking:'真人口播',language:'外语与阅读',product:'教程或产品演示',screen:'教程或录屏操作',
     knowledge:'解说或概念讲解',media:'Vlog、配音或实拍素材',data:'数据、趋势或比较',brand:'相关选题'};
   const shell=()=>`<section class="psec" id="ps-skills">
@@ -29,7 +29,7 @@ const SkillShelf = (() => {
     const box=modal(`<div class="sk-form"><h2>试选导演技能</h2>
       <p>仅在本机按文稿、类型和录制方式匹配，不生成导演稿，不调用模型，不保存输入。</p>
       <div class="sk-fields"><label>视频类型<select id="skTryType"><option value="auto">自动判断</option>
-        <option value="vlog">Vlog</option><option value="tutorial">教程</option><option value="explainer">解说</option></select></label>
+        <option value="vlog">Vlog</option><option value="tutorial">教程</option><option value="explainer">解说</option><option value="general">通用 / 其他</option><option value="learning">语言启蒙</option><option value="portrait">人物纪实</option><option value="social">社交短片</option></select></label>
         <label>录制方式<select id="skTryMode"><option value="talking">口播 + 录屏</option><option value="footage">素材剪辑</option><option value="screencast">纯录屏</option><option value="tts">配音 + 素材</option></select></label></div>
       <label>文稿或选题<textarea id="skSample" rows="4" maxlength="16000" placeholder="例如，如何在阅读英文原文时标记一个短语"></textarea></label>
       <div class="sk-foot"><button class="btn" id="skDone">关闭</button>

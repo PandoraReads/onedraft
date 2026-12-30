@@ -8,9 +8,10 @@ def edit(P,pid,op):
     if action=="broll_ai_image":
         raise ValueError("请在素材池确认生成配图，再通过素材轨绑定图片")
     state = P.TE.view(P,pid)
-    lane = "motion_shots" if action=="set_layout" else "materials"
-    start = op.get("id")
-    end = op.get("to") or start
+    lane = {"set_layout":"motion_shots","set_presenter":"aroll_shots","set_screen":"screen_shots"}.get(action,"materials")
+    existing=next((c for c in state[lane] if c["id"]==op.get("clip_id")),{})
+    start = op.get("id") or existing.get("from")
+    end = op.get("to") or existing.get("to") or start
     span = {"from":start,"to":end}
     ids = set(P.TP.extent(state,span))
     candidates = [c for c in state[lane] if ids.intersection(P.TP.extent(state,c))]
@@ -21,9 +22,10 @@ def edit(P,pid,op):
     if len(candidates)>1 or any(c["from"]!=start or c["to"]!=end for c in candidates):
         raise ValueError("所选句子与已有片段交叠，请指定片段编号及完整起止句")
     old = candidates[0] if candidates else {}
-    cid = old.get("id") or ("S" if lane=="motion_shots" else "M")+uuid4().hex[:10]
+    prefix={"motion_shots":"S","aroll_shots":"A","screen_shots":"R","materials":"M"}[lane]
+    cid = old.get("id") or prefix+uuid4().hex[:10]
     base = {**span,"id":cid}
-    remove = action=="broll_remove" or (action=="set_layout" and op.get("act")=="delete")
+    remove = action=="broll_remove" or op.get("act") in ("delete","remove")
     if remove:
         if not old:
             raise ValueError("所选范围没有对应片段")
@@ -37,13 +39,32 @@ def edit(P,pid,op):
         elif action=="broll_add":
             text = " ".join(l["text"] for l in state["lines"] if l["id"] in ids)
             clip = {**base,"query":op.get("query") or text,"type":"video"}
+        elif action in ("set_presenter","set_screen"):
+            keys = {"source","offset","fit"} | ({"corner","mode"} if action=="set_presenter" else {"need"})
+            clip = {**old,**base,**{k:v for k,v in op.items() if k in keys}}
+            if action=="set_presenter":
+                clip = {**clip,"mode":clip.get("mode","pip")}
+                if not clip.get("corner") or clip["mode"]!="pip":
+                    clip = {k:v for k,v in clip.items() if k!="corner"}
+            if not clip.get("source"):
+                clip = {k:v for k,v in clip.items() if k not in ("source","offset")}
         else:
-            if op.get("pip") or old.get("resume") or old.get("legacy"):
-                raise ValueError("请在分镜编辑器中调整接续页面、小窗或旧版动效")
-            if old.get("events") and old.get("layout")!=op.get("layout"):
-                raise ValueError("此分镜有页内事件，请在动效轨核对后更换版式")
-            clip = {**old,**base,"layout":op.get("layout"),"data":op.get("data",old.get("data",{})),
-                    "mode":("overlay" if op["overlay"] else "full") if "overlay" in op else old.get("mode","full")}
+            if old.get("legacy") or op.get("pip"):
+                raise ValueError("请使用独立分镜和出镜轨道，分开调整版式与小窗")
+            layout=op.get("layout",old.get("layout"))
+            changed=bool(old and layout!=old.get("layout"))
+            if changed and old.get("events") and "events" not in op:
+                raise ValueError("此分镜有页内事件，更换版式时请同时指定新事件")
+            mode=op.get("mode",("overlay" if op["overlay"] else "full") if "overlay" in op else old.get("mode","full"))
+            values={k:v for k,v in op.items() if k in ("style","target","layer","events","corner","resume")}
+            clip={**old,**base,**values,"mode":mode}
+            if not clip.get("resume") or "layout" in op or "data" in op:
+                data={} if changed else old.get("data",{})
+                clip={**clip,"layout":layout,"data":{**data,**op.get("data",{})}}
+            omit={k for k in ("style","resume","target","corner") if not clip.get(k)}
+            if mode=="full":
+                omit |= {"target","corner"}
+            clip={k:v for k,v in clip.items() if k not in omit}
         request = {"act":"save","clip":clip}
     P.TE.update(P,pid,{**request,"revision":state["revision"],"track":lane})
     return f"{start}–{end} 已{'移除' if remove else '更新'}片段 {cid}，请重新生成预览"

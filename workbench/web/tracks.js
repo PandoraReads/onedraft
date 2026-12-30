@@ -1,8 +1,8 @@
 // Independent visual tracks. Ranges use narration IDs, never stored screen coordinates.
 const TrackEditor = (() => {
-  const names = {materials:'素材', screen_shots:'录屏', aroll_shots:'口播画面', motion_shots:'动效分镜'};
+  const names = {materials:'素材', screen_shots:'录屏', aroll_shots:'局部出镜', motion_shots:'动效分镜'};
   const modes = {full:'全屏', overlay:'透明叠加', inset:'画中卡片', base:'全屏底图', pip:'出镜小窗', hidden:'隐藏画面，保留原声'};
-  const actions = {reveal:'逐项出现',focus:'强调条目',circle:'画圈',box:'方框',highlight:'高亮',underline:'下划线',arrow:'箭头',label:'文字',spotlight:'聚光'};
+  const actions = {replace:'替换文字',transform:'变形换字',connect:'连接上一项',compare:'对比上一项',trace:'沿路径移动',simulate:'演示传递',hide:'隐藏条目',recall:'回看条目',hold:'保持当前画面',reveal:'逐项出现',focus:'强调条目',circle:'画圈',box:'方框',highlight:'高亮',underline:'下划线',arrow:'箭头',label:'文字',spotlight:'聚光'};
   const image = /\.(jpe?g|png|webp)$/i, video = /\.(mov|mkv|mp4|m4v|webm)$/i;
   const choices = (rows, value) => rows.map(([id,label]) =>
     `<option value="${esc(id)}" ${String(id) === String(value) ? 'selected' : ''}>${esc(label)}</option>`).join('');
@@ -12,11 +12,6 @@ const TrackEditor = (() => {
   const label = c => c.legacy&&c.layout?'旧版自定义动效':c.layout ? layoutLabel(c.layout) || c.layout : c.source || c.need || modes[c.mode] || c.zh || c.query || c.id;
   const lineOptions = lines => lines.map(l=>[l.id,l.id+'   '+l.text.slice(0,42)]);
   const enabled = D => !!D.tracks?.lines?.length;
-  function picker(D,running) {
-    if (!enabled(D) || !D.tracks.active) return '';
-    return `<label class="tr-picker" title="只挑选素材站搜索结果，手动指定的本地文件不变">
-      <input type="checkbox" id="trAiPick" ${D.project?.track_ai_pick===true?'checked':''} ${running?'disabled':''}>看帧挑素材</label>`;
-  }
   function preview(D,running) {
     if (!D.tracks?.active && !(D.status?.switch_dirty && D.artifacts?.roughcut)) return '';
     return `<button type="button" class="btn sm" id="trBuild" ${running?'disabled':''} title="按当前轨道重新对齐、渲染并生成预览">生成预览</button>`;
@@ -43,7 +38,7 @@ const TrackEditor = (() => {
         if (!(width>0)) return '';
         const range=c.from===c.to ? c.from : c.from+'–'+c.to+(m?' 同页':'');
         const blocked=on&&tr.muted_clips?.includes(c.id);
-        const detail=[blocked&&'绑定画面已关闭',c.resume&&'接续 '+c.resume,label(c),m&&modes[c.mode],c.target&&'绑定 '+c.target].filter(Boolean).join(' · ');
+        const detail=[lane==='aroll_shots'&&c.source&&modes[c.mode],blocked&&'绑定画面已关闭',c.resume&&'接续 '+c.resume,label(c),m&&modes[c.mode],c.target&&'绑定 '+c.target].filter(Boolean).join(' · ');
         const marks=(c.events||[]).map(e=>`<i style="left:${(lookup[e.at]?.start-start)*100/width}%" title="${esc(e.at+' '+actions[e.action])}"></i>`).join('');
         return `<button class="tl-sline tr-clip${blocked?' tr-muted':''}" data-clipid="${esc(c.id)}" style="left:${start}%;width:${width}%" title="${esc(c.id+' '+range+' '+detail)}" ${running?'disabled':''}><b>${esc(range)}</b><span>${esc(detail)}</span>${marks}<em data-edge="from"></em><em data-edge="to"></em></button>`;
       }).join('');
@@ -54,28 +49,21 @@ const TrackEditor = (() => {
         ${TimelineUI.label(lane,title,add+TimelineUI.toggle(key,title,on,running,hint),title+' · 右键新增片段')}
         <div class="tl-lane">${clips||'<div class="tl-empty">'+empty[lane]+'</div>'}</div></div>`;
     };
-    return motionLayers.map(n=>row('motion_shots',n)).join('')+row('materials')+row('screen_shots')+row('aroll_shots');
+    return motionLayers.map(n=>row('motion_shots',n)).join('')+row('materials')+row('screen_shots')+(tr.aroll_shots.length?row('aroll_shots'):'');
   }
-  function mediaForm(D,lane,c) {
-    const mat=lane==='materials', talk=lane==='aroll_shots';
-    const files=D.files.raw.filter(f=>video.test(f)||(mat&&image.test(f)));
-    const source=select('trSource','素材池',[['',mat?'用搜索词匹配视频':talk?'沿用主录像':'使用项目录屏位'],...files.map(f=>[f,f])],c.source);
-    const spec=mat ? field('trQuery','搜索词',c.query,'placeholder="英文关键词"') : talk ?
-      select('trMode','出镜方式',['base','pip','hidden'].map(k=>[k,modes[k]]),c.mode) : field('trNeed','录屏位和说明',c.need,'placeholder="录屏 A：演示查词"');
-    return source+spec+field('trOffset','文件起点（秒）',c.offset||0,'type="number" min="0" step=".01"')+
-      select('trFit','适配方式',[['contain','完整显示'],['cover','铺满裁切']],c.fit)+(talk?corner(c.corner):'');
+  function openDock(root, html) {
+    $('.tr-dock',root)?.remove();
+    const panel=document.createElement('section');
+    panel.className='card tr-dock tr-motion';
+    panel.setAttribute('aria-label','动效分镜编辑');
+    panel.innerHTML=html;
+    $('.tl-card',root).after(panel);
+    requestAnimationFrame(()=>{
+      if(panel.isConnected) panel.scrollIntoView({block:'nearest',inline:'nearest'});
+    });
+    return panel;
   }
-  function getMedia(lane,c) {
-    const source=$('#trSource').value;
-    const base=source ? {source,offset:Number($('#trOffset').value),fit:$('#trFit').value} : {fit:$('#trFit').value};
-    if (lane==='aroll_shots') {
-      const mode=$('#trMode').value;
-      return mode==='hidden'?{mode}:{...base,mode,corner:$('#trCorner').value};
-    }
-    if (lane==='screen_shots') return source?base:{...base,need:$('#trNeed').value.trim()};
-    if (source) return {...base,type:image.test(source)?'image':'video'};
-    return {...base,query:$('#trQuery').value.trim(),type:'video',alt:c.alt||[],zh:c.zh||'',...(c.legacy?{legacy:c.legacy}:{})};
-  }
+
   function values(layout) {
     if(layout.name==='screen-annotate') return {};
     return Object.fromEntries((layout.vars||[]).filter(v=>v.id!=='bg'&&!v.id.startsWith('_')).map(v=>{
@@ -161,24 +149,23 @@ const TrackEditor = (() => {
     const body=$('#trBody'), range=$('#trStart').closest('.tr-grid');
     const workspace=document.createElement('div');
     workspace.className='tr-workspace';
-    workspace.innerHTML=`<section class="tr-card tr-settings"><h3>范围与版式</h3></section>
-      <div class="tr-content">
-        <section class="tr-card tr-copy"><h3>版式内容</h3>
-          <div id="trEasy" class="tr-grid"></div>
-          <details><summary>高级编辑 · 版式内容 JSON</summary><textarea rows="6" aria-label="版式内容 JSON" id="trData" spellcheck="false"></textarea></details>
-        </section>
-        <section class="tr-card" id="trCueBox"><div class="tr-tools"><h3>页内事件</h3>
-          <button class="btn sm" type="button" id="trAuto">按句分配</button><button class="btn sm" type="button" id="trEventAdd">添加事件</button>
-        </div><p id="trNote"></p><div id="trEvents"></div></section>
-      </div>`;
-    body.closest('.mbox').classList.add('tr-motion');
+    workspace.innerHTML=`<div class="tr-content">
+      <section class="tr-card tr-settings"><h3>范围与版式</h3></section>
+      <section class="tr-card" id="trCueBox"><div class="tr-tools"><h3>页内事件</h3>
+        <button class="btn sm" type="button" id="trAuto">按句分配</button><button class="btn sm" type="button" id="trEventAdd">添加事件</button>
+      </div><p id="trNote"></p><div id="trEvents"></div></section>
+    </div>
+    <section class="tr-card tr-copy"><h3>版式内容</h3>
+      <div id="trEasy" class="tr-grid"></div>
+      <details><summary>高级编辑 · 版式内容 JSON</summary><textarea rows="6" aria-label="版式内容 JSON" id="trData" spellcheck="false"></textarea></details>
+    </section>`;
     range.before(workspace);
     const settings=$('.tr-settings',workspace);
     settings.append(range,body);
     const notice=$('.tr-notice',workspace.closest('form'));
     if(notice) settings.append(notice);
     body.innerHTML='<div class="tr-wide">'+select('trResume','讲解页面',[],'')+'</div>'+field('trSearch','筛选版式','','placeholder="输入名称或随讲解"')+select('trLayout','动效版式',catalog,first)+
-      select('trLayer','动效层',[1,2,3,4].map(n=>[n,'第 '+n+' 层']),c.layer)+select('trStyle','风格',[['','沿用全片风格'],...LIB.styles.map(s=>[s.name,s.label])],c.style)+
+      select('trSamples','动态模糊',[[1,'关闭'],[2,'轻 · 2 次采样'],[4,'强 · 4 次采样']],c.samples||1)+select('trLayer','动效层',[1,2,3,4].map(n=>[n,'第 '+n+' 层']),c.layer)+select('trStyle','风格',[['','沿用全片风格'],...LIB.styles.map(s=>[s.name,s.label])],c.style)+
       '<label>合成方式<select id="trMode"></select></label>'+select('trTarget','绑定画面',targets,c.target)+
       corner(c.corner)+'<p class="tr-wide" id="trPageInfo"></p>';
     const meta=()=>layouts.find(l=>l.name===$('#trLayout').value);
@@ -206,11 +193,20 @@ const TrackEditor = (() => {
       const opt=(key,label,value,attrs='')=>`<label>${label}<input name="${key}" value="${esc(value)}" ${attrs}></label>`;
       const numeric=(key,label,v)=>opt(key,label,v,'type="number" min="0" step="any"');
       const extra=anno?opt('label','标注',e.label||'')+['x','y','w','h'].map((k,i)=>numeric(k,['左 %','上 %','宽 %','高 %'][i],e[k]??[30,36,40,18][i])).join('')+numeric('duration','秒数',e.duration??''):
-        numeric('index','条目序号',e.index??index);
+        numeric('index','条目序号',e.index??Math.min(index,count||1))+(cap.events.includes('replace')?opt('label','新文字',e.label||''):'');
       const el=document.createElement('div');
       el.className='tr-event';
       el.innerHTML=`<label>${timing}<select name="at">${choices(D.assembly?tr.lines.map((r,i)=>[r.id,(i+1)+' · '+r.text]):lineOptions(tr.lines),at)}</select></label><label>动作<select name="action">${choices(cap.events.map(a=>[a,a==='focus'?({'lesson-board':'切换正文','transfer-board':'移动对象','evidence-focus':'提取数据'}[meta().name]||actions[a]):actions[a]]),e.action||(focus?'focus':cap.events[0]))}</select></label>${opt('word','触发词（可选）',e.word||'')}${D.assembly?numeric('offset','片内秒数',e.offset??0):''}${extra}<button type="button" class="btn sm" aria-label="移除事件">×</button>`;
       $('button',el).onclick=()=>el.remove();
+      const action=$('[name=action]',el), replacement=$('[name=label]',el);
+      if(!anno&&replacement){
+        action.onchange=()=>{
+          const visible=['replace','transform'].includes(action.value);
+          replacement.parentElement.hidden=!visible;
+          if(!visible) replacement.value='';
+        };
+        action.onchange();
+      }
       $('#trEvents').append(el);
     }
     let cornerChosen=!!c.corner;
@@ -301,52 +297,49 @@ const TrackEditor = (() => {
     const mode=$('#trMode').value;
     const resume=$('#trResume').value,layout=$('#trLayout').value;
     const placed=mode==='inset'||(layout==='lesson-board'&&mode==='overlay');
-    return {layout,layer:Number($('#trLayer').value),mode,events,
+    return {layout,...(Number($("#trSamples").value)>1?{samples:Number($("#trSamples").value)}:{}),layer:Number($('#trLayer').value),mode,events,
       ...(resume?{resume}:{data:readData(),style:$('#trStyle').value}),
       ...(placed?{corner:$('#trCorner').value}:{}),...(mode==='full'?{}:{target:$('#trTarget').value})};
   }
   function bind(pid,D,TL,running) {
     const tr=D.tracks, path='/api/projects/'+encodeURIComponent(pid);
     if (running) return;
-    if ($('#trAiPick')) $('#trAiPick').onchange=async e=>{
-      const box=e.target, enabled=box.checked;
-      box.disabled=true;
-      try {
-        if(enabled) {
-          const route=(await api('/api/ai/config')).routes.asset_pick;
-          if(route.issue||!route.provider)throw Error('请先到常用设置的看图与审片中配置看候选帧挑素材');
-          if(!(await api('/api/media/config')).ai_pick)throw Error('请先在素材站设置中选择 AI 看预览帧');
-          if(!await odConfirm('启用看帧挑素材？','生成时将向看图模型发送素材站的预览帧和相关口播文字。','启用挑选',
-              {note:'可能消耗所选连接的额度，按量 API 可能产生费用。'})){
-            box.checked=false;return;
-          }
-        }
-        await api(path+'/update',{track_ai_pick:enabled});
-        await renderProject();
-      } catch(err){box.checked=!enabled;toast(err.message,true);}
-      finally{box.disabled=false;}
-    };
-    if ($('#trBuild')) $('#trBuild').onclick=async()=>{
+    if ($('#trBuild')) $('#trBuild').onclick=async event=>{
+      const button=event.currentTarget;
+      button.disabled=true;
       try {
         const r=await api(path+'/run',{stages:['align','layouts','broll','timeline','preview']});
         if (!r.ok) throw Error(r.msg);
+        if (state.pid!==pid) return;
         await renderProject();
+        if (state.pid!==pid) return;
+        const flow=$('#projectDetail .flowhead')?.closest('.flow');
+        if (flow?.getClientRects().length) {
+          flow.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+          toast('已启动生成预览，可在剪辑流程查看进度');
+        }
       } catch(e) {toast(e.message,true);}
+      finally {if(button.isConnected)button.disabled=false;}
     };
     if (!enabled(D)) return;
     const axis=positions(tr,TL), opts=lineOptions(tr.lines);
-    async function submit(body,dialog) {
+    const studio=$('#projectDetail .script-studio');
+    async function submit(body,form) {
+      const endpoint=body.act==='apply'?'/clip-media':'/tracks';
       try {
-        await api(path+'/tracks',{...body,revision:tr.revision});
-        const form=dialog && $('#trForm');
+        await api(path+endpoint,{...body,revision:tr.revision});
+        if (!studio.isConnected || state.pid!==pid) return;
         LAST='';
         await renderProject();
-        if(form && form.isConnected) closeModal();
         toast('已保存。点击「生成预览」查看新画面');
       } catch(e) {
-        if(dialog && $('#trError')) $('#trError').textContent=e.message;
-        else {toast(e.message,true); await renderProject();}
+        const field = form?.isConnected && $('#trError',form);
+        if (field) field.textContent=e.message;
+        else {toast(e.message,true); if (!form && studio.isConnected) await renderProject();}
       }
+    }
+    function highlight(id) {
+      $$('.tr-clip',studio).forEach(el=>el.classList.toggle('editing',el.dataset.clipid===id));
     }
     function editor(lane,c,layer,source,at) {
       const m=lane==='motion_shots';
@@ -354,48 +347,47 @@ const TrackEditor = (() => {
       if(!c&&!slot) return toast(m?'四层动效都已排满，请调整已有片段的范围':'此处已有片段，请点击片段编辑或调整范围');
       const start=slot?axis[slot.index].id:c.from;
       const initial=c||{source,layer:slot.layer,from:start,to:start};
-      const box=modal(`<form id="trForm"><header><h2>${c?'编辑':'新增'}${names[lane]}</h2><span>${esc(c?.id)}</span><button type="button" class="btn sm" id="trClose">关闭</button></header>
+      ClipMedia.clear();
+      $('.tr-dock',studio)?.remove();
+      highlight(c?.id);
+      const remove=async()=>{
+        const form=$('#trForm,.clip-editor',studio);
+        if(!await odConfirm(`删除${names[lane]}片段？`,`将从时间线移除「${label(c)}」（${c.from} 至 ${c.to}）。原始素材会保留。`,
+          '删除片段',{danger:true}) || !form.isConnected)return;
+        await submit({act:'delete',id:c.id},form);
+      };
+      if (!m) {
+        return ClipMedia.open({D,path,lane,title:names[lane],current:c,initial,options:opts,
+          save:body=>submit(body,$('.clip-editor',studio)),remove});
+      }
+      const box=openDock(studio,`<form id="trForm" data-selection="${esc(c?.id)}" data-lane="${esc(lane)}" data-start="${esc(initial.from)}" data-end="${esc(initial.to)}"><header><h2>${c?'编辑':'新增'}${names[lane]}</h2><span>${esc(c?.id)}</span><button type="button" class="btn sm" id="trClose">关闭</button></header>
         <div class="tr-grid">${select('trStart','起始句',opts,initial.from)}${select('trEnd','结束句（含）',opts,initial.to)}</div>
         <div class="tr-grid" id="trBody"></div>
         <p class="tr-notice">${tr.active?'只更新当前项目。':D.script?'首次保存将备份本项目导演稿并启用独立轨道。':'首次保存将用粗剪后的转写创建项目导演稿。'}${c?.legacy&&m?'保存会用所选版式替换原自定义动效。':''}</p>
         <p id="trError" role="alert"></p><footer>${c?'<button type="button" class="btn sm" id="trDelete">删除片段</button>':''}<button class="btn primary" id="trSave">保存片段</button></footer></form>`);
-      box.classList.add('tr-box');
-      if (m) motionForm(D,initial);
-      else {
-        $('#trBody').innerHTML=mediaForm(D,lane,initial);
-        const refresh=()=>{
-          const src=$('#trSource').value;
-          for(const el of $$('#trQuery,#trNeed')) el.parentElement.hidden=!!src;
-          $('#trOffset').parentElement.hidden=!src||image.test(src);
-          if ($('#trCorner')) $('#trCorner').parentElement.hidden=$('#trMode').value!=='pip';
-        };
-        $('#trBody').onchange=refresh;
-        refresh();
-      }
+      motionForm(D,initial);
       $('#trStart').onchange=()=>{if($('#trEnd').selectedIndex<$('#trStart').selectedIndex) $('#trEnd').value=$('#trStart').value;};
-      $('#trClose').onclick=closeModal;
-      if(c) $('#trDelete').onclick=async()=>{
-        if(!await odConfirm(`删除${names[lane]}片段？`,`将从时间线移除「${label(c)}」（${c.from} 至 ${c.to}）。原始素材会保留。`,
-          '删除片段',{danger:true}))return;
-        submit({act:'delete',id:c.id},true);
-      };
+      $('#trClose').onclick=()=>{box.remove();highlight();};
+      if(c) $('#trDelete').onclick=remove;
       $('#trForm').onsubmit=async e=>{
         e.preventDefault();
+        const form=e.currentTarget,button=$('#trSave',form);
         try {
-          const data=m?getMotion():getMedia(lane,initial);
-          const id=c?.id||({motion_shots:'S',materials:'M',aroll_shots:'A',screen_shots:'R'}[lane]+Date.now().toString(36));
-          const clip={...data,id,from:$('#trStart').value,to:$('#trEnd').value};
-          $('#trSave').disabled=true;
-          await submit({act:'save',track:lane,clip},true);
-        } catch(err) {$('#trError').textContent=err.message;}
-        finally { if ($('#trSave')) $('#trSave').disabled=false; }
+          const id=c?.id||'S'+Date.now().toString(36);
+          const clip={...getMotion(),id,from:$('#trStart').value,to:$('#trEnd').value};
+          button.disabled=true;
+          await submit({act:'save',track:lane,clip},form);
+        } catch(err) {$('#trError',form).textContent=err.message;}
+        finally {button.disabled=false;}
       };
     }
+    const speaker=$('[data-add-speaker]',studio);
+    if (speaker) speaker.onclick=()=>editor('aroll_shots',null,1);
     $$('.tr-row').forEach(row=>{
       const lane=row.dataset.trLane, depth=Number(row.dataset.depth), strip=$('.tl-lane',row);
       const at=x=>{
         const rect=strip.getBoundingClientRect();
-        const p=(x-rect.left)*100/rect.width;
+        const p=MusicUI.line((x-rect.left)*100/rect.width,axis,TL.total);
         return Math.max(0,axis.findLastIndex(a=>a.start<=p));
       };
       TimelineUI.bindAdd(row,x=>editor(lane,null,depth,'',x===undefined?undefined:axis[at(x)].id));
@@ -404,7 +396,7 @@ const TrackEditor = (() => {
         strip.ondrop=e=>{
           e.preventDefault();e.stopPropagation();
           const file=e.dataTransfer.getData('text/plain');
-          if(!D.files.raw.includes(file)||!(video.test(file)||lane==='materials'&&image.test(file))) return toast('请选择可用的素材池文件',true);
+          if(!$$('#drop .file',studio).some(card=>card.dataset.df===file)||!(video.test(file)||lane==='materials'&&image.test(file))) return toast('请选择可用的素材池文件',true);
           const c=tr[lane].find(x=>x.id===e.target.closest('.tr-clip')?.dataset.clipid);
           editor(lane,c ? {...c,source:file} : null,depth,file,axis[at(e.clientX)].id);
         };
@@ -442,5 +434,5 @@ const TrackEditor = (() => {
       });
     });
   }
-  return {rows,bind,enabled,picker,preview,motionForm,getMotion};
+  return {rows,bind,enabled,preview,motionForm,getMotion,openDock};
 })();

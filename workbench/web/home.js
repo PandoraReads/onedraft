@@ -176,13 +176,13 @@ function renderHome() {
         <div id="hmConv"></div>
         <textarea id="hmInp" placeholder="贴对标链接、拖入文稿，或直接输入想法与指令…"></textarea>
         <div class="hm-foot">
-          <span class="hm-opt">画幅 <select id="hmAspect"><option value="9x16">竖版 9:16</option><option value="16x9">横版 16:9</option></select></span>
-          <span class="hm-opt">时长 <select id="hmDur"><option value="auto" selected>不限</option><option value="60–90">60–90 秒</option><option value="30–60">30–60 秒</option><option value="120–180">2–3 分钟</option><option value="custom">自定义</option></select><span id="hmDurCustomWrap" class="hm-dur-custom" hidden><input id="hmDurCustom" type="number" min="10" max="1800" step="10" value="90" placeholder="秒"> 秒</span></span>
-          <span class="hm-opt">类型 <select id="hmType">${DirectorUI.types('auto')}</select></span>
-          <span class="hm-opt">录制 <select id="hmRec"><option value="talking">口播（+ 录屏）</option><option value="screencast">纯录屏</option><option value="tts">配音 + 素材</option></select></span>
+          <span class="hm-opt hm-choice"><select id="hmAspect" aria-label="画幅"><option value="9x16">竖版 9:16</option><option value="16x9">横版 16:9</option></select></span>
+          <span class="hm-opt hm-choice">时长 <select id="hmDur" aria-label="时长"><option value="auto" selected>不限</option><option value="60–90">60–90 秒</option><option value="30–60">30–60 秒</option><option value="120–180">2–3 分钟</option><option value="custom">自定义</option></select><span id="hmDurCustomWrap" class="hm-dur-custom" hidden><input id="hmDurCustom" type="number" min="10" max="1800" step="10" value="90" placeholder="秒"> 秒</span></span>
+          <span class="hm-opt hm-choice">类型 <select id="hmType" aria-label="类型">${DirectorUI.types('auto')}</select></span>
+          <span class="hm-opt hm-choice"><select id="hmRec" aria-label="录制"><option value="talking">口播（+ 录屏）</option><option value="screencast">纯录屏</option><option value="tts">配音 + 素材</option></select></span>
           <button class="btn ghost hm-cbtn" id="hmBack">返回修改</button>
           <div class="hm-foot-r">
-            <select class="hm-model-sel" id="hmModelSel" title="切换首页 Agent 使用的模型"></select>
+            <span class="hm-choice hm-model"><select class="hm-model-sel" id="hmModelSel" aria-label="首页模型" title="切换首页 Agent 使用的模型"></select></span>
             <button class="hm-go" id="hmGo" disabled>发送</button>
           </div>
         </div>
@@ -243,11 +243,13 @@ function renderHome() {
       boxQ.innerHTML =
         `<button type="button" class="hm-qchip hm-qadd" id="hmAddQuick" title="添加首页自定义快捷指令">+ 快捷指令</button>` +
         `<button type="button" class="hm-qchip" id="hmFootage" title="直接剪视频、图片或录屏，也可稍后配音">从素材开始</button>` +
+        `<button type="button" class="hm-qchip" id="hmMake">制作视频</button>` +
         HOME_QUICK.map((q, i) => `<button type="button" class="hm-qchip" data-hq="${i}">${esc(q.label)}</button>`).join('') +
         customs.map((c) => `<span class="hm-qchip custom" data-hcq="${esc(c.id)}" title="${esc(c.prompt)}"><span class="hm-qtxt">${esc(c.label)}</span><button type="button" class="hm-qdel" data-hcq-del="${esc(c.id)}" title="删除这条快捷指令">×</button></span>`).join('');
     };
     renderHomeQuick();
     $('#hmQuick').addEventListener('click', (e) => {
+      if (e.target.closest('#hmMake')) return Studio.prepare($('#hmInp').value,'home','');
       if (e.target.closest('#hmFootage')) return openNewProjectDialog('footage');
       if (e.target.closest('#hmAddQuick')) {
         window.OD_CUSTOM_QUICK.openAddModal('home', '首页', renderHomeQuick);
@@ -378,7 +380,8 @@ async function homeAgentLoadHistory() {
 function homeRenderAgentConv() {
   const conv = $('#hmConv');
   if (!conv || HOME.u) return;
-  if ((!HOME.agentMsgs || !HOME.agentMsgs.length) && !HOME.agentBusy) {
+  const studio = conv.querySelector('#odStudio');
+  if (!studio && !HOME.agentMsgs?.length && !HOME.agentBusy) {
     conv.innerHTML = '';
     return;
   }
@@ -423,12 +426,15 @@ function homeRenderAgentConv() {
     ? `<div class="hm-ag-bar"><button class="hm-ag-clr" data-hm-clear title="清空首页对话记录">清空对话</button></div>`
     : '';
   conv.innerHTML = `<div class="hm-ag-conv" id="hmAgConvScroll">${clrBar}${html}</div>`;
-  const sc = $('#hmAgConvScroll'); if (sc) sc.scrollTop = sc.scrollHeight;
+  const sc = $('#hmAgConvScroll');
+  if (studio) sc.append(studio);
+  sc.scrollTop = sc.scrollHeight;
 }
 
 async function homeAgentSend(rawText) {
   const text = (rawText || '').trim();
   if (!text || HOME.agentBusy) return;
+  if (Studio.wants(text)) return Studio.prepare(text,'home','');
   HOME.agentBusy = true;
   const tempId = 'tmp_' + Date.now();
   HOME.agentMsgs.push({ id: tempId, role: 'user', text });
@@ -493,6 +499,7 @@ async function homeAgentUndo(msgId) {
 async function homeAgentClear() {
   try {
     await api('/api/agent/clear', { scope: 'home', id: '' });
+    $('#hmConv #odStudio [data-op=close]')?.click();
     HOME.agentMsgs = [];
     homeRenderAgentConv();
   } catch (ex) {
@@ -504,6 +511,7 @@ async function homeAgentClear() {
 async function homeSubmit(forceFlow) {
   const t = $('#hmInp'); if (!t) return;
   const v = t.value.trim(); if (!v || HOME.agentBusy) return;
+  if (!forceFlow && Studio.wants(v)) return Studio.prepare(v,'home','');
   if (HOME.nokey) return homeNeedKey();
   if (forceFlow || homeIsFlowInput(v)) {
     if (!HOME.parse) await homeParse();
@@ -667,7 +675,7 @@ function homeChipEdit(k) {
 async function homeRefresh() {
   try {
     const [bd, fl] = await Promise.all([api('/api/home/board?limit=' + (HOME.boardAll ? 100 : 12)), api('/api/flows')]);
-    homeDrawBoard(bd); homeDrawFlows(fl.flows);
+    homeDrawBoard(bd); homeDrawFlows(fl.flows.filter(f=>!f.studio));
   } catch (e) { const el = $('#hmBoard'); if (el) el.innerHTML = `<div class="banner err big">首页数据读不出来：${esc(e.message)}（工作台后台可能是旧版本，重启一次「启动 OneDraft」）</div>`; }
 }
 

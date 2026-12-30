@@ -39,7 +39,7 @@ const Footage=(()=>{
     if(!root?.querySelector('#cutBrief'))return null;
     const checked=selector=>$$(selector+' input:checked',root).map(e=>e.value);
     return {
-      panel:root.dataset.panelName, brief:$('#cutBrief',root).value, target:$('#cutTarget',root).disabled?$('#cutTarget',root).dataset.last:$('#cutTarget',root).value,
+      music:$('#cutMusic',root)?.value,panel:root.dataset.panelName, brief:$('#cutBrief',root).value, target:$('#cutTarget',root).disabled?$('#cutTarget',root).dataset.last:$('#cutTarget',root).value,
       excluded:$$('#cutAssets input:not(:checked)',root).map(el=>el.value),
       clips:checked('.cut-row'), focus:$('.cut-file button[aria-pressed=true]',root)?.previousElementSibling?.value,
       scroll:$('.tl',root).scrollLeft, zoom:Number(root.dataset.zoom)||1
@@ -115,6 +115,7 @@ const Footage=(()=>{
     let current=state0,focus=previousView?.focus,busy=false,zoom=previousView?.zoom||1;
     let monitor,sourceMode=false;
     function clearEditor(){
+      $('.tr-dock',root)?.remove();
       $('#cutProperties',root).replaceChildren();
       $('#cutClipList',root).hidden=false;
       for(const bar of $$('[data-video].editing',root))bar.classList.remove('editing');
@@ -133,7 +134,7 @@ const Footage=(()=>{
     async function run(title,fn){
       if(busy)return;
       busy=true;
-      const error=$('#modal:not([hidden]) #cutError')||$('#cutProperties #cutError',root);
+      const error=$('#modal:not([hidden]) #cutError')||$('.tr-dock #cutError,#cutProperties #cutError',root);
       if(error)error.textContent='';
       const msg=$('#cutStatus');
       if(msg)msg.textContent=title;
@@ -156,18 +157,18 @@ const Footage=(()=>{
       if(dialog)closeModal();
       set(v);
     });
-    function form(title,html,submit,label='保存',extras='',inline=false){
+    function form(title,html,submit,label='保存',extras='',inline=false,docked=false){
       clearEditor();
       const content=`<form class="cut-form" id="trForm"><header><h2>${esc(title)}</h2>${button('Close',inline?'返回列表':'取消')}</header>${html}
         <p role="alert" id="cutError"></p><footer>${extras}<button id="cutSave" class="btn primary">${esc(label)}</button></footer></form>`;
-      const box=inline?$('#cutProperties',root):modal(content);
+      const box=docked?TrackEditor.openDock(root,content):inline?$('#cutProperties',root):modal(content);
       if(inline){
         CutStudio.panel(root,'clip');
         $('#cutClipList',root).hidden=true;
         box.innerHTML=content;
         box.parentElement.scrollTop=0;
-      }else box.classList.add('tr-box');
-      on('Close',inline?clearEditor:closeModal);
+      }else if(!docked)box.classList.add('tr-box');
+      on('Close',inline||docked?clearEditor:closeModal);
       $('form',box).onsubmit=e=>{e.preventDefault();try{submit()}catch(err){$('#cutError',box).textContent=err.message}};
     }
     const fileItems=()=>Object.values(current.files);
@@ -239,11 +240,11 @@ const Footage=(()=>{
         <label>结束片段<select id="trEnd">${opts(hostOptions(),c.to)}</select></label></div><div class="tr-grid" id="trBody"></div>`,()=>{
         const {target,...content}=TrackEditor.getMotion();
         const next={...content,id:c.id||id(),from:$('#trStart').value,to:$('#trEnd').value};
-        commit({...doc,motions:i<0?[...shots,next]:shots.map((r,j)=>j===i?next:r)});
-      },'保存动效',i>=0?button('Remove','删除动效'):'');
+        commit({...doc,motions:i<0?[...shots,next]:shots.map((r,j)=>j===i?next:r)},false);
+      },'保存动效',i>=0?button('Remove','删除动效'):'',false,true);
       TrackEditor.motionForm({project:p,assembly:true,tracks:{lines,motion_shots:shots,materials:[],screen_shots:[],aroll_shots:[]}},c);
       $('#trAuto').textContent='按片段分配';
-      on('Remove',()=>commit({...doc,motions:shots.filter((_,j)=>j!==i)}));
+      on('Remove',()=>commit({...doc,motions:shots.filter((_,j)=>j!==i)},false));
     }
     function mark(f,i){
       const s=f.shots[i],image=f.kind==='image';
@@ -318,16 +319,16 @@ const Footage=(()=>{
         if(asset?.kind==='image'||/\.(png|jpe?g|webp)$/i.test(n))return `<img loading="lazy" alt="" src="${esc(url(n))}">`;
         return `<video muted preload="metadata" src="${esc(url(n))}"></video>`;
       };
-      return `<input hidden id="cutPick" type="file" multiple accept="video/*,audio/*,image/*">
-        <div class="cut-pool ${raw.length?'has':''}">
+      const pool=`<div class="cut-pool ${raw.length?'has':''}">
           <div class="cut-help"><span id="cutGuide" role="status"></span>${button('Scan','本地分析')}</div>
           <div class="files" id="cutAssets">${raw.map((n,i)=>`<div class="file cut-file">
             <input type="checkbox" title="纳入粗剪候选" aria-label="纳入粗剪候选 ${esc(n)}" value="${esc(n)}" checked>
             <button data-asset="${i}" aria-pressed="${n===focus}" title="${esc(n)} · ${current.files[n]?'查看原片':'在本机分析并查看'}">
               ${thumbnail(n)}<span class="nm">${esc(n)}<small>${current.files[n]?(current.files[n].kind==='image'?'图片':fmt(current.files[n].duration)+' 秒'):'待分析'}</small></span>
             </button></div>`).join('')}</div>
-          ${raw.length?'':'<button type="button" class="cut-drop" id="cutDrop">拖放文件或点击导入</button>'}
-        </div>
+        </div>`;
+      return `<input hidden id="cutPick" type="file" multiple accept="video/*,audio/*,image/*">
+        ${TimelineUI.poolZone(pool)}
         ${f?`<div class="cut-asset-tools"><strong>${esc(f.name)}</strong>
           <div class="cut-flex">${f.audio?button('Speech',f.transcribed?'已转写':'本地转写','',f.transcribed):''}
           ${f.words.length&&current.lines.length?button('Compare','对照原稿'):''}
@@ -402,8 +403,13 @@ const Footage=(()=>{
           p,pack,current,timeline,pool:library(),files:D.files.raw,button,
           tools:`${button('Undo','撤销','',!current.undo)}${button('Redo','重做','',!current.redo)}
             ${button('Arrange','AI 分镜','',!doc.clips.length)}`,
-          rows:composition(),inspector:inspector()
-        })}`;
+          rows:composition()+MusicUI.row(t.sounds.some(s=>s.role==='music')),inspector:inspector()
+        })}${MotionVersions.html(current.motion_versions)}`;
+      MotionVersions.bind(root,current.motion_versions,async choice=>{
+        if(busy)throw Error('项目正在处理，请稍后切换');
+        const next=await act('motion-choice',{choice});
+        if(root.isConnected)set(next);
+      });
       CutStudio.panel(root,previous?.panel);
       if(previous){
         $('#cutBrief').value=previous.brief;
@@ -412,6 +418,7 @@ const Footage=(()=>{
         for(const check of $$('.cut-row input'))check.checked=previous.clips.includes(check.value);
         $('.tl',root).scrollLeft=previous.scroll;
       }
+      if(previous?.music && [...$('#cutMusic',root).options].some(o=>o.value===previous.music))$('#cutMusic',root).value=previous.music;
       bind(timeline);
       window.OD_AGENT?.sync();
     }
@@ -422,6 +429,7 @@ const Footage=(()=>{
         if(b.dataset.panel!=='clip')clearEditor();
         CutStudio.panel(root,b.dataset.panel);
       };
+      MusicUI.bind(root,pid,timeline.total,true);
       monitor=CutStudio.monitor(root,current,focus,url,base,sourceMode);
       $('#cutAssets',root).onchange=()=>CutStudio.guidance(root,current);
       const mutate=(action,title,data={})=>run(title,async()=>set(await act(action,data)));
@@ -431,9 +439,10 @@ const Footage=(()=>{
       };
       on('Back',()=>{sessionStorage.removeItem('od-footage');LAST='';renderProject()});
       on('New',()=>openNewProjectDialog('footage'));
-      on('Archive',()=>refresh({archived:!p.archived}));
+      on('Archive',event=>archiveProject(pid,p.archived,event.currentTarget));
       on('Script',()=>modal(`<div class="cut-form"><h2>原稿 · 仅供参考</h2>${current.lines.map(l=>`<p>${esc(l.id)}　${esc(l.text)}</p>`).join('')}<button class="btn" onclick="closeModal()">关闭</button></div>`));
       $('#odKind',root).onchange=e=>refresh({video_type:e.target.value});
+      $('#odPace',root).onchange=e=>run('正在保存节奏',()=>refresh({pace:e.target.value}));
       $('#cutAspect',root).onchange=()=>refresh({aspect:val('Aspect')});
       pkgSettingsBind(pid,p,pack,()=>{if(root.isConnected){LAST='';renderProject()}});
       const pick=$('#cutPick');
@@ -445,11 +454,7 @@ const Footage=(()=>{
         if(root.isConnected)await renderProject();
       });
       on('Upload',()=>pick.click());
-      on('Drop',()=>pick.click());
-      pick.onchange=()=>upload(Array.from(pick.files));
-      const drop=$('.cut-pool',root);
-      drop.ondragover=e=>e.preventDefault();
-      drop.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files.length)upload([...e.dataTransfer.files])};
+      TimelineUI.bindPool(root,pid,pick,upload);
       on('Scan',()=>mutate('scan','正在本机分析镜头与声音',{names:chosen('#cutAssets')}));
       if($('#cutSpeech',root))$('#cutSpeech',root).title='在本机将这条素材的语音转成文字，供字幕和 AI 选片使用';
       if($('#cutVision',root))$('#cutVision',root).title='用看图模型为各片段生成画面说明，需确认发送采样帧';
@@ -485,7 +490,7 @@ const Footage=(()=>{
           }
           const clip={id:id(),source:asset,in:shot?.start??0,out:shot?.end??(file.kind==='image'?3:file.duration),
             note:shot?.label||'',volume:Number(file.audio),basis:'scene'};
-          const clips=[...doc.clips.slice(0,pos),clip,...doc.clips.slice(pos)];
+          const clips=MusicUI.snapClips([...doc.clips.slice(0,pos),clip,...doc.clips.slice(pos)],pos,doc,current.files);
           focus=asset;
           const result=await call({act:'save',revision:next.revision,plan:{...doc,clips}});
           if(root.isConnected){set(result);monitor.seek(result.timeline.clips[pos].start)}
@@ -510,7 +515,7 @@ const Footage=(()=>{
         if(a==='Story'&&!await odConfirm('生成 AI 粗剪提案？',
           '将向全片规划模型发送所选素材的文件名、候选描述、转写摘录、剪辑要求和参考文稿。采纳后才会更新当前时间线。',
           '生成提案',modelNotice))return;
-        run('整理提案',async()=>review(await act(a.toLowerCase(),{selection,names,target,...(a==='Story'?{brief:val('Brief'),confirmed:true}:{})})));
+        run('整理提案',async()=>review(await act(a.toLowerCase(),{selection,names,target,brief:val('Brief'),music:val('Music'),...(a==='Story'?{confirmed:true}:{})})));
       });
       on('Arrange',async()=>{
         if(!await odConfirm('生成 AI 分镜？',
@@ -559,7 +564,7 @@ const Footage=(()=>{
       const move=(i,to)=>{
         if(i===to||!doc.clips[i]||!doc.clips[to])return;
         const rest=doc.clips.filter((_,j)=>i!==j);
-        commit({...doc,clips:[...rest.slice(0,to),doc.clips[i],...rest.slice(to)]},false);
+        commit({...doc,clips:MusicUI.snapClips([...rest.slice(0,to),doc.clips[i],...rest.slice(to)],to,doc,current.files)},false);
       };
       CutStudio.drag(root,insert,move);
       $$('[data-row]',root).forEach(row=>{

@@ -37,9 +37,14 @@ def read(P,pid):
 
 def settings(p):
     keys = ("packaging","aspect","style","style_custom","video_type","caption_variant","caption_style","pkg_over")
+    if "pace" in p or p.get("beat_cut"):
+        keys += ("pace","beat_cut")
+    if p.get("footage_motion_picks"):
+        keys += ("footage_motion_picks",)
     if p.get("footage_mutes"):
         keys += ("footage_mutes",)
-    return te._digest([p.get(k) for k in keys])
+    import music_map
+    return te._digest([p.get(k) for k in keys]+([music_map.version()] if p.get("beat_cut") or p.get("pace","natural")!="natural" else []))
 
 
 def revision(state,files,p):
@@ -86,7 +91,14 @@ def overview(P,pid,p,state,files):
     render=P.jload(folder/"ready.json",{}) or {}
     ready=(render.get("revision")==rev and (folder/"preview.mp4").is_file()
            and render.get("hash")==te._digest(P.jload(folder/"timeline.json")))
+    if ready and render.get("timing"):
+        timing=render["timing"]
+        audio={s["id"]:s for s in timing["sounds"]}
+        timeline={**timeline,"clips":timing["clips"],"rhythm":timing["rhythm"],
+                  "sounds":[audio.get(s["id"],s) for s in timeline["sounds"]]}
+    import motion_versions
     return {"revision":rev,"version":state["version"],"plan":state["plan"],"timeline":timeline,
+            "motion_versions":motion_versions.view(P,pid,p,state["plan"].get("motions",[]),footage=True),
             "mutes":p.get("footage_mutes",[]),"agent_enabled":True,
             "undo":len(state["history"]),"redo":len(state["redo"]),"files":files,"plan_issue":error,
             "history":[v["at"] for v in state["history"]],"ready":ready,"draft":render.get("draft","") if ready else "",
@@ -101,11 +113,24 @@ def propose(P,pid,p,files,old,body):
     if not isinstance(names,list) or not isinstance(selected,list):
         raise ValueError("请选择素材与片段")
     source={name:files[name] for name in names if name in files}
+    import music_director as md
+    import music_map
+    import rhythm
     gaps=[]
+    target=plan.number(body.get("target",0),0,21600) if act in ("local","story") else 0
+    pair=md.pool_music(P,pid,p,source,body) if act in ("local","story") and not selected else None
+    music=music_map.window(pair[1],target or pair[1]["duration"],loop=True) if pair else None
+    if act=="arrange" and old.get("sounds") and rhythm.setting(p)!="natural":
+        import pace_plan
+        times=plan.schedule(old,files,te.catalog(P),P.CANVAS[p["aspect"]])
+        music=pace_plan.footage_clock(P,pid,p,switches.footage_times(p,times))
+    if act in ("arrange","story"):
+        import rhythm
+        brief=plan.text(body.get("brief",""),2000)+rhythm.guidance(p)+md.brief(music)
     if act=="arrange":
         import cut_director
         doc=cut_director.arrange(old,files,te.catalog(P),p.get("video_type","vlog"),
-                                 plan.text(body.get("brief",""),2000),script_lines(P,pid,p),selected)
+                                 brief,script_lines(P,pid,p),selected)
     elif act=="pair":
         screen,voice=files[body["screen"]],files[body["voice"]]
         sounds=old.get("sounds",[])
@@ -134,11 +159,14 @@ def propose(P,pid,p,files,old,body):
                 raise ValueError("已有声音、动效或锁定项，请先勾选可重剪的画面")
             if any(c["id"] in selected and set(c.get("locks",[]))&{"video","audio"} for c in old["clips"]):
                 raise ValueError("已锁定画面或原声，请先单独解锁")
-            choice=select.story(source,target,kind,plan.text(body.get("brief",""),2000),script_lines(P,pid,p))
+            choice=select.story(source,target,kind,brief,script_lines(P,pid,p))
             gaps=choice["gaps"]
         else:
-            choice=select.local(source,target,kind)
+            adaptive=music and kind!="tutorial" and rhythm.setting(p) in ("auto","music","strong")
+            choice=(md.montage(source,target,music) if adaptive else None) or select.local(source,target,kind)
         doc=select.replace(old,selected,choice,prefer_new=act=="local")
+        if pair:
+            doc=md.attach(doc,pair)
     schedule=summary(doc,files,te.catalog(P),P.CANVAS[p["aspect"]])
     plan.protect(old,doc)
     return {"proposal":doc,"timeline":schedule,"gaps":gaps+schedule["warnings"]}
@@ -159,6 +187,10 @@ def execute(P,pid,body):
         return cut_agent.handle(P,pid,p,old,files,rev,body)
     if act in ("story","vision","arrange") and body.get("confirmed") is not True:
         raise ValueError("调用模型前需要确认发送内容")
+    if act=="motion-choice":
+        import motion_versions
+        motion_versions.choose(P,pid,body.get("choice"),footage=True)
+        return overview(P,pid,P.load(pid),state,files)
     if act=="switch":
         changed = switches.changed(p, body, old)
         if changed != p:
@@ -233,4 +265,6 @@ def pipeline(P,pid,st,action):
     if action=="push":
         st["draft"]=result["draft"]
         return "剪映草稿 "+result["draft"]
-    return f"素材剪辑预览 {result['timeline']['duration']:.2f} 秒"
+    import rhythm
+    note=rhythm.report(result["timeline"].get("rhythm"))
+    return f"素材剪辑预览 {result['timeline']['duration']:.2f} 秒"+(" · "+note if note else "")

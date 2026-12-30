@@ -214,7 +214,7 @@ async function jobDock() {
     el.id = 'jobDock';
     el.className = 'jobdock';
     el.innerHTML = '<div class="jd-head"><b></b><button class="btn sm" type="button" aria-label="关闭任务提示" title="关闭提示，任务继续运行">关闭</button></div><div class="jd-items"></div>';
-    document.body.appendChild(el);
+    (document.getElementById('odTaskCorner')||document.body).appendChild(el);
   }
   $('.jd-head b', el).textContent = '正在处理 ' + visible.length + ' 个任务';
   $('.jd-head button', el).onclick = () => {

@@ -132,7 +132,10 @@
   const cues=V._page_events?list(V._page_events):rows.map((_,i)=>[.3+i*1.6,'focus',i+1]);
   const building=cues.some(e=>e[1]==='reveal');
   const appear=rows.map((_,i)=>building?(cues.find(e=>e[1]==='reveal'&&e[2]>i)?.[0]??Infinity):0);
-  const ease=t=>1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
+  const ease=t=>window.ODMotion?.curve(V._movement,t)??1-Math.pow(1-Math.min(1,Math.max(0,t)),3);
+  const link=el(scene,'od-link');
+  link.style.cssText='position:absolute;height:4px;background:var(--ac);border-radius:4px;transform-origin:left center;pointer-events:none';
+  const names=entries.map(({row})=>row.querySelector('.entry'));
   const fit=()=>{
     root.querySelectorAll('.topic,.subject,.entry,.explain,.num').forEach(node=>{
       if(!node.clientWidth)return;
@@ -148,22 +151,53 @@
   function paint(local){
     const t=start+local;
     let focus=building?-1:0, previous=focus, changed=0;
-    for(const [at,action,k] of cues){
+    const hidden=new Set(), words=rows.map(r=>r.text);
+    let effect='',delay=.38;
+    for(const [at,action,k,label] of cues){
       if(at>t)break;
-      if(k-1!==focus){previous=focus;focus=k-1;changed=at}
+      if(action==='hold')continue;
+      if(action==='hide'){
+        hidden.add(k-1);
+        if(focus===k-1)focus=-1;
+        effect='';
+        continue;
+      }
+      if(['recall','reveal'].includes(action))hidden.delete(k-1);
+      if(['transform','replace'].includes(action))words[k-1]=label;
+      if(k-1!==focus||action!=='focus'){previous=focus;focus=k-1;changed=at}
+      effect=action;
+      delay=action==='simulate'?1.1:action==='trace'?.75:.38;
     }
-    const progress=ease((t-changed)/.38);
+    const progress=ease((t-changed)/delay);
+    const pair=focus>0&&['compare','connect'].includes(effect)&&!hidden.has(focus-1);
+    link.hidden=!(pair&&effect==='connect');
+    if(!link.hidden){
+      const a=entries[focus-1].row,b=entries[focus].row;
+      link.style.left=(keys.offsetLeft+a.offsetWidth*.94)+'px';
+      link.style.top=(keys.offsetTop+a.offsetTop+a.offsetHeight/2)+'px';
+      link.style.width=Math.max(0,(b.offsetTop-a.offsetTop)*progress)+'px';
+      link.style.transform='rotate(90deg)';
+    }
     root.dataset.current=String(focus+1);
     entries.forEach(({row,bar},i)=>{
       const a=ease((t-appear[i])/.31);
-      row.classList.toggle('on',i===focus);
+      const accent=i===focus||(pair&&i===focus-1);
+      row.classList.toggle('on',accent);
+      row.style.visibility=hidden.has(i)?'hidden':'visible';
+      if(names[i].textContent!==words[i])names[i].textContent=words[i];
+      names[i].style.transform=effect==='transform'&&i===focus?'scale('+(.65+.35*progress)+')':'none';
       row.classList.toggle('past',i<focus);
-      row.style.opacity=String(a*(report&&focus>=0&&i!==focus?.54:1));
+      row.style.opacity=String(a*(report&&focus>=0&&!accent?.54:1));
       if(bar)bar.style.transform='scaleX('+a+')';
       if(!journey)row.style.transform='translateY('+((1-a)*16)+'px)';
     });
     details.forEach((box,i)=>{
-      box.style.opacity=String(i===focus?progress:0);
+      if(!report)box.querySelector('.subject').textContent=words[i];
+      const compare=pair&&effect==='compare';
+      const active=i===focus||(compare&&i===focus-1);
+      box.style.top=compare?(i===focus?'58%':'19%'):'24%';
+      box.style.bottom=compare?(i===focus?'5%':'44%'):'10%';
+      box.style.opacity=String(active&&!hidden.has(i)?progress:0);
       box.style.transform='translateX('+((1-progress)*24)+'px)';
     });
     if(panel)panel.style.visibility=focus<0?'hidden':'visible';
@@ -182,7 +216,8 @@
       const pos=portrait?'offsetTop':'offsetLeft', size=portrait?'offsetHeight':'offsetWidth';
       token.style[portrait?'height':'width']=target[size]*.78+'px';
       token.style[portrait?'top':'left']=origin[pos]+(target[pos]-origin[pos])*progress+target[size]*.11+'px';
-      token.style.opacity=String(previous<0?progress:1);
+      token.style.transform=effect==='simulate'?'scale('+(1+.12*Math.sin(progress*Math.PI))+')':'none';
+      token.style.opacity=String(hidden.has(focus)?0:previous<0?progress:1);
     }
   }
   const clock={t:0};

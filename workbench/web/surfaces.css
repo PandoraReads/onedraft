@@ -57,7 +57,6 @@
 }
 #bdIngest #bdiGo .ict { color:inherit; }
 #bdIngest #bdiGo { min-width:88px; height:42px; padding:0 18px; }
-#ps-ai .aiadd-it:hover { border-color:var(--ring); }
 #draftBody .toolbar { flex-wrap:wrap;row-gap:10px; }
 
 :is(#draftBody > .toolbar,#reviewBody,#bdIngest) .seg {
@@ -107,4 +106,73 @@
 @media (max-width:900px) {
   #draftBody .toolbar .seg button, #bdIngest .seg button { padding-inline:9px; }
   #bdIngest .bdi-top { gap:6px; }
+}
+
+/* 连接和添加列表共用服务配色。安装、密钥和报错保留各自的语义色。 */
+#ps-ai [data-family] { --model:#536580; }
+#ps-ai :is([data-family=deepseek],[data-family=codebuddy],[data-family=doubao],[data-family=ark]) { --model:#285cbd; }
+#ps-ai :is([data-family=glm],[data-family=gemini],[data-family=iflow],[data-family=kiro]) { --model:#6042b5; }
+#ps-ai :is([data-family=claude],[data-family=amp],[data-family=droid]) { --model:#ae4b2c; }
+#ps-ai :is([data-family=codex],[data-family=openai],[data-family=trae],[data-family=auggie]) { --model:#10734f; }
+#ps-ai :is([data-family=kimi],[data-family=copilot],[data-family=cursor],[data-family=opencode]) { --model:#34426e; }
+#ps-ai :is([data-family=qwen],[data-family=bailian],[data-family=crush],[data-family=siliconflow]) { --model:#813aa1; }
+#ps-ai :is([data-family=minimax],[data-family=zcode],[data-family=aider]) { --model:#a73660; }
+#ps-ai :is([data-family=agy],[data-family=qoder],[data-family=openrouter]) { --model:#067184; }
+#ps-ai :is([data-family=goose],[data-family=cline]) { --model:#91590e; }
+
+#ps-ai :is(.aiprov,.aiadd-it) {
+  --model-ink:color-mix(in srgb,var(--model) 86%,#14182b);
+  --tint:10%;
+  --ring:var(--model-ink);
+  overflow-wrap:anywhere;
+  min-width:0;
+  background-image:linear-gradient(118deg,color-mix(in srgb,var(--model) var(--tint),transparent),color-mix(in srgb,var(--model) 3%,transparent));
+  border-color:color-mix(in srgb,var(--model) 27%,transparent);
+  transition:border-color .16s,box-shadow .16s;
+}
+[data-theme=studio] #ps-ai :is(.aiprov,.aiadd-it) {
+  --model-ink:color-mix(in srgb,var(--model) 29%,white);
+  --tint:32%;
+  border-color:color-mix(in srgb,var(--model-ink) 26%,transparent);
+}
+#ps-ai :is(.aiprov h3,.aiadd-it b) { color:var(--model-ink); }
+#ps-ai :is(.aiprov .mode-chip,.aiprov [data-aitest]) {
+  color:var(--model-ink);
+  background:color-mix(in srgb,var(--model-ink) 9%,transparent);
+  border:1px solid color-mix(in srgb,var(--model-ink) 20%,transparent);
+}
+#ps-ai :is(.aiprov:focus-within,.aiadd-it:hover,.aiadd-it:focus-visible) {
+  border-color:color-mix(in srgb,var(--model-ink) 64%,transparent);
+  box-shadow:inset 0 1px var(--glint),0 4px 14px -7px color-mix(in srgb,var(--model) 56%,transparent);
+}
+#ps-ai :is(.aiprov [data-aitest]:enabled:hover,.aiadd-it:active) {
+  color:white; background:var(--model); border-color:transparent;
+}
+#ps-ai .aiadd-it:active :is(b,span) { color:inherit; }
+#ps-ai .aiadd-group { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; margin:10px 0 2px; }
+#ps-ai .aiadd-group b { font-size:14px; }
+#ps-ai .aiadd-group span { font-size:12px; color:var(--quiet); }
+#ps-ai .aiadd-it { gap:6px; }
+#ps-ai .aiadd-it > span { color:var(--quiet); line-height:1.5; }
+#ps-ai .aiadd-title {
+  display:grid; grid-template-columns:16px minmax(0,1fr) auto; gap:6px;
+  align-items:start; width:100%; text-align:left;
+}
+#ps-ai .aiadd-check { color:#949caa; margin-top:3px; }
+#ps-ai .aiadd-check.added { color:#ea6c17; }
+#ps-ai .aiadd-title em {
+  padding:2px 6px; border-radius:20px;
+  font-size:11px; font-style:normal; font-weight:600;
+  color:var(--ok-ink); background:var(--ok-bg); white-space:nowrap;
+}
+#ps-ai .aiprov :is(.row,h3,label,input,.aikey) { min-width:0; max-width:100%; }
+#ps-ai .aiprov .row { flex-wrap:wrap; }
+#ps-ai .aiprov .aikey { white-space:normal; }
+#ps-ai .aiprov [data-aitest] { flex:none; }
+#ps-ai .aiprov .aiextra input[type=text] { background-color:var(--field); border-color:var(--edge); }
+#ps-ai #aiAddBtn { white-space:normal; height:auto; min-height:36px; }
+#ps-ai #aiAddBtn[aria-expanded=true] { color:var(--active-fg); background:var(--active-bg); }
+@media(min-width:901px) {
+  #ps-ai [data-kind=cli] :is(.aigrid,.aiextra) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #ps-ai [data-kind=cli] .aiextra button { justify-self:end; }
 }

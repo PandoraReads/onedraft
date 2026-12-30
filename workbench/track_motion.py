@@ -5,6 +5,10 @@ import re
 
 # Start and interval (seconds) of the existing template's entrance tweens.
 BOARDS = {"lesson-board", "transfer-board", "evidence-focus"}
+EXTENDED = {"lesson-board": ["replace","compare","connect","hide","recall","hold","transform"],
+            "transfer-board": ["trace","simulate","hide","recall","hold"],
+            "evidence-focus": ["compare","hide","recall","hold"]}
+OBJECTS = {"timeline","evidence-timeline","workflow-flow","phrase-gloss","compare-card"}
 STEPS = {
     **{name: ("items", .4, 1.4) for name in BOARDS},
     "recipe": ("items", 1.3, .9), "instruction-manual": ("steps", .6, .45),
@@ -18,12 +22,13 @@ STEPS = {
     "data-bar": ("bars", 1.3, .55), "timeline": ("events", 1.5, .8),
     "recap": ("items", 1.4, .7), "tool-card": ("features", 2.6, .45),
     "funnel": ("stages", 1, .8), "framework": ("items", 1.3, .8),
+    "phrase-gloss": ("pairs", .25, .44),
     "math-derive": ("steps", .5, 1), "chat-thread": ("messages", 1.5, .75),
 }
 PARTS = {"definition-card": ["术语", "释义", "例句"], "compare-card": ["左侧", "右侧", "结论"]}
 ANNOTATIONS = ["circle", "box", "highlight", "underline", "arrow", "label", "spotlight"]
 DIRECT = BOARDS | {"numbered-list", "boil-list", "brick-stack", "bo-checklist", "bo-timeline", "evidence-timeline"}
-LIMITS = {"bo-checklist":6, "bo-timeline":5, "evidence-timeline":6, "instruction-manual":9, "boil-list": 6, "numbered-list": 6, "brick-stack": 7, "assembly-steps": 6}
+LIMITS = {"bo-checklist":6, "bo-timeline":5, "evidence-timeline":6, "instruction-manual":9, "phrase-gloss": 3, "boil-list": 6, "numbered-list": 6, "brick-stack": 7, "assembly-steps": 6}
 
 
 def capabilities(layout, html=""):
@@ -39,8 +44,10 @@ def capabilities(layout, html=""):
     events = ANNOTATIONS if special else (["reveal"] if name in STEPS or name in PARTS else [])
     if name in BOARDS:
         modes = ["full","inset"] + (["overlay"] if name == "lesson-board" else [])
+    if name in OBJECTS:
+        events=events+["focus","hide","recall","compare","hold"]+(["replace"] if name in ("timeline","phrase-gloss") else [])
     if name == "numbered-list" or name in BOARDS:
-        events = events + ["focus"]
+        events = events + ["focus"] + EXTENDED.get(name,[])
     return {**({"resume":True} if "reveal" in events else {}), "modes": modes, "continuity": "events" if events else "hold",
             "events": events, "items": STEPS.get(name, ("",))[0], "parts": PARTS.get(name, []),
             "inputs": inputs, "targets": [] if fixed else ["image", "video", "aroll", "screen"],
@@ -139,7 +146,7 @@ def payload(shot, aligned, tokens, canvas, sequence=None, span=None):
     if sequence is not None:
         events, duration = sequence, span
     if name in BOARDS:
-        return {**data, "_page_events":[[at,e["action"],e["index"]] for at,e in events]}
+        return {**data, "_page_events":[[at,e["action"],e["index"],*([e["label"]] if e.get("label") else [])] for at,e in events]}
     if name == "screen-annotate" and events:
         marks = [annotation(event, at, min(duration, at + event["duration"]) if event.get("duration")
                             else next((t for t,_ in events[i+1:] if t>at), duration), canvas)
@@ -148,6 +155,8 @@ def payload(shot, aligned, tokens, canvas, sequence=None, span=None):
     points = markers(name, data)
     reveals = {e["index"]: at for at, e in events if e["action"] == "reveal"}
     focuses = [[at, e["index"]] for at, e in events if e["action"] == "focus"]
+    if name in OBJECTS and any(e["action"]!="reveal" for at,e in events):
+        data={**data,"_object_events":[[at,e["action"],e["index"],e.get("label","")] for at,e in events]}
     if not reveals and not focuses:
         return data
     # A partial cue list can keep the template's opening, but may never reveal later items early.

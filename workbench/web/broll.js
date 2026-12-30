@@ -50,7 +50,7 @@ async function renderMediaSettings(sec, activeTab) {
           <label class="f">素材密度（写导演稿时配几句）<select id="mdDensity">${(C.densities || ['少', '中', '多']).map((d) => `<option ${d === C.density ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
           <label class="f">素材站挑片方式<select id="mdPick"><option value="1" ${C.ai_pick ? 'selected' : ''}>AI 看预览帧挑最贴合的</option><option value="0" ${C.ai_pick ? '' : 'selected'}>用素材站排第一的</option></select></label>
         </div>
-        <p class="k">看帧挑片需在 AI 模型中开启，四轨还需在项目中勾选。勾选 Pexels / Pixabay 决定项目里「搜一批」调用哪家视频站（都勾选则两家合并交替展示）；Pexafy 用于项目里的「搜免费图片」。搜索结果缓存 24 小时。</p>
+        <p class="k">看帧挑片需配置看图模型。勾选 Pexels / Pixabay 决定项目里「搜一批」调用哪家视频站（都勾选则两家合并交替展示）；Pexafy 用于项目里的「搜免费图片」。搜索结果缓存 24 小时。</p>
         ${(() => {
           const AVP = C.ai_video_providers || [
             { id: 'openai', name: 'OpenAI 兼容', default_url: 'https://api.openai.com/v1', default_model: 'sora-2', key_url: 'https://platform.openai.com/api-keys' },

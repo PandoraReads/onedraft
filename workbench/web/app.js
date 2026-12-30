@@ -181,10 +181,49 @@ async function openNewProjectDialog(startMode) {
   };
 }
 
+const emptyProjectHTML = $('#projectDetail').innerHTML;
+async function archiveProject(pid, restore, button) {
+  if (button.disabled || state.pid !== pid) return;
+  const visible = () => $$('#projectList .pitem').map(el=>el.dataset.id);
+  const before = visible(), index = before.indexOf(pid);
+  const neighbors = index<0 ? [] : [...before.slice(index+1), ...before.slice(0,index).reverse()];
+  button.disabled = true;
+  try {
+    await api('/api/projects/'+encodeURIComponent(pid)+'/update', {archived:!restore});
+    toast(restore ? '已恢复到进行中' : '已归档，可在「历史项目」中查看');
+    if (state.pid !== pid) return loadProjects();
+    state.view = 'active';
+    if (restore) state.dashFilter = '';
+    await loadProjects(true);
+    if (state.pid !== pid) return;
+    if (!visible().length && state.dashFilter) {
+      state.dashFilter = '';
+      await loadProjects(true);
+      if (state.pid !== pid) return;
+    }
+    const ids = visible();
+    const next = restore ? pid : neighbors.find(id=>ids.includes(id)) || ids[0] || null;
+    await openProject(next);
+    $('#projectList .pitem.on')?.scrollIntoView({block:'nearest'});
+  } catch (error) {
+    toast(error.message,true);
+  } finally {
+    button.disabled = false;
+  }
+}
+
 async function openProject(pid) {
   state.pid = pid; LAST = ''; window.PRAW = []; window.BRSX = null; clearInterval(state.poll);
   $$('.pitem').forEach((el) => el.classList.toggle('on', el.dataset.id === pid));
+  if (!pid) {
+    state.selBlock = null;
+    state.selBlocks = [];
+    $('#projectDetail').innerHTML = emptyProjectHTML;
+    window.OD_AGENT?.sync();
+    return;
+  }
   await renderProject();
+  if (state.pid !== pid) return;
   state.poll = setInterval(async () => { if (!document.hidden && state.tab === 'projects' && state.pid === pid) await renderProject(true); }, 2500);
 }
 
@@ -225,7 +264,17 @@ async function renderProject(isPoll) {
   if (pid!==state.pid) return;
   if(projectData.project.mode==='footage'||Footage.active(pid))return Footage.open(pid,projectData);
   const D = projectData.track_lines ? {...projectData,script:{...projectData.script,lines:projectData.track_lines}} : projectData;
-  const sig = JSON.stringify([D.status, D.files, D.project, D.artifacts, D.src, D.script, D.layouts, D.layout_runs, D.tracks?.revision, D.captions, D.bilingual, LIB_VER]);   // D.src：原片时间轴；LIB_VER：自定义包装/版式增删后立即同步
+  const sig = JSON.stringify({files:D.files, project:D.project, revision:D.tracks?.revision,
+    content:[D.status,D.artifacts,D.src,D.script,D.layouts,D.motion_versions,D.layout_runs,D.captions,D.bilingual,LIB_VER]});   // D.src：原片时间轴；LIB_VER：自定义包装/版式增删后立即同步
+  // Publishing an AI candidate adds a file without committing the selected clip.
+  if (isPoll && !D.status.running && $('#projectDetail .script-studio .clip-editor') && LAST) {
+    const prior=JSON.parse(LAST);
+    const before=prior.files?.raw||[];
+    const added=D.files.raw.filter(name=>!before.includes(name));
+    if(added.length && before.every(name=>D.files.raw.includes(name)) &&
+        added.every(name=>/^ai_(image|video|motion)_/.test(name)) &&
+        prior.revision===D.tracks?.revision && JSON.stringify(D.project)===JSON.stringify(prior.project))return;
+  }
   if (isPoll && sig === LAST) return; LAST = sig; LAST_LIB_VER = LIB_VER;
   const p = D.project, st = D.status, portrait = p.aspect === '9x16', SCM = p.mode === 'screencast', TTSM = p.mode === 'tts', RWM = p.mode === 'rework';
   const samePid = window.__TL_PID === pid;
@@ -254,7 +303,7 @@ async function renderProject(isPoll) {
       toast('推送失败：' + (st.stages.push?.msg || '请查看处理记录'), true);
     }
   }
-  const music = LIB.audio.filter((a) => a.sub === 'music' && a.cache_file);
+  const music = LIB.audio.filter((a) => a.sub === 'music' && (a.cache_file || a.src_url));
   const looks = Object.keys(LIB.presets.looks || {}).filter((k) => !k.startsWith('_'));
   const scroll = $('#projectDetail').scrollTop;
   const vids = D.files.raw.filter((f) => /\.(mp4|mov|m4v|mkv|webm)$/i.test(f));
@@ -296,7 +345,7 @@ async function renderProject(isPoll) {
   // 下面这些是画时间线各行用的片段和说法，按模式和 TL.base 取
   const selOf = (kind, same) => (state.selBlock?.kind === kind && (!same || same(state.selBlock)) ? 'sel' : '');
   const gone = (f) => !!f && !D.files.raw.includes(f);   // 选过的文件不在素材池里了（改名 / 删了）
-  const LAB_MAIN = SCM ? '讲解录屏' : RWM ? '原片' : TTSM ? '配音' : '口播', LAB_SEG = RWM ? '原片内容' : SCM ? '录屏内容' : '口播内容', MAINWORD = mainName + (SCM || RWM ? '' : '视频');   // 「口播视频」「讲解录屏」「原片视频」
+  const LAB_MAIN = SCM ? '讲解录屏' : RWM ? '原片' : TTSM ? '配音' : '主口播', LAB_SEG = RWM ? '原片内容' : SCM ? '录屏内容' : '口播内容', MAINWORD = mainName + (SCM || RWM ? '' : '视频');   // 「口播视频」「讲解录屏」「原片视频」
   const TN = [], TG = (st.stages.transcribe || {}).name || '转写口播';
   if (TL.base === 'est') TN.push(`还没有逐句时间：块的位置是按字数估算的（预计全片约 ${Math.round(TL.total)} 秒）。${running ? '正在处理，' : `跑一次「${esc(TG)}」或「▶ 一键剪辑」，`}对齐以后就是真实时间。录屏位、素材现在就可以配，不用等。`);
   if (TL.base === 'src' && RWM) TN.push('还没有剪辑方案：点下面「✂ AI 生成剪辑方案」，AI 挑出值得保留的区间后，这里按保留区间逐句排列。');
@@ -310,7 +359,6 @@ async function renderProject(isPoll) {
     : TL.base === 'est' ? '还没转写对齐，时间戳是按字数估算的'
     : TL.base === 'src' ? `按${LAB_MAIN}自己的时间画 · 斜纹 = 加速 / 剪掉的区间，点开看原因`
     : TTSM ? '配音生成后按导演稿逐句排列' : '选好主素材、转写以后自动排列';
-  const POOLTIP = '点击预览，拖到轨道指派素材。';
   const tlFmt = TimelineUI.time;
   const referenceKey = 'onedraft_script_dim:' + pid;
   const tlLayerOn = k => k === 'script' ? sessionStorage.getItem(referenceKey) !== '1' : !(p.track_mutes || []).includes(k);
@@ -322,29 +370,32 @@ async function renderProject(isPoll) {
   const pvFirstScr = (() => { for (const k of Object.keys(p.screens || {})) { const arr = slotsOf(p.screens[k]); if (arr.length && arr[0].file && !gone(arr[0].file)) return arr[0].file; } return ''; })();
   const pvFinal = !st.source_dirty && D.artifacts.preview ? `${D.artifacts.preview}?v=${encodeURIComponent(st.stages.preview?.ended || '')}` : '';
   const pvMain = (TTSM ? [p.voice_audio] : [p.aroll, pvFirstScr]).find(f => f && !gone(f)) || '';
-  const CAM_LAB = { punch_in: '放大 1.15x', push_in: '缓推 1.12x', pull_out: '缓拉 1.0x' };
-  const PFXITEMS = TL.lines.filter((l) => l.aroll_fx).map((l) => ({ id: l.id, name: String(l.aroll_fx), a: TL.al[l.id] })).filter((x) => x.a);
-  const CAMFXITEMS = TL.lines.filter((l) => l.camera).map((l) => { const m = typeof l.camera === 'string' ? l.camera : (l.camera && l.camera.mode) || ''; return { id: l.id, mode: m, label: CAM_LAB[m] || m, a: TL.al[l.id] }; }).filter((x) => x.a && x.mode);
+  const PFXITEMS = TL.lines.filter((l) => l.aroll_fx).map((l) => ({ id: l.id, name: String(l.aroll_fx.name || l.aroll_fx), a: TL.al[l.id] })).filter((x) => x.a);
+  const CAMFXITEMS = TL.lines.filter(l => l.camera).map(l => {
+    const start=TL.al[l.id], last=l.camera.planned && TL.al[l.camera.until];
+    const a=start && last && last.span_end>start.span_end ? {...start,span_end:last.span_end} : start;
+    return {id:l.id, label:TimelineUI.cameraLabel(l.camera), a};
+  }).filter(x => x.a && x.label);
   const KWITEMS = []; TL.lines.forEach((l) => { const a = TL.al[l.id]; if (!a) return; const fx = (l.kw_fx && typeof l.kw_fx === 'object') ? l.kw_fx : {}; const marks = Array.isArray(l.marks) ? l.marks : []; const kws = Array.isArray(l.keywords) ? l.keywords : []; const words = [...new Set([...marks, ...kws, ...Object.keys(fx)].map((w) => String(w || '').trim()).filter(Boolean))]; words.forEach((word, idx) => { const val = fx[word] || {}; const hasFx = !!(val.huazi || val.anim_in || val.anim_loop || val.anim_out); KWITEMS.push({ id: l.id, word, val, hasFx, isMark: marks.includes(word), idx, count: words.length, a }); }); });
   const SFXITEMS = []; TL.lines.forEach((l) => { const a = TL.al[l.id]; if (!a || !Array.isArray(l.sfx)) return; l.sfx.forEach((name, idx) => { SFXITEMS.push({ id: l.id, name: String(name), idx, a }); }); });
   const CAPITEMS = Array.isArray(D.captions) ? D.captions.filter((c) => c && typeof c.start === 'number' && typeof c.end === 'number') : [];
   const PFXROW = D.script ? `<div class="tl-row tl-layer-row ${tlLayerOn('pfx') ? '' : 'tl-layer-off'}">${tlLabSw('pfx', '人物特效', '导演稿中的人物特效（aroll_fx）')}<div class="tl-lane">${PFXITEMS.map((x) => `<div class="tl-block tl-pfx ${selOf('pfx', (s) => s.id === x.id)}" style="left:${TL.pct(x.a.start).toFixed(2)}%;width:${Math.max(4, TL.pct(x.a.span_end) - TL.pct(x.a.start)).toFixed(2)}%" data-pfx="${esc(x.id)}" data-t0="${x.a.start}" title="${esc(x.id)} 人物特效：${esc(x.name)}"><b>${esc(x.name)}｜${esc(x.id)}</b></div>`).join('') || '<div class="tl-empty">导演稿暂无人物特效</div>'}</div></div>` : '';
   const CAMFXROW = (D.script && !TTSM && !SCM) ? `<div class="tl-row tl-layer-row ${tlLayerOn('camfx') ? '' : 'tl-layer-off'}">${tlLabSw('camfx', '出镜运镜', '口播画面缩放运镜（camera：硬切放大 / 缓推 / 缓拉），点选导演稿句子也可添加')}<div class="tl-lane">${CAMFXITEMS.map((x) => `<div class="tl-block tl-camfx ${selOf('camfx', (s) => s.id === x.id)}" style="left:${TL.pct(x.a.start).toFixed(2)}%;width:${Math.max(4, TL.pct(x.a.span_end) - TL.pct(x.a.start)).toFixed(2)}%" data-camfx="${esc(x.id)}" data-t0="${x.a.start}" title="${esc(x.id)} 出镜运镜：${esc(x.label)}（可拖到相邻句）"><b>${esc(x.label)}｜${esc(x.id)}</b></div>`).join('') || '<div class="tl-empty">暂无出镜运镜（点击上方导演稿句子即可给口播添加放大/推拉）</div>'}</div></div>` : '';
-  const KWROW = D.script ? `<div class="tl-row tl-layer-row ${tlLayerOn('kw') ? '' : 'tl-layer-off'}">${tlLabSw('kw', '关键词', '口播划重点（marks）与自动重点词（keywords），点击可配置花字与动画')}<div class="tl-lane">${KWITEMS.map((x) => { const span = Math.max(0.2, x.a.span_end - x.a.start); const seg = span / Math.max(1, x.count); const t0 = x.a.start + seg * x.idx; const wPct = Math.max(3.5, TL.pct(t0 + seg) - TL.pct(t0)); const fxDesc = x.hasFx ? [x.val.huazi && '花字:' + x.val.huazi, x.val.anim_in && '入场:' + x.val.anim_in, x.val.anim_loop && '循环:' + x.val.anim_loop, x.val.anim_out && '出场:' + x.val.anim_out].filter(Boolean).join(' · ') : '未配动画（点击下方设置花字/动画）'; return `<div class="tl-block tl-kw ${x.hasFx ? '' : 'tl-kw-plain'} ${selOf('kw', (s) => s.id === x.id && s.word === x.word)}" style="left:${TL.pct(t0).toFixed(2)}%;width:${wPct.toFixed(2)}%" data-kw-id="${esc(x.id)}" data-kw-word="${esc(x.word)}" data-t0="${t0}" title="${esc(x.id)} 关键词「${esc(x.word)}」${x.isMark ? '（你划的重点）' : '（自动重点词）'} · ${esc(fxDesc)}"><b>${x.hasFx ? '✦ ' : ''}${esc(x.word)}｜${esc(x.id)}</b></div>`; }).join('') || '<div class="tl-empty">口播稿与导演稿暂无重点词</div>'}</div></div>` : '';
+  const KWROW = D.script ? `<div class="tl-row tl-layer-row ${tlLayerOn('kw') ? '' : 'tl-layer-off'}">${tlLabSw('kw', '关键词', '口播划重点（marks）与自动重点词（keywords），点击可配置花字与动画')}<div class="tl-lane">${KWITEMS.map((x) => { const span = Math.max(0.2, x.a.span_end - x.a.start); const seg = span / Math.max(1, x.count); const t0 = x.a.start + seg * x.idx; const wPct = TL.pct(t0 + seg) - TL.pct(t0); const fxDesc = x.hasFx ? [x.val.huazi && '花字:' + x.val.huazi, x.val.anim_in && '入场:' + x.val.anim_in, x.val.anim_loop && '循环:' + x.val.anim_loop, x.val.anim_out && '出场:' + x.val.anim_out].filter(Boolean).join(' · ') : '未配动画（点击下方设置花字/动画）'; return `<div class="tl-block tl-kw ${x.hasFx ? '' : 'tl-kw-plain'} ${selOf('kw', (s) => s.id === x.id && s.word === x.word)}" style="left:${TL.pct(t0).toFixed(5)}%;width:${wPct.toFixed(5)}%" data-kw-id="${esc(x.id)}" data-kw-word="${esc(x.word)}" data-t0="${t0}" title="${esc(x.id)} 关键词「${esc(x.word)}」${x.isMark ? '（你划的重点）' : '（自动重点词）'} · ${esc(fxDesc)}"><b>${x.hasFx ? '✦ ' : ''}${esc(x.word)}｜${esc(x.id)}</b></div>`; }).join('') || '<div class="tl-empty">口播稿与导演稿暂无重点词</div>'}</div></div>` : '';
   const SFXROW = D.script ? `<div class="tl-row tl-layer-row ${tlLayerOn('sfx') ? '' : 'tl-layer-off'}">${tlLabSw('sfx', '音效', '导演稿中的音效（sfx）')}<div class="tl-lane">${SFXITEMS.map((x) => `<div class="tl-block tl-sfx ${selOf('sfx', (s) => s.id === x.id && s.name === x.name)}" style="left:${TL.pct(x.a.start + x.idx * 0.4).toFixed(2)}%;width:${Math.max(3.5, Math.min(8, TL.pct(x.a.span_end) - TL.pct(x.a.start))).toFixed(2)}%" data-sfx-id="${esc(x.id)}" data-sfx-name="${esc(x.name)}" data-t0="${x.a.start}" title="${esc(x.id)} 音效：${esc(x.name)}"><b>${esc(x.name)}｜${esc(x.id)}</b></div>`).join('') || '<div class="tl-empty">导演稿暂无音效</div>'}</div></div>` : '';
   const BI = (D.bilingual && typeof D.bilingual === 'object') ? D.bilingual : { enabled: false, lang: 'English', items: [], stale_count: 0 };
   const BI_ON = !!BI.enabled;
   const BI_ITEMS = Array.isArray(BI.items) ? BI.items : [];
   const BI_LANGS = ['English', '日本語', '한국어', '繁體中文', 'Español', 'Français', 'Deutsch'];
   const BI_IS_CUSTOM = !!(BI.lang && !BI_LANGS.includes(BI.lang));
-  const CAPROW = (CAPITEMS.length || D.script) ? `<div class="tl-row tl-layer-row ${tlLayerOn('cap') ? '' : 'tl-layer-off'}">${tlLabSw('cap', '字幕', '已生成的字幕（captions.json）')}<div class="tl-lane">${CAPITEMS.slice(0, 120).map((c, ci) => `<div class="tl-block tl-cap ${selOf('cap', (s) => s.i === ci)}" style="left:${TL.pct(c.start).toFixed(2)}%;width:${Math.max(1.2, TL.pct(c.end) - TL.pct(c.start)).toFixed(2)}%" data-cap="${ci}" data-t0="${c.start}" title="${tlFmt(c.start)} ${esc(c.text || '')}"><b>${esc(c.text || '')}</b></div>`).join('') || '<div class="tl-empty">还没生成字幕（跑完字幕步骤后显示）</div>'}</div></div>` : '';
-  const CAP2ROW = BI_ON ? `<div class="tl-row tl-layer-row ${tlLayerOn('cap2') ? '' : 'tl-layer-off'}">${tlLabSw('cap2', '译文字幕', `双语译文字幕（${BI.lang || 'English'}）`)}<div class="tl-lane">${BI_ITEMS.slice(0, 120).filter((x) => x && x.text).map((c) => `<div class="tl-block tl-cap2 ${c.stale ? 'is-stale' : ''} ${selOf('cap2', (s) => s.i === c.i)}" style="left:${TL.pct(c.start).toFixed(2)}%;width:${Math.max(1.2, TL.pct(c.end) - TL.pct(c.start)).toFixed(2)}%" data-cap2="${c.i}" data-t0="${c.start}" title="${tlFmt(c.start)} ${esc(c.text || '')}（原文：${esc(c.src || '')}）"><b>${esc(c.text || '')}</b></div>`).join('') || `<div class="tl-empty">已开启双语字幕（${esc(BI.lang || 'English')}），点上方「✨ AI 翻译字幕」即可生成</div>`}</div></div>` : '';
+  const CAPROW = (CAPITEMS.length || D.script) ? `<div class="tl-row tl-layer-row ${tlLayerOn('cap') ? '' : 'tl-layer-off'}">${tlLabSw('cap', '字幕', '已生成的字幕（captions.json）')}<div class="tl-lane">${CAPITEMS.map((c, ci) => `<div class="tl-block tl-cap ${selOf('cap', (s) => s.i === ci)}" style="left:${TL.pct(c.start).toFixed(5)}%;width:${Math.max(0, TL.pct(c.end) - TL.pct(c.start)).toFixed(5)}%" data-cap="${ci}" data-t0="${c.start}" title="${tlFmt(c.start)} ${esc(c.text || '')}"><b>${esc(c.text || '')}</b></div>`).join('') || '<div class="tl-empty">还没生成字幕（跑完字幕步骤后显示）</div>'}</div></div>` : '';
+  const CAP2ROW = BI_ON ? `<div class="tl-row tl-layer-row ${tlLayerOn('cap2') ? '' : 'tl-layer-off'}">${tlLabSw('cap2', '译文字幕', `双语译文字幕（${BI.lang || 'English'}）`)}<div class="tl-lane">${BI_ITEMS.filter((x) => x && x.text).map((c) => `<div class="tl-block tl-cap2 ${c.stale ? 'is-stale' : ''} ${selOf('cap2', (s) => s.i === c.i)}" style="left:${TL.pct(c.start).toFixed(5)}%;width:${Math.max(0, TL.pct(c.end) - TL.pct(c.start)).toFixed(5)}%" data-cap2="${c.i}" data-t0="${c.start}" title="${tlFmt(c.start)} ${esc(c.text || '')}（原文：${esc(c.src || '')}）"><b>${esc(c.text || '')}</b></div>`).join('') || `<div class="tl-empty">已开启双语字幕（${esc(BI.lang || 'English')}），点上方「✨ AI 翻译字幕」即可生成</div>`}</div></div>` : '';
   const BIBAR = (CAPITEMS.length && (window.__TL_BI_OPEN || BI_ON)) ? `<div class="tl-bi-bar" id="tlBiBar">
     <label class="tl-bi-sw"><input type="checkbox" id="tlBiToggle" ${BI_ON ? 'checked' : ''}><span>双语字幕</span></label>
     <select id="tlBiLang" class="tl-bi-sel" title="选择目标语言">${BI_LANGS.map((lg) => `<option value="${esc(lg)}" ${BI.lang === lg ? 'selected' : ''}>${esc(lg)}</option>`).join('')}<option value="__custom__" ${BI_IS_CUSTOM ? 'selected' : ''}>自定义语言…</option></select>
     <input type="text" id="tlBiLangCustom" class="tl-bi-custom" placeholder="输入语言名（如 泰语）" value="${BI_IS_CUSTOM ? esc(BI.lang) : ''}" ${BI_IS_CUSTOM ? '' : 'hidden'}>
     <button type="button" class="btn sm primary" id="tlBiTranslate" ${running ? 'disabled' : ''}>✨ ${BI.translated_count ? '重新全量翻译' : 'AI 翻译字幕'}</button>
-    ${BI.translated_count && BI.stale_count > 0 ? `<button type="button" class="btn sm" id="tlBiSync" ${running ? 'disabled' : ''} title="主字幕有更新或未翻译条目，只增量翻译变化项并保留手动修改">↻ 同步更新（${BI.stale_count} 条）</button>` : ''}
+    ${(BI.cached_langs||[]).includes(BI.lang) && BI.stale_count > 0 ? `<button type="button" class="btn sm" id="tlBiSync" ${running ? 'disabled' : ''} title="只翻译新增或已改动的主字幕，保留原文相同的手动译文">↻ 同步更新（${BI.stale_count} 条）</button>` : ''}
     ${BI_ON ? `<button type="button" class="btn sm" id="tlBiStyleBtn" title="前往剪辑设置调整译文字体、字号、颜色与双行间距">🎨 样式</button>` : ''}
     <span class="tl-bi-meta">${BI.translated_count ? `已译 ${BI.translated_count}/${BI.total_main} 条` : '尚未翻译'}${(BI.cached_langs || []).length > 1 ? ` · 已缓存 ${BI.cached_langs.length} 语种` : ''}</span>
   </div>` : '';
@@ -359,7 +410,7 @@ async function renderProject(isPoll) {
   const MAINDUR = TL.base === 'aligned' ? (RWM ? `剪成成片 ${TL.total.toFixed(1)}s${TL.src ? `（原片 ${TL.src.dur.toFixed(1)}s）` : ''}` : `决定全片长度 ${TL.total.toFixed(1)}s · 字幕按它逐字对齐`)
     : TL.base === 'est' ? `预计全片约 ${Math.round(TL.total)}s（按字数估算）` : TL.base === 'src' ? `${TL.total.toFixed(1)}s` : '';
   const MAINBLOCK = TTSM
-    ? `<div class="tl-block tl-voice ${selOf('aud', (s) => !s.row)}" data-main="1" data-aud="1" title="配音是基准轨：字幕和所有画面按它对齐"><b>配音（基准轨）</b><small>${p.voice_audio ? '自己的配音 · ' + esc(p.voice_audio) : 'AI 按口播稿配'}${MAINDUR ? ' · ' + MAINDUR : ''}</small></div>`
+    ? `<div class="tl-block tl-voice ${selOf('aud', (s) => !s.row)}" data-main="1" data-aud="1" title="配音是基准轨：字幕和所有画面按它对齐"><b>配音（基准轨）</b><small>${p.voice_audio ? '音频文件 · ' + esc(p.voice_audio) : 'AI 按口播稿配'}${MAINDUR ? ' · ' + MAINDUR : ''}</small></div>`
     : p.aroll && gone(p.aroll) ? `<div class="tl-block tl-voice tl-miss ${selOf('main')}" data-main="1" data-aroll="1"><b>${mainName}的文件不见了</b><small>${esc(p.aroll)} 不在素材池里：点这里重新选、把视频拖到这个块上，或把文件放回项目文件夹</small></div>`
     : p.aroll ? `<div class="tl-block tl-voice ${TL.base === 'src' ? 'tl-srcmain' : ''} ${selOf('main')}" data-main="1" data-aroll="1" title="基准轨：字幕和所有画面按它对齐"><b>${MAINWORD}（基准轨）</b><small>${esc(p.aroll)}${MAINDUR ? ' · ' + MAINDUR : ''}</small></div>`
     : `<div class="tl-block tl-drop ${selOf('main')}" data-main="1" data-aroll="1"><b>还没选${mainName}</b><small>把素材池里的视频拖到这个块上，或点这里选</small></div>`;
@@ -384,7 +435,7 @@ async function renderProject(isPoll) {
     : `<div class="tl-block ${p.camera ? 'tl-voice tl-miss' : 'tl-drop'} ${selOf('cam')}" data-cam="1"><b>${p.camera ? '摄像头文件不见了' : '摄像头小窗（可选）'}</b><small>${p.camera ? `${esc(p.camera)} 不在素材池里：点这里重新选、把视频拖到这个块上` : '有的话把视频拖到这个块上，或点这里选：做成小窗叠在录屏上'}</small></div>`;
   // 音频行：配音 + 素材模式的配音块可以换成自己的配音音频；其余模式的声音来自主素材，只是说明
   const bgmEffVol = p.bgm_volume_custom ? (p.bgm_volume || 0.22) : ((PK.bgm || {}).volume || p.bgm_volume || 0.22);
-  const AUDBLOCK = `<div class="tl-audrow"><div class="tl-block tl-aud ${TTSM ? selOf('aud', (s) => s.row) : ''}" data-aud="1"${TTSM ? ' data-voice="1" title="拖音频文件到这里 = 用自己的配音"' : ''}><b>${p.voice_audio ? '配音 · ' + esc(p.voice_audio) : TTSM ? 'AI 配音' : SCM ? '录屏原声' : RWM ? '原片原声' : '口播原声'}</b><small>${TTSM ? (p.voice_audio ? '用自己的配音，不再 AI 配音' : 'MiniMax 按口播稿配') : SCM ? '来自讲解录屏' : RWM ? '来自原片' : '来自口播视频'}${TL.base === 'none' ? '' : TL.est ? ' · ≈' + Math.round(TL.total) + 's' : ' · ' + TL.total.toFixed(1) + 's'}</small></div>${p.bgm ? `<div class="tl-block tl-aud tl-bgm"><b>BGM · ${esc(p.bgm)}</b><small>全程 ${Math.round(bgmEffVol * 100)}%</small></div>` : ''}</div>`;
+  const AUDBLOCK = `<div class="tl-audrow"><div class="tl-block tl-aud ${TTSM ? selOf('aud', (s) => s.row) : ''}" data-aud="1"${TTSM ? ' data-voice="1" title="拖音频文件到这里 = 用自己的配音"' : ''}><b>${p.voice_audio ? '配音 · ' + esc(p.voice_audio) : TTSM ? 'AI 配音' : SCM ? '录屏原声' : RWM ? '原片原声' : '口播原声'}</b><small>${TTSM ? (p.voice_audio ? '使用指定音频' : '按口播稿配音') : SCM ? '来自讲解录屏' : RWM ? '来自原片' : '来自口播视频'}${TL.base === 'none' ? '' : TL.est ? ' · ≈' + Math.round(TL.total) + 's' : ' · ' + TL.total.toFixed(1) + 's'}</small></div>${p.bgm ? `<div class="tl-block tl-aud tl-bgm"><b>BGM · ${esc(p.bgm)}</b><small>全程 ${Math.round(bgmEffVol * 100)}%</small></div>` : ''}</div>`;
   const tlSrcTools = () => {   // 原片时间轴（没有导演稿）时工具条上的统计：没有逐句素材可配，就不放素材那些按钮
     const s = TL.src || {}, fast = (s.cuts || []).filter((c) => c.v).length, cut = (s.removed || []).length;
     return '<span class="tl-count">原片 ' + TL.total.toFixed(0) + ' 秒' + ((s.segs || []).length ? ' · 转写 ' + s.segs.length + ' 句' : ' · 还没转写') + (fast ? ' · ' + fast + ' 段加速' : '') + (cut ? ' · 剪掉 ' + cut + ' 处' : '') + '</span>';
@@ -396,6 +447,11 @@ async function renderProject(isPoll) {
   const RWSTRIP = RWKEEP.length ? `<div class="rw-grid" style="background-size:${(RWSTEP / RWD * 100).toFixed(3)}% 100%"></div>` + RWKEEP.map(({ r, id }) =>
     `<button type="button" class="rw-keep ${state.selBlock?.kind === 'line' && state.selBlock?.id === id ? 'sel' : ''}" data-rw="${esc(id)}" style="left:${(r.start / RWD * 100).toFixed(2)}%;width:${Math.max(0.8, (r.end - r.start) / RWD * 100).toFixed(2)}%" title="${esc(id)} · ${esc(TL_ROLE[r.role] || r.role || '')} · 原片 ${r.start.toFixed(1)}–${r.end.toFixed(1)}s　${esc(r.why || '')}"><b>${esc(id)}</b><i>${esc(TL_ROLE[r.role] || r.role || '')}</i></button>`).join('') : '';
   if (window.tlTipHide) window.tlTipHide();   // 时间线悬停浮层挂在 body 上：整页重渲染前先收掉——离开项目页以后没有谁来关它
+  const poolCard = ({ f, aud }) => `
+        <div class="file ${f === p.aroll ? 'role-aroll' : ''} ${aud === 1 ? 'is-aud' : aud === 2 ? 'is-img' : ''}" draggable="true" role="button" tabindex="0" data-df="${esc(f)}" data-daud="${aud}" title="${esc(f)} · 点击预览，拖到轨道指派">
+          ${aud === 1 ? '<div class="audmark">♪</div>' : aud === 2 ? `<img src="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}" loading="lazy" draggable="false" alt="${esc(f)}">` : `<video src="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}#t=1" ${/\.mov$/i.test(f)?'poster="/api/projects/'+encodeURIComponent(pid)+'/source-poster?name='+encodeURIComponent(f)+'"':''} preload="metadata" muted></video>`}
+          <div class="nm">${f === p.aroll && !TTSM ? `<span class="role">${mainName}</span>` : ''}${f === p.voice_audio ? '<span class="role">配音</span>' : ''}${f === p.camera ? '<span class="role cam">摄像头</span>' : ''}${aud === 2 ? `<span class="role img">${/^(aiimg_|ai_image_)/.test(f) ? 'AI 配图' : '图片'}</span>` : ''}${scrUses(f).map((k) => `<span class="role scr">${esc(k)}</span>`).join('')}${esc(f)}</div>
+        </div>`;
   $('#projectDetail').innerHTML = `
   <div class="ph project-bar">
     ${TimelineUI.projectTitle(p.title)}
@@ -404,7 +460,7 @@ async function renderProject(isPoll) {
     <button class="btn primary" id="newProject">＋ 新建项目</button>
     <button class="btn" id="derive" ${done('preview') || done('timeline') ? '' : 'disabled title="先跑完一次再二创"'}>✨ 二创</button>
     <button class="btn" id="archive">${p.archived ? '↩ 恢复' : '🗂 归档'}</button>
-  </div><div class="ph" style="margin-top:-6px">
+  </div><div class="ph project-meta">
     <select class="chip chip-sel" id="phAspect" title="切换屏幕比例" ${running ? 'disabled' : ''}>
       <option value="9x16" ${portrait ? 'selected' : ''}>竖版 9:16</option>
       <option value="16x9" ${!portrait ? 'selected' : ''}>横版 16:9</option>
@@ -422,7 +478,7 @@ async function renderProject(isPoll) {
         ${styleOptions(p.style_custom ? p.style : '')}
       </select>
     </label>
-    ${D.script ? `<span class="chip">文案：${esc(D.script.topic)}（${D.script.lines.length} 句）</span>` : `<span class="chip">${SCM ? '没有文案' : '纯口播'}</span>`}
+    ${D.script ? `<span class="chip" title="${esc(D.script.topic||p.title)}">文案：${esc(D.script.topic||p.title)}（${D.script.lines.length} 句）</span>` : `<span class="chip">${SCM ? '没有文案' : '纯口播'}</span>`}
   </div>
   ${(() => {
     const pBanner = (key, cls, bsig, html) => isBannerDismissed(pid, key, bsig) ? ''
@@ -442,14 +498,9 @@ async function renderProject(isPoll) {
   })()}
 
   ${TimelineUI.workspace({
-    p, pack: PK, previewWarning: D.status?.preview_warning, timeline: TL, count: vids.length + imgs.length + auds.length, poolTools: TrackEditor.picker(D,running),
-    pool: `<div class="drop ${vids.length + auds.length + imgs.length ? 'has' : ''}" id="drop">${vids.length + auds.length + imgs.length ? `<div class="files">${[...vids.map((f) => ({ f, aud: 0 })), ...imgs.map((f) => ({ f, aud: 2 })), ...auds.map((f) => ({ f, aud: 1 }))].map(({ f, aud }) => `
-        <div class="file ${f === p.aroll ? 'role-aroll' : ''} ${aud === 1 ? 'is-aud' : aud === 2 ? 'is-img' : ''}" draggable="true" role="button" tabindex="0" data-df="${esc(f)}" data-daud="${aud}" title="${esc(f)} · 点击预览，拖到轨道指派">
-          ${aud === 1 ? '<div class="audmark">♪</div>' : aud === 2 ? `<img src="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}" loading="lazy" draggable="false" alt="${esc(f)}">` : `<video src="/files/projects/${encodeURIComponent(pid)}/raw/${encodeURIComponent(f)}#t=1" preload="metadata" muted></video>`}
-          <div class="nm">${f === p.aroll && !TTSM ? `<span class="role">${mainName}</span>` : ''}${f === p.voice_audio ? '<span class="role">配音</span>' : ''}${f === p.camera ? '<span class="role cam">摄像头</span>' : ''}${aud === 2 ? `<span class="role img">${f.startsWith('aiimg_') ? 'AI 配图' : '图片'}</span>` : ''}${scrUses(f).map((k) => `<span class="role scr">${esc(k)}</span>`).join('')}${esc(f)}</div>
-        </div>`).join('')}</div>` : ''}<div class="drophint" id="dropHint">拖入文件或点击导入 · <a href="#" id="openRaw">打开项目文件夹</a></div></div>
-      <div class="pooltip">${POOLTIP}</div>`,
-    captionTools: `${(!TTSM && (p.aroll || pvFirstScr)) ? `<button type="button" class="btn sm tl-tool-btn" id="tlAlignBtn" ${running ? 'disabled' : ''} title="只跑转写、对齐和字幕，快速读取精确时间戳">↻ 对齐时间轴</button>` : ''}${CAPITEMS.length ? `<button type="button" class="btn sm tl-tool-btn" id="tlPolishCap" ${running ? 'disabled' : ''} title="参考导演稿，用 AI 修正字幕里的错别字和专有名词（不改时间戳）">✨ AI 精修字幕</button><button type="button" class="btn sm tl-tool-btn ${BI_ON ? 'tl-bi-on' : ''}" id="tlBiBtn" title="开启或配置双语字幕轨与 AI 翻译">🌐 双语字幕${BI_ON ? ' · ' + esc(BI.lang || 'EN') : ''}</button>` : ''}`,
+    p, pack: PK, paceReport:D.status?.stages?.timeline?.state==='done'?D.status.pace_report:'', previewWarning: D.status?.preview_warning, timeline: TL, count: vids.length + imgs.length + auds.length,
+    pool: `<div class="drop ${vids.length + auds.length + imgs.length ? 'has' : ''}" id="drop">${vids.length + auds.length + imgs.length ? `<div class="files">${[...vids.map((f) => ({ f, aud: 0 })), ...imgs.map((f) => ({ f, aud: 2 })), ...auds.map((f) => ({ f, aud: 1 }))].map(poolCard).join('')}</div>` : ''}</div>`,
+    captionTools: `${(!TTSM && (p.aroll || pvFirstScr)) ? `<button type="button" class="btn sm tl-tool-btn" id="tlAlignBtn" ${running ? 'disabled' : ''} title="只跑转写、对齐和字幕，快速读取精确时间戳">↻ 对齐时间轴</button>` : ''}${CAPITEMS.length ? `<button type="button" class="btn sm tl-tool-btn" id="tlPolishCap" ${running ? 'disabled' : ''} title="参考导演稿校对字幕，并按口播时间复核断句">✨ AI 精修字幕</button><button type="button" class="btn sm tl-tool-btn ${BI_ON ? 'tl-bi-on' : ''}" id="tlBiBtn" title="开启或配置双语字幕轨与 AI 翻译">🌐 双语字幕${BI_ON ? ' · ' + esc(BI.lang || 'EN') : ''}</button>` : ''}`,
     tools: `${TL.base === 'src' ? tlSrcTools() : ''}${DirectorUI.tools(D)}${TrackEditor.preview(D,running)}`,
     notes: `${BIBAR}
       ${TN.map((t) => `<div class="tl-note">${t}</div>`).join('')}`,
@@ -464,7 +515,7 @@ async function renderProject(isPoll) {
       ${SFXROW}
       <div class="tl-row tl-mainrow tl-layer-row ${tlLayerOn('main') ? '' : 'tl-layer-off'} ${TL.base === 'src' ? 'tl-src' : ''}">${tlLabSw('main', LAB_MAIN, '基准轨：字幕和画面按它对齐')}<div class="tl-lane">${MAINBLOCK}${TLOV}</div></div>
       <div class="tl-row tl-layer-row ${tlLayerOn('bgcard') ? '' : 'tl-layer-off'}">${tlLabSw('bgcard', '背景卡', '全片动态背景卡：0%–100% 铺底 + 模拟视频框')}<div class="tl-lane">${BGCARDBLOCK}</div></div>
-      <div class="tl-row tl-layer-row ${tlLayerOn('aud') ? '' : 'tl-layer-off'}">${tlLabSw('aud', '音频', '原声 / 配音与背景音乐')}<div class="tl-lane">${AUDBLOCK}</div></div>`,
+      <div class="tl-row tl-layer-row ${tlLayerOn('aud') ? '' : 'tl-layer-off'}">${tlLabSw('aud', '音频', '原声 / 配音与背景音乐')}<div class="tl-lane">${AUDBLOCK}</div></div>${MusicUI.row(p.bgm && TL.total)}`,
     inspector: state.selBlock && window.tlInspHTML ? window.tlInspHTML(pid, p, D, TL, window.BRSX || null, running) : `<div class="tl-insp-empty">点选时间线上的片段，查看或调整内容。${TRACKROWS ? '<br>点击轨道空白处可新增片段。' : ''}</div>`
   })}
   ${RWM ? `<div class="card"><h3><span class="n">✂</span>AI 重剪这条成片</h3>
@@ -508,26 +559,22 @@ async function renderProject(isPoll) {
   <div class="card ps-card">
     <div class="ps-card-head">
       <h3><span class="n">4</span>剪辑设置${LIB?.private_preferences?'<button type="button" class="btn sm" data-od="preferences">剪辑偏好</button>':''}</h3>
-      <span class="ps-rerun-tip"><i class="ps-rerun-dot"></i>改完设置，从「渲染版式」重跑即可${SCM ? '；改「不说话的操作段」要从「粗剪」重跑' : ''}${TTSM ? '；改「配音音色 / 语速」要从「转写口播」重跑' : ''}</span>
+      <span class="ps-rerun-tip"><i class="ps-rerun-dot"></i>改完设置，从「渲染版式」重跑即可${SCM ? '；改「不说话的操作段」要从「粗剪」重跑' : ''}${TTSM ? '；换音色或语速后点「生成预览」，将重新配音并对齐' : ''}</span>
     </div>
     ${pkgSettingsHTML(p, PK, { other: `
-          ${TTSM ? `<label class="f">配音音色<select data-k="voice"><option value="">用设置里的默认音色${TTS_CFG.default_voice ? '（' + esc((VOICES.find((v) => v.id === TTS_CFG.default_voice) || {}).name || TTS_CFG.default_voice) + '）' : ''}</option>${VOICES.map((v) => `<option value="${esc(v.id)}" ${v.id === p.voice ? 'selected' : ''}>${esc(v.name || v.id)}</option>`).join('')}</select></label>
-          <label class="f">语速<select data-k="voice_speed">${[0.9, 1, 1.1, 1.2].map((x) => `<option value="${x}" ${Number(p.voice_speed || 1) === x ? 'selected' : ''}>${x === 1 ? '正常' : x + ' 倍'}</option>`).join('')}</select></label>` : ''}
+          ${TTSM ? ProjectVoice.controls(p,TTS_CFG,VOICES,running) : ''}
           <label class="f" ${TTSM ? 'hidden' : ''}>${SCM ? '摄像头美颜' : '美颜'}<select data-k="look"><option value="">不加</option>${looks.map((k) => `<option ${k === p.look ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></label>
-          <label class="f">背景音乐<div class="bgmrow"><select data-k="bgm"><option value="">不加</option>${music.map((a) => `<option ${a.name === p.bgm ? 'selected' : ''} data-src="/music/${encodeURIComponent(a.cache_file)}">${esc(a.name)}</option>`).join('')}</select><button type="button" class="bgmplay ${window.BGM && !BGM.paused ? 'on' : ''}" id="bgmPlay" title="试听选中的背景音乐">${window.BGM && !BGM.paused ? '❚❚ 停止' : '▶ 试听'}</button></div></label>
+          <label class="f">背景音乐<div class="bgmrow"><select data-k="bgm"><option value="">不加</option>${music.map((a) => `<option ${a.name === p.bgm ? 'selected' : ''} data-src="${esc(a.src_url || '/music/'+encodeURIComponent(a.cache_file))}">${esc(a.name)}</option>`).join('')}</select><button type="button" class="bgmplay ${window.BGM && !BGM.paused ? 'on' : ''}" id="bgmPlay" title="试听选中的背景音乐">${window.BGM && !BGM.paused ? '❚❚ 停止' : '▶ 试听'}</button><button type="button" class="bgmplay" id="odPickMusic">自动选曲</button></div></label>
           <label class="f">背景音乐音量<select data-k="bgm_volume"><option value="" ${!p.bgm_volume_custom ? 'selected' : ''}>按包装推荐（${Math.round((((PK.bgm || {}).volume || 0.22)) * 100)}%）</option>${[0.1, 0.15, 0.22, 0.3, 0.4].map((x) => `<option value="${x}" ${p.bgm_volume_custom && Number(p.bgm_volume) === x ? 'selected' : ''}>${Math.round(x * 100)}%</option>`).join('')}</select></label>
           ${SCM ? `<label class="f">不说话的操作段<select data-k="gap_keep"><option value="1.5" ${p.gap_keep == 1.5 ? 'selected' : ''}>超过 1.5 秒就加速</option><option value="3" ${p.gap_keep == 3 ? 'selected' : ''}>超过 3 秒才加速</option><option value="9999" ${p.gap_keep >= 9999 ? 'selected' : ''}>不加速，全部保留</option></select></label>`
-            : TTSM ? '' : `<label class="f">口播动效底色<select data-k="motion_transparent"><option value="1" ${p.motion_transparent !== false ? 'selected' : ''}>透明叠加口播（默认）</option><option value="0" ${p.motion_transparent === false ? 'selected' : ''}>实底（口播缩小屏）</option></select></label>
-          <label class="f">版式 / 录屏时口播小窗<select data-k="pip_on_broll"><option value="1" ${p.pip_on_broll ? 'selected' : ''}>显示</option><option value="0" ${!p.pip_on_broll ? 'selected' : ''}>不显示</option></select></label>`}
+            : TTSM ? '' : `<label class="f">口播动效底色<select data-k="motion_transparent"><option value="1" ${p.motion_transparent !== false ? 'selected' : ''}>透明叠加口播（默认）</option><option value="0" ${p.motion_transparent === false ? 'selected' : ''}>实底（口播缩小屏）</option></select></label>`}
 ` })}
       </div>
     </div>
 
-  ${(D.layouts.length || (D.fast && D.fast.length) || D.roughcut) ? `<div class="card">
-    ${D.layouts.length ? `<h3>渲染好的版式 <small style="font-weight:400;color:var(--soft)">（点击可更换版式或改文字）</small></h3><div class="thumbs">${D.layouts.map((f) => { const lid = f.replace(/\.(mp4|mov)$/i, ''), line = ((D.script || {}).lines || []).find((x) => x.id === lid), lay = line && (line.visual || {}).layout;
-      return `<div ${line ? `data-edit-layout="${esc(lid)}" style="cursor:pointer" title="点击修改 ${esc(lid)} 的版式与文案"` : ''}><video src="/files/projects/${encodeURIComponent(pid)}/work/layouts/${encodeURIComponent(f)}?v=${encodeURIComponent(st.stages.layouts?.ended || '')}#t=2.5" preload="metadata" muted loop onmouseenter="this.play()" onmouseleave="this.pause()"></video><div style="font-size:12px;color:var(--soft);display:flex;justify-content:space-between;align-items:center;gap:4px"><span>${esc(lid)}${lay ? ' · ' + esc(layoutLabel(lay)) : ''}</span>${line ? '<span style="color:var(--accent)">✎ 改版式</span>' : ''}</div></div>`; }).join('')}</div>` : ''}
+  ${MotionVersions.html(D.motion_versions,running)}
+  ${D.fast?.length ? `<div class="card">
     ${D.fast && D.fast.length ? `<details><summary>加速播放的操作段（${D.fast.length} 段，没有剪掉）</summary><table class="t"><tr><th>原片时间</th><th>原长</th><th>倍速</th></tr>${D.fast.map((c) => `<tr><td>${c.src_start.toFixed(1)}–${c.src_end.toFixed(1)}s</td><td>${(c.src_end - c.src_start).toFixed(1)} 秒</td><td>${c.speed}×</td></tr>`).join('')}</table></details>` : ''}
-    ${D.roughcut ? `<details><summary>粗剪剪掉了什么（${D.roughcut.removed.length} 处）</summary><table class="t"><tr><th>原片时间</th><th>原因</th><th>内容</th></tr>${D.roughcut.removed.map((r) => `<tr><td>${r.start.toFixed(1)}–${r.end.toFixed(1)}s</td><td>${esc(r.reason)}</td><td>${esc(r.text)}</td></tr>`).join('')}</table></details>` : ''}
   </div>` : ''}`;
   $('#projectDetail').scrollTop = scroll;
   const lg = $('#log'); if (lg) lg.scrollTop = lg.scrollHeight;
@@ -539,6 +586,7 @@ async function renderProject(isPoll) {
     el?.remove();
   });
   // 12-11 背景音乐试听：点「试听」播放当前选中的那首；试听时换一首，会直接切过去播放
+  MusicUI.bind($('#projectDetail'),pid,TL.total,false);
   { const sel = $('select[data-k="bgm"]'), btn = $('#bgmPlay');
     if (sel && btn) {
       window.BGM ||= new Audio(); BGM.volume = 0.7;
@@ -553,13 +601,16 @@ async function renderProject(isPoll) {
   if (window.tlBindMultiSelect) window.tlBindMultiSelect();
   $$('select[data-k]').forEach((s) => s.onchange = async () => {
     const k = s.dataset.k;
+    if(TTSM && ['voice','voice_audio','voice_speed'].includes(k)){
+      const provider=_M.tts_providers?.find(item=>item.id===TTSP)?.name||TTSP;
+      return ProjectVoice.change(pid,p,s,provider);
+    }
     let payload;
-    if (k === 'pip_on_broll') payload = { pip_on_broll: s.value === '1', pip_on_broll_forced: true };
-    else if (k === 'motion_transparent') payload = { motion_transparent: s.value === '1' };
+    if (k === 'motion_transparent') payload = { motion_transparent: s.value === '1' };
     else if (k === 'bgm_volume') payload = s.value === '' ? { bgm_volume: 0.22, bgm_volume_custom: false } : { bgm_volume: Number(s.value), bgm_volume_custom: true };
     else {
       let v = s.value;
-      if (k === 'gap_keep' || k === 'voice_speed') v = Number(v);
+      if (k === 'gap_keep') v = Number(v);
       payload = { [k]: v };
     }
     await api(`/api/projects/${encodeURIComponent(pid)}/update`, payload); LAST = ''; renderProject();
@@ -629,38 +680,49 @@ async function renderProject(isPoll) {
     const from = st.order.indexOf(b.dataset.from); const stages = st.order.slice(from).filter((s) => s !== 'push');
     await api(`/api/projects/${encodeURIComponent(pid)}/run`, { stages: stages.length ? stages : ['push'] }); LAST = ''; renderProject();
   });
-  $('#archive').onclick = async () => { await api(`/api/projects/${encodeURIComponent(pid)}/update`, { archived: !p.archived }); toast(p.archived ? '已恢复到进行中' : '已归档，可以在左下角「历史项目」里找到'); LAST = ''; await loadProjects(); renderProject(); };
+  $('#archive').onclick = event => archiveProject(pid, p.archived, event.currentTarget);
   $('#derive').onclick = () => deriveDialog(p);
   $('#openFootage').onclick=()=>Footage.open(pid,D);
   if ($('#openDirector') && D.draft_id) $('#openDirector').onclick = () => { showTab('drafts'); openWriter(D.draft_id, 'director'); };
-  $('#openRaw').onclick = async (e) => { e.preventDefault(); const r = await api(`/api/projects/${encodeURIComponent(pid)}/open`, {}); toast('已打开：' + r.path); };
   $$('[data-edit-layout]', $('#projectDetail')).forEach((el) => el.onclick = () => openLineLayout(pid, p, D, el.dataset.editLayout, running));
+  MotionVersions.bind($('#projectDetail'),D.motion_versions,async choice=>{
+    await api('/api/projects/'+encodeURIComponent(pid)+'/motion-choice',choice);
+    if(state.pid===pid)await renderProject();
+  });
   const drop = $('#drop');
   // 12-20 拖入和「点框选文件」走同一个入口。raw/ 里是素材原件，接口对同名文件是直接覆盖，所以先问一句
-  const uploadFiles = async (files) => {
-    const list = [...files]; if (!list.length) return;
-    const dup = list.filter((f) => D.files.raw.includes(f.name));
+  const uploadFiles = async (list) => {
+    const dup = list.filter(f => $$('.file',drop).some(card=>card.dataset.df===f.name));
     if (dup.length && !await odConfirm('覆盖同名素材？', `${dup.map(f => `「${f.name}」`).join('、')} 已在项目中。覆盖后无法找回原文件。`, '覆盖文件', {danger:true})) return;
     for (const f of list) {
-      const hint = $('#dropHint'); if (hint) hint.textContent = `正在上传 ${f.name}（${(f.size / 1e6).toFixed(0)} MB）……`;
+      const hint = $('#dropHint', drop.closest('.pool-card')); if (hint) hint.textContent = `正在上传 ${f.name}（${(f.size / 1e6).toFixed(0)} MB）……`;
       const r = await fetch(`/api/projects/${encodeURIComponent(pid)}/upload?name=${encodeURIComponent(f.name)}`, { method: 'POST', body: f });
       if (!r.ok) return toast(`「${f.name}」上传失败（${r.status}）`, true);
     }
     toast(`已上传 ${list.length} 个文件`); LAST = ''; renderProject();
   };
   const pick = document.createElement('input'); pick.type = 'file'; pick.multiple = true; pick.hidden = true; drop.appendChild(pick);
-  drop.onclick = (e) => { if (e.target.closest('.file, a, button, input')) return; pick.click(); };   // 点在素材卡 / 链接上不算
-  pick.onchange = () => { uploadFiles(pick.files); pick.value = ''; };
-  drop.ondragover = (e) => { e.preventDefault(); drop.classList.add('over'); };
-  drop.ondragleave = () => drop.classList.remove('over');
-  drop.ondrop = (e) => { e.preventDefault(); drop.classList.remove('over'); uploadFiles(e.dataTransfer.files); };
+  TimelineUI.bindPool(drop.closest('.pool-card'), pid, pick, uploadFiles);
   // 12-20 素材卡可以拖：拖到时间线的块上完成指派（录屏位 / 主素材 / 摄像头 / 配音音频 / 素材句），各块的 drop 在下面各自绑定
-  $$('#drop .file').forEach((card) => {
-    card.addEventListener('dragstart', (e) => {
-      e.dataTransfer.setData('text/plain', card.dataset.df);
-      e.dataTransfer.setData('application/x-od-assign', card.dataset.daud);
-      e.dataTransfer.effectAllowed = 'copyMove';
-    });
+  drop.addEventListener('dragstart', e=>{
+    const card=e.target.closest('.file');
+    if(!card)return;
+    e.dataTransfer.setData('text/plain',card.dataset.df);
+    e.dataTransfer.setData('application/x-od-assign',card.dataset.daud);
+    e.dataTransfer.effectAllowed='copyMove';
+  });
+  const desk = drop.closest('.script-studio');
+  desk.addEventListener('project-asset', e=>{
+    const {file:f,type}=e.detail;
+    if($$('.file',drop).some(el=>el.dataset.df===f))return;
+    if(!$('.files',drop))drop.insertAdjacentHTML('afterbegin','<div class="files"></div>');
+    drop.classList.add('has');
+    $('.files',drop).insertAdjacentHTML('afterbegin',poolCard({f,aud:type==='image'?2:0}));
+    $('.pool-card .cut-count',desk).textContent=$$('.file',drop).length;
+    $('#tlRawMode',desk).disabled=false;
+    const select=$('#tlInsp .clip-editor #trSource',desk);
+    if(select && (type==='video'||$('#clipOnline',desk)))select.add(new Option(f,f));
+    drop.scrollTop=0;
   });
   // 12-20 时间线画布绑定（12-21 起四种模式都进来）
   if (TL) {
@@ -1063,9 +1125,50 @@ async function renderProject(isPoll) {
           } catch (ex) { toast(ex.message, true); bgBtn.disabled = false; }
           return;
         }
+        const removeWord = e.target.closest('[data-remove-keyword], [data-lfx="delete"][data-kind="kw_fx"]');
+        if (removeWord) {
+          const {id, word, removeKeyword} = removeWord.dataset;
+          const buttons = $$('[data-remove-keyword], [data-lfx="delete"][data-kind="kw_fx"]', insp);
+          buttons.forEach(b => b.disabled = true);
+          try {
+            const r = await api(`/api/projects/${encodeURIComponent(pid)}/tracks`, {
+              act:'remove_keyword', id, word:removeKeyword || word, revision:D.tracks.revision
+            });
+            if (state.pid !== pid) return;
+            if (state.selBlock?.kind === 'kw' && state.selBlock.id === id) state.selBlock = {kind:'line', id};
+            toast(r.synced ? '已移除重点样式并同步导演稿' : r.linked ? '项目已更新，关联导演稿未匹配，已保留原稿' : '已移除重点样式，字幕保留');
+            LAST = '';
+            await renderProject();
+          } catch (err) { toast(err.message, true); }
+          finally { buttons.forEach(b => b.disabled = false); }
+          return;
+        }
         const lfx = e.target.closest('[data-lfx]');
         if (lfx) {
           const act2 = lfx.dataset.lfx, kind = lfx.dataset.kind, lid = lfx.dataset.id;
+          if (['save','apply-all'].includes(act2) && ['kw_fx','cap','cap2'].includes(kind)) {
+            const bar = lfx.closest('.tl-kw-bar');
+            const fields = $$('select[data-text-effect]',bar);
+            if (fields.length!==4) return toast('请重新打开片段',true);
+            const track = kind==='kw_fx' ? 'kw' : kind;
+            const label = {kw:'关键词',cap:'主字幕',cap2:'译文字幕'}[track];
+            const all = act2==='apply-all';
+            const buttons = $$('button',bar);
+            buttons.forEach(b=>b.disabled=true);
+            try {
+              const r = await api(`/api/projects/${encodeURIComponent(pid)}/tracks`,{
+                act:'text_fx',track,scope:all?'all':'one',revision:D.tracks.revision,
+                id:lid,word:lfx.dataset.word,index:track==='kw'?undefined:Number(lfx.dataset.i),
+                value:Object.fromEntries(fields.map(s=>[s.dataset.textEffect,s.value]))
+              });
+              if (state.pid!==pid) return;
+              toast(all ? `已应用到${label}轨的 ${r.count} 个片段` : `已保存这条${label}的动画`);
+              LAST = '';
+              await renderProject();
+            } catch (err) { toast(err.message,true); }
+            finally { buttons.forEach(b=>b.disabled=false); }
+            return;
+          }
           if (act2 === 'jump-dir' && D.draft_id) { showTab('drafts'); openWriter(D.draft_id, 'director'); return; }
           if (act2 === 'polish-cap') {
             lfx.disabled = true; lfx.textContent = '精修中…';
@@ -1138,22 +1241,9 @@ async function renderProject(isPoll) {
             const body = { id: lid, kind, act: act2, name: lfx.dataset.name || '', old: lfx.dataset.old || '', word: lfx.dataset.word || '', to_id: lfx.dataset.to || '' };
             if (act2 === 'save') {
               body.act = 'set';
-              if (kind === 'kw_fx') {
-                const val = {};
-                const hz = ($('#kwHuazi', insp) || {}).value?.trim() || '';
-                const ai = ($('#kwIn', insp) || {}).value?.trim() || '';
-                const al = ($('#kwLoop', insp) || {}).value?.trim() || '';
-                const ao = ($('#kwOut', insp) || {}).value?.trim() || '';
-                if (hz) val.huazi = hz;
-                if (ai) val.anim_in = ai;
-                if (al) val.anim_loop = al;
-                if (ao) val.anim_out = ao;
-                body.value = val;
-              } else {
-                const inp = $('#lfxVal', insp);
-                body.name = inp ? inp.value.trim() : '';
-                if (!body.name) return toast('请先选择或输入名称', true);
-              }
+              const inp = $('#lfxVal', insp);
+              body.name = inp ? inp.value.trim() : '';
+              if (!body.name) return toast('请先选择或输入名称', true);
             }
             const r = await api(`/api/projects/${encodeURIComponent(pid)}/line-fx`, body);
             if (act2 === 'delete') state.selBlock = null;
@@ -1368,6 +1458,7 @@ async function renderLib() {
   const isCurrent = () => request === libraryRequest && state.tab === 'library' && sub === state.sub;
   if (!await refreshLib(false, isCurrent) || !isCurrent()) return;
   const body = $('#libBody');
+  if (sub === 'motion-storage') return MotionStorage.library(body);
   if (sub === 'layouts') return renderLayouts(body);
   if (sub === 'packaging') return renderPackages(body);
   if (sub === 'bgcards') return renderBgCards(body);
@@ -1376,6 +1467,7 @@ async function renderLib() {
       const playSrc = a.src_url || (a.cache_file ? `/music/${encodeURIComponent(a.cache_file)}` : '');
       return `<div class="li"><button class="play" ${playSrc ? '' : 'disabled'} data-src="${esc(playSrc)}" title="${playSrc ? '试听' : '本机缓存里没有，在剪映里用一次即可'}">▶</button>
       <div class="meta"><b>${esc(a.name)}${a.custom ? ' <span class="chip" style="margin-left:6px">自定义</span>' : ''}</b><span>${a.custom ? (a.uploaded_at ? '上传于 ' + esc(a.uploaded_at) : '本地上传') : `ID ${esc(a.id)} · 用过 ${a.drafts?.length || 0} 次${a.vip === '1' ? ' · 会员' : ''}${a.cache_file ? '' : ' · <b style="display:inline;color:var(--err)">未缓存</b>'}`}</span></div>
+      ${a.sub==='music'&&playSrc?`<button class="btn sm" type="button" data-music-info="${esc(a.id)}">分析节奏</button>`:''}
       ${a.custom ? `<button type="button" class="btn sm danger" data-aud-del="${esc(a.id)}">删除</button>` : ''}</div>`;
     }).join('')}</div>`;
     const aud = LIB.audio.slice().sort((a, b) => (b.custom ? 1 : 0) - (a.custom ? 1 : 0) || (b.drafts?.length || 0) - (a.drafts?.length || 0));
@@ -1386,6 +1478,7 @@ async function renderLib() {
     body.innerHTML = sec('背景音乐', aud.filter((a) => a.sub === 'music'), topBtns) + sec('音效', aud.filter((a) => a.sub === 'sound_effect'));
     const player = new Audio();
     $$('.play', body).forEach((b) => b.onclick = () => { if (player.src.endsWith(b.dataset.src) && !player.paused) { player.pause(); b.textContent = '▶'; return; } $$('.play', body).forEach((x) => x.textContent = '▶'); player.src = b.dataset.src; player.play(); b.textContent = '❚❚'; player.onended = () => (b.textContent = '▶'); });
+    MusicUI.library(body);
     $$('[data-aud-del]', body).forEach((b) => b.onclick = async () => {
       if (!await odConfirm('删除音频？', '这条自定义音频将从素材库中移除。', '删除音频', {danger:true})) return;
       b.disabled = true;
@@ -1477,20 +1570,24 @@ async function renderLib() {
     const cur = T.types.find((t) => t.type === state.jyType) || T.types[0];
     const R = await api('/api/jy-assets?type=' + cur.type);
     const q = state.jyQ.trim().toLowerCase();
-    const items = R.items.filter((h) => !q || (h.title || '').toLowerCase().includes(q) || String(h.id).includes(q));
+    if (!isCurrent()) return;
+    const people = cur.type===8;
+    const downloaded = R.items.filter(h=>h.downloaded);
+    const pool = people&&state.onlyDownloaded?downloaded:R.items;
+    const items = pool.filter((h) => !q || (h.title || '').toLowerCase().includes(q) || String(h.id).includes(q));
     const wide = [19, 13, 7, 12, 6, 48].includes(cur.type);   // 横向预览图
     state.picks ||= new Map();   // 12-10 选中要「添加至草稿」的素材：key = 类型|ID
     const pk = (h) => `${cur.name}|${h.id}`;
     const card = (h) => `<div class="tcard ${state.picks.has(pk(h)) ? 'picked' : ''}" data-copy="${esc(h.id)}" data-pk="${esc(pk(h))}" title="点一下复制 ID">
       <button class="tpick" data-pick="${esc(h.id)}" title="选中，之后可以「添加至草稿」">${state.picks.has(pk(h)) ? '✓ 已选' : '＋ 选中'}</button>
       <div class="timg">${h.img ? `<img src="${esc(h.img)}" data-raw="${esc(h.raw || '')}" referrerpolicy="no-referrer" loading="lazy" onerror="if(this.dataset.raw&&this.src!==this.dataset.raw){this.src=this.dataset.raw}else{this.parentNode.classList.add('bad');this.remove()}">` : ''}<span class="noimg">暂无预览图</span></div>
-      <b>${h.sub ? `<i class="subtag">${esc(h.sub)}</i>` : ''}${esc(h.title)}</b><span>${h.vip ? '会员 · ' : ''}ID ${esc(h.id)}</span></div>`;
+      <b>${h.downloaded?'<i class="subtag">已下载</i>':''}${h.sub ? `<i class="subtag">${esc(h.sub)}</i>` : ''}${esc(h.title)}</b><span>${h.vip ? '会员 · ' : ''}ID ${esc(h.id)}</span></div>`;
     const PAGE = 120; let shown = PAGE;
     const withImg = items.filter((h) => h.img).length;
     body.innerHTML = `<div class="stylebar">${T.types.map((t) => `<button class="schip ${t.type === cur.type ? 'on' : ''}" data-jy="${t.type}">${esc(t.name)} <span style="color:var(--soft);font-weight:600">${t.n}</span></button>`).join('')}</div>
       ${T.busy ? '<div class="banner run">正在后台读取剪映素材库（第一次要几十秒），稍后点右边的「刷新」。</div>' : ''}
       <div class="banner warn" id="thumbBanner" ${!T.busy && (!items.length || withImg < items.length * .5) ? '' : 'hidden'}>${items.length ? `「${esc(cur.name)}」大部分还没有预览图` : `还没有读到「${esc(cur.name)}」`}：打开剪映，把对应面板的各个分类点一遍，再点右边的「刷新」。取到过一次的图会存在本机。</div>
-      <div class="toolbar"><input type="text" id="jyQ" placeholder="搜名字或 ID" value="${esc(state.jyQ)}" style="max-width:260px"><span style="color:var(--soft)">${items.length} 个</span><span style="flex:1"></span><button class="btn" id="refreshThumbs">↻ 刷新</button></div>
+      <div class="toolbar"><input type="text" id="jyQ" placeholder="搜名字或 ID" value="${esc(state.jyQ)}" style="max-width:260px"><span style="color:var(--soft)">${items.length} 个</span>${people?`<label><input type="checkbox" id="showDownloaded" ${state.onlyDownloaded?'checked':''}> 仅已下载（${downloaded.length}）</label>`:''}<span style="flex:1"></span><button class="btn" id="refreshThumbs">${people?'同步剪映下载':'刷新'}</button></div>
       <div class="tgrid ${wide ? 'wide' : ''}" id="jyGrid">${items.slice(0, shown).map(card).join('')}</div>
       <div class="row" style="justify-content:center;margin-top:16px"><button class="btn" id="jyMore" ${items.length > shown ? '' : 'hidden'}>再显示 ${PAGE} 个</button></div>`;
     const byId = new Map(items.map((h) => [String(h.id), h]));
@@ -1504,7 +1601,18 @@ async function renderLib() {
     $('#jyMore').onclick = () => { $('#jyGrid').insertAdjacentHTML('beforeend', items.slice(shown, shown + PAGE).map(card).join('')); shown += PAGE; $('#jyMore').hidden = items.length <= shown; bind(); };
     $$('[data-jy]', body).forEach((b) => b.onclick = () => { state.jyType = +b.dataset.jy; state.jyQ = ''; renderLib(); });
     $('#jyQ').onkeydown = (e) => { if (e.key === 'Enter') { state.jyQ = e.target.value; renderLib(); } };
-    $('#refreshThumbs').onclick = async () => { const r = await api('/api/thumbs/refresh', {}); renderLib(); toast(`读到 ${r.n} 个可用的预览图`); };
+    if(people) $('#showDownloaded').onchange=e=>{state.onlyDownloaded=e.target.checked;renderLib();};
+    $('#refreshThumbs').onclick = async e => {
+      const b=e.currentTarget;
+      b.disabled=true;
+      b.textContent='正在同步…';
+      try {
+        const r=await api('/api/thumbs/refresh',{});
+        if(isCurrent()) await renderLib();
+        toast(people?`已收录 ${r.people} 款已下载人物特效，${r.free} 款可供导演自动选用`:`读到 ${r.n} 个可用的预览图`);
+      } catch(err){toast(err.message,true);}
+      finally{b.disabled=false;b.textContent=people?'同步剪映下载':'刷新';}
+    };
     return;
   }
   if (sub === 'patterns') {
@@ -1541,7 +1649,7 @@ function pickBar() {
     ${state.tab === 'library' && TalkPreview.selection().length >= 2 ? '<button class="btn sm" id="pkSequence">连播已选</button>' : ''}
     <button class="btn sm ghost" id="pkClear">清空</button><button class="btn primary" id="pkAdd">添加至草稿</button>`;
   if ($('#pkSequence')) $('#pkSequence').onclick = TalkPreview.playlist;
-  $('#pkClear').onclick = () => { state.picks.clear(); $$('.lcard.picked').forEach((c) => { c.classList.remove('picked'); const b = $('.tpick', c); if (b) b.textContent = '＋ 选中'; }); const sp = $('#spick'); if (sp) { sp.classList.remove('primary'); sp.textContent = '＋ 选中这个风格'; } $$('.tcard.picked').forEach((c) => { c.classList.remove('picked'); const b = $('.tpick', c); if (b) b.textContent = '＋ 选中'; }); pickBar(); };
+  $('#pkClear').onclick = () => { state.picks.clear(); $$('.lcard.picked').forEach((c) => { c.classList.remove('picked'); const b = $('.tpick', c); if (b) b.textContent = '＋ 选中'; }); $$('.tcard.picked').forEach((c) => { c.classList.remove('picked'); const b = $('.tpick', c); if (b) b.textContent = '＋ 选中'; }); pickBar(); };
   $('#pkAdd').onclick = pickToDraft;
 }
 
@@ -2061,7 +2169,7 @@ async function renderLayouts(body) {
       <button type="button" id="libThemeToggle" aria-controls="libThemes" aria-expanded="${themesOpen}">
         <span class="sw" aria-hidden="true">${sw(cur)}</span>预览动效主题 <b title="${esc(cur.name)}">${esc(cur.label)}</b>
       </button>
-      <button class="btn sm ${state.picks?.has('风格包|' + cur.name) ? 'primary' : ''}" id="spick" title="把这个风格包选中，之后可以「添加至草稿」">${state.picks?.has('风格包|' + cur.name) ? '✓ 已选这个风格' : '＋ 选中这个风格'}</button>
+
       <label class="followw" title="打开后，切风格会联动刷新下面所有版式的预览；默认关闭，看版式动效结构不被风格打扰"><input type="checkbox" role="switch" id="libFollow" ${state.libFollow ? 'checked' : ''}>预览跟随风格</label>
       <div class="od-template-actions">
         <span class="count">${LIB.styles.length} 风格 · ${curIntent || capability ? `${shownLayouts.length} / ${cards.length}` : cards.length} 版式</span>
@@ -2131,7 +2239,7 @@ async function renderLayouts(body) {
     const label = $('b', themeToggle);
     label.textContent = b.textContent.trim();
     label.title = state.style;
-    const sp = $('#spick'); if (sp) { const has = state.picks?.has('风格包|' + state.style); sp.className = `btn sm ${has ? 'primary' : ''}`; sp.textContent = has ? '✓ 已选这个风格' : '＋ 选中这个风格'; }
+
   });
   $('#libFollow') && ($('#libFollow').onchange = (e) => { state.libFollow = e.target.checked; try { localStorage.setItem('od-libfollow', e.target.checked ? '1' : '0'); } catch {} renderLayouts(body); });
   $$('#segAspect button').forEach((b) => b.onclick = () => { state.aspect = b.dataset.v; renderLayouts(body); });
@@ -2149,11 +2257,6 @@ async function renderLayouts(body) {
   $$('[data-lpick]', body).forEach((b) => b.onclick = (e) => { e.stopPropagation(); const l = LIB.layouts.find((x) => x.name === b.dataset.lpick); const k = '版式|' + l.name;
     if (state.picks.has(k)) state.picks.delete(k); else state.picks.set(k, { kind: '版式', id: l.name, title: l.name, label: l.label });
     b.closest('.lcard').classList.toggle('picked', state.picks.has(k)); b.textContent = state.picks.has(k) ? '✓ 已选' : '＋ 选中'; pickBar(); });
-  $('#spick', body).onclick = () => {
-    const cur = themes.find(s => s.name === state.style) || themes[0];
-    const k = '风格包|' + cur.name;
-    if (state.picks.has(k)) state.picks.delete(k); else state.picks.set(k, { kind: '风格包', id: cur.name, title: cur.name, label: cur.label });
-    renderLayouts(body); pickBar(); };
   $('#motionUploadBtn', body) && ($('#motionUploadBtn', body).onclick = () => openMotionUploadModal(body));
   pickBar();
 }
@@ -2360,7 +2463,7 @@ function pkCard(k) {
     ${row('标题', `${esc(t.preset || '—')}${t.sfx ? ' · 音效 ' + esc(t.sfx) : ''}`)}
     ${row('版式进出场', `${esc(l.anim_in || '无')} / ${esc(l.anim_out || '无')}${l.sfx ? ' · ' + esc(l.sfx) : ''}`)}
     ${row('录屏', stack ? '竖版上屏下人（录屏在上、口播大窗在下）' : `${esc(sc.anim_in || '渐显')}进场`)}
-    ${row('章节', `${ch.style === 'none' ? '不显示章节条' : '顶部章节条'} · 转场 ${Array.isArray(ch.transition) ? ch.transition.map(esc).join(' / ') + '（轮流）' : esc(ch.transition || '无')}`)}
+    ${row('章节', `自动 · 超过 3 分钟的教程全片显示 · 转场 ${Array.isArray(ch.transition) ? ch.transition.map(esc).join(' / ') + '（优先）' : esc(ch.transition || '无')}`)}
     ${row('人像小窗', pp.on_broll === false ? '不显示' : `${SHAPE[pp.shape] || pp.shape} · ${CORNER[pp.corner] || pp.corner}${stack ? '（录屏时下方居中大窗）' : ''}`)}
     ${row('音效 / 贴纸', `${DENS[(k.sfx || {}).density] || '适中'} / ${sk.density && sk.density !== 'off' ? esc(sk.flavor || '手绘') + '·' + DENS[sk.density] : '不贴'}`)}
     ${row('动效主题建议', esc(st) + ((k.layout_tones || []).length ? ` · 版式偏${k.layout_tones.map(esc).join('、')}` : ''))}
@@ -2909,8 +3012,11 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
       if (!c) return empty('这条字幕已不存在。');
       const bi = (D.bilingual && typeof D.bilingual === 'object') ? D.bilingual : {};
       const biIt = (Array.isArray(bi.items) ? bi.items : [])[sel.i] || null;
-      H.push(head(`${sel.kind === 'cap2' ? '译文字幕' : '字幕'} · ${c.start.toFixed(1)}–${c.end.toFixed(1)}s`));
-      H.push(`<div class="tl-insp-req"><small style="color:var(--soft);margin-right:6px">主字幕</small>${escq(c.text || '（空字幕）')}</div>`);
+      const label = sel.kind === 'cap2' ? '译文字幕' : '主字幕';
+      const text = sel.kind === 'cap2' ? biIt?.text : c.text;
+      H.push(`<div class="tl-insp-h tl-spoken-head"><b>${label} · ${c.start.toFixed(1)}–${c.end.toFixed(1)}s</b>${navGroup(false)}</div>
+        <div class="tl-insp-req tl-spoken-row"><span class="tl-spoken-text" title="${escq(text)}">${escq(text || '（空字幕）')}</span>${idxHTML}</div>`);
+      H.push(TimelineUI.textEffects(D,sel,running));
       if (bi.enabled) {
         H.push(`<div class="insp-bi-box"><div class="insp-bi-h"><span>译文（${escq(bi.lang || 'English')}）</span>${biIt && biIt.manual ? '<span class="chip">已手动修改</span>' : ''}${biIt && biIt.stale ? '<span class="chip" style="color:var(--warn)">待同步</span>' : ''}</div><textarea id="inspBiTxt" rows="1" placeholder="输入译文或点下方重译">${escq((biIt && biIt.text) || '')}</textarea><div class="insp-btns"><button class="btn sm primary" data-lfx="bi-save" data-i="${sel.i}">保存译文</button><button class="btn sm" data-lfx="bi-retranslate-one" data-i="${sel.i}">↻ 重译此条</button><button class="btn sm" data-lfx="bi-retranslate-all">✨ 重译全部</button><button class="btn sm ghost" data-lfx="bi-style">🎨 调样式</button></div></div>`);
       }
@@ -2923,26 +3029,32 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
     if (!l) return empty('找不到对应的导演稿句子。');
     const lib = LIB || window.LIB || {};
     if (sel.kind === 'pfx') {
-      const cur = l.aroll_fx || '';
+      const cur = l.aroll_fx?.name || l.aroll_fx || '';
       const seen = new Set();
       const fxList = (lib.effects || lib.video_effects || []).map((x) => typeof x === 'string' ? { name: x, vip: false, fav: false } : x)
         .filter((x) => x && x.name && !seen.has(x.name) && seen.add(x.name));
       const hasCur = cur && seen.has(cur);
-      const favFx = fxList.filter((x) => x.fav), otherFx = fxList.filter((x) => !x.fav);
+      const localFx = fxList.filter((x) => x.local);
+      const favFx = fxList.filter((x) => x.cached), otherFx = fxList.filter((x) => !x.cached && !x.local);
       const optOf = (x) => `<option value="${escq(x.name)}" ${x.name === cur ? 'selected' : ''}>${escq(x.name)}${x.vip ? '（VIP）' : ''}</option>`;
       const optHtml = (cur && !hasCur ? `<option value="${escq(cur)}" selected>${escq(cur)}（当前）</option>` : '')
-        + (favFx.length ? `<optgroup label="★ 常用人物特效">${favFx.map(optOf).join('')}</optgroup>` : '')
-        + (otherFx.length ? `<optgroup label="全部人物特效（${otherFx.length}）">${otherFx.map(optOf).join('')}</optgroup>` : '');
+        + (localFx.length ? `<optgroup label="本地口播强调 · 可预览">${localFx.map(optOf).join('')}</optgroup>` : '')
+        + (favFx.length ? `<optgroup label="剪映已缓存">${favFx.map(optOf).join('')}</optgroup>` : '')
+        + (otherFx.length ? `<optgroup label="剪映其他特效 · 使用前确认下载（${otherFx.length}）">${otherFx.map(optOf).join('')}</optgroup>` : '');
       H.push(spokenHead(`人物特效 · ${l.id}`, l.text));
       H.push(`<div class="tl-insp-sel"><span>特效名称</span><select id="lfxVal">${optHtml || `<option value="${escq(cur)}">${escq(cur || '暂无人物特效')}</option>`}</select><button class="btn sm primary" data-lfx="save" data-kind="aroll_fx" data-id="${escq(l.id)}">保存重选</button><button class="btn sm danger" data-lfx="delete" data-kind="aroll_fx" data-id="${escq(l.id)}">🗑 删除</button>${D.draft_id ? '<button class="btn sm ghost" data-lfx="jump-dir">✎ 打开导演稿</button>' : ''}</div>`);
       return H.join('');
     }
     if (sel.kind === 'camfx') {
       const cur = typeof l.camera === 'string' ? l.camera : ((l.camera && l.camera.mode) || '');
-      const camOpts = [['punch_in', '硬切放大（1.15x · 最常用）'], ['push_in', '缓慢推近（1.0 → 1.12x）'], ['pull_out', '缓慢拉远（1.12 → 1.0x）']];
+      const camOpts = [['punch_in', '硬切放大'], ['push_in', '缓慢推近'], ['pull_out', '缓慢拉远']];
       H.push(spokenHead(`出镜运镜 · ${l.id}`, l.text));
       H.push(`<div class="tl-insp-sel"><span>运镜方式</span><select id="lfxVal">${camOpts.map(([k, lb]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${lb}</option>`).join('')}</select><button class="btn sm primary" data-lfx="save" data-kind="camera" data-id="${escq(l.id)}">保存</button><button class="btn sm danger" data-lfx="delete" data-kind="camera" data-id="${escq(l.id)}">🗑 删除</button>${D.draft_id ? '<button class="btn sm ghost" data-lfx="jump-dir">✎ 打开导演稿</button>' : ''}</div>`);
-      H.push('<div class="tl-insp-note">导出剪映草稿时会自动在句界切开口播轨道：硬切放大直接设 1.15x 缩放，缓推/缓拉自动打等比缩放关键帧。</div>');
+      if (l.camera?.planned) {
+        const info = [TimelineUI.cameraLabel(l.camera), l.camera.word && '说到「'+l.camera.word+'」时开始',
+          l.camera.until && l.camera.until!==l.id && '持续至 '+l.camera.until, l.camera.why].filter(Boolean);
+        H.push('<div class="tl-insp-note">'+esc(info.join(' · '))+'</div>');
+      }
       return H.join('');
     }
     if (sel.kind === 'sfx') {
@@ -2962,17 +3074,8 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
       const word = sel.word || '';
       const val = (l.kw_fx || {})[word] || {};
       const isMark = Array.isArray(l.marks) && l.marks.includes(word);
-      const ko = lib.kw_opts || {};
-      const kwSel = (id, label, curVal, list) => {
-        const items = Array.isArray(list) ? list : [];
-        const has = curVal && items.some((x) => (x.name || x) === curVal);
-        const opts = `<option value="">无</option>`
-          + (curVal && !has ? `<option value="${escq(curVal)}" selected>${escq(curVal)}（当前）</option>` : '')
-          + items.map((x) => { const nm = x.name || x; return `<option value="${escq(nm)}" ${nm === curVal ? 'selected' : ''}>${escq(nm)}${x.vip ? '（VIP）' : ''}</option>`; }).join('');
-        return `<label class="tl-kw-field"><span>${label}</span><select id="${id}">${opts}</select></label>`;
-      };
       H.push(spokenHead(`关键词 · ${l.id}「${word}」${isMark ? '（你划的重点）' : '（自动重点词）'}`, l.text));
-      H.push(`<div class="tl-insp-sel tl-kw-bar">${kwSel('kwHuazi', '花字', val.huazi || '', ko.huazi)}${kwSel('kwIn', '入场动画', val.anim_in || '', ko.anim_in)}${kwSel('kwLoop', '循环动画', val.anim_loop || '', ko.anim_loop)}${kwSel('kwOut', '出场动画', val.anim_out || '', ko.anim_out)}<button class="btn sm primary" data-lfx="save" data-kind="kw_fx" data-id="${escq(l.id)}" data-word="${escq(word)}">保存动画</button><button class="btn sm danger" data-lfx="delete" data-kind="kw_fx" data-id="${escq(l.id)}" data-word="${escq(word)}">🗑 删除</button>${D.draft_id ? '<button class="btn sm ghost" data-lfx="jump-dir">✎ 打开导演稿</button>' : ''}</div>`);
+      H.push(TimelineUI.textEffects(D,sel,running,val));
       return H.join('');
     }
   }
@@ -2983,8 +3086,10 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
     const opts = (cur, list, blank) => '<option value="">' + blank + '</option>' + (cur && !list.includes(cur) ? [cur] : list).map((f) => '<option' + (f === cur ? ' selected' : '') + '>' + escq(f) + '</option>').join('');
     const ran = (s) => ((D.status || {}).stages || {})[s] || {};
     const MN = SCM ? '讲解录屏' : RWM ? '原片视频' : '口播视频';
+    const addSpeaker = TrackEditor.enabled(D) && !D.tracks.aroll_shots.length && !running
+      ? '<button type="button" class="btn sm" data-add-speaker>添加局部出镜</button>' : '';
     if (sel.kind === 'main' && !TTSM) {
-      H.push(head(MN + ' · 基准轨'));
+      H.push(head(MN + ' · 基准轨'), addSpeaker);
       H.push('<div class="tl-insp-sel"><span>用哪条视频</span><select data-k="aroll">' + opts(p.aroll, vids, '（选一个）') + '</select></div>');
       H.push('<div class="tl-insp-note">' + (p.aroll && !vids.includes(p.aroll) ? '⚠ 选中的「' + escq(p.aroll) + '」不在素材池里了（改名或删了）：重新选一条、把视频拖到这个块上，或把文件放回项目文件夹。' : '') +
         '全片的长度和字幕都按它来：字幕逐字对齐它的声音，其他画面排在它上面。也可以从素材池直接拖视频到这个块上。' +
@@ -3003,9 +3108,9 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
       return H.join('');
     }
     // 配音（配音 + 素材模式的基准轨）
-    H.push(head('配音 · 基准轨'));
+    H.push(head('配音 · 基准轨'), addSpeaker);
     H.push('<div class="tl-insp-sel"><span>用自己的配音</span><select data-k="voice_audio">' + opts(p.voice_audio, auds, '（不选：用 AI 按口播稿配音）') + '</select></div>');
-    H.push('<div class="tl-insp-note">' + (auds.length ? '选了就用这条音频，不再 AI 配音。音色、语速在下面「剪辑设置」里。也可以从素材池拖音频到「音频」块上。'
+    H.push('<div class="tl-insp-note">' + (auds.length ? '选定音频后按文件原声播放。在「剪辑设置」选择音色可切回配音服务。也可以从素材池拖音频到「音频」块上。'
       : '还没有音频文件：把配音（mp3 / m4a / wav）传到素材池，就能用自己的声音；不传就用 AI 按口播稿配。音色、语速在下面「剪辑设置」里。') +
       (p.voice_audio && !auds.includes(p.voice_audio) ? '　⚠ 选中的「' + escq(p.voice_audio) + '」不在素材池里了，重新选一条。' : '') + '</div>');
     return H.join('');
@@ -3033,7 +3138,7 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
       if (!r) return empty('这一段不在剪切方案里了。');
       H.push(head('剪掉 · 原片 ' + r.s.toFixed(1) + '–' + r.e.toFixed(1) + 's'));
       H.push(req('原因：' + (info.reason || '（没有记录原因）') + (info.text ? '　内容：' + info.text : '')));
-      H.push('<div class="tl-insp-note">这一段不会出现在成片里，前后的内容直接接上。全部剪掉的地方在下面「预览」的「粗剪剪掉了什么」里。</div>');
+      H.push('<div class="tl-insp-note">这一段不会出现在成片里，前后的内容直接接上。</div>');
     }
     return H.join('');
   }
@@ -3144,8 +3249,11 @@ function tlInspHTML(pid, p, D, TL, BD, running) {
         rows.push(`<div class="tl-line-row"><span class="od-mark">画面</span><div class="tl-line-val">${esc(vTxt)}</div></div>`);
       }
     }
-    const kws = (l.keywords && l.keywords.length ? l.keywords : v.keywords) || [];
-    if (kws.length) rows.push(`<div class="tl-line-row"><span class="od-mark">重点词</span><div class="tl-line-val tl-kw-chips">${kws.map((w) => `<span class="tl-kw-chip">${esc(w)}</span>`).join('')}</div></div>`);
+    const kws = [...new Set([...(l.marks || []), ...(l.keywords || []), ...(v.keywords || []),
+      ...Object.keys(l.kw_fx || {})].map(w => String(w).trim()).filter(Boolean))];
+    if (kws.length) rows.push(`<div class="tl-line-row"><span class="od-mark">重点词</span><div class="tl-line-val tl-kw-chips">${kws.map(w =>
+      `<span class="tl-kw-item"><span class="tl-kw-chip">${esc(w)}</span><button type="button" data-remove-keyword="${escq(w)}" data-id="${escq(l.id)}"
+        title="移除「${escq(w)}」的重点样式，保留字幕" aria-label="移除「${escq(w)}」的重点样式" ${running?'disabled':''}>${odIcon('trash')}</button></span>`).join('')}</div></div>`);
     if (rows.length) H.push(`<div class="tl-line-detail">${rows.join('')}</div>`);
     const layOver = v.type === 'layout' && !v.pip && v.overlay !== false && (((v.data && (v.data.bg === 'green' || v.data.bg === 'transparent')) || ((!v.data || !v.data.bg) && p.mode === 'talking' && !!p.aroll && p.motion_transparent !== false && v.layout !== 'vertical-frame')));
     if (p.mode !== 'tts' && p.mode !== 'screencast' && (!v.type || v.type === 'aroll' || layOver)) {

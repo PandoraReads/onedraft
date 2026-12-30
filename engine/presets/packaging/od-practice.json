@@ -13,7 +13,21 @@
   "pip": {
     "shape": "roundrect",
     "corner": "tr",
-    "on_broll": true
+    "on_broll": true,
+    "portrait_corner": "tr",
+    "size_px": 380,
+    "round_corner": 30,
+    "border_px": 6,
+    "border_color": "#B1ECCD",
+    "shadow_color": "#194938",
+    "shadow_opacity": 22,
+    "shadow_blur": 18,
+    "shadow_y": 9,
+    "anim_in": "drop",
+    "in_ms": 420,
+    "anim_out": "fade",
+    "out_ms": 210,
+    "margin_px": 48
   },
   "bgm": {
     "volume": 0.06

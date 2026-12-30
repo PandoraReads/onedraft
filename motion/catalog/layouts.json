@@ -3439,7 +3439,12 @@
     ],
     "continuity": "events",
     "events": [
-     "reveal"
+     "reveal",
+     "focus",
+     "hide",
+     "recall",
+     "compare",
+     "hold"
     ],
     "items": "",
     "parts": [
@@ -5033,7 +5038,11 @@
     "continuity": "events",
     "events": [
      "reveal",
-     "focus"
+     "focus",
+     "compare",
+     "hide",
+     "recall",
+     "hold"
     ],
     "items": "items",
     "parts": [],
@@ -5105,7 +5114,12 @@
     ],
     "continuity": "events",
     "events": [
-     "reveal"
+     "reveal",
+     "focus",
+     "hide",
+     "recall",
+     "compare",
+     "hold"
     ],
     "items": "events",
     "parts": [],
@@ -7358,7 +7372,14 @@
     "continuity": "events",
     "events": [
      "reveal",
-     "focus"
+     "focus",
+     "replace",
+     "compare",
+     "connect",
+     "hide",
+     "recall",
+     "hold",
+     "transform"
     ],
     "items": "items",
     "parts": [],
@@ -9383,14 +9404,23 @@
    "when": "讲一句外语里的 2–3 个词组或搭配时，同步点亮原文和对应释义。适合解释口语语块或译法差别；原文按意群切分，释义用短语",
    "example": "I ran into an old friend on my way home，重点是 ran into，意思是偶然碰见。",
    "capabilities": {
+    "resume": true,
     "modes": [
      "full",
      "inset",
      "overlay"
     ],
-    "continuity": "hold",
-    "events": [],
-    "items": "",
+    "continuity": "events",
+    "events": [
+     "reveal",
+     "focus",
+     "hide",
+     "recall",
+     "compare",
+     "hold",
+     "replace"
+    ],
+    "items": "pairs",
     "parts": [],
     "inputs": [
      "list",
@@ -14118,7 +14148,13 @@
     ],
     "continuity": "events",
     "events": [
-     "reveal"
+     "reveal",
+     "focus",
+     "hide",
+     "recall",
+     "compare",
+     "hold",
+     "replace"
     ],
     "items": "events",
     "parts": [],
@@ -14331,7 +14367,12 @@
     "continuity": "events",
     "events": [
      "reveal",
-     "focus"
+     "focus",
+     "trace",
+     "simulate",
+     "hide",
+     "recall",
+     "hold"
     ],
     "items": "items",
     "parts": [],
@@ -15407,7 +15448,12 @@
     ],
     "continuity": "events",
     "events": [
-     "reveal"
+     "reveal",
+     "focus",
+     "hide",
+     "recall",
+     "compare",
+     "hold"
     ],
     "items": "nodes",
     "parts": [],

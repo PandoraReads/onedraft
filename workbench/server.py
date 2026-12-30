@@ -6,6 +6,7 @@
 import hashlib, html, io, json, time, mimetypes, os, re, shutil, subprocess, sys, threading, urllib.parse, urllib.request, webbrowser, zipfile
 from html.parser import HTMLParser
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from socketserver import TCPServer
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -20,6 +21,7 @@ import director
 import skill_library as SK
 from track_motion import capabilities
 import drafts as D
+import edit_accents as accents
 import review as RV
 import collect as CL
 import monitor as MON
@@ -276,15 +278,17 @@ def library():
         s = jl(f, {}); dm = jl(f.parent / "draft.json", {}) or {}
         scripts.append({"path": OP.rel(f), "topic": s.get("topic"), "mode": s.get("mode"), "aspect": s.get("aspect"), "record_mode": dm.get("record_mode") or s.get("record_mode") or "talking", "lines": len(s.get("lines", []))})
     bg_mod = P._bg_card_mod()
-    return {"brand": CFG_BRAND(), "layouts": layouts, "intents": u_intents, "styles": styles, "audio": audio, "effects": _aroll_fx_options(), "kw_opts": _kw_fx_options(), "library": lib, "packaging": _pk_list(), "packaging_redirects": director.PACK_REDIRECTS, "video_profiles": director.PROFILES, "private_preferences": False,
+    return {"brand": CFG_BRAND(), "layouts": layouts, "intents": u_intents, "styles": styles, "audio": audio, "effects": _aroll_fx_options(), "transitions": accents.TRANSITIONS, "kw_opts": _kw_fx_options(), "library": lib, "packaging": _pk_list(), "presenter": P.window_style.schema(), "packaging_redirects": director.PACK_REDIRECTS, "video_profiles": director.PROFILES, "private_preferences": False,
             "bg_cards": bg_mod.list_all_templates(), "bg_card_bezels": bg_mod.BEZEL_STYLES,
-            "caption_opts": _caption_custom_options(), "breakdowns": bds, "presets": presets, "scripts": scripts}
+            "caption_opts": _caption_custom_options(), "title_opts": _title_options(), "breakdowns": bds, "presets": presets, "scripts": scripts}
 
 
 def _aroll_fx_options():
     """剪映可用的人物特效列表：常用项排最前，后面接非 VIP 与全部剪映人物特效。"""
     rules = jl(ROOT / "engine/presets/aroll_fx_rules.json", {}) or {}
-    favs = list((rules.get("per_name") or {}).keys())
+    people = D.downloaded_assets("人物特效")
+    cached = list(dict.fromkeys(x["title"] for x in sorted(people,key=lambda x:x["vip"])))
+    favs = [*accents.LOCAL,*cached,*list((rules.get("per_name") or {}).keys())]
     fav_set = set(favs)
     cat = (jl(OP.catalog_path("jianying_assets.json"), {}) or {}).get("人物特效") or []
     by_name = {}
@@ -301,8 +305,7 @@ def _aroll_fx_options():
             out.append(by_name.get(nm, {"name": nm, "vip": False, "fav": True}))
     rest = [v for k, v in by_name.items() if k not in seen]
     rest.sort(key=lambda v: (1 if v["vip"] else 0, v["name"]))
-    out.extend(rest)
-    return out
+    return [{**v,"local":v["name"] in accents.LOCAL,"cached":v["name"] in cached} for v in [*out,*rest]]
 
 
 def _kw_fx_options():
@@ -325,6 +328,18 @@ def _kw_fx_options():
         "anim_loop": _norm([x for x in anims if (x or {}).get("dir") == "loop"], 120),
         "anim_out": _norm([x for x in anims if (x or {}).get("dir") == "out"], 120),
     }
+
+
+def _title_options():
+    import native_titles as titles
+    import pyJianYingDraft as draft
+    def choices(group,primary):
+        names=[v.name for v in group]
+        return list(dict.fromkeys([v for v in primary if v in names]+names))
+    return {"presets":{k:{"size":v["size"],"intro":v.get("intro")} for k,v in titles.PRESETS.items()},
+            "anim_in":choices(draft.TextIntro,["弹入","渐显","向上滑动","打字机","放大"]),
+            "anim_loop":choices(draft.TextLoopAnim,["呼吸","闪烁"]),
+            "anim_out":choices(draft.TextOutro,["渐隐","向下滑动","缩小"])}
 
 
 def _caption_custom_options():
@@ -511,10 +526,23 @@ class H(BaseHTTPRequestHandler):
         try:
             if path in ("/", "/index.html"):   # 给 css / js 加版本号，改了文件浏览器一定会重新取
                 h = (WEB / "index.html").read_text(encoding="utf-8")
-                for f in ("app.css", "app.js", "dialogs.js", "dialogs.css", "surfaces.css", "timeline-ui.js", "tracks.js", "tracks.css", "cut-studio.js", "assembly.js", "assembly.css", "direction.js", "direction.css", "skills.js", "skills.css", "drafts.css", "drafts.js", "review.css", "review.js", "fit.css", "ai.css", "model-routes.css", "model-routes.js", "ai.js", "writer.js", "bdai.js", "home.css", "home.js", "review2.js", "theme.css", "icons.js", "broll.js", "pkgset.js", "setup.js", "project_agent.css", "project_agent.js"): h = h.replace(f"/web/{f}\"", f"/web/{f}?v={int((WEB / f).stat().st_mtime)}\"")
+                for f in ("app.css", "app.js", "dialogs.js", "dialogs.css", "surfaces.css", "timeline-ui.js", "motion-versions.js", "motion-versions.css", "clip-media.js", "tracks.js", "tracks.css", "cut-studio.js", "assembly.js", "assembly.css", "direction.js", "direction.css", "skills.js", "skills.css", "drafts.css", "drafts.js", "review.css", "review.js", "fit.css", "ai.css", "model-routes.css", "model-routes.js", "ai.js", "writer.js", "bdai.js", "home.css", "home.js", "review2.js", "theme.css", "icons.js", "broll.js", "pkgset.js", "presenter.js", "presenter.css", "pack-controls.css", "pack-controls.js", "setup.js", "project_agent.css", "studio.js", "project_agent.js"): h = h.replace(f"/web/{f}\"", f"/web/{f}?v={int((WEB / f).stat().st_mtime)}\"")
                 b = h.encode(); self.send_response(200); self.send_header("Content-Type", "text/html; charset=utf-8")
                 self.send_header("Content-Length", str(len(b))); self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(b); return
             if path.startswith("/web/"): return self.send_file(WEB / path[5:])
+            match = re.fullmatch(r"/api/projects/([^/]+)/(motion-preview|source-poster)",path)
+            if match:
+                import motion_versions
+                try:
+                    if match[2]=="source-poster":
+                        src = motion_versions.poster(P,match[1],q.get("name",""),raw=True)
+                    else:
+                        src = motion_versions.preview(P,match[1],q.get("shot",""),q.get("version",""),q.get("cut")=="1")
+                        if q.get("poster")=="1":
+                            src = motion_versions.poster(P,match[1],src)
+                    return self.send_file(src)
+                except (ValueError,OSError,RuntimeError,subprocess.SubprocessError):
+                    return self.send_error(404)
             if path.startswith("/files/"):
                 rel = Path(path[7:])
                 if rel.parts[:2] == ("motion", "custom_audio"):
@@ -622,13 +650,16 @@ class H(BaseHTTPRequestHandler):
                 if q.get("type"): return self.send_json({"items": jy_assets(int(q["type"]))})
                 th = jy_thumbs(); cnt = {}
                 for it in th["items"].values(): cnt[it["type"]] = cnt.get(it["type"], 0) + 1
-                return self.send_json({"busy": bool(th.get("busy")) and not th["items"], "types": [{"type": t, "name": n, "n": len(jy_assets(t)) if t in (1, 49) else cnt.get(t, 0)} for t, n in JY_TYPES]})
+                return self.send_json({"busy": bool(th.get("busy")) and not th["items"], "types": [{"type": t, "name": n, "n": len(jy_assets(t)) if t in (1, 49, 8) else cnt.get(t, 0)} for t, n in JY_TYPES]})
             m = re.match(r"^/api/thumb/(\d+)$", path)
             if m:
                 try: f = thumb_file(m.group(1))
                 except Exception: f = None
                 return self.send_file(f) if f else self.send_error(404)
             if path == "/api/version": return self.send_json({"code": CODE_VER})
+            if path == "/api/motion-storage":
+                import motion_storage
+                return self.send_json(motion_storage.projects(P))
             if path == "/api/projects": return self.send_json(P.list_projects())
             m = re.match(r"^/api/projects/([^/]+)$", path)
             if m:
@@ -640,22 +671,25 @@ class H(BaseHTTPRequestHandler):
                         {"preview": "preview.mp4", "timeline": "timeline.json", "captions": "captions.json", "align": "align.json", "roughcut": "roughcut.json",
                          "listen": "rework_listen.m4a"}.items() if (W / v).exists()}
                 lays = sorted(f.name for f in (W / "layouts").glob("*.mp4")) if (W / "layouts").exists() else []
-                alignment = jl(W / "align.json") or []
+                rc = jl(W / "roughcut.json")
+                alignment = TE.alignment(P,pid,jl(W / "align.json") or [],p,sc,(rc or {}).get("cuts") or [])
                 aligned = {a["id"]: a for a in alignment}
                 tracks = TE.view(P, pid)
+                import motion_versions
+                groups = [*motion_versions.view(P,pid,p,tracks["motion_shots"]),
+                          *motion_versions.materials(P,pid,p,tracks,files["raw"])]
                 shots = P.layout_runs(sc or {}, aligned or None)
                 if tracks["active"]:
                     lays = []
                 continued = {lid for ids in shots.values() for lid in ids[1:]}
                 lays = [name for name in lays if Path(name).stem not in continued]
-                rc = jl(W / "roughcut.json")
                 draft_id = None
                 try:
                     _df = P.draft_script(pid, p)
                     if _df: draft_id = _df.parent.name
                 except Exception:
                     pass
-                return self.send_json({"project": p, "status": st, "script": sc, "layout_runs": shots, "track_lines": P.TP.project(sc)["lines"] if tracks["active"] else None, "tracks": tracks, "draft_id": draft_id, "files": files, "artifacts": arts, "layouts": lays,
+                return self.send_json({"project": p, "status": st, "script": sc, "layout_runs": shots, "motion_versions":groups, "track_lines": P.TP.project(sc)["lines"] if tracks["active"] else None, "tracks": tracks, "draft_id": draft_id, "files": files, "artifacts": arts, "layouts": lays,
                                        "align": alignment, "roughcut": {"removed": rc.get("removed", []), "takes": rc.get("takes", []), "report": rc.get("report")} if rc else None,
                                        "captions": (jl(W / "captions.json", {}) or {}).get("captions", []), "bilingual": P.bilingual_view(pid, p),
                                        "needs": P.screen_needs(sc) if sc and p.get("mode") != "screencast" else [],
@@ -690,6 +724,27 @@ class H(BaseHTTPRequestHandler):
                         return self.send_json(SK.preview(request))
                     return self.send_json(SK.update(request))
                 except (OSError, ValueError, RecursionError) as ex:
+                    return self.send_json({"error":str(ex)},400)
+            if path in ("/api/agent/studio","/api/music-analysis"):
+                import studio
+                host=self.headers.get("Host","")
+                origin=self.headers.get("Origin")
+                if ((origin and origin not in ("http://"+host,"https://"+host))
+                        or self.headers.get_content_type()!="application/json"
+                        or self.headers.get("Sec-Fetch-Site")=="cross-site"):
+                    return self.send_json({"error":"请从工作台操作"},403)
+                try:
+                    if not 0<int(self.headers.get("Content-Length","0"))<=160000:
+                        raise ValueError("制作任务请求过长")
+                    if path=="/api/music-analysis":
+                        import music_director
+                        try:
+                            return self.send_json(music_director.handle(P,self.body()))
+                        except (OSError,KeyError,ValueError,TypeError,AttributeError) as exc:
+                            msg=str(exc) if isinstance(exc,ValueError) else "本地配乐不可用，请检查素材"
+                            return self.send_json({"error":msg},400)
+                    return self.send_json(studio.handle(self.body()))
+                except (ValueError,TypeError,OSError,RecursionError) as ex:
                     return self.send_json({"error":str(ex)},400)
             if path == "/api/agent/chat":
                 b = self.body() or {}
@@ -786,13 +841,31 @@ class H(BaseHTTPRequestHandler):
             m = re.match(r"^/api/projects/([^/]+)/([\w-]+)$", path)
             if m:
                 pid, act = m.groups()
-                if act in ("tracks","direction","assembly"):
+                if act in ("tracks","direction","assembly","clip-media","motion-choice","motion-cleanup"):
                     origin = self.headers.get("Origin")
                     if ((origin and origin not in ("http://" + self.headers.get("Host",""), "https://" + self.headers.get("Host","")))
                             or self.headers.get_content_type() != "application/json"
                             or self.headers.get("Sec-Fetch-Site") == "cross-site"):
                         return self.send_json({"error":"请从工作台页面操作"},403)
                     try:
+                        if act == "motion-cleanup":
+                            import motion_storage
+                            if not 0 < int(self.headers.get("Content-Length","0")) <= 262144:
+                                raise ValueError("清理请求大小无效")
+                            return self.send_json(motion_storage.handle(P,pid,self.body()))
+                        if act == "motion-choice":
+                            import motion_versions
+                            if not 0 < int(self.headers.get("Content-Length","0")) <= 16384:
+                                return self.send_json({"error":"版本请求大小无效"},400)
+                            return self.send_json(motion_versions.choose(P,pid,self.body()))
+                        if act == "clip-media":
+                            import clip_media
+                            if not 0 < int(self.headers.get("Content-Length", "0")) <= 65536:
+                                return self.send_json({"error":"素材请求大小无效"}, 400)
+                            try:
+                                return self.send_json(clip_media.handle(P, pid, self.body()))
+                            except RuntimeError as exc:
+                                return self.send_json({"error": str(exc)}, 400)
                         if act == "assembly":
                             import assembly
                             return self.send_json(assembly.handle(P,pid,self.body()))
@@ -1080,7 +1153,9 @@ class H(BaseHTTPRequestHandler):
             m2c = re.match(r"^/api/breakdowns/([\w-]+)/cover$", path)
             if m2c: return self.send_json(set_cover(m2c.group(1), self.body()))
             if path == "/api/thumbs/refresh":
-                t = jy_thumbs(True); return self.send_json({"n": sum(1 for k, u in t["map"].items() if _exp(u) > time.time()), "new": len(t["items"])})
+                t = jy_thumbs(True)
+                people = D.downloaded_assets("人物特效")
+                return self.send_json({"people":len(people),"free":sum(not x["vip"] for x in people),"n": sum(1 for k, u in t["map"].items() if _exp(u) > time.time()), "new": len(t["items"])})
             if path == "/api/open-drafts":
                 jy = OP.jianying_exe()
                 if sys.platform == "darwin": subprocess.Popen(["open", "-a", "JianyingPro"])
@@ -1231,6 +1306,11 @@ def _jy_read():
                     try: walk(json.loads(body if isinstance(body, str) else body.decode("utf-8", "ignore")))
                     except Exception: pass
             except Exception: pass
+            import jy_meta
+            for eid,row in jy_meta.person_rows(c).items():
+                current = items.get(eid,{})
+                if not current.get("md5") or jy_meta.downloaded({**row,"id":eid}):
+                    items[eid] = {**current,**row,"vip":row["vip"] or bool(current.get("vip"))}
             c.close()
         except Exception as e:
             print("读取剪映资源库失败：", e)
@@ -1241,7 +1321,12 @@ def _jy_read():
         try:   # 给 Skill / 包装规则查的目录（只有 ID、名字、类型，没有图片地址）。应用版写进配置目录，不动包里的文件（带签名）
             cat = {name: sorted(({"id": k, **{kk: vv for kk, vv in v.items() if kk != "type"}} for k, v in items.items() if v["type"] == t), key=lambda x: x["title"]) for t, name in JY_TYPES}
             dst = OP.catalog_write_path("jianying_assets.json"); dst.parent.mkdir(parents=True, exist_ok=True)
-            dst.write_text(json.dumps(cat, ensure_ascii=False, indent=0), encoding="utf-8")
+            import jy_meta
+            if items:
+                previous = jy_meta.catalog().get("人物特效",[])
+                people = jy_meta.merge_people(previous,cat.get("人物特效",[]))
+                TE._atomic(dst,{**cat,"人物特效":people})
+                jy_meta.invalidate_catalog()
         except Exception as e: print("剪映素材目录写入失败：", e)
 
 
@@ -1298,6 +1383,12 @@ def jy_assets(typ):
     """某一类剪映素材：本机目录（花字 / 气泡）+ 剪映里刷到过的，带预览图。"""
     th = jy_thumbs(); now = time.time(); seen, out = set(), []
     cached = {f.split(".")[0] for f in os.listdir(THUMB_DIR)} if THUMB_DIR.exists() else set()
+    if typ == 8:
+        for x in D.downloaded_assets("人物特效"):
+            key = str(x["id"])
+            if key not in seen:
+                seen.add(key)
+                out.append({**x,"id":key,"downloaded":True})
     if typ in (1, 49):
         loc = jl(ROOT / "motion/catalog/jianying_local_resources.json", {}) or {}
         for x in loc.get(f"type_{typ}", []):
@@ -1728,6 +1819,12 @@ def upload_packaging_preset(body):
     for k in ("titles", "layouts", "screens", "chapter", "pip", "sfx", "bgm", "stickers", "aroll_fx"):
         if k in preset and not isinstance(preset[k], dict):
             raise ValueError(f"字段 {k} 必须是 JSON 对象")
+    if "pip" in preset:
+        config = preset["pip"]
+        legacy = {"stack","scale"}
+        P.window_style.validate({k:v for k,v in config.items() if k not in legacy})
+        if "stack" in config:
+            P.window_style.validate(config["stack"])
     if "caption_variants" in preset:
         if not isinstance(preset["caption_variants"], list) or not all(isinstance(x, dict) for x in preset["caption_variants"]):
             raise ValueError("字段 caption_variants 必须是对象数组")
@@ -1812,6 +1909,11 @@ class Server(ThreadingHTTPServer):
     # （HTTP/1.0），连接是一个接一个新建的——排不上的那些系统直接重置，页面上就是样式表 / 脚本偶发加载不上，
     # 冷启动那一下尤其明显。放宽到系统上限（macOS 默认 128）。
     request_queue_size = 128
+
+    def server_bind(self):
+        # 只监听本机地址，跳过 HTTPServer 启动时可能阻塞数十秒的反向域名查询。
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
 
 def create_server(port=None):

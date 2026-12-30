@@ -5,7 +5,6 @@ var STYOPT = null;
 var PS_CAP_TAB = 'main';
 window.psSetCapTab = (tab) => { PS_CAP_TAB = tab === 'bi' ? 'bi' : 'main'; };
 const PS_DENS = { off: '不加', low: '少', mid: '适中', high: '多' };
-const PS_TRS = ['叠化', '翻页', '模糊', '撕纸', '弹跳', '水墨', '冲屏扭曲', '向左擦除'];
 
 function psCapDemo(c, txt) {
   c = c || {};
@@ -47,11 +46,11 @@ function psState(p, PK) {
     capMod: !!(cs.pkg || 'huazi' in cs || 'bubble' in cs),
     capFontMod: !!cs.font,
     capSizeMod: cs.size != null && cs.size !== '',
-    capAnimMod: !!(cs.anim_in || cs.anim_out),
-    T, titleMod: !!over.titles,
+    capAnimMod: !!(cs.anim_in || cs.anim_out || cs.anim_loop || cs.clip_fx),
+    T, titleMod: !!over.titles, landscape:isLand, defaultTitles:PK.titles||{},
     stickers: get('stickers', 'density', 'off'), stickersMod: !!over.stickers,
     sfx: get('sfx', 'density', 'mid'), sfxMod: !!over.sfx,
-    chBar: get('chapter', 'style', 'none'), chTr: Array.isArray(trs) ? trs.join(' / ') : trs, chMod: !!over.chapter,
+    chBar: over.chapter?.style || 'auto', chTr: Array.isArray(trs) ? trs.join(' / ') : trs, chMod: !!over.chapter,
     fx: 'aroll_fx' in over ? over.aroll_fx : PK.aroll_fx, fxMod: 'aroll_fx' in over,
     styleMod: !!p.style_custom,
     nMod: 0,
@@ -61,10 +60,10 @@ function psState(p, PK) {
 function pkgSettingsHTML(p, PK, o) {
   const S = psState(p, PK), SCM = p.mode === 'screencast', TTSM = p.mode === 'tts';
   const mods = [S.capMod && '字幕样式', S.capFontMod && '字幕字体', S.capSizeMod && '字幕大小', S.capAnimMod && '字幕动画',
-    S.titleMod && '标题样式', S.stickersMod && '贴纸', S.sfxMod && '音效', S.chMod && '章节', S.fxMod && '口播特效'].filter(Boolean);
+    S.titleMod && '标题样式', S.stickersMod && '贴纸', S.sfxMod && '音效', S.chMod && '章节', S.fxMod && '口播特效', Presenter.modified(p) && '口播小窗'].filter(Boolean);
   const pkgs = (LIB.packaging || []).slice().sort((a, b) => (a.id === 'none' ? -1 : b.id === 'none' ? 1 : 0));
   const chip = (k) => { const c = ((k.caption_variants || [])[0] || {}).captions || k.captions || {};
-    return `<button type="button" class="pspk ${k.id === PK.id ? 'on' : ''} ${k.id === 'none' ? 'none' : ''}" data-pk="${esc(k.id)}" title="${esc(k.desc || '')}">
+    return `<button type="button" class="pspk ${k.id === PK.id ? 'on' : ''} ${k.id === 'none' ? 'none' : ''}" data-pk="${esc(k.id)}" style="--tone:${PackControls.tone(k)}" title="${esc(k.desc || '')}">
       <i class="${psLight(c) ? 'psdk' : ''}">${k.id === 'none' ? '∅' : psCapDemo(c, 'Aa')}</i><b>${esc(k.id === 'none' ? '无' : k.name)}</b></button>`; };
   const badge = (on, key) => on ? `<span class="psmod">已单独改</span><button type="button" class="psreset" data-reset="${key}">恢复包装默认</button>` : `<span class="psdef">用包装的</span>`;
   const row = (label, key, mod, body) => `<div class="psrow ${mod ? 'mod' : ''}"><span class="psk">${label}</span><div class="psv">${body}</div><div class="psst">${badge(mod, key)}</div></div>`;
@@ -94,8 +93,9 @@ function pkgSettingsHTML(p, PK, o) {
   const ttlBody = `<span class="psname">${esc(T.preset || '—')}</span>
     ${T.huazi ? `<span class="pstag hz">花字：${esc(T.huazi)}</span>` : ''}${T.bubble ? `<span class="pstag bb">气泡：${esc(T.bubble)}</span>` : ''}
     <button type="button" class="btn sm" data-pick="title">换一个</button>`;
-  const trOpts = [['', '不加转场'], ...PS_TRS.map((x) => [x, x])]; if (S.chTr && !PS_TRS.includes(S.chTr)) trOpts.splice(1, 0, [S.chTr, S.chTr]);
-  if (o.part === 'pick') return DirectorUI.picker(p,PK,chip);
+  const PS_TRS = LIB.transitions || ['叠化'];
+  const trOpts = [['', '不加转场'], ...PS_TRS.map((x) => [x, '优先 · '+x])]; if (S.chTr && !PS_TRS.includes(S.chTr)) trOpts.splice(1, 0, [S.chTr, S.chTr]);
+  if (o.part === 'pick') return DirectorUI.picker(p,PK,chip,o.paceReport);
   const bi = (p.bilingual && typeof p.bilingual === 'object') ? p.bilingual : {};
   const biOn = !!bi.enabled;
   const biTab = biOn ? PS_CAP_TAB : 'main';
@@ -177,14 +177,17 @@ function pkgSettingsHTML(p, PK, o) {
       <div class="pscap-h pslist-h"><span>${PK.id === 'none' ? '不用预设包装，下面每一项自己选' : `「${esc(PK.name)}」包含这些，点哪项改哪项`}</span>${mods.length ? `<button type="button" class="psreset all" data-reset="all">全部恢复包装默认（${mods.length} 项）</button>` : ''}</div>
       ${biPreviewHTML}
       ${biTab === 'bi' ? biRowsHTML : mainCapRowsHTML}
-      ${row('标题样式', 'titles', S.titleMod, ttlBody)}
+      ${row('标题样式', 'titles', S.titleMod, ttlBody + PackControls.title(S))}
     </div>
     <div class="psother">
       <div class="pslist pslist-right">
+        <div class="ps-pair">
         ${row('贴纸', 'stickers', S.stickersMod, sel('stickers', 'density', S.stickers, Object.entries(PS_DENS)))}
         ${row('音效', 'sfx', S.sfxMod, sel('sfx', 'density', S.sfx, Object.entries(PS_DENS).filter(([k]) => k !== 'off')))}
-        ${SCM ? '' : row('章节', 'chapter', S.chMod, `${sel('chapter', 'style', S.chBar, [['top-bar', '顶部章节条'], ['none', '不显示章节条']])}${sel('chapter', 'transition', S.chTr, trOpts)}`)}
-        ${SCM || TTSM ? '' : row('口播特效', 'aroll_fx', S.fxMod, sel('aroll_fx', '', S.fx && S.fx !== 'off' ? 'on' : 'off', [['on', '自动加 2–4 个（人物描边等）'], ['off', '不加']]))}
+        </div>
+        ${row('章节', 'chapter', S.chMod, `${sel('chapter', 'style', S.chBar, [['auto','自动 · 教程超过 3 分钟'],['top-bar', '全片显示章节条'], ['none', '不显示章节条']])}${sel('chapter', 'transition', S.chTr, trOpts)}`)}
+        ${SCM || TTSM ? '' : row('口播特效', 'aroll_fx', S.fxMod, sel('aroll_fx', '', S.fx?.varied ? 'varied' : S.fx && S.fx !== 'off' ? 'on' : 'off', [['on', '按包装自动补充'], ['varied', '多样搭配 · 最多补 4 种'], ['off', '不自动补充']]))}
+        ${Presenter.launcher(p,PK)}
       </div>
       <div class="pscap-h" style="margin-top:12px">其他（不属于包装）</div>
       <div class="row">${o.other}</div>
@@ -192,25 +195,27 @@ function pkgSettingsHTML(p, PK, o) {
 }
 
 function pkgSettingsBind(pid, p, PK, rerender) {
+  Presenter.bind(pid,p,PK,rerender);
   const up = async (patch) => { await api(`/api/projects/${encodeURIComponent(pid)}/update`, patch); rerender(); };
+  PackControls.bind(p,up);
   const over = () => JSON.parse(JSON.stringify(p.pkg_over || {}));
   const capStyle = () => ({ ...(p.caption_style || {}) });
   $$('.pspk').forEach((b) => b.onclick = async () => {
     const id = b.dataset.pk; if (id === PK.id) return;
     const S = psState(p, PK);
-    const n = [S.capMod, S.capFontMod, S.capSizeMod, S.capAnimMod, S.titleMod, S.stickersMod, S.sfxMod, S.chMod, S.fxMod].filter(Boolean).length;
+    const n = [S.capMod, S.capFontMod, S.capSizeMod, S.capAnimMod, S.titleMod, S.stickersMod, S.sfxMod, S.chMod, S.fxMod, Presenter.modified(p)].filter(Boolean).length;
     if (!n) return up({ packaging: id, caption_variant: '' });
     const nm = (LIB.packaging.find((k) => k.id === id) || {}).name || id;
     const m = modal(`<h2>换成「${esc(id === 'none' ? '无' : nm)}」</h2>
       <p>你在这个项目里单独改过 ${n} 项。换包装之后这几项怎么办？</p>
       <div class="row" style="gap:10px;margin-top:14px"><button class="btn primary" id="psKeep">保留我改的</button><button class="btn" id="psDrop">全部用新包装的</button><button class="btn ghost" id="psCancel">先不换</button></div>`, true);
     m.querySelector('#psKeep').onclick = () => { closeModal(); up({ packaging: id, caption_variant: '' }); };
-    m.querySelector('#psDrop').onclick = () => { closeModal(); up({ packaging: id, caption_variant: '', pkg_over: {}, caption_style: {} }); };
+    m.querySelector('#psDrop').onclick = () => { closeModal(); up({ packaging: id, caption_variant: '', pkg_over: {}, caption_style: {}, ...(['talking','rework'].includes(p.mode) ? {pip_on_broll:p.mode==='talking',pip_on_broll_forced:false} : {}) }); };
     m.querySelector('#psCancel').onclick = closeModal;
   });
   $$('select[data-over]').forEach((s) => s.onchange = () => {
     const k = s.dataset.over, sub = s.dataset.sub, O = over();
-    if (k === 'aroll_fx') O.aroll_fx = s.value === 'off' ? 'off' : (PK.aroll_fx && PK.aroll_fx !== 'off' && typeof PK.aroll_fx === 'object' && !Array.isArray(PK.aroll_fx) ? PK.aroll_fx : { max: 3 });
+    if (k === 'aroll_fx') O.aroll_fx = s.value === 'off' ? 'off' : s.value === 'varied' ? { max: 4, varied: true } : (PK.aroll_fx && PK.aroll_fx !== 'off' && typeof PK.aroll_fx === 'object' && !Array.isArray(PK.aroll_fx) ? PK.aroll_fx : { max: 3 });
     else {
       let val = s.value;
       if (k === 'chapter' && sub === 'transition' && val.includes(' / ')) val = val.split(' / ').map((x) => x.trim()).filter(Boolean);
@@ -238,14 +243,14 @@ function pkgSettingsBind(pid, p, PK, rerender) {
   });
   $$('[data-reset]').forEach((b) => b.onclick = () => {
     const k = b.dataset.reset;
-    if (k === 'all') return up({ pkg_over: {}, caption_style: {} });
+    if (k === 'all') return up({ pkg_over: {}, caption_style: {}, ...(p.mode==='talking'?{pip_on_broll:true,pip_on_broll_forced:false}:{}) });
     if (k === 'caption') {
       const cs = capStyle(); delete cs.pkg; delete cs.variant; delete cs.huazi; delete cs.bubble;
       return up({ caption_style: cs });
     }
     if (k === 'cap_font') { const cs = capStyle(); delete cs.font; return up({ caption_style: cs }); }
     if (k === 'cap_size') { const cs = capStyle(); delete cs.size; return up({ caption_style: cs }); }
-    if (k === 'cap_anim') { const cs = capStyle(); delete cs.anim_in; delete cs.anim_out; return up({ caption_style: cs }); }
+    if (k === 'cap_anim') { const cs = capStyle(); delete cs.anim_in; delete cs.anim_out; delete cs.anim_loop; return up({ caption_style: cs }); }
     if (k === 'style') return up({ style_custom: false });
     const O = over(); delete O[k]; up({ pkg_over: O });
   });
@@ -276,7 +281,7 @@ function pkgSettingsBind(pid, p, PK, rerender) {
     if (k === 'font') return biUp({ style: { font: '' } });
     if (k === 'size') return biUp({ style: { size: '' } });
     if (k === 'color') return biUp({ style: { color: '' } });
-    if (k === 'anim') return biUp({ style: { anim_in: '', anim_out: '' } });
+    if (k === 'anim') return biUp({ style: { anim_in: '', anim_out: '', anim_loop: '' } });
     if (k === 'pos') return biUp({ order: 'main_top', gap: 72 });
   });
   $$('[data-pick]').forEach((b) => b.onclick = () => psPicker(b.dataset.pick, pid, p, PK, b.dataset.pick === 'caption_bi' ? biUp : up));

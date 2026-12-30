@@ -18,6 +18,38 @@ class LocalServer(ThreadingHTTPServer):
     request_queue_size = 128
 
 
+def check_model_cards(page):
+    button = page.locator("#aiAddBtn")
+    button.click()
+    choices = page.locator("#aiAdd .aiadd-it")
+    choices.first.wait_for()
+    tones = choices.evaluate_all("cards => cards.map(c => getComputedStyle(c).backgroundImage)")
+    assert len(set(tones)) >= 6
+    claude = page.locator('[data-add="claude_cli"]')
+    tone = claude.evaluate("el => getComputedStyle(el).backgroundImage")
+    if not page.locator('.aiprov[data-p="claude_cli"]').count():
+        assert claude.locator('svg[aria-label="未添加"]').count() == 1
+        claude.click()
+        page.locator('.aiprov[data-p="claude_cli"]').wait_for()
+        button.click()
+    card = page.locator('.aiprov[data-p="claude_cli"]')
+    assert card.evaluate("el => getComputedStyle(el).backgroundImage") == tone
+    mark = claude.locator('svg[aria-label="已添加"]')
+    assert mark.evaluate("el => getComputedStyle(el).color") == "rgb(234, 108, 23)"
+    idle = page.locator('[data-add="codex_cli"] svg[aria-label="未添加"]')
+    assert idle.evaluate("el => getComputedStyle(el).color") == "rgb(148, 156, 170)"
+    for width in (1500, 768, 390):
+        page.set_viewport_size({"width":width, "height":950})
+        assert page.locator("#ps-ai :is(.aiadd-it,.aiprov)").evaluate_all(
+            "cards => cards.every(c => c.scrollWidth <= c.clientWidth + 1)")
+        assert claude.evaluate("""el => {
+            const [icon,title,status] = [...el.querySelectorAll('svg,b,em')].map(e => e.getBoundingClientRect())
+            return icon.right <= title.left && (title.right <= status.left || title.bottom <= status.top)
+        }""")
+    page.set_viewport_size({"width":1500,"height":1150})
+    button.click()
+
+
 def check_surfaces(page):
     def translucent(selector):
         item = page.locator(selector).first
@@ -34,11 +66,18 @@ def check_surfaces(page):
     page.route("**/api/drafts", lambda r: r.fulfill(json={
         "cards": [card], "stages": ["选题", "创作中", "待发布", "已发布"], "platforms": []}))
     for theme in ("garden", "studio"):
-        if page.get_attribute("html", "data-theme") != theme:
+        current = page.locator("#ps-ai").element_handle()
+        in_settings = current.is_visible()
+        toggle = page.get_attribute("html", "data-theme") != theme
+        if toggle:
             page.click("#themeTog")
-        page.click("nav [data-tab=presets]")
+        if not in_settings:
+            page.click("nav [data-tab=presets]")
+        if toggle or not in_settings:
+            page.wait_for_function("el => !el.isConnected", arg=current)
         for selector in ("#ps-ai .aiprov", ".mr-defaults", ".mr-card", "#pnavUpdBtn"):
             translucent(selector)
+        check_model_cards(page)
         for tab, target, switch in (("drafts", ".dgrid .dfc", "#dStage"),
                                     ("review", ".rv-kpi", ".rv-seg"),
                                     ("breakdowns", "#bdIngest", "#bdiSrc")):

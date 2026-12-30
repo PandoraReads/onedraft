@@ -599,6 +599,11 @@ def chat(
             pid, source = provider, "本次指定"
     else:
         raise AIError("未注册的模型任务")
+    import sys as _sys
+    production=getattr(_sys.modules.get("studio"),"for_task",None)
+    choice=production(task) if production else None
+    if choice:
+        pid,source=choice,"本次制作指定"
     with usage_log.request(pid, source, retry, batch):
         p = c["providers"].get(pid)
 
@@ -612,6 +617,8 @@ def chat(
             stop("该功能已关闭" if source == "已关闭" else "请先在常用设置中指定模型")
         if not p:
             stop("指定的连接已不存在，请重新选择")
+        if production:
+            _sys.modules["studio"].gate(task,pid,p)
         images = any(
             isinstance(m.get("content"), list)
             and any(

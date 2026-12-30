@@ -172,7 +172,7 @@ def main():
     sts = sorted(styles(), key=lambda s: s["name"])
     sfx = [a["name"] for a in json.load(open(ROOT / "motion/catalog/jianying_audio_used.json", encoding="utf-8")) if a.get("sub") == "sound_effect"]
     try:
-        sys.path.insert(0, str(ROOT / "engine")); import titles
+        sys.path.insert(0, str(ROOT / "engine")); import native_titles as titles
         tps = list(titles.PRESETS.keys()); fav = list(getattr(titles, "FAVORITE_TITLES", []))
     except Exception:
         tps, fav = ["撞色描边"], ["撞色描边"]

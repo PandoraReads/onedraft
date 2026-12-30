@@ -780,7 +780,7 @@ a.tcopy { text-decoration: none; display: inline-block; } .bdm-ops a { padding: 
 
 /* 12-20 项目页第一模块：素材池（左 3）+ 时间线画布（右 7） */
 .tl-duo { display: grid; grid-template-columns: 3fr 7fr; gap: 16px; align-items: start; }
-.pool-tip, .pooltip { margin-top: 10px; font-size: 11.5px; color: var(--soft); line-height: 1.7; }
+.pool-tip { margin-top: 10px; font-size: 11.5px; color: var(--soft); line-height: 1.7; }
 .tl-sub { font-weight: 500; color: var(--soft); font-size: 12px; }
 .tl { border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; overflow-y: hidden; }
 .tl.tl-wide { scrollbar-width: thin; }
@@ -995,7 +995,13 @@ button.mini:disabled { opacity: .4; }
 .tl-line-val { flex: 1; min-width: 0; color: var(--ink); }
 .tl-line-spoken { font-weight: 500; }
 .tl-kw-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.tl-kw-chip { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: var(--panel); border: 1px solid var(--line-strong); color: var(--ink); }
+.tl-line-row:has(.tl-kw-chips) { align-items:flex-start; }
+.tl-line-row:has(.tl-kw-chips) > .od-mark { margin-top:3px; }
+.tl-kw-item { display:inline-flex; max-width:100%; min-width:0; gap:1px; align-items:center; }
+.tl-kw-item [data-remove-keyword] { display:grid; place-items:center; flex:0 0 20px; width:20px; height:22px; padding:0; border:0; background:transparent; box-shadow:none; color:var(--soft); font-size:13px; cursor:pointer; }
+.tl-kw-item [data-remove-keyword]:is(:hover,:focus-visible) { color:var(--err,#c13b3b); }
+.tl-kw-item [data-remove-keyword]:disabled { opacity:.45; cursor:default; }
+.tl-kw-chip { min-width:0; overflow-wrap:anywhere; display: inline-flex; align-items: center; padding: 1px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: var(--panel); border: 1px solid var(--line-strong); color: var(--ink); }
 
 /* 自定义上传（Motion 模板 & 包装预设） */
 .upload-drop { border: 2px dashed var(--line-strong); border-radius: 12px; padding: 22px 16px; text-align: center; color: var(--soft); background: var(--panel-2); cursor: pointer; transition: border-color .15s, background .15s, color .15s; }

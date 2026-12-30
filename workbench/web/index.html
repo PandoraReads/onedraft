@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OneDraft · 从选题到成片</title>
 <script>try{var p=localStorage.getItem("od-theme");if(p==="auto")p=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=p==="dark"?"studio":"garden"}catch(e){document.documentElement.dataset.theme="garden"}</script>
+<link rel="stylesheet" href="/web/music-analysis.css">
 <link rel="stylesheet" href="/web/app.css">
 <link rel="stylesheet" href="/web/drafts.css">
 <link rel="stylesheet" href="/web/review.css">
@@ -16,12 +17,16 @@
 <link rel="stylesheet" href="/web/theme.css">
 <link rel="stylesheet" href="/web/project_agent.css">
 <link rel="stylesheet" href="/web/talk-preview.css">
+<link rel="stylesheet" href="/web/motion-versions.css">
+<link rel="stylesheet" href="/web/motion-storage.css">
 <link rel="stylesheet" href="/web/tracks.css">
 <link rel="stylesheet" href="/web/assembly.css">
+<link rel="stylesheet" href="/web/presenter.css">
 <link rel="stylesheet" href="/web/direction.css">
 <link rel="stylesheet" href="/web/skills.css">
 <link rel="stylesheet" href="/web/dialogs.css">
 <link rel="stylesheet" href="/web/surfaces.css">
+<link rel="stylesheet" href="/web/pack-controls.css">
 </head>
 <body>
 <header class="top">
@@ -82,6 +87,7 @@
       <button data-sub="bgcards">背景卡</button>
       <button data-sub="audio">音乐 · 音效</button>
       <button data-sub="text">剪映素材</button>
+      <button data-sub="motion-storage">动效清理</button>
       <button data-sub="patterns">标题 · 封面 · 开头 · 结构</button>
     </div>
     <div class="libbody" id="libBody"></div>
@@ -106,15 +112,22 @@ if(!ok){var u=l.href.split('?')[0]+'?retry='+Date.now();var nl=l.cloneNode();nl.
 window.addEventListener('load',function(){setTimeout(function(){chk(0)},800)});})();</script>
 <script src="/web/icons.js"></script>
 <script src="/web/dialogs.js"></script>
+<script src="/web/presenter.js"></script>
+<script src="/web/pack-controls.js"></script>
 <script src="/web/pkgset.js"></script>
 <script src="/web/talk-player.js"></script>
 <script src="/web/talk-preview.js"></script>
 <script src="/web/timeline-ui.js"></script>
+<script src="/web/motion-versions.js"></script>
+<script src="/web/motion-storage.js"></script>
+<script src="/web/clip-media.js"></script>
+<script src="/web/music-analysis.js"></script>
 <script src="/web/tracks.js"></script>
 <script src="/web/cut-studio.js"></script>
 <script src="/web/assembly.js"></script>
 <script src="/web/direction.js"></script>
 <script src="/web/skills.js"></script>
+<script src="/web/project-voice.js"></script>
 <script src="/web/app.js"></script>
 <script src="/web/drafts.js"></script>
 <script src="/web/review.js"></script>
@@ -126,6 +139,7 @@ window.addEventListener('load',function(){setTimeout(function(){chk(0)},800)});}
 <script src="/web/bdai.js"></script>
 <script src="/web/home.js"></script>
 <script src="/web/setup.js"></script>
+<script src="/web/studio.js"></script>
 <script src="/web/project_agent.js"></script>
 </body>
 </html>

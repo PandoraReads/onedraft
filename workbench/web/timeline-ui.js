@@ -3,6 +3,51 @@ const TimelineUI = (() => {
   const titleSegments = typeof Intl.Segmenter === 'function'
     ? new Intl.Segmenter(undefined, {granularity: 'grapheme'}) : null;
 
+  function captionStyle(D, sel) {
+    const bi = sel.kind === 'cap2';
+    const p = D.project;
+    const row = bi ? D.bilingual?.items?.[sel.i] : D.captions[sel.i];
+    const style = (bi ? D.bilingual?.style : p.caption_style) || {};
+    const key = row && `${Math.round(row.start*1e6)}:${Math.round(row.end*1e6)}:${row.text}`;
+    if (key && style.clip_fx?.[key]) return style.clip_fx[key];
+    const pack = DirectorUI.currentPack(p.packaging || D.script?.packaging_preset);
+    const base = (bi && !style.pkg) || !LIB ? {} : psState({...p,caption_style:style},pack).baseCap;
+    const defaults = p.aspect==='16x9' ? {...base,...base.landscape} : base;
+    return {...defaults, anim_in:defaults.karaoke ? '卡拉OK' : defaults.anim_in, ...style};
+  }
+
+  function textEffects(D,sel,running,wordStyle) {
+    const keyword = sel.kind==='kw';
+    const style = keyword ? wordStyle : captionStyle(D,sel);
+    const track = {kw:'关键词',cap:'主字幕',cap2:'译文字幕'}[sel.kind];
+    const attrs = keyword ? `data-kind="kw_fx" data-id="${esc(sel.id)}" data-word="${esc(sel.word)}"`
+                          : `data-kind="${sel.kind}" data-i="${sel.i}"`;
+    const disabled = running || (!LIB?.kw_opts) || (sel.kind==='cap2' && !D.bilingual?.items?.[sel.i]?.text);
+    const field = (name,id,label) => {
+      const selected = style[name] === 'none' ? '' : style[name] || '';
+      const options = LIB?.kw_opts?.[name] || [];
+      const current = selected && !options.some(x=>(x.name || x)===selected)
+        ? `<option selected value="${esc(selected)}">${esc(selected)}（当前）</option>` : '';
+      const list = options.map(x=>{
+        const value = x.name || x;
+        return `<option value="${esc(value)}" ${selected===value?'selected':''}>${esc(value)}${x.vip?'（VIP）':''}</option>`;
+      }).join('');
+      return `<label class="tl-kw-field"><span>${label}</span><select id="${id}" data-text-effect="${name}">
+        <option value="">无</option>${current}${list}</select></label>`;
+    };
+    return `<div class="tl-insp-sel tl-kw-bar">
+      ${field('huazi','kwHuazi','花字')}${field('anim_in','kwIn','入场动画')}
+      ${field('anim_loop','kwLoop','循环动画')}${field('anim_out','kwOut','出场动画')}
+      <div class="tl-fx-actions">
+        <button type="button" class="btn sm primary" data-lfx="save" ${attrs} ${disabled?'disabled':''}>保存动画</button>
+        <button type="button" class="btn sm tl-fx-all" data-lfx="apply-all" ${attrs} ${disabled?'disabled':''}
+          title="将这四项设置应用到当前${track}轨的所有片段">全局应用</button>
+        ${keyword?`<button type="button" class="btn sm danger" data-lfx="delete" ${attrs} ${running?'disabled':''}>删除</button>`:''}
+      </div>
+      ${keyword && D.draft_id?'<button type="button" class="btn sm ghost" data-lfx="jump-dir">打开导演稿</button>':''}
+    </div>`;
+  }
+
   function projectTitle(name) {
     const full = String(name ?? '');
     const parts = titleSegments ? Array.from(titleSegments.segment(full), part => part.segment) : Array.from(full);
@@ -219,17 +264,70 @@ const TimelineUI = (() => {
           </div>`;
   }
 
-  function workspace({p, pack, previewWarning = '', poolTools = '', pool, count, timeline, tools, captionTools = '', notes = '',
+  function cameraLabel(camera) {
+    const mode = typeof camera === 'string' ? camera : camera?.mode;
+    const label = {punch_in:'放大', push_in:'缓推', pull_out:'缓拉'}[mode];
+    if (!label) return mode || '';
+    const scale = mode === 'punch_in' ? camera.scale || 1.15 : camera.to || (mode === 'push_in' ? 1.12 : 1);
+    return label+' '+scale+'x';
+  }
+
+  const folderButton = `<button type="button" id="openRaw" title="打开项目文件夹" aria-label="打开项目文件夹">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">
+      <path d="M3 18V6a2 2 0 0 1 2-2h5l2.5 3H19a2 2 0 0 1 2 2v2"/>
+      <path d="M3 18l2.5-7H22l-2.5 7.5A2 2 0 0 1 17.6 20H5a2 2 0 0 1-2-2Z" fill="currentColor" fill-opacity=".14"/>
+    </svg><span>打开项目文件夹</span></button>`;
+
+  function poolZone(content) {
+    return `<div class="pool-zone">${content}
+      <button type="button" class="pool-add" title="拖入素材或点击导入"><span id="dropHint" role="status"></span><span>拖入<b>+</b>素材</span></button>
+    </div>`;
+  }
+
+  function bindPool(root, pid, pick, upload) {
+    const zone = $('.pool-zone', root);
+    const hint = $('#dropHint', zone);
+    $('#openRaw', root).onclick = async () => {
+      try {
+        const result = await api(`/api/projects/${encodeURIComponent(pid)}/open`, {});
+        toast('已打开：' + result.path);
+      } catch (err) { toast(err.message, true); }
+    };
+    const importFiles = async files => {
+      if (!files.length) return;
+      try { await upload(Array.from(files)); }
+      catch (err) { toast(err.message, true); }
+      finally { hint.textContent = ''; }
+    };
+    pick.onchange = () => { importFiles(pick.files); pick.value = ''; };
+    zone.onclick = e => {
+      if (!e.target.closest('.file, .mv-pool, a, button:not(.pool-add), input, label, .cut-help')) pick.click();
+    };
+    zone.ondragover = e => {
+      if (!e.dataTransfer.types.includes('Files')) return;
+      e.preventDefault();
+      zone.classList.add('over');
+    };
+    zone.ondragleave = e => {
+      if (!zone.contains(e.relatedTarget)) zone.classList.remove('over');
+    };
+    zone.ondrop = e => {
+      e.preventDefault();
+      zone.classList.remove('over');
+      importFiles(e.dataTransfer.files);
+    };
+  }
+
+  function workspace({p, pack, paceReport='', previewWarning = '', pool, count, timeline, tools, captionTools = '', notes = '',
                       rows, inspector}) {
     const {total, base} = timeline;
     return `<div class="tl-top script-studio">
       <section class="card pool-card">
-        <header class="cut-head"><h3><span class="n">1</span>素材池</h3><span class="cut-count">${count}</span>
+        <header class="cut-head"><h3><span class="n">1</span>素材池</h3><span class="cut-count">${count}</span>${folderButton}
           <button type="button" id="openFootage" class="btn sm">素材剪辑</button>
           <button type="button" id="tlImport" class="btn sm primary">导入素材</button>
         </header>
-        ${pool}
-        ${poolTools}
+        ${poolZone(pool)}
       </section>
       <section class="card cut-monitor" aria-label="播放预览">
         <header class="cut-head"><div class="cut-tabs" aria-label="预览来源">
@@ -254,7 +352,7 @@ const TimelineUI = (() => {
             <button type="button" data-script-panel="clip">片段</button>
           </div>
         </header>
-        <div class="cut-pane ps-pick">${pkgSettingsHTML(p, pack, {part:'pick'})}</div>
+        <div class="cut-pane ps-pick">${pkgSettingsHTML(p, pack, {part:'pick',paceReport})}</div>
         <div class="cut-pane" id="tlInsp" hidden>${inspector}</div>
       </section>
       <section class="card tl-card">
@@ -309,18 +407,18 @@ const TimelineUI = (() => {
   }
 
   function bindMonitor(root, {pid, timeline, main, final, dirty, saved}) {
-    const cards = $$('#drop .file', root);
-    const byName = name => cards.find(el => el.dataset.df === name);
+    const cards = () => $$('#drop .file', root);
+    const byName = name => cards().find(el => el.dataset.df === name);
     const raw = $('#tlRawMode', root), output = $('#tlFinalMode', root);
     const video = $('#tlPreviewVideo', root), image = $('#tlPreviewImage', root);
     const title = $('#tlPlaying', root), clock = $('#tlMediaTime', root), hint = $('#tlMediaHint', root);
     const expand = $('#tlPvExpand', root);
-    raw.disabled = !cards.length;
+    raw.disabled = !cards().length;
     output.disabled = !final;
     if (!final) output.title = '生成预览后可查看成片';
     root.dataset.final = final;
     const previous = saved.file === saved.main ? byName(main) : byName(saved.file);
-    const initial = previous || byName(main) || cards[0];
+    const initial = previous || byName(main) || cards()[0];
     root.dataset.main = main;
     root.dataset.raw = initial?.dataset.df || '';
 
@@ -350,7 +448,7 @@ const TimelineUI = (() => {
       title.textContent = title.title = file || (dirty ? '旧预览 · 待重新生成' : '成片预览');
       raw.setAttribute('aria-pressed', String(!!file));
       output.setAttribute('aria-pressed', String(!file));
-      for (const item of cards) item.setAttribute('aria-pressed', String(item === card));
+      for (const item of cards()) item.setAttribute('aria-pressed', String(item === card));
       video.pause();
       $('#tlPreviewEmpty', root).hidden = true;
       expand.hidden = false;
@@ -373,12 +471,15 @@ const TimelineUI = (() => {
       };
       video.src = src;
     }
-    for (const card of cards) {
-      card.onclick = () => show(card);
-      card.onkeydown = e => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); }
-      };
-    }
+    const pool = $('#drop',root);
+    pool.addEventListener('click',e=>{
+      const card=e.target.closest('.file');
+      if(card) show(card);
+    });
+    pool.addEventListener('keydown',e=>{
+      const card=e.target.closest('.file');
+      if(card && (e.key==='Enter'||e.key===' ')){e.preventDefault();card.click();}
+    });
     raw.onclick = () => show(byName(root.dataset.raw));
     output.onclick = () => show(null);
     mark(saved.at);
@@ -396,5 +497,5 @@ const TimelineUI = (() => {
     bindRuler(root, timeline.total, seek);
     return seek;
   }
-  return {projectTitle, label, toggle, freeSlot, bindSwitches, bindAdd, time, scale, bindZoom, bindMarquee, bindRuler, setTime, workspace, stage, zoomTools, snapshot, scriptPanel, bindWorkspace};
+  return {textEffects, projectTitle, cameraLabel, folderButton, poolZone, bindPool, label, toggle, freeSlot, bindSwitches, bindAdd, time, scale, bindZoom, bindMarquee, bindRuler, setTime, workspace, stage, zoomTools, snapshot, scriptPanel, bindWorkspace};
 })();

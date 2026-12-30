@@ -36,7 +36,9 @@ def arrange(doc,files,catalog,kind,brief,lines,selection=()):
             '{"pages":[{"title":"标题","items":[{"text":"步骤","sub":"说明"}],"steps":[{"clip":1,"mode":"full",'
             '"item":1,"offset":0}]}],"notes":[{"clip":1,"why":"原因","voice":""}]}\n'
             +skill_library.prompt(skill_library.select(kind,"footage",brief),"compose"))
-    payload={"type":kind,"brief":brief,"script":lines,"editable":sorted(available),
+    from edit_accents import TRANSITIONS
+    prompt += "\n仅在确实换场时，可给 notes 项增加 transition 字段，值从 transitions 选择，全片不重复。短片不写。"
+    payload={"type":kind,"duration":times["duration"],"transitions":TRANSITIONS,"brief":brief,"script":lines,"editable":sorted(available),
              "shots":[detail(i,c) for i,c in enumerate(active,1)]}
     reply=ai.chat_json("director",prompt,json.dumps(payload,ensure_ascii=False),retries=0)
     return apply(doc,reply,available)
@@ -54,7 +56,10 @@ def apply(doc,reply,available):
     def update(i,c):
         if i not in notes:
             return c
-        return {**c,"note":plan.text(notes[i].get("why","")),"voice":plan.text(notes[i].get("voice",""))}
+        from edit_accents import TRANSITIONS
+        transition=notes[i].get("transition")
+        choice={"transition":transition} if transition in TRANSITIONS else {}
+        return {**c,**choice,"note":plan.text(notes[i].get("why","")),"voice":plan.text(notes[i].get("voice",""))}
     old=doc.get("motions",[])
     used={k for s in old for k in plan.span(clips,s)}
     added=[]

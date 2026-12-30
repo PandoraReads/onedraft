@@ -40,14 +40,20 @@ def transcript_script(P, pid, p):
 
 
 def view(P, pid):
+    from delivery_guard import stamp
     _assert_project(P, pid)
     p = P.load(pid)
     sc = P._script(pid,p) or transcript_script(P,pid,p)
     state = P.jload(P.W(pid)/"broll.json", {}) or {}
+    legacy_pip = bool(not plan.active(sc) and p.get("mode")=="talking" and p.get("aroll")
+                      and p.get("pip_on_broll",True) and (p.get("pip_on_broll_forced")
+                      or ((P.packaging_of(p,sc) or {}).get("pip") or {}).get("on_broll",True)))
     projected = plan.upgrade(sc, state, p.get("mode","talking") == "talking" and p.get("motion_transparent",True),
-                             bool(p.get("mode")=="talking" and p.get("aroll") and p.get("pip_on_broll", True)))
+                             legacy_pip)
     revision = _digest([sc, state if not plan.active(sc) else {}, p.get("screens"),p.get("aroll"),
-                        p.get("mode"),p.get("pip_on_broll"),p.get("motion_transparent"),p.get("track_mutes",[])])
+                        p.get("mode"),p.get("pip_on_broll"),legacy_pip,p.get("motion_transparent"),p.get("track_mutes",[]),
+                        p.get("caption_style"),p.get("bilingual"),p.get("packaging"),p.get("caption_variant"),
+                        stamp(P.W(pid)/"captions.json"),stamp(P.W(pid)/"captions_bi.json")])
     return {"revision":revision, "active":plan.active(sc), **plan.lanes(projected),
             "muted_clips":sorted(switches.hidden_clips(p, projected)) if p.get("track_mutes") else [],
             "lines":[{"id":l["id"], "text":l.get("text","")} for l in sc.get("lines",[])]}
@@ -65,7 +71,7 @@ def _atomic(path, doc):
             tmp.unlink(missing_ok=True)
 
 
-def update(P, pid, body):
+def update(P, pid, body, *, prepared=None):
     _assert_project(P,pid)
     if not isinstance(body,dict):
         raise ValueError("轨道操作需要 JSON 对象")
@@ -76,6 +82,9 @@ def update(P, pid, body):
         before = view(P,pid)
         if before["revision"] != body.get("revision"):
             raise ValueError("轨道已经改变，请关闭后重新打开编辑器")
+        if body.get("act") in ("remove_keyword","text_fx"):
+            import text_effects
+            return text_effects.update(P,pid,p,body)
         if body.get("act") == "switch":
             changed = switches.changed(p, body)
             if changed != p:
@@ -92,7 +101,17 @@ def update(P, pid, body):
         doc = {**sc,"record_mode":sc.get("record_mode") or p.get("mode","talking"), "track_version":2, "lines":plan.clean_lines(sc), **plan.lanes(before)}
         edited = plan.edit(doc,body)
         clip = body.get("clip") if body.get("act") == "save" else None
-        if isinstance(clip,dict) and clip.get("source") and clip["source"] not in P.raw_files(pid):
+        if prepared is not None:
+            # Recheck the revision inside the project lock before importing a reviewed result.
+            from delivery_guard import output
+            plan.validate(edited, catalog(P))
+            raw = P.pdir(pid) / "raw"
+            if raw.is_symlink() or body.get("track") != "materials" or not clip.get("source"):
+                raise ValueError("素材导入位置无效")
+            raw.mkdir(exist_ok=True)
+            with output(raw / clip["source"], exclusive=True) as tmp:
+                shutil.copyfile(prepared, tmp)
+        elif isinstance(clip,dict) and clip.get("source") and clip["source"] not in P.raw_files(pid):
             raise ValueError("没有找到项目里的素材文件")
         if clip and clip.get("legacy") and not any(c.get("legacy") == clip["legacy"] and c["id"] == clip["id"]
                                                     for c in before[body["track"]]):
@@ -120,11 +139,7 @@ def _media(P,pid,p,clip,cache):
     if old.get("pick") and old.get("query") == query:
         return Path(media.fetch(old["pick"]))
     info = cache.get(clip["id"],{})
-    import ai
-    requested = p.get("track_ai_pick") is True
-    visual = ai.config()["tasks"]["asset_pick"] if requested and media.config().get("ai_pick") else ""
-    signature = [query,clip.get("alt"),p["aspect"],clip["type"]]
-    sig = _digest(signature + ([visual,clip.get("_text"),clip["_duration"]] if visual else []))
+    sig = _digest([query,clip.get("alt"),p["aspect"],clip["type"]])
     if info.get("signature") == sig:
         return Path(media.fetch(info["pick"]))
     if not query or clip["type"] == "image":
@@ -136,9 +151,6 @@ def _media(P,pid,p,clip,cache):
         if choices:
             valid = [c for c in choices if c.get("dur",0) >= clip["_duration"]] or choices
             pick,why = valid[0],"按时长和素材站排序"
-            if visual and len(valid)>1:
-                result, why = media.ai_pick(clip.get("_text") or q,valid,clip.get("zh",""),P.W(pid)/"broll")
-                pick = result or valid[0]
             source = Path(media.fetch(pick))
             cache[clip["id"]] = {"signature":sig,"pick":pick,"why":why}
             _atomic(P.W(pid)/"track_candidates.json",cache)
@@ -146,7 +158,7 @@ def _media(P,pid,p,clip,cache):
     raise ValueError(f"{clip['id']} 没找到素材，请修改搜索词或选择本地文件")
 
 
-def prepare_source(P, sources, canvas, duration, fit, dest):
+def prepare_source(P, sources, canvas, duration, fit, dest, camera=None, delay=0):
     """One silent, frame-sized segment per range. Continue through screen takes, then hold the last frame."""
     w,h = canvas
     inputs, filters, remaining = [], [], duration
@@ -168,7 +180,9 @@ def prepare_source(P, sources, canvas, duration, fit, dest):
     if not n:
         raise ValueError("素材起点超出可用时长")
     chain = "".join(f"[v{i}]" for i in range(n))
-    filters.append(f"{chain}concat=n={n}:v=1:a=0,tpad=stop_mode=clone:stop_duration={duration}[o]")
+    import lens
+    motion=lens.filter_for(camera,w,h,duration,delay)
+    filters.append(f"{chain}concat=n={n}:v=1:a=0,tpad=stop_mode=clone:stop_duration={duration},trim=duration={duration}{motion}[o]")
     temp = dest.with_suffix(".tmp.mp4")
     try:
         P.sh(["ffmpeg","-v","error","-y",*inputs,"-filter_complex",";".join(filters),
@@ -185,20 +199,39 @@ def _work(P,pid):
     return folder
 
 
+def alignment(P,pid,rows,p,doc,cuts):
+    import outro_timing
+    if not rows:
+        return rows
+    duration = outro_timing.length(cuts)
+    last_word = 0
+    if outro_timing.terminal_card(p,doc):
+        transcript = P.jload(P.W(pid)/"transcript_cut.json",{}) or {}
+        last_word = max((seg.get("end",0) for seg in transcript.get("segments",[])),default=0)
+    timed = outro_timing.schedule(rows,p,doc,duration,last_word)
+    if p.get("mode")=="tts":
+        return [{**row, **({"start":0} if i==0 else {}),
+                 **({"span_end":duration} if i==len(timed)-1 and duration and not row.get("outro") else {})}
+                for i,row in enumerate(timed)]
+    return timed
+
+
 def _align(P,pid):
     rows = P.jload(P.W(pid)/"align.json",[]) or []
-    if rows and P.load(pid).get("mode")=="tts":
-        cuts = (P.jload(P.W(pid)/"roughcut.json",{}) or {}).get("cuts") or []
-        duration = sum((c["src_end"]-c["src_start"])/c.get("speed",1) for c in cuts)
-        rows = [{**row, **({"start":0} if i==0 else {}),
-                 **({"span_end":round(duration,2)} if i==len(rows)-1 and duration else {})}
-                for i,row in enumerate(rows)]
-    return {r["id"]:r for r in rows}
+    if not rows:
+        return {}
+    p = P.load(pid)
+    doc = P.jload(P.pdir(pid)/p["script"],{}) if p.get("script") else {}
+    cuts = (P.jload(P.W(pid)/"roughcut.json",{}) or {}).get("cuts") or []
+    return {r["id"]:r for r in alignment(P,pid,rows,p,doc,cuts)}
 
 
 def _signature(doc,al,p,which):
     names = ("motion_shots",) if which == "motion" else plan.LANES[:-1]
-    return _digest([al,p.get("aspect"),p.get("screens") if which=="sources" else (p.get("style"),p.get("style_custom"),p.get("packaging")),
+    keys=("pace","beat_cut","bgm","bgm_volume","track_mutes","video_type","mode")
+    import music_map
+    timing=[music_map.version(),{k:p.get(k) for k in keys},doc.get("edit_design"),doc.get("motion_shots")] if p.get("beat_cut") or p.get("pace","natural")!="natural" else []
+    return _digest([*timing,al,p.get("aspect"),p.get("screens") if which=="sources" else (p.get("style"),p.get("style_custom"),p.get("packaging")),
                     [doc.get(k,[]) for k in names]])
 
 
@@ -214,19 +247,23 @@ def sources(P,pid,p,doc):
     from delivery_guard import raw_versions
     before = raw_versions(P,pid)
     hidden = switches.hidden_clips(p, doc)
+    tokens=[t for s in (P.jload(P.W(pid)/"transcript_cut.json",{}) or {}).get("segments",[]) for t in s.get("tokens",[])]
+    import pace_plan
+    _,ranges,_=pace_plan.project(p,doc,al,tokens)
+    import rhythm
+    clock=rhythm.project_clock(p,max((a["span_end"] for a in al.values()),default=0),tokens,doc,al)
+    quiet,_=rhythm.protected(doc,al)
     for lane in plan.LANES[:-1]:
         rows = sorted(doc.get(lane,[]),key=lambda c:seconds(c,al)[0])
         for clip in rows:
             if clip["id"] in hidden:
                 continue
-            t0,t1 = seconds(clip,al)
+            t0,t1 = ranges.get(clip["id"],seconds(clip,al))
             duration = round(t1-t0,3)
             cid = clip["id"]
             offset = clip.get("offset",0)
             if lane=="materials":
-                span = set(plan.extent(doc,clip))
-                text = " ".join(l.get("text","") for l in doc["lines"] if l["id"] in span)
-                media_clip = {**clip,"_duration":duration,"_text":text}
+                media_clip = {**clip,"_duration":duration}
                 files_in = [(_media(P,pid,p,media_clip,cache),offset)]
             elif lane=="screen_shots" and not clip.get("source"):
                 slots = P.screen_slots((p.get("screens") or {}).get(plan.slot(clip)))
@@ -253,11 +290,19 @@ def sources(P,pid,p,doc):
                 files_in = [(black,0)]
             else:
                 continue
-            sig = _digest([[(str(f),f.stat().st_mtime_ns,f.stat().st_size,off) for f,off in files_in],duration,
+            import lens
+            camera=clip.get("camera")
+            if lane=="screen_shots" and any(s.get("layout")=="screen-annotate" and
+                    set(plan.extent(doc,s)) & set(plan.extent(doc,clip)) for s in doc.get("motion_shots",[])):
+                camera=None
+            delay=lens.offset(camera or {},"",tokens,t0,t1)
+            if camera and not any(t0<b and t1>a for a,b in quiet):
+                camera,delay=pace_plan.lens_cue(camera,delay,t0,t1,clock)
+            sig = _digest([camera,delay,[(str(f),f.stat().st_mtime_ns,f.stat().st_size,off) for f,off in files_in],duration,
                            p["aspect"],clip.get("fit","contain")])
             dest = folder/f"media-{sig[:20]}.mp4"
             if not dest.exists():
-                hold = prepare_source(P,files_in,P.CANVAS[p["aspect"]],duration,clip.get("fit","contain"),dest)
+                hold = prepare_source(P,files_in,P.CANVAS[p["aspect"]],duration,clip.get("fit","contain"),dest,*((camera,delay) if camera else ()))
                 if isinstance(hold,(int,float)) and hold>.1:
                     _atomic(dest.with_suffix(".hold.json"),{"seconds":hold})
             hold = (P.jload(dest.with_suffix(".hold.json"),{}) or {}).get("seconds",0)
@@ -275,7 +320,9 @@ def motions(P,pid,p,doc,st):
     al, folder = _align(P,pid), _work(P,pid)
     tr = P.jload(P.W(pid)/"transcript_cut.json",{}) or {}
     tokens = [t for s in tr.get("segments",[]) for t in s.get("tokens",[])]
-    inputs = page_payloads(doc,al,tokens,P.CANVAS[p["aspect"]])
+    import pace_plan
+    timed,_,_=pace_plan.project(p,doc,al,tokens)
+    inputs = page_payloads(timed,al,tokens,P.CANVAS[p["aspect"]])
     pages = pages_by_id(doc)
     files = {}
     hidden = switches.hidden_clips(p, doc)
@@ -297,7 +344,8 @@ def motions(P,pid,p,doc,st):
         bg = "transparent" if alpha else "white" if data.get("bg")=="white" else "paper"
         css = P._style_css(p, shot.get("style"))
         dest = folder/("motion-"+cid+(".mov" if alpha else ".mp4"))
-        P.render_layout(shot["layout"],css,p["aspect"],{**data,"bg":bg},dest)
+        import motion_versions
+        motion_versions.render(P,pid,p,shot,css,{**data,"bg":bg},dest)
         files[cid] = dest.name
     _store(folder,"motion",files,doc,al,p)
     return len(files)
@@ -309,6 +357,25 @@ def _window(canvas, corner, scale):
     x = (w-width)//2 if corner=="bc" else int(w*.04) if corner.endswith("l") else w-width-int(w*.04)
     y = int(h*.06) if corner.startswith("t") else h-height-int(h*.13)
     return {"x":x,"y":y,"w":width,"h":height}
+
+
+def narration_spans(p,options,covers,reserved,manual):
+    """A manual base, hidden shot or PiP owns its entire interval."""
+    if (p.get("mode","talking")!="talking" or not p.get("aroll")
+            or not p.get("pip_on_broll",True)
+            or {"main","aroll_shots"} & set(p.get("track_mutes",[]))
+            or (options.get("on_broll") is False and not p.get("pip_on_broll_forced"))):
+        return manual
+    merged = []
+    for start,end in sorted(covers):
+        if merged and merged[-1][1]>=start:
+            merged[-1] = [merged[-1][0],max(end,merged[-1][1])]
+        else:
+            merged.append([start,end])
+    for left,right in reserved:
+        merged = [[a,b] for start,end in merged
+                  for a,b in ((start,min(left,end)),(max(right,start),end)) if a<b]
+    return sorted([*merged,*manual],key=lambda row:row[0])
 
 
 def compose(P,pid,p,doc,tl,al,rel):
@@ -328,30 +395,42 @@ def compose(P,pid,p,doc,tl,al,rel):
     main = tl["aroll"]
     tr = P.jload(P.W(pid)/"transcript_cut.json",{}) or {}
     tokens = [t for segment in tr.get("segments",[]) for t in segment.get("tokens",[])]
+    import pace_plan
+    timed,ranges,changes=pace_plan.project(p,doc,al,tokens)
+    if changes:
+        tl["_pace_changes"]=changes
     pip = []
+    covers, reserved = [], []
     overlays = []
     names = {"materials":"素材","screen_shots":"录屏","aroll_shots":"口播画面"}
     hidden = switches.hidden_clips(p, doc)
     package = P.packaging_of(p,doc) or {}
     for lane in ("aroll_shots","screen_shots","materials","motion_shots"):
-        for c in sorted(doc.get(lane,[]),key=lambda v:(v.get("layer",1),seconds(v,al)[0])):
+        for c in sorted(timed.get(lane,[]),key=lambda v:(v.get("layer",1),seconds(v,al)[0])):
             if c["id"] in hidden:
                 continue
-            start,end = seconds(c,al)
+            start,end = ranges.get(c["id"],seconds(c,al))
             end = min(end,tl["duration"])
             if end <= start:
                 raise ValueError(f"{c['id']} 超出成片时间")
             mode = c.get("mode","full")
             cid = c["id"]
+            if lane=="aroll_shots":
+                reserved.append([start,end])
+            elif mode=="full":
+                covers.append([start,end])
             if cid not in files and (lane!="aroll_shots" or c.get("source") or mode=="hidden"):
                 raise ValueError("轨道已重新启用，请点击「生成预览」重新准备片段")
             if lane=="aroll_shots" and cid not in files:
                 if mode=="pip":
                     if P.TTS(p):
                         raise ValueError("配音模式需要选择实际的出镜视频")
-                    pip.append([start,end,{"corner":c.get("corner","br")}])
+                    pip.append([start,end,{"corner":c["corner"]}] if c.get("corner") else [start,end])
                 continue
             src = folder/files[cid]
+            if lane=="motion_shots":
+                import motion_versions
+                src = motion_versions.resolve(P,pid,p,cid,src)
             if not src.is_file():
                 raise ValueError(f"缺少 {cid} 的渲染文件，请重新生成")
             track = "口播小窗素材" if mode=="pip" else names.get(lane,"动效 "+str(c.get("layer",1)))
@@ -365,8 +444,16 @@ def compose(P,pid,p,doc,tl,al,rel):
                 ov = {**ov,**{k:spec[k] for k in ("anim_in","anim_out") if spec.get(k)}}
             if mode == "overlay":
                 ov.update(blend="alpha")
-            if mode in ("pip","inset"):
-                ov.update(window=_window(canvas,c.get("corner","tr"),.3 if mode=="pip" else .47),fit="contain")
+            if mode=="inset":
+                ov.update(window=_window(canvas,c.get("corner","tr"),.47),fit="contain")
+            if mode=="pip":
+                from preview_window import geometry
+                from window_art import center
+                cfg = {**main["pip"],**({"corner":c["corner"]} if c.get("corner") else {})}
+                w,h,*_ = geometry(cfg,canvas,canvas,1)
+                x,y = center(cfg,canvas,w,h)
+                ov.update(window={"x":round(x-w/2),"y":round(y-h/2),"w":w,"h":h},
+                          fit="contain",presenter=cfg)
             if c.get("events"):
                 ov["events"] = [{**e,"time":round(trigger(e,al,tokens),3)} for e in c["events"]]
             if c.get("target"):
@@ -375,7 +462,7 @@ def compose(P,pid,p,doc,tl,al,rel):
             overlays.append((priority,ov))
     tl["overlays"] = [ov for _,ov in sorted(overlays,key=lambda x:x[0])] + tl["overlays"]
     if any(c["id"] not in hidden for c in doc.get("aroll_shots",[])) or p.get("mode")!="screencast":
-        main["pip_spans"] = pip
+        main["pip_spans"] = narration_spans(p,package.get("pip") or {},covers,reserved,pip)
     if not main.get("pip_spans"):
         main.pop("pip_src",None)
     tl["track_revision"] = _revision(doc,al,p)

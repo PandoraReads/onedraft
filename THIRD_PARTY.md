@@ -7,6 +7,8 @@ OneDraft 自己的代码由潘多拉开发（微信 `PandoraReads` · [B 站](ht
 | 项目 | 用途 | 许可 |
 |---|---|---|
 | [pyJianYingDraft](https://github.com/GuanYixuan/pyJianYingDraft) | 生成剪映草稿（时间线 → `draft_content.json`） | Apache-2.0 |
+| [Beat This! small0](https://github.com/CPJKU/beat_this) | 离线节拍与小节起点检测，[转换说明和许可](engine/beat_this_small/README.md) | MIT |
+| [ONNX Runtime](https://github.com/microsoft/onnxruntime) | 本机运行节拍模型 | MIT |
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) | 本机离线语音识别运行时 | Apache-2.0 |
 | [Playwright](https://playwright.dev/) + Chromium | 无头浏览器：逐帧渲染版式动画、生成封面 | Apache-2.0（Chromium 为 BSD 及其依赖的各项许可） |
 | [FFmpeg](https://ffmpeg.org/) | 粗剪、合成、转码、烧字幕 | 应用版打包的是带 libx264 的 GPL 构建（GPL-3.0-or-later）：macOS 用 [conda-forge 的构建](https://github.com/conda-forge/ffmpeg-feedstock)，Windows 用 [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) 的 win64 构建（conda-forge 给 Windows 编的没有字幕滤镜）；源码运行时用你自己装的版本。FFmpeg 是独立进程，与 OneDraft 代码聚合分发 |

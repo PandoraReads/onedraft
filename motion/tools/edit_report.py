@@ -9,7 +9,9 @@ import json, subprocess, sys, time
 from pathlib import Path
 
 FIRST_BASE, GAP_BASE = 3.0, 8.0       # 基础阈值；实际用时按时长缩放（短片标准更紧），见下
-CAP_MAX, CAP_MIN = 16, 0.6   # 字幕超过几个字算长（captions.py 允许短条并到 max+2=16）、短于几秒算挤
+sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"engine"))
+from caption_flow import width, budget
+CAP_MIN = .6
 
 D = Path(sys.argv[1]); Wd = D / "work"
 j = lambda f: json.load(open(f, encoding="utf-8")) if Path(f).exists() else {}
@@ -74,10 +76,17 @@ trs = tl.get("transitions", []); names = list(dict.fromkeys(x["name"] for x in t
 say(f"转场 {len(trs)} 个" + (f"：{'、'.join(names[:6])}{'…' if len(names) > 6 else ''}" if trs else ""), warn=len(trs) > TR_MAX)
 sf = tl.get("sfx", []); n_auto = sum(1 for x in sf if not str(x.get("why", "")).startswith("文案"))
 say(f"音效 {len(sf)} 处（导演稿 {len(sf) - n_auto}、包装自动 {n_auto}）")
-if caps:
-    durs = [c["end"] - c["start"] for c in caps]; lng = [c for c in caps if len("".join(c["text"].split())) > CAP_MAX]
-    say(f"字幕 {len(caps)} 条，最短 {min(durs):.2f} 秒，超 {CAP_MAX} 字 {len(lng)} 条" + (f"（如「{lng[0]['text'][:16]}」）" if lng else ""),
-        warn=min(durs) < CAP_MIN or bool(lng))
+if caps and "captions" in tl:
+    limit = budget((1920,1080) if p.get("aspect")=="16x9" else (1080,1920),tl["captions"])
+    durs = [c["end"] - c["start"] for c in caps]
+    lng = [c for c in caps if width(c["text"])>limit+.01]
+    crossed = sum(a["end"]>b["start"]+.001 for a,b in zip(caps,caps[1:]))
+    say(f"字幕 {len(caps)} 条，最短 {min(durs):.2f} 秒，超过建议宽度 {len(lng)} 条，时间重叠 {crossed} 处",
+        warn=min(durs)<CAP_MIN-.001 or bool(lng) or bool(crossed))
+main = tl.get("aroll") or {}
+if isinstance(main,dict):
+    spans = main.get("pip_spans") or []
+    say(f"出镜运镜 {len(main.get('camera_spans') or [])} 段，口播小窗 {len(spans)} 段，共 {sum(s[1]-s[0] for s in spans):.1f} 秒")
 # ---- 响度（12-24）：loudnorm 实测口播素材，不再只靠「导出后另行验」 ----
 try:
     import re as _re

@@ -43,6 +43,18 @@ class Assistant(unittest.TestCase):
         self.assertEqual(self.call("undo")["plan"], self.doc)
         self.assertFalse((P.pdir(self.pid)/"script.json").exists())
 
+    def test_selected_motion_compositing(self):
+        motion={"id":"M","from":"A","to":"A","layout":"numbered-list","mode":"full",
+                "data":{"items":[{"text":"讲解"}]}}
+        self.rev=self.call("save",plan={**self.doc,"motions":[motion]})["revision"]
+        self.model.return_value={"reply":"调整合成","edits":[{"id":"M","mode":"inset","corner":"bl"}]}
+        answer=self.call("agent_chat",**self.ask)["agent_msg"]
+        candidate=self.call("agent_review",msg_id=answer["id"])
+        self.assertEqual(candidate["proposal"]["motions"][0]["mode"],"inset")
+        self.assertEqual(app.read(P,self.pid)["plan"]["motions"][0]["mode"],"full")
+        with self.assertRaises(ValueError):
+            self.call("agent_chat",**{**self.ask,"selection":["B"]})
+
     def test_chat_and_history_isolation(self):
         self.model.return_value = {"reply":"先选择素材。","ops":[{"op":"trigger_recut"}]}
         reply = self.call("agent_chat", **self.ask)

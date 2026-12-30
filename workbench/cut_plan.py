@@ -7,7 +7,7 @@ from page_state import page_payloads
 LOCKS=("video","audio","order","motion")
 ROLES=("ambient","voice","music","effect")
 COMMON={"id","source","in","out","volume","note"}
-PICTURE=COMMON|{"speed","basis","locks","caption","voice","lines"}
+PICTURE=COMMON|{"speed","basis","locks","caption","voice","lines","transition"}
 SOUND=COMMON|{"role","anchor","offset"}
 
 
@@ -128,6 +128,10 @@ def schedule(doc,files,catalog,canvas=(1920,1080)):
             raise ValueError("未知剪辑依据")
         text(c.get("caption",""),120)
         text(c.get("voice",""))
+        if c.get("transition"):
+            from edit_accents import TRANSITIONS
+            if c["transition"] not in TRANSITIONS:
+                raise ValueError("请选择工作台支持的转场")
         lines=c.get("lines",[])
         if not isinstance(lines,list) or not all(isinstance(i,str) and len(i)<80 for i in lines):
             raise ValueError("关联原稿句子无效")

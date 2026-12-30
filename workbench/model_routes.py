@@ -1,7 +1,7 @@
 """模型任务目录。空的普通任务继承上层，空的可选任务关闭。"""
 
 GROUPS = {
-    "write": ("文稿创作", "口播、改稿、标题、发布文案与配图提示词"),
+    "write": ("文稿创作", "口播、改稿、标题、发布文案与素材生成提示词"),
     "plan": ("全片规划", "组织段落，决定哪些话共用镜头、何时切镜"),
     "compose": ("导演稿编排", "落实包装、版式参数、四轨范围与镜内变化"),
     "motion": ("版式动效", "单独选版式、补动效或生成自由 HTML 动效"),
@@ -16,7 +16,7 @@ TASKS = {
     "titles": ("write", "重起标题与封面大字", "titles"),
     "publish": ("write", "发布文案", "publish"),
     "cover": ("write", "封面提示词", "cover"),
-    "image_prompt": ("write", "素材配图提示词", "director"),
+    "image_prompt": ("write", "素材生成提示词", "director"),
     "director_plan": ("plan", "整片分镜与镜内事件规划", "director_plan"),
     "rework": ("plan", "成片重剪方案", "rework"),
     "broll_plan": ("plan", "规划空镜插入位置", "director"),
@@ -27,7 +27,7 @@ TASKS = {
     "motion_html": ("motion", "自由 HTML 动效", "motion_html"),
     "intake": ("assist", "理解输入与提炼选题", "intake"),
     "own_parse": ("assist", "已有原稿断句与标注", "voice"),
-    "material_query": ("assist", "素材搜索词翻译", "intake"),
+    "material_query": ("assist", "素材搜索词生成与翻译", "intake"),
     "material_batch": ("assist", "批量补素材搜索词", "director"),
     "screen": ("assist", "按转写定位录屏起点", "screen"),
     "captions_polish": ("assist", "字幕精修（每批 60 条）", "voice"),

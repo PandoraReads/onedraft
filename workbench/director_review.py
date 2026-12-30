@@ -87,7 +87,8 @@ def audit(doc, align=None, tl=None):
 def storyboard(doc, tl=None):
     """Show actual editable clips separately from suggested shots."""
     labels = {"motion_shots":"动效","aroll_shots":"口播","screen_shots":"录屏","materials":"素材"}
-    actions = {"reveal":"显示","focus":"聚焦","circle":"圈注","underline":"下划线","arrow":"箭头",
+    actions = {"hide":"隐藏","recall":"回看","compare":"对照","replace":"替换","hold":"停留",
+               "connect":"连接","transform":"变形","trace":"追踪","simulate":"演示","reveal":"显示","focus":"聚焦","circle":"圈注","underline":"下划线","arrow":"箭头",
                "label":"标签","box":"框选","highlight":"高亮","spotlight":"聚光"}
     order = {l["id"]:i for i,l in enumerate(doc.get("lines") or [])}
     rendered = {o.get("clip_id"):o for o in (tl or {}).get("overlays",[])}
@@ -190,6 +191,9 @@ def handle(P,pid,body):
     p = P.load(pid)
     if action == "type":
         kind = D.options(body).get("video_type")
+        if kind=="auto":
+            script=P.jload(P.pdir(pid)/"script.json",{}) or {}
+            kind=D.choose({"topic":p.get("title"),"record_mode":p.get("mode")},script)
         if kind not in D.PROFILES:
             raise ValueError("请指定视频类型")
         with P._lock:

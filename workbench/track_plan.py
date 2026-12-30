@@ -15,10 +15,10 @@ RETIRED_STYLES = frozenset({"art-deco", "cobalt-panel", "ruled-margin"})
 SAFE = re.compile(r"[\w-]{1,80}")
 BASE = {"from", "to", "id"}
 FIELDS = {
-    "materials": {"source", "type", "query", "alt", "zh", "fit", "offset", "legacy"},
-    "screen_shots": {"source", "need", "offset", "fit"},
+    "materials": {"camera","source", "type", "query", "alt", "zh", "fit", "offset", "legacy"},
+    "screen_shots": {"camera","source", "need", "offset", "fit"},
     "aroll_shots": {"source", "mode", "corner", "offset", "fit"},
-    "motion_shots": {"resume", "layout", "data", "mode", "layer", "target", "events", "style", "corner", "legacy"},
+    "motion_shots": {"samples","resume", "layout", "data", "mode", "layer", "target", "events", "style", "corner", "legacy"},
 }
 
 
@@ -51,6 +51,11 @@ def check_number(v, lo, hi, label):
 
 
 def check_source(lane, clip):
+    if "camera" in clip:
+        from lens import check
+        check(clip["camera"])
+        if lane=="screen_shots" and clip["camera"]["motion"]!="hold" and "focus" not in clip["camera"]:
+            raise ValueError("录屏运镜需要可靠的焦点坐标")
     source = clip.get("source", "")
     check_number(clip.get("offset", 0), 0, 86400, "起点秒数")
     if clip.get("fit", "contain") not in ("contain", "cover"):
@@ -84,6 +89,8 @@ def check_motion(clip, ids, catalog, targets):
     meta = catalog[name]
     caps = meta.get("capabilities") or capabilities(meta)
     mode = clip.get("mode", "full")
+    if type(clip.get("samples",1)) is not int or clip.get("samples",1) not in (1,2,4):
+        raise ValueError("动态模糊仅支持 1、2、4 次采样")
     if mode not in caps["modes"]:
         raise ValueError(f"{name} 不支持该合成方式")
     target = clip.get("target")
@@ -125,11 +132,17 @@ def check_motion(clip, ids, catalog, targets):
         pos = ids.index(e["at"])
         if not all(isinstance(e.get(k, ""), str) and len(e.get(k, "")) <= 160 for k in ("word", "label")):
             raise ValueError("触发词或标注文字无效")
-        if e["action"] in ("reveal", "focus"):
+        if name!="screen-annotate":
+            if e["action"] in ("replace","transform") and not 1 <= len(e.get("label","").strip()) <= 24:
+                raise ValueError("替换或变形需要填写 1 到 24 字的新文字")
+            if e["action"] in ("compare","connect") and (type(e.get("index")) is not int or e["index"]<2):
+                raise ValueError("与上一项对比或连接时序号须从 2 开始")
+            if mode=="overlay" and e["action"] in ("compare","connect"):
+                raise ValueError("步骤导航不支持同时对比，请切换为完整页面")
             n = e.get("index")
             if type(n) is not int or not (0 if e["action"] == "focus" else 1) <= n <= len(points):
                 raise ValueError(f"{name} 条目序号无效，请检查版式数据和事件")
-            if e["action"] == "focus" and building and n > index and not clip.get("resume"):
+            if e["action"] != "reveal" and building and n > index and not clip.get("resume"):
                 raise ValueError("只能强调已经出现的条目")
             if e["action"] == "reveal":
                 if n <= index:
@@ -342,7 +355,7 @@ def upgrade(doc, state=None, transparent=True, keep_pip=False):
                 screens.append(current)
     if keep_pip:
         covers = [c for k in ("screen_shots","materials","motion_shots") for c in tracks[k] if c.get("mode","full")=="full"]
-        tracks["aroll_shots"] = [{"id":"A_"+c["from"],"from":c["from"],"to":c["to"],"mode":"pip","corner":"br"} for c in covers]
+        tracks["aroll_shots"] = [{"id":"A_"+c["from"],"from":c["from"],"to":c["to"],"mode":"pip"} for c in covers]
     return {**doc,"track_version":2, **tracks,"lines":clean_lines(doc)}
 
 

@@ -1,0 +1,34 @@
+.ps-pick .od-pick .pspk[data-pk] {
+  --pack-ink:color-mix(in srgb,var(--tone) 85%,#151827);
+  background-color:color-mix(in srgb,var(--tone) 9%,var(--panel));
+  border:1px solid color-mix(in srgb,var(--tone) 22%,transparent);
+  color:var(--pack-ink);box-shadow:inset 0 1px #ffffff40;
+  transition:background-color .16s,border-color .16s,box-shadow .16s;
+}
+.ps-pick .od-pick .pspk[data-pk] b {color:inherit}
+.ps-pick .od-pick .pspk[data-pk]:hover {border-color:color-mix(in srgb,var(--tone) 65%,transparent)}
+.ps-pick .od-pick .pspk[data-pk].on {
+  color:white;background-color:var(--tone);border-color:transparent;
+  box-shadow:0 3px 9px color-mix(in srgb,var(--tone) 25%,transparent)
+}
+[data-theme=studio] .ps-pick .od-pick .pspk[data-pk]:not(.on) {
+  color:color-mix(in srgb,var(--tone) 30%,white);background-color:color-mix(in srgb,var(--tone) 28%,var(--panel));
+  border-color:color-mix(in srgb,var(--tone) 45%,transparent);box-shadow:none
+}
+.ps-card .ps-title-fields {
+  display:grid;grid-template-columns:68px repeat(3,minmax(0,1fr));gap:8px;width:100%;grid-column:1/-1
+}
+.ps-card .ps-title-fields label {display:grid;gap:4px;font-size:12px;color:var(--soft);min-width:0}
+.ps-card .ps-title-fields :is(input,select) {max-width:100%;min-width:0;width:100%;height:32px;padding:4px 7px;font-size:13px;color:var(--ink)}
+.ps-card .ps-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.ps-card .ps-pair .psrow {grid-template-columns:auto minmax(0,1fr);gap:4px 9px;padding:8px 10px;border-top:0;align-content:start}
+.ps-card .ps-pair .psrow+.psrow {border-left:1px solid var(--line)}
+.ps-card .ps-pair .psst {grid-column:1/-1;justify-self:start;font-size:11px}
+.ps-card .ps-pair .psv select {width:100%;min-width:0;max-width:100%}
+.ps-card .psrow>.psv {min-width:0}
+@media(max-width:700px) {
+  .ps-card .ps-title-fields {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ps-card .ps-pair .psrow {grid-template-columns:minmax(0,1fr)}
+  .ps-card .psrow:not(.ps-pair .psrow) {grid-template-columns:auto minmax(0,1fr)}
+  .ps-card .psrow:not(.ps-pair .psrow)>.psv {grid-column:1/-1;grid-row:2}
+}

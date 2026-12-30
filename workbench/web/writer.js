@@ -474,7 +474,7 @@ function wrDirector() {
     return `🙂 出镜${l.title ? `<div class="k">大字：${esc(typeof l.title === 'string' ? l.title : l.title.text || '')}</div>` : ''}`;
   };
   const chipX = (lid, kind, name, lab) => `<span class="chip wd-chip k-${kind}"><i>${lab}</i>${esc(name)}<button data-rm="${kind}" data-lid="${esc(lid)}" data-name="${esc(name)}" title="去掉">×</button></span>`;
-  const camLab = (c) => ({ punch_in: '放大 1.15x', push_in: '缓推 1.12x', pull_out: '缓拉 1.0x' }[typeof c === 'string' ? c : (c && c.mode) || ''] || nm(c));
+  const camLab = TimelineUI.cameraLabel;
   const extra = (l) => [l.transition ? chipX(l.id, 'transition', nm(l.transition), '转场') : '', l.aroll_fx ? chipX(l.id, 'fx', nm(l.aroll_fx), '特效') : '', l.camera ? chipX(l.id, 'camera', camLab(l.camera), '运镜') : '',
     l.sticker ? chipX(l.id, 'sticker', nm(l.sticker), '贴纸') : '', ...(l.sfx || []).map((x) => chipX(l.id, 'sfx', x, '音效'))].join('');
   const kwcell = (l) => {   // 12-11 重点词：你划的（实心）+ AI 标的（浅色）；拖花字 / 文字动画到词上，说到这个词时屏幕弹出大字

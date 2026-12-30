@@ -23,7 +23,7 @@ def test_questions():
             errors = []
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.set_default_timeout(3000)
-            page.set_content('<button id="source">编辑</button><div id="toast" hidden></div>')
+            page.set_content('<button id="source">编辑</button><div class="toast" id="toast" hidden></div>')
             for css in ["app", "theme", "dialogs"]:
                 page.add_style_tag(path=WEB / (css + ".css"))
             for js in ["icons", "dialogs"]:
@@ -38,6 +38,10 @@ def test_questions():
             for width, height, theme in [(360, 600, "garden"), (1440, 850, "studio")]:
                 page.set_viewport_size({"width":width, "height":height})
                 page.evaluate("t=>document.documentElement.dataset.theme=t", theme)
+                notice = page.locator("#toast")
+                notice.evaluate("e => { e.hidden = false; e.textContent = '已推送到剪映草稿箱' }")
+                assert notice.evaluate("e => getComputedStyle(e).borderRadius") == ("10px" if theme == "studio" else "8px")
+                notice.evaluate("e => e.hidden = true")
                 page.click("#source")
                 box = page.locator("#odDialog[open]")
                 box.wait_for()

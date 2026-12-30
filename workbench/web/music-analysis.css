@@ -1,0 +1,15 @@
+.od-music-settings{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:16px;padding:14px 16px;border:1px solid #51968940;border-radius:14px;background:linear-gradient(108deg,#44ad9a19,#5991ee0d)}
+.od-music-settings>div{flex:1 1 240px;display:grid;gap:4px}
+.od-music-settings small,.od-music-settings b span{font-size:12px;font-weight:450;opacity:.76}
+#projectDetail .od-beat-row .tl-lane{position:relative;min-height:32px}
+.od-beat-map{position:absolute;inset:2px 0;overflow:hidden;display:flex;align-items:center;font-size:11px;color:var(--ink)}
+.od-beat-map svg,.od-energy{position:absolute;inset:0;height:100%;width:100%}
+.od-beat-map svg{pointer-events:none}
+.od-energy{box-sizing:border-box;border-right:1px solid #fff8;background:#7a82bd24;padding:2px 4px;overflow:hidden;white-space:nowrap}
+.od-energy.e1{background:#46ac9524}
+.od-energy.e2{background:#548ee32b}
+.od-energy.e3{background:#ec854933}
+.od-beat-controls{display:flex;align-items:center;position:absolute;right:4px;top:0;gap:5px;background:var(--panel,#fff);border-radius:7px;padding:1px 5px;box-shadow:0 1px 5px #20204017}
+#projectDetail .od-beat-row button{background:transparent;color:inherit;font:inherit;font-size:11px;border:0;cursor:pointer;white-space:nowrap;padding:1px 3px}
+#projectDetail .od-beat-row button:hover,#projectDetail .od-beat-row button[data-snap][aria-pressed=true]{color:#158574;background:#34b99320;border-radius:5px}
+#cutDesk #cutMusic{width:auto;min-width:0;max-width:72%;height:29px}

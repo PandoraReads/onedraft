@@ -1,9 +1,12 @@
 const DirectorUI = (() => {
-  const profiles = () => LIB?.video_profiles || {vlog:{name:'Vlog'},tutorial:{name:'教程'},explainer:{name:'解说'}};
+  const profiles = () => LIB?.video_profiles || {vlog:{name:'Vlog'},tutorial:{name:'教程'},explainer:{name:'解说'},general:{name:'通用 / 其他'},portrait:{name:'人物纪实'},learning:{name:'语言启蒙'},social:{name:'社交短片'}};
   const types = (value, auto='自动判断') => [
     ...((auto || !value) ? [['auto', auto || '未指定']] : []),
     ...Object.entries(profiles()).map(([id,p])=>[id,p.name])
   ].map(([id,name])=>`<option value="${esc(id)}" ${value===id?'selected':''}>${esc(name)}</option>`).join('');
+  const paceLabels={natural:'自然叙事',light:'轻度卡点',strong:'强节奏',music:'音乐驱动',auto:'智能判断'};
+  const paces=value=>Object.entries(paceLabels).map(([id,name])=>
+    `<option value="${id}" ${value===id?'selected':''}>${name}</option>`).join('');
   function packId(id) {
     const redirects = LIB?.packaging_redirects || {};
     return Object.hasOwn(redirects,id) ? redirects[id] : id;
@@ -195,6 +198,7 @@ const DirectorUI = (() => {
       <details><summary>包装参数</summary>
         ${k.caption_variants.map(v=>`<p>字幕　${esc(v.captions.font)} · ${esc(v.name)}</p>`).join('')}
         <p>标题　${esc(k.titles.preset)}</p>
+        ${Presenter.example(k)}
         ${transition?`<p>转场　${esc(transition)}</p>`:''}
         <p>配乐音量　${Math.round(k.bgm.volume*100)}%　音效　${esc(density[k.sfx?.density]||'少')}</p>
         <p>推荐动效主题　${esc(styleLabel(k.style_pack))}</p>
@@ -212,6 +216,7 @@ const DirectorUI = (() => {
     </div>`;
   }
   function bindPackageTabs(body, selected) {
+    Presenter.bindExamples(body);
     const tabs = $$('.od-pack-head [role="tab"]',body);
     function activate(tab) {
       if (tab.getAttribute('aria-selected') === 'true') return;
@@ -236,13 +241,16 @@ const DirectorUI = (() => {
     }
     activate(selected === 'mine' ? tabs[1] : tabs[0]);
   }
-  function picker(p,pk,chip) {
+  function paceReport(info){
+    if(!info)return '';
+    const counts=Object.entries(info.changes||{}).filter(([,n])=>n).map(([k,n])=>k+' '+n+' 处');
+    return [paceLabels[info.mode],info.basis,counts.join('、')||'保留原切点'].join(' · ');
+  }
+  function picker(p,pk,chip,report) {
     const [main,mine,none] = groups();
-    const profile = profiles()[p.video_type];
     const chips = a=>`<div class="pspks">${a.map(chip).join('')}</div>`;
-    const recommended = main.find(k=>k.id===profile?.pack);
-    return `<div class="od-pick"><div class="od-line"><label>视频类型 <select id="odKind">${types(p.video_type,'')}</select></label>
-      <span>${esc(profile?.alternatives?.[pk.id]?.arc || profile?.arc || '保留当前项目设置')}${recommended?'　推荐 '+esc(recommended.name):''}</span></div>
+    return `<div class="od-pick"><div class="od-line"><label>视频类型 <select title="影响导演规则、默认包装和转场。切换保留已选包装及分镜，未归类可选通用。" id="odKind">${types(p.video_type,'重新自动判断')}</select></label><label>剪辑节奏<select id="odPace" title="根据配乐和口播微调画面，保留原声与字幕。转场单独设置。">${paces(p.pace||(p.beat_cut?'light':'natural'))}</select></label></div>
+      ${report?`<small class="od-pace-note">${esc(report)}</small>`:''}
       ${chips([...main,...none])}
       ${mine.length?`<div class="od-line">我的包装${chips(mine)}</div>`:''}
       <p>${esc(pk.desc||'')}</p></div>`;
@@ -305,6 +313,17 @@ const DirectorUI = (() => {
   }
   function bind(pid) {
     const send=body=>api('/api/projects/'+encodeURIComponent(pid)+'/direction',body);
+    const pace=$('#odPace');
+    if(pace) pace.onchange=async()=>{
+      pace.disabled=true;
+      try {
+        await api('/api/projects/'+encodeURIComponent(pid)+'/update',{pace:pace.value});
+        for(const item of pace.options)item.defaultSelected=item.selected;
+        $('.od-pace-note')?.remove();
+        toast('节奏已保存，重新生成预览后生效');
+      } catch(e){pace.value=pace.querySelector('[selected]')?.value||'natural';toast(e.message,true)}
+      finally{pace.disabled=false}
+    };
     const kind=$('#odKind');
     if(kind) kind.onchange=async()=>{
       try {await send({action:'type',video_type:kind.value});toast('已更新类型推荐，当前包装和分镜保留');}
@@ -349,7 +368,7 @@ const DirectorUI = (() => {
     }
     bindActions($('#projectDetail'));
   }
-  return {types,packages,bindPackageTabs,picker,draft,bindDraft,tools,bind,packId,currentPack};
+  return {profiles,types,paces,paceLabels,paceReport,packages,bindPackageTabs,picker,draft,bindDraft,tools,bind,packId,currentPack};
 })();
 
 // Local, silent card previews. Only the active card owns a set of animations.

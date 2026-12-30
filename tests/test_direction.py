@@ -27,7 +27,7 @@ class Direction(unittest.TestCase):
         self.assertEqual(D.package({"packaging_choice":"none"}, {}, "tutorial"),"none")
 
     def test_alternate_packaging(self):
-        import titles
+        import native_titles as titles
         import pyJianYingDraft as draft
         import pack_presets as presets
         catalog = writer.packagings()
