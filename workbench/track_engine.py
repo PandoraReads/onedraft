@@ -60,15 +60,17 @@ def view(P, pid):
 
 
 def _atomic(path, doc):
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,delete=False) as f:
-        tmp = Path(f.name)
-        try:
-            json.dump(doc,f,ensure_ascii=False,indent=1,allow_nan=False)
-            f.flush()
-            os.fsync(f.fileno())
-            os.replace(tmp,path)
-        finally:
-            tmp.unlink(missing_ok=True)
+    # Windows requires the writer to close before rename or cleanup.
+    stream = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False)
+    tmp = Path(stream.name)
+    try:
+        with stream:
+            json.dump(doc, stream, ensure_ascii=False, indent=1, allow_nan=False)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(tmp, path)
+    finally:
+        tmp.unlink(missing_ok=True)
 
 
 def update(P, pid, body, *, prepared=None):

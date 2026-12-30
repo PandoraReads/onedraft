@@ -7,7 +7,7 @@
   1. 用清过的环境起 OneDraft.exe：用户目录、草稿目录、数据目录都指到一个临时「家」里，不碰这台机器上真实的配置和数据，
      PATH 上也只剩系统目录（装了什么都用不上）
   2. 等服务应答 /api/config，核对是应用版（is_desktop）、Windows 平台、版本号对、数据目录落在临时「家」里
-  3. 等包里的 Chromium 开出窗口（任务栏上能看见的那种），打印窗口标题和进程路径；-Shot 时再截一张整屏
+  3. 等包里的 Chromium 打开窗口并加载 OneDraft 页面，打印窗口标题和进程路径；-Shot 时再截一张整屏
   4. 关窗，等 OneDraft.exe 退出，确认安装目录下没有残留的进程，删掉临时「家」
 任何一步不成立都非零退出。
 窗口能不能真的画出来取决于这个脚本跑在不是交互式的登录会话里：会话里没有桌面时第 3 步会不过。
@@ -173,8 +173,17 @@ try {
                 try { Write-Host "   包里的 Chromium 进程 $($q.Id)：窗口句柄 $($q.MainWindowHandle)，会话 $($q.SessionId)" } catch {}
             }
         } else {
-            Start-Sleep -Seconds 3
-            $w.Refresh()
+            # 浏览器外壳也可能一直显示空白，等到工作台标题出现再验收。
+            $until = (Get-Date).AddSeconds(60)
+            do {
+                Start-Sleep -Seconds 1
+                $w.Refresh()
+            } while ($w.MainWindowTitle -notmatch 'OneDraft' -and (Get-Date) -lt $until -and -not $p.HasExited)
+            if ($w.MainWindowTitle -notmatch 'OneDraft') {
+                $script:failed += "窗口打开后没有加载 OneDraft 首页"
+            } elseif ($Shot) {
+                Start-Sleep -Seconds 5
+            }
             Write-Host "   窗口：$($w.Path)"
             Write-Host "   窗口标题：「$($w.MainWindowTitle)」"
         }
