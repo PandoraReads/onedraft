@@ -12,7 +12,9 @@
 
 [🍎 下载 macOS 版](../../releases) · [🪟 下载 Windows 版](../../releases) · [📖 使用教程](https://onedraft.app/tutorial/) · [🛠️ 从源码运行](#-从源码运行) · [🤖 给 Agent 用](#-给-agent-用cli--http)
 
-![OneDraft 工作台首页](docs/assets/img/ui-hero.webp)
+**[播放 OneDraft 宣传片 · 48 秒](https://onedraft.app/assets/video/OneDraft-web.mp4)**
+
+[![OneDraft 宣传片，从一句话到剪映草稿](docs/assets/img/OneDraft-cover.webp)](https://onedraft.app/assets/video/OneDraft-web.mp4)
 
 </div>
 

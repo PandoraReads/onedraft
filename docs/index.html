@@ -12,7 +12,7 @@
 <meta property="og:image" content="assets/logo-1024.png">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/logo-256.png">
-<link rel="stylesheet" href="assets/site.css?v=20261228i">
+<link rel="stylesheet" href="assets/site.css?v=20261230film">
 </head>
 <body>
 
@@ -49,16 +49,15 @@
 
     <p class="note">macOS / Windows · 开源免费<i>|</i>「推送剪映」需另装剪映<i>|</i>支持从源码运行</p>
 
-
-        <div class="hero-visual">
-      <div class="float f2"><img src="assets/img/ui-project-stages.webp" alt="剪辑流水线的阶段进度" loading="lazy"><i class="ph-patch"></i><i class="ph-line"></i></div>
-      <video class="float f1" src="assets/video/layouts/definition-card_agent_16x9.mp4" autoplay muted loop playsinline></video>
-      <div class="float f3"><b>示例项目 · 8 / 10 阶段已跑完</b><span>转写口播</span><span>粗剪</span><span>字幕</span><span>对齐文案</span><span>渲染版式</span><span>生成时间线</span><span>合成预览</span></div>
-      <div class="shot"><img src="assets/img/ui-home.webp" alt="OneDraft 工作台首页：写一个选题或贴一条链接就能开始" width="1440" height="900"></div>
+    <div class="hero-visual" id="demo">
+      <video src="assets/video/OneDraft-web.mp4" poster="assets/img/OneDraft-cover.webp"
+             width="1280" height="720" controls playsinline preload="none" aria-label="OneDraft 宣传片，从一句话到剪映草稿">
+        <a href="assets/video/OneDraft-web.mp4">观看 OneDraft 宣传片（48 秒）</a>
+      </video>
+      <button class="play-film" type="button" hidden aria-label="播放 OneDraft 宣传片，48 秒">
+        <span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M3 2a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 3 14Z"/></svg>播放宣传片 · 0:48</span>
+      </button>
     </div>
-
-
-
   </div>
 </section>
 
@@ -391,6 +390,6 @@ bash workbench/setup.sh
 
 </div>
 
-<script src="assets/site.js?v=20261226i"></script>
+<script src="assets/site.js?v=20261230film"></script>
 </body>
 </html>
