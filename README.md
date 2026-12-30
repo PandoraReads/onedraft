@@ -30,6 +30,8 @@ OneDraft 是一个一站式 AI视频剪辑工作台：从选题、写草稿、�
 
 首次打开时，建议从 [四个内置示例](examples/README.md) 中选一个试剪。想看配音配合素材和动效，打开 **01 AI 实习生三步法**。想看口播配合录屏，打开 **04 读懂一句话**。
 
+![OneDraft 项目编辑页，展示素材池、竖屏成片预览、包装与多轨时间线](docs/assets/img/ui-edit-timeline.png)
+
 ## ✨ 功能一览
 
 - ⚙️ **一条流水线**：转写（本机 SenseVoice，离线）→ 粗剪 → 字幕 → 对齐文案 → 渲染版式 → 配素材 → 生成时间线 → 合成预览 → 推送剪映。
@@ -52,7 +54,7 @@ OneDraft 是一个一站式 AI视频剪辑工作台：从选题、写草稿、�
 
 **项目 · 素材与包装**
 
-![项目](docs/assets/img/ui-project.webp)
+![素材库中的整片包装预览与参数设置](docs/assets/img/ui-packaging.png)
 
 **草稿 · 选题到导演稿**
 
@@ -60,7 +62,7 @@ OneDraft 是一个一站式 AI视频剪辑工作台：从选题、写草稿、�
 
 **对标库**
 
-![对标库](docs/assets/img/ui-breakdowns.webp)
+![对标库的链接导入、筛选和卡片视图](docs/assets/img/ui-references.png)
 
 **Motion 版式库**
 
